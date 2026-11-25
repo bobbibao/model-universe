@@ -12,6 +12,10 @@ export interface MarketingMediaOption {
   sku?: string;
 }
 
+// A product photo as the post will carry it: the server draws the product's posting text on it (admin only).
+export const postedPhotoUrl = (productId: number, src: string, version = '') =>
+  `/api/admin/products/${productId}/social-image?src=${encodeURIComponent(src)}&v=${encodeURIComponent(version)}`;
+
 export function marketingMediaOptions(options: MarketingOptions | undefined, skus: string[]): MarketingMediaOption[] {
   return [
     ...(options?.products ?? [])
@@ -22,7 +26,7 @@ export function marketingMediaOptions(options: MarketingOptions | undefined, sku
               {
                 key: `product:${product.sku}`,
                 title: product.name,
-                url: product.imageUrl,
+                url: postedPhotoUrl(product.id, product.imageUrl, product.socialVersion),
                 kind: 'image' as const,
                 sku: product.sku,
               },
@@ -33,7 +37,7 @@ export function marketingMediaOptions(options: MarketingOptions | undefined, sku
           .map((image) => ({
             key: `image:${image.id}`,
             title: product.name,
-            url: image.url,
+            url: postedPhotoUrl(product.id, image.url, product.socialVersion),
             kind: 'image' as const,
             sku: product.sku,
           })),

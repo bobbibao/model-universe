@@ -11,6 +11,7 @@ import HttpError from '../../shared/server/utils/HttpError';
 import ConditionStockService from '../../core/server/services/catalog/ConditionStockService';
 import { parsePagination, toPaginatedPayload } from '../../shared/server/utils/PaginationUtils';
 import { toInteger } from '../../shared/server/utils/ValidationUtils';
+import SocialOverlayService from '../../core/server/services/catalog/SocialOverlayService';
 
 const parseId = (value: string): number => {
   const id = toInteger(value);
@@ -31,6 +32,45 @@ export default class AdminProductController extends ApiBaseController {
       );
     } catch (error) {
       return this.handleError(res, error, 'Verify product ownership');
+    }
+  }
+  // The text written on the product's photos when they are posted (price or note, and where it sits on each photo).
+  @Get('/:id/social-overlay')
+  async socialOverlay(req: Request, res: Response) {
+    try {
+      return this.sendSuccess(res, await new SocialOverlayService().get(parseId(req.params.id)));
+    } catch (error) {
+      return this.handleError(res, error, 'Read social overlay');
+    }
+  }
+  @Put('/:id/social-overlay')
+  async saveSocialOverlay(req: Request, res: Response) {
+    try {
+      const saved = await new SocialOverlayService().save(parseId(req.params.id), req.body);
+      return this.sendSuccess(res, saved, 'Đã lưu chữ trên ảnh đăng.');
+    } catch (error) {
+      return this.handleError(res, error, 'Save social overlay');
+    }
+  }
+  // Where the (unsaved) text would go by itself on one photo.
+  @Post('/:id/social-overlay/suggest')
+  async suggestSocialOverlay(req: Request, res: Response) {
+    try {
+      return this.sendSuccess(res, await new SocialOverlayService().suggest(parseId(req.params.id), req.body));
+    } catch (error) {
+      return this.handleError(res, error, 'Suggest social overlay placement');
+    }
+  }
+  // One photo as a post carries it (the saved text drawn on it): a redirect to the drawn copy.
+  @Get('/:id/social-image')
+  async socialImage(req: Request, res: Response) {
+    try {
+      const src = typeof req.query.src === 'string' ? req.query.src : '';
+      const url = await new SocialOverlayService().previewUrl(parseId(req.params.id), src);
+      res.setHeader('Cache-Control', 'private, no-store');
+      return res.redirect(302, url);
+    } catch (error) {
+      return this.handleError(res, error, 'Social overlay preview');
     }
   }
   @Post('/:id/transfer-condition')

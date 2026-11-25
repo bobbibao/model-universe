@@ -1,0 +1,278 @@
+/* The posting-text editor on the admin product page (SocialOverlayEditor.tsx): the photo large with the text on it,
+   the photos under it, the text, size and save beside it. The text is drawn like the server draws it: bold white with a
+   dark outline, its size a share of the photo's width (container units). */
+.so-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  gap: 24px;
+  align-items: start;
+  color: var(--admin-ink, #101c31);
+}
+.so-canvas {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.so-stage {
+  position: relative;
+  container-type: inline-size;
+  justify-self: center;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #0d1320;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+.so-stage > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.so-stage.is-off > img {
+  opacity: 0.85;
+}
+.so-text {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  font-weight: 900;
+  white-space: pre;
+  text-align: center;
+  color: #fff;
+  background: none;
+  -webkit-text-stroke: 0.13em #111;
+  paint-order: stroke fill;
+  cursor: grab;
+  outline: 1.5px dashed transparent;
+  outline-offset: 0.18em;
+  transition: outline-color 0.15s;
+}
+.so-stage:hover .so-text,
+.so-text:focus-visible {
+  outline-color: rgb(255 255 255 / 0.85);
+}
+.so-stage.is-dragging,
+.so-stage.is-dragging .so-text {
+  cursor: grabbing;
+}
+.so-stage-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.so-place-state {
+  margin-right: auto;
+  color: var(--admin-muted, #636e84);
+}
+.so-stage-tools button,
+.so-stage-tools a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--admin-line, #ebebe5);
+  border-radius: 8px;
+  font-weight: 500;
+  color: var(--admin-ink, #101c31);
+  background: var(--admin-surface, #fff);
+}
+.so-stage-tools button:hover:enabled,
+.so-stage-tools a:hover {
+  border-color: var(--admin-accent, #182844);
+}
+.so-stage-tools button:disabled,
+.so-stage-tools a[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.so-thumbs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.so-thumbs button {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--admin-soft, #f8f8f6);
+}
+.so-thumbs button[aria-selected='true'] {
+  border-color: var(--admin-accent, #182844);
+}
+.so-thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.so-thumb-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--admin-success, #087b56);
+}
+.so-panel {
+  position: sticky;
+  top: 88px;
+  display: grid;
+  gap: 18px;
+  padding: 18px;
+  border: 1px solid var(--admin-line, #ebebe5);
+  border-radius: 12px;
+  background: var(--admin-surface, #fff);
+}
+.so-switch {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+.so-switch input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--admin-accent, #182844);
+}
+.so-switch strong {
+  display: block;
+  font-size: 14px;
+}
+.so-switch small,
+.so-hint {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--admin-muted, #636e84);
+}
+.so-field {
+  display: grid;
+  gap: 8px;
+}
+.so-field label,
+.so-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.so-field textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 12px;
+  border: 1px solid var(--admin-line, #ebebe5);
+  border-radius: 8px;
+  font-size: 15px;
+  line-height: 1.45;
+  resize: vertical;
+  color: var(--admin-ink, #101c31);
+  background: var(--admin-surface, #fff);
+}
+.so-field textarea:focus {
+  border-color: var(--admin-accent, #182844);
+  outline: none;
+}
+.so-field textarea[aria-invalid='true'] {
+  border-color: var(--admin-danger, #bb3552);
+}
+.so-field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--admin-muted, #636e84);
+}
+.so-field-row .is-error {
+  color: var(--admin-danger, #bb3552);
+}
+.so-chip {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--admin-line, #ebebe5);
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--admin-ink, #101c31);
+  background: var(--admin-soft, #f8f8f6);
+}
+.so-chip:hover:enabled {
+  border-color: var(--admin-accent, #182844);
+}
+.so-segments {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--admin-soft, #f8f8f6);
+  border: 1px solid var(--admin-line, #ebebe5);
+}
+.so-segments button {
+  min-height: 32px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--admin-muted, #636e84);
+}
+.so-segments button[aria-checked='true'] {
+  color: var(--admin-ink, #101c31);
+  background: var(--admin-surface, #fff);
+  box-shadow: 0 1px 3px rgb(16 28 49 / 0.12);
+}
+.so-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.so-actions button {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--admin-line, #ebebe5);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--admin-ink, #101c31);
+  background: var(--admin-surface, #fff);
+}
+.so-actions button.is-primary {
+  border-color: var(--admin-accent, #182844);
+  color: var(--admin-on-accent, #fff);
+  background: var(--admin-accent, #182844);
+}
+.so-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.so-stage-tools button:focus-visible,
+.so-stage-tools a:focus-visible,
+.so-thumbs button:focus-visible,
+.so-chip:focus-visible,
+.so-segments button:focus-visible,
+.so-actions button:focus-visible {
+  outline: 2px solid var(--admin-accent, #182844);
+  outline-offset: 2px;
+}
+.so-note {
+  padding: 24px 0;
+  color: var(--admin-muted, #636e84);
+}
+@media (max-width: 1100px) {
+  .so-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .so-panel {
+    position: static;
+  }
+}

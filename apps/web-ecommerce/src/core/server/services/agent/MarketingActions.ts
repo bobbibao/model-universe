@@ -6,6 +6,7 @@ import ProductImageModel from '../../database/client/models/ProductImage.Model';
 import ProductModel from '../../database/client/models/Product.Model';
 import { AgentApiError } from '../../../../shared/server/utils/AgentApiUtils';
 import MarketingBudgetService from '../MarketingBudgetService';
+import SocialOverlayService from '../catalog/SocialOverlayService';
 import { adPlatform, facebookPage, shopPublicUrl, type NewAd, type PlatformAd } from '../marketing/platforms';
 import {
   daysUntil,
@@ -48,7 +49,9 @@ const productImageUrl = async (sku: string, transaction: Transaction) => {
     ],
     transaction,
   });
-  return image ? absolute(image.url) : product.imageUrl ? absolute(product.imageUrl) : null;
+  // The photo carries the product's posting text (price or note) as the admin set it on the product page.
+  const src = image?.url ?? product.imageUrl;
+  return src ? absolute(await SocialOverlayService.postedUrl(product, src)) : null;
 };
 
 const assetUrl = async (id: number, transaction: Transaction) => {

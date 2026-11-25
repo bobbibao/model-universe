@@ -50,6 +50,7 @@ export interface MarketingOptions {
     name: string;
     imageUrl: string;
     price: number;
+    socialVersion?: string;
     images?: { id: number; url: string }[];
   }[];
   modes: Record<MarketingChannel, 'fake' | 'live'>;

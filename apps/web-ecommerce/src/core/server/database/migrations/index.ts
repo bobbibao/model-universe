@@ -1716,4 +1716,11 @@ export const MIGRATIONS: Migration[] = [
           FOR EACH ROW EXECUTE FUNCTION protect_payment_source();`);
     },
   },
+  {
+    // Text on posted product photos (owner request 2026-12-02): a price or note the admin places on each photo.
+    name: '2026-12-02-65-product-social-overlay',
+    up: async ({ context }) => {
+      await ensureColumns(context.sequelize.getQueryInterface(), ProductModel, ['socialOverlay']);
+    },
+  },
 ];

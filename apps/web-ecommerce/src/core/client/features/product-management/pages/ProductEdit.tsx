@@ -14,6 +14,7 @@ import ProductApi from '@/core/client/api/Product';
 import type { AdminProduct } from '@/shared/types/product';
 import ProductImagesField, { ImageItem, imageFromUrl, uploadPendingImages } from '../components/ProductImagesField';
 import ProductConditions from '../components/ProductConditions';
+import SocialOverlayEditor from '../components/SocialOverlayEditor';
 import {
   BasicInfoFields,
   DescriptionFields,
@@ -47,6 +48,7 @@ const ProductEdit = () => {
   const router = useRouter();
   const t = useTranslations('adminProducts');
   const ux = useTranslations('commerceUX');
+  const so = useTranslations('socialOverlay');
   const conditions = useProductConditions();
   const [activeTab, setActiveTab] = useState('basics');
   const params = useParams<{ id: string }>();
@@ -241,6 +243,14 @@ const ProductEdit = () => {
                       onGalleryChange={setGallery}
                       error={errors.mainImage ? t(`validation.${errors.mainImage}`) : undefined}
                     />
+                  ),
+                },
+                {
+                  id: 'socialText',
+                  label: so('tab'),
+                  // Saved on its own (its own button); remounted after a product save so new photos show.
+                  content: (
+                    <SocialOverlayEditor key={[product.imageUrl, ...product.images].join('|')} productId={productId} />
                   ),
                 },
                 {
