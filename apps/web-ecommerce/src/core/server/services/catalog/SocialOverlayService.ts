@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import type { Transaction } from 'sequelize';
@@ -18,6 +19,8 @@ import {
 } from '../../../../shared/social-overlay';
 import FileStorageService, { PUBLIC_UPLOAD_PREFIX } from '../FileStorageService';
 import { storedOverlay, suggestPlacement } from '../media/SocialOverlay';
+
+const REMOTE_MAX_BYTES = 15 * 1024 * 1024;
 
 type OverlayProduct = Pick<ProductModel, 'id' | 'price' | 'itemTypeKey' | 'socialOverlay' | 'imageUrl'>;
 
@@ -81,10 +84,30 @@ export default class SocialOverlayService {
     return this.get(id);
   }
 
-  private request(product: OverlayProduct, overlay: SocialOverlay, src: string, withPlacement = true) {
-    const file = SocialOverlayService.fileOf(src);
+  // The photo's file: a stored upload as it is; a remote photo (older products link one) downloaded once into
+  // <upload root>/social/sources. Remote photos are fetched only by the running shop (NODE_ENV production), never by
+  // tests. Null when there is no usable file.
+  static async sourceOf(src: string): Promise<string | null> {
+    const stored = SocialOverlayService.fileOf(src);
+    if (stored || !/^https:\/\//i.test(src) || process.env.NODE_ENV !== 'production') return stored;
+    const folder = path.join(FileStorageService.getUploadRoot(), 'social', 'sources');
+    const file = path.join(folder, `${crypto.createHash('sha256').update(src).digest('hex').slice(0, 32)}.img`);
+    if (fs.existsSync(file)) return file;
+    const response = await fetch(src, { signal: AbortSignal.timeout(8000), redirect: 'follow' });
+    const type = response.headers.get('content-type') ?? '';
+    if (!response.ok || !type.startsWith('image/')) return null;
+    const bytes = Buffer.from(await response.arrayBuffer());
+    if (bytes.length > REMOTE_MAX_BYTES) return null;
+    fs.mkdirSync(folder, { recursive: true });
+    fs.writeFileSync(file, bytes);
+    return file;
+  }
+
+  private async request(product: OverlayProduct, overlay: SocialOverlay, src: string, withPlacement = true) {
     const lines = overlayLines(overlay.text, product.price);
-    if (!file || !lines.length) return null;
+    if (!lines.length) return null;
+    const file = await SocialOverlayService.sourceOf(src);
+    if (!file) return null;
     const placement = withPlacement ? placementFor(overlay, src) : undefined;
     return {
       file,
@@ -102,7 +125,7 @@ export default class SocialOverlayService {
     const src = typeof body.src === 'string' ? body.src : '';
     if (!overlay || !(await this.photos(product)).includes(src))
       throw HttpError.badRequest('Ảnh không thuộc sản phẩm.');
-    const request = this.request(product, overlay, src, false);
+    const request = await this.request(product, overlay, src, false).catch(() => null);
     if (!request) return { x: 0.5, y: 0.12 };
     return suggestPlacement(request);
   }
@@ -120,7 +143,7 @@ export default class SocialOverlayService {
     const overlay = SocialOverlayService.overlayOf(product);
     if (!overlay.enabled) return src;
     try {
-      const request = new SocialOverlayService().request(product, overlay, src);
+      const request = await new SocialOverlayService().request(product, overlay, src);
       return request ? await storedOverlay(request, FileStorageService.getUploadRoot()) : src;
     } catch (error) {
       Logger.WARN(`Posting text not drawn on ${src} (product ${product.id}): ${(error as Error).message}`);
