@@ -90,12 +90,17 @@ export default function SocialOverlayEditor({ productId }: { productId: number }
       element = textRef.current;
     if (!stage || !element) return;
     const measure = () => {
+      // Nothing to measure until the photo and the text have a size (a collapsed stage would shrink the text to 0).
+      if (!stage.clientWidth || !stage.clientHeight || !element.offsetWidth || !element.offsetHeight) return;
       const naturalWidth = element.offsetWidth / fit,
         naturalHeight = element.offsetHeight / fit;
-      const next = Math.min(
-        1,
-        (stage.clientWidth * OVERLAY_MAX_WIDTH) / Math.max(1, naturalWidth),
-        (stage.clientHeight * 0.6) / Math.max(1, naturalHeight),
+      const next = Math.max(
+        0.2,
+        Math.min(
+          1,
+          (stage.clientWidth * OVERLAY_MAX_WIDTH) / Math.max(1, naturalWidth),
+          (stage.clientHeight * 0.6) / Math.max(1, naturalHeight),
+        ),
       );
       if (Math.abs(next - fit) > 0.01) setFit(next);
     };
