@@ -37,6 +37,8 @@
 }
 .so-text {
   position: absolute;
+  /* Its own width, not the room left of it in the photo, so long lines are measured (and shrunk) whole. */
+  width: max-content;
   transform: translate(-50%, -50%);
   padding: 0;
   border: 0;
