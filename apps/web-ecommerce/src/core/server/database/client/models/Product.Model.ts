@@ -6,6 +6,7 @@ import SupplierModel from './Supplier.Model';
 import { seedProductData } from '../seeders/Product.Seeder';
 import type { ModelCondition, AssemblyState } from '../../../../../shared/gunpla';
 import type { ProductPackaging } from '../../../../../shared/packing/rules';
+import type { SocialOverlay } from '../../../../../shared/social-overlay';
 
 // Set by the shop agent's inventory adjustments. Anything but `available` is hidden from the storefront.
 export type InventoryStatus = 'available' | 'quarantine' | 'donation_pending' | 'recycle';
@@ -212,6 +213,11 @@ export default class ProductModel extends Model {
   // The retail box as shipped, for the package optimizer (null: the shop's fallback box is used).
   @Column(DataType.JSONB)
   packaging?: ProductPackaging | null;
+
+  // The text written on this product's photos when they are posted (price or a short note, and where it sits on each
+  // photo); null until an admin edits it, when the default (shared/social-overlay.ts) applies.
+  @Column(DataType.JSONB)
+  socialOverlay!: SocialOverlay | null;
 
   // Optional: the owner's catalogue leaves products uncategorized (categories are not shown to customers).
   @ForeignKey(() => CategoryModel)

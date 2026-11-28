@@ -19,6 +19,7 @@ import { createPost, createAd, activateAd, revertPost } from './agent/MarketingA
 import type { AdBody, PostBody } from './agent/AgentLimits';
 import { platformMode, shopPublicUrl } from './marketing/platforms';
 import { parseDraft, publishBody } from './marketing/AdminMarketingValidation';
+import SocialOverlayService from './catalog/SocialOverlayService';
 
 export default class AdminMarketingService {
   private assertAdmin(user: AuthUser) {
@@ -30,7 +31,7 @@ export default class AdminMarketingService {
       MarketingAssetModel.findAll({ attributes: ['id', 'title', 'kind', 'url'], order: [['id', 'DESC']] }),
       ProductModel.findAll({
         where: STOREFRONT_VISIBLE,
-        attributes: ['id', 'sku', 'name', 'imageUrl', 'price'],
+        attributes: ['id', 'sku', 'name', 'imageUrl', 'price', 'updatedAt'],
         order: [['name', 'ASC']],
       }),
     ]);
@@ -52,6 +53,8 @@ export default class AdminMarketingService {
         name: p.name,
         imageUrl: p.imageUrl,
         price: p.price,
+        // Changes whenever the product (its price or posting text) does, so previews of the drawn photos refresh.
+        socialVersion: String(new Date(p.updatedAt).getTime()),
         images: images.filter((image) => image.productId === p.id).map((image) => ({ id: image.id, url: image.url })),
       })),
       modes: {
@@ -184,11 +187,14 @@ export default class AdminMarketingService {
       if (input.channel === 'tiktok' && !key.startsWith('asset:'))
         throw HttpError.badRequest('TikTok cần một video đã tải lên.');
       let url: string | undefined;
+      // A product photo goes out with the product's posting text drawn on it (price or note, SocialOverlayService).
       if (key.startsWith('product:')) {
-        url = products.find((product) => product.sku === key.slice(8))?.imageUrl;
+        const product = products.find((item) => item.sku === key.slice(8));
+        if (product?.imageUrl) url = await SocialOverlayService.postedUrl(product, product.imageUrl);
       } else if (key.startsWith('image:')) {
         const image = await ProductImageModel.findByPk(Number(key.slice(6)), { transaction });
-        if (image && products.some((product) => product.id === image.productId)) url = image.url;
+        const product = image && products.find((item) => item.id === image.productId);
+        if (image && product) url = await SocialOverlayService.postedUrl(product, image.url);
       } else if (key.startsWith('asset:')) {
         const asset = await MarketingAssetModel.findByPk(Number(key.slice(6)), { transaction });
         if (asset?.kind === (input.channel === 'tiktok' ? 'video' : 'image')) url = asset.url;
