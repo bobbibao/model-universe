@@ -8,12 +8,16 @@
  * - No cheesy AI emojis, no rainbow gradients
  */
 
+import { siteUrl } from '../../../../shared/server/utils/SiteUrl';
+
 const SHOP_NAME = 'MODEL UNIVERSE';
 const SHOP_TAGLINE = 'Mô hình Gunpla & Mecha Collectibles chính hãng';
 const SHOP_PHONE = '0373725104';
 const SHOP_EMAIL = 'support@modeluniverse.vn';
 const SHOP_ADDRESS = '730/126 Đ. Lê Đức Thọ, An Hội Đông, Hồ Chí Minh, Việt Nam';
-const BASE_URL = process.env.APP_URL || process.env.SHOP_PUBLIC_URL || 'http://localhost:6050';
+// The shop's public address, read when an email is built (not when this module loads, which can be before the
+// environment is loaded: links then pointed at localhost).
+const baseUrl = () => siteUrl();
 
 export interface EmailBaseOptions {
   preheader?: string;
@@ -631,7 +635,7 @@ export function renderPawnNoticeEmail(opts: {
     details: defaultDetails,
     actionButton: {
       text: 'Xem chi tiết hợp đồng',
-      url: opts.actionUrl || `${BASE_URL}/vi/user-profile?section=inbox`,
+      url: opts.actionUrl || `${baseUrl()}/vi/user-profile?section=inbox`,
     },
     note: opts.note || 'Hồ sơ cầm cố tuân thủ chính sách bảo mật tài sản tuyệt đối. Cần hỗ trợ khẩn cấp, vui lòng liên hệ hotline 0373725104.',
   });
@@ -663,7 +667,7 @@ export function renderReservationNoticeEmail(opts: {
     details: defaultDetails,
     actionButton: {
       text: 'Xem chi tiết giữ hàng',
-      url: opts.actionUrl || `${BASE_URL}/vi/reservations`,
+      url: opts.actionUrl || `${baseUrl()}/vi/reservations`,
     },
     note: opts.note || 'Suất giữ hàng được bảo lưu trong thời gian quy định theo chính sách cọc. Vui lòng hoàn tất thanh toán đúng hạn để nhận mô hình.',
   });
@@ -695,7 +699,7 @@ export function renderBuybackNoticeEmail(opts: {
     details: defaultDetails,
     actionButton: {
       text: 'Xem tiến trình thu mua',
-      url: opts.actionUrl || `${BASE_URL}/vi/services/sell`,
+      url: opts.actionUrl || `${baseUrl()}/vi/services/sell`,
     },
     note: opts.note || 'Quy trình kiểm định và định giá mô hình được thực hiện minh bạch qua camera giám sát và biên bản đối chiếu chi tiết.',
   });
@@ -724,7 +728,7 @@ export function renderVoucherNoticeEmail(opts: {
     ],
     actionButton: {
       text: 'Khám phá mô hình & Áp dụng ngay',
-      url: opts.actionUrl || `${BASE_URL}/vi/shop`,
+      url: opts.actionUrl || `${baseUrl()}/vi/cua-hang`,
     },
     note: 'Mã ưu đãi có thể kết hợp cùng quyền lợi hạng thành viên theo quy chế v6.2 của Model Universe.',
   });
@@ -766,7 +770,7 @@ export function renderOrderCancelledEmail(opts: {
     details,
     actionButton: {
       text: 'Xem chi tiết đơn hàng',
-      url: opts.orderUrl || `${BASE_URL}/vi/user-profile?section=orders`,
+      url: opts.orderUrl || `${baseUrl()}/vi/user-profile?section=orders`,
     },
     note: 'Mọi thắc mắc về đối soát và thời gian nhận tiền hoàn, vui lòng phản hồi email này hoặc liên hệ hotline 0373725104.',
   });
@@ -799,7 +803,7 @@ export function renderLoyaltyRewardEmail(opts: {
     details,
     actionButton: {
       text: 'Xem ví điểm thưởng & Quyền lợi',
-      url: opts.actionUrl || `${BASE_URL}/vi/user-profile?section=loyalty`,
+      url: opts.actionUrl || `${baseUrl()}/vi/user-profile?section=loyalty`,
     },
     note: 'Điểm thưởng thành viên có thể sử dụng để giảm giá trực tiếp khi đặt hàng tiếp theo hoặc đổi lấy voucher ưu đãi đặc quyền theo chương trình khách hàng thân thiết.',
   });
@@ -817,7 +821,7 @@ export function renderAdminAlertEmail(opts: {
   const lines = opts.content.split('\n').map((l) => l.trim()).filter(Boolean);
   const narrative: string[] = [];
   const details: ServiceDetailRow[] = [];
-  let buttonUrl = opts.actionUrl || `${BASE_URL}/vi/admin`;
+  let buttonUrl = opts.actionUrl || `${baseUrl()}/vi/admin`;
   let buttonText = 'Mở trang quản trị Model Universe';
 
   for (const line of lines) {

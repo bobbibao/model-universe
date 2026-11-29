@@ -176,7 +176,7 @@ export const commerceEmail = (
       code,
       description: desc,
       expireAt,
-      actionUrl: `${shopPublicUrl()}/vi/shop`,
+      actionUrl: `${shopPublicUrl()}/vi/cua-hang`,
     });
     return { subject, body };
   }
@@ -189,7 +189,7 @@ export const commerceEmail = (
     const body = renderRestockAlertEmail({
       productName,
       stock,
-      productUrl: `${shopPublicUrl()}/vi/shop`,
+      productUrl: `${shopPublicUrl()}/vi/cua-hang`,
     });
     return { subject, body };
   }

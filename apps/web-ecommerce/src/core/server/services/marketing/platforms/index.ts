@@ -1,5 +1,6 @@
 import type { AdPlatformName } from '../../agent/AgentLimits';
 import HttpError from '../../../../../shared/server/utils/HttpError';
+import { siteUrl } from '../../../../../shared/server/utils/SiteUrl';
 import { FacebookGraphPage } from './FacebookGraphPage';
 import { FakeAdPlatform, FakeFacebookPage } from './FakePlatforms';
 import { GoogleAdsClient, type GoogleAdsCredentials } from './GoogleAdsClient';
@@ -43,8 +44,8 @@ export const platformMode = (platform: PlatformKey): PlatformMode => {
   return value;
 };
 
-// The shop's public address, for the links in ads and posts (`http://localhost:3000` in development).
-export const shopPublicUrl = () => (env('SHOP_PUBLIC_URL') || 'http://localhost:3000').replace(/\/+$/, '');
+// The shop's public address, for the links in ads, posts and emails (the local web in development).
+export const shopPublicUrl = () => siteUrl();
 
 // Fails when a live platform lacks a credential, or a live platform has no public shop address to link to.
 export const assertMarketingConfig = () => {

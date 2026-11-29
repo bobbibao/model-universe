@@ -6,6 +6,7 @@ import CommerceNotificationModel from '../database/client/models/CommerceNotific
 import RestockSubscriptionModel from '../database/client/models/RestockSubscription.Model';
 import HttpError from '../../../shared/server/utils/HttpError';
 import NotificationDispatchService from './NotificationDispatchService';
+import { siteUrl } from '../../../shared/server/utils/SiteUrl';
 import { renderRestockAlertEmail } from './mail/EmailTemplate';
 
 export default class CustomerNotificationService {
@@ -110,7 +111,7 @@ export default class CustomerNotificationService {
         const product = await ProductModel.findByPk(row.productId, { transaction });
         if (!user?.isActive || !product || !isSellable(product) || product.stock < 1) return;
         const dedupeKey = `restock:${row.id}:${row.cycle}`;
-        const baseUrl = process.env.APP_URL || process.env.SHOP_PUBLIC_URL || 'http://localhost:6050';
+        const baseUrl = siteUrl();
         const productUrl = `${baseUrl}/vi/san-pham/${product.slug || product.id}`;
         const emailHtml = renderRestockAlertEmail({
           productName: product.name,

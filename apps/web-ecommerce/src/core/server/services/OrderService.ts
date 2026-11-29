@@ -65,6 +65,7 @@ import {
   type CancelRequest,
   type CustomerCancelReason,
 } from '../../../shared/cancellation';
+import { siteUrl } from '../../../shared/server/utils/SiteUrl';
 import { adminOrderUrl } from './delivery/Messages';
 
 // A waybill in one of these states has left the shop: the order can no longer be cancelled.
@@ -532,7 +533,7 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
     void new ConversionService().recordPurchase({ order, email: user?.email ?? null, lines: purchaseLines, consent });
 
     try {
-      const baseUrl = process.env.APP_URL || process.env.SHOP_PUBLIC_URL || 'http://localhost:6050';
+      const baseUrl = siteUrl();
       const orderUrl = `${baseUrl}/vi/user-profile?section=orders`;
       const shippingAddress = order.address
         ? `${order.address}, ${order.ward || ''}, ${order.district || ''}, ${order.city || ''}`
