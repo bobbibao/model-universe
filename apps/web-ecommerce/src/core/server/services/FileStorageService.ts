@@ -7,7 +7,7 @@ import HttpError from '../../../shared/server/utils/HttpError';
 import Logger from '../../../shared/server/utils/logger';
 import PartnerMediaModel from '../database/client/models/PartnerMedia.Model';
 import DatabaseProvider from '../database/Database.Provider';
-import { watermarkStoredPhoto } from './media/ProductWatermark';
+import { prepareStoredPhoto } from './media/ProductPhoto';
 
 export const PUBLIC_UPLOAD_PREFIX = '/uploads';
 const PRODUCT_FOLDER = 'products';
@@ -72,8 +72,8 @@ export default class FileStorageService {
     return files.map((file) => `${PUBLIC_UPLOAD_PREFIX}/${PRODUCT_FOLDER}/${file.filename}`);
   }
 
-  // The shop's own product photos (admin uploads): stored like any product image, then stamped with the shop's mark,
-  // the clean original kept privately (ProductWatermark.ts). A GIF becomes a WebP photo. Partner photos stay unmarked.
+  // The shop's own product photos (admin uploads): stored like any product image, then prepared (upright, at most
+  // 1600 px, ProductPhoto.ts). A GIF becomes a WebP photo.
   async saveShopProductImages(req: Request, res: Response): Promise<string[]> {
     const urls = await this.saveProductImages(req, res);
     const root = FileStorageService.getUploadRoot();
@@ -82,13 +82,13 @@ export default class FileStorageService {
         urls.map(async (url) => {
           const file = path.join(root, url.slice(PUBLIC_UPLOAD_PREFIX.length + 1));
           if (path.extname(file).toLowerCase() !== '.gif') {
-            await watermarkStoredPhoto(file);
+            await prepareStoredPhoto(file);
             return url;
           }
           const webp = file.replace(/\.gif$/i, '.webp');
           fs.writeFileSync(webp, fs.readFileSync(file));
           fs.unlinkSync(file);
-          await watermarkStoredPhoto(webp);
+          await prepareStoredPhoto(webp);
           return url.replace(/\.gif$/i, '.webp');
         }),
       );

@@ -5,7 +5,7 @@
  * and its og:image, JSON-LD Product.image and main gallery are taken (logos, icons and images under 400 px dropped);
  * a Google Drive file link becomes its download link; Facebook and other social links are left for a person
  * ("manual"). Each download must be an image; duplicates are dropped by the hash of the downloaded bytes; photos are
- * resized to at most 1600 px, stamped with the shop's mark (ProductWatermark.ts; the clean original kept privately) and
+ * resized to at most 1600 px, prepared (ProductPhoto.ts) and
  * stored as WebP under the upload root (`/uploads/products/<hash>.webp`).
  *
  * Running it again changes nothing: a file is named by its source hash and a product photo is added only once. The
@@ -30,7 +30,7 @@ const ProductModel = require('../src/core/server/database/client/models/Product.
 const ProductImageModel = require('../src/core/server/database/client/models/ProductImage.Model').default;
 const ProductSourceModel = require('../src/core/server/database/client/models/ProductSource.Model').default;
 const FileStorageService = require('../src/core/server/services/FileStorageService').default;
-const { originalPath, watermarkStoredPhoto } = require('../src/core/server/services/media/ProductWatermark');
+const { originalPath, prepareStoredPhoto } = require('../src/core/server/services/media/ProductPhoto');
 const { parseOwnerCatalogCsv } = require('../src/core/server/database/client/seeders/OwnerCatalog');
 const {
   classifyLink,
@@ -288,7 +288,7 @@ DatabaseProvider.initialize()
         const file = path.join(folder, path.basename(url));
         if (!fs.existsSync(file)) {
           fs.writeFileSync(file, photo.webp);
-          await watermarkStoredPhoto(file);
+          await prepareStoredPhoto(file);
         }
         shots.push(photo.shot);
         urls.push(url);

@@ -1,8 +1,8 @@
-/* `yarn images:watermark [--force] [--dry-run]`: stamps the shop's mark on every stored photo of a shop product
- * (main photo and gallery under /uploads/products, partner listings excluded), keeping each clean original privately
- * (ProductWatermark.ts). A photo already stamped is skipped, so running it again changes nothing; `--force` redraws
- * the mark from the originals (after the mark changes). External (hotlinked) photos are listed: they cannot be stamped
- * until the shop stores its own copy.
+/* `yarn images:remove-mark [--dry-run]`: takes the shop's logo off every stored photo of a shop product (main photo
+ * and gallery under /uploads/products) by putting back the clean original kept privately when it was stamped
+ * (ProductPhoto.ts). The originals stay kept; a photo without one (never stamped) is left as it is, so running it
+ * again changes nothing. Drawn post photos (/uploads/social) are keyed by their source's size and time, so they are
+ * redrawn from the clean photos on their next use.
  */
 export {}; // a module: its names do not collide with the other scripts in the server build
 
@@ -16,10 +16,9 @@ const path = require('path');
 const { QueryTypes } = require('sequelize');
 const DatabaseProvider = require('../src/core/server/database/Database.Provider').default;
 const FileStorageService = require('../src/core/server/services/FileStorageService').default;
-const { watermarkStoredPhoto } = require('../src/core/server/services/media/ProductWatermark');
+const { restoreCleanPhoto } = require('../src/core/server/services/media/ProductPhoto');
 /* eslint-enable @typescript-eslint/no-var-requires */
 
-const force = process.argv.includes('--force');
 const dryRun = process.argv.includes('--dry-run');
 
 DatabaseProvider.initialize()
@@ -29,11 +28,8 @@ DatabaseProvider.initialize()
        UNION SELECT i.url FROM product_image i JOIN product p ON p.id = i."productId" WHERE p."partnerId" IS NULL`,
       { type: QueryTypes.SELECT },
     );
-    const local = rows.map((row) => row.url).filter((url) => url?.startsWith('/uploads/products/'));
-    const external = rows
-      .map((row) => row.url)
-      .filter((url) => /^https?:\/\//.test(url ?? '') && !url.includes('placehold.co'));
-    const counts = { stamped: 0, kept: 0, missing: 0, failed: 0 };
+    const local = [...new Set(rows.map((row) => row.url).filter((url) => url?.startsWith('/uploads/products/')))];
+    const counts = { restored: 0, clean: 0, missing: 0, failed: 0 };
     for (const url of local) {
       const file = path.join(FileStorageService.getUploadRoot(), url.slice('/uploads/'.length));
       if (!fs.existsSync(file)) {
@@ -42,19 +38,19 @@ DatabaseProvider.initialize()
       }
       if (dryRun) continue;
       try {
-        counts[(await watermarkStoredPhoto(file, { force })) as 'stamped' | 'kept']++;
+        counts[(await restoreCleanPhoto(file)) as 'restored' | 'clean']++;
       } catch (error) {
         counts.failed++;
         console.warn(`${url}: ${(error as Error).message}`);
       }
     }
     console.log(
-      `${dryRun ? '(dry run) ' : ''}${local.length} stored photo(s): ${counts.stamped} stamped, ${counts.kept} already stamped, ${counts.missing} missing, ${counts.failed} failed; ${external.length} hotlinked photo(s) cannot be stamped.`,
+      `${dryRun ? '(dry run) ' : ''}${local.length} stored photo(s): ${counts.restored} restored without the mark, ${counts.clean} had no mark, ${counts.missing} missing, ${counts.failed} failed.`,
     );
     await DatabaseProvider.getInstance().close();
     process.exit(0);
   })
   .catch((error: unknown) => {
-    console.error('watermark failed:', error);
+    console.error('removing the mark failed:', error);
     process.exit(1);
   });
