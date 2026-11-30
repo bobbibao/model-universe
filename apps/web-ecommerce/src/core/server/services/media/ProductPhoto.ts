@@ -28,10 +28,20 @@ export async function preparePhoto(input: Buffer, extension = '.webp'): Promise<
 
 // Rewrites a stored public photo in place, prepared as above.
 export async function prepareStoredPhoto(publicFile: string): Promise<void> {
-  const prepared = await preparePhoto(fs.readFileSync(publicFile), path.extname(publicFile));
-  const temporary = `${publicFile}.tmp`;
-  fs.writeFileSync(temporary, prepared);
-  fs.renameSync(temporary, publicFile);
+  replaceFile(publicFile, await preparePhoto(fs.readFileSync(publicFile), path.extname(publicFile)));
+}
+
+// Writes next to the file and swaps it in; on Windows a file the server is reading refuses the swap, so it is then
+// overwritten in place.
+function replaceFile(file: string, bytes: Buffer) {
+  const temporary = `${file}.tmp`;
+  fs.writeFileSync(temporary, bytes);
+  try {
+    fs.renameSync(temporary, file);
+  } catch {
+    fs.copyFileSync(temporary, file);
+    fs.unlinkSync(temporary);
+  }
 }
 
 // Private storage of the clean originals kept while photos were stamped (PRIVATE_UPLOAD_DIR), by the public file's name.
@@ -46,9 +56,6 @@ export const originalPath = (publicFile: string) => path.join(originalsRoot(), p
 export async function restoreCleanPhoto(publicFile: string): Promise<'restored' | 'clean'> {
   const original = originalPath(publicFile);
   if (!fs.existsSync(original)) return 'clean';
-  const prepared = await preparePhoto(fs.readFileSync(original), path.extname(publicFile));
-  const temporary = `${publicFile}.tmp`;
-  fs.writeFileSync(temporary, prepared);
-  fs.renameSync(temporary, publicFile);
+  replaceFile(publicFile, await preparePhoto(fs.readFileSync(original), path.extname(publicFile)));
   return 'restored';
 }

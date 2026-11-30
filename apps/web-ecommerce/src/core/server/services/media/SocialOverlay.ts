@@ -115,7 +115,8 @@ export async function autoPlacement(photo: Buffer, boxWidth: number, boxHeight: 
 
 // The photo, upright and at most MAX_EDGE on its longer side, with the text's layer sized to fit it.
 async function prepare({ file, lines, fontShare }: OverlayRequest) {
-  const photo = await sharp(file)
+  // A path is read into memory first: sharp given a path keeps the file open (Windows then refuses to replace it).
+  const photo = await sharp(typeof file === 'string' ? await fs.promises.readFile(file) : file)
     .rotate()
     .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: 'inside', withoutEnlargement: true })
     .toBuffer();

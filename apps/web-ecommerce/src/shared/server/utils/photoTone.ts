@@ -1,3 +1,4 @@
+import fs from 'fs';
 import path from 'path';
 
 // What the storefront needs to know about a stored shop photo before showing it large: its size in pixels, and
@@ -20,8 +21,10 @@ export async function photoFacts(src: string): Promise<PhotoFacts> {
     const file = path.resolve(root, relative);
     if (!file.startsWith(root + path.sep)) return facts;
     const { default: sharp } = await import('sharp');
-    const meta = await sharp(file).metadata();
-    const { data, info } = await sharp(file)
+    // Read into memory first: sharp given a path keeps the file open (Windows then refuses to replace it).
+    const bytes = await fs.promises.readFile(file);
+    const meta = await sharp(bytes).metadata();
+    const { data, info } = await sharp(bytes)
       .resize(SIZE, SIZE, { fit: 'fill' })
       .removeAlpha()
       .raw()
