@@ -3,6 +3,9 @@
  * (ProductPhoto.ts). The originals stay kept; a photo without one (never stamped) is left as it is, so running it
  * again changes nothing. Drawn post photos (/uploads/social) are keyed by their source's size and time, so they are
  * redrawn from the clean photos on their next use.
+ * `--rename`: browsers and the CDN keep the stamped copy for up to a week under the same URL, so each clean photo is
+ * also copied to a new name (`<name>-clean.<ext>`) and the product and gallery rows point at it. The old file stays
+ * (orders and carts may still show it), clean too once the caches expire.
  */
 export {}; // a module: its names do not collide with the other scripts in the server build
 
@@ -20,6 +23,7 @@ const { restoreCleanPhoto } = require('../src/core/server/services/media/Product
 /* eslint-enable @typescript-eslint/no-var-requires */
 
 const dryRun = process.argv.includes('--dry-run');
+const rename = process.argv.includes('--rename');
 
 DatabaseProvider.initialize()
   .then(async () => {
@@ -44,8 +48,30 @@ DatabaseProvider.initialize()
         console.warn(`${url}: ${(error as Error).message}`);
       }
     }
+    let renamed = 0;
+    if (rename && !dryRun) {
+      const sequelize = DatabaseProvider.getInstance();
+      for (const url of local) {
+        if (/-clean\.\w+$/.test(url)) continue;
+        const file = path.join(FileStorageService.getUploadRoot(), url.slice('/uploads/'.length));
+        if (!fs.existsSync(file)) continue;
+        const next = url.replace(/(\.\w+)$/, '-clean$1');
+        fs.copyFileSync(file, path.join(FileStorageService.getUploadRoot(), next.slice('/uploads/'.length)));
+        await sequelize.transaction(async (transaction: unknown) => {
+          await sequelize.query('UPDATE product SET "imageUrl" = :next WHERE "imageUrl" = :url', {
+            replacements: { next, url },
+            transaction,
+          });
+          await sequelize.query('UPDATE product_image SET url = :next WHERE url = :url', {
+            replacements: { next, url },
+            transaction,
+          });
+        });
+        renamed++;
+      }
+    }
     console.log(
-      `${dryRun ? '(dry run) ' : ''}${local.length} stored photo(s): ${counts.restored} restored without the mark, ${counts.clean} had no mark, ${counts.missing} missing, ${counts.failed} failed.`,
+      `${dryRun ? '(dry run) ' : ''}${local.length} stored photo(s): ${counts.restored} restored without the mark, ${counts.clean} had no mark, ${counts.missing} missing, ${counts.failed} failed${rename ? `; ${renamed} moved to a new name` : ''}.`,
     );
     await DatabaseProvider.getInstance().close();
     process.exit(0);
