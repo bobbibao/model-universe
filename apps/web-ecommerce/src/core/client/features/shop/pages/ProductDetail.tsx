@@ -405,6 +405,31 @@ const ProductDetail = ({ initialProduct }: { initialProduct?: ProductDetailType 
                 </Link>
               </div>
             )}
+            {/* Own this model? Sell it, trade it in or pawn it, with this model and condition already chosen. */}
+            {!product.partnerId && (
+              <nav className="product-own-services" aria-label={t('ownServicesTitle')}>
+                <span>{t('ownServicesTitle')}</span>
+                <div>
+                  {(
+                    [
+                      ['sell', 'ownSell'],
+                      ['trade', 'ownTrade'],
+                      ['pawn', 'ownPawn'],
+                    ] as const
+                  ).map(([service, label]) => {
+                    const target = `/services/${service}?mau=${unit.id}`;
+                    return (
+                      <Link
+                        key={service}
+                        href={user ? target : `/auth/signin?redirect=${encodeURIComponent(target)}`}
+                      >
+                        {t(label)}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </nav>
+            )}
             {!inStock && (
               <p className="detail-restock-hint mt-3">
                 <PromoIcon name="info" size={14} />

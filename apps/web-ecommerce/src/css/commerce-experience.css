@@ -1921,6 +1921,59 @@
   outline: 2px solid var(--mu-emerald);
   outline-offset: 3px;
 }
+/* Own this model: sell, trade in or pawn it (the service forms open with this model and condition chosen). */
+.product-own-services {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--commerce-line);
+}
+.product-own-services > span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mu-ink);
+}
+.product-own-services > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.product-own-services a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--mu-line-strong);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mu-ink);
+  background: #fff;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.product-own-services a:hover {
+  border-color: var(--mu-navy-900);
+  background: var(--mu-fill);
+}
+.product-own-services a:focus-visible {
+  outline: 2px solid var(--mu-emerald);
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .product-own-services > div {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+  .product-own-services a {
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 6px;
+    text-align: center;
+  }
+}
 /* On a phone "My holds" goes under the hold's words (after the rules above, which set flex: 1). */
 @media (max-width: 767px) {
   .product-hold-entry {
