@@ -61,7 +61,7 @@
   color: #fff;
 }
 .finance-button.is-primary:hover {
-  background: #163652;
+  background: var(--mu-emerald-deep);
 }
 .finance-workspace button:disabled,
 .finance-dialog button:disabled {

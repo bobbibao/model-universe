@@ -312,13 +312,13 @@
   font-size: 16px;
   font-weight: 600;
   color: #fff;
-  background: var(--mu-navy-900);
+  background: var(--mu-emerald);
   transition:
     background-color var(--mu-hover) var(--mu-ease),
     opacity var(--mu-hover) var(--mu-ease);
 }
 .hold-submit:hover:not(:disabled) {
-  background: var(--mu-navy-950);
+  background: var(--mu-emerald-deep);
 }
 .hold-submit:disabled {
   opacity: 0.45;

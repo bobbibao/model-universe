@@ -1588,13 +1588,13 @@
   font-size: 16px;
   font-weight: 500;
   color: #fff;
-  background: var(--mu-navy-900);
+  background: var(--mu-emerald);
   transition:
     background-color var(--mu-hover) var(--mu-ease),
     transform var(--mu-hover) var(--mu-ease);
 }
 .lucky-wheel-button:hover:not(:disabled) {
-  background: var(--mu-navy-950);
+  background: var(--mu-emerald-deep);
   transform: translateY(-1px);
 }
 .lucky-wheel-button:active:not(:disabled) {
@@ -1700,12 +1700,12 @@
     border-color var(--mu-hover) var(--mu-ease);
 }
 .mission-grid li.is-ready button:not(:disabled) {
-  border-color: var(--mu-navy-900);
+  border-color: var(--mu-emerald);
   color: #fff;
-  background: var(--mu-navy-900);
+  background: var(--mu-emerald);
 }
 .mission-grid li.is-ready button:hover:not(:disabled) {
-  background: var(--mu-navy-950);
+  background: var(--mu-emerald-deep);
 }
 .mission-grid button:disabled {
   cursor: not-allowed;
@@ -2054,7 +2054,7 @@
   font-size: 16px;
   font-weight: 500;
   color: #fff;
-  background: var(--mu-navy-900);
+  background: var(--mu-emerald);
   transition:
     background-color var(--mu-hover) var(--mu-ease),
     border-color var(--mu-hover) var(--mu-ease),
@@ -2074,10 +2074,10 @@
 }
 .banner-cta:not(.is-secondary):hover,
 .home-banner > a.banner-copy:hover .banner-cta {
-  background: var(--mu-navy-950);
+  background: var(--mu-emerald-deep);
 }
 .banner-cta.is-secondary:hover {
-  border-color: var(--mu-navy-900);
+  border-color: var(--mu-emerald-deep);
 }
 .banner-cta .promo-icon {
   transition: transform var(--mu-hover) var(--mu-ease);

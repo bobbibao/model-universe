@@ -707,7 +707,7 @@
   font-weight: 600;
 }
 .product-bulk-primary {
-  background: #163652;
+  background: var(--mu-emerald);
   color: white;
 }
 .product-bulk-primary:disabled {

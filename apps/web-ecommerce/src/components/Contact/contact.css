@@ -475,11 +475,11 @@
   font-size: 16px;
   font-weight: 600;
   color: #fff;
-  background: var(--mu-navy-900);
+  background: var(--mu-emerald);
   transition: background-color var(--mu-hover) var(--mu-ease);
 }
 .ch-submit:hover {
-  background: var(--mu-navy-950);
+  background: var(--mu-emerald-deep);
 }
 .ch-submit:disabled {
   opacity: 0.6;

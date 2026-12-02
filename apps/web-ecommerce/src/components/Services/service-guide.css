@@ -37,7 +37,7 @@
   color: #fff;
 }
 .sg-button.is-primary:hover {
-  background: #102a43;
+  background: var(--mu-emerald-deep);
 }
 .sg-button.is-quiet {
   border-color: transparent;
@@ -776,10 +776,10 @@
 }
 .svx-button.is-primary {
   color: #fff;
-  background: var(--mu-navy-900);
+  background: var(--mu-emerald);
 }
 .svx-button.is-primary:hover {
-  background: var(--mu-navy-950);
+  background: var(--mu-emerald-deep);
 }
 .svx-button.is-primary svg {
   transition: transform var(--mu-hover) var(--mu-ease);
