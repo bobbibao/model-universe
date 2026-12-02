@@ -1723,4 +1723,17 @@ export const MIGRATIONS: Migration[] = [
       await ensureColumns(context.sequelize.getQueryInterface(), ProductModel, ['socialOverlay']);
     },
   },
+  {
+    // Orders wait for the shop's confirmation before their waybill is made (owner request 2026-12-02). Orders already
+    // past that point (shipped, delivered, cancelled, or with a waybill or a staff sale) count as confirmed.
+    name: '2026-12-03-66-order-confirmation',
+    up: async ({ context }) => {
+      await ensureColumns(context.sequelize.getQueryInterface(), OrderModel, ['confirmedAt', 'confirmedByUserId']);
+      await context.sequelize.query(`
+        UPDATE "order" o SET "confirmedAt" = COALESCE(o."updatedAt", o."createdAt")
+        WHERE o."confirmedAt" IS NULL AND (
+          o.status <> 'PROCESSING' OR o."createdByUserId" IS NOT NULL
+          OR EXISTS (SELECT 1 FROM order_shipment s WHERE s."orderId" = o.id))`);
+    },
+  },
 ];

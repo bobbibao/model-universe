@@ -60,6 +60,15 @@ export default function OrderDetail() {
       setBusy(false);
     }
   };
+  const confirmOrder = async () => {
+    setBusy(true);
+    const result = await OrderApi.confirmOrders([orderId]);
+    if (result?.confirmed.length) {
+      const fresh = (await Api.get(`/admin/orders/${orderId}`)).data;
+      if (fresh) setOrder(fresh);
+    }
+    setBusy(false);
+  };
   const collect = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -124,6 +133,30 @@ export default function OrderDetail() {
             <h2 className="text-xl font-bold">{t('fulfillment')}</h2>
             <OrderStatusBadge status={order.status} />
             <p className="mu-note">{t('updated', { date: new Date(order.updatedAt).toLocaleString(locale) })}</p>
+            {/* The shop confirms the order before its waybill is made; the customer already sees it being prepared. */}
+            {order.status === 'PROCESSING' && !order.confirmedAt && (
+              <div className="space-y-2 rounded-md border border-dashed border-warning p-3 text-sm">
+                <p className="font-semibold">Chờ xác nhận</p>
+                <p className="mu-note">
+                  {(order.prepaidVnd || 0) < (order.upfrontDueVnd || 0)
+                    ? 'Đơn đang chờ khách chuyển khoản trước; xác nhận được sau khi nhận đủ tiền.'
+                    : order.cancelRequest?.status === 'PENDING'
+                      ? 'Khách đang yêu cầu huỷ: xử lý yêu cầu huỷ trước.'
+                      : 'Kiểm tra hàng và thông tin giao. Xác nhận xong, vận đơn được tạo tự động cho đơn giao tận nơi.'}
+                </p>
+                <button
+                  className="mu-button w-full"
+                  disabled={
+                    busy ||
+                    (order.prepaidVnd || 0) < (order.upfrontDueVnd || 0) ||
+                    order.cancelRequest?.status === 'PENDING'
+                  }
+                  onClick={() => void confirmOrder()}
+                >
+                  Xác nhận đơn
+                </button>
+              </div>
+            )}
             {next && (
               <button className="mu-button w-full" disabled={blocked} onClick={() => setPendingStatus(next)}>
                 {t('advance', { status: checkout(`orderStatus.${next}`) })}

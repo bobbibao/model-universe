@@ -84,7 +84,12 @@ export default class OrderSyncService {
 
   private async missingWaybills() {
     const paid = await OrderModel.findAll({
-      where: { status: 'PROCESSING', fulfillmentMethod: 'COURIER_COD', prepaidVnd: { [Op.gt]: 0 } },
+      where: {
+        status: 'PROCESSING',
+        fulfillmentMethod: 'COURIER_COD',
+        prepaidVnd: { [Op.gt]: 0 },
+        confirmedAt: { [Op.ne]: null },
+      },
       order: [['id', 'ASC']],
       limit: 50,
     });

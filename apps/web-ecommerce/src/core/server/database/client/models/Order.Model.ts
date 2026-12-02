@@ -211,6 +211,14 @@ export default class OrderModel extends Model {
   @Column(DataType.TEXT)
   note?: string | null;
 
+  // The shop's confirmation (owner request 2026-12-02, as on TikTok Shop): a paid or COD order waits here until staff
+  // confirm it; only then is its waybill created. The customer sees the order as being prepared meanwhile.
+  @Column(DataType.DATE)
+  confirmedAt!: Date | null;
+
+  @Column(DataType.INTEGER)
+  confirmedByUserId!: number | null;
+
   // Set when the order becomes DELIVERED; the 30-day return window starts here.
   @Column(DataType.DATE)
   deliveredAt?: Date | null;

@@ -596,6 +596,10 @@ describe('deposit delivery and smart vouchers on disposable PostgreSQL', () => {
     expect((await payments.sync(order.id, userId)).paid).toBe(true);
     expect(await OrderPrepaymentModel.count({ where: { orderId: order.id } })).toBe(1);
     expect((await OrderModel.findByPk(order.id))!).toMatchObject({ prepaidVnd: order.total, paymentStatus: 'PAID' });
+    // Paid is not enough: the waybill waits for the shop's confirmation (as on TikTok Shop).
+    await realAutoCreate.call(fulfillment, order.id);
+    expect(await OrderShipmentModel.count({ where: { orderId: order.id } })).toBe(0);
+    expect(await orders.confirm([order.id], adminId)).toEqual({ confirmed: [order.id], refused: [] });
     await realAutoCreate.call(fulfillment, order.id);
     const shipment = (await OrderShipmentModel.findOne({ where: { orderId: order.id } }))!;
     expect(shipment).toMatchObject({ createdByUserId: null, codAmountVnd: 0 });

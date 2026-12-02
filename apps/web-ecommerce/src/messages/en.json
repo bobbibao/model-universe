@@ -637,7 +637,7 @@
       "PAID": "Paid"
     },
     "orderStatus": {
-      "PROCESSING": "Processing",
+      "PROCESSING": "Preparing",
       "SHIPPED": "Shipped",
       "DELIVERED": "Delivered",
       "CANCELLED": "Cancelled"

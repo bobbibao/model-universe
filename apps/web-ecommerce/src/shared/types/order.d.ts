@@ -53,6 +53,8 @@ export type Order = {
   paymentSource?: string | null;
   paymentPlan?: 'deposit' | 'full' | null;
   upfrontDueVnd?: number;
+  // Set when the shop confirmed the order; until then it waits in "Chờ xác nhận" (no waybill yet).
+  confirmedAt?: string | null;
   // While the upfront transfer is outstanding: amount, memo and the shop's receiving account (null if not set).
   transferInstructions?: {
     amountVnd: number;

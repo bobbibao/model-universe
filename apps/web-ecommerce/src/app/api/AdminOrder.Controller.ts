@@ -86,6 +86,23 @@ export default class AdminOrderController extends ApiBaseController {
     }
   }
 
+  // Confirm one or more orders waiting for the shop ({ orderIds }); returns which were confirmed and which refused why.
+  @Post('/confirm')
+  async confirm(req: Request, res: Response) {
+    try {
+      const service = await this.requireService<OrderService>();
+      const ids = Array.isArray(req.body?.orderIds) ? req.body.orderIds.map((id: unknown) => toInteger(id) || 0) : [];
+      const result = await service.confirm(ids, req.user!.id);
+      return this.sendSuccess(
+        res,
+        result,
+        result.confirmed.length ? `Đã xác nhận ${result.confirmed.length} đơn hàng.` : undefined,
+      );
+    } catch (error) {
+      return this.handleError(res, error, 'Confirm orders');
+    }
+  }
+
   // Turn down the customer's cancellation request (approving it is cancelling with the reason customer_request).
   @Post('/:id/cancel-request/reject')
   async rejectCancel(req: Request, res: Response) {

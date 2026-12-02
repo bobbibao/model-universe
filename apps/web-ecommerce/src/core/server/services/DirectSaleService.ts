@@ -126,6 +126,9 @@ export default class DirectSaleService {
         {
           userId: data.customerId,
           createdByUserId: actorUserId,
+          // A sale staff make is confirmed by making it.
+          confirmedAt: new Date(),
+          confirmedByUserId: actorUserId,
           salesChannel: data.channel,
           directSale: { fulfillment: data.fulfillment, payment: data.payment },
           directSaleKey: key,

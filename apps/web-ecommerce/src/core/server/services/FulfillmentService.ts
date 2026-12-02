@@ -350,6 +350,8 @@ export default class FulfillmentService {
   async autoCreateShipment(orderId: number) {
     const order = await OrderModel.findByPk(orderId);
     if (!order || order.fulfillmentMethod !== 'COURIER_COD' || order.status !== 'PROCESSING') return null;
+    // Only once the shop confirmed the order (OrderService.confirm), never straight from the payment.
+    if (!order.confirmedAt) return null;
     const origin = await this.shipping.origin();
     if (origin && origin.autoCreate === false) return null;
     if (!(await this.missingParcels(orderId)).length) return null;
@@ -520,6 +522,9 @@ export default class FulfillmentService {
         }
         if (order.fulfillmentMethod !== 'COURIER_COD')
           throw HttpError.conflict('Only courier delivery orders get a waybill.');
+        // Staff making the waybill by hand confirm the order with it.
+        if (!order.confirmedAt && actorUserId !== null)
+          await order.update({ confirmedAt: new Date(), confirmedByUserId: actorUserId }, { transaction });
         if (!this.depositVerified(order))
           throw HttpError.conflict(
             'Verify at least the 10% deposit before creating the waybill.',

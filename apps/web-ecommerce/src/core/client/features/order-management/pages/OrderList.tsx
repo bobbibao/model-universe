@@ -45,6 +45,13 @@ const paymentLabel = (order: Order) =>
         ? 'Chưa thu đủ'
         : 'Chờ xác nhận';
 
+// Waiting for the shop's confirmation: in progress, upfront transfer received, no cancellation request open.
+const waitingConfirmation = (order: Order) =>
+  order.status === 'PROCESSING' &&
+  !order.confirmedAt &&
+  (order.prepaidVnd ?? 0) >= (order.upfrontDueVnd ?? 0) &&
+  order.cancelRequest?.status !== 'PENDING';
+
 export default function OrderList() {
   const router = useRouter(),
     ref = useRef<HTMLDivElement>(null),
@@ -59,6 +66,7 @@ export default function OrderList() {
     [search, setSearch] = useState('');
   const [statuses, setStatuses] = useState<OrderStatus[]>([]),
     [channels, setChannels] = useState<string[]>([]);
+  const [confirming, setConfirming] = useState(false);
   const [attention, setAttention] = useState(''),
     [page, setPage] = useState(1),
     [refresh, setRefresh] = useState(0);
@@ -69,7 +77,7 @@ export default function OrderList() {
     const status = params.get('status');
     const focus = params.get('attention');
     if (status && status in statusNames) setStatuses([status as OrderStatus]);
-    if (focus === 'unpaid' || focus === 'cancellation') setAttention(focus);
+    if (focus === 'unpaid' || focus === 'cancellation' || focus === 'to_confirm') setAttention(focus);
   }, []);
   useEffect(() => {
     setPage(1);
@@ -207,6 +215,7 @@ export default function OrderList() {
       render: (order) => (
         <div>
           <OrderStatusBadge status={order.status} />
+          {waitingConfirmation(order) && <span className="list-secondary-text list-warning-text">Chờ xác nhận</span>}
           {order.cancelRequest?.status === 'PENDING' && order.status !== 'CANCELLED' && (
             <span className="list-secondary-text list-warning-text">Khách yêu cầu huỷ</span>
           )}
@@ -229,7 +238,21 @@ export default function OrderList() {
   ];
   const count = (value: number | undefined) => value?.toLocaleString('vi-VN') ?? '—';
   const activeFilter =
-    attention === 'unpaid' ? 'Chưa thu đủ tiền' : attention === 'cancellation' ? 'Yêu cầu huỷ đang chờ' : undefined;
+    attention === 'unpaid'
+      ? 'Chưa thu đủ tiền'
+      : attention === 'cancellation'
+        ? 'Yêu cầu huỷ đang chờ'
+        : attention === 'to_confirm'
+          ? 'Chờ xác nhận'
+          : undefined;
+  const confirmable = orders.filter(waitingConfirmation);
+  const confirmAll = async () => {
+    if (!confirmable.length || confirming) return;
+    setConfirming(true);
+    await OrderApi.confirmOrders(confirmable.map((order) => order.id));
+    setConfirming(false);
+    setRefresh((value) => value + 1);
+  };
   return (
     <div
       ref={ref}
@@ -241,6 +264,15 @@ export default function OrderList() {
         failed={!statsLoading && !overview}
         onRetry={retry}
         items={[
+          {
+            label: 'Chờ xác nhận',
+            value: count(overview?.toConfirm),
+            hint: 'Đã thanh toán hoặc COD, chờ shop xác nhận để tạo vận đơn',
+            icon: 'shield',
+            tone: overview?.toConfirm ? 'warning' : undefined,
+            active: attention === 'to_confirm',
+            onClick: () => pick('to_confirm'),
+          },
           {
             label: 'Chờ xử lý',
             value: count(overview?.processing),
@@ -337,6 +369,11 @@ export default function OrderList() {
                   Xoá lọc
                 </button>
               ) : null}
+              {attention === 'to_confirm' && confirmable.length > 0 && (
+                <button type="button" className="catalog-create-button" disabled={confirming} onClick={confirmAll}>
+                  {confirming ? 'Đang xác nhận…' : `Xác nhận ${confirmable.length} đơn trên trang`}
+                </button>
+              )}
               <Link href="/admin/orders/new" className="catalog-create-button">
                 + Tạo đơn
               </Link>

@@ -14,6 +14,7 @@ import './attention-board.css';
 // link to the list already filtered. A count that failed to load shows "—", never a made-up zero.
 type Counts = {
   processing?: number;
+  toConfirm?: number;
   shipping?: number;
   unpaidOrders?: number;
   receivableVnd?: number;
@@ -67,6 +68,7 @@ export default function AttentionBoard({ en }: { en: boolean }) {
       : undefined;
     setCounts({
       processing: orders?.processing,
+      toConfirm: orders?.toConfirm,
       shipping: orders?.shipping,
       unpaidOrders: orders?.unpaidOrders,
       receivableVnd: orders?.receivableVnd,
@@ -88,6 +90,14 @@ export default function AttentionBoard({ en }: { en: boolean }) {
   }, [load]);
 
   const tiles: Tile[] = [
+    {
+      key: 'toConfirm',
+      icon: 'orders',
+      label: en ? 'Orders to confirm' : 'Đơn chờ xác nhận',
+      hint: () => (en ? 'Paid or COD; confirm to create the waybill' : 'Đã thanh toán hoặc COD, xác nhận để tạo vận đơn'),
+      href: '/admin/orders?attention=to_confirm',
+      urgent: true,
+    },
     {
       key: 'processing',
       icon: 'orders',

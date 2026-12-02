@@ -46,6 +46,17 @@ export default class OrderApi {
     }
   }
 
+  // Confirm orders waiting for the shop; the server answers which were confirmed and which were refused, and why.
+  static async confirmOrders(
+    orderIds: number[],
+  ): Promise<{ confirmed: number[]; refused: { id: number; reason: string }[] } | undefined> {
+    try {
+      return (await Api.post('/admin/orders/confirm', { orderIds })).data;
+    } catch {
+      return undefined;
+    }
+  }
+
   static async confirmCollection(
     orderId: number,
     input: { amountVnd: number; externalReference: string; reason: string; moneyVerified: boolean },

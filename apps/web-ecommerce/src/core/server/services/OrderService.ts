@@ -1,4 +1,4 @@
-import { orderOutstandingSql } from './AdminListOverviewService';
+import { TO_CONFIRM_SQL, orderOutstandingSql } from './AdminListOverviewService';
 /* eslint-disable @typescript-eslint/no-var-requires -- Resolve mutually dependent workflow services only when an operation runs. */
 import { effectiveItemType } from '../../../shared/condition-tree';
 import CatalogTreeService from './catalog/CatalogTreeService';
@@ -1041,9 +1041,12 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
     // remittance; that step then finalizes the voucher, promotions and loyalty points like the branch below.
     const delivered = nextStatus === 'DELIVERED';
     const settledOnDelivery = delivered && !order.requiresCollectionConfirmation;
+    // Shipping or handing over an order the shop never confirmed confirms it.
+    const confirming = (nextStatus === 'SHIPPED' || delivered) && !order.confirmedAt;
     await order.update(
       {
         status: nextStatus,
+        ...(confirming ? { confirmedAt: new Date(), confirmedByUserId: actorUserId ?? null } : {}),
         ...(delivered
           ? {
               ...(settledOnDelivery ? { paymentStatus: 'PAID' } : {}),
@@ -1213,6 +1216,37 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
     return this.getForUser(userId, orderId);
   }
 
+  // Staff confirm orders (owner request 2026-12-02, as on TikTok Shop): a new order waits in "Chờ xác nhận" while the
+  // customer already sees it being prepared and its stock is held; confirming is what lets the waybill be made
+  // (automatically for a paid courier order, right after this). An order still waiting for its upfront transfer, with
+  // a cancellation request open, or no longer in progress cannot be confirmed. Confirming twice changes nothing.
+  async confirm(orderIds: number[], actorUserId: number) {
+    const ids = [...new Set(orderIds.filter((id) => Number.isSafeInteger(id) && id > 0))].slice(0, 100);
+    if (!ids.length) throw HttpError.badRequest('Chọn ít nhất một đơn hàng để xác nhận.');
+    const confirmed: number[] = [];
+    const refused: { id: number; reason: string }[] = [];
+    for (const id of ids) {
+      try {
+        await DatabaseProvider.getInstance().transaction(async (transaction) => {
+          const order = await OrderModel.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE });
+          if (!order) throw HttpError.notFound('Không tìm thấy đơn hàng.');
+          if (order.confirmedAt) return;
+          if (order.status !== 'PROCESSING') throw HttpError.conflict('Đơn không còn ở trạng thái đang xử lý.');
+          if (order.cancelRequest?.status === 'PENDING')
+            throw HttpError.conflict('Khách đang yêu cầu huỷ đơn: hãy xử lý yêu cầu huỷ trước.');
+          if (order.prepaidVnd < order.upfrontDueVnd)
+            throw HttpError.conflict('Đơn chưa nhận đủ tiền khách phải chuyển trước.');
+          await order.update({ confirmedAt: new Date(), confirmedByUserId: actorUserId }, { transaction });
+        });
+        confirmed.push(id);
+      } catch (error) {
+        refused.push({ id, reason: (error as Error).message });
+      }
+    }
+    for (const id of confirmed) OrderService.afterUpfrontPayment(id);
+    return { confirmed, refused };
+  }
+
   // Staff turn down a customer's cancellation request (the order goes on as planned; the customer is told why).
   async rejectCancelRequest(orderId: number, actorUserId: number, data: Record<string, unknown>) {
     const note = asTrimmedString(data.note);
@@ -1286,6 +1320,7 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
     );
     if (statuses.length) conditions.push({ status: { [Op.in]: statuses } });
     if (attention === 'unpaid') conditions.push(literal(`${orderOutstandingSql('OrderModel')} > 0`));
+    if (attention === 'to_confirm') conditions.push(literal(TO_CONFIRM_SQL('"OrderModel"')));
     if (attention === 'cancellation')
       conditions.push(
         literal(`"OrderModel".status <> 'CANCELLED' AND "OrderModel"."cancelRequest"->>'status' = 'PENDING'`),
