@@ -521,6 +521,9 @@ export default class ReservationService {
           ...shipping,
           userId: row.userId,
           status: 'PROCESSING',
+          // Staff confirm the delivery request, which confirms the order.
+          confirmedAt: new Date(),
+          confirmedByUserId: actorUserId,
           paymentMethod: 'COD',
           paymentPlan: row.paidVnd === row.totalVnd ? 'full' : 'deposit',
           upfrontDueVnd: row.paidVnd,

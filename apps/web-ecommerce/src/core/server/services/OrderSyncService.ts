@@ -1,4 +1,4 @@
-import { Op } from 'sequelize';
+import { Op, literal } from 'sequelize';
 import CheckoutSessionModel from '../database/client/models/CheckoutSession.Model';
 import OrderModel from '../database/client/models/Order.Model';
 import OrderPaymentLinkModel from '../database/client/models/OrderPaymentLink.Model';
@@ -12,6 +12,12 @@ import { paymentsEnabled } from './PaymentConfig';
 import { superAiConfigured } from './delivery/SuperAiClient';
 import OrderService from './OrderService';
 import { CANCEL_REQUEST_HOURS } from '../../../shared/cancellation';
+import { TO_CONFIRM_SQL } from './AdminListOverviewService';
+import NotificationDispatchService from './NotificationDispatchService';
+import { adminOrderUrl } from './delivery/Messages';
+import { linkTelegramGroup } from './delivery/TelegramClient';
+import { transferMemo } from '../../../shared/payment';
+import { formatVND } from '../../../shared/server/utils/utils';
 
 const MINUTE = 60_000;
 
@@ -23,6 +29,7 @@ const MINUTE = 60_000;
 //   4. Live waybills on the road: SuperAI's status is read back (each at most every 15 minutes).
 //   5. Unpaid orders past their payment deadline are cancelled and their stock released (payOS asked once more first).
 //   6. Cancellation requests staff left unanswered for CANCEL_REQUEST_HOURS are approved (refund flagged for staff).
+//   7. Orders waiting too long for the shop's confirmation remind the staff (Telegram and the admin).
 // Every step is idempotent and limited per run; a failure is logged and retried on the next run.
 export default class OrderSyncService {
   private static lastWaybillAttempt = new Map<number, number>();
@@ -35,6 +42,8 @@ export default class OrderSyncService {
       ['carrier statuses', () => this.carrierStatuses()],
       ['payment deadlines', () => this.paymentDeadlines()],
       ['cancellation requests', () => this.cancellationRequests()],
+      ['confirmation reminders', () => this.confirmationReminders()],
+      ['telegram group', () => linkTelegramGroup()],
     ];
     for (const [name, step] of steps) {
       try {
@@ -131,6 +140,41 @@ export default class OrderSyncService {
       if ((await orders.systemCancel(order.id, 'payment_timeout', 'Quá hạn thanh toán')) && paymentsEnabled())
         await payments.cancelOrderLinks(order.id, 'Order payment deadline passed');
     }
+  }
+
+  // Orders waiting for the shop's confirmation longer than ORDER_CONFIRM_ALERT_MINUTES (default 60): the shop is
+  // reminded once (Telegram and the admin's live alerts), and once more after a day.
+  private async confirmationReminders() {
+    const minutes = Math.max(5, Number(process.env.ORDER_CONFIRM_ALERT_MINUTES?.trim()) || 60);
+    const waiting = await OrderModel.findAll({
+      where: {
+        [Op.and]: [
+          literal(TO_CONFIRM_SQL('"OrderModel"')),
+          { createdAt: { [Op.lt]: new Date(Date.now() - minutes * MINUTE) } },
+        ],
+      },
+      order: [['createdAt', 'ASC']],
+      limit: 30,
+    });
+    const notices = new NotificationDispatchService();
+    const waited = (hours: number) =>
+      hours >= 24 ? `${Math.floor(hours / 24)} ngày` : hours >= 1 ? `${Math.floor(hours)} giờ` : `${Math.round(hours * 60)} phút`;
+    for (const order of waiting) {
+      const hours = (Date.now() - order.createdAt.getTime()) / (60 * MINUTE);
+      const stage = hours >= 24 ? 'day' : 'first';
+      await notices.alertAdmins({
+        kind: 'confirmation_overdue',
+        orderId: order.id,
+        dedupeKey: `order:${order.id}:confirm-overdue:${stage}`,
+        title: `Đơn #${transferMemo(order.id)} chờ xác nhận ${waited(hours)}`,
+        content: [
+          `Khách: ${order.recipientName || 'Khách hàng'} · ${formatVND(order.total)}`,
+          'Khách đang thấy đơn "Đang chuẩn bị hàng". Hãy kiểm tra và xác nhận để tạo vận đơn.',
+          `Xem đơn: ${adminOrderUrl(order.id)}`,
+        ].join('\n'),
+      });
+    }
+    if (waiting.length) notices.dispatchSoon();
   }
 
   private async cancellationRequests() {

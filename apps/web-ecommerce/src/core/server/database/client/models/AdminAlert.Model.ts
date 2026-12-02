@@ -12,6 +12,8 @@ export type AdminAlertKind =
   | 'meeting_change_requested'
   | 'payment_problem'
   | 'cancel_requested'
+  | 'order_placed' // a customer placed an order (Telegram and the admin's live alerts)
+  | 'confirmation_overdue' // an order waited too long for the shop's confirmation
   | 'refund_due'
   | 'promotion_reconciliation'; // the nightly promotion reconciliation found problems
 

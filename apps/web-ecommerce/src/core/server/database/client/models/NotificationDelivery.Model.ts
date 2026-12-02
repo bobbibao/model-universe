@@ -1,6 +1,6 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
 
-export type DeliveryChannel = 'email' | 'zalo' | 'zns';
+export type DeliveryChannel = 'email' | 'zalo' | 'zns' | 'telegram';
 export type DeliveryStatus = 'pending' | 'sent' | 'failed' | 'skipped' | 'cancelled';
 
 // One outbound message (an email to a customer, a Zalo message to the shop) for a customer notification or an admin

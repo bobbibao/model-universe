@@ -66,6 +66,7 @@ import {
   type CustomerCancelReason,
 } from '../../../shared/cancellation';
 import { siteUrl } from '../../../shared/server/utils/SiteUrl';
+import { formatVND } from '../../../shared/server/utils/utils';
 import { adminOrderUrl } from './delivery/Messages';
 
 // A waybill in one of these states has left the shop: the order can no longer be cancelled.
@@ -571,6 +572,9 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
     } catch (e) {
       Logger.ERROR('Failed to dispatch order confirmation email:', e);
     }
+    await OrderService.alertNewOrder(order).catch((error: unknown) =>
+      Logger.ERROR(`New order alert for ${order.id} failed:`, error),
+    );
 
     return order;
   }
@@ -1214,6 +1218,40 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
     });
     notices.dispatchSoon();
     return this.getForUser(userId, orderId);
+  }
+
+  // The shop's alert for a new order: who, how much, how it is paid and delivered, and what staff do next.
+  static async alertNewOrder(order: OrderModel) {
+    const items = (order.getDataValue('items') || []) as OrderItemModel[];
+    const count = items.reduce((sum, item) => sum + item.quantity, 0);
+    const waitingTransfer = order.prepaidVnd < order.upfrontDueVnd;
+    const payment = waitingTransfer
+      ? `Chờ khách chuyển khoản ${formatVND(order.upfrontDueVnd)}`
+      : order.prepaidVnd >= order.total
+        ? 'Đã thanh toán đủ'
+        : order.prepaidVnd > 0
+          ? `Đã cọc ${formatVND(order.prepaidVnd)}, thu COD ${formatVND(order.total - order.prepaidVnd)}`
+          : `COD ${formatVND(order.total)}`;
+    const notices = new NotificationDispatchService();
+    await notices.alertAdmins({
+      kind: 'order_placed',
+      orderId: order.id,
+      dedupeKey: `order:${order.id}:placed-alert`,
+      title: `Đơn mới #${transferMemo(order.id)} · ${formatVND(order.total)}`,
+      content: [
+        `Khách: ${order.recipientName || 'Khách hàng'}${order.phone ? ` · ${order.phone}` : ''}`,
+        `${count} mô hình: ${items
+          .slice(0, 3)
+          .map((item) => item.productName)
+          .filter(Boolean)
+          .join(', ')}${items.length > 3 ? '…' : ''}`,
+        `Thanh toán: ${payment}`,
+        `Nhận hàng: ${order.fulfillmentMethod === 'DIRECT_MEETING' ? 'tại showroom' : 'giao tận nơi'}`,
+        waitingTransfer ? 'Xác nhận đơn sau khi nhận đủ tiền.' : 'Việc tiếp theo: kiểm tra và xác nhận đơn.',
+        `Xem đơn: ${adminOrderUrl(order.id)}`,
+      ].join('\n'),
+    });
+    notices.dispatchSoon();
   }
 
   // Staff confirm orders (owner request 2026-12-02, as on TikTok Shop): a new order waits in "Chờ xác nhận" while the

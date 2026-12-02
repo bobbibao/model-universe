@@ -7,6 +7,8 @@ import UserModel from '../database/internal/models/User.Model';
 import HttpError from '../../../shared/server/utils/HttpError';
 import Logger from '../../../shared/server/utils/logger';
 import MailService from './MailService';
+import { sendTelegram, telegramChatId, telegramConfigured, telegramPayload } from './delivery/TelegramClient';
+import { adminOrderUrl } from './delivery/Messages';
 import { sendZaloText, sendZns, zaloMode, zaloRecipients, znsEnabled, znsPhone } from './delivery/ZaloClient';
 
 export const MAX_DELIVERY_ATTEMPTS = 3;
@@ -35,6 +37,10 @@ export interface AdminMessage {
 // The website inbox (always), the customer's email and the shop's Zalo/admin alerts. Rows are created inside the
 // business transaction, so a rolled-back change notifies nobody; messages go out after it commits (`dispatch`), and
 // failures are retried a few times by the background job without touching the order.
+// Admin alerts the staff's Telegram group receives: new orders, orders waiting too long for confirmation, and
+// cancellation requests (owner request 2026-12-02).
+export const TELEGRAM_KINDS: AdminAlertKind[] = ['order_placed', 'confirmation_overdue', 'cancel_requested'];
+
 export default class NotificationDispatchService {
   private mail = new MailService();
 
@@ -98,6 +104,23 @@ export default class NotificationDispatchService {
       transaction,
     });
     if (!created) return alert;
+    // Order alerts also go to the staff's Telegram group, with a button that opens the order in the admin.
+    if (TELEGRAM_KINDS.includes(message.kind) && telegramConfigured()) {
+      const lines = message.content.split('\n').filter((line) => line && !line.startsWith('Xem đơn:'));
+      const link = message.orderId ? { text: 'Mở đơn hàng', url: adminOrderUrl(message.orderId) } : undefined;
+      await NotificationDeliveryModel.create(
+        {
+          channel: 'telegram',
+          scheduledAt: new Date(),
+          sourceType: 'admin_alert',
+          sourceId: alert.id,
+          recipient: telegramChatId(),
+          subject: message.title,
+          body: JSON.stringify(telegramPayload(telegramChatId(), message.title, lines, link)),
+        },
+        { transaction },
+      );
+    }
     const recipients = zaloMode() === 'live' ? zaloRecipients() : ['admin-alert-list'];
     for (const recipient of recipients)
       await NotificationDeliveryModel.create(
@@ -165,7 +188,9 @@ export default class NotificationDispatchService {
         return;
       }
       const result =
-        row.channel === 'zns'
+        row.channel === 'telegram'
+          ? await sendTelegram(JSON.parse(row.body) as Record<string, unknown>)
+          : row.channel === 'zns'
           ? await sendZns(row.recipient, JSON.parse(row.body) as Record<string, string>, `delivery-${row.id}`)
           : await sendZaloText(row.recipient, row.body);
       await row.update(

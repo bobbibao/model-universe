@@ -6,6 +6,7 @@ import { usePathname } from '@/i18n/navigation';
 import Sidebar from '@/components/Sidebar';
 import Header from '@/components/Header';
 import AdminAssistant from '@/components/Admin/AdminAssistant';
+import LiveOrderAlerts from '@/components/Admin/LiveOrderAlerts';
 
 export default function DefaultLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -76,6 +77,7 @@ export default function DefaultLayout({ children }: { children: React.ReactNode 
           <div className="admin-page">{children}</div>
         </main>
         <AdminAssistant />
+        <LiveOrderAlerts />
       </div>
     </div>
   );

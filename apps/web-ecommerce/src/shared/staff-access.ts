@@ -33,6 +33,8 @@ export const STAFF_API_RULES: StaffRule[] = [
   },
   { methods: ['PUT'], path: /^\/admin\/contacts\/\d+\/status$/ },
   { methods: READ, path: /^\/admin\/pricing\/alerts$/ },
+  // The admin's live order alerts (new orders, waiting for confirmation, cancellation requests).
+  { methods: READ, path: /^\/admin\/live-alerts$/ },
   { methods: READ, path: /^\/admin\/shipping\/(print-queue|print-batches)(\/.*)?$/ },
   { methods: ['POST'], path: /^\/admin\/shipping\/print-batches$/ },
 ];
