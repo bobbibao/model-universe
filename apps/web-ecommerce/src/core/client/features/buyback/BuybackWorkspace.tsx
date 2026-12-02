@@ -248,7 +248,7 @@ export default function BuybackWorkspace({
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
-                  <span>📋 Yêu cầu của bạn</span>
+                  <span>Yêu cầu của bạn</span>
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
                       activeViewTab === 'requests'
@@ -269,7 +269,7 @@ export default function BuybackWorkspace({
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
-                  <span>➕ {mode === 'trade' ? 'Tạo yêu cầu Trade' : 'Gửi yêu cầu Thu mua'}</span>
+                  <span>{mode === 'trade' ? 'Tạo yêu cầu Trade' : 'Gửi yêu cầu Thu mua'}</span>
                 </button>
               </div>
 
@@ -608,7 +608,7 @@ export default function BuybackWorkspace({
                               : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
                           }`}
                         >
-                          <span>📋 Thông số mô hình</span>
+                          <span>Thông số mô hình</span>
                         </button>
 
                         <button

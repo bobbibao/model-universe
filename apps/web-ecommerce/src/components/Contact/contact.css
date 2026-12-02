@@ -626,7 +626,7 @@
   padding: 0 20px 0 8px;
   border-radius: 999px;
   /* Deep emerald: white 14px text needs 4.5:1, which the brighter call green (3.8:1) missed. */
-  background: var(--mu-emerald-deep, #0b6e52);
+  background: var(--mu-emerald-deep, #066a4c);
   color: #fff;
   font-size: 14px;
   font-weight: 600;
@@ -663,7 +663,7 @@
   border: 1px solid #ebebe6;
   border-radius: 20px;
   background: #fff;
-  box-shadow: 0 18px 48px #121c2e30;
+  box-shadow: 0 18px 48px #102a4330;
   min-width: 240px;
 }
 .ch-fab-menu a {
@@ -672,7 +672,7 @@
   gap: 12px;
   padding: 8px 10px;
   border-radius: 14px;
-  color: #121c2e;
+  color: #102a43;
 }
 .ch-fab-menu a:hover {
   background: #f8f8f6;
@@ -746,10 +746,10 @@
   background: #fff;
   font-size: 13px;
   font-weight: 600;
-  color: #121c2e;
+  color: #102a43;
 }
 .ch-pill:hover {
-  border-color: #182844;
+  border-color: #163652;
   color: var(--mu-accent-ink);
 }
 .ch-pill .ch-pill-phone {

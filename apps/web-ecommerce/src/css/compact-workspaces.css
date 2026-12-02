@@ -34,7 +34,7 @@ html:has(.compact-admin-product-page, .compact-admin-catalog-page, .compact-admi
   white-space: nowrap;
 }
 .workspace-tablist > button[aria-selected='true'] {
-  color: var(--admin-accent, #182844);
+  color: var(--admin-accent, #163652);
   border-bottom-color: currentColor;
   background: var(--admin-soft, #f4f4f2);
 }
@@ -483,7 +483,7 @@ html:has(.compact-admin-product-page, .compact-admin-catalog-page, .compact-admi
   margin: 0;
   border-color: var(--admin-accent);
   background: var(--admin-surface);
-  box-shadow: 0 8px 32px #101c3126;
+  box-shadow: 0 8px 32px #102a4326;
   border-radius: 12px;
   padding: 8px 12px;
   gap: 8px;

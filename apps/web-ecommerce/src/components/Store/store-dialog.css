@@ -10,7 +10,7 @@
   border-radius: var(--mu-r-panel);
   color: var(--mu-ink);
   background: var(--mu-surface);
-  box-shadow: 0 24px 64px rgb(10 19 34 / 0.24);
+  box-shadow: 0 24px 64px rgb(16 42 67 / 0.24);
   font-family: var(--mu-font);
 }
 .store-dialog[open] {
@@ -19,7 +19,7 @@
   animation: store-dialog-in 280ms var(--mu-ease);
 }
 .store-dialog::backdrop {
-  background: rgb(10 19 34 / 0.56);
+  background: rgb(16 42 67 / 0.56);
   animation: store-dialog-fade 200ms ease-out;
 }
 .store-dialog-head {

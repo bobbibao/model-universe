@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
       'Mua bán mô hình lắp ráp Gunpla, Mecha, Robot, kit Trung Quốc New & 2hand. Thu mua, trade, cầm cố, hỗ trợ lắp ráp. Gò Vấp, TP.HCM, COD toàn quốc.',
     start_url: '/vi',
     display: 'standalone',
-    background_color: '#0a0d14',
+    background_color: '#102a43',
     theme_color: '#3b82f6',
     lang: 'vi',
     icons: [

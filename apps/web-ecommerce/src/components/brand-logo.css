@@ -5,7 +5,7 @@
   flex-shrink: 0;
   align-items: center;
   gap: calc(var(--brand-mark, 36px) * 0.26);
-  color: var(--mu-navy-900, #101c31);
+  color: var(--mu-navy-900, #102a43);
 }
 .brand-logo-mark {
   display: block;

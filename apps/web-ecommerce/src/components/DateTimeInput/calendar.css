@@ -5,7 +5,7 @@
   --dt-ink: var(--admin-ink, #17243b);
   --dt-muted: var(--admin-muted, #78849b);
   --dt-line: var(--admin-line, #dfe5ef);
-  --dt-accent: var(--admin-accent, #182844);
+  --dt-accent: var(--admin-accent, #163652);
   color: var(--dt-ink);
 }
 .dark .dt-calendar,
@@ -51,11 +51,11 @@
   min-height: 0;
   border: 0;
   border-radius: 8px;
-  color: var(--admin-accent, #182844);
+  color: var(--admin-accent, #163652);
   background: transparent;
 }
 .dt-input-control > .dt-open:hover {
-  background: color-mix(in srgb, var(--admin-accent, #182844) 10%, transparent);
+  background: color-mix(in srgb, var(--admin-accent, #163652) 10%, transparent);
 }
 .dt-open:disabled {
   opacity: 0.4;
@@ -307,7 +307,7 @@
 .dt-calendar input:focus-visible,
 .dt-calendar select:focus-visible,
 .dt-open:focus-visible {
-  outline: 2px solid var(--dt-accent, #182844);
+  outline: 2px solid var(--dt-accent, #163652);
   outline-offset: 2px;
 }
 @media (max-width: 420px) {

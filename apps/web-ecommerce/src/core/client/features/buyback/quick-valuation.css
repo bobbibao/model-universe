@@ -1,9 +1,9 @@
 /* Quick valuation of a service page: the steps (model, trade item, condition), the result panel and the manual route. */
 .qv {
-  --qv-ink: #0a1322;
+  --qv-ink: #102a43;
   --qv-muted: #636e84;
   --qv-line: #ecece6;
-  --qv-accent: #182844;
+  --qv-accent: #163652;
   --qv-accent-soft: #f6f6f4;
   --qv-gold: #b7791f;
   display: grid;
@@ -14,7 +14,7 @@
   border-radius: 22px;
   background:
     radial-gradient(120% 80% at 100% 0%, #f8f8f7 0%, transparent 55%), linear-gradient(180deg, #fff 0%, #fcfbfe 100%);
-  box-shadow: 0 18px 50px -32px #101c3155;
+  box-shadow: 0 18px 50px -32px #102a4355;
   color: var(--qv-ink);
 }
 .qv-kicker {
@@ -124,7 +124,7 @@
   border-radius: 16px;
   background: #fff;
   color: var(--qv-ink);
-  box-shadow: 0 12px 30px -24px #101c3155;
+  box-shadow: 0 12px 30px -24px #102a4355;
 }
 .qv-result.is-ready {
   border-color: #d8d8cd;
@@ -361,7 +361,7 @@
     border: 1px solid #d8d8cd;
     border-radius: 12px;
     background: #fffffffa;
-    box-shadow: 0 8px 30px #101c3126;
+    box-shadow: 0 8px 30px #102a4326;
     color: var(--qv-ink);
     text-align: left;
     backdrop-filter: blur(12px);
@@ -396,7 +396,7 @@
   min-height: 48px;
   margin-top: 4px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #9ca5b7 0%, #182844 100%);
+  background: linear-gradient(135deg, #9ca5b7 0%, #163652 100%);
   color: #fff;
   font-size: 15px;
   font-weight: 600;
@@ -509,8 +509,8 @@
 }
 .cc-box input:focus {
   outline: none;
-  border-color: #182844;
-  box-shadow: 0 0 0 4px #1828441f;
+  border-color: #163652;
+  box-shadow: 0 0 0 4px #1636521f;
 }
 .cc-caret {
   position: absolute;
@@ -542,7 +542,7 @@
   border: 1px solid #ecece6;
   border-radius: 14px;
   background: #fff;
-  box-shadow: 0 24px 48px -20px #101c3140;
+  box-shadow: 0 24px 48px -20px #102a4340;
   animation: qv-rise 0.16s ease-out;
 }
 .cc-list li[role='option'] {
@@ -673,10 +673,10 @@
   align-items: center;
   gap: 14px;
   padding: 10px 12px;
-  border: 1px solid #182844;
+  border: 1px solid #163652;
   border-radius: 14px;
   background: #fff;
-  box-shadow: 0 0 0 4px #18284412;
+  box-shadow: 0 0 0 4px #16365212;
   animation: qv-rise 0.2s ease-out;
 }
 .cc-change {
@@ -826,7 +826,7 @@
     color 0.15s;
 }
 .sb-segment button[aria-checked='true'] {
-  background: #0a1322;
+  background: #102a43;
   color: #fff;
 }
 .sb-row-price {
@@ -949,7 +949,7 @@
 }
 .sb-custom-name input:focus {
   border-color: var(--qv-accent);
-  box-shadow: 0 0 0 3px #18284412;
+  box-shadow: 0 0 0 3px #16365212;
 }
 .sb-add-model {
   position: relative;
@@ -1133,20 +1133,20 @@
 }
 .service-condition-custom {
   --control-surface: #fff;
-  --control-ink: #121c2e;
+  --control-ink: #102a43;
   --control-line: #e9e9e4;
-  --control-accent: #182844;
+  --control-accent: #163652;
   --control-soft: #f8f8f7;
 }
 .service-condition-custom .filter-multi-trigger:focus-visible {
   outline: none;
   border-color: var(--qv-accent);
-  box-shadow: 0 0 0 3px #18284418;
+  box-shadow: 0 0 0 3px #16365218;
 }
 .service-condition-tools > button:focus-visible {
   outline: none;
   border-color: var(--qv-accent);
-  box-shadow: 0 0 0 3px #18284418;
+  box-shadow: 0 0 0 3px #16365218;
 }
 .service-condition-selector [hidden] {
   display: none;
@@ -1190,7 +1190,7 @@
 .service-condition-other textarea:focus {
   border-color: var(--qv-accent);
   outline: none;
-  box-shadow: 0 0 0 3px #18284412;
+  box-shadow: 0 0 0 3px #16365212;
 }
 .service-condition-other .form-field-hint {
   margin-top: 6px;

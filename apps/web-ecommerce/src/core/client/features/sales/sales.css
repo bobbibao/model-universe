@@ -1,6 +1,6 @@
 .sale-zone {
   --sale-red: #db2447;
-  --sale-ink: #101c31;
+  --sale-ink: #102a43;
 }
 .sale-hero {
   position: relative;
@@ -11,7 +11,7 @@
   border-radius: 28px;
   background:
     radial-gradient(ellipse at 85% 0%, #ff617b55, transparent 55%),
-    linear-gradient(120deg, #0a1322, #101c31 65%, #b32447);
+    linear-gradient(120deg, #102a43, #102a43 65%, #b32447);
   color: #fff;
   box-shadow: 0 20px 60px #67223e15;
 }
@@ -147,9 +147,9 @@
   background: #fff;
 }
 .sale-tabs button[aria-pressed='true'] {
-  background: #101c31;
+  background: #102a43;
   color: #fff;
-  border-color: #101c31;
+  border-color: #102a43;
 }
 .sale-tabs button span {
   margin-left: 10px;
@@ -263,12 +263,12 @@
 }
 .sale-zone a:focus-visible,
 .sale-zone button:focus-visible {
-  outline: 3px solid #182844;
+  outline: 3px solid #163652;
   outline-offset: 4px;
 }
 .dark .sale-member-strip {
-  background: #0a1322;
-  border-color: #182844;
+  background: #102a43;
+  border-color: #163652;
 }
 .dark .sale-member-strip strong {
   color: #f5f5f3;
@@ -278,9 +278,9 @@
   color: #adb5c4;
 }
 .dark .sale-tabs button {
-  background: #0a1322;
+  background: #102a43;
   color: #f5f5f3;
-  border-color: #182844;
+  border-color: #163652;
 }
 @keyframes sale-pulse {
   50% {

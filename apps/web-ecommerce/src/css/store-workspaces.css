@@ -224,7 +224,7 @@
     border-top: 1px solid #eeeeea;
     background: #fffffff7;
     backdrop-filter: blur(14px);
-    box-shadow: 0 -8px 24px #121c2e12;
+    box-shadow: 0 -8px 24px #102a4312;
   }
   .cart-mobile-bar > div {
     display: grid;
@@ -360,7 +360,7 @@
   width: 16px;
   height: 16px;
   min-height: 0;
-  accent-color: #182844;
+  accent-color: #163652;
 }
 .cart-sidebar {
   display: grid;
@@ -519,7 +519,7 @@
   font-size: 12px;
 }
 .cart-member-benefit input {
-  accent-color: #182844;
+  accent-color: #163652;
   flex-shrink: 0;
 }
 .cart-promotion-panel .store-text-link {
@@ -669,7 +669,7 @@
 }
 .wishlist-card:hover {
   border-color: #d8d8cd;
-  box-shadow: 0 6px 22px #101c3109;
+  box-shadow: 0 6px 22px #102a4309;
 }
 .wishlist-photo {
   position: relative;
@@ -821,7 +821,7 @@
   border: 1px solid #ebebe5;
   border-radius: 15px;
   background: #fff;
-  box-shadow: 0 4px 16px #101c3106;
+  box-shadow: 0 4px 16px #102a4306;
 }
 .store-pagination-dock ol {
   display: flex;
@@ -847,13 +847,13 @@
   color: var(--mu-navy-800);
 }
 .store-pagination-dock button[aria-current='page'] {
-  background: #182844;
+  background: #163652;
   color: #fff;
   font-weight: 600;
-  box-shadow: 0 3px 8px #18284424;
+  box-shadow: 0 3px 8px #16365224;
 }
 .store-pagination-dock button[aria-current='page']:hover {
-  background: #182844;
+  background: #163652;
   color: #fff;
 }
 .store-pagination-dock button:disabled {
@@ -901,10 +901,10 @@
   }
 }
 .mu-shell .store-workspace {
-  --workspace-ink: #101c31;
+  --workspace-ink: #102a43;
   --workspace-muted: #657085;
   --workspace-line: #ebebe5;
-  --workspace-accent: #182844;
+  --workspace-accent: #163652;
   --workspace-soft: #f5f5f3;
   padding-block: 26px 48px;
 }

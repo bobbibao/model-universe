@@ -1,6 +1,6 @@
 /* Native scrolling keeps wheel, touch, keyboard and assistive technology behavior. */
 :root {
-  --scroll-thumb: #182844;
+  --scroll-thumb: #163652;
   --scroll-track: transparent;
   scrollbar-gutter: auto;
   scroll-padding-block: 100px 90px;
@@ -27,7 +27,7 @@
   border-radius: 12px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #182844;
+  background: #163652;
 }
 ::-webkit-scrollbar-corner {
   background: var(--scroll-track);
@@ -88,7 +88,7 @@ input:is([type='date'], [type='datetime-local'])::-webkit-calendar-picker-indica
   border-radius: 6px;
 }
 input:is([type='date'], [type='datetime-local'])::-webkit-calendar-picker-indicator:hover {
-  background-color: #18284420;
+  background-color: #16365220;
 }
 .marketing-schedule {
   padding: 20px;
@@ -165,7 +165,7 @@ input:is([type='date'], [type='datetime-local'])::-webkit-calendar-picker-indica
   right: 5px;
   width: 5px;
   border-radius: 20px;
-  background: rgb(16 28 49 / 0.38);
+  background: rgb(16 42 67 / 0.38);
   opacity: 0;
   transition:
     opacity 0.22s ease,
@@ -179,10 +179,10 @@ input:is([type='date'], [type='datetime-local'])::-webkit-calendar-picker-indica
 .mu-floating-scrollbar:is(:hover, :focus-visible, [data-dragging='true']) .mu-floating-scrollbar-thumb {
   width: 8px;
   opacity: 1;
-  background: rgb(16 28 49 / 0.55);
+  background: rgb(16 42 67 / 0.55);
 }
 .mu-floating-scrollbar:focus-visible {
-  outline: 2px solid #182844;
+  outline: 2px solid #163652;
   outline-offset: 1px;
 }
 .dark .mu-floating-scrollbar-thumb {

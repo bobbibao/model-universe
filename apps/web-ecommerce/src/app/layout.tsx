@@ -35,7 +35,7 @@ const uiFont = Be_Vietnam_Pro({
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#0a0d14',
+  themeColor: '#102a43',
 };
 
 export function generateMetadata(): Metadata {

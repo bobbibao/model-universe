@@ -55,8 +55,8 @@ const config: Config = {
         "gray-3": "#FAFAFA",
         whiten: "#F1F5F9",
         whiter: "#F5F7FD",
-        boxdark: "#142033",
-        "boxdark-2": "#090F1B",
+        boxdark: "#163652",
+        "boxdark-2": "#102A43",
         strokedark: "#2B3139",
         "form-strokedark": "#474D57",
         "form-input": "#2B3139",
@@ -74,14 +74,17 @@ const config: Config = {
         danger: "#D34053",
         warning: "#FFA70B",
         // Store palette (dark theme with a yellow accent)
+        // Brand palette: emerald actions with white text, dark navy grounds, champagne gold accent, cream page.
         brand: {
-          DEFAULT: "#5BE7F3",
-          hover: "#168796",
-          ink: "#202630",
+          DEFAULT: "#087F5B",
+          hover: "#066A4C",
+          ink: "#FFFFFF",
         },
+        gold: "#D4AF65",
+        cream: "#F5F1E8",
         store: {
-          DEFAULT: "#090F1B",
-          panel: "#142033",
+          DEFAULT: "#102A43",
+          panel: "#163652",
           card: "#2B3139",
           text: "#EAECEF",
           muted: "#848E9C",

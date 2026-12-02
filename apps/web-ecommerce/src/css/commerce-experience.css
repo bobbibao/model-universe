@@ -1,7 +1,7 @@
 /* MODEL UNIVERSE commerce layer. Reuses Collector Studio brand and operations tokens.
    Layout and interaction rules live here; business states stay with their features. */
 .mu-shell {
-  --commerce-accent: #182844;
+  --commerce-accent: #163652;
   --commerce-line: #e7e7e0;
   --commerce-soft: #f4f4f2;
 }
@@ -104,7 +104,7 @@
   font-size: 16px;
 }
 .product-tile:focus-within {
-  border-color: #182844;
+  border-color: #163652;
 }
 .mu-shell .product-tile-name {
   line-height: 1.5;
@@ -196,7 +196,7 @@
 .product-detail-brand {
   font-size: 12px;
   font-weight: 600;
-  color: #182844;
+  color: #163652;
 }
 .product-detail-brand span {
   color: var(--studio-muted);
@@ -262,11 +262,11 @@
   font-size: 15px;
   font-weight: 600;
   color: #fff;
-  background: var(--mu-navy-900);
+  background: var(--mu-emerald);
   transition: background-color 0.15s;
 }
 .mu-shell .product-add-button:hover {
-  background: var(--mu-navy-950);
+  background: var(--mu-emerald-deep);
 }
 .mu-shell .product-save-button {
   --heart: var(--mu-ink);
@@ -320,7 +320,7 @@
   font-weight: 600;
 }
 .product-purchase-feedback > svg {
-  color: #087b56;
+  color: #066a4c;
 }
 .product-story {
   display: grid;
@@ -424,7 +424,7 @@
   border-radius: 14px;
   background: #fffffff5;
   backdrop-filter: blur(16px);
-  box-shadow: 0 8px 40px #121c2e20;
+  box-shadow: 0 8px 40px #102a4320;
 }
 .product-dock > div {
   min-width: 0;
@@ -1078,7 +1078,7 @@
   transition: transform 200ms ease;
 }
 .product-tile-alert-btn .restock-alert-icon svg {
-  stroke: #182844 !important;
+  stroke: #163652 !important;
 }
 .product-tile-alert-btn .restock-alert-label {
   white-space: nowrap;
@@ -1089,9 +1089,9 @@
 .product-tile-alert-btn:hover,
 .product-tile-alert-btn:focus-visible {
   background: transparent !important;
-  border-color: #182844 !important;
+  border-color: #163652 !important;
   color: var(--mu-accent-ink) !important;
-  box-shadow: 0 1px 4px rgb(24 40 68 / 0.12) !important;
+  box-shadow: 0 1px 4px rgb(22 54 82 / 0.12) !important;
   transform: translateY(-1px);
 }
 .product-tile-alert-btn:hover .restock-alert-label,
@@ -1102,7 +1102,7 @@
 }
 .product-tile-alert-btn:hover .restock-alert-icon svg,
 .product-tile-alert-btn:focus-visible .restock-alert-icon svg {
-  stroke: #101c31 !important;
+  stroke: #102a43 !important;
 }
 .product-tile-alert-btn:hover .restock-alert-icon {
   transform: rotate(12deg) scale(1.08);
@@ -1169,7 +1169,7 @@
   transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .product-tile-cart-btn .product-tile-cart-icon svg {
-  stroke: #182844 !important;
+  stroke: #163652 !important;
 }
 .product-tile-cart-btn .product-tile-cart-text {
   white-space: nowrap;
@@ -1180,9 +1180,9 @@
 .product-tile-cart-btn:hover,
 .product-tile-cart-btn:focus-visible {
   background: transparent !important;
-  border-color: #182844 !important;
+  border-color: #163652 !important;
   color: var(--mu-accent-ink) !important;
-  box-shadow: 0 1px 4px rgb(24 40 68 / 0.12) !important;
+  box-shadow: 0 1px 4px rgb(22 54 82 / 0.12) !important;
   transform: translateY(-1px);
 }
 .product-tile-cart-btn:hover .product-tile-cart-text,
@@ -1193,7 +1193,7 @@
 }
 .product-tile-cart-btn:hover .product-tile-cart-icon svg,
 .product-tile-cart-btn:focus-visible .product-tile-cart-icon svg {
-  stroke: #101c31 !important;
+  stroke: #102a43 !important;
   transform: scale(1.08) rotate(-4deg);
 }
 .product-tile-cart-btn:active {
@@ -1259,9 +1259,9 @@
 .product-tile-footer .product-tile-action.product-tile-choose-btn:hover,
 .product-tile-footer .product-tile-action.product-tile-choose-btn:focus-visible {
   background: transparent !important;
-  border-color: #182844 !important;
+  border-color: #163652 !important;
   color: var(--mu-accent-ink) !important;
-  box-shadow: 0 1px 4px rgb(24 40 68 / 0.12) !important;
+  box-shadow: 0 1px 4px rgb(22 54 82 / 0.12) !important;
   transform: translateY(-1px);
 }
 .product-tile-footer .product-tile-action.product-tile-choose-btn:hover .product-tile-choose-text,
@@ -1323,12 +1323,12 @@
 }
 .product-service-strip svg {
   flex-shrink: 0;
-  color: var(--studio-ink, #121c2e);
+  color: var(--studio-ink, #102a43);
 }
 .product-service-strip strong {
   display: block;
   margin-bottom: 3px;
-  color: var(--studio-ink, #121c2e);
+  color: var(--studio-ink, #102a43);
   font-size: 12px;
   font-weight: 600;
 }
@@ -1770,14 +1770,14 @@
   min-height: 48px;
   padding: 12px 24px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #182844 0%, #182844 100%) !important;
-  border: 1px solid #101c31 !important;
+  background: linear-gradient(135deg, #163652 0%, #163652 100%) !important;
+  border: 1px solid #102a43 !important;
   color: #ffffff !important;
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgb(24 40 68 / 0.32);
+  box-shadow: 0 4px 16px rgb(22 54 82 / 0.32);
   transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .product-detail-alert-btn .restock-alert-icon {
@@ -1796,9 +1796,9 @@
   color: #ffffff !important;
 }
 .product-detail-alert-btn:hover {
-  background: linear-gradient(135deg, #182844 0%, #101c31 100%) !important;
+  background: linear-gradient(135deg, #163652 0%, #102a43 100%) !important;
   transform: translateY(-2px);
-  box-shadow: 0 6px 22px rgb(24 40 68 / 0.45);
+  box-shadow: 0 6px 22px rgb(22 54 82 / 0.45);
 }
 .product-detail-alert-btn:hover .restock-alert-icon {
   transform: rotate(15deg) scale(1.15);
@@ -1969,8 +1969,11 @@
   }
   .product-own-services a {
     justify-content: center;
-    min-height: 40px;
-    padding: 0 6px;
+    min-height: 44px;
+    padding: 4px 6px;
+    border-radius: var(--mu-r-control);
+    font-size: 12.5px;
+    line-height: 1.3;
     text-align: center;
   }
 }
@@ -2013,15 +2016,15 @@
   flex-shrink: 0;
 }
 .dark .mu-shell .product-hold-button {
-  background: #101c31;
-  border-color: #182844;
+  background: #102a43;
+  border-color: #163652;
   color: #f0f0eb;
 }
 .dark .mu-shell .product-hold-button:hover:enabled {
-  background: #182844;
+  background: #163652;
 }
 .dark .mu-shell .product-hold-button:disabled {
-  background: #121c2e;
+  background: #102a43;
   border-color: #424958;
   color: #a9afbb;
 }
@@ -2032,8 +2035,8 @@
   color: #e0e0d7;
 }
 .dark .hold-discovery-panel {
-  background: #101c31;
-  border-color: #101c31;
+  background: #102a43;
+  border-color: #102a43;
 }
 @media (max-width: 640px) {
   .hold-discovery-panel {

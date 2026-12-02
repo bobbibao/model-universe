@@ -46,7 +46,7 @@
   width: 17px;
   height: 17px;
   margin-top: 1px;
-  accent-color: #182844;
+  accent-color: #163652;
 }
 .service-form-agree details {
   padding-left: 25px;
@@ -122,7 +122,7 @@
   border-color: #bfc5d1;
 }
 .item-condition-chip input:checked + span {
-  border-color: #182844;
+  border-color: #163652;
   background: #f6f6f4;
   color: var(--mu-navy-800);
   font-weight: 600;
@@ -217,7 +217,7 @@
   width: 22px;
   height: 22px;
   border-radius: 999px;
-  background: #0a1322cc;
+  background: #102a43cc;
   color: #fff;
   font-size: 14px;
   line-height: 1;

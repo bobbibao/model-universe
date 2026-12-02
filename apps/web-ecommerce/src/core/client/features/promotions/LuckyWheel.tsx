@@ -5,10 +5,10 @@ import { useTranslations } from 'next-intl';
 
 // Calm tones alternating (navy, paper, emerald tint, white); text colour follows the fill.
 const SEGMENTS = [
-  { fill: '#101c31', text: '#ffffff' },
-  { fill: '#f0f0ea', text: '#101c31' },
-  { fill: '#e2f3ec', text: '#0b6e52' },
-  { fill: '#ffffff', text: '#101c31' },
+  { fill: '#102a43', text: '#ffffff' },
+  { fill: '#f0f0ea', text: '#102a43' },
+  { fill: '#e2f1ea', text: '#066a4c' },
+  { fill: '#ffffff', text: '#102a43' },
 ];
 
 // The daily lucky wheel: segments drawn in SVG, a spin that lands on the prize the server drew (the wheel never decides).
@@ -69,8 +69,8 @@ export default function LuckyWheel({
               </g>
             );
           })}
-          <circle cx="100" cy="100" r="98" fill="none" stroke="#101c31" strokeWidth="3" />
-          <circle cx="100" cy="100" r="15" fill="#101c31" stroke="#ffffff" strokeWidth="3" />
+          <circle cx="100" cy="100" r="98" fill="none" stroke="#102a43" strokeWidth="3" />
+          <circle cx="100" cy="100" r="15" fill="#102a43" stroke="#ffffff" strokeWidth="3" />
         </svg>
       </div>
       <button type="button" className="lucky-wheel-button" disabled={disabled || spinning} onClick={() => void spin()}>

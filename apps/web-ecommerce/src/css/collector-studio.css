@@ -1,11 +1,11 @@
 /* Collector Studio: editorial storefront and a quieter operations workspace. */
 .mu-shell {
-  --studio-ink: #121c2e;
+  --studio-ink: #102a43;
   --studio-muted: #606a7f;
-  --studio-paper: #f8f8f3;
+  --studio-paper: #f5f1e8;
   --studio-line: #e5e4dc;
   --studio-lime: var(--mu-emerald-glow);
-  --studio-purple: #182844;
+  --studio-purple: #163652;
   background: var(--studio-paper);
   color: var(--studio-ink);
   color-scheme: light;
@@ -54,7 +54,7 @@
   }
 }
 .mu-shell :focus-visible {
-  outline: 3px solid #182844;
+  outline: 3px solid #163652;
   outline-offset: 4px;
 }
 .mu-shell .mu-heading,
@@ -75,7 +75,7 @@
   border-radius: 22px;
 }
 .mu-shell .mu-panel {
-  box-shadow: 0 5px 18px #121c2e03;
+  box-shadow: 0 5px 18px #102a4303;
 }
 .mu-shell .mu-heading {
   font-size: clamp(30px, 3.3vw, 48px);
@@ -86,19 +86,19 @@
   padding-block: 64px;
 }
 .mu-shell .mu-button {
-  background: #121c2e;
+  background: var(--mu-emerald);
   color: white;
   border-radius: 100px;
   padding: 16px 25px;
   font-size: 14px;
 }
 .mu-shell .mu-button:hover {
-  background: #182844;
+  background: var(--mu-emerald-deep);
   transform: translateY(-2px);
 }
 .mu-shell .mu-button-secondary {
   background: transparent;
-  color: #121c2e;
+  color: #102a43;
   border: 1px solid #e2e2d9;
   border-radius: 100px;
 }
@@ -109,10 +109,10 @@
   border-color: #e3e3dc;
   border-radius: 12px;
   background: #fbfbf9;
-  color: #121c2e;
+  color: #102a43;
 }
 .mu-shell .mu-field {
-  color: #121c2e;
+  color: #102a43;
   font-weight: 600;
 }
 .mu-shell .text-brand-hover {
@@ -122,14 +122,14 @@
   color: var(--mu-accent-ink);
 }
 .mu-shell .mu-header {
-  background: #f8f8f3f5;
-  color: #121c2e;
+  background: #f5f1e8f5;
+  color: #102a43;
   border-color: #e5e4dc;
   backdrop-filter: blur(10px);
 }
 .mu-shell .mu-header .text-white,
 .mu-shell .mu-header .text-brand {
-  color: #121c2e;
+  color: #102a43;
 }
 .mu-shell .mu-nav {
   padding-block: 22px;
@@ -146,7 +146,7 @@
   content: '';
   position: absolute;
   height: 3px;
-  background: #182844;
+  background: #163652;
   border-radius: 8px;
   bottom: 0;
   left: 0;
@@ -181,8 +181,8 @@
   width: 7px;
   height: 7px;
   border-radius: 100%;
-  background: #182844;
-  box-shadow: 0 0 0 5px #18284413;
+  background: #163652;
+  box-shadow: 0 0 0 5px #16365213;
 }
 .studio-hero {
   padding-top: 26px;
@@ -284,7 +284,7 @@
   height: 0;
   width: 100%;
   max-height: none;
-  filter: drop-shadow(0 16px 22px #101c3130);
+  filter: drop-shadow(0 16px 22px #102a4330);
 }
 .studio-showcase .mu-orbit {
   inset: 4% 14%;
@@ -391,7 +391,7 @@
 .studio-showcase-info a {
   display: grid;
   place-items: center;
-  background: #121c2e;
+  background: #102a43;
   color: var(--mu-emerald-glow);
   border-radius: 100%;
   width: 42px;
@@ -511,7 +511,7 @@
   min-height: 260px;
   overflow: hidden;
   background: #efefea;
-  color: #121c2e;
+  color: #102a43;
   transition: transform 0.2s;
 }
 .studio-service-card.service-sell {
@@ -521,7 +521,7 @@
   background: #f6dbe5;
 }
 .studio-service-card.service-loyalty {
-  background: #121c2e;
+  background: #102a43;
   color: white;
 }
 .studio-service-card.service-partner {
@@ -565,7 +565,7 @@
   transform: translateY(-4px);
 }
 .mu-shell .mu-club {
-  background: #121c2e;
+  background: #102a43;
   color: white;
   border-radius: 28px;
   padding: 44px;
@@ -583,17 +583,17 @@
 }
 .mu-shell .mu-club .mu-button {
   background: var(--mu-emerald-glow);
-  color: #121c2e;
+  color: #102a43;
   flex-shrink: 0;
 }
 .mu-shell .mu-footer {
   background: #eeeee7;
-  color: #121c2e;
+  color: #102a43;
   border-top: 1px solid #e5e4dc;
 }
 .mu-shell .mu-footer .text-white,
 .mu-shell .mu-footer .text-brand {
-  color: #121c2e;
+  color: #102a43;
 }
 .mu-shell .mu-footer .mu-note,
 .mu-shell .mu-footer .text-store-muted,
@@ -606,8 +606,8 @@
   color: var(--mu-accent-ink);
 }
 .mu-shell .mu-mobile-nav {
-  color: #121c2e;
-  background: #f8f8f3f5;
+  color: #102a43;
+  background: #f5f1e8f5;
   border-color: #e5e4dc;
   backdrop-filter: blur(8px);
 }
@@ -704,7 +704,7 @@
   line-height: 1.12;
   font-weight: 600;
   margin-top: 18px;
-  color: #121c2e;
+  color: #102a43;
 }
 .service-header-copy > p {
   font-size: 15px;
@@ -725,7 +725,7 @@
   position: absolute;
   width: 210px;
   height: 210px;
-  border: 1px solid #101c3130;
+  border: 1px solid #102a4330;
   border-radius: 100%;
   transform: rotate(-30deg) scaleY(0.72);
 }
@@ -733,7 +733,7 @@
   content: '';
   position: absolute;
   inset: 25px -20px;
-  border: 1px dashed #101c3132;
+  border: 1px dashed #102a4332;
   border-radius: 100%;
   transform: rotate(65deg);
 }
@@ -748,7 +748,7 @@
   display: grid;
   place-items: center;
   transform: rotate(-12deg);
-  box-shadow: 12px 20px 0 #121c2e07;
+  box-shadow: 12px 20px 0 #102a4307;
 }
 .service-header-art > span {
   position: absolute;
@@ -775,7 +775,7 @@
   font-weight: 600;
 }
 .service-switcher a[aria-current='page'] {
-  background: #121c2e;
+  background: #102a43;
   color: #fff;
 }
 .service-switcher a:hover {
@@ -787,7 +787,7 @@
   background: #fff;
   border-radius: 16px;
   margin-block: 20px 28px;
-  color: #121c2e;
+  color: #102a43;
 }
 .service-terms > summary {
   list-style: none;
@@ -844,7 +844,7 @@
 .service-empty h2 {
   font-size: 17px;
   font-weight: 600;
-  color: #121c2e;
+  color: #102a43;
 }
 .service-empty p {
   font-size: 13px;
@@ -899,7 +899,7 @@
   color: var(--mu-accent-ink);
 }
 .studio-intake-steps li[aria-current='step'] span {
-  background: #182844;
+  background: #163652;
   color: white;
 }
 .studio-intake-heading {
@@ -912,7 +912,7 @@
 .studio-intake-heading h2 {
   font-size: 23px;
   font-weight: 600;
-  color: #121c2e;
+  color: #102a43;
 }
 .studio-intake-heading p {
   font-size: 13px;
@@ -975,9 +975,9 @@
 
 /* Service History Toolbar & Pills */
 .service-history-toolbar .toolbar-tab.is-active {
-  background-color: #0a1322 !important;
+  background-color: #102a43 !important;
   color: #ffffff !important;
-  border-color: #0a1322 !important;
+  border-color: #102a43 !important;
 }
 .service-history-toolbar .toolbar-tab.is-active .tab-badge {
   background-color: rgba(255, 255, 255, 0.22) !important;
@@ -1010,7 +1010,7 @@
   font-size: 10px;
 }
 .studio-gallery button[aria-pressed='true']:not(.studio-gallery-toolbar button) {
-  border-color: #182844;
+  border-color: #163652;
 }
 .studio-product-detail h1 {
   font-size: clamp(28px, 3vw, 44px);
@@ -1054,7 +1054,7 @@
 .studio-hub-art > div {
   position: absolute;
   background: var(--mu-emerald-soft);
-  color: #121c2e;
+  color: #102a43;
   border-radius: 16px;
   padding: 16px 25px;
   bottom: 20px;
@@ -1062,7 +1062,7 @@
   font-size: 12px;
   font-weight: 600;
   transform: rotate(-8deg);
-  box-shadow: 0 8px 20px #121c2e08;
+  box-shadow: 0 8px 20px #102a4308;
 }
 .studio-service-hub-grid {
   padding-bottom: 45px;
@@ -1074,18 +1074,18 @@
   max-width: 450px;
 }
 .admin-workspace .admin-sidebar {
-  background: #0a1322;
+  background: #102a43;
   border-right: 0;
 }
 .admin-workspace .admin-sidebar-brand {
   border-color: #ffffff0d;
 }
 .admin-workspace .admin-nav-item.is-active {
-  background: #101c31;
+  background: #102a43;
   color: var(--mu-emerald-glow);
 }
 .admin-workspace .admin-nav-child.is-active {
-  background: #101c31;
+  background: #102a43;
   color: var(--mu-emerald-glow);
 }
 .admin-workspace .admin-nav-child.is-active::before {
@@ -1093,7 +1093,7 @@
 }
 .admin-workspace .admin-nav-item:hover,
 .admin-workspace .admin-nav-child:hover {
-  background: #101c31;
+  background: #102a43;
 }
 .admin-workspace .admin-sidebar .admin-brand-caption {
   color: #9ea7b8;
@@ -1112,7 +1112,7 @@
   padding-block: 8px;
 }
 .admin-workspace .admin-dashboard-hero {
-  background: #101c31;
+  background: #102a43;
   border-radius: 24px;
   padding: 34px;
 }
@@ -1142,7 +1142,7 @@
   background: var(--admin-soft);
 }
 .admin-workspace .admin-assistant-launcher {
-  background: #101c31;
+  background: #102a43;
   border-color: #3b4a63;
   border-radius: 100px;
   color: #f2f2ef;
@@ -1154,12 +1154,12 @@
 .admin-workspace .admin-page .bg-primary,
 .admin-workspace .admin-modal .bg-primary,
 .admin-workspace .admin-page .mu-button {
-  background: #182844;
+  background: var(--mu-emerald);
   color: #fff;
 }
 .admin-workspace .admin-page button.bg-brand:hover,
 .admin-workspace .admin-page a.bg-brand:hover {
-  background: #182844;
+  background: var(--mu-emerald-deep);
 }
 .studio-operation-panels {
   max-width: 900px;
@@ -1180,9 +1180,9 @@
   color: var(--admin-muted, #606a7f);
 }
 .studio-operation-switcher button[aria-pressed='true'] {
-  background: #182844;
+  background: #163652;
   color: #fff;
-  border-color: #182844;
+  border-color: #163652;
 }
 .admin-workspace .service-experience-header.is-operations {
   padding: 26px 30px;
@@ -1586,44 +1586,44 @@
 }
 
 .mu-shell .dark\:text-store-text {
-  color: #121c2e;
+  color: #102a43;
 }
 .mu-shell .bg-brand {
-  background: var(--mu-navy-900);
+  background: var(--mu-emerald);
   color: #fff;
 }
 .mu-shell .bg-brand:hover {
-  background: var(--mu-navy-950);
+  background: var(--mu-emerald-deep);
 }
 .mu-shell .mu-header .text-brand,
 .mu-shell .mu-footer .text-brand {
   color: var(--mu-accent-ink);
 }
 body:has(.mu-shell) .customer-agent {
-  --agent-ink: #121c2e;
+  --agent-ink: #102a43;
   --agent-muted: #606a7f;
   --agent-surface: #fff;
   --agent-soft: #f6f6f4;
   --agent-line: #e7e7e1;
-  --agent-accent: #182844;
+  --agent-accent: #163652;
 }
 body:has(.mu-shell) .agent-launcher {
-  background: #121c2e;
-  border-color: #182844;
+  background: #102a43;
+  border-color: #163652;
   border-radius: 100px;
 }
 body:has(.mu-shell) .agent-spark,
 body:has(.mu-shell) .agent-avatar {
   background: var(--mu-emerald-glow);
-  color: #121c2e;
+  color: #102a43;
 }
 body:has(.mu-shell) .agent-panel {
   border-radius: 26px;
-  box-shadow: 0 20px 70px #121c2e26;
+  box-shadow: 0 20px 70px #102a4326;
 }
 body:has(.mu-shell) .agent-primary,
 body:has(.mu-shell) .agent-send {
-  background: #182844;
+  background: #163652;
   color: #fff;
 }
 @media (max-width: 639px) {
@@ -1938,7 +1938,7 @@ a.channel-value:hover {
   background: #fbfbf9;
   border-radius: 12px;
   border-color: #e3e3dc;
-  color: #121c2e;
+  color: #102a43;
 }
 @media (max-width: 900px) {
   .studio-about-hero,

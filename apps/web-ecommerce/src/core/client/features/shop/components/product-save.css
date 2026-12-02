@@ -20,7 +20,7 @@
   border: 1px solid var(--mu-line);
   border-radius: 50%;
   background: rgb(255 255 255 / 0.94);
-  box-shadow: 0 2px 8px -4px rgb(18 28 46 / 0.3);
+  box-shadow: 0 2px 8px -4px rgb(16 42 67 / 0.3);
   transition: transform var(--mu-hover) var(--mu-ease);
   /* The heart's colour lives in --heart: the product tile's own button colour rule is more specific than ours. */
   --heart: var(--mu-ink);

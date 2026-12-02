@@ -84,7 +84,7 @@
 .tile-from-price strong {
   font-size: 17px;
   font-weight: 600;
-  color: var(--p-ink, #121c2e);
+  color: var(--p-ink, #102a43);
 }
 .tile-from-price small {
   font-size: 11.5px;
@@ -193,7 +193,7 @@
 .condition-option-price strong {
   font-size: 15px;
   font-weight: 600;
-  color: var(--studio-ink, #121c2e);
+  color: var(--studio-ink, #102a43);
 }
 .condition-option-price s {
   font-size: 13px;
@@ -210,22 +210,22 @@
   color: #166534;
 }
 .condition-option:hover .condition-option-card {
-  border-color: var(--commerce-accent, #182844);
+  border-color: var(--commerce-accent, #163652);
 }
 .condition-option input:checked + .condition-option-card {
-  border-color: var(--commerce-accent, #182844);
+  border-color: var(--commerce-accent, #163652);
   background: #fbfbfa;
-  box-shadow: inset 0 0 0 1px var(--commerce-accent, #182844);
+  box-shadow: inset 0 0 0 1px var(--commerce-accent, #163652);
 }
 .condition-option input:checked + .condition-option-card .condition-option-radio {
-  border-color: var(--commerce-accent, #182844);
-  background: var(--commerce-accent, #182844);
+  border-color: var(--commerce-accent, #163652);
+  background: var(--commerce-accent, #163652);
 }
 .condition-option input:checked + .condition-option-card .condition-option-radio::after {
   background: #fff;
 }
 .condition-option input:focus-visible + .condition-option-card {
-  outline: 3px solid var(--commerce-accent, #182844);
+  outline: 3px solid var(--commerce-accent, #163652);
   outline-offset: 3px;
 }
 .condition-option.is-soldout .condition-option-image {
@@ -678,7 +678,7 @@
 .product-bulk-checkbox input {
   width: 17px;
   height: 17px;
-  accent-color: var(--admin-accent, #182844);
+  accent-color: var(--admin-accent, #163652);
 }
 .admin-table .product-bulk-select-cell {
   width: 48px;
@@ -707,7 +707,7 @@
   font-weight: 600;
 }
 .product-bulk-primary {
-  background: #182844;
+  background: #163652;
   color: white;
 }
 .product-bulk-primary:disabled {
@@ -749,7 +749,7 @@
   padding: 10px 12px;
 }
 .product-bulk-field.is-enabled {
-  border-color: var(--admin-accent, #182844);
+  border-color: var(--admin-accent, #163652);
 }
 .product-bulk-field label {
   display: flex;
@@ -759,7 +759,7 @@
   font-weight: 600;
 }
 .product-bulk-field label input {
-  accent-color: var(--admin-accent, #182844);
+  accent-color: var(--admin-accent, #163652);
 }
 .product-bulk-field select {
   width: 100%;

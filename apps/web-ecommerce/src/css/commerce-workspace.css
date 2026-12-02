@@ -95,7 +95,7 @@
 }
 .mu-shell .catalog-main .mu-product:hover {
   border-color: #d3d3c6;
-  box-shadow: 0 8px 24px #101c310c;
+  box-shadow: 0 8px 24px #102a430c;
 }
 .mu-shell .catalog-main .mu-product-photo {
   aspect-ratio: 1;
@@ -263,7 +263,7 @@
 }
 .partner-listing-row.is-selected {
   background: var(--admin-soft, #f4f4f0);
-  box-shadow: inset 3px 0 var(--admin-accent, #182844);
+  box-shadow: inset 3px 0 var(--admin-accent, #163652);
 }
 .partner-listing-thumbnail {
   position: relative;
@@ -363,7 +363,7 @@
   height: 64px;
   border-radius: 18px;
   background: var(--admin-soft, #f4f4f0);
-  color: var(--admin-accent, #182844);
+  color: var(--admin-accent, #163652);
   margin-bottom: 18px;
 }
 .partner-detail-empty h2 {

@@ -37,7 +37,7 @@
   color: #fff;
 }
 .sg-button.is-primary:hover {
-  background: #121c2e;
+  background: #102a43;
 }
 .sg-button.is-quiet {
   border-color: transparent;
@@ -394,7 +394,7 @@
   font-size: 15.5px;
   color: var(--sv-ink);
   background: var(--mu-surface);
-  box-shadow: 0 1px 2px rgb(16 28 49 / 0.04);
+  box-shadow: 0 1px 2px rgb(16 42 67 / 0.04);
   transition:
     border-color var(--mu-hover) var(--mu-ease),
     box-shadow var(--mu-hover) var(--mu-ease);
@@ -411,7 +411,7 @@
 .sg-faq-search input:focus {
   border-color: var(--mu-navy-900);
   outline: none;
-  box-shadow: 0 0 0 4px rgb(16 28 49 / 0.08);
+  box-shadow: 0 0 0 4px rgb(16 42 67 / 0.08);
 }
 .sg-faq-search button {
   position: absolute;
@@ -476,7 +476,7 @@
 }
 @media (hover: hover) {
   .sg-faq-topics button:hover:not([aria-pressed='true']) {
-    background: rgb(16 28 49 / 0.05);
+    background: rgb(16 42 67 / 0.05);
   }
 }
 .sg-faq-topics button[aria-pressed='true'] {
@@ -503,7 +503,7 @@
   border: 1px solid var(--mu-line);
   border-radius: 16px;
   background: var(--mu-surface);
-  box-shadow: 0 1px 2px rgb(16 28 49 / 0.04);
+  box-shadow: 0 1px 2px rgb(16 42 67 / 0.04);
 }
 .sg-faq-list .faq-item:last-child,
 .sv-questions .faq-item:last-child {

@@ -4,8 +4,8 @@
 :root {
   --p-ink: var(--mu-ink);
   --p-muted: var(--mu-muted);
-  --p-faint: #6a7282;
-  --p-line: #e3e4df;
+  --p-faint: #5f6d7c;
+  --p-line: var(--mu-ivory-line);
   --p-paper: var(--mu-paper);
   --p-card: var(--mu-surface);
   --p-accent: var(--mu-navy-900);
@@ -72,13 +72,13 @@
   font-size: 16px;
   font-weight: 500;
   color: #fff;
-  background: var(--mu-navy-900);
+  background: var(--mu-emerald);
   transition:
     background-color var(--mu-hover) var(--mu-ease),
     transform var(--mu-hover) var(--mu-ease);
 }
 .promo-button:hover:not(:disabled) {
-  background: var(--mu-navy-950);
+  background: var(--mu-emerald-deep);
   transform: translateY(-1px);
 }
 .promo-button:active:not(:disabled) {
@@ -390,7 +390,7 @@
 }
 .mu-shell .mu-product.product-tile:hover {
   border-color: #d3d3c6;
-  box-shadow: 0 8px 24px #101c310c;
+  box-shadow: 0 8px 24px #102a430c;
 }
 .mu-shell .product-tile .mu-product-photo {
   border-radius: 15px 15px 0 0;
@@ -441,7 +441,7 @@
   font-weight: 600;
   color: var(--p-ship);
   background: rgb(255 255 255 / 0.94);
-  box-shadow: 0 2px 8px -4px rgb(18 28 46 / 0.3);
+  box-shadow: 0 2px 8px -4px rgb(16 42 67 / 0.3);
 }
 .tile-soldout,
 .tile-outlet {
@@ -947,7 +947,7 @@
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  color: #121c2e;
+  color: #102a43;
   background: var(--tier);
 }
 .member-card-head small,
@@ -1297,7 +1297,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--chip, #9aa6bc);
+  background: var(--chip, #9fb3c8);
 }
 .promo-join h2 {
   font-size: 24px;
@@ -1330,7 +1330,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--chip, #9aa6bc);
+  background: var(--chip, #9fb3c8);
 }
 .promo-join .promo-button {
   justify-self: stretch;
@@ -1779,7 +1779,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--chip, #9aa6bc);
+  background: var(--chip, #9fb3c8);
 }
 .tier-bronze {
   --chip: #c0804a;
@@ -2160,7 +2160,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--chip, #9aa6bc);
+  background: var(--chip, #9fb3c8);
 }
 /* Three kits: one large on the left of the collage, two stacked beside it. */
 .banner-collage {
@@ -2328,8 +2328,8 @@
   font-size: 13px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: #fff;
-  background: var(--mu-navy-950);
+  color: var(--mu-gold);
+  background: var(--mu-navy-900);
   pointer-events: none;
 }
 .mu-shell .product-rail-item.is-ranked .product-tile .mu-product-photo .product-tile-badges {

@@ -1,7 +1,7 @@
 .address-book {
   min-width: 0;
   container-type: inline-size;
-  color: #121c2e;
+  color: #102a43;
 }
 .address-book-header {
   display: flex;
@@ -52,7 +52,7 @@
   min-width: 0;
 }
 .address-book-card.is-selected {
-  border-color: #182844;
+  border-color: #163652;
   background: #fdfbff;
 }
 .address-book-card-heading {

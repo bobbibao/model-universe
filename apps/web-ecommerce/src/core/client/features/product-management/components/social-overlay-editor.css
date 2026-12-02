@@ -6,7 +6,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
   gap: 24px;
   align-items: start;
-  color: var(--admin-ink, #101c31);
+  color: var(--admin-ink, #102a43);
 }
 .so-canvas {
   display: grid;
@@ -82,12 +82,12 @@
   border: 1px solid var(--admin-line, #ebebe5);
   border-radius: 8px;
   font-weight: 500;
-  color: var(--admin-ink, #101c31);
+  color: var(--admin-ink, #102a43);
   background: var(--admin-surface, #fff);
 }
 .so-stage-tools button:hover:enabled,
 .so-stage-tools a:hover {
-  border-color: var(--admin-accent, #182844);
+  border-color: var(--admin-accent, #163652);
 }
 .so-stage-tools button:disabled,
 .so-stage-tools a[aria-disabled='true'] {
@@ -111,7 +111,7 @@
   background: var(--admin-soft, #f8f8f6);
 }
 .so-thumbs button[aria-selected='true'] {
-  border-color: var(--admin-accent, #182844);
+  border-color: var(--admin-accent, #163652);
 }
 .so-thumbs img {
   width: 100%;
@@ -126,7 +126,7 @@
   height: 9px;
   border: 2px solid #fff;
   border-radius: 50%;
-  background: var(--admin-success, #087b56);
+  background: var(--admin-success, #066a4c);
 }
 .so-panel {
   position: sticky;
@@ -148,7 +148,7 @@
   width: 18px;
   height: 18px;
   margin-top: 2px;
-  accent-color: var(--admin-accent, #182844);
+  accent-color: var(--admin-accent, #163652);
 }
 .so-switch strong {
   display: block;
@@ -179,11 +179,11 @@
   font-size: 15px;
   line-height: 1.45;
   resize: vertical;
-  color: var(--admin-ink, #101c31);
+  color: var(--admin-ink, #102a43);
   background: var(--admin-surface, #fff);
 }
 .so-field textarea:focus {
-  border-color: var(--admin-accent, #182844);
+  border-color: var(--admin-accent, #163652);
   outline: none;
 }
 .so-field textarea[aria-invalid='true'] {
@@ -207,11 +207,11 @@
   border-radius: 999px;
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--admin-ink, #101c31);
+  color: var(--admin-ink, #102a43);
   background: var(--admin-soft, #f8f8f6);
 }
 .so-chip:hover:enabled {
-  border-color: var(--admin-accent, #182844);
+  border-color: var(--admin-accent, #163652);
 }
 .so-segments {
   display: grid;
@@ -229,9 +229,9 @@
   color: var(--admin-muted, #636e84);
 }
 .so-segments button[aria-checked='true'] {
-  color: var(--admin-ink, #101c31);
+  color: var(--admin-ink, #102a43);
   background: var(--admin-surface, #fff);
-  box-shadow: 0 1px 3px rgb(16 28 49 / 0.12);
+  box-shadow: 0 1px 3px rgb(16 42 67 / 0.12);
 }
 .so-actions {
   display: flex;
@@ -245,13 +245,13 @@
   border-radius: 8px;
   font-size: 14px;
   font-weight: 600;
-  color: var(--admin-ink, #101c31);
+  color: var(--admin-ink, #102a43);
   background: var(--admin-surface, #fff);
 }
 .so-actions button.is-primary {
-  border-color: var(--admin-accent, #182844);
+  border-color: var(--admin-accent, #163652);
   color: var(--admin-on-accent, #fff);
-  background: var(--admin-accent, #182844);
+  background: var(--admin-accent, #163652);
 }
 .so-actions button:disabled {
   opacity: 0.45;
@@ -263,7 +263,7 @@
 .so-chip:focus-visible,
 .so-segments button:focus-visible,
 .so-actions button:focus-visible {
-  outline: 2px solid var(--admin-accent, #182844);
+  outline: 2px solid var(--admin-accent, #163652);
   outline-offset: 2px;
 }
 .so-note {

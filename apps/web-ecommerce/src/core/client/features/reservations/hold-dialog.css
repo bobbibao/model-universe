@@ -168,7 +168,7 @@
 .hold-coupon-row input:focus {
   border-color: var(--mu-navy-900);
   outline: none;
-  box-shadow: 0 0 0 3px rgb(16 28 49 / 0.1);
+  box-shadow: 0 0 0 3px rgb(16 42 67 / 0.1);
 }
 .hold-coupon-row button {
   flex: none;

@@ -3,15 +3,15 @@
 .admin-workspace,
 .admin-modal-overlay {
   --admin-on-accent: #fff;
-  --admin-bg: #f6f6f2;
+  --admin-bg: #f5f1e8;
   --admin-surface: #fff;
-  --admin-soft: #f8f8f6;
-  --admin-line: #ebebe5;
-  --admin-ink: #101c31;
-  --admin-muted: #636e84;
-  --admin-accent: #182844;
+  --admin-soft: #faf7f0;
+  --admin-line: #e8e1d3;
+  --admin-ink: #102a43;
+  --admin-muted: #586878;
+  --admin-accent: #087f5b;
   --admin-warning: #a45b05;
-  --admin-success: #087b56;
+  --admin-success: #066a4c;
   --admin-danger: #bb3552;
   --admin-info: #087cab;
   --admin-shadow: 0 4px 24px #23345206;
@@ -26,11 +26,11 @@
 }
 .dark .admin-workspace,
 .dark .admin-modal-overlay {
-  --admin-on-accent: #0a1322;
-  --admin-bg: #0a1322;
-  --admin-surface: #0a1322;
-  --admin-soft: #101c31;
-  --admin-line: #101c31;
+  --admin-on-accent: #102a43;
+  --admin-bg: #102a43;
+  --admin-surface: #102a43;
+  --admin-soft: #102a43;
+  --admin-line: #102a43;
   --admin-ink: #f1f1ed;
   --admin-muted: #a9b1c0;
   --admin-accent: var(--mu-emerald-glow);
@@ -172,7 +172,7 @@
 }
 .admin-nav-item.is-active {
   color: #74e6f2;
-  background: #5be7f30e;
+  background: #3bc79a0e;
 }
 .admin-nav-children {
   margin: 5px 0 6px 21px;
@@ -193,7 +193,7 @@
 }
 .admin-nav-child.is-active {
   color: #81e9f3;
-  background: #5be7f310;
+  background: #3bc79a10;
 }
 .admin-nav-child.is-active::before {
   content: '';
@@ -419,12 +419,12 @@
   color: #fff;
 }
 .admin-page .bg-brand {
-  background: #5be7f3;
-  color: #102537;
+  background: #087f5b;
+  color: #fff;
 }
 .admin-page button.bg-brand:hover,
 .admin-page a.bg-brand:hover {
-  background: #84eef6;
+  background: #066a4c;
 }
 .admin-page button.bg-primary:hover {
   background: #096779;

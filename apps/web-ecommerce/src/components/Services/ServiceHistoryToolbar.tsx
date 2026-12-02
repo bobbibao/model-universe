@@ -80,9 +80,9 @@ export default function ServiceHistoryToolbar({
 
           if (isSelected) {
             pillStyle = {
-              backgroundColor: '#0a1322',
+              backgroundColor: '#102a43',
               color: '#ffffff',
-              borderColor: '#0a1322',
+              borderColor: '#102a43',
             };
             badgeStyle = {
               backgroundColor: 'rgba(255, 255, 255, 0.22)',

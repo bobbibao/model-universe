@@ -39,12 +39,12 @@
     transform 180ms ease;
 }
 .mu-shell .product-rail .product-tile:focus-within .mu-product-photo::after {
-  border-color: #182844;
-  box-shadow: inset 0 0 0 1px #182844;
+  border-color: #163652;
+  box-shadow: inset 0 0 0 1px #163652;
 }
 .mu-shell .product-rail .product-tile a:focus-visible,
 .mu-shell .product-rail .product-tile button:focus-visible {
-  outline: 2px solid #182844;
+  outline: 2px solid #163652;
   outline-offset: 3px;
   border-radius: 6px;
 }
@@ -62,7 +62,7 @@
   }
   .mu-shell .product-rail .product-tile:hover .product-tile-action > span {
     color: #fff;
-    background-color: #182844;
+    background-color: #163652;
     transform: translate(2px, -2px);
   }
   .mu-shell .product-rail .product-tile .product-tile-name:hover {

@@ -310,7 +310,7 @@ textarea.mk-input {
   font-family: Georgia, serif;
 }
 .mk-glyph.is-meta {
-  background: linear-gradient(135deg, #0668e1, #182844);
+  background: linear-gradient(135deg, #0668e1, #163652);
 }
 .mk-glyph.is-google {
   background: conic-gradient(from 200deg, #ea4335 0 25%, #fbbc05 0 45%, #34a853 0 70%, #4285f4 0);
@@ -727,7 +727,7 @@ textarea.mk-input {
   place-items: center;
   flex-shrink: 0;
   border-radius: 50%;
-  background: linear-gradient(135deg, #22d3ee, #182844);
+  background: linear-gradient(135deg, #22d3ee, #163652);
   color: #fff;
   font-size: 13px;
   font-weight: 600;
@@ -986,7 +986,7 @@ textarea.mk-input {
     sans-serif;
 }
 .mk-tiktok .mk-media-empty {
-  background: linear-gradient(160deg, #121c2e, #000);
+  background: linear-gradient(160deg, #102a43, #000);
   color: #9ca3af;
 }
 .mk-tiktok-rail {

@@ -5,7 +5,7 @@
 .catalog-family-list {
   --ct-line: var(--admin-line, #eaeae4);
   --ct-muted: var(--admin-muted, #687389);
-  --ct-ink: var(--admin-ink, #101c31);
+  --ct-ink: var(--admin-ink, #102a43);
   --ct-panel: var(--admin-surface, #fff);
   --ct-soft: #f9f9f8;
   color: var(--ct-ink);
@@ -19,8 +19,8 @@
     .condition-tree-picker,
     .catalog-family-list
   ) {
-  --ct-panel: #121c2e;
-  --ct-soft: #121c2e;
+  --ct-panel: #102a43;
+  --ct-soft: #102a43;
   --ct-line: #3d4452;
   --ct-ink: #f5f5f3;
   --ct-muted: #b5bcc9;
@@ -91,7 +91,7 @@
   color: var(--mu-navy-800);
 }
 .dark .catalog-tree-definition-row.is-active {
-  background: #182844;
+  background: #163652;
   color: #e3e3db;
 }
 .catalog-tree-definition-row.is-retired {
@@ -188,7 +188,7 @@
   color: var(--mu-navy-800);
 }
 .dark .condition-tree-row.is-selected {
-  background: #182844;
+  background: #163652;
   color: #e8e8e2;
 }
 .condition-tree-expand {
@@ -474,7 +474,7 @@
 }
 :is(.catalog-tree-workspace, .condition-tree-picker, .catalog-variants, .catalog-family-list)
   :is(button, a, input, select, textarea):focus-visible {
-  outline: 2px solid #182844;
+  outline: 2px solid #163652;
   outline-offset: 3px;
 }
 .condition-options {
@@ -641,7 +641,7 @@
   text-align: center;
 }
 .catalog-tree-definition-row.is-editing {
-  box-shadow: inset 2px 0 #182844;
+  box-shadow: inset 2px 0 #163652;
 }
 .catalog-tree-node small {
   margin-left: auto;
