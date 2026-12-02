@@ -475,8 +475,19 @@ html:has(.compact-admin-product-page, .compact-admin-catalog-page, .compact-admi
 .catalog-workspace .admin-table th {
   white-space: nowrap;
 }
+/* The condition chip and its details on one line, so every product row has the same height. */
 .catalog-workspace .catalog-condition-summary {
-  max-width: 200px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.catalog-workspace .catalog-condition-summary > div {
+  flex: none;
+}
+.catalog-workspace .catalog-condition-summary .catalog-combination-label {
+  min-width: 0;
+  margin-top: 0;
 }
 .catalog-workspace .product-bulk-toolbar {
   position: fixed;
@@ -634,7 +645,8 @@ html:has(.compact-admin-product-page, .compact-admin-catalog-page, .compact-admi
   line-height: 14px;
 }
 .catalog-workspace .admin-table-scroll {
-  overflow: hidden;
+  /* Rows are sized to fill the page exactly; should one still be taller, the list scrolls instead of hiding it. */
+  overflow: hidden auto;
 }
 .catalog-workspace .admin-table table {
   table-layout: fixed;
@@ -708,7 +720,8 @@ html:has(.compact-admin-product-page, .compact-admin-catalog-page, .compact-admi
 }
 .catalog-workspace .catalog-combination-label {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  /* One line keeps every row the same height (the full text is in its title). */
+  -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
   line-height: 14px;
