@@ -18,7 +18,8 @@
   container-type: inline-size;
   justify-self: center;
   max-width: 100%;
-  overflow: hidden;
+  /* Not clipped: the text's handles stay reachable when it sits by the edge; the photo rounds its own corners. */
+  overflow: visible;
   border-radius: 12px;
   background: #0d1320;
   cursor: crosshair;
@@ -27,6 +28,7 @@
 }
 .so-stage > img {
   display: block;
+  border-radius: inherit;
   width: 100%;
   height: 100%;
   object-fit: contain;

@@ -107,14 +107,19 @@ export default function SocialOverlayEditor({ productId }: { productId: number }
     const measure = () => {
       // Nothing to measure until the photo and the text have a size (a collapsed stage would shrink the text to 0).
       if (!stage.clientWidth || !stage.clientHeight || !element.offsetWidth || !element.offsetHeight) return;
-      const naturalWidth = element.offsetWidth / fit,
-        naturalHeight = element.offsetHeight / fit;
+      // As the server does: the turned block's bounding box must fit (96% of the photo when turned; else 92% of the
+      // width and 60% of the height).
+      const flatWidth = element.offsetWidth / fit,
+        flatHeight = element.offsetHeight / fit;
+      const radians = (angle * Math.PI) / 180;
+      const naturalWidth = Math.abs(flatWidth * Math.cos(radians)) + Math.abs(flatHeight * Math.sin(radians)),
+        naturalHeight = Math.abs(flatWidth * Math.sin(radians)) + Math.abs(flatHeight * Math.cos(radians));
       const next = Math.max(
-        0.2,
+        0.1,
         Math.min(
           1,
-          (stage.clientWidth * OVERLAY_MAX_WIDTH) / Math.max(1, naturalWidth),
-          (stage.clientHeight * 0.6) / Math.max(1, naturalHeight),
+          (stage.clientWidth * (angle ? 0.96 : OVERLAY_MAX_WIDTH)) / Math.max(1, naturalWidth),
+          (stage.clientHeight * (angle ? 0.96 : 0.6)) / Math.max(1, naturalHeight),
         ),
       );
       if (Math.abs(next - fit) > 0.01) setFit(next);
@@ -123,7 +128,7 @@ export default function SocialOverlayEditor({ productId }: { productId: number }
     const observer = new ResizeObserver(measure);
     observer.observe(stage);
     return () => observer.disconnect();
-  }, [fit, joined, share, ratio]);
+  }, [fit, joined, share, ratio, scale, angle]);
 
   // Moving keeps the text's own size and angle; resizing or turning keeps its spot (the automatic one included).
   const setPlacement = useCallback(
