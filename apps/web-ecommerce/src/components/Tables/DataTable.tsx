@@ -264,32 +264,39 @@ function DataTable<T>({
         </table>
       </div>
 
-      {pagination && onPageChange && (
+      {/* Shown from the first render (disabled until the first page arrives), so the table's height never changes
+          when data lands: a list sized to its space would otherwise measure twice and load twice. */}
+      {onPageChange && (
         <div className="admin-table-pagination">
           <span className="text-body dark:text-bodydark">
-            {paginationSummary ??
-              t('pagination', {
-                page: pagination.page,
-                pages: Math.max(1, pagination.totalPages),
-                total: pagination.total,
-              })}
+            {pagination
+              ? (paginationSummary ??
+                t('pagination', {
+                  page: pagination.page,
+                  pages: Math.max(1, pagination.totalPages),
+                  total: pagination.total,
+                }))
+              : t('loading')}
           </span>
           <div className="flex items-center gap-2">
-            <PageButton disabled={loading || !pagination.hasPreviousPage} onClick={() => onPageChange(1)}>
+            <PageButton disabled={loading || !pagination?.hasPreviousPage} onClick={() => onPageChange(1)}>
               <span aria-label={t('first')}>«</span>
             </PageButton>
             <PageButton
-              disabled={loading || !pagination.hasPreviousPage}
-              onClick={() => onPageChange(pagination.page - 1)}
+              disabled={loading || !pagination?.hasPreviousPage}
+              onClick={() => pagination && onPageChange(pagination.page - 1)}
             >
               {t('previous')}
             </PageButton>
-            <PageButton disabled={loading || !pagination.hasNextPage} onClick={() => onPageChange(pagination.page + 1)}>
+            <PageButton
+              disabled={loading || !pagination?.hasNextPage}
+              onClick={() => pagination && onPageChange(pagination.page + 1)}
+            >
               {t('next')}
             </PageButton>
             <PageButton
-              disabled={loading || !pagination.hasNextPage}
-              onClick={() => onPageChange(pagination.totalPages)}
+              disabled={loading || !pagination?.hasNextPage}
+              onClick={() => pagination && onPageChange(pagination.totalPages)}
             >
               <span aria-label={t('last')}>»</span>
             </PageButton>

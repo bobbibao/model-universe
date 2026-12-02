@@ -434,7 +434,9 @@ html:has(.compact-admin-product-page, .compact-admin-catalog-page, .compact-admi
   color: var(--admin-ink);
 }
 .catalog-product-count small {
-  display: block;
+  /* On the count's line: the summary keeps one height whether a filter note shows or not. */
+  display: inline;
+  margin-left: 6px;
   color: var(--admin-muted);
   font-size: 10px;
 }
