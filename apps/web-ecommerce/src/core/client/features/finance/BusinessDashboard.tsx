@@ -34,7 +34,8 @@ export default function BusinessDashboard() {
   const [loading, setLoading] = useState(true),
     [error, setError] = useState(false);
   useEffect(() => {
-    if (staff) return;
+    // Staff never load the business report (they would only be refused); wait for the user to know.
+    if (!user || staff) return;
     let current = true;
     setLoading(true);
     setError(false);
@@ -52,7 +53,7 @@ export default function BusinessDashboard() {
     return () => {
       current = false;
     };
-  }, [range, revision, staff]);
+  }, [range, revision, staff, user]);
   return (
     <div className="finance-workspace">
       {report?.developmentData && (

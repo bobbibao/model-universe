@@ -9,6 +9,8 @@ import OrderApi from '@/core/client/api/Order';
 import ProductApi from '@/core/client/api/Product';
 import { formatVND } from '@/shared/server/utils/utils';
 import './attention-board.css';
+import { staffMayOpen } from '@/shared/staff-access';
+import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 
 // "What needs doing now" at the top of the admin dashboard: live counts from the existing list endpoints, each one a
 // link to the list already filtered. A count that failed to load shows "—", never a made-up zero.
@@ -44,6 +46,7 @@ type Tile = {
 const settled = <T,>(promise: Promise<T>) => promise.catch(() => undefined);
 
 export default function AttentionBoard({ en }: { en: boolean }) {
+  const staff = useCurrentUser().user?.role === 'STAFF';
   const [counts, setCounts] = useState<Counts>({});
   const [loading, setLoading] = useState(true);
   const [updatedAt, setUpdatedAt] = useState<Date>();
@@ -180,8 +183,9 @@ export default function AttentionBoard({ en }: { en: boolean }) {
     },
   ];
 
-  const waiting = tiles.filter((tile) => tile.urgent && (counts[tile.key] ?? 0) > 0).length;
-  const actions = [
+  const visibleTiles = staff ? tiles.filter((tile) => staffMayOpen(tile.href.split('?')[0])) : tiles;
+  const waiting = visibleTiles.filter((tile) => tile.urgent && (counts[tile.key] ?? 0) > 0).length;
+  const allActions = [
     { href: '/admin/orders/new', icon: 'bag', label: en ? 'New sale' : 'Tạo đơn bán' },
     { href: '/admin/products/new', icon: 'box', label: en ? 'Add a kit' : 'Thêm mô hình' },
     { href: '/admin/stock', icon: 'truck', label: en ? 'Receive stock' : 'Nhập kho' },
@@ -189,6 +193,8 @@ export default function AttentionBoard({ en }: { en: boolean }) {
     { href: '/admin/buyback', icon: 'exchange', label: en ? 'Buyback' : 'Thu mua' },
     { href: '/admin/reservations', icon: 'calendar', label: en ? 'Holds' : 'Giữ hàng' },
   ];
+  // Staff see only the work and shortcuts they may open (src/shared/staff-access.ts).
+  const actions = staff ? allActions.filter((action) => staffMayOpen(action.href)) : allActions;
 
   return (
     <section className="attention-board" aria-labelledby="attention-title" aria-busy={loading}>
@@ -222,7 +228,7 @@ export default function AttentionBoard({ en }: { en: boolean }) {
       </header>
 
       <ul className="attention-grid">
-        {tiles.map((tile) => {
+        {visibleTiles.map((tile) => {
           const value = counts[tile.key];
           const tone = loading
             ? 'loading'

@@ -381,6 +381,12 @@ html:has(.compact-admin-product-page, .compact-admin-catalog-page, .compact-admi
   margin: 0;
   gap: 10px;
 }
+/* The orders list has five figures (the confirmation queue first): one row on a wide screen. */
+@media (min-width: 1200px) {
+  .catalog-workspace.order-workspace .inventory-kpis {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
 .catalog-workspace .inventory-kpi {
   min-width: 0;
   padding: 12px 14px;
