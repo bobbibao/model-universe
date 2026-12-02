@@ -142,7 +142,7 @@ export default class AdminProductController extends ApiBaseController {
   async createProduct(req: Request, res: Response) {
     try {
       const service = await this.requireService<ProductService>();
-      const product = await service.create(req.body || {}, req.user!.id);
+      const product = await service.create(req.body || {}, req.user!.id, { staff: req.user!.role === 'STAFF' });
       return this.sendSuccess(res, product, apiProductMessage(req, 'created'), 201);
     } catch (error) {
       return this.handleError(res, error, "AdminProductController's createProduct");
@@ -154,7 +154,9 @@ export default class AdminProductController extends ApiBaseController {
   async createConditionOption(req: Request, res: Response) {
     try {
       const service = await this.requireService<ProductService>();
-      const option = await service.createConditionOption(parseId(req.params.id), req.body || {}, req.user!.id);
+      const option = await service.createConditionOption(parseId(req.params.id), req.body || {}, req.user!.id, {
+        staff: req.user!.role === 'STAFF',
+      });
       return this.sendSuccess(res, option, apiProductMessage(req, 'created'), 201);
     } catch (error) {
       return this.handleError(res, error, "AdminProductController's createConditionOption");
@@ -165,7 +167,9 @@ export default class AdminProductController extends ApiBaseController {
   async updateProduct(req: Request, res: Response) {
     try {
       const service = await this.requireService<ProductService>();
-      const product = await service.update(parseId(req.params.id), req.body || {}, req.user!.id);
+      const product = await service.update(parseId(req.params.id), req.body || {}, req.user!.id, {
+        staff: req.user!.role === 'STAFF',
+      });
       return this.sendSuccess(res, product, apiProductMessage(req, 'updated'));
     } catch (error) {
       return this.handleError(res, error, "AdminProductController's updateProduct");

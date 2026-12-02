@@ -20,6 +20,7 @@ export default function BusinessDashboard() {
   const en = useLocale() === 'en',
     router = useRouter();
   const { user } = useCurrentUser();
+  const staff = user?.role === 'STAFF';
   // Rendered after hydration: the greeting and date depend on the admin's clock, not the server's.
   const [today, setToday] = useState<Date>();
   useEffect(() => setToday(new Date()), []);
@@ -33,6 +34,7 @@ export default function BusinessDashboard() {
   const [loading, setLoading] = useState(true),
     [error, setError] = useState(false);
   useEffect(() => {
+    if (staff) return;
     let current = true;
     setLoading(true);
     setError(false);
@@ -50,7 +52,7 @@ export default function BusinessDashboard() {
     return () => {
       current = false;
     };
-  }, [range, revision]);
+  }, [range, revision, staff]);
   return (
     <div className="finance-workspace">
       {report?.developmentData && (
@@ -85,9 +87,11 @@ export default function BusinessDashboard() {
             {user?.firstName ? `, ${user.firstName}` : ''}
           </h1>
           <p>
-            {en
-              ? 'What needs doing first, then revenue, profit and stock for the period.'
-              : 'Việc cần xử lý trước, sau đó là doanh thu, lợi nhuận và tồn kho trong kỳ.'}
+            {staff
+              ? 'Việc cần xử lý hôm nay: đơn chờ xác nhận, đơn cần giao, tin nhắn và hàng sắp hết.'
+              : en
+                ? 'What needs doing first, then revenue, profit and stock for the period.'
+                : 'Việc cần xử lý trước, sau đó là doanh thu, lợi nhuận và tồn kho trong kỳ.'}
           </p>
         </div>
         <Link className="finance-button is-primary" href="/admin/orders/new">
@@ -95,24 +99,28 @@ export default function BusinessDashboard() {
         </Link>
       </header>
       <AttentionBoard en={en} />
-      <h2 className="finance-section-title">{en ? 'Business results' : 'Kết quả kinh doanh'}</h2>
-      <FinancePeriod range={range} onChange={setRange} loading={loading} />
-      <div className="finance-dashboard-content" aria-busy={loading}>
-        {loading ? (
-          <p className="finance-loading" role="status">
-            {en ? 'Loading reports…' : 'Đang tổng hợp báo cáo…'}
-          </p>
-        ) : error ? (
-          <div role="alert" className="finance-notice">
-            {en ? 'Could not load the report.' : 'Chưa tải được báo cáo.'}
-            <button className="finance-link" onClick={() => setRevision((n) => n + 1)}>
-              Thử lại
-            </button>
+      {!staff && (
+        <>
+          <h2 className="finance-section-title">{en ? 'Business results' : 'Kết quả kinh doanh'}</h2>
+          <FinancePeriod range={range} onChange={setRange} loading={loading} />
+          <div className="finance-dashboard-content" aria-busy={loading}>
+            {loading ? (
+              <p className="finance-loading" role="status">
+                {en ? 'Loading reports…' : 'Đang tổng hợp báo cáo…'}
+              </p>
+            ) : error ? (
+              <div role="alert" className="finance-notice">
+                {en ? 'Could not load the report.' : 'Chưa tải được báo cáo.'}
+                <button className="finance-link" onClick={() => setRevision((n) => n + 1)}>
+                  Thử lại
+                </button>
+              </div>
+            ) : (
+              report && <ReportView report={report} onReconcile={() => router.push('/admin/finance?tab=orders')} />
+            )}
           </div>
-        ) : (
-          report && <ReportView report={report} onReconcile={() => router.push('/admin/finance?tab=orders')} />
-        )}
-      </div>
+        </>
+      )}
     </div>
   );
 }

@@ -6,6 +6,8 @@ import SidebarItem from './SidebarItem';
 import BrandLogo from '@/components/BrandLogo';
 import AdminIcon from '@/components/Admin/AdminIcon';
 import { adminNavigation } from '@/components/Admin/navigation';
+import { staffMayOpen } from '@/shared/staff-access';
+import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import { useState } from 'react';
 
 interface SidebarProps {
@@ -18,6 +20,25 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
     workspace = useTranslations('adminWorkspace');
   const ux = useTranslations('commerceUX');
   const [query, setQuery] = useState('');
+  const { user } = useCurrentUser();
+  // Staff (src/shared/staff-access.ts) see only the pages they may open.
+  const navigation =
+    user?.role === 'STAFF'
+      ? adminNavigation
+          .map((group) => ({
+            ...group,
+            items: group.items
+              .map((item) =>
+                'children' in item && item.children
+                  ? { ...item, children: item.children.filter((child) => staffMayOpen(child.route)) }
+                  : item,
+              )
+              .filter((item) =>
+                'children' in item && item.children ? item.children.length > 0 : staffMayOpen(item.route),
+              ),
+          }))
+          .filter((group) => group.items.length > 0)
+      : adminNavigation;
   const normalize = (value: string) =>
     value
       .toLowerCase()
@@ -25,7 +46,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/đ/g, 'd');
   const matches = (value: string) => normalize(value).includes(normalize(query.trim()));
-  const searchResults = adminNavigation.flatMap((group) =>
+  const searchResults = navigation.flatMap((group) =>
     group.items.flatMap((item) => {
       const parentMatches = matches(t(item.label));
       if ('children' in item && item.children) {
@@ -88,7 +109,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
               {searchResults.length === 0 && <li className="admin-nav-no-results">{ux('noWorkspace')}</li>}
             </ul>
           ) : (
-            adminNavigation.map((group) => (
+            navigation.map((group) => (
               <div key={group.name} className="admin-nav-group">
                 <h3>{t(group.name)}</h3>
                 <ul>

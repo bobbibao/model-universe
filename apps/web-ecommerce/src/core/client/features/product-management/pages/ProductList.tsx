@@ -320,6 +320,7 @@ const ProductList = () => {
                   { value: 'archived', label: t('archived') },
                   { value: 'featured', label: t('featured') },
                   { value: 'held', label: t('held') },
+                  { value: 'review', label: 'Chờ duyệt (nhân viên thêm)' },
                 ]}
                 onChange={(values) => {
                   setStatus(values);

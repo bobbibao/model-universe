@@ -4,7 +4,8 @@ import { SignJWT, jwtVerify, JWTPayload } from 'jose';
 
 export const AUTH_COOKIE_NAME = 'access_token';
 
-export type UserRole = 'USER' | 'ADMIN';
+// STAFF: a shop employee with the limited admin of src/shared/staff-access.ts.
+export type UserRole = 'USER' | 'ADMIN' | 'STAFF';
 
 export interface SessionClaims extends JWTPayload {
   sub: string;

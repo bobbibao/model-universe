@@ -110,6 +110,7 @@ export default function CustomerList() {
         disabled={user.id === actor?.id || mutating !== undefined}
         options={[
           { value: 'USER', label: 'Khách hàng' },
+          { value: 'STAFF', label: 'Nhân viên' },
           { value: 'ADMIN', label: 'Quản trị viên' },
         ]}
         onChange={(event) => void mutate(user, event.target.value as UserRole)}
@@ -284,7 +285,8 @@ export default function CustomerList() {
                 values={roles}
                 options={[
                   { value: 'USER', label: 'Khách hàng' },
-                  { value: 'ADMIN', label: 'Quản trị viên' },
+                  { value: 'STAFF', label: 'Nhân viên' },
+          { value: 'ADMIN', label: 'Quản trị viên' },
                 ]}
                 onChange={(values) => {
                   setRoles(values as UserRole[]);

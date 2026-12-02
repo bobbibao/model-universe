@@ -1736,4 +1736,11 @@ export const MIGRATIONS: Migration[] = [
           OR EXISTS (SELECT 1 FROM order_shipment s WHERE s."orderId" = o.id))`);
     },
   },
+  {
+    // The staff role (owner request 2026-12-02): orders and product drafts, the admin approves (staff-access.ts).
+    name: '2026-12-03-67-staff-role',
+    up: async ({ context }) => {
+      await context.sequelize.query(`ALTER TYPE "enum_user_role" ADD VALUE IF NOT EXISTS 'STAFF'`);
+    },
+  },
 ];

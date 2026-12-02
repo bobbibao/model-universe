@@ -12,6 +12,7 @@ import HttpError from '../../../shared/server/utils/HttpError';
 import { formatVND } from '../../../shared/server/utils/utils';
 import { transferMemo } from '../../../shared/payment';
 import ShippingService, { type ShippingOrigin } from './ShippingService';
+import { isBackOffice } from '../../../shared/staff-access';
 import * as SuperAi from './delivery/SuperAiClient';
 
 // Waybills whose parcel is still at the shop: their labels are what the end-of-day print run is for.
@@ -72,7 +73,7 @@ export default class ShipmentPrintService {
 
   private async admin(actorUserId: number) {
     const actor = await UserModel.findByPk(actorUserId);
-    if (!actor?.isActive || actor.role !== 'ADMIN') throw HttpError.forbidden();
+    if (!actor?.isActive || !isBackOffice(actor.role)) throw HttpError.forbidden();
   }
 
   private async rows(shipments: OrderShipmentModel[]): Promise<LabelRow[]> {

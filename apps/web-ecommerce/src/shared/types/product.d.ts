@@ -99,6 +99,8 @@ export type ProductDetail = ProductSummary & {
 };
 
 export type AdminProductListItem = ProductSummary & {
+  // `review`: added by staff, waiting for an admin to publish it.
+  listingStatus?: string;
   updatedAt?: string;
   sku: string;
   sold: number;
@@ -132,6 +134,7 @@ export type AdminProductUnit = ProductPricing & ConditionSelection & {
 };
 
 export type AdminProduct = Omit<ProductDetail, 'ratingDistribution' | 'conditionOptions' | 'selectedOptionId' | keyof ProductPricing> & {
+  listingStatus?: string;
   productionDate?: string | null;
   // Set on a condition option: the main listing it belongs to.
   parentProductId?: number | null;

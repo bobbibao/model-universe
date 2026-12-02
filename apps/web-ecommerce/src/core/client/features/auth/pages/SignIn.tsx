@@ -58,7 +58,7 @@ const SignIn = () => {
     setSubmitting(false);
     if (!user) setLoginFailed(true);
     if (user) {
-      const fallback = user.role === 'ADMIN' ? '/admin/dashboard' : '/';
+      const fallback = user.role === 'ADMIN' ? '/admin/dashboard' : user.role === 'STAFF' ? '/admin/orders' : '/';
       router.push(withoutLocale(getSafeRedirect(searchParams.get('redirect'), fallback)));
       router.refresh();
     }

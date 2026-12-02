@@ -5,6 +5,7 @@ import ApiResponse from '../../../shared/server/utils/ApiResponseUtils';
 import { AUTH_COOKIE_NAME, getAuthCookieOptions, verifySessionToken } from '../../../shared/server/utils/JwtUtils';
 import UserModel from '../database/internal/models/User.Model';
 import { toPublicUser } from '../services/UserService';
+import { staffMayCall } from '../../../shared/staff-access';
 
 const matchesRoute = (path: string, route: string) => path === route || path.startsWith(`${route}/`);
 
@@ -38,8 +39,16 @@ export async function AuthenticationMiddleware(req: Request, res: Response, next
         token ? 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.' : 'Bạn cần đăng nhập để tiếp tục.',
       );
     }
+    // Admins reach the whole admin API; staff only what src/shared/staff-access.ts lists.
     if (isAdminRoute && req.user?.role !== 'ADMIN') {
-      return reject(res, 403, 'Bạn không có quyền truy cập trang quản trị.');
+      if (req.user?.role === 'STAFF' && staffMayCall(req.method, req.path)) return next();
+      return reject(
+        res,
+        403,
+        req.user?.role === 'STAFF'
+          ? 'Tài khoản nhân viên không có quyền thực hiện thao tác này. Hãy nhờ quản trị viên.'
+          : 'Bạn không có quyền truy cập trang quản trị.',
+      );
     }
 
     next();

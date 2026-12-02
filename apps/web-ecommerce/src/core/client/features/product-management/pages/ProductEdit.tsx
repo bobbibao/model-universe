@@ -15,6 +15,7 @@ import type { AdminProduct } from '@/shared/types/product';
 import ProductImagesField, { ImageItem, imageFromUrl, uploadPendingImages } from '../components/ProductImagesField';
 import ProductConditions from '../components/ProductConditions';
 import SocialOverlayEditor from '../components/SocialOverlayEditor';
+import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import {
   BasicInfoFields,
   DescriptionFields,
@@ -49,6 +50,7 @@ const ProductEdit = () => {
   const t = useTranslations('adminProducts');
   const ux = useTranslations('commerceUX');
   const so = useTranslations('socialOverlay');
+  const { user } = useCurrentUser();
   const conditions = useProductConditions();
   const [activeTab, setActiveTab] = useState('basics');
   const params = useParams<{ id: string }>();
@@ -174,6 +176,13 @@ const ProductEdit = () => {
           </Link>
         </p>
       )}
+      {product.listingStatus === 'review' && product.isArchived && (
+        <p className="admin-load-error" role="status">
+          {user?.role === 'STAFF'
+            ? 'Sản phẩm đang chờ quản trị viên duyệt. Bạn vẫn có thể sửa trước khi được đăng bán.'
+            : 'Nhân viên đã thêm sản phẩm này. Kiểm tra thông tin, giá và ảnh rồi bật hiển thị ở thẻ “Hiển thị” để đăng bán.'}
+        </p>
+      )}
       <div className="compact-admin-editor">
         <div className="compact-admin-editor-main">
           {Object.keys(errors).length > 0 && (
@@ -293,6 +302,7 @@ const ProductEdit = () => {
           <div className="admin-editor-actions flex flex-wrap justify-between gap-3">
             <button
               type="button"
+              hidden={user?.role === 'STAFF'}
               onClick={() => setConfirmingDelete(true)}
               disabled={saving}
               className="rounded-md border border-danger px-5 py-2 font-medium text-danger hover:bg-danger hover:text-white"

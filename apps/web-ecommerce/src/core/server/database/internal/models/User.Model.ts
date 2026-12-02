@@ -1,7 +1,8 @@
 import { Column, DataType, DefaultScope, Model, Scopes, Table } from 'sequelize-typescript';
 import { seedUserData } from '../seeders/User.Seeder';
 
-export type UserRole = 'USER' | 'ADMIN';
+// STAFF: a shop employee with the limited admin of src/shared/staff-access.ts.
+export type UserRole = 'USER' | 'ADMIN' | 'STAFF';
 export type UserGender = 'M' | 'F';
 
 // The password hash is never loaded unless the `withPassword` scope is used explicitly.
@@ -49,7 +50,7 @@ export default class UserModel extends Model {
   @Column(DataType.ENUM('M', 'F'))
   gender?: UserGender;
 
-  @Column({ type: DataType.ENUM('USER', 'ADMIN'), allowNull: false, defaultValue: 'USER' })
+  @Column({ type: DataType.ENUM('USER', 'ADMIN', 'STAFF'), allowNull: false, defaultValue: 'USER' })
   role!: UserRole;
 
   @Column({ type: DataType.JSONB, allowNull: false, defaultValue: [] })

@@ -4,6 +4,7 @@ import ShippingCartonModel from '../database/client/models/ShippingCarton.Model'
 import HttpError from '../../../shared/server/utils/HttpError';
 import { asTrimmedString } from '../../../shared/server/utils/ValidationUtils';
 import type { Carton } from '../../../shared/packing/geometry';
+import { isBackOffice } from '../../../shared/staff-access';
 import {
   DEFAULT_PACKING_CONFIG,
   type CarrierParcelRule,
@@ -65,7 +66,7 @@ export default class PackingService {
 
   private async admin(actorUserId: number) {
     const actor = await UserModel.findByPk(actorUserId);
-    if (!actor?.isActive || actor.role !== 'ADMIN') throw HttpError.forbidden();
+    if (!actor?.isActive || !isBackOffice(actor.role)) throw HttpError.forbidden();
   }
 
   async saveConfig(actorUserId: number, data: Record<string, unknown>) {

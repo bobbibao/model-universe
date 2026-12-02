@@ -1,4 +1,5 @@
-export type UserRole = 'USER' | 'ADMIN';
+// STAFF: a shop employee with the limited admin of src/shared/staff-access.ts.
+export type UserRole = 'USER' | 'ADMIN' | 'STAFF';
 
 export type UserGender = 'M' | 'F';
 

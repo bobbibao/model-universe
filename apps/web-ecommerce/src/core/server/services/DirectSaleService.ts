@@ -16,6 +16,7 @@ import MoneyReferenceService from './MoneyReferenceService';
 import PricingApprovalService from './PricingApprovalService';
 import HttpError from '../../../shared/server/utils/HttpError';
 import { asTrimmedString } from '../../../shared/server/utils/ValidationUtils';
+import { isBackOffice } from '../../../shared/staff-access';
 import { validateDirectSale } from './direct-sales/validation';
 
 // Assisted sales use the same order, inventory and immutable money ledgers as website purchases.
@@ -88,7 +89,7 @@ export default class DirectSaleService {
     const orders = new OrderService();
     const id = await db.transaction(async (transaction) => {
       const actor = await UserModel.findByPk(actorUserId, { transaction });
-      if (!actor?.isActive || actor.role !== 'ADMIN') throw HttpError.forbidden();
+      if (!actor?.isActive || !isBackOffice(actor.role)) throw HttpError.forbidden();
       // Serialize retries before money/product locks; the same request can never decrement stock twice.
       await db.query('SELECT pg_advisory_xact_lock(836211, hashtext(:key))', { replacements: { key }, transaction });
       const prior = await OrderModel.findOne({ where: { directSaleKey: key }, transaction });

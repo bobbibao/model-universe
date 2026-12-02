@@ -138,7 +138,9 @@ function AccountWorkspace({ user }: { user: User }) {
               {t('sessionNote')}
             </span>
             <SignOutButton />
-            {user.role === 'ADMIN' && <Link href="/admin/dashboard">{t('adminWorkspace')} ↗</Link>}
+            {(user.role === 'ADMIN' || user.role === 'STAFF') && (
+              <Link href={user.role === 'ADMIN' ? '/admin/dashboard' : '/admin/orders'}>{t('adminWorkspace')} ↗</Link>
+            )}
           </div>
         </aside>
         <div className="account-content">
@@ -261,7 +263,7 @@ function AccountWorkspace({ user }: { user: User }) {
                         {fullName || user.email}
                       </h2>
                       <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
-                        {user.role === 'ADMIN' ? 'Quản trị viên' : 'Thành viên chính thức'}
+                        {user.role === 'ADMIN' ? 'Quản trị viên' : user.role === 'STAFF' ? 'Nhân viên' : 'Thành viên chính thức'}
                       </span>
                     </div>
                     <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">

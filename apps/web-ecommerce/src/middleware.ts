@@ -2,6 +2,7 @@ import createMiddleware from 'next-intl/middleware';
 import { locales, withoutLocale } from '@/i18n/config';
 import { NextRequest, NextResponse } from 'next/server';
 import { AUTH_COOKIE_NAME, verifySessionToken } from '@/shared/server/utils/JwtUtils';
+import { STAFF_HOME, staffMayOpen } from './shared/staff-access';
 
 // Page-level guard for navigation only; the Express API enforces authorization on every data request.
 // No hreflang Link header: the pages declare their own alternates (x-default = /vi), and next-intl's header pointed
@@ -66,11 +67,16 @@ export async function middleware(request: NextRequest) {
     signInUrl.searchParams.set('redirect', `${redirectPath}${search}`);
     return NextResponse.redirect(signInUrl);
   }
-  if (isAdminPath && session?.role !== 'ADMIN') {
+  // Staff open the admin pages src/shared/staff-access.ts lists; anything else sends them to the orders.
+  if (isAdminPath && session?.role === 'STAFF' && !staffMayOpen(pathname)) {
+    return NextResponse.redirect(new URL(`/vi${STAFF_HOME}`, request.url));
+  }
+  if (isAdminPath && session?.role !== 'ADMIN' && session?.role !== 'STAFF') {
     return NextResponse.redirect(new URL(`/${locale}`, request.url));
   }
   if (session && GUEST_ONLY_PATHS.includes(pathname)) {
-    return NextResponse.redirect(new URL(`/${session.role === 'ADMIN' ? 'vi/admin/dashboard' : locale}`, request.url));
+    const home = session.role === 'ADMIN' ? 'vi/admin/dashboard' : session.role === 'STAFF' ? `vi${STAFF_HOME}` : locale;
+    return NextResponse.redirect(new URL(`/${home}`, request.url));
   }
   const response = localize(request);
   // An unprefixed path (/san-pham/x) moves permanently to /vi/...: a 308, not next-intl's temporary 307.

@@ -2,6 +2,7 @@ import AdminListOverviewService from '../../core/server/services/AdminListOvervi
 import { ControllerModel } from '../../shared/server/decorators/controllerModel.decorator';
 import { Controller } from '../../shared/server/decorators/controller.decorator';
 import { Get, Put, Post } from '../../shared/server/decorators/router.decorator';
+import HttpError from '../../shared/server/utils/HttpError';
 import ApiBaseController from './ApiBase.Controller';
 import type { Request, Response } from 'express';
 import type OrderService from '../../core/server/services/OrderService';
@@ -70,9 +71,12 @@ export default class AdminOrderController extends ApiBaseController {
     }
   }
 
+  // Staff move orders on but never cancel them (staff-access.ts); cancelling is the admin's.
   @Put('/:id/status')
   async updateStatus(req: Request, res: Response) {
     try {
+      if (req.user?.role === 'STAFF' && req.body?.status === 'CANCELLED')
+        throw HttpError.forbidden('Nhân viên không huỷ đơn; hãy nhờ quản trị viên.');
       const service = await this.requireService<OrderService>();
       const order = await service.updateStatus(
         toInteger(req.params.id) || 0,

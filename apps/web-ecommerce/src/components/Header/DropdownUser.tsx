@@ -40,7 +40,7 @@ const DropdownUser = () => {
           <span className="block text-sm font-medium text-black dark:text-white">
             {user.lastName} {user.firstName}
           </span>
-          <span className="block text-xs">{t(user.role === 'ADMIN' ? 'administrator' : 'collector')}</span>
+          <span className="block text-xs">{user.role === 'STAFF' ? 'Nhân viên' : t(user.role === 'ADMIN' ? 'administrator' : 'collector')}</span>
         </span>
 
         <UserAvatar user={user} size={36} />

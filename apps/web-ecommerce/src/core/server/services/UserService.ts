@@ -20,7 +20,7 @@ export interface UserListQuery {
 }
 
 const SORTABLE_COLUMNS = ['id', 'email', 'firstName', 'lastName', 'createdAt'];
-const ROLES: UserRole[] = ['USER', 'ADMIN'];
+const ROLES: UserRole[] = ['USER', 'ADMIN', 'STAFF'];
 const MIN_ADDRESS_LENGTH = 4;
 
 // Plain user data without the password hash (the default scope already excludes it).
@@ -159,7 +159,8 @@ export default class UserService implements BaseServiceInterface<UserModel> {
     if (actorId === targetId) throw HttpError.badRequest('Bạn không thể thay đổi quyền của chính mình.');
     const user = await UserModel.findByPk(targetId);
     if (!user) throw HttpError.notFound('Không tìm thấy tài khoản.');
-    await user.update({ role, commerceScopes: [] });
+    // A new role signs the account out everywhere, so its session carries the new role.
+    await user.update({ role, commerceScopes: [], sessionVersion: (user.sessionVersion ?? 0) + 1 });
     return toPublicUser(user);
   }
 

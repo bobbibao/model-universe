@@ -35,6 +35,7 @@ import { splitVnd } from '../../../shared/packing/cod';
 import { parcelCodVnd, withOrderItems } from '../../../shared/packing/plan';
 import PackagePlanService from './PackagePlanService';
 import { SUPERAI_CARRIERS } from '../../../shared/packing/rules';
+import { isBackOffice } from '../../../shared/staff-access';
 import Logger from '../../../shared/server/utils/logger';
 
 const whole = (value: unknown, field: string, min = 0, max = 2_000_000_000) => {
@@ -77,7 +78,7 @@ export default class FulfillmentService {
 
   private async admin(actorUserId: number, transaction: Transaction) {
     const actor = await UserModel.findByPk(actorUserId, { transaction });
-    if (!actor?.isActive || actor.role !== 'ADMIN') throw HttpError.forbidden();
+    if (!actor?.isActive || !isBackOffice(actor.role)) throw HttpError.forbidden();
   }
 
   private async lockedOrder(orderId: number, transaction: Transaction, userId?: number) {

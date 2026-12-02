@@ -529,6 +529,8 @@ export default class ProductService implements BaseServiceInterface<ProductModel
     if (selectedStatuses.includes('archived')) choices.push({ isArchived: true });
     if (selectedStatuses.includes('featured')) choices.push({ isFeatured: true });
     if (selectedStatuses.includes('held')) choices.push({ inventoryStatus: { [Op.ne]: 'available' } });
+    // Products staff added, waiting for an admin to publish them (src/shared/staff-access.ts).
+    if (selectedStatuses.includes('review')) choices.push({ listingStatus: 'review', isArchived: true });
     if (choices.length) status.push({ [Op.or]: choices });
     const ids = await this.matchingListingIds(this.buildWhere(query));
     const matched = await ProductModel.findAll({
@@ -879,8 +881,10 @@ export default class ProductService implements BaseServiceInterface<ProductModel
     );
   }
 
-  async create(data: Record<string, unknown>, actorUserId?: number) {
+  // `staff`: a staff member's product waits in review (hidden) until an admin publishes it (src/shared/staff-access.ts).
+  async create(data: Record<string, unknown>, actorUserId?: number, { staff = false } = {}) {
     const { values, images } = await this.validateCatalogInput({ ...data, isArchived: true, stock: 0 });
+    if (staff) values.listingStatus = 'review';
     try {
       const product = await DatabaseProvider.getInstance().transaction(async (transaction) => {
         const selection = await new CatalogTreeService().selection({ ...values, ...data }, null, transaction);
@@ -913,7 +917,12 @@ export default class ProductService implements BaseServiceInterface<ProductModel
   // Adds the model of a shop listing in another condition (a pre-owned, incomplete or defective unit, or a second new
   // batch): its own SKU, price, cost, stock and photos; the model itself (name, brand, code, scale, descriptions, box,
   // category, supplier) comes from the listing. Without photos of its own it shows the listing's.
-  async createConditionOption(listingId: number, data: Record<string, unknown>, actorUserId?: number) {
+  async createConditionOption(
+    listingId: number,
+    data: Record<string, unknown>,
+    actorUserId?: number,
+    { staff = false } = {},
+  ) {
     const listing = await ProductModel.findByPk(listingId, { include: [imagesInclude] });
     if (!listing) throw HttpError.notFound('Model not found.');
     if (listing.partnerId)
@@ -934,6 +943,7 @@ export default class ProductService implements BaseServiceInterface<ProductModel
       isArchived: true,
       stock: 0,
     });
+    if (staff) values.listingStatus = 'review';
     try {
       const option = await DatabaseProvider.getInstance().transaction(async (transaction) => {
         const sourceSelection = listing.modelFamilyId
@@ -976,13 +986,21 @@ export default class ProductService implements BaseServiceInterface<ProductModel
     }
   }
 
-  async update(id: number, data: Record<string, unknown>, actorUserId?: number) {
+  // `staff`: staff edit only products not on sale yet, and their edit goes back to review; publishing is the admin's.
+  async update(id: number, data: Record<string, unknown>, actorUserId?: number, { staff = false } = {}) {
     const target = await ProductModel.findByPk(id);
     if (!target) throw HttpError.notFound('Model not found.');
+    if (staff) {
+      if (!target.isArchived && target.listingStatus === 'published')
+        throw HttpError.forbidden('Sản phẩm đang bán: nhờ quản trị viên chỉnh sửa.');
+      if (data.isArchived === false) throw HttpError.forbidden('Quản trị viên duyệt và đăng bán sản phẩm này.');
+      data = { ...data, isArchived: true };
+    }
     // A condition option keeps its listing's model; edits to the model are made on the listing.
     const listing = null;
     const input = listing ? { ...data, ...identityOf(listing) } : data;
     const { values, images } = await this.validateCatalogInput(input, id);
+    if (staff) values.listingStatus = 'review';
     try {
       await DatabaseProvider.getInstance().transaction(async (transaction) => {
         await lockCatalog(transaction);
