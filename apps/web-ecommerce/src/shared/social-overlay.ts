@@ -19,12 +19,18 @@ export const OVERLAY_MAX_PLACEMENTS = 40;
 export const OVERLAY_PRICE_TOKEN = '{gia}';
 export const OVERLAY_FONT = "'Segoe UI Black', 'Arial Black', 'Segoe UI', Arial, sans-serif";
 
-// Where the text's centre sits on one photo, as shares of its width and height (0..1).
+// Where the text's centre sits on one photo, as shares of its width and height (0..1), how much larger or smaller it
+// is drawn there than the product's size (`scale`, OVERLAY_MIN_SCALE..OVERLAY_MAX_SCALE, 1 when absent) and how far
+// it is turned (`angle`, degrees clockwise, -180..180, 0 when absent).
 export interface OverlayPlacement {
   src: string;
   x: number;
   y: number;
+  scale?: number;
+  angle?: number;
 }
+export const OVERLAY_MIN_SCALE = 0.4;
+export const OVERLAY_MAX_SCALE = 3;
 export interface SocialOverlay {
   enabled: boolean;
   text: string;
@@ -78,7 +84,13 @@ export function readOverlay(raw: unknown): SocialOverlay | null {
     if (typeof src !== 'string' || !src || src.length > 500) continue;
     if (typeof x !== 'number' || typeof y !== 'number' || !Number.isFinite(x) || !Number.isFinite(y)) continue;
     if (positions.some((placement) => placement.src === src)) continue;
-    positions.push({ src, x: clampShare(x), y: clampShare(y) });
+    const { scale, angle } = (item ?? {}) as Record<string, unknown>;
+    const placement: OverlayPlacement = { src, x: clampShare(x), y: clampShare(y) };
+    if (typeof scale === 'number' && Number.isFinite(scale) && scale !== 1)
+      placement.scale = Math.round(Math.min(OVERLAY_MAX_SCALE, Math.max(OVERLAY_MIN_SCALE, scale)) * 100) / 100;
+    if (typeof angle === 'number' && Number.isFinite(angle) && Math.round(angle) % 360 !== 0)
+      placement.angle = ((((Math.round(angle) % 360) + 540) % 360) - 180) || 180;
+    positions.push(placement);
   }
   return { enabled: value.enabled, text, size, positions };
 }

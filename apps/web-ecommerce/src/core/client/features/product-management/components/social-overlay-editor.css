@@ -35,11 +35,17 @@
 .so-stage.is-off > img {
   opacity: 0.85;
 }
-.so-text {
+/* The text with its frame: placed by its centre and turned around it; a round handle above turns it, the square at
+   the lower right corner resizes it. */
+.so-text-box {
   position: absolute;
   /* Its own width, not the room left of it in the photo, so long lines are measured (and shrunk) whole. */
   width: max-content;
-  transform: translate(-50%, -50%);
+  transform-origin: 50% 50%;
+}
+.so-text {
+  display: block;
+  position: relative;
   padding: 0;
   border: 0;
   font-weight: 900;
@@ -55,8 +61,56 @@
   transition: outline-color 0.15s;
 }
 .so-stage:hover .so-text,
-.so-text:focus-visible {
+.so-text:focus-visible,
+.so-stage.is-dragging .so-text {
   outline-color: rgb(255 255 255 / 0.85);
+}
+.so-handle {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #fff;
+  background: var(--admin-accent, #087f5b);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+  opacity: 0;
+  touch-action: none;
+  transition: opacity 0.15s;
+}
+.so-stage:hover .so-handle,
+.so-stage.is-dragging .so-handle,
+.so-text-box:focus-within .so-handle {
+  opacity: 1;
+}
+@media (hover: none) {
+  .so-handle {
+    opacity: 1;
+    width: 22px;
+    height: 22px;
+  }
+}
+.so-handle.is-scale {
+  right: -0.3em;
+  bottom: -0.3em;
+  border-radius: 4px;
+  transform: translate(50%, 50%);
+  cursor: nwse-resize;
+}
+.so-handle.is-angle {
+  top: -0.3em;
+  left: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -150%);
+  cursor: grab;
+}
+.so-handle.is-angle::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 2px;
+  height: 10px;
+  background: #fff;
+  transform: translateX(-50%);
 }
 .so-stage.is-dragging,
 .so-stage.is-dragging .so-text {

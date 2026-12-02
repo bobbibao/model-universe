@@ -49,6 +49,39 @@ describe('posting text on product photos', () => {
     });
   });
 
+  it('keeps the own size and turn of each photo, within bounds', () => {
+    const overlay = readOverlay({
+      enabled: true,
+      text: 'new {gia}',
+      size: 'm',
+      positions: [
+        { src: '/a.jpg', x: 0.5, y: 0.5, scale: 9, angle: 370 },
+        { src: '/b.jpg', x: 0.5, y: 0.5, scale: 1, angle: 0 },
+        { src: '/c.jpg', x: 0.5, y: 0.5, scale: 0.1, angle: -200 },
+      ],
+    })!;
+    expect(overlay.positions).toEqual([
+      { src: '/a.jpg', x: 0.5, y: 0.5, scale: 3, angle: 10 },
+      { src: '/b.jpg', x: 0.5, y: 0.5 },
+      { src: '/c.jpg', x: 0.5, y: 0.5, scale: 0.4, angle: 160 },
+    ]);
+  });
+
+  it('draws turned and larger text inside the photo', async () => {
+    const file = await sharp({ create: { width: 400, height: 400, channels: 3, background: '#203040' } })
+      .png()
+      .toBuffer();
+    const drawn = await drawOverlay({
+      file,
+      lines: ['new 550k'],
+      fontShare: 0.09,
+      placement: { x: 0.5, y: 0.5, scale: 2, angle: 45 },
+    });
+    expect((await sharp(drawn).metadata()).width).toBe(400);
+    const { data } = await sharp(drawn).greyscale().raw().toBuffer({ resolveWithObject: true });
+    expect(data.reduce((max, value) => Math.max(max, value), 0)).toBeGreaterThan(200);
+  });
+
   it('places the text away from the model: a busy top sends it to the bottom', async () => {
     // A plain grey photo with a busy band across the top third.
     const width = 300,

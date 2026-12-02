@@ -21,6 +21,8 @@ import {
   OVERLAY_MARGIN,
   OVERLAY_MAX_CHARS,
   OVERLAY_MAX_LINES,
+  OVERLAY_MAX_SCALE,
+  OVERLAY_MIN_SCALE,
   OVERLAY_MAX_WIDTH,
   OVERLAY_PRICE_TOKEN,
   OVERLAY_SIZES,
@@ -32,6 +34,15 @@ import {
 type Point = { x: number; y: number };
 const TOP_CENTRE: Point = { x: 0.5, y: 0.12 };
 const round = (value: number) => Math.round(value * 10000) / 10000;
+const clampScale = (value: number) => Math.min(OVERLAY_MAX_SCALE, Math.max(OVERLAY_MIN_SCALE, value));
+// Degrees clockwise in -180..180, snapping to straight and quarter turns within 4 degrees.
+const snapAngle = (value: number) => {
+  let degrees = Math.round(value) % 360;
+  if (degrees > 180) degrees -= 360;
+  if (degrees <= -180) degrees += 360;
+  for (const square of [-90, 0, 90, 180]) if (Math.abs(degrees - square) <= 4) return square;
+  return degrees <= -176 ? 180 : degrees;
+};
 
 // The text written on the product's photos when they are posted (Facebook posts, ad images): what it says (the price
 // fills in {gia}), how big, and where it sits on each photo. The admin drags it off the model, or taps the photo to put
@@ -51,6 +62,8 @@ export default function SocialOverlayEditor({ productId }: { productId: number }
   const textRef = useRef<HTMLButtonElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const grab = useRef<Point>({ x: 0, y: 0 });
+  const mode = useRef<'move' | 'scale' | 'angle'>('move');
+  const handleStart = useRef({ distance: 1, scale: 1 });
 
   useEffect(() => {
     let active = true;
@@ -69,6 +82,8 @@ export default function SocialOverlayEditor({ productId }: { productId: number }
   const place: Point = explicit ?? (photo ? suggested[photo] : undefined) ?? TOP_CENTRE;
   const lines = draft && state ? overlayLines(draft.text, state.price) : [];
   const share = draft ? OVERLAY_FONT_SHARE[draft.size] : OVERLAY_FONT_SHARE.m;
+  const scale = explicit?.scale ?? 1;
+  const angle = explicit?.angle ?? 0;
   const joined = lines.join('\n');
 
   // A photo with no saved place: ask the server where this text would go on it.
@@ -110,23 +125,35 @@ export default function SocialOverlayEditor({ productId }: { productId: number }
     return () => observer.disconnect();
   }, [fit, joined, share, ratio]);
 
+  // Moving keeps the text's own size and angle; resizing or turning keeps its spot (the automatic one included).
   const setPlacement = useCallback(
-    (point: Point | null) => {
+    (point: Point | null, transform?: { scale?: number; angle?: number }) => {
       if (!photo) return;
-      setDraft((current) =>
-        current
-          ? {
-              ...current,
-              positions: [
-                ...current.positions.filter((placement) => placement.src !== photo),
-                ...(point ? [{ src: photo, x: round(point.x), y: round(point.y) }] : []),
-              ],
-            }
-          : current,
-      );
+      setDraft((current) => {
+        if (!current) return current;
+        const previous = current.positions.find((placement) => placement.src === photo);
+        const others = current.positions.filter((placement) => placement.src !== photo);
+        if (!point) return { ...current, positions: others };
+        const nextScale = transform?.scale ?? previous?.scale ?? 1;
+        const nextAngle = transform?.angle ?? previous?.angle ?? 0;
+        return {
+          ...current,
+          positions: [
+            ...others,
+            {
+              src: photo,
+              x: round(point.x),
+              y: round(point.y),
+              ...(Math.abs(nextScale - 1) > 0.005 ? { scale: Math.round(nextScale * 100) / 100 } : {}),
+              ...(nextAngle ? { angle: nextAngle } : {}),
+            },
+          ],
+        };
+      });
     },
     [photo],
   );
+  const setTransform = (transform: { scale?: number; angle?: number }) => setPlacement(place, transform);
 
   // The text's centre at a pointer position, kept inside the photo's margin.
   const pointAt = (clientX: number, clientY: number): Point | null => {
@@ -143,11 +170,31 @@ export default function SocialOverlayEditor({ productId }: { productId: number }
     };
   };
 
+  // The text's centre on screen, for resizing (distance from it) and turning (direction from it).
+  const centre = () => {
+    const stage = stageRef.current?.getBoundingClientRect();
+    return stage ? { x: stage.left + place.x * stage.width, y: stage.top + place.y * stage.height } : null;
+  };
+  const startTransform = (event: PointerEvent<HTMLElement>, kind: 'scale' | 'angle') => {
+    if (!draft?.enabled) return;
+    const middle = centre();
+    if (!middle) return;
+    event.preventDefault();
+    event.stopPropagation();
+    mode.current = kind;
+    handleStart.current = {
+      distance: Math.max(8, Math.hypot(event.clientX - middle.x, event.clientY - middle.y)),
+      scale,
+    };
+    stageRef.current?.setPointerCapture(event.pointerId);
+    setDragging(true);
+  };
   const startDrag = (event: PointerEvent<HTMLElement>, fromText: boolean) => {
     if (!draft?.enabled || !lines.length) return;
     const stage = stageRef.current?.getBoundingClientRect();
     if (!stage) return;
     event.preventDefault();
+    mode.current = 'move';
     // Dragging the text keeps the spot where it was grabbed; a tap elsewhere on the photo puts the text's centre there.
     grab.current = fromText
       ? {
@@ -164,6 +211,21 @@ export default function SocialOverlayEditor({ productId }: { productId: number }
   };
   const moveDrag = (event: PointerEvent<HTMLElement>) => {
     if (!dragging) return;
+    if (mode.current === 'scale') {
+      const middle = centre();
+      if (!middle) return;
+      const distance = Math.hypot(event.clientX - middle.x, event.clientY - middle.y);
+      setTransform({ scale: clampScale((handleStart.current.scale * distance) / handleStart.current.distance) });
+      return;
+    }
+    if (mode.current === 'angle') {
+      const middle = centre();
+      if (!middle) return;
+      // The turn handle sits straight above the text: pointing up is 0 degrees.
+      const raw = (Math.atan2(event.clientY - middle.y, event.clientX - middle.x) * 180) / Math.PI + 90;
+      setTransform({ angle: snapAngle(raw) });
+      return;
+    }
     const point = pointAt(event.clientX, event.clientY);
     if (point) setPlacement(point);
   };
@@ -180,6 +242,16 @@ export default function SocialOverlayEditor({ productId }: { productId: number }
       ArrowUp: { x: 0, y: -step },
       ArrowDown: { x: 0, y: step },
     };
+    if (event.key === '+' || event.key === '=' || event.key === '-') {
+      event.preventDefault();
+      setTransform({ scale: clampScale(scale + (event.key === '-' ? -0.1 : 0.1)) });
+      return;
+    }
+    if (event.key === '[' || event.key === ']') {
+      event.preventDefault();
+      setTransform({ angle: snapAngle(angle + (event.key === '[' ? -5 : 5)) });
+      return;
+    }
     const move = moves[event.key];
     if (!move) return;
     event.preventDefault();
@@ -252,26 +324,45 @@ export default function SocialOverlayEditor({ productId }: { productId: number }
             }}
           />
           {draft.enabled && lines.length > 0 && (
-            <button
-              ref={textRef}
-              type="button"
-              className="so-text"
+            <div
+              className="so-text-box"
               style={{
                 left: `${place.x * 100}%`,
                 top: `${place.y * 100}%`,
-                fontSize: `${share * fit * 100}cqw`,
-                fontFamily: OVERLAY_FONT,
-                lineHeight: OVERLAY_LINE_HEIGHT,
+                transform: `translate(-50%, -50%) rotate(${angle}deg)`,
               }}
-              aria-label={t('dragLabel')}
-              onPointerDown={(event) => {
-                event.stopPropagation();
-                startDrag(event, true);
-              }}
-              onKeyDown={nudge}
             >
-              {joined}
-            </button>
+              <button
+                ref={textRef}
+                type="button"
+                className="so-text"
+                style={{
+                  fontSize: `${share * scale * fit * 100}cqw`,
+                  fontFamily: OVERLAY_FONT,
+                  lineHeight: OVERLAY_LINE_HEIGHT,
+                }}
+                aria-label={t('dragLabel')}
+                onPointerDown={(event) => {
+                  event.stopPropagation();
+                  startDrag(event, true);
+                }}
+                onKeyDown={nudge}
+              >
+                {joined}
+              </button>
+              <span
+                className="so-handle is-angle"
+                role="presentation"
+                title={t('turnHandle')}
+                onPointerDown={(event) => startTransform(event, 'angle')}
+              />
+              <span
+                className="so-handle is-scale"
+                role="presentation"
+                title={t('sizeHandle')}
+                onPointerDown={(event) => startTransform(event, 'scale')}
+              />
+            </div>
           )}
         </div>
         <div className="so-stage-tools">
@@ -282,6 +373,11 @@ export default function SocialOverlayEditor({ productId }: { productId: number }
           <button type="button" onClick={() => setPlacement(null)} disabled={!draft.enabled || !explicit}>
             {t('auto')}
           </button>
+          {(scale !== 1 || angle !== 0) && (
+            <button type="button" onClick={() => setTransform({ scale: 1, angle: 0 })} disabled={!draft.enabled}>
+              {t('straighten')}
+            </button>
+          )}
           {state.photos.length > 1 && (
             <button type="button" onClick={applyEverywhere} disabled={!draft.enabled}>
               {t('everywhere')}

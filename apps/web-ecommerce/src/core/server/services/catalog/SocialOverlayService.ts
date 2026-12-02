@@ -113,7 +113,9 @@ export default class SocialOverlayService {
       file,
       lines,
       fontShare: OVERLAY_FONT_SHARE[overlay.size],
-      ...(placement ? { placement: { x: placement.x, y: placement.y } } : {}),
+      ...(placement
+        ? { placement: { x: placement.x, y: placement.y, scale: placement.scale, angle: placement.angle } }
+        : {}),
     };
   }
 

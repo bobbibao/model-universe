@@ -17,7 +17,7 @@ import {
 // drawn once and the platforms fetch it like any other upload.
 
 const MAX_EDGE = 1600;
-const RENDER_VERSION = 'v1';
+const RENDER_VERSION = 'v2';
 const FOLDER = 'social';
 
 export interface OverlayRequest {
@@ -26,7 +26,7 @@ export interface OverlayRequest {
   lines: string[];
   // Font size as a share of the photo's width.
   fontShare: number;
-  placement?: Pick<OverlayPlacement, 'x' | 'y'>;
+  placement?: Pick<OverlayPlacement, 'x' | 'y' | 'scale' | 'angle'>;
 }
 
 const escapeXml = (text: string) =>
@@ -114,7 +114,9 @@ export async function autoPlacement(photo: Buffer, boxWidth: number, boxHeight: 
 }
 
 // The photo, upright and at most MAX_EDGE on its longer side, with the text's layer sized to fit it.
-async function prepare({ file, lines, fontShare }: OverlayRequest) {
+async function prepare({ file, lines, fontShare: baseShare, placement }: OverlayRequest) {
+  const fontShare = baseShare * (placement?.scale ?? 1);
+  const angle = placement?.angle ?? 0;
   // A path is read into memory first: sharp given a path keeps the file open (Windows then refuses to replace it).
   const photo = await sharp(typeof file === 'string' ? await fs.promises.readFile(file) : file)
     .rotate()
@@ -124,11 +126,21 @@ async function prepare({ file, lines, fontShare }: OverlayRequest) {
   const width = meta.width ?? 0,
     height = meta.height ?? 0;
   if (!width || !height) throw new Error('unreadable image');
-  let layer = await textLayer(lines, Math.max(10, Math.round(width * fontShare)));
-  const widest = width * OVERLAY_MAX_WIDTH;
-  const tallest = height * 0.6;
+  // The text, turned when asked; a block wider or taller than the photo allows is drawn smaller as a whole.
+  const draw = async (px: number) => {
+    const flat = await textLayer(lines, px);
+    if (!angle) return flat;
+    const { data, info } = await sharp(flat.png)
+      .rotate(angle, { background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .png()
+      .toBuffer({ resolveWithObject: true });
+    return { png: data, width: info.width, height: info.height };
+  };
+  let layer = await draw(Math.max(10, Math.round(width * fontShare)));
+  const widest = width * (angle ? 0.96 : OVERLAY_MAX_WIDTH);
+  const tallest = height * (angle ? 0.96 : 0.6);
   const shrink = Math.min(widest / layer.width, tallest / layer.height);
-  if (shrink < 1) layer = await textLayer(lines, Math.max(8, Math.floor(width * fontShare * shrink)));
+  if (shrink < 1) layer = await draw(Math.max(8, Math.floor(width * fontShare * shrink)));
   return { photo, width, height, layer };
 }
 
