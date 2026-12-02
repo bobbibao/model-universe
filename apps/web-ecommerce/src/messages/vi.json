@@ -1078,7 +1078,7 @@
     "shipping": "Giao hàng",
     "shippingPrint": "In phiếu giao hàng",
     "shippingSettings": "Cài đặt giao hàng",
-    "pricingTools": "Tính giá và mô phỏng",
+    "pricingTools": "Tính giá và thử voucher",
     "pricingApprovals": "Duyệt giá và giá vốn",
     "promotionReconciliation": "Đối soát khuyến mãi",
     "productConditions": "Tình trạng sản phẩm"
@@ -2634,7 +2634,9 @@
       "fake": "Chế độ mô phỏng",
       "live": "Nền tảng thật",
       "fakeHint": "Chế độ mô phỏng: không gửi lên nền tảng thật, không phát sinh chi phí quảng cáo.",
-      "liveHint": "Đang kết nối nền tảng thật. Đăng bài và bật quảng cáo sẽ thực hiện trên tài khoản đã kết nối."
+      "liveHint": "Đang kết nối nền tảng thật. Đăng bài và bật quảng cáo sẽ thực hiện trên tài khoản đã kết nối.",
+      "off": "Chưa kết nối",
+      "offHint": "Kênh này chưa được kết nối với tài khoản thật (Fanpage hoặc tài khoản quảng cáo). Thêm thông tin kết nối để đăng bài và chạy quảng cáo; shop không còn chế độ mô phỏng."
     },
     "working": "Đang xử lý…",
     "statuses": {
@@ -2938,10 +2940,10 @@
     "profit": "Lợi nhuận",
     "allowed": "Đạt",
     "notAllowed": "Không đạt",
-    "simulateTitle": "Mô phỏng voucher trên danh mục",
+    "simulateTitle": "Tính thử voucher trên danh mục",
     "simulateNote": "Áp mã lên từng sản phẩm còn hàng như một đơn một sản phẩm, với bảo vệ lợi nhuận.",
     "couponId": "ID mã khuyến mãi",
-    "simulate": "Mô phỏng",
+    "simulate": "Tính thử",
     "eligibleCount": "Đủ điều kiện: {eligible}/{total} sản phẩm",
     "refusals": {
       "no_eligible_items": "Không thuộc phạm vi mã",

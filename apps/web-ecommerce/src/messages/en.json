@@ -2634,7 +2634,9 @@
       "fake": "Simulation mode",
       "live": "Live platform",
       "fakeHint": "Simulation mode: nothing is sent to the real platform and no ad spend is incurred.",
-      "liveHint": "Connected to the real platform. Publishing and starting ads act on the connected account."
+      "liveHint": "Connected to the real platform. Publishing and starting ads act on the connected account.",
+      "off": "Not connected",
+      "offHint": "This channel is not connected to a real account (Page or ad account). Add its credentials to post and run ads; the shop has no simulated mode."
     },
     "working": "Working…",
     "statuses": {

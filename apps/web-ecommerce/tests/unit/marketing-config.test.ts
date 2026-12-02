@@ -4,6 +4,7 @@ import {
   facebookPage,
   FakeAdPlatform,
   FakeFacebookPage,
+  platformMode,
   resetPlatforms,
 } from '../../src/core/server/services/marketing/platforms';
 
@@ -24,9 +25,12 @@ describe('marketing platform configuration', () => {
 
   it('never produces simulated ads or posts in the real commerce runtime', () => {
     process.env.REAL_COMMERCE = 'true';
-    expect(() => adPlatform('meta')).toThrow('not connected');
-    expect(() => adPlatform('google')).toThrow('not connected');
-    expect(() => facebookPage()).toThrow('not connected');
+    process.env.FACEBOOK_PAGE_MODE = 'fake';
+    // A fake mode is ignored: without credentials a platform is off (not connected), never simulated.
+    expect(platformMode('facebook')).toBe('off');
+    expect(() => adPlatform('meta')).toThrow('Chưa kết nối');
+    expect(() => adPlatform('google')).toThrow('Chưa kết nối');
+    expect(() => facebookPage()).toThrow('Chưa kết nối');
   });
 
   it('refuses a live platform without its credentials or a public https address', () => {

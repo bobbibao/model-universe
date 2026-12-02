@@ -11,9 +11,10 @@ import type { AdPlatformClient, FacebookPageClient, PlatformMode } from './types
 export * from './types';
 export { FakeAdPlatform, FakeFacebookPage } from './FakePlatforms';
 
-// Which client each platform uses: `<NAME>_MODE=fake` (the default) or `live`. A live platform needs its credentials;
-// `assertMarketingConfig()` runs at server start, so a live mode without them stops the server instead of failing
-// on the first agent request. Credentials are web-only; the agent never sees them.
+// Which client each platform uses. The real shop (REAL_COMMERCE=true) never simulates: a platform with its credentials
+// is live, one without them is `off` (not connected: publishing and ads refuse). Development and tests choose with
+// `<NAME>_MODE=fake` (the default) or `live`; a live mode without its credentials stops the server at start
+// (`assertMarketingConfig()`). Credentials are web-only; the agent never sees them.
 
 const MODE_VARIABLES = {
   facebook: 'FACEBOOK_PAGE_MODE',
@@ -39,6 +40,8 @@ const REQUIRED: Record<PlatformKey, string[]> = {
 export const env = (name: string) => process.env[name]?.trim() ?? '';
 
 export const platformMode = (platform: PlatformKey): PlatformMode => {
+  if (process.env.REAL_COMMERCE === 'true')
+    return REQUIRED[platform].every((name) => env(name)) ? 'live' : 'off';
   const value = env(MODE_VARIABLES[platform]) || 'fake';
   if (value !== 'fake' && value !== 'live') throw new Error(`${MODE_VARIABLES[platform]} must be fake or live`);
   return value;
@@ -83,6 +86,7 @@ export const googleAdsCredentials = (): GoogleAdsCredentials => ({
   loginCustomerId: env('GOOGLE_ADS_LOGIN_CUSTOMER_ID') || undefined,
 });
 
+const PLATFORM_NAMES: Record<AdPlatformName, string> = { meta: 'Meta', google: 'Google Ads', tiktok: 'TikTok' };
 const adClients = new Map<AdPlatformName, AdPlatformClient>();
 let pageClient: FacebookPageClient | null = null;
 
@@ -109,7 +113,9 @@ const liveAdClient = (platform: AdPlatformName): AdPlatformClient => {
 
 export const adPlatform = (platform: AdPlatformName): AdPlatformClient => {
   if (process.env.REAL_COMMERCE === 'true' && platformMode(platform) !== 'live')
-    throw HttpError.serviceUnavailable('This advertising platform is not connected. Configure its live credentials first.');
+    throw HttpError.serviceUnavailable(
+      `Chưa kết nối tài khoản quảng cáo ${PLATFORM_NAMES[platform]}. Hãy thêm thông tin kết nối thật trước khi chạy quảng cáo.`,
+    );
   let client = adClients.get(platform);
   if (!client) {
     client = platformMode(platform) === 'live' ? liveAdClient(platform) : new FakeAdPlatform(platform);
@@ -120,7 +126,7 @@ export const adPlatform = (platform: AdPlatformName): AdPlatformClient => {
 
 export const facebookPage = (): FacebookPageClient => {
   if (process.env.REAL_COMMERCE === 'true' && platformMode('facebook') !== 'live')
-    throw HttpError.serviceUnavailable('Facebook publishing is not connected. Configure live credentials first.');
+    throw HttpError.serviceUnavailable('Chưa kết nối Fanpage Facebook. Hãy thêm thông tin kết nối thật trước khi đăng bài.');
   if (!pageClient) {
     pageClient =
       platformMode('facebook') === 'live'

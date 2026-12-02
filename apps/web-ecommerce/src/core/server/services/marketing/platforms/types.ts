@@ -6,7 +6,8 @@ import type { AdPlatformName } from '../../agent/AgentLimits';
 // and simulates metrics from the budget, deterministically. Amounts are whole VND; each live client converts to the
 // platform's unit.
 
-export type PlatformMode = 'fake' | 'live';
+// `off`: the real shop with no credentials for the platform; nothing is sent and nothing is pretended.
+export type PlatformMode = 'fake' | 'live' | 'off';
 
 export interface AdCreative {
   headline?: string | null;

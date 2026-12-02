@@ -718,7 +718,8 @@ export default function MarketingWorkspace() {
                 <button
                   type="button"
                   className="mk-button is-primary"
-                  disabled={busy || !options || !input.name.trim()}
+                  disabled={busy || !options || !input.name.trim() || mode === 'off'}
+                  title={mode === 'off' ? t('mode.offHint') : undefined}
                   onClick={() => setConfirm('publish')}
                 >
                   {isPost ? (input.scheduledAt ? t('actions.schedule') : t('actions.publish')) : t('actions.createAd')}
@@ -813,7 +814,7 @@ export default function MarketingWorkspace() {
             {confirm === 'publish' && !isPost && (
               <p className="mk-modal-note">{t('confirm.createAdBody', { total: money(total) })}</p>
             )}
-            <p className={`mk-modal-mode is-${mode}`}>{mode === 'fake' ? t('mode.fakeHint') : t('mode.liveHint')}</p>
+            {mode && <p className={`mk-modal-mode is-${mode}`}>{t(`mode.${mode}Hint`)}</p>}
             <div className="mk-modal-actions">
               <button type="button" className="mk-button" disabled={busy} onClick={() => setConfirm(undefined)}>
                 {t('confirm.cancel')}

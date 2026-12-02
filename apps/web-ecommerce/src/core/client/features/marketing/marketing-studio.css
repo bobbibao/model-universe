@@ -45,6 +45,11 @@
   color: var(--admin-warning);
   background: color-mix(in srgb, var(--admin-warning) 12%, transparent);
 }
+.mk-mode.is-off,
+.mk-modal-mode.is-off {
+  color: var(--admin-danger);
+  background: color-mix(in srgb, var(--admin-danger) 10%, transparent);
+}
 .mk-mode.is-live {
   color: var(--admin-success);
   background: color-mix(in srgb, var(--admin-success) 12%, transparent);

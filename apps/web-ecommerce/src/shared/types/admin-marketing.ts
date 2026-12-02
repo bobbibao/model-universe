@@ -53,5 +53,5 @@ export interface MarketingOptions {
     socialVersion?: string;
     images?: { id: number; url: string }[];
   }[];
-  modes: Record<MarketingChannel, 'fake' | 'live'>;
+  modes: Record<MarketingChannel, 'fake' | 'live' | 'off'>;
 }
