@@ -5,6 +5,7 @@ import RefundToSource from '../../finance/RefundToSource';
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import OrderApi from '@/core/client/api/Order';
+import { showToast } from '@/shared/client/utils/toast';
 import { formatVND } from '@/shared/server/utils/utils';
 import type { Order, OrderPrepayment } from '@/shared/types/order';
 
@@ -45,7 +46,10 @@ export default function PrepaymentPanel({ order, onChange }: { order: Order; onC
         reason: String(form.get('reason')),
         moneyVerified: form.has('moneyVerified'),
       });
-      if (result) onChange(result);
+      if (result) {
+        onChange(result);
+        showToast.success(t(`recorded.${kind}`));
+      }
     } finally {
       setBusy(false);
     }

@@ -237,13 +237,20 @@ const ProductList = () => {
       className: 'catalog-status-cell',
       render: (product) => (
         <div className="catalog-status-badges">
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-medium ${
-              product.isArchived ? 'bg-danger/10 text-danger' : 'bg-success/10 text-success'
-            }`}
-          >
-            {product.isArchived ? t('archived') : t('active')}
-          </span>
+          {/* A product staff added waits for an admin to publish it: say so, not just "paused". */}
+          {product.isArchived && product.listingStatus === 'review' ? (
+            <span className="rounded-full bg-warning/10 px-3 py-1 text-xs font-medium text-warning">
+              Chờ duyệt
+            </span>
+          ) : (
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-medium ${
+                product.isArchived ? 'bg-danger/10 text-danger' : 'bg-success/10 text-success'
+              }`}
+            >
+              {product.isArchived ? t('archived') : t('active')}
+            </span>
+          )}
           {product.isFeatured && (
             <span className="rounded-full bg-warning/10 px-3 py-1 text-xs font-medium text-warning">
               {t('featured')}

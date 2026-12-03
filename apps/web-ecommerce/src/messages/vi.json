@@ -3,12 +3,12 @@
     "now": "Ngay bây giờ",
     "inOneHour": "Sau 1 giờ",
     "tomorrow": "Ngày mai · 09:00",
-    "label": "Lịch đăng",
-    "choose": "Chọn ngày và giờ đăng",
+    "label": "Chọn thời gian",
+    "choose": "Chọn ngày và giờ",
     "previousMonth": "Tháng trước",
     "nextMonth": "Tháng sau",
-    "chooseDay": "Chọn ngày đăng",
-    "time": "Giờ đăng",
+    "chooseDay": "Chọn ngày",
+    "time": "Giờ",
     "hour": "Giờ (0–23)",
     "minute": "Phút (0–59)",
     "rangeHint": "Trong 30 ngày tới, cách hiện tại ít nhất {minutes} phút. Giờ theo thiết bị của bạn.",
@@ -351,6 +351,18 @@
     "customerCancel": "Khách hủy",
     "expiredHold": "Giữ hàng hết hạn đã được xét",
     "reconciliationReference": "Mã đối soát duy nhất",
+    "done": {
+      "payment": "Đã ghi nhận tiền cọc.",
+      "extend": "Đã gia hạn giữ hàng.",
+      "cancel": "Đã huỷ giữ hàng.",
+      "cancelRequest": "Đã gửi yêu cầu huỷ giữ hàng. Shop sẽ kiểm tra và xử lý tiền cọc.",
+      "delivery": "Đã gửi yêu cầu nhận hàng. Shop sẽ liên hệ xác nhận.",
+      "confirm-delivery": "Đã xác nhận xuất hàng và tạo đơn.",
+      "cancel-delivery": "Đã huỷ yêu cầu nhận hàng.",
+      "evidence": "Đã tải chứng từ lên. Shop sẽ đối chiếu với ngân hàng."
+    },
+    "requested": "Đã yêu cầu nhận hàng",
+    "codBalance": "Thu khi nhận hàng (COD): {amount}",
     "acknowledgeForfeiture": "Tôi hiểu chính sách mất cọc khi hủy giữ hàng này."
   },
   "policy": {
@@ -643,7 +655,7 @@
       "DELIVERED": "Đã giao",
       "CANCELLED": "Đã hủy"
     },
-    "bankTransfer": "Chuyển khoản đã xác nhận",
+    "bankTransfer": "Chuyển khoản toàn bộ",
     "mixedPayment": "Chuyển khoản và COD phần còn lại",
     "prepaid": "Đã thanh toán trước",
     "codBalance": "Còn thu khi nhận hàng",
@@ -1096,6 +1108,11 @@
   },
   "orderOperations": {
     "prepayment": {
+      "recorded": {
+        "receipt": "Đã ghi nhận chuyển khoản.",
+        "topup": "Đã ghi nhận khoản chuyển thêm.",
+        "refund": "Đã ghi nhận hoàn tiền."
+      },
       "title": "Thanh toán trước",
       "plan": "Hình thức",
       "planDeposit": "Đặt cọc + COD",
@@ -1605,6 +1622,16 @@
     "allMatches": "Xem toàn bộ kết quả",
     "kinds": {
       "restock": "Mô hình đã lưu có hàng",
+      "order_confirmed": "Đặt hàng thành công",
+      "order_shipped": "Đơn hàng đang được giao",
+      "order_delivered": "Đơn hàng đã giao",
+      "loyalty_earned": "Đã cộng điểm thành viên",
+      "refund_update": "Cập nhật hoàn tiền",
+      "reservation_update": "Cập nhật giữ hàng",
+      "pawn_update": "Cập nhật hợp đồng cầm",
+      "buyback_condition_case": "Shop đề xuất về tình trạng mô hình thu mua",
+      "pawn_condition_case": "Shop đề xuất về tình trạng mô hình cầm",
+      "reservation_confirmed": "Shop đã nhận cọc và đang giữ mẫu cho bạn",
       "reservation_deadline": "Sắp hết hạn giữ hàng",
       "pawn_due": "Hợp đồng cầm sắp đến hạn",
       "pawn_overdue": "Hợp đồng cầm đã quá hạn",
@@ -2762,7 +2789,7 @@
       "trackOn": "Theo dõi trên {carrier}",
       "simulatedCode": "(mã mô phỏng)",
       "noCod": "Không thu tiền khi nhận hàng",
-      "visitPlanned": "Bạn hẹn đến shop ngày {date}, {slot}.",
+      "visitPlanned": "Lịch hẹn đến shop: {date}, {slot}.",
       "visitChangePending": "Đề nghị đổi lịch sang {date}, {slot} đang chờ shop xác nhận."
     },
     "shipmentStatus": {
@@ -2783,6 +2810,14 @@
       "shop": "Shop chịu phí"
     },
     "admin": {
+      "done": {
+        "meetingConfirm": "Đã xác nhận lịch hẹn và báo khách.",
+        "handover": "Đã bàn giao. Đơn chuyển sang Đã giao.",
+        "notHeld": "Đã ghi nhận giao dịch chưa diễn ra.",
+        "shipment": "Đã tạo vận đơn.",
+        "shipmentEvent": "Đã cập nhật trạng thái vận đơn.",
+        "shipmentCancel": "Đã huỷ vận đơn."
+      },
       "panelTitle": "Giao nhận",
       "depositFirst": "Chưa xác minh tiền cọc: chưa thể xác nhận lịch hẹn hoặc tạo vận đơn.",
       "confirmTitle": "Xác nhận địa điểm và thời gian",
@@ -3475,6 +3510,14 @@
         "title": "Đến shop xem hàng",
         "text": "Kiểm tra hộp và mô hình tận tay theo ngày giờ bạn chọn; shop sẽ xác nhận lịch."
       },
+      "holdPaid": {
+        "title": "Thanh toán trước",
+        "text": "Cửa hàng giữ riêng mô hình cho bạn tới ngày hẹn, không bán cho người khác."
+      },
+      "collect": {
+        "title": "Nhận hàng",
+        "text": "Bạn đã thanh toán đủ, chỉ cần kiểm tra và nhận hàng tại shop."
+      },
       "pay": {
         "title": "Thanh toán phần còn lại",
         "text": "Trả phần còn lại tại shop và nhận hàng ngay."
@@ -4018,6 +4061,7 @@
     "back": "Về danh sách đơn",
     "allChannels": "Tất cả nguồn đơn",
     "createdBy": "Nhân viên lập đơn #{id}",
+    "created": "Đã tạo đơn #{id}.",
     "cashPaid": "Tiền mặt đã xác nhận"
   },
   "itemCondition": {

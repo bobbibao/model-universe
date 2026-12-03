@@ -38,6 +38,7 @@ import {
   assertCouponUsable,
   couponDiscount,
   couponVoucher,
+  normalizeCouponCode,
   toStackLines,
   type PricedLine,
 } from './CouponService';
@@ -111,8 +112,9 @@ export default class VoucherService {
     });
   }
 
-  // Usable codes the customer may choose from: their own (member, loyalty) and the public ones, valid now.
-  private async usable(userId: number) {
+  // Usable codes the customer may choose from: their own (member, loyalty) and the public ones, valid now, plus the
+  // shared codes they typed (`typed`, e.g. a code from a post), which are not listed until someone enters them.
+  private async usable(userId: number, typed: string[] = []) {
     const now = this.now();
     const rows = await CouponModel.findAll({
       where: {
@@ -128,6 +130,7 @@ export default class VoucherService {
             requiresClaim: true,
             id: (await VoucherClaimModel.findAll({ where: { userId }, attributes: ['couponId'] })).map((claim) => claim.couponId),
           },
+          ...(typed.length ? [{ code: typed, ownerUserId: null, requiresClaim: false }] : []),
         ],
       },
       order: [['expirationDate', 'ASC'], ['id', 'ASC']],
@@ -249,9 +252,14 @@ export default class VoucherService {
   // STACK_VALID), what it takes off, the rank benefit it carries, and the public reason when it does not apply. The best
   // discount code (the customer pays least; ties: fewer points spent, then the earlier expiry) and the best
   // free-shipping code (against the quoted shipping fee) are proposed.
-  async evaluateCart(userId: number, rawItems: unknown, shippingFeeVnd = 0) {
+  async evaluateCart(userId: number, rawItems: unknown, shippingFeeVnd = 0, rawTyped: unknown = []) {
     const { priced, policy } = await this.pricedCart(rawItems);
-    const coupons = await this.usable(userId);
+    const typed = (Array.isArray(rawTyped) ? rawTyped : [])
+      .filter((code): code is string => typeof code === 'string')
+      .map((code) => normalizeCouponCode(code))
+      .filter(Boolean)
+      .slice(0, 5);
+    const coupons = await this.usable(userId, typed);
     const rank = await this.rank(userId);
     const options = coupons.map((coupon) => {
       const freeship = coupon.benefitType === 'freeship';

@@ -7,8 +7,8 @@
     "choose": "Choose a date and time",
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
-    "chooseDay": "Choose publishing date",
-    "time": "Publishing time",
+    "chooseDay": "Choose a date",
+    "time": "Time",
     "hour": "Hour (0–23)",
     "minute": "Minute (0–59)",
     "rangeHint": "Within 30 days, at least {minutes} minutes from now. Times use your device timezone.",
@@ -351,6 +351,18 @@
     "customerCancel": "Customer cancellation",
     "expiredHold": "Expired hold reviewed by staff",
     "reconciliationReference": "Unique reconciliation reference",
+    "done": {
+      "payment": "Deposit recorded.",
+      "extend": "Hold extended.",
+      "cancel": "Hold cancelled.",
+      "cancelRequest": "Cancellation request sent. The shop will review it and handle the deposit.",
+      "delivery": "Collection request sent. The shop will contact you to confirm.",
+      "confirm-delivery": "Release confirmed and order created.",
+      "cancel-delivery": "Collection request cancelled.",
+      "evidence": "Proof uploaded. The shop will check it against the bank."
+    },
+    "requested": "Requested",
+    "codBalance": "Collected on delivery (COD): {amount}",
     "acknowledgeForfeiture": "I understand the deposit forfeiture policy for this cancellation."
   },
   "policy": {
@@ -643,7 +655,7 @@
       "DELIVERED": "Delivered",
       "CANCELLED": "Cancelled"
     },
-    "bankTransfer": "Verified bank transfer",
+    "bankTransfer": "Full bank transfer",
     "mixedPayment": "Transfer plus remaining COD",
     "prepaid": "Paid upfront",
     "codBalance": "To pay on delivery",
@@ -1096,6 +1108,11 @@
   },
   "orderOperations": {
     "prepayment": {
+      "recorded": {
+        "receipt": "Transfer recorded.",
+        "topup": "Additional transfer recorded.",
+        "refund": "Refund recorded."
+      },
       "title": "Upfront payment",
       "plan": "Plan",
       "planDeposit": "Deposit + COD",
@@ -1605,6 +1622,16 @@
     "allMatches": "Browse all matches",
     "kinds": {
       "restock": "A saved model is available",
+      "order_confirmed": "Order placed",
+      "order_shipped": "Your order is on its way",
+      "order_delivered": "Order delivered",
+      "loyalty_earned": "Member points added",
+      "refund_update": "Refund update",
+      "reservation_update": "Hold update",
+      "pawn_update": "Pawn contract update",
+      "buyback_condition_case": "A proposal about your buyback model",
+      "pawn_condition_case": "A proposal about your pawned model",
+      "reservation_confirmed": "Deposit received: the shop is holding your model",
       "reservation_deadline": "Reservation deadline approaching",
       "pawn_due": "Pawn contract due soon",
       "pawn_overdue": "Pawn contract overdue",
@@ -2762,8 +2789,8 @@
       "trackOn": "Track on {carrier}",
       "simulatedCode": "(simulated code)",
       "noCod": "Nothing to pay on delivery",
-      "visitPlanned": "You plan to visit the shop on {date}, {slot}.",
-      "visitChangePending": "Your request to come on {date}, {slot} awaits the shop."
+      "visitPlanned": "Visit to the shop: {date}, {slot}.",
+      "visitChangePending": "A request to come on {date}, {slot} awaits the shop."
     },
     "shipmentStatus": {
       "CREATED": "Waybill created",
@@ -2783,6 +2810,14 @@
       "shop": "Shop pays the fee"
     },
     "admin": {
+      "done": {
+        "meetingConfirm": "Appointment confirmed and the customer told.",
+        "handover": "Handed over. The order is now delivered.",
+        "notHeld": "Recorded that the meeting did not happen.",
+        "shipment": "Waybill created.",
+        "shipmentEvent": "Waybill status updated.",
+        "shipmentCancel": "Waybill cancelled."
+      },
       "panelTitle": "Delivery",
       "depositFirst": "The deposit is not verified yet: no appointment or waybill can be confirmed.",
       "confirmTitle": "Confirm place and time",
@@ -3475,6 +3510,14 @@
         "title": "Come and see it",
         "text": "Check the box and the model in person on the day you choose; the shop confirms the time."
       },
+      "holdPaid": {
+        "title": "Pay upfront",
+        "text": "The shop keeps the model for you until your visit and sells it to no one else."
+      },
+      "collect": {
+        "title": "Collect it",
+        "text": "You have paid in full: just check the model and take it home."
+      },
       "pay": {
         "title": "Pay the rest",
         "text": "Pay the balance at the shop and take it home."
@@ -4018,6 +4061,7 @@
     "back": "Back to orders",
     "allChannels": "All order sources",
     "createdBy": "Created by staff #{id}",
+    "created": "Order #{id} created.",
     "cashPaid": "Verified cash payment"
   },
   "itemCondition": {

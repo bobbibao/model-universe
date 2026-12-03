@@ -5,8 +5,15 @@ import DateTimeInput from '@/components/DateTimeInput';
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import Api from '@/core/client/api/Api';
+import { showToast } from '@/shared/client/utils/toast';
 import { formatVND } from '@/shared/server/utils/utils';
-import { SHIPMENT_STATUSES, SHIPMENT_TRANSITIONS, type CarrierQuote, type PackageSpec } from '@/shared/fulfillment';
+import {
+  SHIPMENT_STATUSES,
+  SHIPMENT_TRANSITIONS,
+  dayMonthYear,
+  type CarrierQuote,
+  type PackageSpec,
+} from '@/shared/fulfillment';
 import type { Order } from '@/shared/types/order';
 import PackagePlanCard from './PackagePlanCard';
 
@@ -40,10 +47,27 @@ export default function FulfillmentPanel({ order, onChange }: { order: Order; on
   }, [order.id, order.fulfillmentMethod]);
   if (!order.fulfillmentMethod) return null;
 
+  // Staff see what each action did (a refresh of payment or tracking speaks for itself in the panel).
+  const doneMessage = (path: string) =>
+    path.endsWith('/meeting/confirm')
+      ? 'meetingConfirm'
+      : path.endsWith('/handover')
+        ? 'handover'
+        : path.endsWith('/meeting/not-held')
+          ? 'notHeld'
+          : path.endsWith('/shipments')
+            ? 'shipment'
+            : path.endsWith('/events')
+              ? 'shipmentEvent'
+              : path.endsWith('/cancel')
+                ? 'shipmentCancel'
+                : null;
   const post = async (path: string, body: Record<string, unknown>) => {
     setBusy(true);
     try {
       onChange((await Api.post(`/admin/orders/${path}`, body)).data);
+      const done = doneMessage(path);
+      if (done) showToast.success(t(`admin.done.${done}`));
       return true;
     } catch {
       return false;
@@ -94,7 +118,7 @@ export default function FulfillmentPanel({ order, onChange }: { order: Order; on
             <p className="mu-note">
               {t('order.changePending', {
                 address: `${meeting.changeRequest.address}, ${meeting.changeRequest.city}`,
-                date: meeting.changeRequest.date,
+                date: dayMonthYear(meeting.changeRequest.date),
                 slot: t(`slots.${meeting.changeRequest.slot}`),
               })}
             </p>
@@ -126,7 +150,12 @@ export default function FulfillmentPanel({ order, onChange }: { order: Order; on
               </label>
               <label className="mu-field">
                 {t('admin.at')}
-                <DateTimeInput name="at" type="datetime-local" required />
+                <DateTimeInput
+                  name="at"
+                  type="datetime-local"
+                  required
+                  defaultValue={`${(meeting.changeRequest ?? meeting.requested).date}T${(meeting.changeRequest ?? meeting.requested).slot.slice(0, 2)}:00`}
+                />
               </label>
               <button className="mu-button" disabled={busy}>
                 {t('admin.confirm')}

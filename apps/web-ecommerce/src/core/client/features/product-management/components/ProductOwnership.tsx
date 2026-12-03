@@ -1,19 +1,23 @@
 'use client';
 import { useState } from 'react';
 import Api from '@/core/client/api/Api';
-export default function ProductOwnership({ productId }: { productId: number }) {
+// Customers can ask the shop to hold (deposit) only stock whose ownership staff have checked; until then the product
+// page does not offer a hold. `verifiedAt` is when that was last recorded.
+export default function ProductOwnership({ productId, verifiedAt }: { productId: number; verifiedAt?: string | null }) {
   const [busy, setBusy] = useState(false),
-    [saved, setSaved] = useState(false);
+    [saved, setSaved] = useState<string | null>(verifiedAt ?? null);
   return (
     <details className="mt-4 rounded-xl border border-slate-200 p-4">
-      <summary className="cursor-pointer font-semibold">Quyền sở hữu · điều kiện nhận cọc giữ hàng</summary>
+      <summary className="cursor-pointer font-semibold">
+        Nhận cọc giữ hàng · {saved ? 'đang mở' : 'chưa mở'}
+      </summary>
       <p className="mu-note mt-2">
-        Compliance đối chiếu nguồn hàng và quyền định đoạt. Tài sản còn cầm cố hoặc tranh chấp bị chặn; không tự xác
-        minh dữ liệu cũ.
+        Khách chỉ đặt cọc giữ được mẫu đã kiểm tra nguồn hàng và quyền bán. Hàng còn cầm cố hoặc đang tranh chấp không
+        được mở giữ hàng.
       </p>
       {saved ? (
         <p role="status" className="mt-3 text-sm">
-          Đã lưu căn cứ xác minh và audit log.
+          Đã xác minh lúc {new Date(saved).toLocaleString('vi-VN')}. Khách có thể đặt cọc giữ mẫu này.
         </p>
       ) : (
         <form
@@ -23,11 +27,11 @@ export default function ProductOwnership({ productId }: { productId: number }) {
             const f = new FormData(e.currentTarget);
             setBusy(true);
             try {
-              await Api.post(`/admin/products/${productId}/verify-ownership`, {
+              const response = await Api.post(`/admin/products/${productId}/verify-ownership`, {
                 ownershipVerified: f.has('ownershipVerified'),
                 reference: f.get('reference'),
               });
-              setSaved(true);
+              setSaved(response.data?.verifiedAt ?? new Date().toISOString());
             } catch {
               /* The shared API displays the verified server error. */
             } finally {

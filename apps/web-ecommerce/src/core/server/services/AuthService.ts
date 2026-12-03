@@ -4,6 +4,7 @@ import EmailVerificationModel from '../database/internal/models/EmailVerificatio
 import MailService from './MailService';
 import { toPublicUser } from './UserService';
 import HttpError from '../../../shared/server/utils/HttpError';
+import Logger from '../../../shared/server/utils/logger';
 import { hashPassword, verifyPassword } from '../../../shared/server/utils/PasswordUtils';
 import {
   signRegistrationToken,
@@ -88,7 +89,17 @@ export default class AuthService {
       otpHash: this.hashOtp(email, otp),
       expiresAt: new Date(Date.now() + OTP_TTL_MINUTES * 60 * 1000),
     });
-    await this.mailService.sendRegistrationOtp(email, otp, OTP_TTL_MINUTES);
+    try {
+      await this.mailService.sendRegistrationOtp(email, otp, OTP_TTL_MINUTES);
+    } catch (error) {
+      // The code never reached the customer: drop it so they can ask again at once, and say what happened.
+      await EmailVerificationModel.destroy({ where: { email, purpose: 'REGISTER' } });
+      Logger.ERROR('Registration OTP email failed:', error instanceof Error ? error.message : String(error));
+      throw HttpError.serviceUnavailable(
+        'Chưa gửi được email mã xác thực. Vui lòng thử lại sau ít phút hoặc liên hệ cửa hàng.',
+        'OTP_EMAIL_FAILED',
+      );
+    }
   }
 
   // Step 2: check the code and hand out a short-lived registration token for step 3.

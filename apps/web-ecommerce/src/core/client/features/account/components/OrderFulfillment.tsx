@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import Api from '@/core/client/api/Api';
 import { formatVND } from '@/shared/server/utils/utils';
-import { MEETING_SLOTS, TRACKING_STEPS, vnDate } from '@/shared/fulfillment';
+import { MEETING_SLOTS, TRACKING_STEPS, dayMonthYear, vnDate } from '@/shared/fulfillment';
 import OrderApi from '@/core/client/api/Order';
 import type { Order } from '@/shared/types/order';
 import ShipmentTracking from './ShipmentTracking';
@@ -74,14 +74,14 @@ export default function OrderFulfillment({
           {showroom && <ShowroomCard showroom={showroom} />}
           <p className="mu-note">
             {t('order.visitPlanned', {
-              date: meeting.requested.date,
+              date: dayMonthYear(meeting.requested.date),
               slot: t(`slots.${meeting.requested.slot}`),
             })}
           </p>
           {meeting.changeRequest && (
             <p className="mu-note">
               {t('order.visitChangePending', {
-                date: meeting.changeRequest.date,
+                date: dayMonthYear(meeting.changeRequest.date),
                 slot: t(`slots.${meeting.changeRequest.slot}`),
               })}
             </p>

@@ -426,6 +426,8 @@ export default class ProductService implements BaseServiceInterface<ProductModel
       stock: row.stock,
       price: row.price,
       listPriceVerified: row.listPriceVerified,
+      // The same rule ReservationService.quote applies: the shop holds only its own, ownership-verified stock.
+      holdable: !!row.ownershipVerifiedAt && !row.partnerId,
       ...toPricing(row.price, discounts.get(row.id)),
     });
     const optionUnits = options.map((option) => unit(option, false));
@@ -554,6 +556,7 @@ export default class ProductService implements BaseServiceInterface<ProductModel
           'importPrice',
           'pricingReferenceMemberVnd',
           'isArchived',
+          'listingStatus',
           'inventoryStatus',
           'createdAt',
           'updatedAt',
@@ -584,6 +587,7 @@ export default class ProductService implements BaseServiceInterface<ProductModel
         'importPrice',
         'pricingReferenceMemberVnd',
         'isArchived',
+        'listingStatus',
         'inventoryStatus',
         'createdAt',
         'updatedAt',

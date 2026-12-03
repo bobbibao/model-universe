@@ -77,6 +77,8 @@ export type ProductConditionOption = ProductPricing & ConditionSelection & {
   stock: number;
   price: number;
   listPriceVerified?: boolean;
+  // Whether a customer can ask the shop to hold this unit for a deposit.
+  holdable?: boolean;
 };
 
 export type RatingDistribution = Record<'1' | '2' | '3' | '4' | '5', number>;
@@ -151,6 +153,8 @@ export type AdminProduct = Omit<ProductDetail, 'ratingDistribution' | 'condition
   // S approved by an admin; `listPriceVerified`: `price` is an approved real list price R (else the shop sells at S).
   targetPriceApprovedAt?: string | null;
   listPriceVerified?: boolean;
+  // When staff checked the stock's ownership; customers can ask to hold it only after that.
+  ownershipVerifiedAt?: string | null;
   importPrice: number;
   isArchived: boolean;
   inventoryStatus: InventoryStatus;

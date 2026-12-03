@@ -12,6 +12,7 @@ import Api from '@/core/client/api/Api';
 import { formatVND } from '@/shared/server/utils/utils';
 import type { DirectSaleCustomer, DirectSaleInput, DirectSaleProduct } from '@/shared/direct-sales';
 import type { Order } from '@/shared/types/order';
+import { showToast } from '@/shared/client/utils/toast';
 
 type SaleLine = DirectSaleProduct & { quantity: number };
 const RETRY_STORAGE = 'model-universe.direct-sale.retry.v1';
@@ -162,6 +163,7 @@ export default function DirectSale() {
       } catch {
         /* Storage optional. */
       }
+      showToast.success(t('created', { id: result.id }));
       router.push(`/admin/orders/${result.id}`);
     } catch {
       setFailed(true);

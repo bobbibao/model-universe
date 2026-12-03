@@ -9,6 +9,7 @@ import type { Order } from '@/shared/types/order';
 // with each delivery attempt; failed deliveries can be sent again.
 export default function OrderNotices({ order }: { order: Order }) {
   const t = useTranslations('fulfillment.notices'),
+    kinds = useTranslations('customerTools.kinds'),
     locale = useLocale();
   const [retried, setRetried] = useState<Record<number, string>>({});
   const data = order.notifications;
@@ -51,7 +52,7 @@ export default function OrderNotices({ order }: { order: Order }) {
       {data.notifications.map((notice) => (
         <div key={notice.id}>
           <p>
-            {t('customer')}: {notice.kind} · {new Date(notice.createdAt).toLocaleString(locale)} · {t(notice.readAt ? 'read' : 'unread')}
+            {t('customer')}: {kinds.has(notice.kind) ? kinds(notice.kind) : notice.kind} · {new Date(notice.createdAt).toLocaleString(locale)} · {t(notice.readAt ? 'read' : 'unread')}
           </p>
           <ul>{deliveries('customer_notification', notice.id).map(delivery)}</ul>
         </div>

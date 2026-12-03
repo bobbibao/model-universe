@@ -376,7 +376,8 @@ const ProductDetail = ({ initialProduct }: { initialProduct?: ProductDetailType 
                 </svg>
               </button>
             </div>
-            {!product.partnerId && (
+            {/* Offered only for a unit the shop can really hold, not as a dead end inside the dialog. */}
+            {!product.partnerId && unit?.holdable !== false && (
               <div className="product-hold-entry">
                 <button
                   type="button"

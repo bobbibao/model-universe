@@ -180,7 +180,7 @@ const ProductEdit = () => {
         <p className="admin-load-error" role="status">
           {user?.role === 'STAFF'
             ? 'Sản phẩm đang chờ quản trị viên duyệt. Bạn vẫn có thể sửa trước khi được đăng bán.'
-            : 'Nhân viên đã thêm sản phẩm này. Kiểm tra thông tin, giá và ảnh rồi bật hiển thị ở thẻ “Hiển thị” để đăng bán.'}
+            : 'Nhân viên đã thêm sản phẩm này. Kiểm tra thông tin, giá và ảnh, rồi bỏ chọn “Tạm ngưng” ở thẻ “Hiển thị” và lưu để đăng bán.'}
         </p>
       )}
       <div className="compact-admin-editor">
@@ -331,7 +331,7 @@ const ProductEdit = () => {
         </div>
       </div>
 
-      <ProductOwnership productId={productId} />
+      <ProductOwnership productId={productId} verifiedAt={product.ownershipVerifiedAt} />
       <ConfirmModal
         open={confirmingDelete}
         title={t('remove')}

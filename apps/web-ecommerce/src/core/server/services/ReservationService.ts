@@ -13,6 +13,7 @@ import MoneyOperationModel from '../database/client/models/MoneyOperation.Model'
 import ProductModel, { isSellable } from '../database/client/models/Product.Model';
 import OrderModel from '../database/client/models/Order.Model';
 import OrderItemModel from '../database/client/models/OrderItem.Model';
+import OrderPrepaymentModel from '../database/client/models/OrderPrepayment.Model';
 import UserModel from '../database/internal/models/User.Model';
 import DatabaseProvider from '../database/Database.Provider';
 import CartService from './CartService';
@@ -177,7 +178,7 @@ export default class ReservationService {
       eligible,
       blockedReason: eligible
         ? null
-        : 'Shop chưa mở giữ hàng cho SKU này. Cần hoàn tất xác minh quyền sở hữu trước khi nhận cọc.',
+        : 'Mẫu này hiện chưa nhận đặt cọc giữ hàng. Bạn vẫn có thể thêm vào giỏ và đặt hàng ngay.',
       totalVnd: quote.total,
       merchandiseVnd: quote.subtotal,
       discountVnd: quote.discount,
@@ -452,6 +453,23 @@ export default class ReservationService {
           expiresAt,
           days: reservationDays(row.totalVnd, paidVnd),
         });
+        // The customer learns the money arrived and how long the model is held (one notice per payment).
+        if (holding)
+          await new NotificationDispatchService().notifyCustomer(
+            {
+              userId: row.userId,
+              kind: 'reservation_confirmed',
+              entityId: row.id,
+              dedupeKey: `hold:${id}:paid:${externalReference}`,
+              details: {
+                productName: row.productName,
+                confirmedPaidVnd: paidVnd,
+                remainingVnd: row.totalVnd - paidVnd,
+                ...(expiresAt ? { expiresAt: expiresAt.toISOString() } : {}),
+              },
+            },
+            transaction,
+          );
       }
       if (provider)
         await OrderPaymentLinkModel.update(
@@ -537,7 +555,7 @@ export default class ReservationService {
           total: row.totalVnd,
           prepaidVnd: row.paidVnd,
           paymentSource: row.paidVnd === row.totalVnd ? 'BANK_TRANSFER' : 'TRANSFER_PLUS_COD',
-          note: `${shipping.note || ''}\nReservation #${id}; ${row.deliveryMethod}; COD balance ${row.totalVnd - row.paidVnd} VND.`.trim(),
+          note: `${shipping.note || ''}\nTừ giữ hàng #${id} · ${row.deliveryMethod === 'pickup' ? 'nhận trực tiếp' : 'giao hàng'} · thu khi nhận ${(row.totalVnd - row.paidVnd).toLocaleString('vi-VN')} ₫.`.trim(),
         },
         { transaction },
       );
@@ -555,6 +573,19 @@ export default class ReservationService {
       );
       await product.increment('sold', { by: row.quantity, transaction });
       if (row.depositTransferredAt) throw HttpError.conflict('Deposit already transferred to an order.');
+      // The hold's verified deposit is the order's upfront transfer: recorded once, so staff are not asked to confirm a
+      // bank transfer again and a cancelled order can be refunded like any other.
+      await OrderPrepaymentModel.create(
+        {
+          orderId: order.id,
+          actorUserId,
+          kind: 'receipt',
+          amountVnd: row.paidVnd,
+          externalReference: `HOLD-${id}`,
+          reason: `Cọc đã xác nhận ở giữ hàng #${id}.`,
+        },
+        { transaction },
+      );
       if (row.couponReserved && row.couponId) {
         const coupon = await CouponModel.findByPk(row.couponId, { transaction, lock: transaction.LOCK.UPDATE });
         if (coupon && coupon.reservedHoldId === row.id)

@@ -13,6 +13,7 @@ const KNOWN_KINDS = [
   'order_cancel_rejected',
   'order_cancelled',
   'reservation_deadline',
+  'reservation_confirmed',
   'pawn_due',
   'pawn_overdue',
   'order_meeting_deposit',
@@ -33,6 +34,15 @@ const KNOWN_KINDS = [
   'buyback_final_quote',
   'buyback_final_quote_adjusted',
   'voucher_expiring',
+  'order_confirmed',
+  'order_shipped',
+  'order_delivered',
+  'loyalty_earned',
+  'refund_update',
+  'reservation_update',
+  'pawn_update',
+  'buyback_condition_case',
+  'pawn_condition_case',
 ];
 
 type InboxCategory = 'all' | 'unread' | 'services' | 'orders' | 'promos';
@@ -88,7 +98,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
         return (
           row.kind.startsWith('buyback_') ||
           row.kind.startsWith('pawn_') ||
-          row.kind === 'reservation_deadline'
+          row.kind.startsWith('reservation_')
         );
       }
       if (activeCategory === 'orders') {
@@ -119,7 +129,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
     if (kind === 'voucher_expiring') return 'Ưu đãi & Voucher';
     if (kind.startsWith('buyback_')) return 'Thu mua & Thẩm định';
     if (kind.startsWith('pawn_')) return 'Cầm đồ & Bảo quản';
-    if (kind === 'reservation_deadline') return 'Giữ mô hình';
+    if (kind.startsWith('reservation_')) return 'Giữ mô hình';
     if (kind.startsWith('order_')) return 'Đơn hàng';
     if (kind === 'restock') return 'Tồn kho';
     return 'Thông báo';
@@ -248,12 +258,16 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
             const href =
               row.kind === 'restock'
                 ? `/shop/product/${row.entityId}`
-                : row.kind === 'reservation_deadline'
-                  ? '/reservations'
+                : row.kind.startsWith('reservation_')
+                  ? row.entityId
+                    ? `/reservations?hold=${row.entityId}`
+                    : '/reservations'
                   : row.kind.startsWith('pawn_')
                     ? '/services/pawn'
                     : row.kind.startsWith('order_')
-                      ? '/order-history'
+                      ? row.entityId
+                        ? `/order-history?order=${row.entityId}`
+                        : '/order-history'
                       : row.kind.startsWith('buyback_')
                         ? '/services/sell'
                         : row.kind === 'voucher_expiring'
@@ -330,6 +344,12 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
                   {typeof row.details.expiresAt === 'string' && row.kind === 'voucher_expiring' && (
                     <p className="text-slate-500">
                       Hạn chót sử dụng: {new Date(row.details.expiresAt).toLocaleString(locale)}
+                    </p>
+                  )}
+
+                  {typeof row.details.expiresAt === 'string' && row.kind.startsWith('reservation_') && (
+                    <p className="text-slate-500">
+                      Giữ đến: {new Date(row.details.expiresAt).toLocaleString(locale)}
                     </p>
                   )}
 

@@ -69,11 +69,14 @@ export default function MeetingSection({
   errors,
   onShippingChange,
   onShowroom,
+  paidInFull = false,
 }: {
   shipping: ShippingInfo;
   errors: ShippingErrors;
   onShippingChange: (shipping: ShippingInfo) => void;
   onShowroom: (showroom: Showroom | null) => void;
+  // Full payment upfront: nothing is left to pay at the shop, so the steps say so.
+  paidInFull?: boolean;
 }) {
   const t = useTranslations('meeting'),
     checkout = useTranslations('checkout');
@@ -106,7 +109,7 @@ export default function MeetingSection({
       )}
 
       <ol className="meeting-steps">
-        {(['hold', 'visit', 'pay'] as const).map((step, index) => (
+        {(paidInFull ? (['holdPaid', 'visit', 'collect'] as const) : (['hold', 'visit', 'pay'] as const)).map((step, index) => (
           <li key={step}>
             <span>{index + 1}</span>
             <div>

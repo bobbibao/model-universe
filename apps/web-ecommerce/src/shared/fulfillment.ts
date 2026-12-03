@@ -23,6 +23,8 @@ export type MeetingSlot = (typeof MEETING_SLOTS)[number];
 // starts at least `leadHours` after now (24 by default; the shop may set less). Vietnam time (UTC+7).
 export const DEFAULT_MEETING_LEAD_HOURS = 24;
 export const MEETING_MAX_DAYS = 60;
+// A visit day (YYYY-MM-DD) as people read it: 05/12/2026.
+export const dayMonthYear = (date: string) => date.split('-').reverse().join('/');
 export const meetingSlotStart = (date: string, slot: MeetingSlot) => {
   const [year, month, day] = date.split('-').map(Number);
   return new Date(Date.UTC(year, month - 1, day, Number(slot.slice(0, 2)) - 7));

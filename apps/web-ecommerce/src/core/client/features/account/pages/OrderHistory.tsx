@@ -59,6 +59,11 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
   const [loading, setLoading] = useState(true);
   const [openId, setOpenId] = useState<number | null>(null);
   const [cancelling, setCancelling] = useState<Order | null>(null);
+  // A link to one order (`?order=<id>`, from a hold or a notification) opens its details.
+  useEffect(() => {
+    const requested = Number(new URLSearchParams(window.location.search).get('order'));
+    if (Number.isSafeInteger(requested) && requested > 0) setOpenId(requested);
+  }, []);
 
   const loadOrders = useCallback(async () => {
     setLoading(true);

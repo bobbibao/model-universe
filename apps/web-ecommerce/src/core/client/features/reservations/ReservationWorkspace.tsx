@@ -7,8 +7,10 @@ import { ServiceGuestPanel, ServiceHeader, ServiceTerms } from '@/components/Ser
 
 import { useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
 import Link from '@/i18n/navigation';
 import Api from '@/core/client/api/Api';
+import { showToast } from '@/shared/client/utils/toast';
 import ProductImage from '@/components/ProductImage';
 import type { Reservation } from '@/shared/types/reservation';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
@@ -46,13 +48,21 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
   useEffect(() => {
     void load();
   }, [load]);
-  const open = async (id: number) => {
-    try {
-      setSelected((await Api.get(`${root}/${id}`)).data);
-    } catch {
-      setFailed(true);
-    }
-  };
+  const open = useCallback(
+    async (id: number) => {
+      try {
+        setSelected((await Api.get(`${root}/${id}`)).data);
+      } catch {
+        setFailed(true);
+      }
+    },
+    [root],
+  );
+  // A just-created hold (`?hold=<id>`, from the product page) opens straight away, with how to pay for it.
+  const requested = Number(useSearchParams().get('hold'));
+  useEffect(() => {
+    if (user && Number.isSafeInteger(requested) && requested > 0) void open(requested);
+  }, [user, requested, open]);
   const submit = async (event: React.FormEvent<HTMLFormElement>, endpoint: string) => {
     event.preventDefault();
     if (!selected) return;
@@ -68,6 +78,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
     setBusy(true);
     try {
       setSelected((await Api.post(`${root}/${selected.id}/${endpoint}`, data)).data);
+      showToast.success(t(`done.${endpoint === 'cancel' && !admin ? 'cancelRequest' : endpoint}`));
       await load();
     } catch {
       /* The shared API displays the server's verified error. */
@@ -80,6 +91,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
     setBusy(true);
     try {
       setSelected((await Api.post(`${root}/${selected.id}/${endpoint}`)).data);
+      showToast.success(t(`done.${endpoint}`));
       await load();
     } catch {
       /* The shared API reports the failure. */
@@ -97,6 +109,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
       form.append('purpose', 'reservation_payment');
       const uploaded = (await Api.post('/evidence', form, { headers: { 'Content-Type': 'multipart/form-data' } })).data;
       setSelected((await Api.post(`/reservations/${selected.id}/evidence`, { evidenceIds: [uploaded.id] })).data);
+      showToast.success(t('done.evidence'));
     } catch {
       /* The shared API reports upload validation. */
     } finally {
@@ -248,6 +261,16 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     ))}
                   </div>
                 )}
+                {!admin && (
+                  <HoldPayment
+                    key={selected.id}
+                    row={selected}
+                    onUpdated={() => {
+                      void open(selected.id);
+                      void load();
+                    }}
+                  />
+                )}
                 {!admin && !['cancelled', 'completed'].includes(selected.status) && (
                   <label className="mu-field">
                     {t('uploadEvidence')}
@@ -260,8 +283,23 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     <span className="mu-note">{t('evidenceNotice')}</span>
                   </label>
                 )}
+                {selected.status === 'delivery_requested' && selected.shipping && (
+                  <div className="space-y-1 rounded-xl border border-slate-200 p-4 text-sm">
+                    <h3 className="font-bold">
+                      {t('requested')}: {t(selected.deliveryMethod === 'pickup' ? 'pickup' : 'ship')}
+                    </h3>
+                    <p>
+                      {selected.shipping.recipientName} · {selected.shipping.phone}
+                    </p>
+                    <p>{[selected.shipping.address, selected.shipping.city].filter(Boolean).join(', ')}</p>
+                    {selected.shipping.note && <p className="mu-note">{selected.shipping.note}</p>}
+                    <p className="mu-note">{t('codBalance', { amount: money(selected.remainingVnd) })}</p>
+                  </div>
+                )}
                 {admin ? (
                   <>
+                    {!['fulfilling', 'completed', 'cancelled'].includes(selected.status) && (
+                    <>
                     <label className="mu-field">
                       {t('action')}
                       <select value={action} onChange={(event) => setAction(event.target.value)}>
@@ -311,6 +349,8 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                         {t('record')}
                       </button>
                     </form>
+                    </>
+                    )}
                     {selected.status === 'delivery_requested' && (
                       <button
                         className="mu-button"
@@ -323,7 +363,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                   </>
                 ) : (
                   <>
-                    {['holding', 'fully_paid', 'PAID_IN_FULL', 'delivery_requested'].includes(selected.status) && (
+                    {['holding', 'fully_paid', 'PAID_IN_FULL'].includes(selected.status) && (
                       <form onSubmit={(event) => void submit(event, 'delivery')} className="space-y-3">
                         <h3 className="font-bold">{t('delivery')}</h3>
                         <label className="mu-field">
@@ -372,16 +412,6 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                       </form>
                     )}
                   </>
-                )}
-                {!admin && (
-                  <HoldPayment
-                    key={selected.id}
-                    row={selected}
-                    onUpdated={() => {
-                      void open(selected.id);
-                      void load();
-                    }}
-                  />
                 )}
                 {!admin && ['awaiting_payment', 'holding', 'PAID_IN_FULL', 'expired'].includes(selected.status) && (
                   <form onSubmit={(event) => void submit(event, 'cancel')} className="space-y-3 rounded-xl border border-slate-200 p-4">

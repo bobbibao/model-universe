@@ -24,6 +24,9 @@ export interface Reservation {
   orderId?: number;
   policyVersion: number;
   evidence?: { id: number; originalName: string }[];
+  // The customer's request to receive the held model (status delivery_requested).
+  deliveryMethod?: 'delivery' | 'pickup' | null;
+  shipping?: { recipientName: string; phone: string; address: string; city: string; note?: string | null } | null;
   payments?: { id: number; kind: string; amountVnd: number; externalReference: string; createdAt: string }[];
   events?: { id: number; action: string; reason: string; createdAt: string }[];
 }

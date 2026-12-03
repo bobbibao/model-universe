@@ -22,6 +22,8 @@ interface Props {
   onCoupon: (coupon: CouponPreview | null) => void;
   onFreeship: (coupon: CouponPreview | null) => void;
   quote?: CartQuote;
+  // Whether this month's member code can still be used on this cart (not yet spent on another order).
+  onMemberCode?: (usable: boolean) => void;
 }
 
 // The cart's offers: one row per slot (shop voucher, shipping voucher), each showing what it saves and opening a picker,
@@ -40,6 +42,7 @@ export default function VoucherSection({
   onCoupon,
   onFreeship,
   quote,
+  onMemberCode,
 }: Props) {
   const t = useTranslations('voucherPicker'),
     tierNames = useTranslations('tiers'),
@@ -56,13 +59,17 @@ export default function VoucherSection({
   const auto = useRef({ discount: true, freeship: true });
   const refused = useRef(new Set<string>());
   const claimedMonthly = useRef(false);
+  const memberCode = useRef(onMemberCode);
+  memberCode.current = onMemberCode;
+  // Codes the customer typed: evaluated with the cart so they show in the picker, chosen, with what they save.
+  const [typed, setTyped] = useState<string[]>([]);
   const { user } = useCurrentUser();
   const signature = JSON.stringify({ items, shippingFeeVnd });
 
   const load = useCallback(async () => {
     if (!loggedIn || !items.length) return;
     try {
-      const request = JSON.parse(signature) as { items: Props['items']; shippingFeeVnd: number };
+      const request = { ...(JSON.parse(signature) as { items: Props['items']; shippingFeeVnd: number }), codes: typed };
       let [evaluation, wallet] = await Promise.all([Api.post('/vouchers/evaluate', request), Api.get('/vouchers')]);
       // Every member gets the member price: this month's member code (MEMBER10) is claimed for them once, then the
       // best code is applied as usual.
@@ -72,12 +79,18 @@ export default function VoucherSection({
         [evaluation, wallet] = await Promise.all([Api.post('/vouchers/evaluate', request), Api.get('/vouchers')]);
       }
       setOptions(evaluation.data.options);
+      const offer: MonthlyOffer | null = wallet.data.monthly ?? null;
+      memberCode.current?.(
+        !!offer &&
+          (offer.available ||
+            (evaluation.data.options as VoucherOption[]).some((option) => option.code === offer.code)),
+      );
       setBest({ discount: evaluation.data.best?.code ?? null, freeship: evaluation.data.bestFreeship?.code ?? null });
       setMonthly(user?.role === 'USER' ? (wallet.data.monthly ?? null) : null);
     } catch {
       /* Optional help: the cart quote and checkout validate any code again. */
     }
-  }, [loggedIn, signature, items.length, user?.role]);
+  }, [loggedIn, signature, items.length, user?.role, typed]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -217,7 +230,7 @@ export default function VoucherSection({
         }}
         onLookup={async (code) => {
           const value = await preview(code);
-          if (value) await load();
+          if (value) setTyped((current) => (current.includes(value.code) ? current : [...current, value.code]));
           return value ?? null;
         }}
         onConfirm={async (choice) => {
