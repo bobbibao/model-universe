@@ -19,6 +19,7 @@ export default function CancelOrderModal({
   notice,
   initialReason,
   initialNote,
+  request = false,
   onConfirm,
   onClose,
 }: {
@@ -28,6 +29,8 @@ export default function CancelOrderModal({
   notice?: string;
   initialReason?: string;
   initialNote?: string;
+  // A paid or shipped order: the customer sends a request instead of cancelling.
+  request?: boolean;
   onConfirm: (input: { reason: string; note?: string }) => Promise<boolean>;
   onClose: () => void;
 }) {
@@ -70,7 +73,7 @@ export default function CancelOrderModal({
             disabled={!valid || busy}
             className="rounded-md bg-danger px-4 py-2 font-semibold text-white hover:opacity-90 disabled:opacity-60"
           >
-            {busy ? common('processing') : t('confirm')}
+            {busy ? common('processing') : t(request ? 'confirmRequest' : 'confirm')}
           </button>
         </>
       }

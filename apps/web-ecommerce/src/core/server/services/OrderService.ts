@@ -789,7 +789,11 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
     return {
       amountVnd: order.upfrontDueVnd - order.prepaidVnd,
       memo: transferMemo(order.id),
-      account: bankName && accountNumber && accountHolder ? { bankName, accountNumber, accountHolder } : null,
+      // A placeholder account (the development "(demo)" one) is never shown to a customer as somewhere to pay.
+      account:
+        bankName && accountNumber && accountHolder && !/demo/i.test(`${bankName} ${accountHolder}`)
+          ? { bankName, accountNumber, accountHolder }
+          : null,
     };
   }
 

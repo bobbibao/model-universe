@@ -142,8 +142,11 @@ export default class AdminProductController extends ApiBaseController {
   async createProduct(req: Request, res: Response) {
     try {
       const service = await this.requireService<ProductService>();
-      const product = await service.create(req.body || {}, req.user!.id, { staff: req.user!.role === 'STAFF' });
-      return this.sendSuccess(res, product, apiProductMessage(req, 'created'), 201);
+      const staff = req.user!.role === 'STAFF';
+      const product = await service.create(req.body || {}, req.user!.id, { staff });
+      // A staff member's product waits for an admin: say so instead of "created".
+      const message = staff ? 'Đã gửi sản phẩm. Sản phẩm chờ quản trị viên duyệt trước khi đăng bán.' : apiProductMessage(req, 'created');
+      return this.sendSuccess(res, product, message, 201);
     } catch (error) {
       return this.handleError(res, error, "AdminProductController's createProduct");
     }

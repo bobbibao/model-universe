@@ -135,7 +135,11 @@ export default class OrderController extends ApiBaseController {
       if (!req.user) throw HttpError.unauthorized();
       const service = await this.requireService<OrderService>();
       const order = await service.cancelForUser(req.user.id, toInteger(req.params.id) || 0, req.body || {});
-      return this.sendSuccess(res, order, apiMessage(req, 'toastCancelled'));
+      return this.sendSuccess(
+        res,
+        order,
+        apiMessage(req, order?.cancelRequest?.status === 'PENDING' ? 'toastCancelRequested' : 'toastCancelled'),
+      );
     } catch (error) {
       return this.handleError(res, error, "OrderController's cancelMyOrder");
     }

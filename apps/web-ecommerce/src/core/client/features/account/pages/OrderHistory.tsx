@@ -214,13 +214,19 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
                   ))}
                 </ul>
                 <div className="order-card-total">
-                  {(order.prepaidVnd || 0) > 0 && order.status !== 'CANCELLED' && (
-                    <small>
-                      {t('paidSplit', {
-                        paid: money(order.prepaidVnd || 0),
-                        rest: money(Math.max(0, order.total - (order.prepaidVnd || 0))),
-                      })}
-                    </small>
+                  {/* Fully paid (the COD balance collected, or paid in full up front): say so, not the old split. */}
+                  {order.paymentStatus === 'PAID' && order.status !== 'CANCELLED' ? (
+                    <small>{t('paidInFull')}</small>
+                  ) : (
+                    (order.prepaidVnd || 0) > 0 &&
+                    order.status !== 'CANCELLED' && (
+                      <small>
+                        {t('paidSplit', {
+                          paid: money(order.prepaidVnd || 0),
+                          rest: money(Math.max(0, order.total - (order.prepaidVnd || 0))),
+                        })}
+                      </small>
+                    )
                   )}
                   <span>
                     {t('total')} <strong>{money(order.total)}</strong>
@@ -293,6 +299,7 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
         </div>
       )}
       <StorePagination
+        unit="orders"
         pagination={pagination}
         onPageChange={(nextPage) => {
           setOpenId(null);
@@ -304,6 +311,7 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
         open={!!cancelling}
         audience="customer"
         title={checkout('cancelOrderConfirm', { id: cancelling?.id || 0 })}
+        request={!!cancelling && needsRequest(cancelling)}
         notice={
           cancelling && needsRequest(cancelling)
             ? [

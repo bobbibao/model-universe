@@ -16,12 +16,15 @@ const getPages = (current: number, total: number): (number | 'gap')[] => {
   return pages;
 };
 
+// `unit`: what the list counts ('orders' says "đơn hàng"; products by default).
 export default function StorePagination({
   pagination,
   onPageChange,
+  unit = 'items',
 }: {
   pagination?: Pagination;
   onPageChange: (page: number) => void;
+  unit?: 'items' | 'orders';
 }) {
   const t = useTranslations('common');
   if (!pagination || pagination.totalPages <= 1) return null;
@@ -30,7 +33,13 @@ export default function StorePagination({
     <nav className="store-pagination" aria-label={t('pagination')}>
       <p className="store-pagination-summary">
         <strong>{t('pagePosition', { page, total: totalPages })}</strong>
-        <span>{t('itemRange', { from: (page - 1) * perPage + 1, to: Math.min(page * perPage, total), total })}</span>
+        <span>
+          {t(unit === 'orders' ? 'orderRange' : 'itemRange', {
+            from: (page - 1) * perPage + 1,
+            to: Math.min(page * perPage, total),
+            total,
+          })}
+        </span>
       </p>
       <div className="store-pagination-dock">
         <button

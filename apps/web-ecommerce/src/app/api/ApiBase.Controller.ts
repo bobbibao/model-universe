@@ -6,6 +6,7 @@ import DatabaseProvider from '../../core/server/database/Database.Provider';
 import { ServiceTypeMap, CommonServiceMethods } from '../../shared/types/ServiceTypeMap';
 import Logger from '../../shared/server/utils/logger';
 import HttpError from '../../shared/server/utils/HttpError';
+import { toVietnamese } from '../../shared/server/utils/MessagesVi';
 const SERVICES_PATH = '../../core/server/services/';
 
 export default class ApiBaseController {
@@ -67,13 +68,16 @@ export default class ApiBaseController {
     }).send(res);
   }
 
-  // Expected HttpErrors become their status and user message; anything else is logged and reported as 500.
+  // Expected HttpErrors become their status and user message (in Vietnamese unless the page is English); anything else
+  // is logged and reported as 500.
   protected handleError(res: Response, error: unknown, context: string) {
+    const english = String(res.req?.headers?.['accept-language'] ?? '').toLowerCase().startsWith('en');
+    const say = (message: string) => (english ? message : toVietnamese(message));
     if (error instanceof HttpError) {
       return new ApiResponse({
         statusCode: error.statusCode,
         toastType: 'error',
-        userMessages: [error.message],
+        userMessages: [say(error.message)],
         userValidationMessages: error.validationMessages,
         errorCode: error.code,
         errorParams: error.params,
@@ -83,7 +87,7 @@ export default class ApiBaseController {
     return new ApiResponse({
       statusCode: 500,
       toastType: 'error',
-      userMessages: ['Something went wrong. Please try again.'],
+      userMessages: [say('Something went wrong. Please try again.')],
       errorCode: 'SERVER_ERROR',
     }).send(res);
   }

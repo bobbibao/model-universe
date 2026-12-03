@@ -351,8 +351,9 @@ export default class FulfillmentService {
   async autoCreateShipment(orderId: number) {
     const order = await OrderModel.findByPk(orderId);
     if (!order || order.fulfillmentMethod !== 'COURIER_COD' || order.status !== 'PROCESSING') return null;
-    // Only once the shop confirmed the order (OrderService.confirm), never straight from the payment.
-    if (!order.confirmedAt) return null;
+    // Only once the shop confirmed the order (OrderService.confirm), never straight from the payment, and never while
+    // the customer asks to cancel it.
+    if (!order.confirmedAt || order.cancelRequest?.status === 'PENDING') return null;
     const origin = await this.shipping.origin();
     if (origin && origin.autoCreate === false) return null;
     if (!(await this.missingParcels(orderId)).length) return null;
@@ -523,6 +524,12 @@ export default class FulfillmentService {
         }
         if (order.fulfillmentMethod !== 'COURIER_COD')
           throw HttpError.conflict('Only courier delivery orders get a waybill.');
+        // A customer's open cancellation request is answered first: no parcel leaves for an order being cancelled.
+        if (order.cancelRequest?.status === 'PENDING')
+          throw HttpError.conflict(
+            'Khách đang yêu cầu huỷ đơn: hãy chấp nhận hoặc từ chối yêu cầu trước khi tạo vận đơn.',
+            'CANCEL_REQUEST_PENDING',
+          );
         // Staff making the waybill by hand confirm the order with it.
         if (!order.confirmedAt && actorUserId !== null)
           await order.update({ confirmedAt: new Date(), confirmedByUserId: actorUserId }, { transaction });

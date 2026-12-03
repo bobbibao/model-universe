@@ -113,7 +113,8 @@ export async function getPublicProduct(key: number | string): Promise<ProductDet
   const port = Number(process.env.PORT || 6050);
   if (!Number.isInteger(port) || port < 1 || port > 65535) return undefined;
   try {
-    const options: RequestInit & { cache: 'no-store' } = { cache: 'no-store', signal: AbortSignal.timeout(2500) };
+    // A busy server can take a few seconds; giving up sooner turned live product pages into errors.
+    const options: RequestInit & { cache: 'no-store' } = { cache: 'no-store', signal: AbortSignal.timeout(8000) };
     const response = await fetch(`http://127.0.0.1:${port}/api/products/${encodeURIComponent(String(key))}`, options);
     if (response.status === 404) return null;
     if (!response.ok) return undefined;

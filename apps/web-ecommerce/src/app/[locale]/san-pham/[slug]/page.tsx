@@ -36,10 +36,11 @@ const ITEM_CONDITIONS: Record<string, string> = {
 async function productOrSuccessor(locale: string, slug: string) {
   const product = await getPublicProduct(slug);
   if (product) return product;
-  if (product === null) {
-    const next = successorSlug(slug, (await getPublicProductSlugs()).map((row) => row.slug));
-    if (next) permanentRedirect(`/${locale}/san-pham/${next}`);
-  }
+  // A lookup that failed or timed out (`undefined`) is not a missing product: answer an error the visitor can retry
+  // and search engines revisit, never a 404 that would drop a live product's page from the index.
+  if (product === undefined) throw new Error(`Product ${slug} is temporarily unavailable`);
+  const next = successorSlug(slug, (await getPublicProductSlugs()).map((row) => row.slug));
+  if (next) permanentRedirect(`/${locale}/san-pham/${next}`);
   notFound();
 }
 

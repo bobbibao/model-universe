@@ -10,7 +10,16 @@ import type { SupportCase } from '@/shared/types/support';
 import { formatVND } from '@/shared/server/utils/utils';
 import ProductImage from '@/components/ProductImage';
 
-export default function SupportResolution({ id, admin = false }: { id: number; admin?: boolean }) {
+// `onChanged`: the list around it reloads after each decision, so a case's status there never goes stale.
+export default function SupportResolution({
+  id,
+  admin = false,
+  onChanged,
+}: {
+  id: number;
+  admin?: boolean;
+  onChanged?: () => void;
+}) {
   const t = useTranslations('supportResolution'),
     catalog = useTranslations('catalog'),
     common = useTranslations('common'),
@@ -40,6 +49,7 @@ export default function SupportResolution({ id, admin = false }: { id: number; a
     setBusy(true);
     try {
       setValue((await Api.post(path, { ...data, expectedVersion: value?.resolutionVersion })).data);
+      onChanged?.();
     } catch {
       /* Shared API reports failed validation; refresh a possibly superseded offer. */ await load();
     } finally {
@@ -85,7 +95,10 @@ export default function SupportResolution({ id, admin = false }: { id: number; a
     <section className="mt-5 space-y-4 border-t border-slate-200 pt-5">
       <h3 className="text-xl font-bold">{t('title')}</h3>
       <p role="status" className="mu-note">
-        {t(`state.${value.resolutionStatus || 'pending'}`)}
+        {/* The shop sees whose move it is from its side: an offer waits for the customer. */}
+        {admin && value.resolutionStatus === 'offered'
+          ? t('state.offeredAdmin')
+          : t(`state.${value.resolutionStatus || 'pending'}`)}
       </p>
       {terms ? (
         <div className="mu-panel p-4">
@@ -121,7 +134,7 @@ export default function SupportResolution({ id, admin = false }: { id: number; a
       )}
       {!admin && value.resolutionStatus === 'offered' && (
         <div className="space-y-3">
-          <p className="mu-note">{t('acceptNote')}</p>
+          <p className="mu-note">{t(terms?.replacement ? 'acceptNote' : 'acceptNoteRefund')}</p>
           <div className="flex flex-wrap gap-3">
             <button
               className="mu-button"

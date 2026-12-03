@@ -83,7 +83,7 @@ const OrderReturns = ({ order }: { order: Order }) => {
           >
             {common('details')}
           </button>
-          {openCase === request.id && <SupportResolution id={request.id} />}
+          {openCase === request.id && <SupportResolution id={request.id} onChanged={() => void load()} />}
         </div>
       ))}
 

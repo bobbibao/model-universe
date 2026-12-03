@@ -20,17 +20,18 @@ export default function OrderProgress({ order }: { order: Order }) {
   const t = useTranslations('purchases.progress'),
     locale = useLocale();
   const paidAt = order.prepayments?.find((row) => row.kind === 'receipt')?.createdAt ?? null;
+  const depositOnly = order.paymentPlan === 'deposit' && order.paymentStatus !== 'PAID';
   const steps: Step[] =
     order.fulfillmentMethod === 'DIRECT_MEETING'
       ? [
           { key: 'placed', at: order.createdAt },
-          { key: 'paid', at: paidAt },
+          { key: depositOnly ? 'deposited' : 'paid', at: paidAt },
           { key: 'appointment', at: order.meeting?.history.find((entry) => entry.action === 'confirmed')?.at ?? null },
           { key: 'handedOver', at: order.meeting?.handoverAt ?? null },
         ]
       : [
           { key: 'placed', at: order.createdAt },
-          { key: 'paid', at: paidAt },
+          { key: depositOnly ? 'deposited' : 'paid', at: paidAt },
           { key: 'shipping', at: firstEvent(order, ['PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED']) },
           { key: 'delivered', at: firstEvent(order, ['DELIVERED']) ?? order.deliveredAt ?? null },
         ];

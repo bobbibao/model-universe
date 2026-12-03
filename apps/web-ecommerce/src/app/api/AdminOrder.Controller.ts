@@ -115,6 +115,7 @@ export default class AdminOrderController extends ApiBaseController {
       return this.sendSuccess(
         res,
         await service.rejectCancelRequest(toInteger(req.params.id) || 0, req.user!.id, req.body || {}),
+        'Đã từ chối yêu cầu huỷ và gửi lý do cho khách.',
       );
     } catch (error) {
       return this.handleError(res, error, 'Reject cancellation request');

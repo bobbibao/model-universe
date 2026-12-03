@@ -233,7 +233,7 @@ const ReturnIntakeModal = ({ returnId, onClose, onChanged }: ReturnIntakeModalPr
               </p>
             )
           )}
-          <SupportResolution id={request.id} admin />
+          <SupportResolution id={request.id} admin onChanged={onChanged} />
         </div>
       )}
 

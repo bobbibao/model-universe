@@ -205,7 +205,7 @@ export const PricingFields = ({ values, errors, onChange }: SectionProps) => {
     {
       label: 'Giá cầm C50 = 50% × S',
       value: result?.pawnPriceVnd,
-      note: 'Lãi chỉ mô phỏng, chờ thẩm định pháp lý',
+      note: 'Lãi tính theo chính sách cầm cố hiện hành',
     },
   ];
   return (
