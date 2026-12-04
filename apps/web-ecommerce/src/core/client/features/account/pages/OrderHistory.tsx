@@ -239,7 +239,21 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
                 </div>
                 <footer className="order-card-actions">
                   {state === 'toPay' && (
-                    <button type="button" className="mu-button" onClick={() => setOpenId(order.id)}>
+                    <button
+                      type="button"
+                      className="mu-button"
+                      onClick={() => {
+                        // Open the order and bring its payment instructions into view (also when already open).
+                        setOpenId(order.id);
+                        setTimeout(
+                          () =>
+                            document
+                              .getElementById(`transfer-${order.id}`)
+                              ?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+                          50,
+                        );
+                      }}
+                    >
                       {t('actions.pay')}
                     </button>
                   )}
