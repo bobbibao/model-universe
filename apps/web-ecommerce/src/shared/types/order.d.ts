@@ -62,6 +62,17 @@ export type Order = {
     account: { bankName: string; accountNumber: string; accountHolder: string } | null;
   } | null;
   prepayments?: OrderPrepayment[];
+  // A cancelled order's refund records (customer view: no typed account details or review history).
+  refunds?: {
+    id: number;
+    status: 'requested' | 'approved' | 'completed' | 'rejected' | 'reconciliation';
+    amountVnd: number;
+    createdAt: string;
+    completedAt?: string | null;
+    details: { source?: { bankName: string | null; maskedAccount: string } };
+  }[];
+  // The shop refunds a cancelled order to the account that paid it by itself (payOS knows that account).
+  refundToSource?: boolean;
   fulfillmentMethod?: FulfillmentMethod | null;
   shippingFeePayer?: ShippingFeePayer | null;
   estimatedShippingFeeVnd?: number;

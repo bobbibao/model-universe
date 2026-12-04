@@ -46,8 +46,14 @@ describe('reservation transactions on a disposable database', () => {
   beforeAll(async () => {
     jest.spyOn(ConversionService.prototype, 'recordPurchase').mockResolvedValue(undefined as never);
     db = await seedTestDatabase();
-    product = (await ProductModel.findOne({ where: { stock: { [Op.gt]: 5 } } }))!;
+    // A shop unit on sale; the owner's seeded catalogue keeps one to five of each, so the fixture sets its own stock.
+    product = (await ProductModel.findOne({
+      where: { stock: { [Op.gt]: 0 }, partnerId: null, isArchived: false },
+      order: [['id', 'ASC']],
+    }))!;
     await product.update({
+      stock: 10,
+      inventoryStatus: 'available',
       ownershipVerifiedAt: new Date(),
       ownershipReference: 'TEST-OWNERSHIP',
       price: 1000000,
@@ -220,9 +226,9 @@ describe('reservation transactions on a disposable database', () => {
     const reminders = new ReservationReminderService();
     await reminders.run(now);
     await reminders.run(now);
-    expect(await CommerceNotificationModel.count({ where: { entityId: row.id } })).toBe(1);
+    expect(await CommerceNotificationModel.count({ where: { entityId: row.id, kind: 'reservation_deadline' } })).toBe(1);
     await reminders.run(new Date(now.getTime() + 86400000));
-    expect(await CommerceNotificationModel.count({ where: { entityId: row.id } })).toBe(2);
+    expect(await CommerceNotificationModel.count({ where: { entityId: row.id, kind: 'reservation_deadline' } })).toBe(2);
     await expect(
       db.query(`UPDATE reservation_payment SET "amountVnd" = 1 WHERE "reservationId" = ${row.id}`),
     ).rejects.toThrow('append-only');

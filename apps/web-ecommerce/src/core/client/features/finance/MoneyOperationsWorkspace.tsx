@@ -4,6 +4,7 @@ import { receivingBanks } from '@/shared/banks';
 import { useEffect, useMemo, useState } from 'react';
 import Link from '@/i18n/navigation';
 import Api from '@/core/client/api/Api';
+import { showToast } from '@/shared/client/utils/toast';
 import { formatVND } from '@/shared/server/utils/utils';
 import { REFUND_TO_SOURCE_POLICY, shopDayStart } from '@/shared/refund-to-source';
 import type { MoneyOperation } from '@/shared/types/money-operation';
@@ -386,6 +387,11 @@ export default function MoneyOperationsWorkspace({ onChange }: { onChange?: () =
                             approved: form.get('decision') === 'approve',
                             reason: form.get('reason'),
                           });
+                          showToast.success(
+                            form.get('decision') === 'approve'
+                              ? `Đã duyệt hồ sơ #${row.id}, chờ chuyển tiền.`
+                              : `Đã từ chối hồ sơ #${row.id}.`,
+                          );
                           await load();
                         } catch {
                           /* The shared API displays the verified server error. */
@@ -438,6 +444,7 @@ export default function MoneyOperationsWorkspace({ onChange }: { onChange?: () =
                       scopes: ['finance', 'compliance'].filter((s) => f.has(s)),
                       reason: f.get('reason'),
                     });
+                    showToast.success(`Đã lưu quyền cho ${person.email}.`);
                     await load();
                   } catch {
                     /* The shared API displays the verified server error. */

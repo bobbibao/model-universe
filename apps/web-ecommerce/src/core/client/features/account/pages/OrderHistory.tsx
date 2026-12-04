@@ -19,6 +19,7 @@ import type { Pagination } from '@/shared/types/pagination';
 import type { Order } from '@/shared/types/order';
 import OrderDetails from '../components/OrderDetails';
 import OrderReturns from '../components/OrderReturns';
+import OrderRefunds from '../components/OrderRefunds';
 import OrderProgress from '../components/OrderProgress';
 import PendingCheckouts from '../components/PendingCheckouts';
 
@@ -85,6 +86,10 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
 
   const replace = (updated: Order) =>
     setOrders((current) => current.map((row) => (row.id === updated.id ? updated : row)));
+  const reload = async (id: number) => {
+    const updated = await OrderApi.getMyOrder(id);
+    if (updated) replace(updated);
+  };
   const cancelOrder = async (input: { reason: string; note?: string }) => {
     if (!cancelling) return false;
     const updated = await OrderApi.cancelMyOrder(cancelling.id, input);
@@ -185,7 +190,7 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
                   </span>
                   <span className={`order-state is-${state}`}>{t(`state.${state}`)}</span>
                 </header>
-                {(shipment || state === 'toPay' || order.meeting) && (
+                {(shipment || state === 'toPay' || (order.meeting && state !== 'cancelled')) && (
                   <p className="order-card-next">
                     <AdminIcon name="truck" size={16} />
                     {state === 'toPay'
@@ -194,7 +199,7 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
                         : t('toPayNote')
                       : shipment
                         ? `${shipment.carrierName || shipment.carrier} · ${t(`shipment.${shipment.status}`)}`
-                        : order.meeting
+                        : order.meeting && state !== 'cancelled'
                           ? t(`meeting.${order.meeting.status}`)
                           : ''}
                   </p>
@@ -309,6 +314,9 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
                       </p>
                     )}
                     <OrderDetails order={order} onChange={replace} hideItems />
+                    {order.status === 'CANCELLED' && (order.prepaidVnd || 0) > 0 && (
+                      <OrderRefunds order={order} onUpdated={() => void reload(order.id)} />
+                    )}
                     {order.status === 'DELIVERED' && <OrderReturns order={order} />}
                   </div>
                 )}

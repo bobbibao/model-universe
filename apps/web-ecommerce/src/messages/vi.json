@@ -2761,7 +2761,8 @@
         "CHANGE_REQUESTED": "Đã yêu cầu đổi lịch, chờ shop xác nhận",
         "APPOINTMENT_CONFIRMED": "Đã xác nhận lịch hẹn",
         "COMPLETED": "Đã giao nhận",
-        "NOT_HELD": "Giao dịch chưa diễn ra"
+        "NOT_HELD": "Giao dịch chưa diễn ra",
+        "CANCELLED": "Đã huỷ cùng đơn hàng"
       },
       "requested": "Đề xuất: {address} · {date} · {slot}",
       "changePending": "Yêu cầu đổi: {address} · {date} · {slot}",
@@ -3218,6 +3219,14 @@
     "restartExpired": "Đóng cửa sổ và quay lại giỏ hàng để tạo phiên thanh toán mới."
   },
   "cancellation": {
+    "cancelledReason": "Lý do huỷ: {reason}",
+    "refundStatus": {
+      "requested": "Đã nhận yêu cầu hoàn tiền",
+      "approved": "Đã duyệt, chờ chuyển tiền",
+      "completed": "Đã chuyển tiền hoàn thành công",
+      "rejected": "Yêu cầu hoàn tiền đã bị từ chối",
+      "reconciliation": "Khoản hoàn đang được đối soát"
+    },
     "button": "Huỷ đơn hàng",
     "requestButton": "Yêu cầu huỷ đơn",
     "keep": "Giữ đơn hàng",

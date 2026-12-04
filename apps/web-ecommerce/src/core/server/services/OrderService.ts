@@ -29,6 +29,7 @@ import type { Attribution } from '../../../shared/server/utils/AttributionUtils'
 import type { ConsentChoice } from '../../../shared/server/utils/ConsentUtils';
 import { depositDueVnd, isPaymentPlan, transferMemo, upfrontDueVnd } from '../../../shared/payment';
 import OrderShipmentModel from '../database/client/models/OrderShipment.Model';
+import MoneyOperationModel from '../database/client/models/MoneyOperation.Model';
 import OrderShipmentEventModel from '../database/client/models/OrderShipmentEvent.Model';
 import {
   ACTIVE_SHIPMENT_STATUSES,
@@ -614,6 +615,9 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
       order.setDataValue('paymentPurpose', order.paymentPlan === 'deposit' ? 'PURCHASE_DEPOSIT' : 'PURCHASE_PAYMENT');
       order.setDataValue('transferInstructions', this.transferInstructions(order));
       order.setDataValue('shipments', await this.shipments(order.id));
+      const { refunds, refundToSource } = await this.customerRefunds(order);
+      order.setDataValue('refunds', refunds);
+      order.setDataValue('refundToSource', refundToSource);
       order.setDataValue(
         'prepayments',
         await OrderPrepaymentModel.findAll({
@@ -641,6 +645,14 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
     await order.update({ cancellationFeeVnd: feeVnd }, { transaction });
     const refundVnd = order.prepaidVnd - feeVnd;
     const refund = refundVnd > 0;
+    // Refund to source: when payOS reported the single account that paid, the background job refunds it there.
+    // Otherwise the customer names the account in the order (a refund request) and Finance approves it.
+    const { default: MoneyOperationsService, sendsAutomatically } =
+      require('./MoneyOperationsService') as typeof import('./MoneyOperationsService');
+    const toSource =
+      refund &&
+      feeVnd === 0 &&
+      (await new MoneyOperationsService().sourceFor('purchase_refund', order.id, refundVnd, transaction)).ok;
     await new NotificationDispatchService().notifyCustomer(
       {
         userId: order.userId,
@@ -659,22 +671,17 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
             feeVnd,
             refundVnd,
             prepaidVnd: order.prepaidVnd,
+            askForAccount: refund && !toSource,
           }),
         },
       },
       transaction,
     );
     if (refund) {
-      // Refund to source: when payOS reported the single account that paid, the background job refunds it there.
-      // Staff must not also transfer by hand.
-      const { default: MoneyOperationsService, sendsAutomatically } =
-        require('./MoneyOperationsService') as typeof import('./MoneyOperationsService');
-      const toSource =
-        feeVnd === 0 &&
-        (await new MoneyOperationsService().sourceFor('purchase_refund', order.id, refundVnd, transaction)).ok;
-      // Say what the system will really do with this refund: the same switch, payout channel and limit decide it.
+      // Staff must not also transfer by hand. Say what the system will really do with this refund: the same switch,
+      // payout channel and limit decide it.
       const next = !toSource
-        ? 'Hoàn tiền rồi ghi nhận ở mục Thanh toán trước.'
+        ? 'Khách được mời gửi Yêu cầu hoàn tiền kèm tài khoản nhận trong đơn; khi có, duyệt ở Tài chính → Hoàn tiền (người duyệt khác người lập yêu cầu).'
         : sendsAutomatically(refundVnd)
           ? 'Hệ thống tự hoàn về đúng tài khoản đã thanh toán trong khoảng 1 phút nếu còn hạn mức tự động trong ngày; hết hạn mức thì lệnh chờ duyệt ở Tài chính → Hoàn tiền.\nKHÔNG chuyển khoản tay.'
           : 'Hệ thống tạo lệnh hoàn về đúng tài khoản đã thanh toán nhưng KHÔNG tự gửi (vượt hạn mức mỗi lệnh, hoàn tự động đang tắt, hoặc chưa có payOS Chi hộ).\nVào Tài chính → Hoàn tiền để duyệt và gửi. KHÔNG chuyển khoản tay ngoài hệ thống.';
@@ -749,6 +756,9 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
     order.setDataValue('paymentPurpose', order.paymentPlan === 'deposit' ? 'PURCHASE_DEPOSIT' : 'PURCHASE_PAYMENT');
     order.setDataValue('transferInstructions', this.transferInstructions(order));
     order.setDataValue('shipments', await this.shipments(orderId));
+    const { refunds, refundToSource } = await this.customerRefunds(order);
+    order.setDataValue('refunds', refunds);
+    order.setDataValue('refundToSource', refundToSource);
     order.setDataValue(
       'prepayments',
       await OrderPrepaymentModel.findAll({
@@ -758,6 +768,34 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
       }),
     );
     return order;
+  }
+
+  // A cancelled order's refund records as its customer sees them: amount, status and, for a refund to the paying
+  // account, that account masked. The receiving details a person typed and the review history stay staff-only.
+  // `refundToSource`: payOS reported the single account that paid, so the shop refunds it there by itself and the
+  // customer is not asked for an account.
+  private async customerRefunds(order: OrderModel) {
+    if (order.status !== 'CANCELLED') return { refunds: [], refundToSource: false };
+    const rows = await MoneyOperationModel.findAll({
+      where: { purpose: 'purchase_refund', entityId: order.id },
+      order: [['id', 'DESC']],
+    });
+    const { default: MoneyOperationsService } =
+      require('./MoneyOperationsService') as typeof import('./MoneyOperationsService');
+    const refundToSource =
+      !rows.length &&
+      order.prepaidVnd > 0 &&
+      !(order.cancellationFeeVnd || 0) &&
+      (await new MoneyOperationsService().sourceFor('purchase_refund', order.id, order.prepaidVnd)).ok;
+    const refunds = rows.map((row) => ({
+      id: row.id,
+      status: row.status,
+      amountVnd: Number(row.amountVnd),
+      createdAt: row.createdAt,
+      completedAt: row.completedAt,
+      details: row.details.source ? { source: row.details.source } : {},
+    }));
+    return { refunds, refundToSource };
   }
 
   async shipments(orderId: number) {

@@ -39,6 +39,8 @@ export default function OrderFulfillment({
   }, [inPerson]);
   if (!order.fulfillmentMethod) return null;
   const meeting = order.meeting;
+  // A cancelled order has no visit left: no showroom, schedule or handover code.
+  const cancelled = order.status === 'CANCELLED';
   const awaitingPayment =
     order.status === 'PROCESSING' && !!order.paymentPlan && (order.prepaidVnd || 0) < (order.upfrontDueVnd || 0);
   const refresh = async () => {
@@ -66,7 +68,12 @@ export default function OrderFulfillment({
       <h3 className="font-semibold">
         {t('order.methodLabel')}: {t(`method.${order.fulfillmentMethod}`)}
       </h3>
-      {meeting && (
+      {meeting && cancelled && (
+        <p className="text-sm">
+          {t('order.meetingStatusLabel')}: <strong>{t('order.meetingStatus.CANCELLED')}</strong>
+        </p>
+      )}
+      {meeting && !cancelled && (
         <div className="space-y-2 text-sm">
           <p>
             {t('order.meetingStatusLabel')}: <strong>{t(`order.meetingStatus.${meeting.status}`)}</strong>

@@ -60,7 +60,7 @@ describe('member transactions on disposable PostgreSQL', () => {
     jest.spyOn(ConversionService.prototype, 'recordPurchase').mockResolvedValue(undefined as never);
     db = await seedTestDatabase();
     await withVerifiedListPrices(db);
-    product = (await ProductModel.findOne({ where: { stock: { [Op.gt]: 5 } } }))!;
+    product = (await ProductModel.findOne({ where: { stock: { [Op.gt]: 0 } } }))!;
     // A real margin (cost 60% of the price): point vouchers pass the same profit checks as every main voucher (v6.2).
     await product.update({ price: 4000000, importPrice: 2400000, modelCode: 'RG-FIXTURE', stock: 40 });
     await ProductDiscountModel.destroy({ where: { productId: product.id } });

@@ -7,6 +7,7 @@ import type { Request, Response } from 'express';
 import type OrderService from '../../core/server/services/OrderService';
 import HttpError from '../../shared/server/utils/HttpError';
 import FulfillmentService from '../../core/server/services/FulfillmentService';
+import MoneyOperationsService from '../../core/server/services/MoneyOperationsService';
 import PaymentGatewayService, { paymentsEnabled } from '../../core/server/services/PaymentGatewayService';
 import { parsePagination, toPaginatedPayload } from '../../shared/server/utils/PaginationUtils';
 import { toInteger } from '../../shared/server/utils/ValidationUtils';
@@ -126,6 +127,25 @@ export default class OrderController extends ApiBaseController {
       );
     } catch (error) {
       return this.handleError(res, error, 'Handover change request');
+    }
+  }
+
+  // The customer asks for the money of their cancelled order back, to an account they name. A person with Finance
+  // permission approves it (the requester never can) and it is paid out and confirmed by the bank like every refund.
+  @Post('/:id/refund-request')
+  async refundRequest(req: Request, res: Response) {
+    try {
+      if (!req.user) throw HttpError.unauthorized();
+      return res.json(
+        await new MoneyOperationsService().request(
+          'purchase_refund',
+          toInteger(req.params.id) || 0,
+          req.user.id,
+          req.body || {},
+        ),
+      );
+    } catch (error) {
+      return this.handleError(res, error, 'Order refund request');
     }
   }
 

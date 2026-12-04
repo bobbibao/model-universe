@@ -112,7 +112,8 @@ export default function FulfillmentPanel({ order, onChange }: { order: Order; on
       {meeting && (
         <div className="space-y-4">
           <p className="mu-note">
-            {t('order.meetingStatusLabel')}: {t(`order.meetingStatus.${meeting.status}`)}
+            {t('order.meetingStatusLabel')}:{' '}
+            {t(`order.meetingStatus.${order.status === 'CANCELLED' ? 'CANCELLED' : meeting.status}`)}
           </p>
           {meeting.changeRequest && (
             <p className="mu-note">
@@ -162,7 +163,7 @@ export default function FulfillmentPanel({ order, onChange }: { order: Order; on
               </button>
             </form>
           )}
-          {meeting.status === 'APPOINTMENT_CONFIRMED' && (
+          {meeting.status === 'APPOINTMENT_CONFIRMED' && order.status === 'PROCESSING' && (
             <form
               className="space-y-3 border-t border-stroke pt-4"
               onSubmit={(event) => {
@@ -216,7 +217,7 @@ export default function FulfillmentPanel({ order, onChange }: { order: Order; on
               </button>
             </form>
           )}
-          {!['COMPLETED', 'NOT_HELD'].includes(meeting.status) && (
+          {!['COMPLETED', 'NOT_HELD'].includes(meeting.status) && order.status === 'PROCESSING' && (
             <form
               className="space-y-3 border-t border-stroke pt-4"
               onSubmit={(event) => void post(`${order.id}/meeting/not-held`, { reason: formBody(event).reason })}

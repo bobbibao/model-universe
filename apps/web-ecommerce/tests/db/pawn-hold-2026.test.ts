@@ -121,7 +121,7 @@ describe('2026 pawn and hold money/stock invariants on disposable Postgres', () 
     customer = users[0].id;
     finance = users[1].id;
     await users[1].update({ role: 'ADMIN', commerceScopes: ['finance', 'compliance'] });
-    product = (await ProductModel.findOne({ where: { stock: { [Op.gt]: 5 }, partnerId: null } }))!;
+    product = (await ProductModel.findOne({ where: { stock: { [Op.gt]: 0 }, partnerId: null } }))!;
     await product.update({
       price: 1000000,
       modelCode: 'RULES-TEST',

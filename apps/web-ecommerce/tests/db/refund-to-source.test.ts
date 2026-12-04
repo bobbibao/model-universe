@@ -152,7 +152,7 @@ describe('refund to source: back to the account that paid, automatic within the 
     finance = users[1].id;
     await users[1].update({ role: 'ADMIN', commerceScopes: ['finance', 'compliance'] });
     product = (await ProductModel.findOne({
-      where: { stock: { [Op.gt]: 5 }, condition: 'new', isArchived: false, partnerId: null },
+      where: { stock: { [Op.gt]: 0 }, condition: 'new', isArchived: false, partnerId: null },
       order: [['id', 'ASC']],
     }))!;
     await product.update({
@@ -286,6 +286,49 @@ describe('refund to source: back to the account that paid, automatic within the 
       reason: 'missing_account',
       amountVnd: 300_000,
     });
+  });
+
+  it('without a paying account the customer names one in the order, and Finance (not the requester) approves it', async () => {
+    const order = await paidOrder(2, 'deposit', { counterAccountBankId: null, counterAccountNumber: null });
+    await cancel(order.id);
+    const view = (await orders.getForUser(customer, order.id)).get({ plain: true }) as unknown as {
+      refunds: unknown[];
+      refundToSource: boolean;
+    };
+    expect(view).toMatchObject({ refunds: [], refundToSource: false });
+    const body = {
+      amountVnd: 200_000,
+      bankName: 'MBBank',
+      accountNumber: '0123456789',
+      accountHolder: 'NGUYEN VAN KHACH',
+      reason: 'Hoàn cọc đơn đã huỷ',
+      requestKey: key(),
+    };
+    // Only the order's own customer may ask, and only for the whole open amount.
+    const stranger = (await UserModel.findOne({
+      where: { role: 'USER', isActive: true, id: { [Op.ne]: customer } },
+      order: [['id', 'DESC']],
+    }))!.id;
+    await expect(money.request('purchase_refund', order.id, stranger, body)).rejects.toThrow();
+    await expect(
+      money.request('purchase_refund', order.id, customer, { ...body, amountVnd: 100_000, requestKey: key() }),
+    ).rejects.toThrow('Refund exceeds the unallocated liability after pending requests.');
+    const request = await money.request('purchase_refund', order.id, customer, body);
+    expect(request).toMatchObject({ status: 'requested', requestedBy: customer });
+    // The customer cannot approve their own request; a Finance reviewer who did not request it can.
+    await expect(
+      money.decide(request.id, customer, { expectedVersion: request.version, approved: true, reason: 'Tự duyệt' }),
+    ).rejects.toThrow();
+    const approved = await money.decide(request.id, finance, {
+      expectedVersion: request.version,
+      approved: true,
+      reason: 'Đã đối chiếu đơn huỷ',
+    });
+    expect(approved).toMatchObject({ status: 'approved', approvedBy: finance });
+    const after = (await orders.getForUser(customer, order.id)).get({ plain: true }) as unknown as {
+      refunds: { status: string; amountVnd: number; details: Record<string, unknown> }[];
+    };
+    expect(after.refunds).toEqual([expect.objectContaining({ status: 'approved', amountVnd: 200_000, details: {} })]);
   });
 
   it('REFUND_TO_SOURCE_AUTO=off sends nothing by itself: the refund to source waits for review', async () => {

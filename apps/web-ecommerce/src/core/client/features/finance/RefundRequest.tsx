@@ -4,6 +4,7 @@ import SelectField from '@/components/FormElements/SelectField';
 import { receivingBanks } from '@/shared/banks';
 import { useRef, useState } from 'react';
 import Api from '@/core/client/api/Api';
+import { showToast } from '@/shared/client/utils/toast';
 import { formatVND } from '@/shared/server/utils/utils';
 import type { MoneyOperation } from '@/shared/types/money-operation';
 const labels: Record<string, string> = {
@@ -13,7 +14,11 @@ const labels: Record<string, string> = {
   rejected: 'Từ chối',
   reconciliation: 'Cần đối soát',
 };
-export function RefundHistory({ operations = [] }: { operations?: MoneyOperation[] }) {
+// What a refund list shows; a customer's order view carries only these fields.
+type RefundRow = Pick<MoneyOperation, 'id' | 'amountVnd' | 'status' | 'createdAt' | 'providerReference'> & {
+  details?: { source?: { bankName: string | null; maskedAccount: string }; autoApproval?: unknown };
+};
+export function RefundHistory({ operations = [] }: { operations?: RefundRow[] }) {
   return (
     <ul className="space-y-3">
       {operations.map((row) => (
@@ -43,11 +48,14 @@ export default function RefundRequest({
   maximum,
   onUpdated,
   extraData = {},
+  fixedAmount = false,
 }: {
   endpoint: string;
   maximum: number;
   onUpdated: () => void;
   extraData?: Record<string, unknown>;
+  // The whole open amount must be refunded at once (an order's refund), so the amount is shown but not edited.
+  fixedAmount?: boolean;
 }) {
   const key = useRef<string | null>(null),
     [busy, setBusy] = useState(false),
@@ -55,7 +63,7 @@ export default function RefundRequest({
   if (maximum < 1) return null;
   return (
     <details className="rounded-xl border border-slate-200 p-4">
-      <summary className="cursor-pointer font-semibold">Yêu cầu hoàn tiền dư</summary>
+      <summary className="cursor-pointer font-semibold">Yêu cầu hoàn tiền</summary>
       <p className="mu-note mt-2">
         Yêu cầu được duyệt độc lập. Chỉ hoàn tất khi ngân hàng xác nhận chuyển đúng tài khoản; không tự khấu trừ hay
         tịch thu.
@@ -80,6 +88,7 @@ export default function RefundRequest({
                 requestKey: key.current,
               });
               setDone(true);
+              showToast.success('Đã gửi yêu cầu hoàn tiền. Shop sẽ duyệt và chuyển khoản về tài khoản bạn đã nhập.');
               onUpdated();
             } catch {
               /* The shared API displays the verified server error. */
@@ -90,7 +99,16 @@ export default function RefundRequest({
         >
           <label className="mu-field">
             Số tiền (VND)
-            <input name="amountVnd" type="number" min="1" max={maximum} step="1" required defaultValue={maximum} />
+            <input
+              name="amountVnd"
+              type="number"
+              min="1"
+              max={maximum}
+              step="1"
+              required
+              defaultValue={maximum}
+              readOnly={fixedAmount}
+            />
           </label>
           <SelectField
             label="Ngân hàng nhận"

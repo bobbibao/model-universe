@@ -744,6 +744,8 @@ export function renderOrderCancelledEmail(opts: {
   refundVnd: number;
   prepaidVnd: number;
   orderUrl?: string;
+  // The shop cannot refund the paying account by itself: the customer names the account in the order.
+  askForAccount?: boolean;
 }): string {
   const details: ServiceDetailRow[] = [
     { label: 'Mã đơn hàng', value: `#${opts.orderCode}`, isHighlight: true },
@@ -765,7 +767,9 @@ export function renderOrderCancelledEmail(opts: {
     subtitle: 'Thông báo xác nhận huỷ đơn và đối soát hoàn tiền.',
     preheader: `Đơn hàng #${opts.orderCode} đã được huỷ - Model Universe`,
     message: opts.refundVnd > 0
-      ? `Đơn hàng #${opts.orderCode} của bạn đã được huỷ thành công. Khoản tiền hoàn trả ${opts.refundVnd.toLocaleString('vi-VN')} ₫ đang được kế toán đối soát và hoàn tiền về tài khoản ngân hàng của bạn.`
+      ? opts.askForAccount
+        ? `Đơn hàng #${opts.orderCode} của bạn đã được huỷ thành công. Để nhận lại ${opts.refundVnd.toLocaleString('vi-VN')} ₫, mở đơn hàng trong tài khoản và gửi <strong>Yêu cầu hoàn tiền</strong> kèm số tài khoản nhận tiền. Shop duyệt và chuyển khoản sau khi nhận yêu cầu.`
+        : `Đơn hàng #${opts.orderCode} của bạn đã được huỷ thành công. Khoản tiền hoàn trả ${opts.refundVnd.toLocaleString('vi-VN')} ₫ đang được kế toán đối soát và hoàn tiền về tài khoản ngân hàng của bạn.`
       : `Đơn hàng #${opts.orderCode} của bạn đã được huỷ thành công theo yêu cầu.`,
     details,
     actionButton: {

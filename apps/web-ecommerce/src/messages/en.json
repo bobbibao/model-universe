@@ -2761,7 +2761,8 @@
         "CHANGE_REQUESTED": "Change requested, waiting for the shop",
         "APPOINTMENT_CONFIRMED": "Appointment confirmed",
         "COMPLETED": "Handed over",
-        "NOT_HELD": "Handover did not take place"
+        "NOT_HELD": "Handover did not take place",
+        "CANCELLED": "Cancelled with the order"
       },
       "requested": "Proposed: {address} · {date} · {slot}",
       "changePending": "Change requested: {address} · {date} · {slot}",
@@ -3218,6 +3219,14 @@
     "restartExpired": "Close this dialog and return to your cart to start a new checkout."
   },
   "cancellation": {
+    "cancelledReason": "Cancellation reason: {reason}",
+    "refundStatus": {
+      "requested": "Refund request received",
+      "approved": "Approved, waiting for the transfer",
+      "completed": "Refund transferred",
+      "rejected": "Refund request rejected",
+      "reconciliation": "The refund is being reconciled"
+    },
     "button": "Cancel order",
     "requestButton": "Request cancellation",
     "keep": "Keep the order",

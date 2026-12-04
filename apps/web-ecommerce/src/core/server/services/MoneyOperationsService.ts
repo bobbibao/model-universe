@@ -86,7 +86,14 @@ export default class MoneyOperationsService {
         kind: 'refund_update',
         entityId: row.id,
         dedupeKey: `money:${row.id}:${row.status}`,
-        details: { status: row.status, amountVnd: Number(row.amountVnd) },
+        details: {
+          status: row.status,
+          description: status,
+          amountVnd: Number(row.amountVnd),
+          purpose: row.purpose,
+          targetId: row.entityId,
+          ...(row.purpose === 'purchase_refund' ? { orderCode: transferMemo(row.entityId) } : {}),
+        },
         email: {
           subject: `${status} · #${row.id}`,
           body: renderServiceNoticeEmail({
@@ -511,7 +518,12 @@ export default class MoneyOperationsService {
       // Two people: neither the requester nor the staff member who started a refund to source may decide it.
       const startedBy = row.details.history.filter((entry) => entry.action.startsWith('requested')).map((e) => e.by);
       if (row.requestedBy === actorId || startedBy.includes(actorId))
-        throw HttpError.forbidden('Another authorized reviewer must approve the refund.');
+        throw new HttpError(
+          403,
+          'Another authorized reviewer must approve the refund.',
+          undefined,
+          'SECOND_APPROVER_REQUIRED',
+        );
       const reason = text(data.reason);
       await row.update(
         {

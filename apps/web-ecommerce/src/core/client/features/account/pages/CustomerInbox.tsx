@@ -49,6 +49,7 @@ type InboxCategory = 'all' | 'unread' | 'services' | 'orders' | 'promos';
 
 export default function CustomerInbox({ embedded = false }: { embedded?: boolean } = {}) {
   const Heading = embedded ? 'h2' : 'h1';
+  const cancellation = useTranslations('cancellation');
   const t = useTranslations('customerTools'),
     common = useTranslations('common'),
     locale = useLocale(),
@@ -255,8 +256,18 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
             const isUnread = !row.readAt;
             const categoryLabel = getCategoryLabel(row.kind);
 
+            // A refund notice points at the order or hold it refunds (older notices carry no target).
+            const refundTarget = row.kind === 'refund_update' ? Number(row.details.targetId) || null : null;
             const href =
-              row.kind === 'restock'
+              row.kind === 'refund_update'
+                ? row.details.purpose === 'purchase_refund' && refundTarget
+                  ? `/order-history?order=${refundTarget}`
+                  : row.details.purpose === 'hold_refund' && refundTarget
+                    ? `/reservations?hold=${refundTarget}`
+                    : String(row.details.purpose || '').startsWith('pawn_')
+                      ? '/services/pawn'
+                      : null
+                : row.kind === 'restock'
                 ? `/shop/product/${row.entityId}`
                 : row.kind.startsWith('reservation_')
                   ? row.entityId
@@ -333,10 +344,23 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
                     </div>
                   ))}
 
+                  {row.kind === 'refund_update' &&
+                    typeof row.details.status === 'string' &&
+                    typeof row.details.description !== 'string' &&
+                    cancellation.has(`refundStatus.${row.details.status}`) && (
+                      <p className="text-slate-500 dark:text-slate-400">
+                        {cancellation(`refundStatus.${row.details.status}`)}
+                      </p>
+                    )}
+
                   {['reason', 'request', 'address', 'description'].map((key) =>
                     typeof row.details[key] === 'string' && row.details[key] ? (
                       <p key={key} className="whitespace-pre-line text-slate-500 dark:text-slate-400">
-                        {String(row.details[key])}
+                        {key === 'reason' && row.kind === 'order_cancelled'
+                          ? cancellation.has(`reasons.${row.details.reason}`)
+                            ? cancellation('cancelledReason', { reason: cancellation(`reasons.${row.details.reason}`) })
+                            : null
+                          : String(row.details[key])}
                       </p>
                     ) : null,
                   )}
