@@ -423,6 +423,14 @@ export default class CheckoutService {
       );
     }
     await session.update({ status: 'COMPLETED', orderId });
+    // The order records at most its total; a larger transfer leaves money to give back.
+    if (session.paidVnd > session.totalVnd)
+      await this.alert(
+        session.id,
+        `Khách chuyển dư ${formatVND(session.paidVnd - session.totalVnd, 'vi')} so với tổng đơn #${orderId}. Cần hoàn phần dư cho khách.`,
+        `${session.paymentReference}-EXCESS`,
+        orderId,
+      );
     this.notices.dispatchSoon();
     OrderService.afterUpfrontPayment(orderId);
     const address = request.deliveryAddress as DeliveryAddress | undefined;

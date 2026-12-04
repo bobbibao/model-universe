@@ -16,7 +16,11 @@ const labels: Record<string, string> = {
 };
 // What a refund list shows; a customer's order view carries only these fields.
 type RefundRow = Pick<MoneyOperation, 'id' | 'amountVnd' | 'status' | 'createdAt' | 'providerReference'> & {
-  details?: { source?: { bankName: string | null; maskedAccount: string }; autoApproval?: unknown };
+  details?: {
+    source?: { bankName: string | null; maskedAccount: string };
+    autoApproval?: unknown;
+    payoutFailed?: boolean;
+  };
 };
 export function RefundHistory({ operations = [] }: { operations?: RefundRow[] }) {
   return (
@@ -25,7 +29,9 @@ export function RefundHistory({ operations = [] }: { operations?: RefundRow[] })
         <li key={row.id} className="rounded-lg border border-slate-200 p-3 text-sm">
           <div className="flex flex-wrap justify-between gap-2">
             <strong>Hoàn {formatVND(Number(row.amountVnd), 'vi')}</strong>
-            <span>{labels[row.status]}</span>
+            <span>
+              {row.details?.payoutFailed ? 'Chuyển tiền chưa thành công · shop xử lý lại' : labels[row.status]}
+            </span>
           </div>
           <p className="mu-note">
             #{row.id} · {new Date(row.createdAt).toLocaleString('vi-VN')}
@@ -84,6 +90,8 @@ export default function RefundRequest({
               await Api.post(endpoint, {
                 ...data,
                 ...extraData,
+                // payOS pays only digits: spaces, dots and dashes people type in an account number are dropped.
+                accountNumber: String(data.accountNumber).replace(/[\s.-]/g, ''),
                 amountVnd: Number(data.amountVnd),
                 requestKey: key.current,
               });
@@ -119,7 +127,15 @@ export default function RefundRequest({
           />
           <label className="mu-field">
             Số tài khoản
-            <input name="accountNumber" required maxLength={64} inputMode="numeric" autoComplete="off" />
+            <input
+              name="accountNumber"
+              required
+              maxLength={64}
+              inputMode="numeric"
+              autoComplete="off"
+              pattern="[0-9][0-9 .\-]{2,48}[0-9]"
+              title="Chỉ gồm chữ số (4–34 số)"
+            />
           </label>
           <label className="mu-field">
             Tên chủ tài khoản

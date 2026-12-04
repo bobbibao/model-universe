@@ -17,6 +17,7 @@ import NotificationDispatchService from './NotificationDispatchService';
 import { adminOrderUrl } from './delivery/Messages';
 import OrderService from './OrderService';
 import { paymentLinkMinutes, paymentsEnabled } from './PaymentConfig';
+import { formatVND } from '../../../shared/server/utils/utils';
 
 export { paymentsEnabled };
 
@@ -568,6 +569,8 @@ export default class PaymentGatewayService {
         return;
       }
       const hasReceipt = order.prepaidVnd > 0;
+      // What the order can take; anything above it is the customer's money to give back.
+      const excessVnd = Math.max(0, amountVnd - (order.total - order.prepaidVnd));
       try {
         if (!order.userId) throw HttpError.conflict('Guest direct sales do not use website payment links.');
         await new OrderService().recordProviderPrepayment(
@@ -584,6 +587,8 @@ export default class PaymentGatewayService {
           transaction,
         );
         applied = true;
+        if (excessVnd > 0)
+          problem = `Khách chuyển dư ${formatVND(excessVnd, 'vi')} so với số còn phải trả của đơn (đã ghi nhận ${formatVND(amountVnd - excessVnd, 'vi')}). Cần hoàn phần dư cho khách.`;
       } catch (error) {
         problem = `Không ghi nhận được khoản payOS ${externalReference}: ${(error as Error).message}`;
       }

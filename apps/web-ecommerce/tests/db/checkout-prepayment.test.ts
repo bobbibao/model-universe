@@ -7,14 +7,17 @@ import ProductModel from '../../src/core/server/database/client/models/Product.M
 import ProductDiscountModel from '../../src/core/server/database/client/models/ProductDiscount.Model';
 import UserModel from '../../src/core/server/database/internal/models/User.Model';
 import OrderPrepaymentModel from '../../src/core/server/database/client/models/OrderPrepayment.Model';
+import MoneyOperationModel from '../../src/core/server/database/client/models/MoneyOperation.Model';
+import MoneyOperationsService from '../../src/core/server/services/MoneyOperationsService';
 
 // Owner rule 2026-10-11: every new order is paid upfront by bank transfer, as a deposit of at least 10% or in full,
 // and ships only after staff verify the transfer.
 describe('checkout deposit or full payment on disposable PostgreSQL', () => {
-  let db: Sequelize, product: ProductModel, adminId: number, userId: number;
+  let db: Sequelize, product: ProductModel, adminId: number, userId: number, financeId: number;
   let key = 0;
   let codReference = '';
-  const orders = new OrderService();
+  const orders = new OrderService(),
+    money = new MoneyOperationsService();
   const shipping = {
     recipientName: 'Fixture Collector',
     phone: '0901234567',
@@ -30,7 +33,7 @@ describe('checkout deposit or full payment on disposable PostgreSQL', () => {
     });
   const transfer = (
     orderId: number,
-    kind: 'receipt' | 'refund',
+    kind: 'receipt',
     amountVnd: number,
     reference: string,
     actor = adminId,
@@ -42,6 +45,38 @@ describe('checkout deposit or full payment on disposable PostgreSQL', () => {
       reason: 'Fixture verified bank transaction',
       moneyVerified: true,
     });
+  // A refund is never just recorded: staff request it with the receiving account (the admin prepayment form), a second
+  // Finance reviewer approves it and it completes only when the payout provider confirms the transfer.
+  const account = { bankName: 'MBBank', accountNumber: '0123456789', accountHolder: 'FIXTURE COLLECTOR' };
+  const requestRefund = async (orderId: number, amountVnd: number) => {
+    const requestKey = `prepayment-refund-${++key}-${Date.now()}`;
+    await orders.recordPrepayment(orderId, adminId, {
+      kind: 'refund',
+      amountVnd,
+      reason: 'Fixture refund of a cancelled order',
+      requestKey,
+      ...account,
+    });
+    return (await MoneyOperationModel.findOne({ where: { requestKey } }))!;
+  };
+  const approve = (operation: MoneyOperationModel, reviewer = financeId) =>
+    money.decide(operation.id, reviewer, {
+      expectedVersion: operation.version,
+      approved: true,
+      reason: 'Fixture second reviewer',
+    });
+  const providerConfirms = (operation: MoneyOperationModel, reference: string) =>
+    money.recordProviderConfirmation(
+      {
+        operationId: operation.id,
+        amountVnd: Number(operation.amountVnd),
+        reference,
+        status: 'SUCCEEDED',
+        accountHash: operation.details.accountHash,
+        nonce: `nonce-${reference}`,
+      },
+      'payos_signed_api',
+    );
 
   beforeAll(async () => {
     jest.spyOn(ConversionService.prototype, 'recordPurchase').mockResolvedValue(undefined as never);
@@ -54,6 +89,9 @@ describe('checkout deposit or full payment on disposable PostgreSQL', () => {
     await ProductDiscountModel.destroy({ where: { productId: product.id } });
     userId = (await UserModel.findOne({ where: { role: 'USER' }, order: [['id', 'ASC']] }))!.id;
     adminId = (await UserModel.findOne({ where: { role: 'ADMIN', isActive: true } }))!.id;
+    const reviewer = (await UserModel.findOne({ where: { role: 'USER', isActive: true }, order: [['id', 'DESC']] }))!;
+    await reviewer.update({ role: 'ADMIN', commerceScopes: ['finance'] });
+    financeId = reviewer.id;
   }, 600_000);
   afterAll(() => db.close());
 
@@ -93,9 +131,8 @@ describe('checkout deposit or full payment on disposable PostgreSQL', () => {
     await expect(transfer(order.id, 'receipt', 127999, `DEPOSIT-LOW-${order.id}`)).rejects.toMatchObject({
       code: 'PREPAYMENT_AMOUNT',
     });
-    await expect(transfer(order.id, 'refund', 128000, `DEPOSIT-EARLY-REFUND-${order.id}`)).rejects.toMatchObject({
-      statusCode: 409,
-    });
+    // Nothing is refundable before the order is cancelled.
+    await expect(requestRefund(order.id, 128000)).rejects.toMatchObject({ statusCode: 409 });
     const paid = await transfer(order.id, 'receipt', 128000, `DEPOSIT-OK-${order.id}`);
     expect(paid).toMatchObject({ prepaidVnd: 128000, paymentStatus: 'PENDING', requiresCollectionConfirmation: true });
     expect(paid.get('transferInstructions')).toBeNull();
@@ -144,21 +181,44 @@ describe('checkout deposit or full payment on disposable PostgreSQL', () => {
     await expect(orders.updateStatus(order.id, 'CANCELLED', adminId)).rejects.toMatchObject({ code: 'CANCEL_REASON_REQUIRED' });
     const approved = await orders.updateStatus(order.id, 'CANCELLED', adminId, { reason: 'customer_request' });
     expect(approved).toMatchObject({ cancelledBy: 'staff', cancelReason: 'customer_request', cancelRequest: { status: 'APPROVED' } });
-    await expect(transfer(order.id, 'refund', 600000, `REFUND-OUT-LOW-${order.id}`)).rejects.toMatchObject({
-      code: 'PREPAYMENT_AMOUNT',
+    // Recording a refund by bank reference alone (no receiving account, no reviewer) is refused.
+    await expect(
+      orders.recordPrepayment(order.id, adminId, {
+        kind: 'refund',
+        amountVnd: 640000,
+        externalReference: `REFUND-OUT-LEGACY-${order.id}`,
+        reason: 'Fixture verified bank transaction',
+        moneyVerified: true,
+      }),
+    ).rejects.toMatchObject({ statusCode: 400 });
+    // The whole open amount is refunded at once.
+    await expect(requestRefund(order.id, 600000)).rejects.toMatchObject({ statusCode: 409 });
+    const request = await requestRefund(order.id, 640000);
+    expect(request).toMatchObject({ status: 'requested', requestedBy: adminId });
+    expect(Number(request.amountVnd)).toBe(640000);
+    // A second request while one is open finds nothing left to refund.
+    await expect(requestRefund(order.id, 640000)).rejects.toMatchObject({ statusCode: 409 });
+    // Two people: the requester never approves their own refund.
+    await expect(approve(request, adminId)).rejects.toMatchObject({
+      statusCode: 403,
+      code: 'SECOND_APPROVER_REQUIRED',
     });
+    const decided = await approve(request);
+    expect(decided).toMatchObject({ status: 'approved', approvedBy: financeId });
+    expect(await OrderPrepaymentModel.count({ where: { orderId: order.id, kind: 'refund' } })).toBe(0);
     // The incoming transfer's bank reference cannot be reused for the refund (one reference, one money event).
-    await expect(transfer(order.id, 'refund', 640000, `REFUND-IN-${order.id}`)).rejects.toMatchObject({
-      statusCode: 409,
-    });
-    const refunded = await transfer(order.id, 'refund', 640000, `REFUND-OUT-${order.id}`);
+    await expect(providerConfirms(decided, `REFUND-IN-${order.id}`)).rejects.toMatchObject({ statusCode: 409 });
+    await providerConfirms(decided, `REFUND-OUT-${order.id}`);
+    // A replayed provider event is idempotent.
+    await expect(providerConfirms(decided, `REFUND-OUT-${order.id}`)).resolves.toMatchObject({ replay: true });
+    const refunded = await orders.getAdmin(order.id);
     expect((refunded.get('prepayments') as OrderPrepaymentModel[]).map((row) => row.kind)).toEqual([
       'receipt',
       'refund',
     ]);
-    await expect(transfer(order.id, 'refund', 640000, `REFUND-OUT-AGAIN-${order.id}`)).rejects.toMatchObject({
-      statusCode: 409,
-    });
+    expect((await MoneyOperationModel.findByPk(request.id))!.status).toBe('completed');
+    // Refunded exactly once.
+    await expect(requestRefund(order.id, 640000)).rejects.toMatchObject({ statusCode: 409 });
   });
 
   it('keeps the prepayment ledger append-only and its references unique across money ledgers', async () => {

@@ -184,6 +184,9 @@ describe('deposit delivery and smart vouchers on disposable PostgreSQL', () => {
     expect(shipment[0].codAmountVnd).toBe(order.total - 500_000);
     expect(shipment[0].trackingNumber).toMatch(/^SIM[0-9A-F]{9}$/);
     expect(created.status).toBe('PROCESSING');
+    // The order moves with its carrier's events only: staff cannot set "shipped" or "delivered" by hand.
+    for (const status of ['SHIPPED', 'DELIVERED'])
+      await expect(orders.updateStatus(order.id, status, adminId)).rejects.toMatchObject({ code: 'STATUS_AUTOMATIC' });
     await expect(
       fulfillment.createShipment(adminId, order.id, { requestKey: crypto.randomUUID(), package: box }),
     ).rejects.toMatchObject({ code: 'WAYBILL_EXISTS' });
@@ -651,6 +654,10 @@ describe('deposit delivery and smart vouchers on disposable PostgreSQL', () => {
     expect(
       await CommerceNotificationModel.count({ where: { entityId: order.id, kind: 'order_meeting_confirmed' } }),
     ).toBe(1);
+    // A showroom order is delivered by its recorded handover, never by a status button.
+    await expect(orders.updateStatus(order.id, 'DELIVERED', adminId)).rejects.toMatchObject({
+      code: 'STATUS_AUTOMATIC',
+    });
     const handover = {
       itemsChecked: true,
       moneyVerified: true,
@@ -676,6 +683,36 @@ describe('deposit delivery and smart vouchers on disposable PostgreSQL', () => {
     });
     expect(done).toMatchObject({ status: 'DELIVERED', paymentStatus: 'PAID' });
     expect(done.meeting?.status).toBe('COMPLETED');
+  });
+
+  it('a cancelled showroom order has no appointment, handover or pickup code', async () => {
+    const date = vnDate(new Date(Date.now() + 2 * 86_400_000));
+    const order = await place({ fulfillmentMethod: 'DIRECT_MEETING', meeting: { date, slot: '15-18' } });
+    await deposit(order);
+    await orders.updateStatus(order.id, 'CANCELLED', adminId, { reason: 'out_of_stock' });
+    const at = new Date(Date.now() + 2 * 86_400_000).toISOString();
+    await expect(
+      fulfillment.confirmMeeting(adminId, order.id, { address: 'Shop counter, District 1', at }),
+    ).rejects.toMatchObject({ code: 'ORDER_NOT_IN_PROGRESS' });
+    await expect(
+      fulfillment.markMeetingNotHeld(adminId, order.id, { reason: 'Customer did not come' }),
+    ).rejects.toMatchObject({
+      code: 'ORDER_NOT_IN_PROGRESS',
+    });
+    const raw = (await OrderModel.findByPk(order.id))!;
+    await expect(
+      fulfillment.completeHandover(adminId, order.id, {
+        itemsChecked: true,
+        moneyVerified: true,
+        amountVnd: order.total - order.upfrontDueVnd,
+        paymentMethod: 'cash',
+        handoverCode: raw.handoverCode,
+      }),
+    ).rejects.toThrow();
+    expect((await orders.getForUser(userId, order.id)).handoverCode).toBeNull();
+    expect(
+      (await orders.listForUser(userId, 50, 0)).rows.find((row) => row.id === order.id)?.handoverCode ?? null,
+    ).toBeNull();
   });
 
   it('profit-guarded vouchers: refused over the floor, capped, budgeted and one per order', async () => {

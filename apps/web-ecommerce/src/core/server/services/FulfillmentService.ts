@@ -166,6 +166,8 @@ export default class FulfillmentService {
       await this.admin(actorUserId, transaction);
       const order = await this.lockedOrder(orderId, transaction);
       const meeting = this.meetingOf(order);
+      if (order.status !== 'PROCESSING')
+        throw HttpError.conflict('This order is no longer in progress.', 'ORDER_NOT_IN_PROGRESS');
       if (!this.depositVerified(order))
         throw HttpError.conflict('Verify the deposit before confirming the appointment.', 'PREPAYMENT_REQUIRED');
       if (['COMPLETED'].includes(meeting.status)) throw HttpError.conflict('The handover is already completed.');
@@ -213,6 +215,8 @@ export default class FulfillmentService {
       await this.admin(actorUserId, transaction);
       const order = await this.lockedOrder(orderId, transaction);
       const meeting = this.meetingOf(order);
+      if (order.status !== 'PROCESSING')
+        throw HttpError.conflict('This order is no longer in progress.', 'ORDER_NOT_IN_PROGRESS');
       if (meeting.status === 'COMPLETED') throw HttpError.conflict('The handover is already completed.');
       // The order is not completed or cancelled automatically: staff follow the published reschedule/cancel policy.
       await this.saveMeeting(
@@ -839,6 +843,10 @@ export default class FulfillmentService {
     if (!isShipmentStatus(data.status)) throw HttpError.badRequest('Choose a shipment status.');
     const reason = asTrimmedString(data.reason).slice(0, 1000) || null;
     if (data.status === 'DELIVERY_FAILED' && !reason) throw HttpError.badRequest('Record why the delivery failed.');
+    // A live waybill follows the carrier; a correction by hand is an exception that must say why.
+    const shipment = await OrderShipmentModel.findByPk(shipmentId);
+    if (shipment?.mode === 'live' && !reason)
+      throw HttpError.badRequest('Record why the carrier status is corrected by hand.', undefined, 'CORRECTION_REASON');
     return this.recordEvent({
       shipmentId,
       status: data.status,

@@ -618,6 +618,8 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
       const { refunds, refundToSource } = await this.customerRefunds(order);
       order.setDataValue('refunds', refunds);
       order.setDataValue('refundToSource', refundToSource);
+      // A cancelled order has no handover: its pickup code is not shown anywhere.
+      if (order.status === 'CANCELLED') order.setDataValue('handoverCode', null);
       order.setDataValue(
         'prepayments',
         await OrderPrepaymentModel.findAll({
@@ -759,6 +761,8 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
     const { refunds, refundToSource } = await this.customerRefunds(order);
     order.setDataValue('refunds', refunds);
     order.setDataValue('refundToSource', refundToSource);
+    // A cancelled order has no handover: its pickup code is not shown anywhere.
+    if (order.status === 'CANCELLED') order.setDataValue('handoverCode', null);
     order.setDataValue(
       'prepayments',
       await OrderPrepaymentModel.findAll({
@@ -793,7 +797,13 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
       amountVnd: Number(row.amountVnd),
       createdAt: row.createdAt,
       completedAt: row.completedAt,
-      details: row.details.source ? { source: row.details.source } : {},
+      details: {
+        ...(row.details.source ? { source: row.details.source } : {}),
+        // payOS refused the transfer: the shop still owes it (shown instead of "rejected").
+        ...(row.status === 'rejected' && ['FAILED', 'CANCELLED'].includes(row.details.payout?.state || '')
+          ? { payoutFailed: true }
+          : {}),
+      },
     }));
     return { refunds, refundToSource };
   }
@@ -1556,6 +1566,10 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
     await DatabaseProvider.getInstance().transaction(async (transaction) => {
       const order = await OrderModel.findByPk(orderId, { transaction, lock: transaction.LOCK.UPDATE });
       if (!order) throw HttpError.notFound('Không tìm thấy đơn hàng.');
+      // A courier order moves with its carrier's events and a showroom order with its recorded handover
+      // (FulfillmentService); nobody sets "shipped" or "delivered" on them by hand.
+      if (order.fulfillmentMethod && (nextStatus === 'SHIPPED' || nextStatus === 'DELIVERED'))
+        throw HttpError.conflict('This order moves on by itself with its waybill or handover.', 'STATUS_AUTOMATIC');
       await this.changeStatus(order, nextStatus, transaction, actorUserId);
       if (cancel)
         await order.update(

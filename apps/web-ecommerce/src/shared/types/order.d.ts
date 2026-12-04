@@ -208,6 +208,8 @@ export interface OrderShipment {
   failureReason: string | null;
   carrierStatus?: string | null;
   expectedDeliveryAt?: string | null;
+  // When staff last printed its label (print center or the order page).
+  labelPrintedAt?: string | null;
   createdAt: string;
   events?: { id: number; status: ShipmentStatus; applied: boolean; reason: string | null; createdAt: string }[];
 }

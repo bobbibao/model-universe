@@ -6,6 +6,7 @@ import DatabaseProvider from '../database/Database.Provider';
 import MoneyOperationModel from '../database/client/models/MoneyOperation.Model';
 import CommerceAccessService from './CommerceAccessService';
 import MoneyOperationsService, { automaticRefundsOn, payoutConfigured } from './MoneyOperationsService';
+import NotificationDispatchService from './NotificationDispatchService';
 import HttpError from '../../../shared/server/utils/HttpError';
 import Logger from '../../../shared/server/utils/logger';
 
@@ -44,6 +45,25 @@ const client = (): PayoutClient => {
     fetch: async (input, init) => requirePayoutSignature(await fetch(input, init)),
     timeout: 20000,
     maxRetries: 0,
+  });
+};
+
+// Staff learn about a payout that did not go through (Admin → Cảnh báo); the customer's notice alone is not enough.
+const alertPayoutProblem = async (row: MoneyOperationModel, problem: 'failed' | 'unconfirmed', detail: string) => {
+  const amount = `${Number(row.amountVnd).toLocaleString('vi-VN')} ₫`;
+  await new NotificationDispatchService().alertAdmins({
+    kind: 'refund_due',
+    orderId: row.purpose === 'purchase_refund' ? row.entityId : null,
+    dedupeKey: `money:${row.id}:payout-${problem}:${row.details.payout?.referenceId || 'none'}`,
+    title:
+      problem === 'failed'
+        ? 'MODEL universe – LỆNH HOÀN payOS THẤT BẠI'
+        : 'MODEL universe – LỆNH HOÀN payOS CHƯA XÁC NHẬN',
+    content:
+      problem === 'failed'
+        ? `Lệnh hoàn #${row.id} (${amount}) bị payOS từ chối (${detail}). Kiểm tra số dư tài khoản Chi hộ và tài khoản nhận, rồi tạo lại lệnh hoàn ở Tài chính → Hoàn tiền.`
+        : `Lệnh hoàn #${row.id} (${amount}) đã gửi nhưng payOS chưa xác nhận: ${detail.slice(0, 300)}
+Vào Tài chính → Hoàn tiền, bấm "Kiểm tra payOS" hoặc "Gửi lại cùng mã payOS" (không tạo lệnh mới).`,
   });
 };
 
@@ -145,6 +165,10 @@ export default class PayOSPayoutService {
       Logger.WARN(`Automatic refund #${id} not sent: ${message}`);
       const current = await MoneyOperationModel.findByPk(id);
       if (current && !current.details.payout) await new MoneyOperationsService().returnToReview(id, message);
+      else if (current?.status === 'approved')
+        await alertPayoutProblem(current, 'unconfirmed', message).catch((alertError) =>
+          Logger.ERROR(`Refund #${id} alert failed:`, alertError),
+        );
       return { sent: false, state: current?.details.payout?.state, error: message };
     }
   }
@@ -241,6 +265,11 @@ export default class PayOSPayoutService {
           const failed = await MoneyOperationModel.findByPk(id, { transaction });
           if (failed) await new MoneyOperationsService().notify(failed, transaction);
         });
+        const failed = await MoneyOperationModel.findByPk(id);
+        if (failed)
+          await alertPayoutProblem(failed, 'failed', tx.state).catch((alertError) =>
+            Logger.ERROR(`Refund #${id} alert failed:`, alertError),
+          );
       }
       if (tx.state === 'SUCCEEDED') {
         const row = await MoneyOperationModel.findByPk(id);

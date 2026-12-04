@@ -66,7 +66,9 @@ const fakeCollections = () => {
 // payOS payouts double: records each transfer; `fail` makes the next create time out (an unknown outcome).
 const fakePayouts = () => {
   const sent: { referenceId: string; amount: number; toBin: string; toAccountNumber: string }[] = [];
-  const state = { failNext: false };
+  // failNext: payOS got it but the response was lost; refuseNext: payOS refused the request (e.g. no balance);
+  // txState: the state payOS reports for the transfer.
+  const state = { failNext: false, refuseNext: false, txState: 'SUCCEEDED' };
   const run = crypto.randomUUID().slice(0, 8); // payOS ids are unique across every payout, not per test
   const payout = (index: number) => {
     const row = sent[index];
@@ -80,7 +82,7 @@ const fakePayouts = () => {
           amount: row.amount,
           toBin: row.toBin,
           toAccountNumber: row.toAccountNumber,
-          state: 'SUCCEEDED',
+          state: state.txState,
         },
       ],
     };
@@ -88,6 +90,10 @@ const fakePayouts = () => {
   const client: PayoutClient = {
     payouts: {
       create: async (data) => {
+        if (state.refuseNext) {
+          state.refuseNext = false;
+          throw new Error('insufficient balance');
+        }
         if (state.failNext) {
           state.failNext = false;
           sent.push(data as never); // payOS received it; the response was lost.
@@ -360,6 +366,80 @@ describe('refund to source: back to the account that paid, automatic within the 
     await new PayOSPayoutService(payouts.client).reconcilePending();
     expect(payouts.sent.filter((row) => row.referenceId === op.details.payout?.referenceId)).toHaveLength(1);
     expect((await MoneyOperationModel.findByPk(op.id))!.status).toBe('completed');
+  });
+
+  it('a transfer payOS refuses closes the refund, alerts staff and tells the customer the shop still owes it', async () => {
+    const order = await paidOrder(2, 'deposit');
+    await cancel(order.id);
+    const payouts = fakePayouts();
+    payouts.state.txState = 'FAILED';
+    await new RefundToSourceService(payouts.client).sweep();
+    const op = (await MoneyOperationModel.findOne({ where: { purpose: 'purchase_refund', entityId: order.id } }))!;
+    expect(op).toMatchObject({ status: 'rejected' });
+    expect(op.details.payout?.state).toBe('FAILED');
+    expect(await OrderPrepaymentModel.count({ where: { orderId: order.id, kind: 'refund' } })).toBe(0);
+    expect(await AdminAlertModel.count({ where: { dedupeKey: { [Op.like]: `money:${op.id}:payout-failed:%` } } })).toBe(
+      1,
+    );
+    const view = (await orders.getForUser(customer, order.id)).get({ plain: true }) as unknown as {
+      refunds: { status: string; details: Record<string, unknown> }[];
+      refundToSource: boolean;
+    };
+    expect(view.refunds[0]).toMatchObject({ status: 'rejected', details: { payoutFailed: true } });
+    // The background job does not resend it by itself; staff start a new refund to the same account.
+    await new RefundToSourceService(payouts.client).sweep();
+    expect(await MoneyOperationModel.count({ where: { purpose: 'purchase_refund', entityId: order.id } })).toBe(1);
+    payouts.state.txState = 'SUCCEEDED';
+    const again = await money.refundToSource('purchase_refund', order.id, { staffId: owner, payoutReady: true });
+    expect(again.operation).toBeDefined();
+    await new PayOSPayoutService(payouts.client).sendAutoApproved(again.operation!.id, again.operation!.version);
+    expect((await MoneyOperationModel.findByPk(again.operation!.id))!.status).toBe('completed');
+    expect(await OrderPrepaymentModel.count({ where: { orderId: order.id, kind: 'refund' } })).toBe(1);
+  });
+
+  it('a payout request payOS rejects (no balance) stays for Finance, alerts staff and resends with the same reference', async () => {
+    const order = await paidOrder(2, 'deposit');
+    await cancel(order.id);
+    const payouts = fakePayouts();
+    payouts.state.refuseNext = true;
+    await new RefundToSourceService(payouts.client).sweep();
+    let op = (await MoneyOperationModel.findOne({ where: { purpose: 'purchase_refund', entityId: order.id } }))!;
+    expect(op.status).toBe('approved');
+    expect(op.details.payout?.state).toBe('SUBMITTING');
+    expect(payouts.sent).toHaveLength(0);
+    expect(
+      await AdminAlertModel.count({ where: { dedupeKey: { [Op.like]: `money:${op.id}:payout-unconfirmed:%` } } }),
+    ).toBe(1);
+    // Reconciliation finds nothing at payOS and sends nothing.
+    await new PayOSPayoutService(payouts.client).reconcilePending();
+    expect(payouts.sent).toHaveLength(0);
+    // Finance sends it again once the payout account is funded: the same payOS reference, one transfer.
+    op = (await MoneyOperationModel.findByPk(op.id))!;
+    await new PayOSPayoutService(payouts.client).execute(op.id, finance, op.version, true);
+    expect(payouts.sent).toEqual([expect.objectContaining({ referenceId: op.details.payout?.referenceId })]);
+    expect((await MoneyOperationModel.findByPk(op.id))!.status).toBe('completed');
+  });
+
+  it('a payOS transfer above what the order still owes is recorded up to the total and staff are told to refund the rest', async () => {
+    const order = await orders.placeOrder(customer, {
+      items: [{ productId: product.id, quantity: 1 }],
+      shipping,
+      paymentPlan: 'full',
+      requestKey: key(),
+    });
+    await nextSecond();
+    await gateway.createLink(customer, order.id);
+    const reference = `FT${key()}`;
+    collections.pending.push({
+      orderCode: collections.codes.at(-1)!,
+      amount: order.total + 50_000,
+      reference,
+      ...PAYER,
+    });
+    await gateway.webhook({ signature: 'valid' });
+    expect((await OrderModel.findByPk(order.id))!.prepaidVnd).toBe(order.total);
+    const alert = await AdminAlertModel.findOne({ where: { kind: 'payment_problem', orderId: order.id } });
+    expect(alert?.content).toContain('dư 50.000');
   });
 
   it('a cancelled hold paid by payOS is refunded to the paying account', async () => {

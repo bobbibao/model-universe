@@ -6,7 +6,7 @@ import OrderModel from '../database/client/models/Order.Model';
 import OrderPrepaymentModel from '../database/client/models/OrderPrepayment.Model';
 import PawnDisposalEntryModel from '../database/client/models/PawnDisposalEntry.Model';
 import crypto from 'node:crypto';
-import { Op, type Transaction } from 'sequelize';
+import { Op, col, fn, where as sequelizeWhere, type Transaction } from 'sequelize';
 import DatabaseProvider from '../database/Database.Provider';
 import MoneyOperationModel from '../database/client/models/MoneyOperation.Model';
 import OrderPaymentLinkModel from '../database/client/models/OrderPaymentLink.Model';
@@ -71,7 +71,7 @@ export default class MoneyOperationsService {
           ? await ReservationModel.findByPk(row.entityId, { transaction })
           : await PawnContractModel.findByPk(row.entityId, { transaction });
     if (!entity?.userId) return;
-    const status = (
+    let status = (
       {
         requested: 'Đã nhận yêu cầu hoàn tiền',
         approved: 'Đã duyệt, chờ chuyển tiền',
@@ -80,6 +80,9 @@ export default class MoneyOperationsService {
         reconciliation: 'Khoản hoàn đang được đối soát',
       } as Record<string, string>
     )[row.status];
+    // A payout payOS refused is closed as rejected, but the shop still owes the money: say so, not "rejected".
+    const payoutFailed = row.status === 'rejected' && ['FAILED', 'CANCELLED'].includes(row.details.payout?.state || '');
+    if (payoutFailed) status = 'Chuyển tiền hoàn chưa thành công, shop sẽ chuyển lại';
     await new NotificationDispatchService().notifyCustomer(
       {
         userId: entity.userId,
@@ -628,6 +631,28 @@ export default class MoneyOperationsService {
         })
       )
         throw HttpError.conflict('Provider transaction/event already allocated.');
+      // MoneyReferenceService checks the other ledgers; the refund's own ledger may hold the reference too (an incoming
+      // transfer), which must be a clean conflict rather than a unique-constraint failure.
+      const ledger = (
+        row.purpose === 'hold_refund'
+          ? ReservationPaymentModel
+          : row.purpose === 'purchase_refund'
+            ? OrderPrepaymentModel
+            : row.purpose === 'pawn_disposal_surplus'
+              ? PawnDisposalEntryModel
+              : PawnPaymentModel
+      ) as typeof OrderPrepaymentModel;
+      if (
+        await ledger.findOne({
+          where: sequelizeWhere(fn('UPPER', col('externalReference')), reference),
+          attributes: ['id'],
+          transaction,
+        })
+      )
+        throw HttpError.conflict(
+          'This actual transaction reference is already recorded in another money workflow.',
+          'PAYMENT_REFERENCE_REUSED',
+        );
       if (row.purpose === 'hold_refund') {
         await ReservationPaymentModel.create(
           {

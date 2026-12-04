@@ -9,11 +9,13 @@ import UserModel from '../../src/core/server/database/internal/models/User.Model
 import OrderReceiptModel from '../../src/core/server/database/client/models/OrderReceipt.Model';
 import OrderPrepaymentModel from '../../src/core/server/database/client/models/OrderPrepayment.Model';
 import OrderModel from '../../src/core/server/database/client/models/Order.Model';
+import MoneyOperationModel from '../../src/core/server/database/client/models/MoneyOperation.Model';
+import MoneyOperationsService from '../../src/core/server/services/MoneyOperationsService';
 import LoyaltyLedgerModel from '../../src/core/server/database/client/models/LoyaltyLedger.Model';
 import { runMigrations } from '../../src/core/server/database/migrations/Migrator';
 
 describe('direct sales use the common ecommerce ledgers', () => {
-  let db: Sequelize, product: ProductModel, adminId: number, userId: number;
+  let db: Sequelize, product: ProductModel, adminId: number, userId: number, financeId: number;
   let sequence = 0;
   const service = new DirectSaleService(),
     orders = new OrderService();
@@ -59,6 +61,9 @@ describe('direct sales use the common ecommerce ledgers', () => {
     await ProductDiscountModel.destroy({ where: { productId: product.id } });
     adminId = (await UserModel.findOne({ where: { role: 'ADMIN', isActive: true } }))!.id;
     userId = (await UserModel.findOne({ where: { role: 'USER', isActive: true }, order: [['id', 'ASC']] }))!.id;
+    const reviewer = (await UserModel.findOne({ where: { role: 'USER', isActive: true }, order: [['id', 'DESC']] }))!;
+    await reviewer.update({ role: 'ADMIN', commerceScopes: ['finance'] });
+    financeId = reviewer.id;
   }, 600_000);
   afterAll(() => db?.close());
 
@@ -176,17 +181,45 @@ describe('direct sales use the common ecommerce ledgers', () => {
     await product.update({ stock: stock - 1 });
   });
 
-  it('refunds a guest cash advance through the existing cancellation ledger without creating an account', async () => {
+  it('refunds a guest cash advance through the common refund ledger without creating an account', async () => {
     const order = await service.create(adminId, sale({ ...delivery, payment: 'CASH' }));
     await orders.updateStatus(order.id, 'CANCELLED', adminId, { reason: 'out_of_stock' });
-    const refunded = await orders.recordPrepayment(order.id, adminId, {
+    // Staff request it with the guest's receiving account; a second Finance reviewer approves it and it completes
+    // only when the payout provider confirms the transfer.
+    const requestKey = `direct-refund-${order.id}`;
+    await orders.recordPrepayment(order.id, adminId, {
       kind: 'refund',
       amountVnd: order.total,
-      externalReference: `DIRECT-REFUND-${order.id}`,
-      moneyVerified: true,
-      reason: 'Verified return of the cash advance to the guest customer',
+      requestKey,
+      bankName: 'MBBank',
+      accountNumber: '0123456789',
+      accountHolder: 'GUEST COLLECTOR',
+      reason: 'Return of the cash advance to the guest customer',
     });
-    expect(refunded).toMatchObject({ userId: null, status: 'CANCELLED', paymentStatus: 'PAID' });
+    const request = (await MoneyOperationModel.findOne({ where: { requestKey } }))!;
+    expect(request).toMatchObject({ status: 'requested', requestedBy: adminId });
+    expect(Number(request.amountVnd)).toBe(order.total);
+    const money = new MoneyOperationsService();
+    await expect(
+      money.decide(request.id, adminId, { expectedVersion: request.version, approved: true, reason: 'Self' }),
+    ).rejects.toMatchObject({ code: 'SECOND_APPROVER_REQUIRED' });
+    const approved = await money.decide(request.id, financeId, {
+      expectedVersion: request.version,
+      approved: true,
+      reason: 'Checked the cancelled direct sale',
+    });
+    await money.recordProviderConfirmation(
+      {
+        operationId: approved.id,
+        amountVnd: order.total,
+        reference: `DIRECT-REFUND-${order.id}`,
+        status: 'SUCCEEDED',
+        accountHash: approved.details.accountHash,
+        nonce: `direct-refund-nonce-${order.id}`,
+      },
+      'payos_signed_api',
+    );
+    expect(await OrderModel.findByPk(order.id)).toMatchObject({ userId: null, status: 'CANCELLED', paymentStatus: 'PAID' });
     expect(await OrderPrepaymentModel.count({ where: { orderId: order.id, kind: 'refund' } })).toBe(1);
   });
 

@@ -47,6 +47,22 @@ export default function FulfillmentPanel({ order, onChange }: { order: Order; on
   }, [order.id, order.fulfillmentMethod]);
   if (!order.fulfillmentMethod) return null;
 
+  // One parcel's label from the order itself (a print run of one, recorded like the print center's), opened as a PDF.
+  const printLabel = async (shipmentId: number) => {
+    const tab = window.open('', '_blank');
+    setBusy(true);
+    try {
+      const batch = (await Api.post('/admin/shipping/print-batches', { shipmentIds: [shipmentId], size: 'A6' }))
+        .data as { id: number };
+      if (tab) tab.location.href = `/api/admin/shipping/print-batches/${batch.id}/labels.pdf`;
+      else window.location.href = `/api/admin/shipping/print-batches/${batch.id}/labels.pdf`;
+    } catch {
+      tab?.close();
+    } finally {
+      setBusy(false);
+    }
+  };
+
   // Staff see what each action did (a refresh of payment or tracking speaks for itself in the panel).
   const doneMessage = (path: string) =>
     path.endsWith('/meeting/confirm')
@@ -374,6 +390,21 @@ export default function FulfillmentPanel({ order, onChange }: { order: Order; on
                   <a className="underline" href={shipment.trackingUrl} target="_blank" rel="noreferrer">
                     {t('order.track')}
                   </a>
+                )}
+                {['CREATED', 'AWAITING_PICKUP'].includes(shipment.status) && (
+                  <p className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      className="mu-button-secondary"
+                      disabled={busy}
+                      onClick={() => void printLabel(shipment.id)}
+                    >
+                      {shipment.labelPrintedAt ? 'In lại phiếu giao hàng' : 'In phiếu giao hàng'}
+                    </button>
+                    <a className="underline" href={`/${locale}/admin/shipping/print`}>
+                      In nhiều đơn cùng lúc
+                    </a>
+                  </p>
                 )}
                 {shipment.mode !== 'live' && next.length > 0 && (
                   <form

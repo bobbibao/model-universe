@@ -129,11 +129,9 @@ app
         pawnReminders.run(),
         customerNotifications.runRestocks(),
         vouchers.runExpiryReminders(),
-        new CommerceEmailService()
-          .run()
-          .then(() => dispatcher.dispatch())
-          .then(() => new PayOSPayoutService().reconcilePending())
-          .then(() => new RefundToSourceService().sweep()),
+        new CommerceEmailService().run().then(() => dispatcher.dispatch()),
+        // Refunds run on their own, so a failing email job never holds up money owed to customers.
+        new PayOSPayoutService().reconcilePending().then(() => new RefundToSourceService().sweep()),
         orderSync.run(),
         promotions.ensureStandingOffers(),
         loyalty.creditMatured(),
@@ -142,7 +140,7 @@ app
         results.forEach((result, index) => {
           if (result.status === 'rejected')
             Logger.ERROR(
-              `${['Weekly sale', 'Reservation', 'Pawn', 'Restock', 'Voucher expiry', 'Notification delivery', 'Order sync', 'Voucher drops', 'Loyalty points', 'Promotion reconciliation'][index]} jobs failed:`,
+              `${['Weekly sale', 'Reservation', 'Pawn', 'Restock', 'Voucher expiry', 'Notification delivery', 'Refund', 'Order sync', 'Voucher drops', 'Loyalty points', 'Promotion reconciliation'][index]} jobs failed:`,
               result.reason,
             );
         });
