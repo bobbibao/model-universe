@@ -142,10 +142,12 @@ export default function OrderFulfillment({
           )}
         </div>
       )}
-      {order.fulfillmentMethod === 'COURIER_COD' && compact && <ShipmentTracking order={order} onChange={onChange} />}
+      {order.fulfillmentMethod === 'COURIER_COD' && compact && !(cancelled && !order.shipments?.length) && (
+        <ShipmentTracking order={order} onChange={onChange} />
+      )}
       {order.fulfillmentMethod === 'COURIER_COD' && !compact && (
         <div className="space-y-4 text-sm">
-          {!order.shipments?.length && (
+          {!order.shipments?.length && !cancelled && (
             <p className="mu-note">{t(awaitingPayment && onChange ? 'order.waitingPayment' : 'order.noWaybill')}</p>
           )}
           {order.shipments?.map((shipment) => {
