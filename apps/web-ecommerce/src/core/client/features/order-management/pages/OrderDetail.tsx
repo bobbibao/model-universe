@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 import Link from '@/i18n/navigation';
+import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import Breadcrumb from '@/components/Breadcrumbs/Breadcrumb';
 import ConfirmModal from '@/components/Modal/ConfirmModal';
 import CancelOrderModal from '@/components/Modal/CancelOrderModal';
@@ -20,6 +21,7 @@ import type { Order, OrderStatus } from '@/shared/types/order';
 const NEXT_STATUS: Partial<Record<OrderStatus, OrderStatus>> = { PROCESSING: 'SHIPPED', SHIPPED: 'DELIVERED' };
 
 export default function OrderDetail() {
+  const { user: viewer } = useCurrentUser();
   const { id } = useParams<{ id: string }>(),
     orderId = Number(id);
   const t = useTranslations('orderOperations'),
@@ -124,7 +126,16 @@ export default function OrderDetail() {
           )}
           {order.user && (
             <p className="mu-note mt-5">
-              {order.user.firstName} {order.user.lastName} · {order.user.email}
+              {order.userId && viewer?.role === 'ADMIN' ? (
+                <Link href={`/admin/customers/${order.userId}`} className="underline underline-offset-4">
+                  {order.user.firstName} {order.user.lastName}
+                </Link>
+              ) : (
+                <>
+                  {order.user.firstName} {order.user.lastName}
+                </>
+              )}{' '}
+              · {order.user.email}
             </p>
           )}
         </section>

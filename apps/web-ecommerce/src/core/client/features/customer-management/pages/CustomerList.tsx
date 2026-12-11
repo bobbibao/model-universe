@@ -7,6 +7,7 @@ import FilterMultiSelect from '@/components/FormElements/FilterMultiSelect';
 import SelectField from '@/components/FormElements/SelectField';
 import { inputClassName } from '@/components/FormElements/TextField';
 import UserApi from '@/core/client/api/User';
+import { useRouter } from '@/i18n/navigation';
 import useAdminTableLayout from '@/shared/client/hooks/useAdminTableLayout';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import type { CustomerOverview } from '@/shared/admin-list-overview';
@@ -17,6 +18,7 @@ export default function CustomerList() {
   const ref = useRef<HTMLDivElement>(null);
   const pageSize = useAdminTableLayout(ref);
   const { user: actor } = useCurrentUser();
+  const router = useRouter();
   const [users, setUsers] = useState<User[]>([]),
     [pagination, setPagination] = useState<Pagination>();
   const [loading, setLoading] = useState(true),
@@ -102,7 +104,10 @@ export default function CustomerList() {
     }
   };
   const roleField = (user: User, mobile = false) => (
-    <div className={mobile ? 'customer-mobile-role list-inline-select' : 'list-inline-select'}>
+    <div
+      className={mobile ? 'customer-mobile-role list-inline-select' : 'list-inline-select'}
+      onClick={(event) => event.stopPropagation()}
+    >
       <SelectField
         label={`Vai trò của ${user.firstName} ${user.lastName}`}
         name={`role-${mobile ? 'mobile' : 'desktop'}-${user.id}`}
@@ -178,7 +183,7 @@ export default function CustomerList() {
       className: 'customer-state-cell',
       render: (user) => (
         <div>
-          <div className="list-account-status">
+          <div className="list-account-status" onClick={(event) => event.stopPropagation()}>
             <span className={`list-status-chip ${user.isActive ? 'is-positive' : 'is-muted'}`}>
               {user.isActive ? 'Đang hoạt động' : 'Đã khoá'}
             </span>
@@ -318,6 +323,7 @@ export default function CustomerList() {
           columns={columns}
           data={users}
           rowKey={(user) => user.id}
+          onRowClick={(user) => router.push(`/admin/customers/${user.id}`)}
           loading={loading}
           emptyText={failed ? 'Không tải được dữ liệu' : 'Không có tài khoản phù hợp'}
           sort={sort}

@@ -5,6 +5,7 @@ import type { CustomerOverview } from '@/shared/admin-list-overview';
 import { ADMIN_USER_API, USER_API } from './endpoint';
 import type { PaginatedResult } from '@/shared/types/pagination';
 import type { User, UserRole } from '@/shared/types/user';
+import type { CustomerProfile } from '@/shared/types/customer-profile';
 
 export interface UserListParams {
   q?: string;
@@ -23,6 +24,15 @@ export default class UserApi {
       return (await Api.get('/admin/users/stats')).data;
     } catch {
       return undefined;
+    }
+  }
+
+  // null: not found; undefined: the request failed.
+  static async profile(userId: number): Promise<CustomerProfile | null | undefined> {
+    try {
+      return (await Api.get(`/admin/users/${userId}/profile`)).data as CustomerProfile;
+    } catch (error) {
+      return (error as { response?: { status?: number } }).response?.status === 404 ? null : undefined;
     }
   }
 

@@ -1,4 +1,5 @@
 import AdminListOverviewService from '../../core/server/services/AdminListOverviewService';
+import CustomerProfileService from '../../core/server/services/CustomerProfileService';
 import { ControllerModel } from '../../shared/server/decorators/controllerModel.decorator';
 import { Controller } from '../../shared/server/decorators/controller.decorator';
 import { Get, Put } from '../../shared/server/decorators/router.decorator';
@@ -38,6 +39,19 @@ export default class AdminUserController extends ApiBaseController {
       return res.json(toPaginatedPayload(rows, count, page, perPage));
     } catch (error) {
       return this.handleError(res, error, "AdminUserController's getUsers");
+    }
+  }
+
+  // One customer: account, contacts collected from orders and the address book, orders, loyalty, vouchers, holds,
+  // returns and messages (admin only; staff-access.ts does not open /admin/users).
+  @Get('/:id/profile')
+  async profile(req: Request, res: Response) {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isSafeInteger(id) || id < 1) throw HttpError.notFound();
+      return res.json(await new CustomerProfileService().detail(id));
+    } catch (error) {
+      return this.handleError(res, error, 'Customer profile');
     }
   }
 

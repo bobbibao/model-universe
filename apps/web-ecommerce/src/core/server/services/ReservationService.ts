@@ -1,3 +1,4 @@
+import CustomerProfileService from './CustomerProfileService';
 import NotificationDispatchService from './NotificationDispatchService';
 import MoneyOperationsService from './MoneyOperationsService';
 import { effectiveItemType } from '../../../shared/condition-tree';
@@ -559,6 +560,7 @@ export default class ReservationService {
         },
         { transaction },
       );
+      await new CustomerProfileService().learnFromOrder(order, transaction, row.deliveryMethod !== 'pickup');
       await OrderItemModel.create(
         {
           orderId: order.id,

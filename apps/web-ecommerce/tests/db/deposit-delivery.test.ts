@@ -1,3 +1,4 @@
+import CustomerProfileService from '../../src/core/server/services/CustomerProfileService';
 import crypto from 'crypto';
 import { Op } from 'sequelize';
 import type { Sequelize } from 'sequelize-typescript';
@@ -814,6 +815,50 @@ describe('deposit delivery and smart vouchers on disposable PostgreSQL', () => {
       await CommerceNotificationModel.count({ where: { userId, kind: 'voucher_expiring', entityId: code.id } }),
     ).toBe(1);
     expect(await CouponModel.count({ where: { kind: 'member', ownerUserId: { [Op.ne]: userId } } })).toBe(0);
+  });
+
+  it('collects the customer’s phone and delivery address from orders and shows everything on the admin profile', async () => {
+    const customer = (await UserModel.findByPk(otherId))!;
+    await customer.update({ phone: null, address: null });
+    const buy = (extra: Record<string, unknown>, phone: string) =>
+      orders.placeOrder(otherId, {
+        items: [{ productId: product.id, quantity: 1 }],
+        shipping: { ...shipping, phone },
+        paymentPlan: 'deposit',
+        requestKey: `profile-${++sequence}-${Date.now()}`,
+        ...extra,
+      });
+    // A showroom meeting gives a phone but its address is the shop's, never learned as the customer's.
+    const meeting = await buy(
+      {
+        fulfillmentMethod: 'DIRECT_MEETING',
+        meeting: { date: vnDate(new Date(Date.now() + 2 * 86_400_000)), slot: '15-18' },
+      },
+      '+84 912 345 678',
+    );
+    await customer.reload();
+    expect(customer.phone).toBe('0912345678');
+    expect(customer.address ?? null).toBeNull();
+    const courier = await buy({ fulfillmentMethod: 'COURIER_COD', deliveryAddress: address }, '0987654321');
+    await customer.reload();
+    // The first phone stays; the courier address fills the empty address.
+    expect(customer.phone).toBe('0912345678');
+    expect(customer.address).toBe('12 Lê Lợi, Phường Bến Thành, Quận 1, Thành phố Hồ Chí Minh');
+
+    const profile = await new CustomerProfileService().detail(otherId);
+    // The seeded customer has older orders too: the two new ones come first.
+    expect(profile.stats.orders).toBe(await OrderModel.count({ where: { userId: otherId } }));
+    expect(profile.orders.slice(0, 2).map((order) => order.id)).toEqual([courier.id, meeting.id]);
+    const phones = profile.phones.map((phone) => phone.value);
+    expect(phones).toEqual(expect.arrayContaining(['0912345678', '0987654321']));
+    expect(profile.phones.find((phone) => phone.value === '0987654321')?.names).toContain('Fixture Collector');
+    expect(profile.phones.find((phone) => phone.value === '0912345678')?.sources).toEqual(
+      expect.arrayContaining(['profile', 'order']),
+    );
+    expect(profile.addresses.map((row) => row.value)).toContain(customer.address);
+    expect(profile.addresses.some((row) => row.value.includes('Fixture Showroom'))).toBe(false);
+    await expect(new CustomerProfileService().detail(9_999_999)).rejects.toMatchObject({ statusCode: 404 });
+    for (const order of [meeting, courier]) await orders.cancelForUser(otherId, order.id, { reason: 'changed_mind' });
   });
 
   it('never automatically forfeits customer deposits, including shop-fault cancellations', async () => {

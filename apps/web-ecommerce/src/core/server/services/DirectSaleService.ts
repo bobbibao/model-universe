@@ -1,3 +1,4 @@
+import CustomerProfileService from './CustomerProfileService';
 import { effectiveItemType } from '../../../shared/condition-tree';
 import CatalogTreeService from './catalog/CatalogTreeService';
 import { conditionPath } from '../../../shared/condition-tree';
@@ -156,6 +157,7 @@ export default class DirectSaleService {
         },
         { transaction },
       );
+      await new CustomerProfileService().learnFromOrder(order, transaction);
       const conditionTree = await new CatalogTreeService().nodes(transaction);
       for (const line of lines) {
         const product = products.get(line.productId)!;

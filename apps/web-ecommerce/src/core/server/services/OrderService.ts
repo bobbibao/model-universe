@@ -1,3 +1,4 @@
+import CustomerProfileService from './CustomerProfileService';
 import { TO_CONFIRM_SQL, orderOutstandingSql } from './AdminListOverviewService';
 /* eslint-disable @typescript-eslint/no-var-requires -- Resolve mutually dependent workflow services only when an operation runs. */
 import { effectiveItemType } from '../../../shared/condition-tree';
@@ -463,6 +464,7 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
           },
           { transaction },
         );
+        await new CustomerProfileService().learnFromOrder(order, transaction);
         await new PromotionService().apply(order, benefits, transaction);
         const conditionTree = await new CatalogTreeService().nodes(transaction);
         const orderItems = await OrderItemModel.bulkCreate(

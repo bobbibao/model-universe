@@ -1743,4 +1743,27 @@ export const MIGRATIONS: Migration[] = [
       await context.sequelize.query(`ALTER TYPE "enum_user_role" ADD VALUE IF NOT EXISTS 'STAFF'`);
     },
   },
+  {
+    // Customer details collected from purchases (owner request 2026-12-12): a customer account without its own phone
+    // or address takes them from its latest order (addresses from courier orders only, never a showroom meeting).
+    // New orders do the same (CustomerProfileService.learnFromOrder). Only empty fields are filled.
+    name: '2026-12-12-68-customer-contact-from-orders',
+    up: async ({ context }) => {
+      await context.sequelize.query(`
+        UPDATE "user" u SET phone = latest.phone
+        FROM (SELECT DISTINCT ON ("userId") "userId", regexp_replace(phone, '[^0-9]', '', 'g') AS phone
+              FROM "order" WHERE "userId" IS NOT NULL AND length(regexp_replace(COALESCE(phone, ''), '[^0-9]', '', 'g')) >= 9
+              ORDER BY "userId", "createdAt" DESC) latest
+        WHERE u.id = latest."userId" AND u.role = 'USER' AND COALESCE(trim(u.phone), '') = ''`);
+      await context.sequelize.query(`
+        UPDATE "user" u SET address = latest.address
+        FROM (SELECT DISTINCT ON ("userId") "userId",
+                concat_ws(', ', NULLIF(trim(address), ''), NULLIF(trim(ward), ''), NULLIF(trim(district), ''),
+                  NULLIF(trim(city), '')) AS address
+              FROM "order" WHERE "userId" IS NOT NULL AND "fulfillmentMethod" = 'COURIER_COD'
+                AND COALESCE(trim(address), '') <> ''
+              ORDER BY "userId", "createdAt" DESC) latest
+        WHERE u.id = latest."userId" AND u.role = 'USER' AND COALESCE(trim(u.address), '') = ''`);
+    },
+  },
 ];
