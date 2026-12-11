@@ -1,3 +1,7 @@
+import dns from 'node:dns';
+// payOS payouts accept only allowlisted IPv4 addresses; this host also has a rotating IPv6 address,
+// which Node would otherwise prefer for outbound calls (payOS then answers 403, IP not allowed).
+dns.setDefaultResultOrder('ipv4first');
 import PayOSPayoutService from './src/core/server/services/PayOSPayoutService';
 import RefundToSourceService from './src/core/server/services/RefundToSourceService';
 import CommerceEmailService from './src/core/server/services/CommerceEmailService';
