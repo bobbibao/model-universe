@@ -382,6 +382,7 @@ export default class CheckoutService {
         {
           shippingQuote: session.shippingQuote,
           beforeLines: (transaction) => this.releaseHold(session.id, transaction),
+          deferNotices: true,
         },
       );
       orderId = order.id;
@@ -412,6 +413,7 @@ export default class CheckoutService {
           },
           'payos',
           transaction,
+          true,
         ),
       );
     } catch (error) {
@@ -423,6 +425,10 @@ export default class CheckoutService {
       );
     }
     await session.update({ status: 'COMPLETED', orderId });
+    // One confirmation for the customer and one alert for the shop, both showing the recorded payment.
+    await this.orders
+      .announcePaidCheckoutOrder(orderId, session.userId)
+      .catch((error: unknown) => Logger.ERROR(`Order ${orderId} announcement failed:`, error));
     // The order records at most its total; a larger transfer leaves money to give back.
     if (session.paidVnd > session.totalVnd)
       await this.alert(

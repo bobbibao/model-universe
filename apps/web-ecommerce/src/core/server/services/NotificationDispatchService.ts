@@ -78,6 +78,25 @@ export default class NotificationDispatchService {
         },
         { transaction },
       );
+    // `email: null` means website only: recorded as skipped so the email bridge (CommerceEmailService) does not send a
+    // generic email for it. Leaving `email` out keeps the bridge's generic email.
+    if (message.email === null) {
+      await NotificationDeliveryModel.create(
+        {
+          channel: 'email',
+          scheduledAt: message.availableAt || new Date(),
+          sourceType: 'customer_notification',
+          sourceId: row.id,
+          recipient: '-',
+          subject: message.kind,
+          body: '',
+          status: 'skipped',
+          lastError: 'Website only',
+        },
+        { transaction },
+      );
+      return row;
+    }
     if (!message.email) return row;
     // Only the account owner's own address; a customer without one still has the website notification.
     const user = await UserModel.findByPk(message.userId, { attributes: ['email', 'isActive'], transaction });

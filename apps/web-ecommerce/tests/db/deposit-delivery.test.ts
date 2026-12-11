@@ -23,6 +23,7 @@ import OrderModel from '../../src/core/server/database/client/models/Order.Model
 import OrderPrepaymentModel from '../../src/core/server/database/client/models/OrderPrepayment.Model';
 import CheckoutSessionModel from '../../src/core/server/database/client/models/CheckoutSession.Model';
 import CustomerAddressModel from '../../src/core/server/database/client/models/CustomerAddress.Model';
+import NotificationDeliveryModel from '../../src/core/server/database/client/models/NotificationDelivery.Model';
 import CheckoutService from '../../src/core/server/services/CheckoutService';
 import ShipmentPrintService from '../../src/core/server/services/ShipmentPrintService';
 import OrderSyncService from '../../src/core/server/services/OrderSyncService';
@@ -252,6 +253,16 @@ describe('deposit delivery and smart vouchers on disposable PostgreSQL', () => {
     expect(
       await CommerceNotificationModel.count({ where: { entityId: order.id, kind: 'order_shipment_picked_up' } }),
     ).toBe(1);
+    // In transit is website only: no generic email from the email bridge.
+    await fulfillment.superAiWebhook(token, { ...body, status: '7', updated_at: '2026-10-18T12:00:00+07:00' });
+    const transit = await CommerceNotificationModel.findOne({
+      where: { entityId: order.id, kind: 'order_shipment_in_transit' },
+    });
+    expect(
+      await NotificationDeliveryModel.findOne({
+        where: { sourceType: 'customer_notification', sourceId: transit!.id, channel: 'email' },
+      }),
+    ).toMatchObject({ status: 'skipped' });
     // Carriers may skip states: delivered straight from picked up; a final waybill ignores late events.
     await fulfillment.superAiWebhook(token, { ...body, status: '12', updated_at: '2026-10-19T10:00:00+07:00' });
     expect((await shipment.reload()).status).toBe('DELIVERED');
@@ -392,6 +403,12 @@ describe('deposit delivery and smart vouchers on disposable PostgreSQL', () => {
         communeCode: '26734',
       });
       expect(await OrderPrepaymentModel.count({ where: { orderId: order.id } })).toBe(1);
+      // One confirmation for the customer and one new-order alert for the shop, both after the payment was recorded.
+      const notices = await CommerceNotificationModel.findAll({ where: { entityId: order.id } });
+      expect(notices.map((row) => row.kind).sort()).toEqual(['order_confirmed']);
+      const alerts = await AdminAlertModel.findAll({ where: { orderId: order.id } });
+      expect(alerts.map((row) => row.kind)).toEqual(['order_placed']);
+      expect(alerts[0].content).toContain('Đã cọc');
       expect((await checkout.get(userId, opened.id)).orderId).toBe(order.id);
       // The delivery address joined the address book, once.
       const saved = await CustomerAddressModel.findAll({ where: { userId, requestKey: { [Op.like]: 'checkout-%' } } });

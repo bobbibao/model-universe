@@ -208,6 +208,8 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
       dryRun?: boolean;
       // Runs first inside the order transaction (a paid checkout gives back the stock it held, which the order takes).
       beforeLines?: (transaction: Transaction) => Promise<void>;
+      // A paid checkout: the confirmation and the shop alert wait until the payment is on the order.
+      deferNotices?: boolean;
     } = {},
   ) {
     const items = normalizeCartItems(data.items);
@@ -536,14 +538,29 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
     const user = await UserModel.findByPk(userId, { attributes: ['email'] });
     void new ConversionService().recordPurchase({ order, email: user?.email ?? null, lines: purchaseLines, consent });
 
+    // A paid checkout announces its order once the payment is recorded on it (one email, one alert, both with it).
+    if (!options.deferNotices) await this.announcePlaced(order, userId, user?.email ?? null);
+
+    return order;
+  }
+
+  // The customer's order confirmation and the shop's new-order alert (Telegram), sent once per order.
+  async announcePlaced(order: OrderModel, userId: number, email: string | null) {
     try {
       const baseUrl = siteUrl();
       const orderUrl = `${baseUrl}/vi/user-profile?section=orders`;
       const shippingAddress = order.address
         ? `${order.address}, ${order.ward || ''}, ${order.district || ''}, ${order.city || ''}`
         : 'Nhận trực tiếp tại Showroom';
+      const paid =
+        order.prepaidVnd >= order.total && order.prepaidVnd > 0
+          ? ' · đã thanh toán đủ'
+          : order.prepaidVnd > 0
+            ? ` · đã cọc ${formatVND(order.prepaidVnd)}, thu khi nhận ${formatVND(order.total - order.prepaidVnd)}`
+            : '';
       const paymentMethod =
-        order.fulfillmentMethod === 'DIRECT_MEETING' ? 'Giao dịch trực tiếp tại showroom' : 'Giao hàng tận nơi (COD)';
+        (order.fulfillmentMethod === 'DIRECT_MEETING' ? 'Giao dịch trực tiếp tại showroom' : 'Giao hàng tận nơi (COD)') +
+        paid;
       const rawItems = (order.getDataValue('items') || []) as OrderItemModel[];
       const items = rawItems.map((it: OrderItemModel) => ({
         name: it.productName || `Mô hình #${it.productId}`,
@@ -553,7 +570,7 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
       const emailHtml = renderOrderConfirmationEmail({
         orderId: order.id,
         orderCode: transferMemo(order.id),
-        customerName: order.recipientName || user?.email || 'Quý khách',
+        customerName: order.recipientName || email || 'Quý khách',
         totalVnd: order.total,
         paymentMethod,
         shippingAddress,
@@ -578,8 +595,13 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
     await OrderService.alertNewOrder(order).catch((error: unknown) =>
       Logger.ERROR(`New order alert for ${order.id} failed:`, error),
     );
+  }
 
-    return order;
+  // A paid checkout's order, announced after its payment is recorded (placeOrder with `deferNotices`).
+  async announcePaidCheckoutOrder(orderId: number, userId: number) {
+    const order = await this.getForUser(userId, orderId);
+    const user = await UserModel.findByPk(userId, { attributes: ['email'] });
+    await this.announcePlaced(order, userId, user?.email ?? null);
   }
 
   // The totals and upfront amount the order request would get now (the same checks as placeOrder, nothing created).
@@ -857,8 +879,9 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
     data: Record<string, unknown>,
     provider: string,
     transaction: Transaction,
+    atPlacement = false,
   ) {
-    await this.applyPrepayment(orderId, customerId, data, { provider, transaction });
+    await this.applyPrepayment(orderId, customerId, data, { provider, transaction, atPlacement });
   }
 
   async recordPrepayment(orderId: number, actorUserId: number, data: Record<string, unknown>) {
@@ -878,7 +901,7 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
     orderId: number,
     actorUserId: number,
     data: Record<string, unknown>,
-    options: { provider?: string; transaction?: Transaction },
+    options: { provider?: string; transaction?: Transaction; atPlacement?: boolean },
   ) {
     const kind = data.kind as OrderPrepaymentKind;
     const externalReference = asTrimmedString(data.externalReference).toUpperCase();
@@ -974,7 +997,8 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
         { transaction },
       );
       // The order is confirmed once its deposit is verified: tell the shop (Zalo/admin alert) and the customer.
-      if (kind === 'receipt') await new FulfillmentNotices().depositConfirmed(order, transaction);
+      // A paid checkout's payment is announced with its order (announcePaidCheckoutOrder), not a second time here.
+      if (kind === 'receipt' && !options.atPlacement) await new FulfillmentNotices().depositConfirmed(order, transaction);
     };
     if (options.transaction) await work(options.transaction);
     else await DatabaseProvider.getInstance().transaction(work);
@@ -1164,7 +1188,8 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
       }
     }
 
-    if (nextStatus === 'SHIPPED') {
+    // Orders with a delivery workflow tell the customer through their waybill events (no second "shipped" email).
+    if (nextStatus === 'SHIPPED' && !order.fulfillmentMethod) {
       try {
         const shipments = await this.shipments(order.id);
         const trackingNumber = shipments?.[0]?.trackingNumber || shipments?.[0]?.carrierCode || `MU-SHIP-${order.id}`;
