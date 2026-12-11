@@ -9,6 +9,7 @@ import type ProductService from '../../core/server/services/ProductService';
 import { apiProductMessage } from '../../shared/server/utils/ApiLocale';
 import HttpError from '../../shared/server/utils/HttpError';
 import ConditionStockService from '../../core/server/services/catalog/ConditionStockService';
+import StockAdjustmentService from '../../core/server/services/catalog/StockAdjustmentService';
 import { parsePagination, toPaginatedPayload } from '../../shared/server/utils/PaginationUtils';
 import { toInteger } from '../../shared/server/utils/ValidationUtils';
 import SocialOverlayService from '../../core/server/services/catalog/SocialOverlayService';
@@ -83,6 +84,29 @@ export default class AdminProductController extends ApiBaseController {
       );
     } catch (error) {
       return this.handleError(res, error, 'Transfer condition stock');
+    }
+  }
+  // A stock correction without a receipt or an order (count, damage, loss…), recorded in the stock ledger.
+  @Post('/:id/stock-adjustment')
+  async adjustStock(req: Request, res: Response) {
+    try {
+      if (!req.user) throw HttpError.unauthorized();
+      return this.sendSuccess(
+        res,
+        await new StockAdjustmentService().adjust(req.user.id, parseId(req.params.id), req.body ?? {}),
+        'Đã điều chỉnh tồn kho.',
+      );
+    } catch (error) {
+      return this.handleError(res, error, 'Adjust stock');
+    }
+  }
+  @Get('/:id/stock-adjustments')
+  async stockAdjustments(req: Request, res: Response) {
+    try {
+      if (!req.user) throw HttpError.unauthorized();
+      return res.json(await new StockAdjustmentService().history(parseId(req.params.id)));
+    } catch (error) {
+      return this.handleError(res, error, 'Stock adjustments');
     }
   }
   @Get('/')

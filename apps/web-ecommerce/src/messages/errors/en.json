@@ -68,5 +68,8 @@
   "APPROVED_RECORD": "An approved record is replaced only by approving a newer proposal.",
   "PAYMENT_PLAN_LOCKED": "The payment plan is locked for this checkout.",
   "CHECKOUT_PENDING": "Resume or cancel your pending checkout first.",
-  "PROMOTION_RETIRED": "This timed promotion is no longer available."
+  "PROMOTION_RETIRED": "This timed promotion is no longer available.",
+  "STOCK_ADJUSTMENT_REASON": "Choose a reason; for \"Other\" describe it (5–500 characters).",
+  "STOCK_UNCHANGED": "The new quantity equals the current stock; nothing to adjust.",
+  "STOCK_PARTNER_OWNED": "A partner listing's stock is updated by the partner."
 }

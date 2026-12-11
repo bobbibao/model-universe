@@ -16,6 +16,7 @@ import ProductImagesField, { ImageItem, imageFromUrl, uploadPendingImages } from
 import ProductConditions from '../components/ProductConditions';
 import SocialOverlayEditor from '../components/SocialOverlayEditor';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
+import StockAdjustment from '../components/StockAdjustment';
 import {
   BasicInfoFields,
   DescriptionFields,
@@ -273,13 +274,25 @@ const ProductEdit = () => {
                   label: t('inventory'),
                   count: Object.keys(errors).filter((key) => tabForError(key) === 'inventory').length || undefined,
                   content: (
-                    <InventoryFields
-                      values={values}
-                      errors={errors}
-                      onChange={onChange}
-                      readOnly={option}
-                      maxStock={uniqueUnit ? product.stock : undefined}
-                    />
+                    <div className="grid gap-6">
+                      <InventoryFields
+                        values={values}
+                        errors={errors}
+                        onChange={onChange}
+                        readOnly={option}
+                        maxStock={uniqueUnit ? product.stock : undefined}
+                      />
+                      {/* Admins correct the stock here; staff and partner listings cannot. */}
+                      {user?.role !== 'STAFF' && !product.partnerId && (
+                        <StockAdjustment
+                          product={product}
+                          onAdjusted={(stock) => {
+                            setProduct({ ...product, stock });
+                            onChange('stock', String(stock));
+                          }}
+                        />
+                      )}
+                    </div>
                   ),
                 },
                 {

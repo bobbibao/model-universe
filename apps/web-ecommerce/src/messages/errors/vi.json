@@ -68,5 +68,8 @@
   "APPROVED_RECORD": "Bản đã duyệt chỉ được thay bằng cách duyệt một bản đề xuất mới hơn.",
   "PAYMENT_PLAN_LOCKED": "Phương án thanh toán đã được khóa cho phiên này.",
   "CHECKOUT_PENDING": "Bạn đang có phiên chờ thanh toán. Hãy tiếp tục hoặc hủy phiên đó trước.",
-  "PROMOTION_RETIRED": "Mã ưu đãi theo giờ đã ngừng áp dụng."
+  "PROMOTION_RETIRED": "Mã ưu đãi theo giờ đã ngừng áp dụng.",
+  "STOCK_ADJUSTMENT_REASON": "Chọn lý do điều chỉnh; với \"Lý do khác\" hãy ghi rõ (5–500 ký tự).",
+  "STOCK_UNCHANGED": "Số lượng mới bằng tồn hiện tại, không có gì để điều chỉnh.",
+  "STOCK_PARTNER_OWNED": "Tồn kho của hàng đối tác do đối tác cập nhật."
 }

@@ -95,7 +95,7 @@ export default class FinanceService {
           importPrice: number;
         }>(
           `SELECT p.id,p.name,p.stock,p."importPrice",
-          GREATEST((SELECT MAX("createdAt") FROM catalog_intake WHERE "productId"=p.id),(SELECT MAX(s."createdAt") FROM stock_import_item i JOIN stock_import s ON s.id=i."stockImportId" WHERE i."productId"=p.id)) AS "lastReceiptAt"
+          GREATEST((SELECT MAX("createdAt") FROM catalog_intake WHERE "productId"=p.id AND "sourceType"<>'stock_adjustment'),(SELECT MAX(s."createdAt") FROM stock_import_item i JOIN stock_import s ON s.id=i."stockImportId" WHERE i."productId"=p.id)) AS "lastReceiptAt"
           FROM product p WHERE p."isArchived"=false AND p."partnerId" IS NULL AND p.stock>0 ORDER BY p.id`,
           {},
           transaction,
