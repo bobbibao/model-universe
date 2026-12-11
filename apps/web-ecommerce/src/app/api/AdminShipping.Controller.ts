@@ -91,6 +91,16 @@ export default class AdminShippingController extends ApiBaseController {
     }
   }
 
+  // One waybill's carrier label (the order page's print button).
+  @Get('/shipments/:id/carrier-label')
+  async carrierLabel(req: Request, res: Response) {
+    try {
+      return res.json(await this.printing.carrierLabel(req.user!.id, toInteger(req.params.id) || 0));
+    } catch (error) {
+      return this.handleError(res, error, 'Carrier label');
+    }
+  }
+
   @Get('/origin')
   async origin(_req: Request, res: Response) {
     try {
@@ -178,6 +188,9 @@ export default class AdminShippingController extends ApiBaseController {
           'Set SUPERAI_WEBHOOK_TOKEN and a public SHOP_PUBLIC_URL first.',
           'WEBHOOK_UNAVAILABLE',
         );
+      // SuperAI refuses to register the address it already has ("Webhook URL không hợp lệ"): nothing to do then.
+      const current = await SuperAi.webhookInfo().catch(() => null);
+      if (current?.url === url) return this.sendSuccess(res, { url }, 'SuperAI webhook is already registered.');
       return this.sendSuccess(res, await SuperAi.registerWebhook(url));
     } catch (error) {
       return this.handleError(res, error, 'Register SuperAI webhook');

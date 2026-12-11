@@ -238,6 +238,10 @@ describe('deposit delivery and smart vouchers on disposable PostgreSQL', () => {
     expect(fulfillment.superAiWebhookCheck(token)).toEqual({ ok: true });
     expect(() => fulfillment.superAiWebhookCheck('wrong-token')).toThrow();
     expect(await fulfillment.superAiWebhook(token, {})).toMatchObject({ recorded: false });
+    // 23 comes as soon as the carrier accepts the waybill: still at the shop, order not shipped, label printable.
+    await fulfillment.superAiWebhook(token, { ...body, status: '23', updated_at: '2026-10-18T09:00:00+07:00' });
+    expect(await shipment.reload()).toMatchObject({ status: 'AWAITING_PICKUP', carrierStatus: '23' });
+    expect((await OrderModel.findByPk(order.id))!.status).toBe('PROCESSING');
     await fulfillment.superAiWebhook(token, body);
     await fulfillment.superAiWebhook(token, body);
     expect(
@@ -824,7 +828,17 @@ describe('deposit delivery and smart vouchers on disposable PostgreSQL', () => {
   it('collects the customer’s phone and delivery address from orders and shows everything on the admin profile', async () => {
     const customer = (await UserModel.findByPk(otherId))!;
     await customer.update({ phone: null, address: null });
-    const buy = (extra: Record<string, unknown>, phone: string) =>
+    // Typed at checkout, before any order: saved at once (empty fields only; never overwritten later).
+    const typed = new CustomerProfileService();
+    expect(await typed.learnFromCheckout(otherId, { phone: '+84 933 000 111' })).toEqual({ saved: ['phone'] });
+    expect(
+      await typed.learnFromCheckout(otherId, { phone: '0944000222', street: '5 Nguyễn Huệ', city: 'TP HCM' }),
+    ).toEqual({ saved: ['address'] });
+    await customer.reload();
+    expect(customer).toMatchObject({ phone: '0933000111', address: '5 Nguyễn Huệ, TP HCM' });
+    expect(await typed.learnFromCheckout(adminId, { phone: '0955000333' })).toEqual({ saved: [] });
+    await customer.update({ phone: null, address: null });
+    const buy =(extra: Record<string, unknown>, phone: string) =>
       orders.placeOrder(otherId, {
         items: [{ productId: product.id, quantity: 1 }],
         shipping: { ...shipping, phone },

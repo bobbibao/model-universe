@@ -69,6 +69,8 @@ const EMAIL_STATUSES: readonly ShipmentStatus[] = [
   'EXCEPTION',
 ];
 
+const SUPERAI_ACCEPTED = '23';
+
 // In-person handovers ("GDTT") and SuperAI waybills for deposit orders (docs/business/deposit-delivery-specification.md).
 export default class FulfillmentService {
   private orders = new OrderService();
@@ -1000,6 +1002,14 @@ export default class FulfillmentService {
       orderId = shipment.orderId;
       if (await OrderShipmentEventModel.findOne({ where: { providerEventId: input.providerEventId }, transaction }))
         return; // repeated webhook
+      // SuperAI reports 23 "Đang vận chuyển" the moment the carrier accepts the waybill (SPX within a second), before
+      // any courier came: the parcel is still at the shop until a pickup status (4) or a later one arrives.
+      if (
+        !input.actorUserId &&
+        input.carrierStatus === SUPERAI_ACCEPTED &&
+        ['CREATED', 'AWAITING_PICKUP'].includes(shipment.status)
+      )
+        input = { ...input, status: 'AWAITING_PICKUP' };
       // Staff follow the transition table; the carrier is believed unless the waybill is already final.
       const applied = input.actorUserId
         ? SHIPMENT_TRANSITIONS[shipment.status].includes(input.status)

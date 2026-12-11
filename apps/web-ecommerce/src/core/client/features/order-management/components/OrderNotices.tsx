@@ -38,8 +38,11 @@ export default function OrderNotices({ order }: { order: Order }) {
     </li>
   );
   return (
-    <section className="mu-panel space-y-3 p-5 text-sm">
-      <h2 className="text-xl font-bold">{t('title')}</h2>
+    <details className="mu-panel order-sheet space-y-3 text-sm">
+      <summary className="order-sheet-head cursor-pointer !mb-0">
+        <h2>{t('title')}</h2>
+        <span>{data.alerts.length + data.notifications.length}</span>
+      </summary>
       {data.alerts.map((alert) => (
         <details key={alert.id}>
           <summary className="cursor-pointer">
@@ -57,6 +60,6 @@ export default function OrderNotices({ order }: { order: Order }) {
           <ul>{deliveries('customer_notification', notice.id).map(delivery)}</ul>
         </div>
       ))}
-    </section>
+    </details>
   );
 }

@@ -266,6 +266,28 @@ const Cart = () => {
     }
   }, [user, setShipping]);
 
+  // The phone and delivery address are saved to the account as the customer types them (a second after they stop),
+  // before the order is placed; the server only fills fields the account does not have yet.
+  const sentContact = useRef('');
+  useEffect(() => {
+    if (!user || user.role !== 'USER' || (user.phone?.trim() && user.address?.trim())) return;
+    const phone = shipping.phone.replace(/\D/g, '');
+    const contact = {
+      phone: phone.length >= 9 && phone.length <= 12 ? phone : '',
+      street: courier && addressComplete ? (deliveryAddress.street || '').trim() : '',
+      ward: courier && addressComplete ? deliveryAddress.communeName || '' : '',
+      district: courier && addressComplete ? deliveryAddress.districtName || '' : '',
+      city: courier && addressComplete ? deliveryAddress.provinceName || '' : '',
+    };
+    const signature = JSON.stringify(contact);
+    if ((!contact.phone && !contact.street) || signature === sentContact.current) return;
+    const timer = setTimeout(() => {
+      sentContact.current = signature;
+      void Api.post('/users/me/checkout-contact', contact).catch(() => undefined);
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [user, shipping.phone, courier, addressComplete, deliveryAddress]);
+
   // A coupon with a minimum order stops applying when the cart drops below it (checkout checks it again).
   useEffect(() => {
     if (coupon && !quoting && entries.every((entry) => !!entry.line) && benefitSubtotalVnd < coupon.minOrderVnd) {

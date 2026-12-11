@@ -56,6 +56,22 @@ export default class CustomerProfileService {
     if (Object.keys(changes).length) await user.update(changes, { transaction });
   }
 
+  // What the customer types at checkout, saved as they type (before any order is placed): the same rule as an order,
+  // filling only the account's empty phone and address.
+  async learnFromCheckout(userId: number, data: Record<string, unknown>) {
+    const user = await UserModel.findByPk(userId);
+    if (!user || user.role !== 'USER') return { saved: [] as string[] };
+    const changes: Partial<Pick<UserModel, 'phone' | 'address'>> = {};
+    const phone = normalizePhone(data.phone);
+    if (!user.phone?.trim() && phone.length >= 9 && phone.length <= 11) changes.phone = phone;
+    const address = joinAddress(
+      [data.street, data.ward, data.district, data.city].map((part) => String(part ?? '').slice(0, 200)),
+    );
+    if (!user.address?.trim() && String(data.street ?? '').trim().length >= 4 && data.city) changes.address = address;
+    if (Object.keys(changes).length) await user.update(changes);
+    return { saved: Object.keys(changes) };
+  }
+
   async detail(id: number) {
     const user = await UserModel.findByPk(id);
     if (!user) throw HttpError.notFound('Không tìm thấy khách hàng.');

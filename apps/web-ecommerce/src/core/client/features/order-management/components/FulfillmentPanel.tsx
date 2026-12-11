@@ -10,6 +10,7 @@ import { formatVND } from '@/shared/server/utils/utils';
 import {
   SHIPMENT_STATUSES,
   SHIPMENT_TRANSITIONS,
+  TRACKING_STEPS,
   dayMonthYear,
   type CarrierQuote,
   type PackageSpec,
@@ -56,6 +57,27 @@ export default function FulfillmentPanel({ order, onChange }: { order: Order; on
         .data as { id: number };
       if (tab) tab.location.href = `/api/admin/shipping/print-batches/${batch.id}/labels.pdf`;
       else window.location.href = `/api/admin/shipping/print-batches/${batch.id}/labels.pdf`;
+    } catch {
+      tab?.close();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // The carrier's own label (barcode the courier scans), rendered by SuperAI in a new tab.
+  const printCarrierLabel = async (shipmentId: number) => {
+    const tab = window.open('', '_blank');
+    setBusy(true);
+    try {
+      const result = (await Api.get(`/admin/shipping/shipments/${shipmentId}/carrier-label`)).data as {
+        url: string | null;
+      };
+      if (result.url && tab) tab.location.href = result.url;
+      else if (result.url) window.location.href = result.url;
+      else {
+        tab?.close();
+        showToast.info('Vận đơn này không có tem của hãng (chỉ vận đơn thật qua SuperAI).');
+      }
     } catch {
       tab?.close();
     } finally {
@@ -119,10 +141,11 @@ export default function FulfillmentPanel({ order, onChange }: { order: Order; on
   );
 
   return (
-    <section className="mu-panel space-y-4 p-5">
-      <h2 className="text-xl font-bold">
-        {t('admin.panelTitle')} · {t(`method.${order.fulfillmentMethod}`)}
-      </h2>
+    <section className="mu-panel order-sheet space-y-4" aria-labelledby={`fulfillment-${order.id}`}>
+      <header className="order-sheet-head">
+        <h2 id={`fulfillment-${order.id}`}>{t('admin.panelTitle')}</h2>
+        <span>{t(`method.${order.fulfillmentMethod}`)}</span>
+      </header>
       {!deposited && order.status === 'PROCESSING' && <p className="prepayment-warning">{t('admin.depositFirst')}</p>}
 
       {meeting && (
@@ -272,16 +295,6 @@ export default function FulfillmentPanel({ order, onChange }: { order: Order; on
                 {t('admin.checkPayment')}
               </button>
             )}
-            {active && (
-              <button
-                type="button"
-                className="underline"
-                disabled={busy}
-                onClick={() => void post(`${order.id}/tracking`, {})}
-              >
-                {t('admin.refreshTracking')}
-              </button>
-            )}
           </div>
           {planned && <PackagePlanCard order={order} deposited={deposited} onOrder={onChange} />}
           {!planned && !active && order.status === 'PROCESSING' && deposited && spec && (
@@ -368,43 +381,124 @@ export default function FulfillmentPanel({ order, onChange }: { order: Order; on
             const next = SHIPMENT_TRANSITIONS[shipment.status];
             const open = !['DELIVERED', 'RETURNED', 'CANCELLED'].includes(shipment.status);
             return (
-              <div key={shipment.id} className="space-y-2 border-t border-stroke pt-3 text-sm">
-                <p>
-                  {(shipment.parcelCount ?? 1) > 1 && (
-                    <>{t('admin.parcel', { index: shipment.parcelIndex ?? 1, count: shipment.parcelCount ?? 1 })} · </>
+              <div key={shipment.id} className="shipment-card">
+                <div className="shipment-card-head">
+                  <div className="min-w-0">
+                    <p className="shipment-card-carrier">
+                      {(shipment.parcelCount ?? 1) > 1 && (
+                        <>
+                          {t('admin.parcel', { index: shipment.parcelIndex ?? 1, count: shipment.parcelCount ?? 1 })}{' '}
+                          ·{' '}
+                        </>
+                      )}
+                      {shipment.carrierName || shipment.carrier}
+                      {shipment.mode !== 'live' && <> · {t('admin.mode.simulate')}</>}
+                    </p>
+                    <p className="shipment-card-code">{shipment.carrierCode || shipment.trackingNumber}</p>
+                  </div>
+                  <span className={`shipment-chip is-${shipment.status.toLowerCase()}`}>
+                    {t(`shipmentStatus.${shipment.status}`)}
+                  </span>
+                </div>
+                {!['CANCELLED', 'RETURNING', 'RETURNED', 'EXCEPTION'].includes(shipment.status) && (
+                  <ol className="tracking-steps" aria-label={t('order.trackingSteps')}>
+                    {TRACKING_STEPS.map((step) => {
+                      const current = shipment.status === 'AWAITING_PICKUP' ? 'CREATED' : shipment.status;
+                      const at = TRACKING_STEPS.indexOf(step),
+                        now = TRACKING_STEPS.indexOf(current);
+                      return (
+                        <li key={step} className={at < now ? 'is-done' : at === now ? 'is-current' : ''}>
+                          {t(`trackingStep.${step}`)}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+                <dl className="shipment-card-facts">
+                  <div>
+                    <dt>Thu hộ</dt>
+                    <dd>{money(shipment.codAmountVnd)}</dd>
+                  </div>
+                  <div>
+                    <dt>Phí vận chuyển</dt>
+                    <dd>{money(shipment.shippingFeeVnd)}</dd>
+                  </div>
+                  {shipment.carrier === 'SUPERAI' && shipment.trackingNumber && (
+                    <div>
+                      <dt>Mã SuperAI</dt>
+                      <dd className="break-all">{shipment.trackingNumber}</dd>
+                    </div>
                   )}
-                  {shipment.carrierName && <>{shipment.carrierName} · </>}
-                  <strong>{shipment.carrierCode || shipment.trackingNumber}</strong> ·{' '}
-                  {t(`shipmentStatus.${shipment.status}`)}
-                  {shipment.carrierStatus ? ` (${shipment.carrierStatus})` : ''} ·{' '}
-                  {t(`admin.mode.${shipment.mode === 'live' ? 'live' : 'simulate'}`)}
-                </p>
-                {shipment.carrier === 'SUPERAI' && shipment.trackingNumber && (
-                  <p className="mu-note">{t('admin.superaiCode', { code: shipment.trackingNumber })}</p>
-                )}
-                <p className="mu-note">
-                  {t('order.cod', { amount: money(shipment.codAmountVnd) })} ·{' '}
-                  {t('order.fee', { amount: money(shipment.shippingFeeVnd) })}
-                </p>
-                {shipment.trackingUrl && (
-                  <a className="underline" href={shipment.trackingUrl} target="_blank" rel="noreferrer">
-                    {t('order.track')}
-                  </a>
-                )}
-                {['CREATED', 'AWAITING_PICKUP'].includes(shipment.status) && (
-                  <p className="flex flex-wrap items-center gap-3">
+                  {shipment.carrierStatus && (
+                    <div>
+                      <dt>Mã trạng thái hãng</dt>
+                      <dd>{shipment.carrierStatus}</dd>
+                    </div>
+                  )}
+                </dl>
+                <div className="shipment-card-actions">
+                  {['CREATED', 'AWAITING_PICKUP'].includes(shipment.status) && (
+                    <>
+                      {shipment.mode === 'live' && shipment.carrier === 'SUPERAI' && (
+                        <button
+                          type="button"
+                          className="mu-button"
+                          disabled={busy}
+                          onClick={() => void printCarrierLabel(shipment.id)}
+                        >
+                          In tem {shipment.carrierName || 'hãng vận chuyển'}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className={shipment.mode === 'live' ? 'mu-button-secondary' : 'mu-button'}
+                        disabled={busy}
+                        onClick={() => void printLabel(shipment.id)}
+                      >
+                        {shipment.labelPrintedAt ? 'In lại phiếu giao hàng' : 'In phiếu giao hàng'}
+                      </button>
+                    </>
+                  )}
+                  {shipment.trackingUrl && (
+                    <a className="mu-button-secondary" href={shipment.trackingUrl} target="_blank" rel="noreferrer">
+                      {t('order.track')}
+                    </a>
+                  )}
+                  {open && shipment.mode === 'live' && (
                     <button
                       type="button"
                       className="mu-button-secondary"
                       disabled={busy}
-                      onClick={() => void printLabel(shipment.id)}
+                      onClick={() => void post(`${order.id}/tracking`, {})}
                     >
-                      {shipment.labelPrintedAt ? 'In lại phiếu giao hàng' : 'In phiếu giao hàng'}
+                      {t('admin.refreshTracking')}
                     </button>
+                  )}
+                </div>
+                {['CREATED', 'AWAITING_PICKUP'].includes(shipment.status) && (
+                  <p className="mu-note text-xs">
+                    {shipment.labelPrintedAt
+                      ? `Đã in phiếu ${new Date(shipment.labelPrintedAt).toLocaleString(locale)}. `
+                      : 'Chưa in phiếu. '}
+                    Dán tem lên kiện trước khi shipper tới lấy ·{' '}
                     <a className="underline" href={`/${locale}/admin/shipping/print`}>
                       In nhiều đơn cùng lúc
                     </a>
                   </p>
+                )}
+                {!!shipment.events?.length && (
+                  <ol className="shipment-events">
+                    {[...shipment.events]
+                      .filter((event) => event.applied)
+                      .reverse()
+                      .map((event) => (
+                        <li key={event.id}>
+                          <span>{t(`shipmentStatus.${event.status}`)}</span>
+                          <time>{new Date(event.createdAt).toLocaleString(locale)}</time>
+                          {event.reason && <em>{event.reason}</em>}
+                        </li>
+                      ))}
+                  </ol>
                 )}
                 {shipment.mode !== 'live' && next.length > 0 && (
                   <form

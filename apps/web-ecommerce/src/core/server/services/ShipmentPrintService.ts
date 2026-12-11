@@ -283,6 +283,16 @@ export default class ShipmentPrintService {
     return { url: await SuperAi.labelUrl(codes, 'S9'), count: codes.length };
   }
 
+  // The carrier's own label of one live SuperAI waybill (from the order page).
+  async carrierLabel(actorUserId: number, shipmentId: number) {
+    await this.admin(actorUserId);
+    const shipment = await OrderShipmentModel.findByPk(shipmentId);
+    if (!shipment) throw HttpError.notFound();
+    if (shipment.carrier !== 'SUPERAI' || shipment.mode !== 'live' || !shipment.trackingNumber)
+      return { url: null, count: 0 };
+    return { url: await SuperAi.labelUrl([shipment.trackingNumber], 'S9'), count: 1 };
+  }
+
   // One PDF: a label per parcel (A6 or 100×150 mm thermal), or four per A4 sheet.
   async pdf(actorUserId: number, batchId: number): Promise<Buffer> {
     const { batch, rows } = await this.batchRows(actorUserId, batchId);

@@ -1766,4 +1766,23 @@ export const MIGRATIONS: Migration[] = [
         WHERE u.id = latest."userId" AND u.role = 'USER' AND COALESCE(trim(u.address), '') = ''`);
     },
   },
+  {
+    // SuperAI's status 23 arrives as soon as the carrier accepts a waybill, before any pickup; it was read as "in
+    // transit", so parcels still at the shop left the print queue and their orders showed as shipped. Waybills whose
+    // carrier statuses never went past acceptance are back to awaiting pickup, and their orders back to processing.
+    name: '2026-12-12-69-superai-accepted-is-awaiting-pickup',
+    up: async ({ context }) => {
+      await context.sequelize.query(`
+        UPDATE order_shipment s SET status = 'AWAITING_PICKUP', "updatedAt" = now()
+        WHERE s.carrier = 'SUPERAI' AND s.mode = 'live' AND s.status = 'IN_TRANSIT' AND s."carrierStatus" = '23'
+          AND NOT EXISTS (SELECT 1 FROM order_shipment_event e WHERE e."shipmentId" = s.id AND e.applied
+            AND COALESCE(e."carrierStatus", '') NOT IN ('', '1', '2', '3', '5', '23'))`);
+      await context.sequelize.query(`
+        UPDATE "order" o SET status = 'PROCESSING', "updatedAt" = now()
+        WHERE o.status = 'SHIPPED' AND o."fulfillmentMethod" = 'COURIER_COD'
+          AND EXISTS (SELECT 1 FROM order_shipment s WHERE s."orderId" = o.id AND s.status = 'AWAITING_PICKUP')
+          AND NOT EXISTS (SELECT 1 FROM order_shipment s WHERE s."orderId" = o.id
+            AND s.status NOT IN ('CREATED', 'AWAITING_PICKUP', 'CANCELLED'))`);
+    },
+  },
 ];

@@ -10,7 +10,7 @@ import ConfirmModal from '@/components/Modal/ConfirmModal';
 import CancelOrderModal from '@/components/Modal/CancelOrderModal';
 import Api from '@/core/client/api/Api';
 import OrderStatusBadge from '@/components/OrderStatusBadge';
-import OrderDetails from '@/core/client/features/account/components/OrderDetails';
+import { AdminOrderItems, AdminRecipient } from '../components/AdminOrderSummary';
 import OrderApi from '@/core/client/api/Order';
 import PrepaymentPanel from '../components/PrepaymentPanel';
 import FulfillmentPanel from '../components/FulfillmentPanel';
@@ -110,11 +110,61 @@ export default function OrderDetail() {
   return (
     <>
       <Breadcrumb pageName={checkout('orderNumber', { id: order.id })} />
-      <div className="grid gap-6 xl:grid-cols-3">
-        <section className="mu-panel p-5 xl:col-span-2">
-          <OrderDetails order={order} />
+      <header className="mu-panel order-head">
+        <div className="order-head-main">
+          <p className="order-head-kicker">Đơn hàng</p>
+          <div className="order-head-title">
+            <h1>{checkout('orderNumber', { id: order.id })}</h1>
+            <OrderStatusBadge status={order.status} />
+          </div>
+          <p className="order-head-meta">
+            <span>{new Date(order.createdAt).toLocaleString(locale)}</span>
+            {order.user && (
+              <span>
+                {order.userId && viewer?.role === 'ADMIN' ? (
+                  <Link href={`/admin/customers/${order.userId}`} className="underline underline-offset-4">
+                    {order.user.firstName} {order.user.lastName}
+                  </Link>
+                ) : (
+                  <>
+                    {order.user.firstName} {order.user.lastName}
+                  </>
+                )}{' '}
+                · {order.user.email}
+              </span>
+            )}
+            {!order.user && order.directSale && <span>{direct('guestLabel')}</span>}
+          </p>
+        </div>
+        <dl className="order-head-money">
+          <div>
+            <dt>{checkout('total')}</dt>
+            <dd className="is-total">{formatVND(order.total, locale)}</dd>
+          </div>
+          {(order.prepaidVnd || 0) > 0 && order.status !== 'CANCELLED' && (
+            <>
+              <div>
+                <dt>{checkout('prepaid')}</dt>
+                <dd>{formatVND(order.prepaidVnd || 0, locale)}</dd>
+              </div>
+              <div>
+                <dt>{checkout('codBalance')}</dt>
+                <dd>
+                  {formatVND(
+                    order.paymentStatus === 'PAID' ? 0 : Math.max(0, order.total - (order.prepaidVnd || 0)),
+                    locale,
+                  )}
+                </dd>
+              </div>
+            </>
+          )}
+        </dl>
+      </header>
+      <div className="order-layout">
+        <div className="order-layout-main">
+          <AdminOrderItems order={order} />
           {order.directSale && (
-            <div className="mt-4 rounded border border-stroke p-3 text-sm space-y-1 dark:border-strokedark">
+            <section className="mu-panel order-sheet text-sm">
               <p className="font-semibold">
                 {direct(order.salesChannel || 'COUNTER')} · {direct(order.directSale.fulfillment)}
               </p>
@@ -122,27 +172,15 @@ export default function OrderDetail() {
                 {direct(order.directSale.payment)} · {direct('createdBy', { id: order.createdByUserId || 0 })}
               </p>
               <p className="mu-note">{order.user ? direct('linkedCustomer') : direct('guestLabel')}</p>
-            </div>
+            </section>
           )}
-          {order.user && (
-            <p className="mu-note mt-5">
-              {order.userId && viewer?.role === 'ADMIN' ? (
-                <Link href={`/admin/customers/${order.userId}`} className="underline underline-offset-4">
-                  {order.user.firstName} {order.user.lastName}
-                </Link>
-              ) : (
-                <>
-                  {order.user.firstName} {order.user.lastName}
-                </>
-              )}{' '}
-              · {order.user.email}
-            </p>
-          )}
-        </section>
-        <div className="space-y-6">
+          <AdminRecipient order={order} />
+          <FulfillmentPanel order={order} onChange={setOrder} />
+          <OrderNotices order={order} />
+        </div>
+        <div className="order-layout-side">
           <section className="mu-panel space-y-4 p-5">
-            <h2 className="text-xl font-bold">{t('fulfillment')}</h2>
-            <OrderStatusBadge status={order.status} />
+            <h2 className="text-lg font-semibold">Xử lý đơn</h2>
             <p className="mu-note">{t('updated', { date: new Date(order.updatedAt).toLocaleString(locale) })}</p>
             {/* The shop confirms the order before its waybill is made; the customer already sees it being prepared. */}
             {order.status === 'PROCESSING' && !order.confirmedAt && (
@@ -213,8 +251,6 @@ export default function OrderDetail() {
             {order.paymentStatus !== 'PAID' && <p className="mu-note">{t('deliveryIsNotPayment')}</p>}
           </section>
           <PrepaymentPanel order={order} onChange={setOrder} />
-          <FulfillmentPanel order={order} onChange={setOrder} />
-          <OrderNotices order={order} />
           {order.status === 'DELIVERED' &&
             order.paymentStatus === 'PENDING' &&
             order.requiresCollectionConfirmation && (
