@@ -1,3 +1,4 @@
+import { isMemberCode } from './pricing';
 // Management reporting in integer VND. Revenue follows delivery; cash follows verified ledger events.
 export const FINANCE_CATEGORIES = ['PACKAGING', 'SHIPPING', 'LABOUR', 'OPERATING', 'OTHER'] as const;
 export const COST_BASES = ['ORDER', 'PARCEL', 'QUANTITY', 'ACTUAL'] as const;
@@ -161,8 +162,9 @@ export function financePeriod(data: FinanceData, from: string, to: string) {
     missingRestockUnits === 0 &&
     unreviewedOrders === 0 &&
     partnerUnits === 0 &&
-    mismatchOrders === 0 &&
-    (delivered.length > 0 || restocks.length > 0 || refunds.length > 0 || expenses.length > 0);
+    // A day with no sale, refund, restock or expense made 0 profit: it is complete, not unknown (a trend line then
+    // runs through quiet days instead of vanishing around the one day that sold).
+    mismatchOrders === 0;
   const profitVnd = complete ? netRevenueVnd - cogsVnd - expenseVnd : null;
   const voucherVnd = sum(delivered, (o) => Math.min(o.discount, Number(o.benefitSnapshot?.voucher?.discountVnd ?? 0)));
   const rankVnd = sum(delivered, (o) =>
@@ -171,11 +173,13 @@ export function financePeriod(data: FinanceData, from: string, to: string) {
       Number(o.benefitSnapshot?.rank?.discountVnd ?? 0),
     ),
   );
-  const memberVnd = sum(delivered, (o) =>
-    o.benefitSnapshot?.voucher?.couponCode === 'MEMBER10'
-      ? Math.min(o.discount, Number(o.benefitSnapshot.voucher.discountVnd ?? 0))
-      : 0,
-  );
+  // Member codes: each member's own code, and the earlier shared MEMBER10.
+  const memberVnd = sum(delivered, (o) => {
+    const code = o.benefitSnapshot?.voucher?.couponCode ?? o.couponCode;
+    return isMemberCode(code) || code === 'MEMBER10'
+      ? Math.min(o.discount, Number(o.benefitSnapshot?.voucher?.discountVnd ?? 0))
+      : 0;
+  });
   return {
     orders: delivered.length,
     soldUnits: sum(delivered, (o) => sum(o.items, (i) => i.quantity)),

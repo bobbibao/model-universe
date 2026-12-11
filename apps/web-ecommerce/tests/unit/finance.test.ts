@@ -212,6 +212,11 @@ describe('management finance in integer VND', () => {
     expect(result.series).toHaveLength(3);
     expect(result.series.every((r) => r.netRevenueVnd === 0)).toBe(true);
   });
+  it('draws quiet days as zero profit so the trend line shows the day that sold', () => {
+    const result = buildFinanceReport(data({ expenses: [] }), '2026-10-10', '2026-10-13');
+    expect(result.series.map((r) => r.profitVnd)).toEqual([0, 0, result.current.profitVnd, 0]);
+    expect(result.current.profitVnd).toBeGreaterThan(0);
+  });
   it('refuses profit if order lines do not reconcile with merchandise subtotal', () => {
     expect(calculate(data({ orders: [order({ subtotal: 999999 })] })).profitVnd).toBeNull();
   });
