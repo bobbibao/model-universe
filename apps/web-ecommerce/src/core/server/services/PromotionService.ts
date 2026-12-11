@@ -580,8 +580,8 @@ export default class PromotionService {
       })),
       {
         code: 'MEMBER-MONTHLY',
-        title: 'Mã thành viên hằng tháng',
-        description: 'Giảm 10% (giá thành viên), mỗi thành viên nhận 1 mã mỗi tháng.',
+        title: 'Ưu đãi thành viên',
+        description: 'Giảm 10% (giá thành viên) cho mọi thành viên, dùng cho mọi đơn hàng.',
         discountPercent: 10,
         benefitType: 'discount' as const,
         maxShippingVnd: null,

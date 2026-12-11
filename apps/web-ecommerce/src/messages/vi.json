@@ -791,7 +791,7 @@
     "savedPercent": "Tiết kiệm {amount} ({percent}%)",
     "memberHint": {
       "guest": "Đăng nhập để có giá thành viên, tiết kiệm {amount}",
-      "other": "Chọn mã thành viên tháng này để tiết kiệm {amount}"
+      "other": "Chọn mã thành viên để tiết kiệm {amount}"
     },
     "mobileTotal": "Tổng ({count} món)",
     "savedShort": "Tiết kiệm {percent}%"
@@ -2141,7 +2141,7 @@
     "kind": "Loại mã",
     "kinds": {
       "standard": "Mã thường",
-      "member_template": "Mẫu voucher thành viên hằng tháng"
+      "member_template": "Mẫu mã thành viên (áp dụng cho mọi thành viên)"
     },
     "cartType": "Loại giỏ",
     "cartTypes": {
@@ -2935,9 +2935,9 @@
   },
   "vouchers": {
     "wallet": "Ví voucher của bạn",
-    "monthlyTitle": "Voucher thành viên {percent}% tháng này",
+    "monthlyTitle": "Voucher thành viên {percent}%",
     "monthlyTerms": "Đơn từ {minimum}, hết hạn {expires}. Không cộng dồn với mã giảm tiền khác.",
-    "monthlyClaim": "Nhận mã tháng này",
+    "monthlyClaim": "Nhận mã thành viên",
     "monthlyClaimed": "Đã nhận mã {code}.",
     "best": "Dùng mã tốt nhất: {code} (giảm {amount})",
     "noVouchers": "Bạn chưa có voucher nào dùng được.",
@@ -3721,8 +3721,8 @@
     "hunt": "Săn thêm mã giảm giá & freeship",
     "codePlaceholder": "Nhập mã voucher",
     "apply": "Áp dụng",
-    "monthlyTitle": "Mã thành viên {percent}% tháng này",
-    "monthlyText": "Miễn phí cho thành viên, 1 mã mỗi tháng.",
+    "monthlyTitle": "Mã thành viên {percent}%",
+    "monthlyText": "Có sẵn cho mọi thành viên, dùng cho mọi đơn hàng.",
     "claim": "Nhận",
     "empty": "Bạn chưa có voucher loại này.",
     "unusable": "Chưa dùng được cho đơn này",

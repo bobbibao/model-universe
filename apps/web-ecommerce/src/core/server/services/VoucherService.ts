@@ -96,6 +96,11 @@ export const assertVoucherBudget = (coupon: CouponModel, discountVnd: number) =>
 };
 
 // End of the current month in Vietnam, as an instant.
+export const MEMBER_CODE_TITLE = 'Ưu đãi thành viên';
+export const MEMBER_CODE_DESCRIPTION =
+  'Mã dành cho mọi thành viên, tự có sẵn trong ví và dùng được cho mọi đơn hàng, không giới hạn số lần.';
+export const memberCodeFor = (userId: number) => `MEMBER-${userId}`;
+
 export const endOfVnMonth = (now: Date) => {
   const local = new Date(now.getTime() + VN_OFFSET_MS);
   return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth() + 1, 1) - VN_OFFSET_MS - 1);
@@ -161,13 +166,76 @@ export default class VoucherService {
     );
   }
 
+  // Every customer account always holds one member code (`MEMBER-<user id>`): issued automatically, usable on every
+  // order without a usage limit, valid as long as the member template is (ensureStandingOffers renews it). Its terms
+  // follow the template, so an admin edit of the member offer reaches every member. Staff accounts get none.
+  async ensureMemberCode(userId: number) {
+    const user = await UserModel.findByPk(userId);
+    if (!user?.isActive || user.role !== 'USER') return null;
+    const template = await this.activeTemplate();
+    const code = memberCodeFor(userId);
+    const current = await CouponModel.findOne({ where: { code } });
+    if (!template) {
+      if (current?.isActive) await current.update({ isActive: false });
+      return null;
+    }
+    const terms = {
+      title: MEMBER_CODE_TITLE,
+      description: MEMBER_CODE_DESCRIPTION,
+      discountPercent: template.discountPercent,
+      usageLimit: null,
+      expirationDate: template.expirationDate,
+      isActive: true,
+      minOrderVnd: template.minOrderVnd,
+      templateId: template.id,
+      profitGuard: template.profitGuard,
+      maxDiscountVnd: template.maxDiscountVnd ?? null,
+      eligibleSkus: template.eligibleSkus ?? null,
+      excludedSkus: template.excludedSkus ?? null,
+      cartType: template.cartType,
+    };
+    const differs = (row: CouponModel) =>
+      (Object.keys(terms) as (keyof typeof terms)[]).some((key) => {
+        const value = row.get(key) as unknown, wanted = terms[key] as unknown;
+        return value instanceof Date || wanted instanceof Date
+          ? new Date(value as Date).getTime() !== new Date(wanted as Date).getTime()
+          : JSON.stringify(value ?? null) !== JSON.stringify(wanted ?? null);
+      });
+    if (current && !differs(current)) return current;
+    return DatabaseProvider.getInstance().transaction(async (transaction) => {
+      // One writer per member: concurrent first visits issue the code once.
+      await UserModel.findByPk(userId, { transaction, lock: transaction.LOCK.UPDATE });
+      const row = await CouponModel.findOne({ where: { code }, transaction });
+      if (row) {
+        if (differs(row)) await row.update(terms, { transaction });
+        return row;
+      }
+      const now = this.now();
+      // The member code replaces the earlier monthly codes; one 10% member code is listed, not two.
+      await CouponModel.update(
+        { isActive: false },
+        { where: { ownerUserId: userId, kind: 'member', code: { [Op.ne]: code }, isActive: true }, transaction },
+      );
+      return CouponModel.create(
+        {
+          ...terms,
+          code,
+          startDate: now,
+          source: 'member',
+          kind: 'member',
+          ownerUserId: userId,
+          policySnapshot: { ruleVersion: VOUCHER_RULE_VERSION, templateId: template.id, issuedAt: now.toISOString() },
+        },
+        { transaction },
+      );
+    });
+  }
+
   async wallet(userId: number) {
     const user = await UserModel.findByPk(userId);
     if (!user?.isActive) throw HttpError.forbidden();
     // Match issuance eligibility: staff can browse the storefront without receiving customer-only codes.
-    const template = user.role === 'USER' ? await this.activeTemplate() : null;
-    const monthCode = template ? `M${vnMonthKey(this.now())}-${userId}` : null;
-    const claimed = monthCode ? await CouponModel.findOne({ where: { code: monthCode } }) : null;
+    const member = await this.ensureMemberCode(userId);
     const coupons = await this.usable(userId);
     return {
       ruleVersion: VOUCHER_RULE_VERSION,
@@ -175,56 +243,29 @@ export default class VoucherService {
         const plain = coupon.get({ plain: true }) as Record<string, unknown>;
         return Object.fromEntries(walletFields.map((field) => [field, plain[field] ?? null]));
       }),
-      monthly: template
+      // The member code is always held, so there is nothing to claim (kept for clients that still read it).
+      monthly: member
         ? {
-            available: !claimed,
-            code: claimed?.code ?? null,
-            discountPercent: template.discountPercent,
-            minOrderVnd: template.minOrderVnd,
-            maxDiscountVnd: template.maxDiscountVnd ?? null,
-            expiresAt: endOfVnMonth(this.now()).toISOString(),
+            available: false,
+            code: member.code,
+            discountPercent: member.discountPercent,
+            minOrderVnd: member.minOrderVnd,
+            maxDiscountVnd: member.maxDiscountVnd ?? null,
+            expiresAt: new Date(member.expirationDate).toISOString(),
           }
         : null,
     };
   }
 
-  // Issues this month's member code from the active template, once per member per month (a copy: later template edits
-  // never change an issued code).
+  // Kept for older clients: the member code is issued automatically; this only refuses staff accounts and reports
+  // when no member offer runs.
   async claimMonthly(userId: number) {
-    await DatabaseProvider.getInstance().transaction(async (transaction) => {
-      const user = await UserModel.findByPk(userId, { transaction, lock: transaction.LOCK.UPDATE });
-      if (!user?.isActive) throw HttpError.forbidden();
-      if (user.role !== 'USER') throw new HttpError(403, 'Use a customer account to receive member vouchers.', undefined, 'MEMBER_CUSTOMER_ACCOUNT_REQUIRED');
-      const template = await this.activeTemplate(transaction);
-      if (!template) throw HttpError.conflict('No member voucher is offered this month.', 'MEMBER_VOUCHER_UNAVAILABLE');
-      const now = this.now(), code = `M${vnMonthKey(now)}-${userId}`;
-      if (await CouponModel.findOne({ where: { code }, transaction })) return;
-      const expirationDate = new Date(Math.min(endOfVnMonth(now).getTime(), new Date(template.expirationDate).getTime()));
-      await CouponModel.create(
-        {
-          code,
-          title: template.title,
-          description: template.description,
-          discountPercent: template.discountPercent,
-          usageLimit: 1,
-          startDate: now,
-          expirationDate,
-          isActive: true,
-          minOrderVnd: template.minOrderVnd,
-          source: 'member',
-          kind: 'member',
-          ownerUserId: userId,
-          templateId: template.id,
-          profitGuard: template.profitGuard,
-          maxDiscountVnd: template.maxDiscountVnd,
-          eligibleSkus: template.eligibleSkus,
-          excludedSkus: template.excludedSkus,
-          cartType: template.cartType,
-          policySnapshot: { ruleVersion: VOUCHER_RULE_VERSION, templateId: template.id, issuedAt: now.toISOString() },
-        },
-        { transaction },
-      );
-    });
+    const user = await UserModel.findByPk(userId);
+    if (!user?.isActive) throw HttpError.forbidden();
+    if (user.role !== 'USER')
+      throw new HttpError(403, 'Use a customer account to receive member vouchers.', undefined, 'MEMBER_CUSTOMER_ACCOUNT_REQUIRED');
+    if (!(await this.ensureMemberCode(userId)))
+      throw HttpError.conflict('No member voucher is offered now.', 'MEMBER_VOUCHER_UNAVAILABLE');
     return this.wallet(userId);
   }
 
@@ -279,6 +320,7 @@ export default class VoucherService {
       .map((code) => normalizeCouponCode(code))
       .filter(Boolean)
       .slice(0, 5);
+    await this.ensureMemberCode(userId);
     const coupons = await this.usable(userId, typed);
     const balances = await this.balances(userId);
     const rank = rankBenefitFor(balances.lifetime);

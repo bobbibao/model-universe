@@ -791,7 +791,7 @@
     "savedPercent": "You save {amount} ({percent}%)",
     "memberHint": {
       "guest": "Sign in for the member price: save {amount}",
-      "other": "Choose this month's member code to save {amount}"
+      "other": "Choose your member code to save {amount}"
     },
     "mobileTotal": "Total ({count} items)",
     "savedShort": "Saved {percent}%"
@@ -2141,7 +2141,7 @@
     "kind": "Code type",
     "kinds": {
       "standard": "Standard code",
-      "member_template": "Monthly member voucher template"
+      "member_template": "Member code template (applies to every member)"
     },
     "cartType": "Cart type",
     "cartTypes": {
@@ -2935,9 +2935,9 @@
   },
   "vouchers": {
     "wallet": "Your vouchers",
-    "monthlyTitle": "This month’s {percent}% member voucher",
+    "monthlyTitle": "{percent}% member voucher",
     "monthlyTerms": "Orders from {minimum}, expires {expires}. Cannot be combined with another money-off code.",
-    "monthlyClaim": "Get this month’s code",
+    "monthlyClaim": "Get your member code",
     "monthlyClaimed": "Code {code} received.",
     "best": "Use the best code: {code} (saves {amount})",
     "noVouchers": "You have no usable vouchers.",
@@ -3721,8 +3721,8 @@
     "hunt": "Collect more vouchers",
     "codePlaceholder": "Enter a voucher code",
     "apply": "Apply",
-    "monthlyTitle": "{percent}% member code this month",
-    "monthlyText": "Free for members, one code a month.",
+    "monthlyTitle": "{percent}% member code",
+    "monthlyText": "Held by every member, usable on every order.",
     "claim": "Get it",
     "empty": "You have no vouchers of this kind yet.",
     "unusable": "Not usable on this order",

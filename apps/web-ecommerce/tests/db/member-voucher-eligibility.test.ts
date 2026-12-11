@@ -52,10 +52,9 @@ describe('monthly member voucher eligibility', () => {
     expect(denied.body.errorCode).toBe('MEMBER_CUSTOMER_ACCOUNT_REQUIRED');
   });
 
-  it('advertises the customer offer and issues one owned code even when claims race or retry', async () => {
-    expect((await vouchers.wallet(customer.id)).monthly?.available).toBe(true);
-    const [first, second] = await Promise.all([vouchers.claimMonthly(customer.id), vouchers.claimMonthly(customer.id)]);
-    expect(first.monthly).toMatchObject({ available: false, discountPercent: 10 });
+  it('gives every customer one owned member code without a claim, even when requests race or retry', async () => {
+    const [first, second] = await Promise.all([vouchers.claimMonthly(customer.id), vouchers.wallet(customer.id)]);
+    expect(first.monthly).toMatchObject({ available: false, discountPercent: 10, code: `MEMBER-${customer.id}` });
     expect(second.monthly?.code).toBe(first.monthly?.code);
     expect((await vouchers.claimMonthly(customer.id)).monthly?.code).toBe(first.monthly?.code);
     expect(await CouponModel.count({ where: { ownerUserId: customer.id, kind: 'member' } })).toBe(1);

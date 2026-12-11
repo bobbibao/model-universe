@@ -137,7 +137,7 @@ const Cart = () => {
     .reduce((sum, entry) => sum + (entry.line?.lineTotal || 0), 0);
   const hasPartnerItems = entries.some((entry) => !!entry.line?.product?.partnerId);
   // What the member price saves on the shop's items outside a sale: R − S per unit (the member code, 10% of R).
-  // A signed-in customer who already spent this month's member code is not told to choose it.
+  // A signed-in customer whose member code does not apply is not told to choose it.
   const [memberCodeUsable, setMemberCodeUsable] = useState(true);
   const memberSavingVnd = entries.reduce((sum, { item, line }) => {
     const product = line?.product;

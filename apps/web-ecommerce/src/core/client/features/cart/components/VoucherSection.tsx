@@ -22,7 +22,7 @@ interface Props {
   onCoupon: (coupon: CouponPreview | null) => void;
   onFreeship: (coupon: CouponPreview | null) => void;
   quote?: CartQuote;
-  // Whether this month's member code can still be used on this cart (not yet spent on another order).
+  // Whether the member code can be used on this cart.
   onMemberCode?: (usable: boolean) => void;
 }
 
@@ -71,8 +71,7 @@ export default function VoucherSection({
     try {
       const request = { ...(JSON.parse(signature) as { items: Props['items']; shippingFeeVnd: number }), codes: typed };
       let [evaluation, wallet] = await Promise.all([Api.post('/vouchers/evaluate', request), Api.get('/vouchers')]);
-      // Every member gets the member price: this month's member code (MEMBER10) is claimed for them once, then the
-      // best code is applied as usual.
+      // Every member holds the member code (issued by the server); older servers may still offer a claim.
       if (user?.role === 'USER' && wallet.data.monthly?.available && !claimedMonthly.current) {
         claimedMonthly.current = true;
         await Api.post('/vouchers/monthly').catch(() => undefined);

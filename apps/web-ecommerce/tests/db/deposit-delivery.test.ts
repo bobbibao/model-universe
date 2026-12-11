@@ -767,7 +767,7 @@ describe('deposit delivery and smart vouchers on disposable PostgreSQL', () => {
     expect(evaluation.best?.code).toBe('GUARD25CAP');
   });
 
-  it('monthly member code: issued once per month as an immutable copy, reminded before expiry', async () => {
+  it('member code: every member always holds one, usable on every order, following the member template', async () => {
     const coupons = new CouponService(),
       vouchers = new VoucherService();
     const start = new Date(Date.now() - 86_400_000).toISOString(),
@@ -785,12 +785,28 @@ describe('deposit delivery and smart vouchers on disposable PostgreSQL', () => {
     await expect(
       place({ couponCode: 'MEMBER10TPL', fulfillmentMethod: 'COURIER_COD', deliveryAddress: address }),
     ).rejects.toMatchObject({ statusCode: 400 });
-    const first = await vouchers.claimMonthly(userId);
-    const again = await vouchers.claimMonthly(userId);
+    // Issued without a claim, once, even when the wallet and the cart ask at the same time.
+    const [first, again] = await Promise.all([vouchers.wallet(userId), vouchers.wallet(userId)]);
+    expect(first.monthly).toMatchObject({ available: false, code: `MEMBER-${userId}`, discountPercent: 10 });
     expect(again.monthly?.code).toBe(first.monthly?.code);
-    const code = (await CouponModel.findOne({ where: { ownerUserId: userId, kind: 'member' } }))!;
-    expect(code).toMatchObject({ discountPercent: 10, profitGuard: true, usageLimit: 1 });
+    expect((await vouchers.claimMonthly(userId)).monthly?.code).toBe(first.monthly?.code);
+    expect(await CouponModel.count({ where: { ownerUserId: userId, kind: 'member', isActive: true } })).toBe(1);
+    const code = (await CouponModel.findOne({ where: { code: `MEMBER-${userId}` } }))!;
+    expect(code).toMatchObject({ discountPercent: 10, profitGuard: true, usageLimit: null });
+    expect(new Date(code.expirationDate).getTime()).toBe(new Date(end).getTime());
     await expect(coupons.update(code.id, { title: 'changed' })).rejects.toMatchObject({ statusCode: 409 });
+    // Never used up: the same code on two orders in a row, and it is still offered afterwards.
+    const one = await place({ couponCode: code.code, fulfillmentMethod: 'COURIER_COD', deliveryAddress: address });
+    const two = await place({ couponCode: code.code, fulfillmentMethod: 'COURIER_COD', deliveryAddress: address });
+    expect(one.discount).toBeGreaterThan(0);
+    expect(two.discount).toBe(one.discount);
+    expect((await vouchers.wallet(userId)).vouchers.some((voucher) => voucher.code === code.code)).toBe(true);
+    await orders.cancelForUser(userId, one.id, { reason: 'changed_mind' });
+    await orders.cancelForUser(userId, two.id, { reason: 'changed_mind' });
+    // An edit of the member offer reaches every member's code.
+    await CouponModel.update({ minOrderVnd: 300_000 }, { where: { code: 'MEMBER10TPL' } });
+    await vouchers.wallet(userId);
+    expect((await CouponModel.findByPk(code.id))!.minOrderVnd).toBe(300_000);
     await code.update({ expirationDate: new Date(Date.now() + 20 * 3600_000) });
     expect(await vouchers.runExpiryReminders()).toBeGreaterThanOrEqual(1);
     expect(await vouchers.runExpiryReminders()).toBe(0);
