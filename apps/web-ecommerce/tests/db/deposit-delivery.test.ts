@@ -234,6 +234,10 @@ describe('deposit delivery and smart vouchers on disposable PostgreSQL', () => {
     };
     const token = 'fixture-superai-webhook-token';
     await expect(fulfillment.superAiWebhook('wrong-token', body)).rejects.toMatchObject({ statusCode: 401 });
+    // SuperAI's registration checks (a GET, or a POST without an order code) succeed with the right token only.
+    expect(fulfillment.superAiWebhookCheck(token)).toEqual({ ok: true });
+    expect(() => fulfillment.superAiWebhookCheck('wrong-token')).toThrow();
+    expect(await fulfillment.superAiWebhook(token, {})).toMatchObject({ recorded: false });
     await fulfillment.superAiWebhook(token, body);
     await fulfillment.superAiWebhook(token, body);
     expect(

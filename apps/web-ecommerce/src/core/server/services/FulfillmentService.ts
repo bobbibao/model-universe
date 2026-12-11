@@ -859,10 +859,17 @@ export default class FulfillmentService {
   // SuperAI webhook (order status callback). SuperAI does not sign it: the URL carries our secret token, and for a live
   // waybill the status is read back from SuperAI's API rather than trusted from the body. Deduplicated by order code,
   // status and update time. Answers 200 for unknown orders so SuperAI does not retry them.
+  // The registration check: the right token answers 200, anything else 401.
+  superAiWebhookCheck(token: unknown) {
+    if (!SuperAi.verifySuperAiWebhook(token)) throw HttpError.unauthorized('Invalid carrier webhook token.');
+    return { ok: true };
+  }
+
   async superAiWebhook(token: unknown, body: Record<string, unknown>) {
     if (!SuperAi.verifySuperAiWebhook(token)) throw HttpError.unauthorized('Invalid carrier webhook token.');
     const code = asTrimmedString(body.code);
-    if (!code) throw HttpError.badRequest('code is required.');
+    // A delivery without an order code is SuperAI's test call when the address is registered: accept it, record nothing.
+    if (!code) return { recorded: false, reason: 'no order code' };
     Logger.INFO(`SuperAI webhook ${asTrimmedString(body.type)} ${code}: ${asTrimmedString(body.status)}`);
     const shipment = await OrderShipmentModel.findOne({ where: { trackingNumber: code, carrier: 'SUPERAI' } });
     if (!shipment) return { recorded: false, reason: 'unknown order' };

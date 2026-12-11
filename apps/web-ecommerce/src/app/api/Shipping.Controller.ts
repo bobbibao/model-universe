@@ -120,6 +120,16 @@ export default class ShippingController extends ApiBaseController {
     }
   }
 
+  // SuperAI checks the address when it is registered: a GET (or HEAD) answers 200 when the token is right.
+  @Get('/superai/webhook')
+  async superAiWebhookCheck(req: Request, res: Response) {
+    try {
+      return res.json(this.fulfillment.superAiWebhookCheck(req.query.token));
+    } catch (error) {
+      return this.handleError(res, error, 'SuperAI webhook check');
+    }
+  }
+
   @Post('/superai/webhook')
   async superAiWebhook(req: Request, res: Response) {
     try {
