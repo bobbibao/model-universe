@@ -1,5 +1,6 @@
 'use client';
 
+import { lockPageScroll } from '@/shared/client/utils/scrollLock';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
@@ -36,8 +37,7 @@ const Modal = ({
   useEffect(() => {
     if (!open) return;
     const previousFocus = returnFocusRef?.current || (document.activeElement as HTMLElement | null);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockPageScroll();
     const focusable = () =>
       Array.from(
         dialog.current?.querySelectorAll<HTMLElement>(
@@ -65,7 +65,7 @@ const Modal = ({
     document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = previousOverflow;
+      unlock();
       previousFocus?.focus();
     };
   }, [open, returnFocusRef]);

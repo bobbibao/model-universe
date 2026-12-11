@@ -1,5 +1,6 @@
 'use client';
 
+import { lockPageScroll } from '@/shared/client/utils/scrollLock';
 import { useLayoutEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import Link from '@/i18n/navigation';
@@ -16,9 +17,8 @@ export default function AssistantPanel() {
     const previous = document.activeElement as HTMLElement | null;
     const el = panel.current;
     el?.querySelector<HTMLTextAreaElement>('textarea')?.focus();
-    const oldOverflow = document.body.style.overflow;
     const mobile = window.matchMedia('(max-width: 639px)').matches;
-    if (mobile) document.body.style.overflow = 'hidden';
+    const unlock = mobile ? lockPageScroll() : undefined;
     const keydown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close.current();
       if (e.key !== 'Tab' || !el) return;
@@ -39,7 +39,7 @@ export default function AssistantPanel() {
     el?.addEventListener('keydown', keydown);
     return () => {
       el?.removeEventListener('keydown', keydown);
-      if (mobile) document.body.style.overflow = oldOverflow;
+      unlock?.();
       previous?.focus();
     };
   }, []);

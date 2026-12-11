@@ -1,5 +1,6 @@
 'use client';
 
+import { lockPageScroll } from '@/shared/client/utils/scrollLock';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { usePathname } from '@/i18n/navigation';
@@ -18,8 +19,7 @@ export default function DefaultLayout({ children }: { children: React.ReactNode 
   useEffect(() => {
     if (!sidebarOpen) return;
     const menuTrigger = document.querySelector<HTMLButtonElement>('.admin-menu-trigger');
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockPageScroll();
     const sidebar = document.getElementById('sidebar');
     const controls = () =>
       Array.from(
@@ -50,7 +50,7 @@ export default function DefaultLayout({ children }: { children: React.ReactNode 
     breakpoint.addEventListener('change', resize);
     return () => {
       cancelAnimationFrame(focusFrame);
-      document.body.style.overflow = previousOverflow;
+      unlock();
       document.removeEventListener('keydown', keydown);
       breakpoint.removeEventListener('change', resize);
       menuTrigger?.focus();

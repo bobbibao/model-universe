@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 import { useLocale } from 'next-intl';
+import { usePathname } from 'next/navigation';
+import { pageScrollLocked } from '@/shared/client/utils/scrollLock';
 
 /** A floating handle for the native document scroll; it never intercepts wheel or touch. */
 export default function BrandedScrollbar() {
@@ -10,6 +12,18 @@ export default function BrandedScrollbar() {
   const thumb = useRef<HTMLDivElement>(null);
   const geometry = useRef({ travel: 0, max: 0 });
   const drag = useRef<{ pointer: number; startY: number; startScroll: number } | undefined>(undefined);
+  const pathname = usePathname();
+
+  // A new page never starts frozen: a lock left behind by a dialog of the previous page is cleared once the new page
+  // has mounted (its own dialogs lock again through lockPageScroll).
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      if (!pageScrollLocked() && document.body.style.overflow === 'hidden') document.body.style.overflow = '';
+      if (!pageScrollLocked() && document.documentElement.style.overflow === 'hidden')
+        document.documentElement.style.overflow = '';
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pathname]);
 
   useEffect(() => {
     const element = rail.current!;

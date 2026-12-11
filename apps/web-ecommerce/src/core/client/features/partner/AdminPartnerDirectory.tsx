@@ -1,5 +1,6 @@
 'use client';
 
+import { lockPageScroll } from '@/shared/client/utils/scrollLock';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from '@/i18n/navigation';
@@ -339,11 +340,10 @@ function PartnerReviewDrawer({
     panel.current?.focus();
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockPageScroll();
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = overflow;
+      unlock();
     };
   }, [onClose]);
 

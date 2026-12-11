@@ -112,7 +112,6 @@ export default function OrderDetail() {
       <Breadcrumb pageName={checkout('orderNumber', { id: order.id })} />
       <header className="mu-panel order-head">
         <div className="order-head-main">
-          <p className="order-head-kicker">Đơn hàng</p>
           <div className="order-head-title">
             <h1>{checkout('orderNumber', { id: order.id })}</h1>
             <OrderStatusBadge status={order.status} />

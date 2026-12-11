@@ -1,4 +1,5 @@
 'use client';
+import { lockPageScroll } from '@/shared/client/utils/scrollLock';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 
 export interface FinanceDialogProps {
@@ -32,18 +33,10 @@ export default function FinanceDialog({
     }
 
     // Scroll lock on body to prevent page scrolling behind dialog
-    const originalOverflow = document.body.style.overflow;
-    const originalPaddingRight = document.body.style.paddingRight;
-    const scrollBarWidth = window.innerWidth - document.documentElement.clientWidth;
-
-    document.body.style.overflow = 'hidden';
-    if (scrollBarWidth > 0) {
-      document.body.style.paddingRight = `${scrollBarWidth}px`;
-    }
+    const unlock = lockPageScroll({ keepScrollbarGap: true });
 
     return () => {
-      document.body.style.overflow = originalOverflow;
-      document.body.style.paddingRight = originalPaddingRight;
+      unlock();
       if (dialog?.open) {
         dialog.close();
       }

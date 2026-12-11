@@ -1,5 +1,6 @@
 'use client';
 
+import { lockPageScroll } from '@/shared/client/utils/scrollLock';
 import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import AdminIcon from '@/components/Admin/AdminIcon';
@@ -68,12 +69,11 @@ export default function ServiceMediaGallery({
       if (e.key === 'ArrowLeft') handlePrev();
     };
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockPageScroll();
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      unlock();
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [activeIndex, handleClose, handleNext, handlePrev]);

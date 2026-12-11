@@ -1,5 +1,6 @@
 'use client';
 
+import { lockPageScroll } from '@/shared/client/utils/scrollLock';
 import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import './store-dialog.css';
@@ -32,10 +33,9 @@ export default function StoreDialog({
     const dialog = ref.current;
     if (!dialog) return;
     if (!dialog.open) dialog.showModal();
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockPageScroll();
     return () => {
-      document.body.style.overflow = overflow;
+      unlock();
       if (dialog.open) dialog.close();
     };
   }, []);
