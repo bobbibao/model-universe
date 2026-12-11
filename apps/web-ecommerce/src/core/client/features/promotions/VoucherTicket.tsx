@@ -7,6 +7,7 @@ import PromoIcon from '@/components/PromoIcon';
 import { useCountdown } from '@/components/PriceTag';
 import { formatVND } from '@/shared/server/utils/utils';
 import type { VoucherDrop } from '@/core/client/api/Promotion';
+import { VoucherTermsModal } from './VoucherTerms';
 
 const short = (vnd: number) => (vnd >= 1_000_000 ? `${vnd / 1_000_000}TR` : `${Math.round(vnd / 1000)}K`);
 
@@ -25,6 +26,7 @@ export default function VoucherTicket({
     tiers = useTranslations('tiers'),
     locale = useLocale();
   const [copied, setCopied] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
   const opensIn = useCountdown(new Date(drop.startsAt).getTime() > Date.now() ? drop.startsAt : null);
   const freeship = drop.benefitType === 'freeship';
   const value = freeship
@@ -83,6 +85,11 @@ export default function VoucherTicket({
               }),
             })}
           </span>
+          {drop.terms && (
+            <button type="button" className="voucher-terms-link" onClick={() => setTermsOpen(true)}>
+              {t('terms')}
+            </button>
+          )}
         </p>
       </div>
       <div className="voucher-action">
@@ -104,6 +111,15 @@ export default function VoucherTicket({
           </button>
         )}
       </div>
+      {drop.terms && (
+        <VoucherTermsModal
+          open={termsOpen}
+          title={drop.title}
+          code={drop.code}
+          terms={drop.terms}
+          onClose={() => setTermsOpen(false)}
+        />
+      )}
     </article>
   );
 }

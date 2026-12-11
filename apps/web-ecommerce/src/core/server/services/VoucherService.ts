@@ -2,7 +2,8 @@ import { isRetiredTimedCoupon } from '../../../shared/retired-promotions';
 import { Op, Transaction } from 'sequelize';
 import VoucherClaimModel from '../database/client/models/VoucherClaim.Model';
 import LoyaltyLedgerModel from '../database/client/models/LoyaltyLedger.Model';
-import { evaluateCheckout } from '../../../shared/promotions';
+import { evaluateCheckout, tierAtLeast } from '../../../shared/promotions';
+import { buildVoucherTerms, termsSkus, TIER_NAMES, type VoucherTerms } from '../../../shared/voucher-terms';
 import {
   appliedProfitVnd,
   DEFAULT_PROFIT_POLICY,
@@ -73,6 +74,21 @@ export const couponPricingLines = (
         quantity: line.quantity,
       };
     });
+
+// The terms ("Thể lệ") of each coupon, keyed by coupon id, with the products its SKU limits name.
+export const voucherTermsFor = async (coupons: CouponModel[]): Promise<Map<number, VoucherTerms>> => {
+  const skus = termsSkus(coupons);
+  const rows = skus.length ? await ProductModel.findAll({ where: { sku: skus }, attributes: ['id', 'name', 'sku'] }) : [];
+  const bySku = new Map(rows.map((row) => [row.sku, { id: row.id, name: row.name }]));
+  return new Map(coupons.map((coupon) => [coupon.id, buildVoucherTerms(coupon, bySku)]));
+};
+
+// Refusals thrown by the usability check whose message is not written for customers, by error code.
+const CUSTOMER_REASONS: Record<string, string> = {
+  BENEFIT_CONFLICT: 'Mã chỉ áp dụng cho sản phẩm do shop bán; sản phẩm ký gửi hoặc của đối tác không được tính.',
+  REWARD_UNAVAILABLE: 'Mã này đang được giữ cho một đơn khác hoặc đã được dùng.',
+  NOT_FOUND: 'Mã này không thuộc tài khoản của bạn.',
+};
 
 export const assertVoucherBudget = (coupon: CouponModel, discountVnd: number) => {
   if (coupon.budgetVnd !== null && coupon.budgetVnd !== undefined && coupon.budgetUsedVnd + discountVnd > coupon.budgetVnd)
@@ -220,7 +236,11 @@ export default class VoucherService {
 
   // The customer's rank benefit (from lifetime points), which tops up one main voucher.
   private async rank(userId: number) {
-    return rankBenefitFor(loyaltyBalances(await LoyaltyLedgerModel.findAll({ where: { userId } })).lifetime);
+    return rankBenefitFor((await this.balances(userId)).lifetime);
+  }
+
+  private async balances(userId: number) {
+    return loyaltyBalances(await LoyaltyLedgerModel.findAll({ where: { userId } }));
   }
 
   // One owned or public code on these lines under the checkout rules (src/shared/promotions.ts): its own discount, the
@@ -260,7 +280,34 @@ export default class VoucherService {
       .filter(Boolean)
       .slice(0, 5);
     const coupons = await this.usable(userId, typed);
-    const rank = await this.rank(userId);
+    const balances = await this.balances(userId);
+    const rank = rankBenefitFor(balances.lifetime);
+    const terms = await voucherTermsFor(coupons);
+    // What the code's own scope adds up to: shop products inside its SKU limits, at the price charged (as the rules).
+    const scopedSubtotal = (coupon: CouponModel) =>
+      priced
+        .filter(
+          (line) =>
+            !line.partnerId &&
+            (!coupon.eligibleSkus?.length || coupon.eligibleSkus.includes(line.sku ?? '')) &&
+            !coupon.excludedSkus?.includes(line.sku ?? ''),
+        )
+        .reduce((sum, line) => sum + line.salePrice * line.quantity, 0);
+    // The specific reason a code does not apply, in the customer's words, with what would make it apply.
+    const explain = (coupon: CouponModel, refusal: string | null, fallback: string) => {
+      const subtotal = scopedSubtotal(coupon);
+      if (refusal === 'MINIMUM_ORDER' || (coupon.minOrderVnd > 0 && subtotal < coupon.minOrderVnd)) {
+        const scoped = !!(coupon.eligibleSkus?.length || coupon.excludedSkus?.length);
+        return `Mua thêm ${formatVND(Math.max(0, coupon.minOrderVnd - subtotal))} ${scoped ? 'sản phẩm thuộc phạm vi áp dụng' : 'sản phẩm của shop'} để dùng mã (đơn tối thiểu ${formatVND(coupon.minOrderVnd)}).`;
+      }
+      if (refusal === 'CART_TYPE')
+        return coupon.cartType === 'single'
+          ? 'Mã chỉ áp dụng khi giỏ có đúng 1 loại sản phẩm được áp dụng.'
+          : 'Mã chỉ áp dụng khi giỏ có từ 2 loại sản phẩm được áp dụng khác nhau trở lên.';
+      if (refusal === 'SKU_INELIGIBLE' && (coupon.eligibleSkus?.length || coupon.excludedSkus?.length))
+        return 'Giỏ hàng chưa có sản phẩm nào thuộc phạm vi áp dụng của mã. Xem thể lệ để biết sản phẩm được áp dụng.';
+      return fallback;
+    };
     const options = coupons.map((coupon) => {
       const freeship = coupon.benefitType === 'freeship';
       let discountVnd = 0,
@@ -269,10 +316,15 @@ export default class VoucherService {
         rankReason: string | null = null,
         status: string | null = null;
       try {
+        if (!tierAtLeast(balances.tier.name, coupon.minTier))
+          throw HttpError.conflict(
+            `Mã dành cho hạng ${TIER_NAMES[coupon.minTier!] ?? coupon.minTier} trở lên (hạng của bạn: ${TIER_NAMES[balances.tier.name] ?? balances.tier.name}).`,
+            'VOUCHER_TIER',
+          );
         const result = this.evaluateCode(coupon, priced, rank, shippingFeeVnd, userId, policy);
         const refusal = freeship ? result.freeshipRefusal : result.voucherRefusal;
         if (refusal) {
-          reason = BENEFIT_MESSAGES[refusal];
+          reason = explain(coupon, refusal, BENEFIT_MESSAGES[refusal]);
           status = 'VOUCHER_INVALID';
         } else {
           discountVnd = freeship ? result.shippingDiscountVnd : result.voucherDiscountVnd;
@@ -281,7 +333,10 @@ export default class VoucherService {
           if (rank && !freeship && result.rankRefusal) rankReason = RANK_REFUSAL_MESSAGE;
         }
       } catch (error) {
-        reason = (error as Error).message;
+        const code = (error as HttpError).code;
+        reason =
+          (code && CUSTOMER_REASONS[code]) ||
+          (code === 'VOUCHER_TIER' ? (error as Error).message : explain(coupon, null, (error as Error).message));
         status = freeship ? null : 'VOUCHER_INVALID';
       }
       return {
@@ -300,7 +355,8 @@ export default class VoucherService {
         rankDiscountVnd,
         rankReason,
         eligible: !reason && discountVnd + rankDiscountVnd > 0,
-        reason,
+        reason: reason ?? (discountVnd + rankDiscountVnd > 0 ? null : 'Mã chưa giảm được gì cho giỏ hàng hiện tại.'),
+        terms: terms.get(coupon.id)!,
       };
     });
     const best = options

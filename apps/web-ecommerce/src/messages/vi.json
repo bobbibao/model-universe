@@ -3655,7 +3655,8 @@
     "rowSpend": "Chi tiêu tương đương",
     "rules": "Mỗi đơn dùng 1 mã giảm giá và có thể được giảm thêm theo hạng trên cùng giá niêm yết, cùng 1 mã freeship. Điểm không trừ như tiền: đổi điểm lấy voucher trong ví thành viên. Ưu đãi áp dụng cho hàng của shop; nếu mã hoặc ưu đãi hạng không dùng được cho giỏ, giỏ hàng sẽ ghi rõ.",
     "rowRank": "Giảm thêm cùng một mã",
-    "rankCell": "{percent}% · tối đa {cap}"
+    "rankCell": "{percent}% · tối đa {cap}",
+    "terms": "Thể lệ"
   },
   "homePromotions": {
     "bannerLabel": "Chương trình nổi bật",
@@ -3743,7 +3744,8 @@
     "rankShort": "Hạng {tier} +{percent}%",
     "rankOff": "Không áp dụng",
     "rankWithCode": "Cần một mã",
-    "huntShort": "Săn thêm mã"
+    "huntShort": "Săn thêm mã",
+    "terms": "Thể lệ"
   },
   "pricingApprovals": {
     "title": "Duyệt giá và giá vốn",
@@ -4624,5 +4626,43 @@
     "save": "Lưu chữ trên ảnh",
     "saving": "Đang lưu…",
     "channelsHint": "TikTok đăng video nên không ghi chữ lên ảnh."
+  },
+  "voucherTerms": {
+    "title": "Thể lệ: {name}",
+    "code": "Mã {code}",
+    "whyNot": "Vì sao chưa dùng được cho đơn này",
+    "benefitLabel": "Ưu đãi",
+    "percent": "Giảm {percent}% giá sản phẩm của shop",
+    "percentCapped": "Giảm {percent}% giá sản phẩm của shop, tối đa {amount}",
+    "fixed": "Giảm {amount} vào giá sản phẩm của shop",
+    "freeship": "Giảm phí vận chuyển, tối đa {amount}",
+    "minimumLabel": "Đơn tối thiểu",
+    "minimum": "Tổng tiền các sản phẩm được áp dụng trong giỏ từ {amount} (tính theo giá đang bán, chưa gồm phí vận chuyển)",
+    "noMinimum": "Không yêu cầu giá trị đơn tối thiểu",
+    "onlyLabel": "Sản phẩm áp dụng",
+    "only": "Chỉ giảm cho các sản phẩm sau; giá trị đơn tối thiểu cũng chỉ tính trên các sản phẩm này:",
+    "onlySelected": "Chỉ áp dụng cho một số sản phẩm được chọn",
+    "excludedLabel": "Không áp dụng",
+    "excluded": "Không giảm cho các sản phẩm sau và không tính chúng vào giá trị đơn tối thiểu:",
+    "moreProducts": "và {count} sản phẩm khác",
+    "cartLabel": "Loại giỏ hàng",
+    "cartSingle": "Giỏ hàng có đúng 1 loại sản phẩm được áp dụng",
+    "cartBasket": "Giỏ hàng có từ 2 loại sản phẩm được áp dụng khác nhau trở lên",
+    "productsLabel": "Hàng ký gửi",
+    "partner": "Sản phẩm ký gửi hoặc của đối tác không được giảm và không tính vào giá trị đơn tối thiểu",
+    "tierLabel": "Hạng thành viên",
+    "tier": "Dành cho thành viên hạng {tier} trở lên",
+    "validityLabel": "Thời gian",
+    "validity": "Từ {from} đến {to}",
+    "usesLabel": "Lượt dùng",
+    "personal": "Mã dành riêng cho bạn, dùng được 1 lần",
+    "usesLeft": "Còn {count} lượt dùng chung cho mọi khách, mã có thể hết trước hạn",
+    "claimLabel": "Lưu mã",
+    "claim": "Cần lưu mã vào ví trước khi dùng",
+    "combineLabel": "Dùng kèm",
+    "combineDiscount": "Mỗi đơn dùng 1 mã giảm giá của shop, có thể dùng kèm 1 mã vận chuyển",
+    "combineFreeship": "Mỗi đơn dùng 1 mã vận chuyển, có thể dùng kèm 1 mã giảm giá của shop",
+    "saleLabel": "Sản phẩm đang giảm giá",
+    "sale": "Mã có thể không áp dụng khi sản phẩm trong giỏ đã được giảm giá sâu (ví dụ đang trong đợt sale), vì tổng mức giảm đã chạm giới hạn của shop. Ưu đãi theo hạng thành viên được cộng thêm khi giỏ hàng đủ điều kiện."
   }
 }

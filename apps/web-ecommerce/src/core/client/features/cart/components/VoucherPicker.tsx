@@ -6,6 +6,8 @@ import Modal from '@/components/Modal/Modal';
 import PromoIcon from '@/components/PromoIcon';
 import { formatVND } from '@/shared/server/utils/utils';
 import type { CouponPreview } from '@/shared/types/order';
+import type { VoucherTerms } from '@/shared/voucher-terms';
+import { VoucherTermsList } from '../../promotions/VoucherTerms';
 
 export interface VoucherOption {
   code: string;
@@ -23,6 +25,8 @@ export interface VoucherOption {
   rankReason?: string | null;
   eligible: boolean;
   reason: string | null;
+  // Every condition of the code ("Thể lệ"), opened from the ticket.
+  terms?: VoucherTerms;
 }
 export interface MonthlyOffer {
   available: boolean;
@@ -67,8 +71,10 @@ export default function VoucherPicker({
   const [touched, setTouched] = useState(false);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
+  const [termsOpen, setTermsOpen] = useState<string | null>(null);
   useEffect(() => {
     if (!open) return;
+    setTermsOpen(null);
     setTab(initialTab);
     setChoice(selected);
     setTouched(false);
@@ -208,61 +214,78 @@ export default function VoucherPicker({
           const value =
             option.benefitType === 'freeship' ? short(option.maxShippingVnd ?? 0) : `${option.discountPercent}%`;
           return (
-            <li key={option.code}>
+            <li key={option.code} className="pick-item">
               {firstUnusable && <p className="picker-divider">{t('unusable')}</p>}
-              <button
-                type="button"
-                disabled={!option.eligible}
-                aria-pressed={active}
-                className={`pick-ticket is-${option.benefitType}${active ? ' is-active' : ''}${option.eligible ? '' : ' is-off'}`}
-                onClick={() => {
-                  setTouched(true);
-                  setChoice((current) => ({ ...current, [tab]: active ? null : option.code }));
-                }}
-              >
-                <span className="pick-stub">
-                  <PromoIcon name={option.benefitType === 'freeship' ? 'truck' : 'percent'} size={16} />
-                  <strong>{value}</strong>
-                </span>
-                <span className="pick-body">
-                  <span className="pick-title">
-                    {option.title}
-                    {best[tab] === option.code && option.eligible && <em>{t('best')}</em>}
+              <div className="pick-row">
+                <button
+                  type="button"
+                  disabled={!option.eligible}
+                  aria-pressed={active}
+                  className={`pick-ticket is-${option.benefitType}${active ? ' is-active' : ''}${option.eligible ? '' : ' is-off'}`}
+                  onClick={() => {
+                    setTouched(true);
+                    setChoice((current) => ({ ...current, [tab]: active ? null : option.code }));
+                  }}
+                >
+                  <span className="pick-stub">
+                    <PromoIcon name={option.benefitType === 'freeship' ? 'truck' : 'percent'} size={16} />
+                    <strong>{value}</strong>
                   </span>
-                  <small>
-                    {option.minOrderVnd > 0 ? t('minOrder', { amount: money(option.minOrderVnd) }) : t('noMinimum')}
-                    {option.benefitType === 'discount' && option.maxDiscountVnd
-                      ? ` · ${t('cap', { amount: money(option.maxDiscountVnd) })}`
-                      : ''}
-                  </small>
-                  {option.eligible ? (
-                    <b>
-                      {t('saves', { amount: money(option.discountVnd) })}
-                      {(option.rankDiscountVnd ?? 0) > 0 &&
-                        ` · ${t('withRank', { amount: money(option.rankDiscountVnd!) })}`}
-                    </b>
-                  ) : (
-                    <i>{option.reason}</i>
-                  )}
-                  {option.eligible && option.rankReason && (
-                    <small className="pick-rank-note">{option.rankReason}</small>
-                  )}
-                  <small className="pick-expiry">
-                    {option.code} ·{' '}
-                    {t('expires', {
-                      date: new Date(option.expiresAt).toLocaleDateString(locale === 'en' ? 'en-GB' : 'vi-VN', {
-                        day: '2-digit',
-                        month: '2-digit',
-                        // Long-lived codes show the year so "20/10" is not read as today.
-                        ...(new Date(option.expiresAt).getFullYear() !== new Date().getFullYear()
-                          ? { year: 'numeric' as const }
-                          : {}),
-                      }),
-                    })}
-                  </small>
-                </span>
-                <span className="pick-radio" aria-hidden="true" />
-              </button>
+                  <span className="pick-body">
+                    <span className="pick-title">
+                      {option.title}
+                      {best[tab] === option.code && option.eligible && <em>{t('best')}</em>}
+                    </span>
+                    <small>
+                      {option.minOrderVnd > 0 ? t('minOrder', { amount: money(option.minOrderVnd) }) : t('noMinimum')}
+                      {option.benefitType === 'discount' && option.maxDiscountVnd
+                        ? ` · ${t('cap', { amount: money(option.maxDiscountVnd) })}`
+                        : ''}
+                    </small>
+                    {option.eligible ? (
+                      <b>
+                        {t('saves', { amount: money(option.discountVnd) })}
+                        {(option.rankDiscountVnd ?? 0) > 0 &&
+                          ` · ${t('withRank', { amount: money(option.rankDiscountVnd!) })}`}
+                      </b>
+                    ) : (
+                      <i>{option.reason}</i>
+                    )}
+                    {option.eligible && option.rankReason && (
+                      <small className="pick-rank-note">{option.rankReason}</small>
+                    )}
+                    <small className="pick-expiry">
+                      {option.code} ·{' '}
+                      {t('expires', {
+                        date: new Date(option.expiresAt).toLocaleDateString(locale === 'en' ? 'en-GB' : 'vi-VN', {
+                          day: '2-digit',
+                          month: '2-digit',
+                          // Long-lived codes show the year so "20/10" is not read as today.
+                          ...(new Date(option.expiresAt).getFullYear() !== new Date().getFullYear()
+                            ? { year: 'numeric' as const }
+                            : {}),
+                        }),
+                      })}
+                    </small>
+                  </span>
+                  <span className="pick-radio" aria-hidden="true" />
+                </button>
+                {option.terms && (
+                  <button
+                    type="button"
+                    className="pick-terms-toggle"
+                    aria-expanded={termsOpen === option.code}
+                    onClick={() => setTermsOpen((current) => (current === option.code ? null : option.code))}
+                  >
+                    {t('terms')}
+                  </button>
+                )}
+              </div>
+              {option.terms && termsOpen === option.code && (
+                <div className="pick-terms">
+                  <VoucherTermsList terms={option.terms} reason={option.eligible ? null : option.reason} />
+                </div>
+              )}
             </li>
           );
         })}

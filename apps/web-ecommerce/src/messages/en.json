@@ -3655,7 +3655,8 @@
     "rowSpend": "Equivalent spend",
     "rules": "Each order takes 1 voucher, may take the rank benefit on the same list price, and 1 free-shipping code. Points are not spent as money: trade them for vouchers in the member wallet. Benefits apply to shop items; when a code or the rank benefit cannot be used for the cart, the cart says so.",
     "rowRank": "Extra off with one voucher",
-    "rankCell": "{percent}% · up to {cap}"
+    "rankCell": "{percent}% · up to {cap}",
+    "terms": "Terms"
   },
   "homePromotions": {
     "bannerLabel": "Featured offers",
@@ -3743,7 +3744,8 @@
     "rankShort": "{tier} +{percent}%",
     "rankOff": "Not applied",
     "rankWithCode": "Needs a code",
-    "huntShort": "Find more codes"
+    "huntShort": "Find more codes",
+    "terms": "Terms"
   },
   "pricingApprovals": {
     "title": "Approved prices and costs",
@@ -4624,5 +4626,43 @@
     "save": "Save photo text",
     "saving": "Saving…",
     "channelsHint": "TikTok posts videos, so no text is written there."
+  },
+  "voucherTerms": {
+    "title": "Terms: {name}",
+    "code": "Code {code}",
+    "whyNot": "Why it does not apply to this order",
+    "benefitLabel": "Benefit",
+    "percent": "{percent}% off the shop's products",
+    "percentCapped": "{percent}% off the shop's products, up to {amount}",
+    "fixed": "{amount} off the shop's products",
+    "freeship": "Shipping fee discount, up to {amount}",
+    "minimumLabel": "Minimum order",
+    "minimum": "Eligible products in the cart total at least {amount} (at the current selling price, before shipping)",
+    "noMinimum": "No minimum order value",
+    "onlyLabel": "Eligible products",
+    "only": "Discounts only these products; the minimum order also counts only these:",
+    "onlySelected": "Applies only to selected products",
+    "excludedLabel": "Excluded",
+    "excluded": "These products are not discounted and do not count toward the minimum:",
+    "moreProducts": "and {count} more products",
+    "cartLabel": "Cart type",
+    "cartSingle": "The cart has exactly 1 kind of eligible product",
+    "cartBasket": "The cart has 2 or more different eligible products",
+    "productsLabel": "Consigned items",
+    "partner": "Consigned and partner products are not discounted and do not count toward the minimum",
+    "tierLabel": "Membership tier",
+    "tier": "For {tier} members and above",
+    "validityLabel": "Valid",
+    "validity": "From {from} to {to}",
+    "usesLabel": "Uses",
+    "personal": "Issued to you, usable once",
+    "usesLeft": "{count} uses left for all customers; the code can run out before it expires",
+    "claimLabel": "Save first",
+    "claim": "Save the code to your wallet before using it",
+    "combineLabel": "Combining",
+    "combineDiscount": "One shop discount code per order, which can be combined with one shipping code",
+    "combineFreeship": "One shipping code per order, which can be combined with one shop discount code",
+    "saleLabel": "Products on sale",
+    "sale": "The code may not apply when products in the cart are already deeply discounted (for example during a sale), because the total discount has reached the shop's limit. The membership tier benefit is added when the cart qualifies."
   }
 }

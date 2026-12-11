@@ -30,7 +30,8 @@ import {
 import { VOUCHER_RULE_VERSION, type RankBenefit } from '../../../shared/voucher-stack';
 import CommercePolicyService from './CommercePolicyService';
 import { assertCouponUsable, couponDiscount, couponVoucher, normalizeCouponCode, toStackLines } from './CouponService';
-import { assertVoucherBudget, couponPricingLines } from './VoucherService';
+import { assertVoucherBudget, couponPricingLines, voucherTermsFor } from './VoucherService';
+import { TIER_NAMES } from '../../../shared/voucher-terms';
 import PricingApprovalService from './PricingApprovalService';
 import SaleCampaignService from './SaleCampaignService';
 import type { CartLine } from './CartService';
@@ -127,7 +128,10 @@ export default class PromotionService {
         throw HttpError.conflict('Hãy lưu mã vào ví trước khi dùng.', 'VOUCHER_NOT_CLAIMED');
     }
     if (!tierAtLeast(tier, coupon.minTier))
-      throw HttpError.conflict(`Mã này dành cho hạng ${coupon.minTier} trở lên.`, 'VOUCHER_TIER');
+      throw HttpError.conflict(
+        `Mã này dành cho hạng ${TIER_NAMES[coupon.minTier!] ?? coupon.minTier} trở lên.`,
+        'VOUCHER_TIER',
+      );
     return coupon;
   }
 
@@ -547,7 +551,10 @@ export default class PromotionService {
         throw HttpError.conflict('Mã đã được lưu hết, hẹn bạn đợt sau.', 'DROP_SOLD_OUT');
       const { tier } = await this.tierOf(userId, transaction);
       if (!tierAtLeast(tier.name, coupon.minTier))
-        throw HttpError.conflict(`Mã này dành cho hạng ${coupon.minTier} trở lên.`, 'VOUCHER_TIER');
+        throw HttpError.conflict(
+          `Mã này dành cho hạng ${TIER_NAMES[coupon.minTier!] ?? coupon.minTier} trở lên.`,
+          'VOUCHER_TIER',
+        );
       await VoucherClaimModel.create({ couponId, userId }, { transaction });
       await coupon.increment('claimedCount', { transaction });
       return { couponId, code: coupon.code };
@@ -662,6 +669,7 @@ export default class PromotionService {
     });
     // Orders that will earn points once complete, so the member card explains why the tier has not moved yet.
     const pending = userId ? await new LoyaltyService().pending(userId) : [];
+    const terms = await voucherTermsFor([...standing, ...drops]);
     return {
       loyaltyOpen: !!policy,
       standing: standing
@@ -687,6 +695,7 @@ export default class PromotionService {
           remaining: null,
           claimLimit: null,
           claimed: false,
+          terms: terms.get(coupon.id)!,
         })),
       drops: drops
         .filter((drop) => !isRetiredTimedCoupon(drop.code))
@@ -710,6 +719,7 @@ export default class PromotionService {
               : Math.max(0, drop.claimLimit - drop.claimedCount),
           claimLimit: drop.claimLimit ?? null,
           claimed: claimed.has(drop.id),
+          terms: terms.get(drop.id)!,
         })),
       member: userId
         ? {

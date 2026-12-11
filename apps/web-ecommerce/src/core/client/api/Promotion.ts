@@ -3,6 +3,7 @@
 import Api from './Api';
 
 import type { ProductSummary } from '@/shared/types/product';
+import type { VoucherTerms } from '@/shared/voucher-terms';
 
 export interface VoucherDrop {
   id: number;
@@ -22,6 +23,7 @@ export interface VoucherDrop {
   remaining: number | null;
   claimLimit: number | null;
   claimed: boolean;
+  terms?: VoucherTerms;
 }
 
 export interface PromotionsHub {
