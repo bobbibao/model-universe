@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import Logger from '../../shared/server/utils/logger';
 import { Controller } from '../../shared/server/decorators/controller.decorator';
 import { Get, Post } from '../../shared/server/decorators/router.decorator';
 import ApiBaseController from './ApiBase.Controller';
@@ -123,6 +124,7 @@ export default class ShippingController extends ApiBaseController {
   // SuperAI checks the address when it is registered: a GET (or HEAD) answers 200 when the token is right.
   @Get('/superai/webhook')
   async superAiWebhookCheck(req: Request, res: Response) {
+    this.logCarrierCall(req);
     try {
       return res.json(this.fulfillment.superAiWebhookCheck(req.query.token));
     } catch (error) {
@@ -132,10 +134,20 @@ export default class ShippingController extends ApiBaseController {
 
   @Post('/superai/webhook')
   async superAiWebhook(req: Request, res: Response) {
+    this.logCarrierCall(req);
     try {
       return res.json(await this.fulfillment.superAiWebhook(req.query.token, req.body || {}));
     } catch (error) {
       return this.handleError(res, error, 'SuperAI webhook');
     }
+  }
+
+  // Every call SuperAI makes to the webhook, without the token: method, client, body fields (registration debugging).
+  private logCarrierCall(req: Request) {
+    const body = req.body && typeof req.body === 'object' ? Object.keys(req.body as object).join(',') : typeof req.body;
+    Logger.INFO(
+      `SuperAI webhook call ${req.method} token=${req.query.token ? 'present' : 'missing'} ua=${req.get('user-agent') || '-'} ` +
+        `ip=${req.get('cf-connecting-ip') || req.ip} type=${req.get('content-type') || '-'} body=[${body}]`,
+    );
   }
 }
