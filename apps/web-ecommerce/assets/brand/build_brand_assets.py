@@ -1,15 +1,16 @@
 """Builds every brand asset the web app serves from the line-art logo in this folder.
 
-source-mark-line.png   the ram-head mark as black line art on white (the main logo)
+source-mark-line.png      the ram-head mark as black line art on white (the main logo, owner artwork 2026-12-12)
+source-logo-wordmark.png  the same mark above the "MODEL UNIVERSE" wordmark (owner artwork 2026-12-12)
 
-The name is never an image: the site sets "Model Universe" as live text in Satoshi next to the mark (BrandLogo), and the
-images below draw it with the same font.
+On the site the name stays live text in Satoshi next to the mark (BrandLogo), sharp at every size; the wordmark
+artwork is the Organization logo search engines and social sites show.
 
 Run from anywhere (Pillow and numpy required):  python apps/web-ecommerce/assets/brand/build_brand_assets.py
 
 Outputs (paths relative to apps/web-ecommerce):
   public/brand/mark.png                             an alpha mask of the mark for BrandLogo (CSS paints it in currentColor)
-  public/icons/logo.png                             512x512, navy mark above the name, on white (Organization logo)
+  public/icons/logo.png                             512x512, the navy mark and wordmark on white (Organization logo)
   public/icons/icon-48|192|512.png                  white mark on a navy rounded square (favicons, manifest "any")
   public/icons/icon-maskable-512.png                full-bleed, mark inside the maskable safe zone
   public/icons/apple-touch-icon.png                 180x180, opaque
@@ -106,16 +107,10 @@ def main() -> None:
     navy_mark = solid(alpha, NAVY)
     icons = APP / "public/icons"
 
-    # Organization logo: the navy mark above the name, on white.
+    # Organization logo: the owner's mark-and-wordmark artwork in navy, on white.
     logo = Image.new("RGBA", (512, 512), (*WHITE, 255))
-    mark = fit(navy_mark, 300)
-    font = ImageFont.truetype(str(SATOSHI / "Satoshi-Bold.ttf"), 54)
-    text_w = ImageDraw.Draw(logo).textlength(NAME, font=font)
-    top = (512 - (mark.height + 28 + 54)) // 2
-    logo.alpha_composite(mark, ((512 - mark.width) // 2, top))
-    ImageDraw.Draw(logo).text(
-        ((512 - text_w) / 2, top + mark.height + 22), NAME, font=font, fill=NAVY
-    )
+    wordmark = solid(trim(ink_alpha(HERE / "source-logo-wordmark.png")), NAVY)
+    paste_center(logo, fit(wordmark, 464))
     save_png(logo.convert("RGB"), icons / "logo.png")
 
     for size in (48, 192, 512):

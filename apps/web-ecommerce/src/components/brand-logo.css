@@ -11,7 +11,7 @@
   display: block;
   flex: none;
   height: var(--brand-mark, 36px);
-  aspect-ratio: 259 / 256;
+  aspect-ratio: 240 / 256;
   background-color: currentColor;
   -webkit-mask: url('/brand/mark.png') center / contain no-repeat;
   mask: url('/brand/mark.png') center / contain no-repeat;
