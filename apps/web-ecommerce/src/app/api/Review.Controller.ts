@@ -36,6 +36,18 @@ export default class ReviewController extends ApiBaseController {
     }
   }
 
+  // The signed-in customer's own reviews (the purchases page's "Đã đánh giá").
+  @Get('/mine')
+  async getMine(req: Request, res: Response) {
+    try {
+      if (!req.user) throw HttpError.unauthorized();
+      const service = await this.requireService<ReviewService>();
+      return res.json({ data: await service.mine(req.user.id) });
+    } catch (error) {
+      return this.handleError(res, error, "ReviewController's getMine");
+    }
+  }
+
   @Get('/eligibility/:productId')
   async getEligibility(req: Request, res: Response) {
     try {

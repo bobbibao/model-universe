@@ -99,6 +99,7 @@ export const REVIEW_API = {
   GET_ELIGIBILITY: (productId: number) => `/reviews/eligibility/${productId}`,
   CREATE_REVIEW: '/reviews',
   GET_PENDING: '/reviews/pending',
+  GET_MINE: '/reviews/mine',
   UPLOAD_MEDIA: '/reviews/upload',
 };
 

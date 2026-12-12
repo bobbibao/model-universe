@@ -8,7 +8,7 @@ import ConversionService from '../../src/core/server/services/marketing/Conversi
 import ProductModel from '../../src/core/server/database/client/models/Product.Model';
 import UserModel from '../../src/core/server/database/internal/models/User.Model';
 import ReviewModel from '../../src/core/server/database/client/models/Review.Model';
-import { REVIEW_POINTS } from '../../src/shared/review-rewards';
+import { REVIEW_POINTS, REVIEW_WINDOW_DAYS } from '../../src/shared/review-rewards';
 import { DEPOSIT } from './support/checkout';
 
 describe('review rewards on disposable PostgreSQL', () => {
@@ -50,7 +50,23 @@ describe('review rewards on disposable PostgreSQL', () => {
     });
     // Not delivered yet: nothing new to review.
     expect(await reviews.pending(userId)).toHaveLength(baseline);
-    await order.update({ status: 'DELIVERED', deliveredAt: new Date() });
+    // Received more than 14 days ago: the review window has closed.
+    await order.update({
+      status: 'DELIVERED',
+      deliveredAt: new Date(Date.now() - (REVIEW_WINDOW_DAYS + 1) * 86400000),
+    });
+    expect((await reviews.pending(userId)).some((row) => row.productId === product.id)).toBe(false);
+    const ids = async () =>
+      (await new OrderService().listForUser(userId, 50, 0, 'to_review')).rows.map((row) => row.id);
+    expect(await ids()).not.toContain(order.id);
+    await expect(reviews.create(userId, { productId: product.id, rating: 5, title: 'Late' })).rejects.toMatchObject({
+      statusCode: 403,
+    });
+
+    await order.update({ deliveredAt: new Date() });
+    const counts = await new OrderService().tabCounts(userId);
+    expect(await ids()).toContain(order.id);
+    expect(counts.to_review).toBeGreaterThan(0);
 
     const pending = (await reviews.pending(userId)).find((row) => row.productId === product.id);
     expect(pending).toMatchObject({ productId: product.id, orderId: order.id });
@@ -66,6 +82,12 @@ describe('review rewards on disposable PostgreSQL', () => {
     expect(review.id).toBeGreaterThan(0);
     expect(reward).toEqual({ points: REVIEW_POINTS.withMedia, balance: before + REVIEW_POINTS.withMedia });
     expect((await reviews.pending(userId)).some((row) => row.productId === product.id)).toBe(false);
+    // It moves to the customer's own reviews with the points it earned.
+    expect((await reviews.mine(userId)).find((row) => row.id === review.id)).toMatchObject({
+      productId: product.id,
+      rating: 5,
+      points: REVIEW_POINTS.withMedia,
+    });
     // The home page's buyer voices show it with the model it is about, and never the reviewer's full name.
     const voice = (await reviews.latestPublic(20)).find((row) => row.id === review.id);
     expect(voice).toMatchObject({ rating: 5, product: { id: product.id } });

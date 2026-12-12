@@ -137,15 +137,18 @@ const SORTABLE_COLUMNS = ['id', 'total', 'status', 'createdAt', 'updatedAt'];
 
 const itemsInclude = { model: OrderItemModel, as: 'items' };
 
-// The order tabs of the customer's purchases page (like large marketplaces' "Đơn mua").
+// The order tabs of the customer's purchases page (like large marketplaces' "Đơn mua"). `to_review` and `returns` are
+// worked out per customer (OrderService.dynamicTab): received orders still waiting for a review (within the review
+// window), and cancelled orders, cancellation requests and returns.
 const ORDER_TABS: Record<string, WhereOptions> = {
   all: {},
   to_pay: { status: 'PROCESSING', prepaidVnd: 0, paymentPlan: { [Op.ne]: null } },
   to_ship: { status: 'PROCESSING', [Op.or]: [{ prepaidVnd: { [Op.gt]: 0 } }, { paymentPlan: null }] },
   shipping: { status: 'SHIPPED' },
-  delivered: { status: 'DELIVERED' },
-  cancelled: { status: 'CANCELLED' },
 };
+const DYNAMIC_TABS = ['to_review', 'returns'] as const;
+type DynamicTab = (typeof DYNAMIC_TABS)[number];
+const isDynamicTab = (tab: string): tab is DynamicTab => (DYNAMIC_TABS as readonly string[]).includes(tab);
 
 // The totals a checkout would get, computed by placeOrder without creating anything (checkout sessions).
 export interface CheckoutPreview {
@@ -628,8 +631,11 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
   // The customer's orders by tab, as large shops show them: to ship (paid, still at the shop), shipping, delivered,
   // cancelled; `to_pay` holds orders still waiting for their upfront payment (QR checkouts are listed separately).
   async listForUser(userId: number, limit: number, offset: number, tab = 'all') {
+    const where: WhereOptions = isDynamicTab(tab)
+      ? { userId, id: (await this.dynamicTab(userId, tab)).listed }
+      : { userId, ...ORDER_TABS[tab in ORDER_TABS ? tab : 'all'] };
     const page = await OrderModel.findAndCountAll({
-      where: { userId, ...ORDER_TABS[tab in ORDER_TABS ? tab : 'all'] },
+      where,
       include: [itemsInclude],
       order: [['createdAt', 'DESC']],
       limit,
@@ -658,11 +664,61 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
     return page;
   }
 
+  // How many orders each tab holds; `to_review` and `returns` count only what still needs something (a review to
+  // write, a cancellation, refund or return in progress), so their numbers go away once handled.
   async tabCounts(userId: number) {
     const counts: Record<string, number> = {};
     for (const [tab, where] of Object.entries(ORDER_TABS))
       counts[tab] = await OrderModel.count({ where: { userId, ...where } });
+    for (const tab of DYNAMIC_TABS) counts[tab] = (await this.dynamicTab(userId, tab)).open.length;
     return counts;
+  }
+
+  // The orders a per-customer tab lists and those still open in it.
+  //   to_review: delivered orders with a product not reviewed yet, within the review window (listed = open);
+  //   returns:   cancelled orders, cancellation requests and returns; open while the request waits, a return is not
+  //              received yet or a cancelled payment is still owed back.
+  private async dynamicTab(userId: number, tab: DynamicTab): Promise<{ listed: number[]; open: number[] }> {
+    if (tab === 'to_review') {
+      const { default: ReviewService } = require('./ReviewService') as typeof import('./ReviewService');
+      const ids = [...new Set((await new ReviewService().pending(userId, 100)).map((row) => row.orderId))];
+      return { listed: ids, open: ids };
+    }
+    const { default: ReturnRequestModel } =
+      require('../database/client/models/ReturnRequest.Model') as typeof import('../database/client/models/ReturnRequest.Model');
+    const returns = await ReturnRequestModel.findAll({ where: { userId }, attributes: ['orderId', 'status'] });
+    const orders = await OrderModel.findAll({
+      where: {
+        userId,
+        [Op.or]: [
+          { status: 'CANCELLED' },
+          { cancelRequest: { [Op.ne]: null } },
+          { id: returns.map((row) => row.orderId) },
+        ],
+      },
+      attributes: ['id', 'status', 'cancelRequest', 'prepaidVnd', 'cancellationFeeVnd'],
+    });
+    const owed = orders.filter(
+      (order) => order.status === 'CANCELLED' && order.prepaidVnd - (order.cancellationFeeVnd || 0) > 0,
+    );
+    const refunded = new Set(
+      (
+        await MoneyOperationModel.findAll({
+          where: { purpose: 'purchase_refund', entityId: owed.map((order) => order.id), status: 'completed' },
+          attributes: ['entityId'],
+        })
+      ).map((row) => row.entityId),
+    );
+    const returning = new Set(returns.filter((row) => row.status === 'REQUESTED').map((row) => row.orderId));
+    const open = orders
+      .filter(
+        (order) =>
+          (order.status !== 'CANCELLED' && order.cancelRequest?.status === 'PENDING') ||
+          returning.has(order.id) ||
+          (owed.includes(order) && !refunded.has(order.id)),
+      )
+      .map((order) => order.id);
+    return { listed: orders.map((order) => order.id), open };
   }
 
   // Tells the customer that their order was cancelled, why, and what happens to their money.

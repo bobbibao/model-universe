@@ -2,7 +2,7 @@
 
 import Api from './Api';
 import { REVIEW_API } from './endpoint';
-import type { PendingReview, ReviewReward } from '@/shared/review-rewards';
+import type { MyReview, PendingReview, ReviewReward } from '@/shared/review-rewards';
 
 export interface ReviewMediaItem {
   type: 'image' | 'video';
@@ -43,6 +43,16 @@ export default class ReviewApi {
     try {
       // The Api layer unwraps the { data } envelope.
       const response = await Api.get(REVIEW_API.GET_PENDING);
+      return Array.isArray(response.data) ? response.data : response.data?.data || [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  // The customer's own reviews; empty when signed out or on error.
+  static async getMine(): Promise<MyReview[]> {
+    try {
+      const response = await Api.get(REVIEW_API.GET_MINE);
       return Array.isArray(response.data) ? response.data : response.data?.data || [];
     } catch (error) {
       return [];

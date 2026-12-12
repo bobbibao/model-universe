@@ -3401,8 +3401,8 @@
       "to_pay": "To pay",
       "to_ship": "To ship",
       "shipping": "Shipping",
-      "delivered": "Delivered",
-      "cancelled": "Cancelled"
+      "to_review": "To review",
+      "returns": "Returns & refunds"
     },
     "state": {
       "toPay": "To pay",
@@ -3419,8 +3419,8 @@
       "to_pay": "No orders waiting for payment.",
       "to_ship": "No orders waiting to ship.",
       "shipping": "No orders on the way.",
-      "delivered": "No delivered orders yet.",
-      "cancelled": "No cancelled orders."
+      "to_review": "Nothing left to review.",
+      "returns": "No cancellations, returns or refunds."
     },
     "orderCode": "Order {code}",
     "payBy": "Pay before {time}, or the order is cancelled",
@@ -4754,6 +4754,14 @@
     "buyToReview": "Customers who received this model can review it and earn up to +{points} points.",
     "signIn": "Sign in",
     "buyerPhotos": "Photos from buyers",
-    "buyerPhoto": "Buyer photo"
+    "buyerPhoto": "Buyer photo",
+    "pendingTab": "To review",
+    "doneTab": "Reviewed",
+    "expired": "Review window closed",
+    "reviewBy": "Review by {date} to earn points",
+    "windowNote": "You can review for {days} days after delivery.",
+    "noneYet": "You have not reviewed anything yet.",
+    "earned": "+{points} points",
+    "reviewedOn": "Reviewed on {date}"
   }
 }

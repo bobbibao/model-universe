@@ -3401,8 +3401,8 @@
       "to_pay": "Chờ thanh toán",
       "to_ship": "Chờ giao hàng",
       "shipping": "Đang vận chuyển",
-      "delivered": "Đã giao",
-      "cancelled": "Đã huỷ"
+      "to_review": "Chờ đánh giá",
+      "returns": "Trả hàng/Hoàn tiền"
     },
     "state": {
       "toPay": "Chờ thanh toán",
@@ -3419,8 +3419,8 @@
       "to_pay": "Không có đơn nào chờ thanh toán.",
       "to_ship": "Không có đơn nào chờ giao.",
       "shipping": "Không có đơn nào đang vận chuyển.",
-      "delivered": "Chưa có đơn nào đã giao.",
-      "cancelled": "Không có đơn nào bị huỷ."
+      "to_review": "Không còn sản phẩm nào chờ đánh giá.",
+      "returns": "Không có yêu cầu huỷ, trả hàng hay hoàn tiền nào."
     },
     "orderCode": "Đơn {code}",
     "payBy": "Thanh toán trước {time}, sau đó đơn tự huỷ",
@@ -4754,6 +4754,14 @@
     "buyToReview": "Khách đã nhận hàng có thể đánh giá và nhận đến +{points} điểm.",
     "signIn": "Đăng nhập",
     "buyerPhotos": "Ảnh từ người mua",
-    "buyerPhoto": "Ảnh của người mua"
+    "buyerPhoto": "Ảnh của người mua",
+    "pendingTab": "Chờ đánh giá",
+    "doneTab": "Đã đánh giá",
+    "expired": "Hết hạn đánh giá",
+    "reviewBy": "Đánh giá trước {date} để nhận điểm",
+    "windowNote": "Bạn có {days} ngày sau khi nhận hàng để đánh giá.",
+    "noneYet": "Bạn chưa đánh giá sản phẩm nào.",
+    "earned": "+{points} điểm",
+    "reviewedOn": "Đánh giá ngày {date}"
   }
 }

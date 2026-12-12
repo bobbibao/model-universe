@@ -19,7 +19,8 @@ import type { Pagination } from '@/shared/types/pagination';
 import type { Order } from '@/shared/types/order';
 import ReviewApi from '@/core/client/api/Review';
 import ReviewRewardsSheet from '@/core/client/features/shop/components/ReviewRewardsSheet';
-import { REVIEW_POINTS, type PendingReview } from '@/shared/review-rewards';
+import { REVIEW_POINTS, REVIEW_WINDOW_DAYS, type MyReview, type PendingReview } from '@/shared/review-rewards';
+import MyReviews from '../components/MyReviews';
 import DeliveryEta, { orderEta } from '@/components/Delivery/DeliveryEta';
 import OrderDetails from '../components/OrderDetails';
 import OrderReturns from '../components/OrderReturns';
@@ -28,7 +29,7 @@ import OrderProgress from '../components/OrderProgress';
 import PendingCheckouts from '../components/PendingCheckouts';
 
 const PAGE_SIZE = 5;
-const TABS = ['all', 'to_pay', 'to_ship', 'shipping', 'delivered', 'cancelled'] as const;
+const TABS = ['all', 'to_pay', 'to_ship', 'shipping', 'to_review', 'returns'] as const;
 type Tab = (typeof TABS)[number];
 
 // The order's state as the customer reads it (marketplace wording), from the order and its waybill.
@@ -125,12 +126,20 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
   // Received products still waiting for a review; each delivered item offers its review (and points) in place.
   const [pendingReviews, setPendingReviews] = useState<PendingReview[]>([]);
   const [reviewSheet, setReviewSheet] = useState<{ productId?: number } | null>(null);
-  const loadPendingReviews = useCallback(async () => setPendingReviews(await ReviewApi.getPending()), []);
+  const [myReviews, setMyReviews] = useState<MyReview[]>([]);
+  const [reviewView, setReviewView] = useState<'pending' | 'done'>('pending');
+  const loadPendingReviews = useCallback(async () => {
+    const [pending, mine] = await Promise.all([ReviewApi.getPending(), ReviewApi.getMine()]);
+    setPendingReviews(pending);
+    setMyReviews(mine);
+  }, []);
   useEffect(() => {
     void loadPendingReviews();
   }, [loadPendingReviews]);
   useCustomerActionRefresh('review', loadPendingReviews);
   const pendingFor = (productId: number) => pendingReviews.find((row) => row.productIds.includes(productId));
+  const reviewedFor = (productId: number) => myReviews.some((row) => row.productIds.includes(productId));
+  const reviewByOf = (orderId: number) => pendingReviews.find((row) => row.orderId === orderId)?.reviewBy ?? null;
 
   // "Buy again": the order's models go back into the bag at today's prices and stock.
   const buyAgain = async (order: Order) => {
@@ -177,7 +186,30 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
 
       {(tab === 'all' || tab === 'to_pay') && <PendingCheckouts onPaid={() => void loadOrders()} />}
 
-      {loading && orders.length === 0 ? (
+      {tab === 'to_review' && (
+        <div className="purchases-review-switch">
+          <div role="radiogroup" aria-label={reviewText('pendingTab')}>
+            {(['pending', 'done'] as const).map((view) => (
+              <button
+                key={view}
+                type="button"
+                role="radio"
+                aria-checked={reviewView === view}
+                className={reviewView === view ? 'is-active' : ''}
+                onClick={() => setReviewView(view)}
+              >
+                {reviewText(view === 'pending' ? 'pendingTab' : 'doneTab')}
+                <span>{view === 'pending' ? pendingReviews.length : myReviews.length}</span>
+              </button>
+            ))}
+          </div>
+          <small>{reviewText('windowNote', { days: REVIEW_WINDOW_DAYS })}</small>
+        </div>
+      )}
+
+      {tab === 'to_review' && reviewView === 'done' ? (
+        <MyReviews reviews={myReviews} />
+      ) : loading && orders.length === 0 ? (
         <div className="flex justify-center py-24">
           <span className="h-10 w-10 animate-spin rounded-full border-4 border-brand border-t-transparent" />
         </div>
@@ -225,6 +257,13 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
                     <DeliveryEta estimate={eta.estimate} from={eta.from} className="order-card-eta" />
                   ) : null;
                 })()}
+                {state === 'delivered' && reviewByOf(order.id) && (
+                  <p className="order-card-review-by">
+                    {reviewText('reviewBy', {
+                      date: new Date(reviewByOf(order.id)!).toLocaleDateString(locale === 'en' ? 'en-GB' : 'vi-VN'),
+                    })}
+                  </p>
+                )}
                 <ul className="order-card-items">
                   {(order.items || []).map((item) => (
                     <li key={item.id}>
@@ -251,8 +290,10 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
                                 +{REVIEW_POINTS.plain}–{REVIEW_POINTS.withMedia}
                               </span>
                             </button>
-                          ) : (
+                          ) : reviewedFor(item.productId) ? (
                             <small className="order-card-reviewed">{reviewText('reviewed')}</small>
+                          ) : (
+                            <small className="order-card-reviewed is-expired">{reviewText('expired')}</small>
                           ))}
                       </span>
                       <span className="order-card-price">{money(item.unitPrice * item.quantity)}</span>
@@ -356,14 +397,16 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
           })}
         </div>
       )}
-      <StorePagination
-        unit="orders"
-        pagination={pagination}
-        onPageChange={(nextPage) => {
-          setOpenId(null);
-          setPage(nextPage);
-        }}
-      />
+      {!(tab === 'to_review' && reviewView === 'done') && (
+        <StorePagination
+          unit="orders"
+          pagination={pagination}
+          onPageChange={(nextPage) => {
+            setOpenId(null);
+            setPage(nextPage);
+          }}
+        />
+      )}
 
       {reviewSheet && (
         <ReviewRewardsSheet
@@ -372,7 +415,12 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
           onReviewed={(productId) =>
             setPendingReviews((current) => current.filter((row) => row.productId !== productId))
           }
-          onClose={() => setReviewSheet(null)}
+          onClose={() => {
+            setReviewSheet(null);
+            // A review moves the order out of "Chờ đánh giá" and into "Đã đánh giá".
+            void loadPendingReviews();
+            void loadOrders();
+          }}
         />
       )}
 

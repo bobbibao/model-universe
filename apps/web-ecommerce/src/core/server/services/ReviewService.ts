@@ -11,7 +11,15 @@ import { shopPublicUrl } from './marketing/platforms';
 import { productPath } from '../../../shared/slug';
 import HttpError from '../../../shared/server/utils/HttpError';
 import { asTrimmedString, toInteger } from '../../../shared/server/utils/ValidationUtils';
-import type { PendingReview, ReviewReward } from '../../../shared/review-rewards';
+import {
+  REVIEW_WINDOW_DAYS,
+  reviewDeadline,
+  reviewPoints,
+  reviewWindowStart,
+  type MyReview,
+  type PendingReview,
+  type ReviewReward,
+} from '../../../shared/review-rewards';
 import { reviewerName, type PublicReview } from '../../../shared/public-reviews';
 
 const MAX_TITLE_LENGTH = 120;
@@ -48,30 +56,43 @@ const reviewedListing = async (productId: number): Promise<{ listingId: number; 
 };
 
 export default class ReviewService {
-  // Only customers who received the product (a delivered order) can review it, once.
+  // Only customers who received the product (a delivered order) can review it, once, within REVIEW_WINDOW_DAYS of the
+  // delivery.
   async getEligibility(userId: number, productId: number): Promise<{ canReview: boolean; reason?: string }> {
     const { listingId, unitIds } = await reviewedListing(productId);
-    const purchased = await OrderItemModel.count({
-      where: { productId: unitIds },
-      include: [{ model: OrderModel, as: 'order', where: { userId, status: 'DELIVERED' }, attributes: [] }],
+    const delivered = await OrderModel.findAll({
+      where: { userId, status: 'DELIVERED' },
+      attributes: ['id', 'deliveredAt', 'updatedAt'],
+      include: [{ model: OrderItemModel, as: 'items', attributes: [], where: { productId: unitIds } }],
     });
-    if (!purchased) return { canReview: false, reason: 'Bạn cần mua và nhận sản phẩm này trước khi đánh giá.' };
+    if (!delivered.length)
+      return { canReview: false, reason: 'Bạn cần mua và nhận sản phẩm này trước khi đánh giá.' };
     if (await ReviewModel.count({ where: { userId, productId: listingId } })) {
       return { canReview: false, reason: 'Bạn đã đánh giá sản phẩm này.' };
     }
+    const start = reviewWindowStart();
+    if (!delivered.some((order) => (order.deliveredAt ?? order.updatedAt) >= start))
+      return {
+        canReview: false,
+        reason: `Đã quá ${REVIEW_WINDOW_DAYS} ngày kể từ khi nhận hàng nên không thể đánh giá sản phẩm này nữa.`,
+      };
     return { canReview: true };
   }
 
   // Products the customer received (a delivered order) and has not reviewed yet, newest delivery first, one row per
   // listing. Feeds the post-purchase review prompt and the per-item review buttons in the order history.
   async pending(userId: number, limit = 20): Promise<PendingReview[]> {
-    const orders = await OrderModel.findAll({
-      where: { userId, status: 'DELIVERED' },
-      attributes: ['id', 'deliveredAt', 'updatedAt'],
-      include: [{ model: OrderItemModel, as: 'items', attributes: ['productId', 'productName', 'imageUrl'] }],
-      order: [['id', 'DESC']],
-      limit: 50,
-    });
+    // Only deliveries still inside the review window (an order without its delivery time uses its last change).
+    const start = reviewWindowStart();
+    const orders = (
+      await OrderModel.findAll({
+        where: { userId, status: 'DELIVERED' },
+        attributes: ['id', 'deliveredAt', 'updatedAt'],
+        include: [{ model: OrderItemModel, as: 'items', attributes: ['productId', 'productName', 'imageUrl'] }],
+        order: [['id', 'DESC']],
+        limit: 50,
+      })
+    ).filter((order) => (order.deliveredAt ?? order.updatedAt) >= start);
     if (!orders.length) return [];
     const productIds = [
       ...new Set(orders.flatMap((order) => ((order.get('items') as OrderItemModel[]) || []).map((item) => item.productId))),
@@ -106,6 +127,7 @@ export default class ReviewService {
           imageUrl: item.imageUrl || listing?.imageUrl || null,
           orderId: order.id,
           deliveredAt: (order.deliveredAt ?? order.updatedAt)?.toISOString?.() ?? null,
+          reviewBy: reviewDeadline(order.deliveredAt ?? order.updatedAt).toISOString(),
         });
       }
     }
@@ -212,6 +234,43 @@ export default class ReviewService {
       };
     });
     return { rows: reviews, count };
+  }
+
+  // The customer's own reviews, newest first, with the model and the points they earned (the "Đã đánh giá" list).
+  async mine(userId: number, limit = 50): Promise<MyReview[]> {
+    const rows = await ReviewModel.findAll({
+      where: { userId },
+      order: [
+        ['createdAt', 'DESC'],
+        ['id', 'DESC'],
+      ],
+      limit: Math.min(Math.max(limit, 1), 100),
+    });
+    if (!rows.length) return [];
+    const listingIds = [...new Set(rows.map((row) => row.productId))];
+    const [listings, units] = await Promise.all([
+      ProductModel.findAll({ attributes: ['id', 'name', 'slug', 'imageUrl'], where: { id: listingIds } }),
+      ProductModel.findAll({ attributes: ['id', 'parentProductId'], where: { parentProductId: listingIds } }),
+    ]);
+    const byId = new Map(listings.map((listing) => [listing.id, listing]));
+    return rows.map((row) => {
+      const listing = byId.get(row.productId);
+      const media = (row.media || []).map((item) => ({ type: item.type, url: item.url }));
+      return {
+        id: row.id,
+        productId: row.productId,
+        productIds: [row.productId, ...units.filter((unit) => unit.parentProductId === row.productId).map((u) => u.id)],
+        productName: listing?.name ?? `#${row.productId}`,
+        productSlug: listing?.slug ?? null,
+        imageUrl: listing?.imageUrl ?? null,
+        rating: row.rating,
+        title: row.title,
+        content: row.content?.trim() || null,
+        media,
+        points: reviewPoints(media.length > 0),
+        createdAt: row.createdAt.toISOString(),
+      };
+    });
   }
 
   // The newest good reviews (4 stars and up) of products still on the storefront: the home page's buyer voices.
