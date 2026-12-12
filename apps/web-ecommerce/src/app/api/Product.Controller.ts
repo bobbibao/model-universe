@@ -68,6 +68,17 @@ export default class ProductController extends ApiBaseController {
     }
   }
 
+  // Public: the newest good buyer reviews with their model (the home page's buyer voices).
+  @Get('/reviews/latest')
+  async getLatestReviews(req: Request, res: Response) {
+    try {
+      const service = await this.requireService<ProductService>();
+      return res.json({ data: await service.latestReviews(Number(req.query.limit) || 8) });
+    } catch (error) {
+      return this.handleError(res, error, "ProductController's getLatestReviews");
+    }
+  }
+
   @Get('/:id')
   async getProduct(req: Request, res: Response) {
     try {

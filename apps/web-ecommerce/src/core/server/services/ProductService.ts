@@ -515,6 +515,10 @@ export default class ProductService implements BaseServiceInterface<ProductModel
     }) as unknown as ProductSummary[];
   }
 
+  latestReviews(limit: number) {
+    return this.reviewService.latestPublic(limit);
+  }
+
   async getReviews(productId: number, limit: number, offset: number) {
     const exists = await ProductModel.count({ where: { id: productId, ...STOREFRONT_VISIBLE } });
     if (!exists) throw HttpError.notFound('Không tìm thấy sản phẩm.');

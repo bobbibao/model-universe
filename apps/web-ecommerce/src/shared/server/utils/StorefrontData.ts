@@ -131,7 +131,7 @@ export async function getLatestReviews(limit = 8): Promise<PublicReview[]> {
   if (!Number.isInteger(port) || port < 1 || port > 65535) return [];
   try {
     const options: RequestInit & { cache: 'no-store' } = { cache: 'no-store', signal: AbortSignal.timeout(2500) };
-    const response = await fetch(`http://127.0.0.1:${port}/api/reviews/latest?limit=${limit}`, options);
+    const response = await fetch(`http://127.0.0.1:${port}/api/products/reviews/latest?limit=${limit}`, options);
     if (!response.ok) return [];
     const body = (await response.json()) as { data?: PublicReview[] };
     return Array.isArray(body.data) ? body.data : [];

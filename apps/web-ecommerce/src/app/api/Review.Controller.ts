@@ -36,17 +36,6 @@ export default class ReviewController extends ApiBaseController {
     }
   }
 
-  // Public: the newest good reviews with their product, for the home page and its structured data.
-  @Get('/latest')
-  async getLatest(req: Request, res: Response) {
-    try {
-      const service = await this.requireService<ReviewService>();
-      return res.json({ data: await service.latestPublic(toInteger(req.query.limit) || 8) });
-    } catch (error) {
-      return this.handleError(res, error, "ReviewController's getLatest");
-    }
-  }
-
   @Get('/eligibility/:productId')
   async getEligibility(req: Request, res: Response) {
     try {
