@@ -45,6 +45,7 @@ import {
 import { validateShipping } from '../../../shared/server/utils/ShippingValidation';
 import { allocateVnd } from '../../../shared/money-allocation';
 import { RETURN_WINDOW_DAYS } from './ReturnService';
+import { reviewPoints } from '../../../shared/review-rewards';
 
 const DAY_MS = 86_400_000;
 // Points are credited once, after the order is completed (paid, delivered, undisputed) and the return-control period
@@ -415,7 +416,7 @@ export default class LoyaltyService {
     const existing = await LoyaltyLedgerModel.findOne({ where: { userId, sourceReference }, transaction });
     if (existing) return existing;
 
-    const points = hasMedia ? 40 : 15;
+    const points = reviewPoints(hasMedia);
     const reason = hasMedia
       ? `Thưởng +${points} điểm cho đánh giá sản phẩm kèm ảnh/video thực tế.`
       : `Thưởng +${points} điểm cho đánh giá sản phẩm đã mua.`;

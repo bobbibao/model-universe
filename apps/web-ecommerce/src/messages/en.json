@@ -4725,5 +4725,30 @@
     "combineFreeship": "One shipping code per order, which can be combined with one shop discount code",
     "saleLabel": "Products on sale",
     "sale": "The code may not apply when products in the cart are already deeply discounted (for example during a sale), because the total discount has reached the shop's limit. The membership tier benefit is added when the cart qualifies."
+  },
+  "reviewRewards": {
+    "earnedTitle": "Points added",
+    "pointsUnit": "points",
+    "balance": "Balance {points} points",
+    "openWallet": "View points",
+    "close": "Close",
+    "promptTitle": "{count, plural, one {# product to review} other {# products to review}}",
+    "promptBody": "Earn up to +{points} points with photo reviews",
+    "promptAction": "Review now",
+    "promptLater": "Later",
+    "sheetTitle": "Review for points",
+    "sheetNote": "+{plain} points per review, +{media} points with real photos or video.",
+    "deliveredOn": "Received {date}",
+    "orderCode": "Order {code}",
+    "review": "Review",
+    "reviewed": "Reviewed",
+    "back": "Back",
+    "done": "You have reviewed everything you received. Thank you!",
+    "writeCta": "Write a review",
+    "firstReview": "Be the first to review and earn up to +{points} points with real photos.",
+    "buyToReview": "Customers who received this model can review it and earn up to +{points} points.",
+    "signIn": "Sign in",
+    "buyerPhotos": "Photos from buyers",
+    "buyerPhoto": "Buyer photo"
   }
 }

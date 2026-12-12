@@ -17,6 +17,9 @@ import { formatVND } from '@/shared/server/utils/utils';
 import { cancellationFeeVnd } from '@/shared/cancellation';
 import type { Pagination } from '@/shared/types/pagination';
 import type { Order } from '@/shared/types/order';
+import ReviewApi from '@/core/client/api/Review';
+import ReviewRewardsSheet from '@/core/client/features/shop/components/ReviewRewardsSheet';
+import { REVIEW_POINTS, type PendingReview } from '@/shared/review-rewards';
 import OrderDetails from '../components/OrderDetails';
 import OrderReturns from '../components/OrderReturns';
 import OrderRefunds from '../components/OrderRefunds';
@@ -47,6 +50,7 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
   const t = useTranslations('purchases'),
     checkout = useTranslations('checkout'),
     cancellation = useTranslations('cancellation'),
+    reviewText = useTranslations('reviewRewards'),
     locale = useLocale();
   const money = (amount: number) => formatVND(amount, locale);
   const router = useRouter();
@@ -116,6 +120,16 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
   const cancellingFee = cancelling ? feeIfCancelled(cancelling) : 0;
   const pickedUp = (order: Order) =>
     !!order.shipments?.some((row) => !['CREATED', 'AWAITING_PICKUP', 'CANCELLED'].includes(row.status));
+
+  // Received products still waiting for a review; each delivered item offers its review (and points) in place.
+  const [pendingReviews, setPendingReviews] = useState<PendingReview[]>([]);
+  const [reviewSheet, setReviewSheet] = useState<{ productId?: number } | null>(null);
+  const loadPendingReviews = useCallback(async () => setPendingReviews(await ReviewApi.getPending()), []);
+  useEffect(() => {
+    void loadPendingReviews();
+  }, [loadPendingReviews]);
+  useCustomerActionRefresh('review', loadPendingReviews);
+  const pendingFor = (productId: number) => pendingReviews.find((row) => row.productIds.includes(productId));
 
   // "Buy again": the order's models go back into the bag at today's prices and stock.
   const buyAgain = async (order: Order) => {
@@ -218,6 +232,21 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
                       <span className="order-card-name">
                         <Link href={`/shop/product/${item.productId}`}>{item.productName}</Link>
                         <small>× {item.quantity}</small>
+                        {state === 'delivered' &&
+                          (pendingFor(item.productId) ? (
+                            <button
+                              type="button"
+                              className="order-card-review"
+                              onClick={() => setReviewSheet({ productId: pendingFor(item.productId)!.productId })}
+                            >
+                              {reviewText('review')}
+                              <span className="points-chip">
+                                +{REVIEW_POINTS.plain}–{REVIEW_POINTS.withMedia}
+                              </span>
+                            </button>
+                          ) : (
+                            <small className="order-card-reviewed">{reviewText('reviewed')}</small>
+                          ))}
                       </span>
                       <span className="order-card-price">{money(item.unitPrice * item.quantity)}</span>
                     </li>
@@ -266,11 +295,6 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
                     <button type="button" className="mu-button" onClick={() => void buyAgain(order)}>
                       {t('actions.buyAgain')}
                     </button>
-                  )}
-                  {state === 'delivered' && order.items?.[0] && (
-                    <Link className="mu-button-secondary" href={`/shop/product/${order.items[0].productId}#reviews`}>
-                      {t('actions.review')}
-                    </Link>
                   )}
                   {order.status === 'PROCESSING' && order.cancelRequest?.status !== 'PENDING' && !pickedUp(order) && (
                     <button type="button" className="order-card-cancel" onClick={() => setCancelling(order)}>
@@ -333,6 +357,17 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
           setPage(nextPage);
         }}
       />
+
+      {reviewSheet && (
+        <ReviewRewardsSheet
+          items={pendingReviews}
+          initialProductId={reviewSheet.productId}
+          onReviewed={(productId) =>
+            setPendingReviews((current) => current.filter((row) => row.productId !== productId))
+          }
+          onClose={() => setReviewSheet(null)}
+        />
+      )}
 
       <CancelOrderModal
         open={!!cancelling}

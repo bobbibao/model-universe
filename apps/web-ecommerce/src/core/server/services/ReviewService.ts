@@ -11,6 +11,7 @@ import { shopPublicUrl } from './marketing/platforms';
 import { productPath } from '../../../shared/slug';
 import HttpError from '../../../shared/server/utils/HttpError';
 import { asTrimmedString, toInteger } from '../../../shared/server/utils/ValidationUtils';
+import type { PendingReview, ReviewReward } from '../../../shared/review-rewards';
 
 const MAX_TITLE_LENGTH = 120;
 const MAX_CONTENT_LENGTH = 2000;
@@ -60,7 +61,57 @@ export default class ReviewService {
     return { canReview: true };
   }
 
-  async create(userId: number, data: Record<string, unknown>) {
+  // Products the customer received (a delivered order) and has not reviewed yet, newest delivery first, one row per
+  // listing. Feeds the post-purchase review prompt and the per-item review buttons in the order history.
+  async pending(userId: number, limit = 20): Promise<PendingReview[]> {
+    const orders = await OrderModel.findAll({
+      where: { userId, status: 'DELIVERED' },
+      attributes: ['id', 'deliveredAt', 'updatedAt'],
+      include: [{ model: OrderItemModel, as: 'items', attributes: ['productId', 'productName', 'imageUrl'] }],
+      order: [['id', 'DESC']],
+      limit: 50,
+    });
+    if (!orders.length) return [];
+    const productIds = [
+      ...new Set(orders.flatMap((order) => ((order.get('items') as OrderItemModel[]) || []).map((item) => item.productId))),
+    ];
+    const products = await ProductModel.findAll({
+      attributes: ['id', 'parentProductId', 'name', 'imageUrl'],
+      where: { id: productIds },
+    });
+    const listingOf = new Map(products.map((product) => [product.id, product.parentProductId ?? product.id]));
+    const listingIds = [...new Set(products.map((product) => product.parentProductId ?? product.id))];
+    const listings = await ProductModel.findAll({ attributes: ['id', 'name', 'imageUrl'], where: { id: listingIds } });
+    const listingById = new Map(listings.map((listing) => [listing.id, listing]));
+    const reviewed = new Set(
+      (await ReviewModel.findAll({ attributes: ['productId'], where: { userId, productId: listingIds } })).map(
+        (review) => review.productId,
+      ),
+    );
+    const unitsOf = new Map<number, number[]>();
+    for (const [unitId, listingId] of listingOf) unitsOf.set(listingId, [...(unitsOf.get(listingId) || []), unitId]);
+    const pending: PendingReview[] = [];
+    const seen = new Set<number>();
+    for (const order of orders) {
+      for (const item of (order.get('items') as OrderItemModel[]) || []) {
+        const listingId = listingOf.get(item.productId);
+        if (!listingId || reviewed.has(listingId) || seen.has(listingId)) continue;
+        seen.add(listingId);
+        const listing = listingById.get(listingId);
+        pending.push({
+          productId: listingId,
+          productIds: unitsOf.get(listingId) || [listingId],
+          productName: item.productName || listing?.name || `#${listingId}`,
+          imageUrl: item.imageUrl || listing?.imageUrl || null,
+          orderId: order.id,
+          deliveredAt: (order.deliveredAt ?? order.updatedAt)?.toISOString?.() ?? null,
+        });
+      }
+    }
+    return pending.slice(0, limit);
+  }
+
+  async create(userId: number, data: Record<string, unknown>): Promise<{ review: ReviewModel; reward: ReviewReward }> {
     const productId = toInteger(data.productId);
     const rating = toInteger(data.rating);
     const title = asTrimmedString(data.title);
@@ -103,7 +154,8 @@ export default class ReviewService {
         { transaction },
       );
       await refreshProductRating(listingId, transaction);
-      await new LoyaltyService().awardReviewPoints(
+      const loyalty = new LoyaltyService();
+      const entry = await loyalty.awardReviewPoints(
         userId,
         review.id,
         media.length > 0,
@@ -124,7 +176,11 @@ export default class ReviewService {
         },
         transaction,
       );
-      return review;
+      const reward: ReviewReward = {
+        points: entry.balanceDelta,
+        balance: (await loyalty.balances(userId, transaction)).available,
+      };
+      return { review, reward };
     });
   }
 

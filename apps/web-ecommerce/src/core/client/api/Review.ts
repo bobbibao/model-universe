@@ -2,6 +2,7 @@
 
 import Api from './Api';
 import { REVIEW_API } from './endpoint';
+import type { PendingReview, ReviewReward } from '@/shared/review-rewards';
 
 export interface ReviewMediaItem {
   type: 'image' | 'video';
@@ -37,12 +38,24 @@ export default class ReviewApi {
     return response.data?.data || response.data || [];
   }
 
-  static async createReview(input: ReviewInput): Promise<boolean> {
+  // Received products not reviewed yet; empty when signed out or on error.
+  static async getPending(): Promise<PendingReview[]> {
     try {
-      await Api.post(REVIEW_API.CREATE_REVIEW, input);
-      return true;
+      const response = await Api.get(REVIEW_API.GET_PENDING);
+      return response.data?.data || [];
     } catch (error) {
-      return false;
+      return [];
+    }
+  }
+
+  // The points the review earned (and the new balance), or null when the review was refused.
+  static async createReview(input: ReviewInput): Promise<ReviewReward | null> {
+    try {
+      const response = await Api.post(REVIEW_API.CREATE_REVIEW, input);
+      const reward = (response.data?.data ?? response.data)?.reward as ReviewReward | undefined;
+      return reward ?? { points: 0, balance: 0 };
+    } catch (error) {
+      return null;
     }
   }
 }

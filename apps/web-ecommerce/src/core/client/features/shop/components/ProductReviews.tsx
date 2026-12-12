@@ -7,8 +7,10 @@ import ProductApi from '@/core/client/api/Product';
 import ReviewApi from '@/core/client/api/Review';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import UserAvatar from '@/components/UserAvatar';
+import Link from '@/i18n/navigation';
 import type { Pagination } from '@/shared/types/pagination';
 import type { RatingDistribution, Review, ReviewMediaItem } from '@/shared/types/product';
+import { REVIEW_POINTS } from '@/shared/review-rewards';
 import RatingStars from './RatingStars';
 import ReviewForm from './ReviewForm';
 
@@ -22,12 +24,15 @@ interface ProductReviewsProps {
   onReviewSubmitted: () => void;
 }
 
+// Buyer reviews: the summary and the photos buyers posted beside the reviews, the review form for an eligible buyer.
 const ProductReviews = ({ productId, rating, reviewCount, distribution, onReviewSubmitted }: ProductReviewsProps) => {
   const t = useTranslations('catalog');
+  const rr = useTranslations('reviewRewards');
   const common = useTranslations('common');
   const locale = useLocale();
   const { user } = useCurrentUser();
   const [canReview, setCanReview] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [pagination, setPagination] = useState<Pagination>();
   const [loading, setLoading] = useState(false);
@@ -59,152 +64,169 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
     ReviewApi.getEligibility(productId).then((result) => setCanReview(!!result?.canReview));
   }, [user, productId]);
 
+  // A link to #reviews (order history, emails) lands here once the section exists, with the form open.
+  useEffect(() => {
+    if (window.location.hash !== '#reviews') return;
+    if (canReview) setFormOpen(true);
+    const timer = setTimeout(() => document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' }), 150);
+    return () => clearTimeout(timer);
+  }, [canReview]);
+
   const handleSubmitted = () => {
     setCanReview(false);
+    setFormOpen(false);
     loadPage(1);
     onReviewSubmitted();
   };
   useCustomerActionRefresh('review', handleSubmitted);
 
-  return (
-    <section className="mt-16">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t('reviews')}</h2>
-          <p className="text-sm text-body dark:text-store-muted">
-            Đánh giá từ khách hàng đã mua và nhận sản phẩm tại Model Universe
-          </p>
-        </div>
-      </div>
+  const photos = reviews.flatMap((review) => review.media || []).slice(0, 8);
+  const dateFormat = locale === 'vi' ? 'vi-VN' : 'en-GB';
 
-      {canReview && <ReviewForm productId={productId} onSubmitted={handleSubmitted} />}
+  return (
+    <section id="reviews" className="product-reviews" aria-labelledby="product-reviews-title">
+      <header className="product-reviews-head">
+        <div>
+          <h2 id="product-reviews-title">
+            {t('reviews')}
+            {reviewCount > 0 && <span>{reviewCount}</span>}
+          </h2>
+          <p>Từ khách đã mua và nhận mô hình tại Model Universe</p>
+        </div>
+        {canReview && !formOpen && (
+          <button type="button" className="mu-button product-reviews-write" onClick={() => setFormOpen(true)}>
+            {rr('writeCta')}
+            <span className="points-chip is-on-dark">+{REVIEW_POINTS.plain}–{REVIEW_POINTS.withMedia}</span>
+          </button>
+        )}
+      </header>
+
+      {canReview && formOpen && (
+        <div className="product-reviews-form">
+          <ReviewForm productId={productId} onSubmitted={handleSubmitted} />
+        </div>
+      )}
 
       {reviewCount === 0 ? (
-        <div className="rounded-xl border border-dashed border-stroke p-8 text-center dark:border-store-card">
-          <p className="text-body dark:text-store-muted">{t('noProductReviews')}</p>
+        <div className="product-reviews-empty">
+          <RatingStars rating={0} />
+          <strong>{t('noProductReviews')}</strong>
+          <p>
+            {canReview
+              ? rr('firstReview', { points: REVIEW_POINTS.withMedia })
+              : rr('buyToReview', { points: REVIEW_POINTS.withMedia })}
+          </p>
         </div>
       ) : (
-        <div className="grid gap-10 lg:grid-cols-3">
-          <div>
-            <div className="mb-6 rounded-xl border border-stroke bg-gray-50/50 p-6 dark:border-store-card dark:bg-store-card/30">
-              <div className="mb-4 flex items-center gap-4">
-                <span className="text-5xl font-extrabold text-gray-900 dark:text-white">{rating.toFixed(1)}</span>
-                <div>
-                  <RatingStars rating={rating} />
-                  <p className="mt-1 text-sm text-body dark:text-store-muted">{t('reviewCount', { count: reviewCount })}</p>
-                </div>
-              </div>
+        <div className="product-reviews-grid">
+          <aside className="product-reviews-summary">
+            <div className="product-reviews-score">
+              <strong>{rating.toFixed(1)}</strong>
+              <span>
+                <RatingStars rating={rating} />
+                <small>{t('reviewCount', { count: reviewCount })}</small>
+              </span>
+            </div>
+            <ul className="product-reviews-bars">
               {(['5', '4', '3', '2', '1'] as const).map((star) => {
                 const percent = reviewCount > 0 ? Math.round((distribution[star] / reviewCount) * 100) : 0;
                 return (
-                  <div key={star} className="mb-2 flex items-center gap-3 text-sm">
-                    <span className="w-12 shrink-0 font-medium">{t('stars', { count: Number(star) })}</span>
-                    <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-stroke dark:bg-store-card">
-                      <div className="h-full rounded-full bg-brand-hover transition-all duration-300" style={{ width: `${percent}%` }} />
-                    </div>
-                    <span className="w-10 shrink-0 text-right text-xs font-semibold text-body dark:text-store-muted">{percent}%</span>
-                  </div>
+                  <li key={star}>
+                    <span>{t('stars', { count: Number(star) })}</span>
+                    <span className="product-reviews-bar">
+                      <i style={{ width: `${percent}%` }} />
+                    </span>
+                    <span>{percent}%</span>
+                  </li>
                 );
               })}
-            </div>
-          </div>
+            </ul>
+            {photos.length > 0 && (
+              <div className="product-reviews-photos">
+                <small>{rr('buyerPhotos')}</small>
+                <div>
+                  {photos.map((item, index) => (
+                    <button key={`${item.url}-${index}`} type="button" onClick={() => setActiveMedia(item)}>
+                      {item.type === 'video' ? (
+                        <video src={item.url} preload="metadata" muted />
+                      ) : (
+                        <img src={item.url} alt={item.name || rr('buyerPhoto')} loading="lazy" />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {!canReview && !user && (
+              <p className="product-reviews-hint">
+                {rr('buyToReview', { points: REVIEW_POINTS.withMedia })}{' '}
+                <Link href="/auth/signin">{rr('signIn')}</Link>
+              </p>
+            )}
+          </aside>
 
-          <div className="flex flex-col gap-6 lg:col-span-2">
-            {reviews.map((review) => {
-              const hasTags = review.tags && Array.isArray(review.tags) && review.tags.length > 0;
-              const hasMedia = review.media && Array.isArray(review.media) && review.media.length > 0;
+          <div className="product-reviews-list">
+            {reviews.map((review) => (
+              <article key={review.id} className="product-review">
+                <header>
+                  <UserAvatar user={{ firstName: review.author, lastName: '', avatar: review.authorAvatar }} size={40} />
+                  <span className="product-review-who">
+                    <strong>{review.author}</strong>
+                    <small>
+                      <span className="product-review-verified">
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                          <path d="M5 10.5l3.2 3L15 7" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        Đã mua hàng
+                      </span>
+                      {review.location ? ` · ${review.location}` : ''} ·{' '}
+                      {new Date(review.createdAt).toLocaleDateString(dateFormat)}
+                    </small>
+                  </span>
+                  <RatingStars rating={review.rating} size="sm" />
+                </header>
 
-              return (
-                <article
-                  key={review.id}
-                  className="rounded-xl border border-stroke bg-white p-5 shadow-sm transition-all hover:shadow-md dark:border-store-card dark:bg-store-surface"
-                >
-                  <div className="mb-3 flex items-start justify-between">
-                    <div className="flex items-center gap-3">
-                      <UserAvatar
-                        user={{ firstName: review.author, lastName: '', avatar: review.authorAvatar }}
-                        size={40}
-                      />
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-gray-900 dark:text-white">{review.author}</span>
-                          <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-950/40 dark:text-emerald-400">
-                            ✓ Đã mua hàng
-                          </span>
-                        </div>
-                        <p className="text-xs text-body dark:text-store-muted">
-                          {review.location ? `${review.location} · ` : ''}
-                          {new Date(review.createdAt).toLocaleDateString(locale === 'vi' ? 'vi-VN' : 'en-GB')}
-                        </p>
-                      </div>
-                    </div>
-                    <RatingStars rating={review.rating} size="sm" />
+                <h3>{review.title}</h3>
+
+                {review.tags && review.tags.length > 0 && (
+                  <ul className="product-review-tags">
+                    {review.tags.map((tag, tagIdx) => (
+                      <li key={`${tag}-${tagIdx}`}>{tag}</li>
+                    ))}
+                  </ul>
+                )}
+
+                {review.content && <p className="product-review-text">{review.content}</p>}
+
+                {review.media && review.media.length > 0 && (
+                  <div className="product-review-media">
+                    {review.media.map((item, mediaIdx) => (
+                      <button key={mediaIdx} type="button" onClick={() => setActiveMedia(item)}>
+                        {item.type === 'video' ? (
+                          <>
+                            <video src={item.url} preload="metadata" muted />
+                            <span className="product-review-play" aria-hidden="true">
+                              <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M8 5v14l11-7z" />
+                              </svg>
+                            </span>
+                          </>
+                        ) : (
+                          <img src={item.url} alt={item.name || rr('buyerPhoto')} loading="lazy" />
+                        )}
+                      </button>
+                    ))}
                   </div>
-
-                  <h4 className="mb-1 text-base font-bold text-gray-900 dark:text-white">{review.title}</h4>
-
-                  {/* Google Maps style tags / chips */}
-                  {hasTags && (
-                    <div className="mb-3 flex flex-wrap gap-1.5">
-                      {review.tags?.map((tag, tagIdx) => (
-                        <span
-                          key={tagIdx}
-                          className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700 dark:bg-store-card dark:text-store-muted"
-                        >
-                          <span className="text-brand font-bold">#</span>
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  {review.content && (
-                    <p className="mb-3 text-sm leading-relaxed text-gray-700 whitespace-pre-line dark:text-gray-300">
-                      {review.content}
-                    </p>
-                  )}
-
-                  {/* Media gallery with photo zoom / video player */}
-                  {hasMedia && (
-                    <div className="mt-3 flex flex-wrap gap-2.5">
-                      {review.media?.map((item, mediaIdx) => (
-                        <button
-                          key={mediaIdx}
-                          type="button"
-                          onClick={() => setActiveMedia(item)}
-                          className="group relative h-20 w-20 overflow-hidden rounded-lg border border-stroke bg-gray-100 transition-all hover:ring-2 hover:ring-brand focus:outline-none dark:border-store-card dark:bg-store-card sm:h-24 sm:w-24"
-                        >
-                          {item.type === 'video' ? (
-                            <div className="relative h-full w-full">
-                              <video src={item.url} className="h-full w-full object-cover" preload="metadata" />
-                              <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/20">
-                                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-black shadow">
-                                  <svg className="h-3.5 w-3.5 fill-current ml-0.5" viewBox="0 0 24 24">
-                                    <path d="M8 5v14l11-7z" />
-                                  </svg>
-                                </div>
-                              </div>
-                            </div>
-                          ) : (
-                            <img
-                              src={item.url}
-                              alt={item.name || 'Ảnh đánh giá'}
-                              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                            />
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </article>
-              );
-            })}
+                )}
+              </article>
+            ))}
 
             {pagination?.hasNextPage && (
               <button
+                type="button"
                 onClick={() => loadPage(pagination.page + 1)}
                 disabled={loading}
-                className="self-start rounded-lg bg-gray px-6 py-2.5 font-medium text-black hover:opacity-90 disabled:opacity-60 dark:bg-store-card dark:text-store-text"
+                className="mu-button-secondary self-start"
               >
                 {loading ? common('loading') : t('more')}
               </button>
@@ -213,7 +235,6 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
         </div>
       )}
 
-      {/* Media Lightbox / Modal */}
       {activeMedia && (
         <div
           className="fixed inset-0 z-99999 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
@@ -232,17 +253,12 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
               ✕
             </button>
             {activeMedia.type === 'video' ? (
-              <video
-                src={activeMedia.url}
-                controls
-                autoPlay
-                className="max-h-[85vh] max-w-[85vw] rounded-xl"
-              />
+              <video src={activeMedia.url} controls autoPlay className="max-h-[85vh] max-w-[85vw] rounded-xl" />
             ) : (
               <img
                 src={activeMedia.url}
                 alt={activeMedia.name || 'Ảnh chi tiết'}
-                className="max-h-[85vh] max-w-[85vw] object-contain rounded-xl"
+                className="max-h-[85vh] max-w-[85vw] rounded-xl object-contain"
               />
             )}
           </div>

@@ -4,6 +4,7 @@ import ProductApi from '@/core/client/api/Product';
 import WishlistApi from '@/core/client/api/Wishlist';
 import ContactApi from '@/core/client/api/Contact';
 import ReviewApi from '@/core/client/api/Review';
+import { celebratePoints } from '@/core/client/features/loyalty/celebratePoints';
 import OrderApi from '@/core/client/api/Order';
 import ReturnApi from '@/core/client/api/Return';
 import UserApi from '@/core/client/api/User';
@@ -96,14 +97,15 @@ export async function executeCustomerAction(raw: CustomerAction, context: Contex
       const eligibility = requireResult(await ReviewApi.getEligibility(action.productId!));
       if (!eligibility.canReview) throw new Error(eligibility.reason || t('notReviewEligible'));
       if (!action.rating) throw new Error(t('chooseActualRating'));
-      requireResult(
-        await ReviewApi.createReview({
+      const reward = requireResult(
+        (await ReviewApi.createReview({
           productId: action.productId!,
           rating: action.rating,
           title: action.title || '',
           content: action.content || '',
-        }),
+        })) ?? undefined,
       );
+      celebratePoints({ points: reward.points, balance: reward.balance });
       break;
     }
     case 'cancel_order':

@@ -8,6 +8,8 @@ import FloatingContact from '@/components/Contact/FloatingContact';
 import AttributionCapture from '@/components/Tracking/AttributionCapture';
 import ConsentBanner from '@/components/Tracking/ConsentBanner';
 import TrackingTags from '@/components/Tracking/TrackingTags';
+import PointsRewardHost from '@/core/client/features/loyalty/PointsReward';
+import ReviewPrompt from '@/core/client/features/shop/components/ReviewPrompt';
 
 export default function StoreLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -18,6 +20,8 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
           <main className="flex-1">{children}</main>
           <StoreFooter />
           <FloatingContact />
+          <ReviewPrompt />
+          <PointsRewardHost />
           <AttributionCapture />
           <TrackingTags />
           <ConsentBanner />

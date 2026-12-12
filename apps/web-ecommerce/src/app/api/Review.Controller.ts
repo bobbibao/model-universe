@@ -24,6 +24,18 @@ export default class ReviewController extends ApiBaseController {
     }
   }
 
+  // Received products the signed-in customer has not reviewed yet (the post-purchase review prompt).
+  @Get('/pending')
+  async getPending(req: Request, res: Response) {
+    try {
+      if (!req.user) throw HttpError.unauthorized();
+      const service = await this.requireService<ReviewService>();
+      return res.json({ data: await service.pending(req.user.id) });
+    } catch (error) {
+      return this.handleError(res, error, "ReviewController's getPending");
+    }
+  }
+
   @Get('/eligibility/:productId')
   async getEligibility(req: Request, res: Response) {
     try {
@@ -40,8 +52,9 @@ export default class ReviewController extends ApiBaseController {
     try {
       if (!req.user) throw HttpError.unauthorized();
       const service = await this.requireService<ReviewService>();
-      const review = await service.create(req.user.id, req.body || {});
-      return this.sendSuccess(res, review, 'Cảm ơn bạn đã đánh giá sản phẩm.', 201);
+      const { review, reward } = await service.create(req.user.id, req.body || {});
+      // No toast: the storefront celebrates the points it earned instead.
+      return this.sendSuccess(res, { ...review.get({ plain: true }), reward }, undefined, 201);
     } catch (error) {
       return this.handleError(res, error, "ReviewController's createReview");
     }

@@ -98,6 +98,7 @@ export const ADMIN_ORDER_API = {
 export const REVIEW_API = {
   GET_ELIGIBILITY: (productId: number) => `/reviews/eligibility/${productId}`,
   CREATE_REVIEW: '/reviews',
+  GET_PENDING: '/reviews/pending',
   UPLOAD_MEDIA: '/reviews/upload',
 };
 

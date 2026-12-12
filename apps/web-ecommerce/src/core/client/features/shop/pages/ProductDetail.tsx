@@ -30,7 +30,7 @@ import RestockAlert from '../components/RestockAlert';
 import { trackAddToCart, trackViewContent } from '@/shared/client/utils/tracking';
 import AdminIcon from '@/components/Admin/AdminIcon';
 import ProductImage from '@/components/ProductImage';
-import WorkspaceTabs from '@/components/Store/WorkspaceTabs';
+import RatingStars from '../components/RatingStars';
 
 // The URL parameter that keeps the chosen condition (a condition option's product id) when the page is shared.
 const CONDITION_PARAM = 'tinh-trang';
@@ -98,7 +98,6 @@ const ProductDetail = ({ initialProduct }: { initialProduct?: ProductDetailType 
   const purchaseRef = useRef<HTMLDivElement>(null);
   const [purchaseVisible, setPurchaseVisible] = useState(true);
   const [addedUnit, setAddedUnit] = useState<number | null>(null);
-  const [informationTab, setInformationTab] = useState('description');
   const router = useRouter();
   const { addItem } = useCart();
   const { user } = useCurrentUser();
@@ -289,6 +288,13 @@ const ProductDetail = ({ initialProduct }: { initialProduct?: ProductDetailType 
             {product.brandName} <span> / {product.scale || product.modelCode || 'MODEL UNIVERSE'}</span>
           </p>
           <h1 className="text-3xl font-bold">{product.name}</h1>
+          {product.reviewCount > 0 && (
+            <a className="product-rating-link" href="#reviews">
+              <RatingStars rating={product.rating} size="sm" />
+              <strong>{product.rating.toFixed(1)}</strong>
+              <span>{t('reviewCount', { count: product.reviewCount })}</span>
+            </a>
+          )}
           <OfferPanel product={offer} />
           <ConditionPicker shopOwned={!product.partnerId} units={units} selected={unit} onSelect={chooseUnit} />
           {product.partnerId && (
@@ -497,83 +503,60 @@ const ProductDetail = ({ initialProduct }: { initialProduct?: ProductDetailType 
           onClose={() => setHoldOpen(false)}
         />
       )}
-      <WorkspaceTabs
-        className="product-information"
-        label={t('details')}
-        value={informationTab}
-        onChange={setInformationTab}
-        tabs={[
-          {
-            id: 'description',
-            label: ux('descriptionTab'),
-            content: (
-              <section className="product-story" aria-labelledby="product-story-title">
-                <h2 id="product-story-title">{ux('aboutProduct')}</h2>
-                <p className="whitespace-pre-line leading-relaxed">
-                  {(locale === 'vi' ? product.descriptionVi : product.descriptionEn) ||
-                    product.description ||
-                    ux('descriptionPending')}
+      <div className="product-information">
+        <section className="product-story" aria-labelledby="product-story-title">
+          <h2 id="product-story-title">{ux('aboutProduct')}</h2>
+          <p className="whitespace-pre-line leading-relaxed">
+            {(locale === 'vi' ? product.descriptionVi : product.descriptionEn) ||
+              product.description ||
+              ux('descriptionPending')}
+          </p>
+        </section>
+        <section className="product-story product-profile" aria-labelledby="product-profile-title">
+          <h2 id="product-profile-title">{t('details')}</h2>
+          <div className="product-information-details">
+            <div className="product-condition-disclosure">
+              <p className="mu-note">
+                {t('accessories')}: {listOrInspect(unit.includedAccessories)}
+              </p>
+              {unit.missingAccessories.length > 0 && (
+                <p className="mu-note">
+                  {t('missingAccessories')}: {unit.missingAccessories.join(', ')}
                 </p>
-              </section>
-            ),
-          },
-          {
-            id: 'details',
-            label: t('details'),
-            content: (
-              <div className="product-information-details">
-                <div className="product-condition-disclosure">
-                  <h2 className="font-bold">{t('details')}</h2>
-                  <p className="mu-note">
-                    {t('accessories')}: {listOrInspect(unit.includedAccessories)}
-                  </p>
-                  {unit.missingAccessories.length > 0 && (
-                    <p className="mu-note">
-                      {t('missingAccessories')}: {unit.missingAccessories.join(', ')}
-                    </p>
-                  )}
-                  <p className="mu-note">
-                    {t('defects')}: {listOrInspect(unit.defects)}
-                  </p>
-                  <p className="mu-note">{t('unboxing')}</p>
-                </div>
-                <dl className="product-specifications grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  <InfoItem label={t('brand')} value={product.brandName} />
-                  <InfoItem label={t('modelCode')} value={product.modelCode || '—'} />
-                  <InfoItem label={t('scale')} value={product.scale || '—'} />
-                  <InfoItem label={t('condition')} value={conditionTypes.label(unit.condition)} />
-                  <InfoItem label={t('assembly')} value={unit.assemblyState ? t(unit.assemblyState) : '—'} />
-                  <InfoItem label={t('box')} value={unit.boxCondition || '—'} />
-                  <InfoItem
-                    label={t('availability')}
-                    value={
-                      inStock ? (
-                        <span className="text-success">{t('availableCount', { count: unit.stock })}</span>
-                      ) : (
-                        <span className="text-danger">{t('soldOut')}</span>
-                      )
-                    }
-                  />
-                  <InfoItem label="SKU" value={unit.sku} />
-                </dl>
-              </div>
-            ),
-          },
-          {
-            id: 'reviews',
-            label: t('reviews'),
-            count: product.reviewCount,
-            content: (
-              <ProductReviews
-                productId={product.id}
-                rating={product.rating}
-                reviewCount={product.reviewCount}
-                distribution={product.ratingDistribution}
-                onReviewSubmitted={() => loadProduct(false)}
+              )}
+              <p className="mu-note">
+                {t('defects')}: {listOrInspect(unit.defects)}
+              </p>
+              <p className="mu-note">{t('unboxing')}</p>
+            </div>
+            <dl className="product-specifications grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <InfoItem label={t('brand')} value={product.brandName} />
+              <InfoItem label={t('modelCode')} value={product.modelCode || '—'} />
+              <InfoItem label={t('scale')} value={product.scale || '—'} />
+              <InfoItem label={t('condition')} value={conditionTypes.label(unit.condition)} />
+              <InfoItem label={t('assembly')} value={unit.assemblyState ? t(unit.assemblyState) : '—'} />
+              <InfoItem label={t('box')} value={unit.boxCondition || '—'} />
+              <InfoItem
+                label={t('availability')}
+                value={
+                  inStock ? (
+                    <span className="text-success">{t('availableCount', { count: unit.stock })}</span>
+                  ) : (
+                    <span className="text-danger">{t('soldOut')}</span>
+                  )
+                }
               />
-            ),
-          },
-        ]}
+              <InfoItem label="SKU" value={unit.sku} />
+            </dl>
+          </div>
+        </section>
+      </div>
+      <ProductReviews
+        productId={product.id}
+        rating={product.rating}
+        reviewCount={product.reviewCount}
+        distribution={product.ratingDistribution}
+        onReviewSubmitted={() => loadProduct(false)}
       />
       <ProductRecommendations key={product.id} productId={product.id} />
       {!purchaseVisible && (

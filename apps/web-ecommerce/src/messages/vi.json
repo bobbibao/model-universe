@@ -4725,5 +4725,30 @@
     "combineFreeship": "Mỗi đơn dùng 1 mã vận chuyển, có thể dùng kèm 1 mã giảm giá của shop",
     "saleLabel": "Sản phẩm đang giảm giá",
     "sale": "Mã có thể không áp dụng khi sản phẩm trong giỏ đã được giảm giá sâu (ví dụ đang trong đợt sale), vì tổng mức giảm đã chạm giới hạn của shop. Ưu đãi theo hạng thành viên được cộng thêm khi giỏ hàng đủ điều kiện."
+  },
+  "reviewRewards": {
+    "earnedTitle": "Đã cộng điểm thưởng",
+    "pointsUnit": "điểm",
+    "balance": "Số dư {points} điểm",
+    "openWallet": "Xem ví điểm",
+    "close": "Đóng",
+    "promptTitle": "{count, plural, other {# sản phẩm chờ đánh giá}}",
+    "promptBody": "Nhận đến +{points} điểm khi đánh giá kèm ảnh",
+    "promptAction": "Đánh giá ngay",
+    "promptLater": "Để sau",
+    "sheetTitle": "Đánh giá nhận điểm",
+    "sheetNote": "+{plain} điểm cho mỗi đánh giá, +{media} điểm khi kèm ảnh hoặc video thật.",
+    "deliveredOn": "Đã nhận {date}",
+    "orderCode": "Đơn {code}",
+    "review": "Đánh giá",
+    "reviewed": "Đã đánh giá",
+    "back": "Quay lại",
+    "done": "Bạn đã đánh giá hết các sản phẩm đã nhận. Cảm ơn bạn!",
+    "writeCta": "Viết đánh giá",
+    "firstReview": "Hãy là người đầu tiên đánh giá, nhận đến +{points} điểm khi kèm ảnh thật.",
+    "buyToReview": "Khách đã nhận hàng có thể đánh giá và nhận đến +{points} điểm.",
+    "signIn": "Đăng nhập",
+    "buyerPhotos": "Ảnh từ người mua",
+    "buyerPhoto": "Ảnh của người mua"
   }
 }
