@@ -65,6 +65,10 @@ export const installClientErrorReporting = () => {
   window.addEventListener('error', (event) => {
     // Resource load failures (an image, a script from an extension) carry no message; only real script errors count.
     if (!event.message || /^Script error\.?$/.test(event.message)) return;
+    // Only the shop's own bundles count: code a browser extension injects into the page (it reports the page itself as
+    // its file, e.g. a structured-data reader failing on our JSON-LD) is not ours to fix.
+    const stack = (event.error as Error)?.stack ?? '';
+    if (!`${event.filename ?? ''}\n${stack}`.includes('/_next/')) return;
     reportClientError({
       message: event.message,
       code: 'PAGE_ERROR',
