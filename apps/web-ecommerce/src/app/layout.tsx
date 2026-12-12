@@ -22,7 +22,7 @@ import AppProviders from '@/components/AppProviders';
 import type { ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
 import { siteUrl } from '@/shared/server/utils/SiteUrl';
-import { OG_IMAGE, SITE_NAME } from '@/shared/seo';
+import { BRAND_ICONS, OG_IMAGE, SITE_NAME } from '@/shared/seo';
 
 // The interface face. Satoshi has no Vietnamese stacked marks (ầ, ữ, ộ, ư, ơ…), so every Vietnamese word fell back
 // to a system font letter by letter; Be Vietnam Pro draws all of them. Self-hosted by next/font at build time.
@@ -95,13 +95,13 @@ export function generateMetadata(): Metadata {
     // Google shows the site icon next to the result only when it is a square of at least 48px.
     icons: {
       icon: [
-        { url: '/favicon.ico', sizes: '32x32' },
-        { url: '/icons/icon-48.png', sizes: '48x48', type: 'image/png' },
-        { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-        { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+        { url: BRAND_ICONS.favicon, sizes: '32x32' },
+        { url: BRAND_ICONS.icon48, sizes: '48x48', type: 'image/png' },
+        { url: BRAND_ICONS.icon192, sizes: '192x192', type: 'image/png' },
+        { url: BRAND_ICONS.icon512, sizes: '512x512', type: 'image/png' },
       ],
-      shortcut: '/favicon.ico',
-      apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+      shortcut: BRAND_ICONS.favicon,
+      apple: [{ url: BRAND_ICONS.apple, sizes: '180x180', type: 'image/png' }],
     },
   };
 }

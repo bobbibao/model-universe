@@ -14,8 +14,20 @@ export const SITE_ALTERNATE_NAMES = [
   'modeluniverse.vn',
 ];
 export const SITE_SLOGAN = 'Kết nối đam mê – Mở rộng bộ sưu tập';
-export const OG_IMAGE = { path: '/images/store/og-cover.jpg', width: 1200, height: 630 };
-export const LOGO_IMAGE = { path: '/icons/logo.png', width: 512, height: 512 };
+// Browsers, Google and chat apps keep icons and share images by address; bump this whenever the logo files change so
+// every one of them fetches the new artwork instead of showing its cached copy.
+export const BRAND_ASSET_VERSION = '20261213';
+const brandAsset = (path: string) => `${path}?v=${BRAND_ASSET_VERSION}`;
+export const OG_IMAGE = { path: brandAsset('/images/store/og-cover.jpg'), width: 1200, height: 630 };
+export const LOGO_IMAGE = { path: brandAsset('/icons/logo.png'), width: 512, height: 512 };
+export const BRAND_ICONS = {
+  favicon: brandAsset('/favicon.ico'),
+  icon48: brandAsset('/icons/icon-48.png'),
+  icon192: brandAsset('/icons/icon-192.png'),
+  icon512: brandAsset('/icons/icon-512.png'),
+  maskable512: brandAsset('/icons/icon-maskable-512.png'),
+  apple: brandAsset('/icons/apple-touch-icon.png'),
+};
 
 // The condition variants of one model (same model family and seller: e.g. "missing box", "loose left arm") are one
 // product page for search engines. The family's first listing (lowest id, the first condition option) is canonical;

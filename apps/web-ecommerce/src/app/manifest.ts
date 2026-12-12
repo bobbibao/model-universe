@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { BRAND_ICONS } from '@/shared/seo';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -9,23 +10,23 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/vi',
     display: 'standalone',
     background_color: '#102a43',
-    theme_color: '#3b82f6',
+    theme_color: '#102a43',
     lang: 'vi',
     icons: [
       {
-        src: '/icons/icon-192.png',
+        src: BRAND_ICONS.icon192,
         sizes: '192x192',
         type: 'image/png',
         purpose: 'any',
       },
       {
-        src: '/icons/icon-512.png',
+        src: BRAND_ICONS.icon512,
         sizes: '512x512',
         type: 'image/png',
         purpose: 'any',
       },
       {
-        src: '/icons/icon-maskable-512.png',
+        src: BRAND_ICONS.maskable512,
         sizes: '512x512',
         type: 'image/png',
         purpose: 'maskable',
