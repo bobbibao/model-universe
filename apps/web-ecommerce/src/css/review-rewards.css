@@ -1201,3 +1201,8 @@
     gap: 10px;
   }
 }
+
+/* A delivered order with a return request reads by the return's state in the purchases list. */
+.order-state.is-return {
+  color: #b45309;
+}

@@ -3404,6 +3404,11 @@
       "to_review": "Chờ đánh giá",
       "returns": "Trả hàng/Hoàn tiền"
     },
+    "returnState": {
+      "REQUESTED": "Trả hàng: chờ shop kiểm tra",
+      "RECEIVED": "Trả hàng: shop đã nhận",
+      "REJECTED": "Trả hàng: bị từ chối"
+    },
     "state": {
       "toPay": "Chờ thanh toán",
       "preparing": "Đang chuẩn bị hàng",

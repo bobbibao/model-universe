@@ -73,6 +73,8 @@ export type Order = {
   }[];
   // The shop refunds a cancelled order to the account that paid it by itself (payOS knows that account).
   refundToSource?: boolean;
+  // The newest return request's status, shown on the card in the returns tab.
+  returnStatus?: 'REQUESTED' | 'RECEIVED' | 'REJECTED' | null;
   fulfillmentMethod?: FulfillmentMethod | null;
   shippingFeePayer?: ShippingFeePayer | null;
   estimatedShippingFeeVnd?: number;

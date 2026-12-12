@@ -642,6 +642,17 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
       offset,
       distinct: true,
     });
+    const { default: ReturnRequestModel } =
+      require('../database/client/models/ReturnRequest.Model') as typeof import('../database/client/models/ReturnRequest.Model');
+    const returnStatus = new Map(
+      (
+        await ReturnRequestModel.findAll({
+          where: { orderId: page.rows.map((order) => order.id) },
+          attributes: ['orderId', 'status'],
+          order: [['id', 'ASC']],
+        })
+      ).map((row) => [row.orderId, row.status]),
+    );
     for (const order of page.rows) {
       order.setDataValue('benefitSnapshot', publicBenefitSnapshot(order.benefitSnapshot));
       order.setDataValue('paymentPurpose', order.paymentPlan === 'deposit' ? 'PURCHASE_DEPOSIT' : 'PURCHASE_PAYMENT');
@@ -650,6 +661,7 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
       const { refunds, refundToSource } = await this.customerRefunds(order);
       order.setDataValue('refunds', refunds);
       order.setDataValue('refundToSource', refundToSource);
+      order.setDataValue('returnStatus', returnStatus.get(order.id) ?? null);
       // A cancelled order has no handover: its pickup code is not shown anywhere.
       if (order.status === 'CANCELLED') order.setDataValue('handoverCode', null);
       order.setDataValue(

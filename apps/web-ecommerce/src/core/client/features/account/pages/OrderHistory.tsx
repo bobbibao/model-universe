@@ -146,8 +146,7 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
     let added = 0;
     for (const item of order.items || []) {
       const product = await ProductApi.getProduct(item.productId);
-      if (product && product.stock > 0 && addItem(product, Math.min(item.quantity, product.stock)))
-        added += 1;
+      if (product && product.stock > 0 && addItem(product, Math.min(item.quantity, product.stock))) added += 1;
     }
     if (added) router.push('/cart');
     else
@@ -177,9 +176,7 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
             }}
           >
             {t(`tabs.${value}`)}
-            {value !== 'all' && !!tabCount(value) && (
-              <span className="purchases-tab-count">{tabCount(value)}</span>
-            )}
+            {value !== 'all' && !!tabCount(value) && <span className="purchases-tab-count">{tabCount(value)}</span>}
           </button>
         ))}
       </div>
@@ -235,7 +232,9 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
                     <strong>{t('orderCode', { code: `MU${order.id}` })}</strong>
                     <small>{new Date(order.createdAt).toLocaleString(locale)}</small>
                   </span>
-                  <span className={`order-state is-${state}`}>{t(`state.${state}`)}</span>
+                  <span className={`order-state is-${order.returnStatus ? 'return' : state}`}>
+                    {order.returnStatus ? t(`returnState.${order.returnStatus}`) : t(`state.${state}`)}
+                  </span>
                 </header>
                 {(shipment || state === 'toPay' || (order.meeting && state !== 'cancelled')) && (
                   <p className="order-card-next">
@@ -355,7 +354,13 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
                     aria-expanded={open}
                     onClick={() => setOpenId(open ? null : order.id)}
                   >
-                    {t(open ? 'actions.hideDetail' : ['awaitingPickup', 'shipping'].includes(state) ? 'actions.track' : 'actions.detail')}
+                    {t(
+                      open
+                        ? 'actions.hideDetail'
+                        : ['awaitingPickup', 'shipping'].includes(state)
+                          ? 'actions.track'
+                          : 'actions.detail',
+                    )}
                   </button>
                 </footer>
                 {open && (
