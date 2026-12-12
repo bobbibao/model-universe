@@ -2737,3 +2737,39 @@
 .dark .checkout-qr-row.is-total {
   border-color: #1f4466;
 }
+
+/* Every carrier's price under the delivery fee, for staff signed in as admin only. */
+.carrier-quote-staff {
+  margin-top: 6px;
+  padding: 0 4px;
+}
+.carrier-quote-staff summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--mu-accent-ink);
+}
+.carrier-quote-staff ul {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+}
+.carrier-quote-staff li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 12px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #f8f8f6;
+  font-size: 12px;
+}
+.carrier-quote-staff li small {
+  grid-column: 1 / -1;
+  color: #606a7f;
+}
+.carrier-quote-staff li.is-chosen {
+  font-weight: 600;
+  box-shadow: 0 0 0 1px #163652 inset;
+}
+.dark .carrier-quote-staff li {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}

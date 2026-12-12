@@ -2996,6 +2996,7 @@
     "feeEstimated": "Phí vận chuyển ước tính: {amount}.",
     "etaDate": "Dự kiến giao: {date}.",
     "carrierCompare": "So sánh {count} đơn vị vận chuyển",
+    "cheapestOf": "Rẻ nhất trong {count} hãng · xem bảng giá (chỉ admin thấy)",
     "carrierPending": "Chọn địa chỉ để xem phí vận chuyển",
     "parcels": "Giao thành {count} kiện để tiết kiệm phí và bảo vệ hộp"
   },

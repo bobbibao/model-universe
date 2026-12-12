@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useCheckoutDraft } from '@/shared/client/providers/CheckoutDraftProvider';
 import { formatVND } from '@/shared/server/utils/utils';
 import AdminIcon from '@/components/Admin/AdminIcon';
+import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import type { CarrierQuote, FulfillmentMethod } from '@/shared/fulfillment';
 
 export interface FeeQuote {
@@ -46,11 +47,13 @@ export default function FulfillmentPicker() {
 }
 
 // The courier for the address (SuperAI quotes every carrier; the cheapest is used and its fee added to the order) in
-// one line. Customers never pick a carrier, so the other carriers' prices are not shown to them.
+// one line. Customers never pick a carrier, so the other carriers' prices are not shown to them; staff signed in as
+// admin still see every carrier's price and delivery time folded underneath, to check the choice.
 export function CarrierQuoteLine({ quote, quoting }: { quote: FeeQuote | null; quoting: boolean }) {
   const t = useTranslations('fulfillment'),
     locale = useLocale();
   const carrier = quote?.carrier;
+  const { user } = useCurrentUser();
   return (
     <div className="carrier-quote" aria-live="polite">
       <div className="carrier-quote-line">
@@ -74,6 +77,20 @@ export function CarrierQuoteLine({ quote, quoting }: { quote: FeeQuote | null; q
         {!quoting && carrier && <b>{formatVND(quote.feeVnd, locale)}</b>}
       </div>
       {!quoting && carrier?.estimatedDelivery && <DeliveryEta estimate={carrier.estimatedDelivery} />}
+      {user?.role === 'ADMIN' && !quoting && quote && quote.options.length > 1 && (
+        <details className="carrier-quote-staff">
+          <summary>{t('cheapestOf', { count: quote.options.length })}</summary>
+          <ul>
+            {quote.options.map((option) => (
+              <li key={option.carrierId} className={option.carrierId === carrier?.carrierId ? 'is-chosen' : ''}>
+                <span>{option.carrierName}</span>
+                <span>{formatVND(option.feeVnd, locale)}</span>
+                {option.estimatedDelivery && <small>{option.estimatedDelivery}</small>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }
