@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { preload } from 'react-dom';
 import StoreLayout from '@/components/Layouts/StoreLayout';
 import Home from '@/core/client/features/home/pages/Home';
-import { getFeaturedProducts } from '@/shared/server/utils/StorefrontData';
+import { getFeaturedProducts, getLatestReviews } from '@/shared/server/utils/StorefrontData';
 import { heroProduct } from '@/core/client/features/home/heroProduct';
 import { siteUrl } from '@/shared/server/utils/SiteUrl';
 import { isEnglish, jsonLd, organizationSchema, pageMetadata, websiteSchema } from '@/shared/seo';
@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const initialProducts = await getFeaturedProducts();
+  const [initialProducts, reviews] = await Promise.all([getFeaturedProducts(), getLatestReviews(8)]);
   const base = siteUrl();
 
   const lcpImage = heroProduct(initialProducts ?? [])?.imageUrl;
@@ -57,7 +57,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           __html: jsonLd([websiteSchema(base, locale), organizationSchema(base, locale)]),
         }}
       />
-      <Home initialProducts={initialProducts} />
+      <Home initialProducts={initialProducts} reviews={reviews} />
     </StoreLayout>
   );
 }

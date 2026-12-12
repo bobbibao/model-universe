@@ -1316,9 +1316,6 @@
   display: block;
 }
 @container (max-width: 220px) {
-  .product-tile-brand .product-tile-rating {
-    display: none;
-  }
   .tile-countdown-label {
     position: absolute;
     width: 1px;
@@ -2220,4 +2217,46 @@
   border-color: var(--mu-navy-900);
   color: var(--mu-navy-950);
   background: var(--mu-surface);
+}
+
+/* Buyer rating on a product tile: one gold star, the average and the count; never hidden on small tiles. */
+.product-tile-brand .product-tile-rating {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+  padding: 1px 6px 1px 4px;
+  border-radius: 999px;
+  background: var(--mu-gold-soft);
+  color: var(--mu-gold-deep);
+  font-size: 12px;
+  line-height: 16px;
+}
+.product-tile-brand .product-tile-rating svg {
+  width: 12px;
+  height: 12px;
+  fill: #f5a524;
+}
+.product-tile-brand .product-tile-rating b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.product-tile-brand .product-tile-rating small {
+  font-size: 11px;
+  opacity: 0.8;
+}
+.product-tile-brand .product-tile-rating.is-top {
+  box-shadow: inset 0 0 0 1px var(--mu-gold-light);
+}
+.dark .product-tile-brand .product-tile-rating {
+  background: rgb(245 165 36 / 0.14);
+  color: #f7c76b;
+}
+.product-tile-brand .product-tile-brand-name {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

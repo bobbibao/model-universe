@@ -6,6 +6,8 @@ import SaleShelf from '@/core/client/features/sales/SaleShelf';
 import HomePromotions from '@/core/client/features/promotions/HomePromotions';
 import AnnouncementTicker from '../components/AnnouncementTicker';
 import ProductRail from '../components/ProductRail';
+import HomeReviews from '../components/HomeReviews';
+import type { PublicReview } from '@/shared/public-reviews';
 import Link from '@/i18n/navigation';
 import type { ProductSummary } from '@/shared/types/product';
 import { collectorServices, ServiceIndex } from '@/components/Services/ServiceExperience';
@@ -14,9 +16,9 @@ import ProductApi from '@/core/client/api/Product';
 import SmartRecommendationRail from '@/core/client/features/recommendations/components/SmartRecommendationRail';
 
 // The home page in the order a shopper decides: the promise bar, the banner (what the shop sells, then today's
-// offers), the offer links and vouchers, the live sale, what others buy most, a quick way in by brand, what is new,
+// offers), the offer links and vouchers, the live sale, what others buy most, what buyers say, a quick way in by brand, what is new,
 // good prices, what this visitor looked at, then the shop's services.
-const Home = ({ initialProducts }: { initialProducts?: ProductSummary[] }) => {
+const Home = ({ initialProducts, reviews = [] }: { initialProducts?: ProductSummary[]; reviews?: PublicReview[] }) => {
   const t = useTranslations('home');
   const experience = useTranslations('experience');
   const en = useLocale() === 'en';
@@ -41,6 +43,7 @@ const Home = ({ initialProducts }: { initialProducts?: ProductSummary[] }) => {
         href="/cua-hang?sort=best_selling"
         query={{ sort: 'best_selling', inStock: true }}
       />
+      <HomeReviews reviews={reviews} en={en} />
       {brands.length > 0 && (
         <section className="mu-wrap home-grades">
           <h2>{t('gradeTitle')}</h2>

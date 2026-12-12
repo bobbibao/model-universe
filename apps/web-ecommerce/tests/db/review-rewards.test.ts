@@ -66,6 +66,10 @@ describe('review rewards on disposable PostgreSQL', () => {
     expect(review.id).toBeGreaterThan(0);
     expect(reward).toEqual({ points: REVIEW_POINTS.withMedia, balance: before + REVIEW_POINTS.withMedia });
     expect((await reviews.pending(userId)).some((row) => row.productId === product.id)).toBe(false);
+    // The home page's buyer voices show it with the model it is about, and never the reviewer's full name.
+    const voice = (await reviews.latestPublic(20)).find((row) => row.id === review.id);
+    expect(voice).toMatchObject({ rating: 5, product: { id: product.id } });
+    expect(voice!.author).toMatch(/^\S+ \S\.$|^\S+$/u);
 
     await expect(reviews.create(userId, { productId: product.id, rating: 4, title: 'Again' })).rejects.toMatchObject({
       statusCode: 403,

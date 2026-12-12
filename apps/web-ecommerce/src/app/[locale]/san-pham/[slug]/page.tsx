@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import StoreLayout from '@/components/Layouts/StoreLayout';
 import ProductDetail from '@/core/client/features/shop/pages/ProductDetail';
-import { getPublicProduct, getPublicProductSlugs } from '@/shared/server/utils/StorefrontData';
+import { getProductReviews, getPublicProduct, getPublicProductSlugs } from '@/shared/server/utils/StorefrontData';
 import { siteUrl } from '@/shared/server/utils/SiteUrl';
 import { formatVND } from '@/shared/server/utils/utils';
 import {
@@ -58,7 +58,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: `/san-pham/${canonicalOption<{ id: number; slug?: string }>(product.conditionOptions ?? [product]).slug}`,
     title,
-    description: productSeoDescription(product, locale, formatVND(product.salePrice || product.price, locale)),
+    description: productSeoDescription(product, locale, formatVND(product.salePrice || product.price, locale), {
+      rating: product.rating,
+      reviewCount: product.reviewCount,
+    }),
     keywords: [
       product.name,
       product.brandName,
@@ -99,6 +102,7 @@ export default async function Page({ params }: Props) {
     (en ? product.descriptionEn : product.descriptionVi) ||
     product.description ||
     productSeoDescription(product, locale, formatVND(product.salePrice || product.price, locale));
+  const reviews = product.reviewCount > 0 ? await getProductReviews(product.id, 5) : [];
   const validFromDate = product.createdAt ? new Date(product.createdAt).toISOString().split('T')[0] : '2026-01-01';
 
   const productSchema = {
@@ -127,6 +131,19 @@ export default async function Page({ params }: Props) {
             bestRating: 5,
             worstRating: 1,
           },
+        }
+      : {}),
+    // The newest buyer reviews as Google reads them next to the rating (names shortened, as the page shows them).
+    ...(reviews.length
+      ? {
+          review: reviews.map((review) => ({
+            '@type': 'Review',
+            reviewRating: { '@type': 'Rating', ratingValue: review.rating, bestRating: 5, worstRating: 1 },
+            author: { '@type': 'Person', name: review.author },
+            datePublished: review.createdAt.slice(0, 10),
+            ...(review.title ? { name: review.title } : {}),
+            ...(review.content ? { reviewBody: review.content } : {}),
+          })),
         }
       : {}),
     offers: (product.conditionOptions ?? [{ ...product, isMain: true }]).map((option) => ({

@@ -1,6 +1,6 @@
-import { Transaction, col, fn } from 'sequelize';
+import { Op, Transaction, col, fn } from 'sequelize';
 import ReviewModel from '../database/client/models/Review.Model';
-import ProductModel from '../database/client/models/Product.Model';
+import ProductModel, { STOREFRONT_VISIBLE } from '../database/client/models/Product.Model';
 import UserModel from '../database/internal/models/User.Model';
 import OrderModel from '../database/client/models/Order.Model';
 import OrderItemModel from '../database/client/models/OrderItem.Model';
@@ -12,6 +12,7 @@ import { productPath } from '../../../shared/slug';
 import HttpError from '../../../shared/server/utils/HttpError';
 import { asTrimmedString, toInteger } from '../../../shared/server/utils/ValidationUtils';
 import type { PendingReview, ReviewReward } from '../../../shared/review-rewards';
+import { reviewerName, type PublicReview } from '../../../shared/public-reviews';
 
 const MAX_TITLE_LENGTH = 120;
 const MAX_CONTENT_LENGTH = 2000;
@@ -204,13 +205,55 @@ export default class ReviewService {
         content: review.content,
         location: review.location,
         createdAt: review.createdAt,
-        author: user ? `${user.lastName} ${user.firstName}` : 'Khách hàng',
+        author: reviewerName(user ? `${user.lastName ?? ''} ${user.firstName ?? ''}` : null),
         authorAvatar: user?.avatar ?? null,
         media: review.media || [],
         tags: review.tags || [],
       };
     });
     return { rows: reviews, count };
+  }
+
+  // The newest good reviews (4 stars and up) of products still on the storefront: the home page's buyer voices.
+  async latestPublic(limit = 8): Promise<PublicReview[]> {
+    const rows = await ReviewModel.findAll({
+      where: { rating: { [Op.gte]: 4 } },
+      include: [{ model: UserModel, as: 'user', attributes: ['firstName', 'lastName'] }],
+      order: [
+        ['createdAt', 'DESC'],
+        ['id', 'DESC'],
+      ],
+      limit: 40,
+    });
+    if (!rows.length) return [];
+    const products = await ProductModel.findAll({
+      attributes: ['id', 'name', 'slug', 'imageUrl', 'brandName'],
+      where: { id: [...new Set(rows.map((row) => row.productId))], ...STOREFRONT_VISIBLE },
+    });
+    const byId = new Map(products.map((product) => [product.id, product]));
+    return rows
+      .filter((row) => byId.has(row.productId))
+      .slice(0, Math.min(Math.max(limit, 1), 20))
+      .map((row) => {
+        const product = byId.get(row.productId)!;
+        const user = row.get('user') as UserModel | undefined;
+        return {
+          id: row.id,
+          rating: row.rating,
+          title: row.title,
+          content: row.content?.trim() || null,
+          tags: row.tags || [],
+          createdAt: row.createdAt.toISOString(),
+          author: reviewerName(user ? `${user.lastName ?? ''} ${user.firstName ?? ''}` : null),
+          product: {
+            id: product.id,
+            name: product.name,
+            slug: product.slug ?? null,
+            imageUrl: product.imageUrl ?? null,
+            brandName: product.brandName ?? null,
+          },
+        };
+      });
   }
 
   async getDistribution(productId: number): Promise<RatingDistribution> {

@@ -10,7 +10,6 @@ import PriceTag, { compactCount, useCountdown } from '@/components/PriceTag';
 import type { ProductSummary } from '@/shared/types/product';
 import { productPath } from '@/shared/slug';
 import { FREESHIP_TIERS } from '@/shared/promotions';
-import RatingStars from './RatingStars';
 import RestockAlert from './RestockAlert';
 import PromoIcon from '@/components/PromoIcon';
 import { useLocale, useTranslations } from 'next-intl';
@@ -163,10 +162,21 @@ const ProductCard = ({ product }: { product: ProductSummary }) => {
           {product.name}
         </Link>
         <p className="product-tile-brand">
-          {product.brandName}
-          {product.reviewCount > 0 && (
-            <span className="product-tile-rating">
-              <RatingStars rating={product.rating} size="sm" />({product.reviewCount})
+          <span className="product-tile-brand-name">{product.brandName}</span>
+          {product.reviewCount > 0 && product.rating > 0 && (
+            <span
+              className={`product-tile-rating${product.rating >= 4.5 ? ' is-top' : ''}`}
+              aria-label={
+                en
+                  ? `Rated ${product.rating} out of 5 by ${product.reviewCount} buyers`
+                  : `${product.rating} trên 5 sao từ ${product.reviewCount} người mua`
+              }
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L10 1.5z" />
+              </svg>
+              <b aria-hidden="true">{product.rating.toLocaleString(en ? 'en' : 'vi', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b>
+              <small aria-hidden="true">({product.reviewCount})</small>
             </span>
           )}
         </p>

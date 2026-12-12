@@ -433,13 +433,24 @@ export function productSeoTitle(product: ProductSeoInput, locale: string): strin
   return `${name}${scale} – ${brand}${productConditionLabel(product, locale)}`;
 }
 
-export function productSeoDescription(product: ProductSeoInput, locale: string, priceText: string): string {
+// The search snippet: name, condition and price, then the buyers' rating when there is one (it earns the click), then
+// the shop's promise.
+export function productSeoDescription(
+  product: ProductSeoInput,
+  locale: string,
+  priceText: string,
+  reviews?: { rating: number; reviewCount: number },
+): string {
   const condition = productConditionLabel(product, locale);
   const brand = product.brandName && !includesText(product.name, product.brandName) ? ` ${product.brandName}` : '';
   const scale = product.scale && !includesText(product.name, product.scale) ? ` ${product.scale}` : '';
+  const rated = reviews && reviews.reviewCount > 0 && reviews.rating > 0;
+  const stars = rated ? (Math.round(reviews.rating * 10) / 10).toLocaleString(isEnglish(locale) ? 'en' : 'vi') : '';
   if (isEnglish(locale)) {
-    return `Buy ${product.name}${brand}${scale} (${condition}) for ${priceText}. Clear condition notes, careful packing, cash on delivery across Vietnam. Model Universe, Ho Chi Minh City.`;
+    const rating = rated ? ` Rated ${stars}/5 by ${reviews.reviewCount} buyer${reviews.reviewCount > 1 ? 's' : ''}.` : '';
+    return `Buy ${product.name}${brand}${scale} (${condition}) for ${priceText}.${rating} Clear condition notes, careful packing, cash on delivery across Vietnam. Model Universe, Ho Chi Minh City.`;
   }
   const name = includesText(product.name, 'mô hình') ? product.name : `mô hình ${product.name}`;
-  return `Mua ${name}${brand}${scale} (${condition}) giá ${priceText}. Tình trạng ghi rõ, đóng gói kỹ, ship COD toàn quốc. Model Universe – Gò Vấp, TP.HCM.`;
+  const rating = rated ? ` ★ ${stars}/5 từ ${reviews.reviewCount} người mua.` : '';
+  return `Mua ${name}${brand}${scale} (${condition}) giá ${priceText}.${rating} Tình trạng ghi rõ, đóng gói kỹ, ship COD toàn quốc. Model Universe – Gò Vấp, TP.HCM.`;
 }

@@ -1,6 +1,7 @@
 import type { PaginatedResult } from '../../types/pagination';
 import type { ProductDetail, ProductSummary } from '../../types/product';
 import type { ShowcasePhoto } from '../../types/showcase';
+import type { PublicReview } from '../../public-reviews';
 import { productPath } from '../../slug';
 import { photoFacts } from './photoTone';
 
@@ -122,6 +123,36 @@ export async function getPublicProduct(key: number | string): Promise<ProductDet
     // A condition option's id opens its main listing with the option selected.
     return typeof key === 'number' ? (product.id === key || product.selectedOptionId === key ? product : undefined) : product;
   } catch { return undefined; }
+}
+
+// The newest good buyer reviews (home page strip). Empty when the API is slow or down: the page renders without them.
+export async function getLatestReviews(limit = 8): Promise<PublicReview[]> {
+  const port = Number(process.env.PORT || 6050);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) return [];
+  try {
+    const options: RequestInit & { cache: 'no-store' } = { cache: 'no-store', signal: AbortSignal.timeout(2500) };
+    const response = await fetch(`http://127.0.0.1:${port}/api/reviews/latest?limit=${limit}`, options);
+    if (!response.ok) return [];
+    const body = (await response.json()) as { data?: PublicReview[] };
+    return Array.isArray(body.data) ? body.data : [];
+  } catch {
+    return [];
+  }
+}
+
+// A product's newest reviews for its structured data (the page itself loads them on the client).
+export async function getProductReviews(productId: number, limit = 5): Promise<{ rating: number; title: string; content: string | null; author: string; createdAt: string }[]> {
+  const port = Number(process.env.PORT || 6050);
+  if (!Number.isSafeInteger(productId) || !Number.isInteger(port) || port < 1 || port > 65535) return [];
+  try {
+    const options: RequestInit & { cache: 'no-store' } = { cache: 'no-store', signal: AbortSignal.timeout(2500) };
+    const response = await fetch(`http://127.0.0.1:${port}/api/products/${productId}/reviews?per_page=${limit}`, options);
+    if (!response.ok) return [];
+    const body = (await response.json()) as { payload?: { data?: unknown } };
+    return Array.isArray(body.payload?.data) ? (body.payload.data as Awaited<ReturnType<typeof getProductReviews>>) : [];
+  } catch {
+    return [];
+  }
 }
 
 // The storefront categories (for category landing pages and the sitemap).
