@@ -51,6 +51,13 @@ const fitsMode = (mode: Mode, provinceCode: string) => (mode === 'new' ? /^P\d+$
 
 const DEFAULT_CENTER: [number, number] = [10.7769, 106.7009]; // Ho Chi Minh City
 
+// On a phone the on-screen keyboard and the sticky order bar leave little room under a field: the focused field moves
+// to the top of the screen so its list of choices is visible (scroll-margin in checkout-payment.css keeps it below the
+// header).
+const makeRoom = (element: HTMLElement) => {
+  if (window.matchMedia('(max-width: 767px)').matches) element.scrollIntoView({ block: 'start', behavior: 'smooth' });
+};
+
 // A searchable select over SuperAI's areas (province, district or ward), keyboard friendly.
 function UnitSelect({
   label,
@@ -81,9 +88,10 @@ function UnitSelect({
         value={open ? query : selected?.name || ''}
         placeholder={placeholder}
         disabled={disabled}
-        onFocus={() => {
+        onFocus={(event) => {
           setQuery('');
           setOpen(true);
+          makeRoom(event.currentTarget);
         }}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         onChange={(event) => setQuery(event.target.value)}
@@ -144,7 +152,12 @@ export default function AddressPicker({
   // Callers may pass a new function every render; effects use the latest one without re-running.
   const onChangeRef = useRef(onChangeProp);
   onChangeRef.current = onChangeProp;
-  const onChange = useRef((next: AddressDraft) => onChangeRef.current(next)).current;
+  // Every change also updates `latest` at once: a lookup that finishes before the parent re-renders (cached area lists
+  // resolve within the same tick) must build on the street it just set, not on the value of the last render.
+  const onChange = useRef((next: AddressDraft) => {
+    latest.current = next;
+    onChangeRef.current(next);
+  }).current;
   const t = useTranslations('address');
   const [mode, setModeState] = useState<Mode>(() => modeOf(value) ?? 'new');
   const modeRef = useRef(mode);
@@ -390,10 +403,9 @@ export default function AddressPicker({
       }
     }
     if (ticket !== lookup.current) return;
-    // The areas the customer already chose win over the map's guess: a suggestion fills the street and the position,
-    // and names the areas only when none were chosen yet (a map's ward is often the neighbouring one).
-    const chosen = latest.current;
-    await applyPlace(place, chosen.provinceCode ? null : place, ticket);
+    // A suggestion is a concrete place that shows its ward: choosing it sets the street, the pin and the areas (the
+    // server only offers places inside the chosen province). One without a ward keeps the ward already chosen.
+    await applyPlace(place, place.ward ? place : null, ticket);
   };
 
   // The map (MapLibre GL): the Openmap.vn style when the shop has a key, otherwise CARTO raster tiles of OpenStreetMap
@@ -481,7 +493,14 @@ export default function AddressPicker({
         params: { q, province: value.provinceName || '', level: mode === 'new' ? '2' : '3' },
         silent: true,
       })
-        .then((response) => setSuggestions(response.data))
+        .then((response) => {
+          const rows = ((response.data as Suggestion[]) || []).filter((row) => row.province);
+          const ward = latest.current.communeName;
+          setSuggestions([
+            ...rows.filter((row) => sameUnit(row.ward, ward)),
+            ...rows.filter((row) => !sameUnit(row.ward, ward)),
+          ]);
+        })
         .catch(() => setSuggestions([]));
     }, 700);
     return () => clearTimeout(timer);
@@ -648,6 +667,7 @@ export default function AddressPicker({
           placeholder={t('streetPlaceholder')}
           aria-describedby={`${idPrefix}-street-hint`}
           autoComplete="street-address"
+          onFocus={(event) => makeRoom(event.currentTarget)}
           onChange={(event) => {
             typing.current = true;
             onChange({ ...latest.current, street: event.target.value });
@@ -664,7 +684,11 @@ export default function AddressPicker({
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => void chooseSuggestion(suggestion)}
                 >
-                  {suggestion.label}
+                  {/* The street the waybill gets, then where it is (the map's place names stay out of the way). */}
+                  <span className="block font-semibold">{suggestion.street}</span>
+                  <span className="block text-xs text-body">
+                    {[suggestion.ward, suggestion.district, suggestion.province].filter(Boolean).join(', ')}
+                  </span>
                 </button>
               </li>
             ))}
@@ -672,7 +696,7 @@ export default function AddressPicker({
         )}
       </label>
       <p id={`${idPrefix}-street-hint`} className="sr-only">
-        {t('streetHint')}
+        {t(mode === 'new' ? 'streetHintNew' : 'streetHint')}
       </p>
     </div>
   );

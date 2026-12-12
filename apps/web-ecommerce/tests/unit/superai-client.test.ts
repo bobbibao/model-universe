@@ -289,6 +289,7 @@ describe('Openmap address parts', () => {
     expect(streetLine('17 Phố Trần Nguyên Hãn, French Quarter')).toBe('17 Phố Trần Nguyên Hãn');
     expect(streetLine('Historic Building at Ho Chi Minh statue, Lê Thánh Tôn')).toBe('Lê Thánh Tôn');
     expect(streetLine('Hẻm 12 Lê Văn Sỹ')).toBe('Hẻm 12 Lê Văn Sỹ');
+    expect(streetLine('Đại Học Bách Khoa - 268 Lý Thường Kiệt')).toBe('268 Lý Thường Kiệt');
     expect(streetLine('Số 12 LK 06B C17')).toBe('Số 12 LK 06B C17');
   });
 });

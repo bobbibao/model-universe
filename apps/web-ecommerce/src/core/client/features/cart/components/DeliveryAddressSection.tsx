@@ -175,7 +175,7 @@ export default function DeliveryAddressSection({
             <TextField label={t('phone')} type="tel" autoComplete="tel" {...contact('phone')} />
           </div>
           <AddressPicker value={address} onChange={onAddressChange} idPrefix="checkout-address" compact />
-          {!selected && <p className="payment-plan-note">{saved('newHint')}</p>}
+          {!selected && <p className="payment-plan-note">{saved(rows.length ? 'newHint' : 'firstHint')}</p>}
         </div>
       )}
       {children}

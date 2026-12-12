@@ -693,6 +693,7 @@
     "savedAddresses": {
       "title": "Saved addresses",
       "new": "New address",
+      "firstHint": "The address is saved after payment, so next time you just pick it.",
       "newHint": "Enter another address; it is saved after payment.",
       "manage": "Manage the address book",
       "needsAreas": "Choose the district and ward again below.",
@@ -3188,6 +3189,7 @@
     "district": "District",
     "districtPlaceholder": "Search district",
     "chooseDistrictFirst": "Choose the district first",
+    "streetHintNew": "Type the house number and street, then pick a suggestion: the province and ward are filled in.",
     "streetHint": "Type the house number and street, then pick a suggestion: province, district and ward are filled in.",
     "showMap": "Pin on the map",
     "hideMap": "Hide the map",

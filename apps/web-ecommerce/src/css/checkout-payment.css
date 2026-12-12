@@ -449,6 +449,9 @@
   background: #fbfbf9;
 }
 /* Address picker: new/old switch with the quick fill buttons on one bar, then compact fields. */
+.address-picker input {
+  scroll-margin-top: 88px;
+}
 .address-picker {
   display: grid;
   gap: 10px;

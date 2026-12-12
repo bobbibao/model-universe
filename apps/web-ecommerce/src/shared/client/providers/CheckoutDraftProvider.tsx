@@ -48,6 +48,17 @@ type Draft = {
   setDeliveryAddress: Dispatch<SetStateAction<AddressDraft>>;
 };
 const Context = createContext<Draft | null>(null);
+
+// The recipient and delivery address being typed survive a reload of the tab (sessionStorage: this tab only, gone when
+// it closes), per signed-in customer, so a refresh never makes a new customer type the address again.
+const draftKey = (userId: number) => `checkout-address:${userId}`;
+const readDraft = (userId: number): { shipping?: Partial<ShippingInfo>; address?: AddressDraft } => {
+  try {
+    return JSON.parse(sessionStorage.getItem(draftKey(userId)) || '{}');
+  } catch {
+    return {};
+  }
+};
 export function CheckoutDraftProvider({ children }: { children: ReactNode }) {
   const { user, loading } = useCurrentUser();
   const previous = useRef<number | null | undefined>(undefined);
@@ -65,13 +76,30 @@ export function CheckoutDraftProvider({ children }: { children: ReactNode }) {
     setCoupon(null);
     setFreeship(null);
     setUsePoints(false);
+    const stored = user ? readDraft(user.id) : {};
     setShipping({
       ...EMPTY_SHIPPING,
       recipientName: user ? `${user.lastName} ${user.firstName}`.trim() : '',
       phone: user?.phone || '',
       address: user?.address || '',
+      ...stored.shipping,
     });
+    setDeliveryAddress(stored.address ?? {});
   }, [user, loading]);
+  useEffect(() => {
+    if (!user || previous.current !== user.id) return;
+    try {
+      sessionStorage.setItem(
+        draftKey(user.id),
+        JSON.stringify({
+          shipping: { recipientName: shipping.recipientName, phone: shipping.phone, note: shipping.note },
+          address: deliveryAddress,
+        }),
+      );
+    } catch {
+      // Storage full or blocked: the draft simply is not kept.
+    }
+  }, [user, shipping.recipientName, shipping.phone, shipping.note, deliveryAddress]);
   return (
     <Context.Provider
       value={{

@@ -6,7 +6,11 @@
 //   - the latest production build copied to dist/.next-uitest and started through an environment variable, so the
 //     copy's command line never shows ".next…/server.js" and the deploy script's single-web check never counts it;
 //   - listening on 127.0.0.1:6090 only.
-// Usage (from apps/web-ecommerce):  node scripts/ui-test-copy.cjs [--fresh]   (--fresh drops and reseeds the database)
+// Usage (from apps/web-ecommerce):  node scripts/ui-test-copy.cjs [--fresh] [--address-lookups]
+//   --fresh drops and reseeds the database.
+//   --address-lookups keeps the read-only lookups of the checkout address (SuperAI areas and prices, Openmap search
+//   and map) so the address picker can be tested; SuperAI orders stay simulated and background jobs are off, so
+//   nothing is ever booked or synced.
 // Sign in on http://127.0.0.1:6090 with the credentials file, or POST them to /api/auth/login.
 const crypto = require('crypto');
 const fs = require('fs');
@@ -62,6 +66,7 @@ function credentials() {
 
 (async () => {
   const fresh = process.argv.includes('--fresh');
+  const lookups = process.argv.includes('--address-lookups');
   await ensureDatabase(fresh);
   const dist = latestBuild();
   const cred = credentials();
@@ -89,9 +94,11 @@ function credentials() {
     'TELEGRAM_BOT_TOKEN',
     'TELEGRAM_CHAT_ID',
   ];
+  const kept = lookups ? ['SUPERAI_TOKEN', 'OPENMAP_API_KEY'] : [];
   const env = {
     ...process.env,
-    ...Object.fromEntries(off.map((key) => [key, ''])),
+    ...Object.fromEntries(off.filter((key) => !kept.includes(key)).map((key) => [key, ''])),
+    ...(lookups ? { SUPERAI_ORDER_MODE: 'simulate', DISABLE_BACKGROUND_JOBS: 'true' } : {}),
     NODE_ENV: 'production',
     PORT,
     HOST: '127.0.0.1',

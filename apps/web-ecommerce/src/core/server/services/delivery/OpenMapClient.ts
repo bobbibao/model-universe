@@ -37,8 +37,9 @@ const ADDRESS_PART =
 // "Lẩu Băng Chuyền, 12 Nguyễn Huệ" or "17 Phố Trần Nguyên Hãn, French Quarter"; a waybill wants only the street: the
 // run of address parts from the first one, else the last part (the road), else the line as it is.
 export const streetLine = (street: string) => {
+  // Place names are joined to the street with a comma or a dash ("Đại Học Bách Khoa - 268 Lý Thường Kiệt").
   const parts = street
-    .split(',')
+    .split(/,|\s[-–]\s/)
     .map((part) => part.trim())
     .filter(Boolean);
   const start = parts.findIndex((part) => ADDRESS_PART.test(part));

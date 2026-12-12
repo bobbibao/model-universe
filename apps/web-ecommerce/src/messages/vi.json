@@ -693,6 +693,7 @@
     "savedAddresses": {
       "title": "Địa chỉ đã lưu",
       "new": "Địa chỉ mới",
+      "firstHint": "Địa chỉ được lưu sau khi thanh toán để lần sau chỉ cần chọn lại.",
       "newHint": "Nhập địa chỉ khác; địa chỉ sẽ được lưu sau khi thanh toán.",
       "manage": "Quản lý sổ địa chỉ",
       "needsAreas": "Cần chọn lại quận/huyện, phường/xã bên dưới.",
@@ -3188,6 +3189,7 @@
     "district": "Quận/Huyện",
     "districtPlaceholder": "Tìm quận/huyện",
     "chooseDistrictFirst": "Chọn quận/huyện trước",
+    "streetHintNew": "Gõ số nhà và tên đường rồi chọn gợi ý: tỉnh/thành và phường/xã được điền sẵn.",
     "streetHint": "Gõ số nhà và tên đường rồi chọn gợi ý: tỉnh/thành, quận/huyện và phường/xã được điền sẵn.",
     "showMap": "Ghim trên bản đồ",
     "hideMap": "Ẩn bản đồ",
