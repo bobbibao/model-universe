@@ -13,8 +13,8 @@
   height: var(--brand-mark, 36px);
   aspect-ratio: 240 / 256;
   background-color: currentColor;
-  -webkit-mask: url('/brand/mark.png') center / contain no-repeat;
-  mask: url('/brand/mark.png') center / contain no-repeat;
+  -webkit-mask: url('/brand/mark.png?v=20261211') center / contain no-repeat;
+  mask: url('/brand/mark.png?v=20261211') center / contain no-repeat;
 }
 .brand-logo-word {
   font-family: 'Satoshi', var(--mu-font);
