@@ -5,6 +5,7 @@ import MoneyOperationModel from '../database/client/models/MoneyOperation.Model'
 import CatalogTreeService from './catalog/CatalogTreeService';
 import type { ConditionCaseSnapshot } from '../../../shared/condition-tree';
 import NotificationDispatchService from './NotificationDispatchService';
+import { adminPageUrl } from './delivery/Messages';
 import crypto from 'crypto';
 import { isReferenceCondition } from '../../../shared/sale-pricing';
 import { Op, Transaction, UniqueConstraintError } from 'sequelize';
@@ -304,6 +305,7 @@ export default class PawnService {
             dedupeKey: `pawn:${row.id}:condition:submitted`,
             title: 'Đề xuất tình trạng cầm mới',
             content: `Yêu cầu #${row.id}: ${asset.name}. ${conditionCase.labels.join('; ')}. ${conditionCase.otherCondition}. Xem /admin/pawn`,
+            link: { text: 'Mở yêu cầu cầm đồ', url: adminPageUrl('pawn') },
           },
           transaction,
         );
@@ -313,6 +315,19 @@ export default class PawnService {
       if (new Set(evidence.map((file) => file.sha256)).size < 3)
         throw HttpError.badRequest('Provide three distinct model views.');
       await this.event(row, userId, 'submitted', { asset, conditionCase, webQuote }, transaction);
+      // A pending condition proposal already told the staff about this request.
+      if (!(conditionCase && conditionCaseStatus === 'pending'))
+        await new NotificationDispatchService().alertAdmins(
+          {
+            kind: 'pawn_requested',
+            orderId: null,
+            dedupeKey: `pawn:${row.id}:submitted`,
+            title: `Yêu cầu cầm đồ mới #${row.id}`,
+            content: `Mô hình: ${asset.name}`,
+            link: { text: 'Mở yêu cầu cầm đồ', url: adminPageUrl('pawn') },
+          },
+          transaction,
+        );
       return row.id;
     });
     return this.detail(id, userId);
@@ -1039,6 +1054,7 @@ export default class PawnService {
           dedupeKey: `pawn:${row.id}:evidence:${row.version}`,
           title: 'Khách đã bổ sung bằng chứng tình trạng',
           content: `Yêu cầu cầm #${row.id}. Xem /admin/pawn`,
+          link: { text: 'Mở yêu cầu cầm đồ', url: adminPageUrl('pawn') },
         },
         transaction,
       );

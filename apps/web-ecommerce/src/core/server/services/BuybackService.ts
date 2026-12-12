@@ -21,6 +21,7 @@ import ProductModel from '../database/client/models/Product.Model';
 import EvidenceModel from '../database/client/models/Evidence.Model';
 import { isVideo } from './EvidenceService';
 import NotificationDispatchService from './NotificationDispatchService';
+import { adminPageUrl } from './delivery/Messages';
 import {
   emailBuybackQuote,
   emailBuybackReceived,
@@ -344,6 +345,7 @@ export default class BuybackService {
             dedupeKey: `buyback:${row.id}:condition:submitted`,
             title: 'Đề xuất tình trạng thu/trade mới',
             content: `Yêu cầu #${row.id}: ${asset.name}. ${conditionCase.labels.join('; ')}. ${conditionCase.otherCondition}. Xem /admin/buyback`,
+            link: { text: 'Mở yêu cầu thu mua', url: adminPageUrl('buyback') },
           },
           transaction,
         );
@@ -367,6 +369,26 @@ export default class BuybackService {
         { asset, conditionCase, declaredIssues, estimate, missingEvidence: missing, tradeQuote },
         transaction,
       );
+      // A pending condition proposal already told the staff about this request.
+      if (!(conditionCase && conditionCaseStatus === 'pending'))
+        await this.notices.alertAdmins(
+          {
+            kind: 'buyback_requested',
+            orderId: null,
+            dedupeKey: `buyback:${row.id}:submitted`,
+            title: `Yêu cầu ${item ? 'đổi máy' : 'thu mua'} mới #${row.id}`,
+            content: [
+              `Mô hình: ${asset.name}`,
+              item ? `Muốn đổi lấy: ${item.name}` : '',
+              declaredIssues.length ? `Lỗi khách khai: ${declaredIssues.length}` : '',
+              missing.length ? 'Thiếu bằng chứng, đã yêu cầu khách bổ sung' : '',
+            ]
+              .filter(Boolean)
+              .join('\n'),
+            link: { text: 'Mở yêu cầu thu mua', url: adminPageUrl('buyback') },
+          },
+          transaction,
+        );
       return row.id;
     });
     return this.detail(id, userId);

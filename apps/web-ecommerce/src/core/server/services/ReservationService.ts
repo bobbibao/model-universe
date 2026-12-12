@@ -1,5 +1,7 @@
 import CustomerProfileService from './CustomerProfileService';
 import NotificationDispatchService from './NotificationDispatchService';
+import { adminPageUrl } from './delivery/Messages';
+import { formatVND } from '../../../shared/server/utils/utils';
 import MoneyOperationsService from './MoneyOperationsService';
 import { effectiveItemType } from '../../../shared/condition-tree';
 import { Op, Transaction, UniqueConstraintError, col, fn, where } from 'sequelize';
@@ -454,6 +456,22 @@ export default class ReservationService {
           expiresAt,
           days: reservationDays(row.totalVnd, paidVnd),
         });
+        await new NotificationDispatchService().alertAdmins(
+          {
+            kind: 'reservation_placed',
+            orderId: null,
+            dedupeKey: `hold:${id}:paid:${externalReference}`,
+            title: `${paidVnd === row.totalVnd ? 'Khách trả đủ' : 'Khách cọc'} giữ hàng #${id} · ${formatVND(amountVnd, 'vi')}`,
+            content: [
+              `Đã nhận ${formatVND(paidVnd, 'vi')} / ${formatVND(row.totalVnd, 'vi')}`,
+              expiresAt ? `Giữ đến ${expiresAt.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}` : '',
+            ]
+              .filter(Boolean)
+              .join('\n'),
+            link: { text: 'Mở giữ hàng', url: adminPageUrl('reservations') },
+          },
+          transaction,
+        );
         // The customer learns the money arrived and how long the model is held (one notice per payment).
         if (holding)
           await new NotificationDispatchService().notifyCustomer(

@@ -598,7 +598,7 @@ export default class PaymentGatewayService {
         kind: 'payment_problem',
         orderId,
         dedupeKey: `order:${orderId}:payos-problem:${externalReference}`,
-        title: 'MODEL universe – THANH TOÁN ONLINE CẦN KIỂM TRA',
+        title: 'Thanh toán online cần kiểm tra',
         content: `Mã đơn: ${transferMemo(orderId)}\n${problem}\nKiểm tra và hoàn tiền nếu cần.\nXem đơn: ${adminOrderUrl(orderId)}`,
       });
     }

@@ -21,27 +21,45 @@ const vnDayStart = (instant: Date) => {
   return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()) - VN_OFFSET_MS);
 };
 
-export default class MailService {
-  private static transporter: Transporter | null | undefined;
+// Which address a message comes from: order emails (confirmations, shipping, refunds and order alerts) can use their
+// own mailbox, e.g. "Model Universe – Đơn hàng <donhang@modeluniverse.vn>" (SMTP_FROM_ORDERS, with SMTP_ORDERS_USER and
+// SMTP_ORDERS_PASS when it logs in separately); everything else comes from SMTP_FROM. Replies go to SMTP_REPLY_TO.
+export type MailCategory = 'general' | 'orders';
 
-  // Built once from SMTP_* env vars; null when SMTP is not configured.
-  private static getTransporter(): Transporter | null {
-    if (MailService.transporter === undefined) {
+export default class MailService {
+  private static transporters = new Map<string, Transporter | null>();
+
+  // Built once per login from SMTP_* env vars; null when SMTP is not configured.
+  private static getTransporter(category: MailCategory = 'general'): Transporter | null {
+    const own = category === 'orders' && !!process.env.SMTP_ORDERS_USER;
+    const key = own ? 'orders' : 'general';
+    if (!MailService.transporters.has(key)) {
       const host = process.env.SMTP_HOST;
-      MailService.transporter = host
-        ? nodemailer.createTransport({
-            host,
-            port: Number(process.env.SMTP_PORT) || 587,
-            secure: Number(process.env.SMTP_PORT) === 465,
-            requireTLS: Number(process.env.SMTP_PORT) !== 465,
-            connectionTimeout: 15000,
-            greetingTimeout: 15000,
-            socketTimeout: 20000,
-            auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
-          })
-        : null;
+      const user = own ? process.env.SMTP_ORDERS_USER : process.env.SMTP_USER;
+      const pass = own ? process.env.SMTP_ORDERS_PASS : process.env.SMTP_PASS;
+      MailService.transporters.set(
+        key,
+        host
+          ? nodemailer.createTransport({
+              host,
+              port: Number(process.env.SMTP_PORT) || 587,
+              secure: Number(process.env.SMTP_PORT) === 465,
+              requireTLS: Number(process.env.SMTP_PORT) !== 465,
+              connectionTimeout: 15000,
+              greetingTimeout: 15000,
+              socketTimeout: 20000,
+              auth: user ? { user, pass } : undefined,
+            })
+          : null,
+      );
     }
-    return MailService.transporter;
+    return MailService.transporters.get(key) ?? null;
+  }
+
+  private static sender(category: MailCategory = 'general') {
+    const from =
+      (category === 'orders' && process.env.SMTP_FROM_ORDERS) || process.env.SMTP_FROM || process.env.SMTP_USER;
+    return { from, ...(process.env.SMTP_REPLY_TO ? { replyTo: process.env.SMTP_REPLY_TO } : {}) };
   }
 
   async sendRegistrationOtp(email: string, otp: string, ttlMinutes: number): Promise<void> {
@@ -51,7 +69,7 @@ export default class MailService {
     const transporter = MailService.getTransporter();
     if (!transporter) throw new Error('SMTP is not configured (SMTP_HOST is empty)');
     await transporter.sendMail({
-      from: process.env.SMTP_FROM || process.env.SMTP_USER,
+      ...MailService.sender(),
       to: email,
       subject: `[${SHOP_NAME}] ${subject}`,
       text,
@@ -87,7 +105,7 @@ export default class MailService {
     for (const admin of admins) {
       if (!transporter) throw new Error('SMTP is not configured (SMTP_HOST is empty)');
       await transporter.sendMail({
-        from: process.env.SMTP_FROM || process.env.SMTP_USER,
+        ...MailService.sender(),
         to: admin.email,
         subject,
         text: notice.message,
@@ -108,13 +126,19 @@ export default class MailService {
   }
 
   // Real SMTP delivery for customers; missing configuration always fails explicitly.
-  async sendTransactional(to: string, subject: string, text: string, html?: string): Promise<string | null> {
-    const transporter = MailService.getTransporter();
+  async sendTransactional(
+    to: string,
+    subject: string,
+    text: string,
+    html?: string,
+    category: MailCategory = 'general',
+  ): Promise<string | null> {
+    const transporter = MailService.getTransporter(category);
     if (!transporter) throw new Error('SMTP is not configured (SMTP_HOST is empty)');
     const isHtml = text.trim().startsWith('<!DOCTYPE html>') || text.trim().startsWith('<html');
     const formattedHtml = isHtml ? text : (html || renderAutoFormattedEmail(subject, text));
     const info = await transporter.sendMail({
-      from: process.env.SMTP_FROM || process.env.SMTP_USER,
+      ...MailService.sender(category),
       to,
       subject: `[${SHOP_NAME}] ${subject}`,
       text: isHtml ? subject : text,

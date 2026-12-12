@@ -16,6 +16,8 @@ import UserModel from '../database/internal/models/User.Model';
 import DatabaseProvider from '../database/Database.Provider';
 import HttpError from '../../../shared/server/utils/HttpError';
 import EvidenceService, { isVideo } from './EvidenceService';
+import NotificationDispatchService from './NotificationDispatchService';
+import { transferMemo } from '../../../shared/payment';
 import { asTrimmedString, toInteger } from '../../../shared/server/utils/ValidationUtils';
 
 // Returns: a customer asks to return lines of a delivered order within the return window; an admin receives
@@ -165,6 +167,22 @@ export default class ReturnService {
       await ReturnItemModel.bulkCreate(
         lines.map((line) => ({ ...line, returnRequestId: request.id })),
         { transaction },
+      );
+      await new NotificationDispatchService().alertAdmins(
+        {
+          kind: 'return_requested',
+          orderId: order.id,
+          dedupeKey: `return:${request.id}:requested`,
+          title: `Yêu cầu đổi trả mới · đơn #${transferMemo(order.id)}`,
+          content: [
+            ...lines.map((line) => `${line!.quantity} × ${orderItems.get(line!.orderItemId)!.productName} (${line!.reason})`),
+            note ? `Khách ghi: ${note.slice(0, 300)}` : '',
+            'Xem video mở hàng ở Quản trị → Đổi trả',
+          ]
+            .filter(Boolean)
+            .join('\n'),
+        },
+        transaction,
       );
       return request.id;
     });

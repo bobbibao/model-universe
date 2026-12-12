@@ -11,6 +11,8 @@ import EvidenceService from './EvidenceService';
 import LoyaltyService from './LoyaltyService';
 import MoneyReferenceService from './MoneyReferenceService';
 import HttpError from '../../../shared/server/utils/HttpError';
+import NotificationDispatchService from './NotificationDispatchService';
+import { adminPageUrl } from './delivery/Messages';
 import { SUPPORT_OUTCOMES, type SupportOutcome } from '../../../shared/return-rules';
 import type { SupportTerms } from '../../../shared/types/support';
 import PawnContractModel from '../database/client/models/PawnContract.Model';
@@ -169,6 +171,20 @@ export default class SupportResolutionService {
           details: { version: request.resolutionVersion, terms },
         },
         { transaction },
+      );
+      await new NotificationDispatchService().alertAdmins(
+        {
+          kind: 'return_requested',
+          orderId: request.orderId ?? null,
+          dedupeKey: `return:${id}:${data.decision}:${request.resolutionVersion}`,
+          title: `Khách ${data.decision === 'accepted' ? 'đồng ý' : 'từ chối'} phương án đổi trả #${id}`,
+          content:
+            data.decision === 'accepted'
+              ? 'Thực hiện phương án đã thống nhất ở Quản trị → Đổi trả.'
+              : 'Liên hệ khách hoặc đưa phương án khác ở Quản trị → Đổi trả.',
+          link: { text: 'Mở đổi trả', url: adminPageUrl('returns') },
+        },
+        transaction,
       );
     });
     return this.detail(id, userId);

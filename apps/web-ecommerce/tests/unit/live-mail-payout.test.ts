@@ -6,7 +6,7 @@ import { requirePayoutSignature } from '../../src/core/server/services/PayOSPayo
 describe('real mail and payout transport boundaries', () => {
   const old = { ...process.env };
   beforeEach(() => {
-    (MailService as unknown as { transporter: unknown }).transporter = undefined;
+    (MailService as unknown as { transporters: Map<string, unknown> }).transporters.clear();
     jest.clearAllMocks();
   });
   afterEach(() => {
@@ -40,6 +40,32 @@ describe('real mail and payout transport boundaries', () => {
     expect(sendMail).toHaveBeenCalledWith(
       expect.objectContaining({ to: 'recipient@example.test', subject: '[Model Universe] Update' }),
     );
+  });
+  it('sends order emails from the orders mailbox, with its own login when it has one', async () => {
+    Object.assign(process.env, {
+      SMTP_HOST: 'mail.example.test',
+      SMTP_PORT: '587',
+      SMTP_USER: 'support@example.test',
+      SMTP_PASS: 'test-only',
+      SMTP_FROM: 'Shop <support@example.test>',
+      SMTP_FROM_ORDERS: 'Shop – Đơn hàng <orders@example.test>',
+      SMTP_ORDERS_USER: 'orders@example.test',
+      SMTP_ORDERS_PASS: 'test-only-2',
+      SMTP_REPLY_TO: 'support@example.test',
+    });
+    const sendMail = jest.fn().mockResolvedValue({ messageId: 'id' });
+    (nodemailer.createTransport as jest.Mock).mockReturnValue({ sendMail });
+    await new MailService().sendTransactional('a@example.test', 'Đơn hàng', 'Body', undefined, 'orders');
+    await new MailService().sendTransactional('a@example.test', 'Tài khoản', 'Body');
+    expect(nodemailer.createTransport).toHaveBeenCalledWith(
+      expect.objectContaining({ auth: { user: 'orders@example.test', pass: 'test-only-2' }, requireTLS: true }),
+    );
+    expect(sendMail.mock.calls.map(([mail]) => [mail.from, mail.replyTo])).toEqual([
+      ['Shop – Đơn hàng <orders@example.test>', 'support@example.test'],
+      ['Shop <support@example.test>', 'support@example.test'],
+    ]);
+    for (const key of ['SMTP_FROM_ORDERS', 'SMTP_ORDERS_USER', 'SMTP_ORDERS_PASS', 'SMTP_REPLY_TO'])
+      delete process.env[key];
   });
   it('propagates SMTP rejection instead of returning a simulated success', async () => {
     process.env.SMTP_HOST = 'smtp.example.test';

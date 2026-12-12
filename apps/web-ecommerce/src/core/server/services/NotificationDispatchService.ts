@@ -6,8 +6,14 @@ import NotificationDeliveryModel from '../database/client/models/NotificationDel
 import UserModel from '../database/internal/models/User.Model';
 import HttpError from '../../../shared/server/utils/HttpError';
 import Logger from '../../../shared/server/utils/logger';
-import MailService from './MailService';
-import { sendTelegram, telegramChatId, telegramConfigured, telegramPayload } from './delivery/TelegramClient';
+import MailService, { type MailCategory } from './MailService';
+import {
+  sendTelegram,
+  telegramChatId,
+  telegramConfigured,
+  telegramPayload,
+  type TelegramTopic,
+} from './delivery/TelegramClient';
 import { adminOrderUrl } from './delivery/Messages';
 import { sendZaloText, sendZns, zaloMode, zaloRecipients, znsEnabled, znsPhone } from './delivery/ZaloClient';
 
@@ -32,15 +38,42 @@ export interface AdminMessage {
   dedupeKey: string;
   title: string;
   content: string;
+  // Where the Telegram button leads when the alert is not about an order (an admin page).
+  link?: { text: string; url: string };
 }
+
+// Every admin alert also goes to Telegram, to the group of its topic (owner requests 2026-12-02 and 2026-12-12).
+export const ALERT_TOPICS: Record<AdminAlertKind, TelegramTopic> = {
+  order_placed: 'orders',
+  confirmation_overdue: 'orders',
+  cancel_requested: 'orders',
+  shipment_created: 'shipping',
+  shipment_failed: 'shipping',
+  delivery_failed: 'shipping',
+  pack_discrepancy: 'shipping',
+  meeting_change_requested: 'shipping',
+  meeting_order_deposited: 'payments',
+  cod_order_deposited: 'payments',
+  payment_problem: 'payments',
+  refund_due: 'payments',
+  contact_received: 'requests',
+  service_condition_proposal: 'requests',
+  buyback_requested: 'requests',
+  pawn_requested: 'requests',
+  partner_listing_submitted: 'requests',
+  return_requested: 'requests',
+  review_posted: 'requests',
+  reservation_placed: 'requests',
+  promotion_reconciliation: 'system',
+};
+// The alerts the admin's live pop-ups show (the orders topic).
+export const TELEGRAM_KINDS = (Object.keys(ALERT_TOPICS) as AdminAlertKind[]).filter(
+  (kind) => ALERT_TOPICS[kind] === 'orders',
+);
 
 // The website inbox (always), the customer's email and the shop's Zalo/admin alerts. Rows are created inside the
 // business transaction, so a rolled-back change notifies nobody; messages go out after it commits (`dispatch`), and
 // failures are retried a few times by the background job without touching the order.
-// Admin alerts the staff's Telegram group receives: new orders, orders waiting too long for confirmation, and
-// cancellation requests (owner request 2026-12-02).
-export const TELEGRAM_KINDS: AdminAlertKind[] = ['order_placed', 'confirmation_overdue', 'cancel_requested'];
-
 export default class NotificationDispatchService {
   private mail = new MailService();
 
@@ -117,25 +150,28 @@ export default class NotificationDispatchService {
   }
 
   async alertAdmins(message: AdminMessage, transaction?: Transaction) {
+    const { link: pageLink, ...fields } = message;
     const [alert, created] = await AdminAlertModel.findOrCreate({
       where: { dedupeKey: message.dedupeKey },
-      defaults: { ...message, status: 'open' },
+      defaults: { ...fields, status: 'open' },
       transaction,
     });
     if (!created) return alert;
-    // Order alerts also go to the staff's Telegram group, with a button that opens the order in the admin.
-    if (TELEGRAM_KINDS.includes(message.kind) && telegramConfigured()) {
+    // Telegram, in the topic's group, with a button that opens the order (or the page) in the admin.
+    const topic = ALERT_TOPICS[message.kind] ?? 'system';
+    if (telegramConfigured(topic)) {
+      const chatId = telegramChatId(topic);
       const lines = message.content.split('\n').filter((line) => line && !line.startsWith('Xem đơn:'));
-      const link = message.orderId ? { text: 'Mở đơn hàng', url: adminOrderUrl(message.orderId) } : undefined;
+      const link = message.orderId ? { text: 'Mở đơn hàng', url: adminOrderUrl(message.orderId) } : pageLink;
       await NotificationDeliveryModel.create(
         {
           channel: 'telegram',
           scheduledAt: new Date(),
           sourceType: 'admin_alert',
           sourceId: alert.id,
-          recipient: telegramChatId(),
+          recipient: chatId,
           subject: message.title,
-          body: JSON.stringify(telegramPayload(telegramChatId(), message.title, lines, link)),
+          body: JSON.stringify(telegramPayload(chatId, message.title, lines, link)),
         },
         { transaction },
       );
@@ -184,6 +220,8 @@ export default class NotificationDispatchService {
   }
 
   private async send(row: NotificationDeliveryModel, transaction: Transaction) {
+    // Order emails (the customer's order and refund notices, staff alerts about an order) come from the orders mailbox.
+    let category: MailCategory = 'general';
     if (row.sourceType === 'customer_notification') {
       const notice = await CommerceNotificationModel.findByPk(row.sourceId, { transaction });
       if (
@@ -193,11 +231,21 @@ export default class NotificationDispatchService {
         await row.update({ status: 'cancelled' }, { transaction });
         return;
       }
+      if (notice && /^(order_|refund_)/.test(notice.kind)) category = 'orders';
+    } else if (row.channel === 'email' && row.sourceType === 'admin_alert') {
+      const alert = await AdminAlertModel.findByPk(row.sourceId, { attributes: ['orderId'], transaction });
+      if (alert?.orderId) category = 'orders';
     }
     const attemptCount = row.attemptCount + 1;
     try {
       if (row.channel === 'email') {
-        const providerMessageId = await this.mail.sendTransactional(row.recipient, row.subject, row.body);
+        const providerMessageId = await this.mail.sendTransactional(
+          row.recipient,
+          row.subject,
+          row.body,
+          undefined,
+          category,
+        );
         await row.update(
           providerMessageId
             ? { status: 'sent', attemptCount, providerMessageId, sentAt: new Date(), lastError: null }

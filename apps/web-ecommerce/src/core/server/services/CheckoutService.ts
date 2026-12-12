@@ -354,7 +354,7 @@ export default class CheckoutService {
       kind: 'payment_problem',
       orderId,
       dedupeKey: `checkout:${sessionId}:problem:${reference}`,
-      title: 'MODEL universe – THANH TOÁN ONLINE CẦN KIỂM TRA',
+      title: 'Thanh toán online cần kiểm tra',
       content: `Phiên thanh toán: MUC${sessionId}\n${problem}\nKiểm tra và hoàn tiền nếu cần.`,
     });
     this.notices.dispatchSoon();

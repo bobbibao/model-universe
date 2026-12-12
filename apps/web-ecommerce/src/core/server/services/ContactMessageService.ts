@@ -1,5 +1,6 @@
 import DatabaseProvider from '../database/Database.Provider';
 import NotificationDispatchService from './NotificationDispatchService';
+import { adminPageUrl } from './delivery/Messages';
 import { Op, WhereOptions } from 'sequelize';
 import ContactMessageModel, { ContactMessageStatus } from '../database/client/models/ContactMessage.Model';
 import { BaseServiceInterface } from './BaseServiceInterface';
@@ -62,6 +63,7 @@ export default class ContactMessageService implements BaseServiceInterface<Conta
           dedupeKey: `contact:${row.id}`,
           title: `Tin nhắn liên hệ mới #${row.id}`,
           content: `Từ ${values.name}. Đăng nhập quản trị để xem và phản hồi.`,
+          link: { text: 'Mở tin nhắn', url: adminPageUrl('contacts') },
         },
         transaction,
       );

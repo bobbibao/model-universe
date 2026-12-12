@@ -452,7 +452,7 @@ export default class MoneyOperationsService {
           kind: 'refund_due',
           orderId: row.purpose === 'purchase_refund' ? row.entityId : null,
           dedupeKey: `money:${row.id}:returned-to-review:${row.version}`,
-          title: 'MODEL universe – LỆNH HOÀN TỰ ĐỘNG CẦN DUYỆT TAY',
+          title: 'Lệnh hoàn tiền tự động cần duyệt tay',
           content: `Lệnh hoàn #${row.id} (${Number(row.amountVnd).toLocaleString('vi-VN')} ₫) không được gửi tự động: ${reason.slice(0, 300)}\nVào Tài chính → Hoàn tiền để duyệt và gửi.`,
         },
         transaction,

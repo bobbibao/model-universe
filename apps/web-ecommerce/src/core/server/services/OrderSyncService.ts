@@ -15,7 +15,7 @@ import { CANCEL_REQUEST_HOURS } from '../../../shared/cancellation';
 import { TO_CONFIRM_SQL } from './AdminListOverviewService';
 import NotificationDispatchService from './NotificationDispatchService';
 import { adminOrderUrl } from './delivery/Messages';
-import { linkTelegramGroup } from './delivery/TelegramClient';
+import { syncTelegramGroups } from './delivery/TelegramClient';
 import { transferMemo } from '../../../shared/payment';
 import { formatVND } from '../../../shared/server/utils/utils';
 
@@ -43,7 +43,7 @@ export default class OrderSyncService {
       ['payment deadlines', () => this.paymentDeadlines()],
       ['cancellation requests', () => this.cancellationRequests()],
       ['confirmation reminders', () => this.confirmationReminders()],
-      ['telegram group', () => linkTelegramGroup()],
+      ['telegram groups', () => syncTelegramGroups()],
     ];
     for (const [name, step] of steps) {
       try {

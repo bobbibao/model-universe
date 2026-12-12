@@ -57,8 +57,8 @@ const alertPayoutProblem = async (row: MoneyOperationModel, problem: 'failed' | 
     dedupeKey: `money:${row.id}:payout-${problem}:${row.details.payout?.referenceId || 'none'}`,
     title:
       problem === 'failed'
-        ? 'MODEL universe – LỆNH HOÀN payOS THẤT BẠI'
-        : 'MODEL universe – LỆNH HOÀN payOS CHƯA XÁC NHẬN',
+        ? 'Lệnh hoàn tiền payOS thất bại'
+        : 'Lệnh hoàn tiền payOS chưa được xác nhận',
     content:
       problem === 'failed'
         ? `Lệnh hoàn #${row.id} (${amount}) bị payOS từ chối (${detail}). Kiểm tra số dư tài khoản Chi hộ và tài khoản nhận, rồi tạo lại lệnh hoàn ở Tài chính → Hoàn tiền.`

@@ -718,7 +718,7 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
           kind: 'refund_due',
           orderId: order.id,
           dedupeKey: `order:${order.id}:refund-due`,
-          title: 'MODEL universe – ĐƠN ĐÃ HUỶ, CẦN HOÀN TIỀN',
+          title: 'Đơn đã huỷ, cần hoàn tiền',
           content: `Mã đơn: ${transferMemo(order.id)}\nĐã thu: ${order.prepaidVnd} VND\nKhoản khấu trừ đã duyệt: ${feeVnd} VND\nCần hoàn: ${refundVnd} VND\n${next}\nXem đơn: ${adminOrderUrl(order.id)}`,
         },
         transaction,
@@ -1295,7 +1295,7 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
           kind: 'cancel_requested',
           orderId,
           dedupeKey: `order:${orderId}:cancel-request:${request.requestedAt}`,
-          title: 'MODEL universe – KHÁCH YÊU CẦU HUỶ ĐƠN',
+          title: 'Khách yêu cầu huỷ đơn',
           content: [
             `Mã đơn: ${transferMemo(orderId)}`,
             `Lý do: ${reason}${note ? ` – ${note}` : ''}`,

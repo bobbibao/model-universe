@@ -10,6 +10,7 @@ const lines = (...parts: (string | false | null | undefined)[]) => parts.filter(
 
 export const orderUrl = () => `${shopPublicUrl()}/vi/order-history`;
 export const adminOrderUrl = (orderId: number) => `${shopPublicUrl()}/vi/admin/orders/${orderId}`;
+export const adminPageUrl = (page: string) => `${shopPublicUrl()}/vi/admin/${page}`;
 export const buybackUrl = () => `${shopPublicUrl()}/vi/services/sell`;
 export const formatMeetingTime = (iso: string | null | undefined) =>
   iso
@@ -32,7 +33,7 @@ export const adminMeetingDeposited = (
   requestedTime: string,
   orderId: number,
 ) => ({
-  title: 'MODEL universe – ĐƠN GDTT MỚI',
+  title: 'Đơn giao dịch trực tiếp mới',
   content: lines(
     `Mã đơn: ${order.orderCode}`,
     `Khách hàng: ${order.customerName}`,
@@ -49,7 +50,7 @@ export const adminMeetingDeposited = (
 });
 
 export const adminCodDeposited = (order: OrderFacts, recipientAddress: string, orderId: number) => ({
-  title: 'MODEL universe – ĐƠN SHIP COD MỚI',
+  title: 'Đơn ship COD mới',
   content: lines(
     `Mã đơn: ${order.orderCode}`,
     `Khách hàng: ${order.customerName}`,
@@ -75,7 +76,7 @@ export const adminShipmentCreated = (
   },
   orderId: number,
 ) => ({
-  title: 'MODEL universe – TẠO VẬN ĐƠN THÀNH CÔNG',
+  title: 'Đã tạo vận đơn',
   content: lines(
     `Mã đơn: ${order.orderCode}`,
     `Đơn vị vận chuyển: ${shipment.carrierName}`,
@@ -90,7 +91,7 @@ export const adminShipmentCreated = (
 });
 
 export const adminShipmentFailed = (orderCode: string, error: string, orderId: number) => ({
-  title: 'MODEL universe – CẢNH BÁO TẠO VẬN ĐƠN',
+  title: 'Cảnh báo tạo vận đơn',
   content: lines(
     `Mã đơn: ${orderCode}`,
     `Lỗi: ${error}`,
@@ -100,7 +101,7 @@ export const adminShipmentFailed = (orderCode: string, error: string, orderId: n
 });
 
 export const adminDeliveryFailed = (orderCode: string, trackingNumber: string, reason: string, orderId: number) => ({
-  title: 'MODEL universe – GIAO HÀNG THẤT BẠI',
+  title: 'Giao hàng thất bại',
   content: lines(
     `Mã đơn: ${orderCode}`,
     `Mã vận đơn: ${trackingNumber}`,
@@ -119,7 +120,7 @@ export const adminPackDiscrepancy = (
   products: string,
   orderId: number,
 ) => ({
-  title: 'MODEL universe – CÂN NẶNG KIỆN LỆCH',
+  title: 'Cân nặng kiện bị lệch',
   content: lines(
     `Mã đơn: ${orderCode} · ${parcel}`,
     `Hãng tính: ${carrierGram} g · Kế hoạch đóng gói: ${plannedGram} g`,
@@ -129,7 +130,7 @@ export const adminPackDiscrepancy = (
 });
 
 export const adminMeetingChange = (orderCode: string, address: string, time: string, orderId: number) => ({
-  title: 'MODEL universe – KHÁCH ĐỀ NGHỊ ĐỔI LỊCH GDTT',
+  title: 'Khách đề nghị đổi lịch giao dịch trực tiếp',
   content: lines(
     `Mã đơn: ${orderCode}`,
     `Địa điểm đề xuất: ${address}`,

@@ -10,6 +10,9 @@ import ProductImageModel from '../database/client/models/ProductImage.Model';
 import ProductService from './ProductService';
 import PartnerGuaranteeService from './PartnerGuaranteeService';
 import HttpError from '../../../shared/server/utils/HttpError';
+import NotificationDispatchService from './NotificationDispatchService';
+import { adminPageUrl } from './delivery/Messages';
+import { formatVND } from '../../../shared/server/utils/utils';
 
 const INPUT_FIELDS = [
   'name',
@@ -385,6 +388,18 @@ export default class PartnerListingService {
         },
         transaction,
       );
+      if (!admin && action === 'submit')
+        await new NotificationDispatchService().alertAdmins(
+          {
+            kind: 'partner_listing_submitted',
+            orderId: null,
+            dedupeKey: `partner-listing:${row.id}:review:${row.listingVersion}`,
+            title: `Tin ký gửi chờ duyệt #${row.id}`,
+            content: [`${row.name} · ${formatVND(Number(row.price), 'vi')}`, `Người bán #${partner.id}`].join('\n'),
+            link: { text: 'Mở tin ký gửi', url: adminPageUrl('partner-listings') },
+          },
+          transaction,
+        );
     });
     return this.detail(id, userId, admin);
   }

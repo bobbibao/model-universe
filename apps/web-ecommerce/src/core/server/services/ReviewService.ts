@@ -6,6 +6,9 @@ import OrderModel from '../database/client/models/Order.Model';
 import OrderItemModel from '../database/client/models/OrderItem.Model';
 import DatabaseProvider from '../database/Database.Provider';
 import LoyaltyService from './LoyaltyService';
+import NotificationDispatchService from './NotificationDispatchService';
+import { shopPublicUrl } from './marketing/platforms';
+import { productPath } from '../../../shared/slug';
 import HttpError from '../../../shared/server/utils/HttpError';
 import { asTrimmedString, toInteger } from '../../../shared/server/utils/ValidationUtils';
 
@@ -105,6 +108,20 @@ export default class ReviewService {
         review.id,
         media.length > 0,
         listingId,
+        transaction,
+      );
+      const product = await ProductModel.findByPk(listingId, { attributes: ['id', 'name', 'slug'], transaction });
+      await new NotificationDispatchService().alertAdmins(
+        {
+          kind: 'review_posted',
+          orderId: null,
+          dedupeKey: `review:${review.id}:posted`,
+          title: `${'★'.repeat(rating as number)}${'☆'.repeat(5 - (rating as number))} Đánh giá mới · ${product?.name ?? `#${listingId}`}`,
+          content: [title, content ? content.slice(0, 400) : '', media.length ? `${media.length} ảnh/video` : '']
+            .filter(Boolean)
+            .join('\n'),
+          link: product ? { text: 'Xem sản phẩm', url: `${shopPublicUrl()}${productPath(product)}` } : undefined,
+        },
         transaction,
       );
       return review;

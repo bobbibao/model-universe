@@ -1,71 +1,157 @@
 import fs from 'fs';
 import path from 'path';
 
-// Order alerts to the staff's Telegram group (owner request 2026-12-02) through the shop's bot. The bot token lives only
-// in the web's environment (TELEGRAM_BOT_TOKEN, .env.production.local), never in the repository or a log. The group is
-// TELEGRAM_CHAT_ID, or the group the bot linked itself to: until one is known, the background job reads the bot's
-// updates and adopts the first group where someone writes, then says so in that group (`linkTelegramGroup`). Without a
-// token or a group, Telegram is off and alerts stay in the admin (they always are).
+// Staff alerts in Telegram groups through the shop's bot (owner requests 2026-12-02 and 2026-12-12). The bot token lives
+// only in the web's environment (TELEGRAM_BOT_TOKEN, .env.production.local), never in the repository or a log.
+//
+// Alerts are sorted into topics, each of which can have its own group. A group subscribes to a topic by writing
+// `/ketnoi <topic command>` (e.g. `/ketnoi vanchuyen`) after the bot was added; `/ketnoi` alone lists the topics. A
+// topic without its own group goes to the main group: TELEGRAM_CHAT_ID, else the orders group, else the first group
+// that ever wrote to the bot (the original self-linking). TELEGRAM_CHAT_<TOPIC> pins a topic's group by hand.
+// Without a token or any group, Telegram is off and alerts stay in the admin (they always are).
+
+export type TelegramTopic = 'orders' | 'shipping' | 'payments' | 'requests' | 'system';
+
+export const TELEGRAM_TOPICS: Record<TelegramTopic, { command: string; label: string; covers: string }> = {
+  orders: {
+    command: 'donhang',
+    label: 'Đơn hàng',
+    covers: 'đơn mới, đơn chờ xác nhận quá lâu, khách yêu cầu huỷ đơn',
+  },
+  shipping: {
+    command: 'vanchuyen',
+    label: 'Vận chuyển',
+    covers: 'tạo vận đơn, lỗi tạo vận đơn, giao không thành công, kiện lệch cân, khách đổi lịch giao dịch trực tiếp',
+  },
+  payments: {
+    command: 'thanhtoan',
+    label: 'Thanh toán và hoàn tiền',
+    covers: 'khách đặt cọc, thanh toán cần kiểm tra, đơn huỷ cần hoàn tiền, lệnh hoàn tiền thất bại hoặc cần duyệt',
+  },
+  requests: {
+    command: 'yeucau',
+    label: 'Yêu cầu của khách',
+    covers: 'tin nhắn liên hệ, thu cũ và đổi máy, cầm đồ, ký gửi, đổi trả, đánh giá sản phẩm, giữ hàng',
+  },
+  system: {
+    command: 'hethong',
+    label: 'Hệ thống',
+    covers: 'đối soát khuyến mãi, agent và marketing',
+  },
+};
+const TOPICS = Object.keys(TELEGRAM_TOPICS) as TelegramTopic[];
 
 const env = (name: string) => process.env[name]?.trim() ?? '';
 
-// The linked group, kept in private storage (never served).
+interface LinkState {
+  chatId?: string; // the first group (original self-linking): the main group when no orders group is set
+  chats?: Partial<Record<TelegramTopic, { chatId: string; title: string; linkedAt: string }>>;
+  updateOffset?: number;
+}
+
+// The linked groups, kept in private storage (never served).
 const linkFile = () =>
   path.join(
     path.resolve(process.env.PRIVATE_UPLOAD_DIR || path.join(process.cwd(), '.private-uploads')),
     'telegram.json',
   );
-let linked: string | null | undefined;
-const linkedChat = () => {
-  if (linked === undefined) {
+let cache: { file: string; state: LinkState } | undefined;
+const readState = (): LinkState => {
+  const file = linkFile();
+  if (cache?.file !== file) {
+    let state: LinkState = {};
     try {
-      linked = (JSON.parse(fs.readFileSync(linkFile(), 'utf8')) as { chatId?: string }).chatId || null;
+      state = JSON.parse(fs.readFileSync(file, 'utf8')) as LinkState;
     } catch {
-      linked = null;
+      state = {};
     }
+    cache = { file, state };
   }
-  return linked;
+  return cache.state;
+};
+const writeState = (state: LinkState) => {
+  const file = linkFile();
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(state, null, 2));
+  cache = { file, state };
 };
 
-export const telegramChatId = () => env('TELEGRAM_CHAT_ID') || linkedChat() || '';
-export const telegramConfigured = () => !!env('TELEGRAM_BOT_TOKEN') && !!telegramChatId();
+const mainChat = () => env('TELEGRAM_CHAT_ID') || readState().chats?.orders?.chatId || readState().chatId || '';
 
-// Links the bot to the staff's group once: the first group or supergroup that writes to the bot (or adds it) is kept.
-// Runs from the background job only while no group is known; a no-op otherwise.
-export const linkTelegramGroup = async (fetcher: typeof fetch = fetch): Promise<string | null> => {
-  if (!env('TELEGRAM_BOT_TOKEN') || telegramChatId()) return null;
+// The group that receives a topic's alerts ('' when Telegram has nowhere to send them).
+export const telegramChatId = (topic: TelegramTopic = 'orders') =>
+  env(`TELEGRAM_CHAT_${topic.toUpperCase()}`) || readState().chats?.[topic]?.chatId || mainChat();
+export const telegramConfigured = (topic: TelegramTopic = 'orders') =>
+  !!env('TELEGRAM_BOT_TOKEN') && !!telegramChatId(topic);
+
+type Chat = { id: number; type: string; title?: string };
+type Update = {
+  update_id: number;
+  message?: { chat?: Chat; text?: string };
+  my_chat_member?: { chat?: Chat };
+};
+const isGroup = (chat?: Chat): chat is Chat => !!chat && (chat.type === 'group' || chat.type === 'supergroup');
+
+const topicList = () =>
+  TOPICS.map((topic) => `/ketnoi ${TELEGRAM_TOPICS[topic].command}: ${TELEGRAM_TOPICS[topic].covers}`);
+
+// Reads the bot's new messages once (the background job runs it every minute): a group that writes `/ketnoi <topic>`
+// receives that topic from then on; `/ketnoi` alone gets the list. Until any group is known, the first group that
+// writes anything becomes the main group, as before. Returns the topics linked in this run.
+export const syncTelegramGroups = async (fetcher: typeof fetch = fetch): Promise<string[]> => {
+  if (!env('TELEGRAM_BOT_TOKEN')) return [];
+  const linked: string[] = [];
   try {
+    const state = { ...readState(), chats: { ...readState().chats } };
+    const offset = state.updateOffset ? `&offset=${state.updateOffset}` : '';
     const response = await fetcher(
-      `https://api.telegram.org/bot${env('TELEGRAM_BOT_TOKEN')}/getUpdates?timeout=0&allowed_updates=${encodeURIComponent('["message","my_chat_member"]')}`,
+      `https://api.telegram.org/bot${env('TELEGRAM_BOT_TOKEN')}/getUpdates?timeout=0${offset}&allowed_updates=${encodeURIComponent('["message","my_chat_member"]')}`,
       { signal: AbortSignal.timeout(10_000) },
     );
-    const body = (await response.json().catch(() => ({}))) as {
-      ok?: boolean;
-      result?: {
-        message?: { chat?: { id: number; type: string; title?: string } };
-        my_chat_member?: { chat?: { id: number; type: string; title?: string } };
-      }[];
-    };
-    const chat = (body.result ?? [])
-      .map((update) => update.message?.chat ?? update.my_chat_member?.chat)
-      .find((candidate) => candidate && (candidate.type === 'group' || candidate.type === 'supergroup'));
-    if (!chat) return null;
-    fs.mkdirSync(path.dirname(linkFile()), { recursive: true });
-    fs.writeFileSync(
-      linkFile(),
-      JSON.stringify({ chatId: String(chat.id), title: chat.title ?? '', linkedAt: new Date().toISOString() }),
-    );
-    linked = String(chat.id);
-    await sendTelegram(
-      telegramPayload(linked, 'Đã kết nối thông báo đơn hàng', [
-        'Nhóm này sẽ nhận: đơn mới, đơn chờ xác nhận quá lâu và yêu cầu huỷ đơn, kèm nút mở đơn trong trang quản trị.',
-      ]),
-      fetcher,
-    );
-    return linked;
+    const body = (await response.json().catch(() => ({}))) as { ok?: boolean; result?: Update[] };
+    const updates = body.result ?? [];
+    if (!updates.length) return [];
+    const replies: { chatId: string; title: string; lines: string[] }[] = [];
+    for (const update of updates) {
+      const chat = update.message?.chat ?? update.my_chat_member?.chat;
+      if (!isGroup(chat)) continue;
+      const chatId = String(chat.id);
+      const command = /^\/ketnoi(?:@\w+)?(?:\s+(\S+))?/i.exec(update.message?.text?.trim() ?? '');
+      if (command) {
+        const topic = TOPICS.find((key) => TELEGRAM_TOPICS[key].command === command[1]?.toLowerCase());
+        if (!topic) {
+          replies.push({ chatId, title: 'Chọn loại thông báo cho nhóm này', lines: topicList() });
+          continue;
+        }
+        state.chats[topic] = { chatId, title: chat.title ?? '', linkedAt: new Date().toISOString() };
+        linked.push(topic);
+        replies.push({
+          chatId,
+          title: `Đã kết nối thông báo ${TELEGRAM_TOPICS[topic].label.toLowerCase()}`,
+          lines: [`Nhóm này sẽ nhận: ${TELEGRAM_TOPICS[topic].covers}.`],
+        });
+        continue;
+      }
+      if (!env('TELEGRAM_CHAT_ID') && !state.chatId && !Object.keys(state.chats).length) {
+        state.chatId = chatId;
+        linked.push('main');
+        replies.push({
+          chatId,
+          title: 'Đã kết nối thông báo của shop',
+          lines: [
+            'Nhóm này nhận mọi thông báo cho đến khi từng loại có nhóm riêng. Tạo nhóm riêng, thêm bot rồi gõ:',
+            ...topicList(),
+          ],
+        });
+      }
+    }
+    state.updateOffset = Math.max(...updates.map((update) => update.update_id)) + 1;
+    writeState(state);
+    for (const reply of replies) await sendTelegram(telegramPayload(reply.chatId, reply.title, reply.lines), fetcher);
   } catch {
-    return null;
+    return linked;
   }
+  return linked;
 };
 
 export type TelegramResult = {
@@ -76,8 +162,8 @@ export type TelegramResult = {
 
 const escapeHtml = (text: string) => text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
 
-// The message as Telegram shows it: the title in bold, then the lines; the order link as a button when the link is
-// public (Telegram refuses buttons to localhost), else as a line.
+// The message as Telegram shows it: the title in bold, then the lines; the link as a button when it is public
+// (Telegram refuses buttons to localhost), else as a line.
 export const telegramPayload = (
   chatId: string,
   title: string,
@@ -97,12 +183,13 @@ export const telegramPayload = (
   };
 };
 
-// Bot API sendMessage. A refusal is reported, not thrown; a flood limit (429) asks to be retried later.
+// Bot API sendMessage to the chat named in the payload. A refusal is reported, not thrown.
 export const sendTelegram = async (
   payload: Record<string, unknown>,
   fetcher: typeof fetch = fetch,
 ): Promise<TelegramResult> => {
-  if (!telegramConfigured()) return { status: 'skipped', error: 'Telegram is not configured: kept as an admin alert' };
+  if (!env('TELEGRAM_BOT_TOKEN') || !payload.chat_id)
+    return { status: 'skipped', error: 'Telegram is not configured: kept as an admin alert' };
   try {
     const response = await fetcher(`https://api.telegram.org/bot${env('TELEGRAM_BOT_TOKEN')}/sendMessage`, {
       method: 'POST',

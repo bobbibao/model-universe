@@ -11,6 +11,8 @@ import PartnerGuaranteeService from './PartnerGuaranteeService';
 import { Op, col, fn, literal, where as sequelizeWhere, type WhereOptions } from 'sequelize';
 import EvidenceService from './EvidenceService';
 import HttpError from '../../../shared/server/utils/HttpError';
+import NotificationDispatchService from './NotificationDispatchService';
+import { adminPageUrl } from './delivery/Messages';
 import type { PartnerApplication, PartnerStatus } from '../../../shared/types/partner';
 
 const STATUSES: PartnerStatus[] = ['submitted', 'changes_requested', 'verified', 'rejected', 'restricted', 'suspended', 'closed'];
@@ -190,6 +192,17 @@ export default class PartnerService {
         userId,
         'submitted',
         { application: values, evidenceIds: body.evidenceIds, verificationConsent: true },
+        transaction,
+      );
+      await new NotificationDispatchService().alertAdmins(
+        {
+          kind: 'partner_listing_submitted',
+          orderId: null,
+          dedupeKey: `partner:${row.id}:applied`,
+          title: `Đăng ký người bán ký gửi mới #${row.id}`,
+          content: 'Kiểm tra giấy tờ và duyệt hồ sơ người bán.',
+          link: { text: 'Mở hồ sơ người bán', url: adminPageUrl('partners') },
+        },
         transaction,
       );
       return row.id;

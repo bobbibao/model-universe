@@ -15,7 +15,13 @@ export type AdminAlertKind =
   | 'order_placed' // a customer placed an order (Telegram and the admin's live alerts)
   | 'confirmation_overdue' // an order waited too long for the shop's confirmation
   | 'refund_due'
-  | 'promotion_reconciliation'; // the nightly promotion reconciliation found problems
+  | 'promotion_reconciliation' // the nightly promotion reconciliation found problems
+  | 'buyback_requested' // a customer asked the shop to buy or trade in an item
+  | 'pawn_requested' // a customer asked for a pawn loan
+  | 'partner_listing_submitted' // a partner submitted a consignment listing
+  | 'return_requested' // a customer asked to return items
+  | 'review_posted' // a customer reviewed a product
+  | 'reservation_placed'; // a customer reserved an item
 
 // An operational alert for the shop's staff about one order. It is always visible in the admin (the fallback the
 // specification requires when no Zalo integration is permitted); Zalo deliveries are recorded per attempt in

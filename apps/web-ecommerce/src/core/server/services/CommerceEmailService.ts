@@ -298,8 +298,8 @@ export default class CommerceEmailService {
     }
     const admins = await UserModel.findAll({ where: { role: 'ADMIN', isActive: true }, attributes: ['email'] });
     const alerts = await db.query<{ id: number }>(
-      // A waybill the shop just created is routine (it shows in the admin): no email for it.
-      `SELECT a.id FROM admin_alert a WHERE a."createdAt">=:since AND a.kind <> 'shipment_created' AND NOT EXISTS
+      // Routine alerts (a waybill the shop just created, a new product review) go to Telegram and the admin only.
+      `SELECT a.id FROM admin_alert a WHERE a."createdAt">=:since AND a.kind NOT IN ('shipment_created', 'review_posted') AND NOT EXISTS
        (SELECT 1 FROM notification_delivery d WHERE d.channel='email' AND d."sourceType"='admin_alert' AND d."sourceId"=a.id)
        ORDER BY a.id LIMIT 100`,
       { replacements: { since }, type: QueryTypes.SELECT },
