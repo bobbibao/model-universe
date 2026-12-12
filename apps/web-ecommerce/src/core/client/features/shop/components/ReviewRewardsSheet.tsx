@@ -62,7 +62,7 @@ export default function ReviewRewardsSheet({ items, initialProductId, onReviewed
         </header>
 
         {active ? (
-          <div className="review-sheet-body">
+          <div className="review-sheet-body" key="form">
             <div className="review-sheet-product">
               <span className="review-sheet-thumb">
                 <ProductImage
@@ -87,7 +87,7 @@ export default function ReviewRewardsSheet({ items, initialProductId, onReviewed
             />
           </div>
         ) : (
-          <div className="review-sheet-body">
+          <div className="review-sheet-body" key="list">
             <h2 id="review-sheet-title">{t('sheetTitle')}</h2>
             <p className="review-sheet-note">
               {t('sheetNote', { plain: REVIEW_POINTS.plain, media: REVIEW_POINTS.withMedia })}

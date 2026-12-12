@@ -14,7 +14,7 @@ import ReviewRewardsSheet from './ReviewRewardsSheet';
 const DISMISS_KEY = 'mu:review-prompt';
 const DISMISS_MS = 3 * 24 * 60 * 60 * 1000;
 // Pages with their own review entry or a bottom bar of their own.
-const HIDDEN_ON = [/\/shop\/product\//, /\/checkout/, /\/cart/, /\/auth\//];
+const HIDDEN_ON = [/\/san-pham\//, /\/shop\/product\//, /\/checkout/, /\/cart/, /\/auth\//];
 
 const dismissed = (count: number) => {
   try {
