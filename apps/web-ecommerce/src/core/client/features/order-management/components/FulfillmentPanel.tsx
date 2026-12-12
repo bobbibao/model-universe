@@ -455,7 +455,11 @@ export default function FulfillmentPanel({ order, onChange }: { order: Order; on
                         disabled={busy}
                         onClick={() => void printLabel(shipment.id)}
                       >
-                        {shipment.labelPrintedAt ? 'In lại phiếu giao hàng' : 'In phiếu giao hàng'}
+                        {shipment.mode === 'live' && shipment.carrier === 'SUPERAI'
+                          ? 'In phiếu đóng gói'
+                          : shipment.labelPrintedAt
+                            ? 'In lại phiếu giao hàng'
+                            : 'In phiếu giao hàng'}
                       </button>
                     </>
                   )}
@@ -480,7 +484,9 @@ export default function FulfillmentPanel({ order, onChange }: { order: Order; on
                     {shipment.labelPrintedAt
                       ? `Đã in phiếu ${new Date(shipment.labelPrintedAt).toLocaleString(locale)}. `
                       : 'Chưa in phiếu. '}
-                    Dán tem lên kiện trước khi shipper tới lấy ·{' '}
+                    {shipment.mode === 'live' && shipment.carrier === 'SUPERAI'
+                      ? `Dán tem ${shipment.carrierName || 'của hãng'} lên kiện (shipper quét mã trên tem này); phiếu đóng gói để trong thùng · `
+                      : 'Dán tem lên kiện trước khi shipper tới lấy · '}
                     <a className="underline" href={`/${locale}/admin/shipping/print`}>
                       In nhiều đơn cùng lúc
                     </a>

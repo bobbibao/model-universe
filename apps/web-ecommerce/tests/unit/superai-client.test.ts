@@ -1,5 +1,7 @@
 import {
   createOrder,
+  labelUrl,
+  orderInfo,
   mapSuperAiStatus,
   price,
   simulatedOrderCode,
@@ -23,6 +25,30 @@ describe('SuperAI client', () => {
       calls.push({ url: String(url), init: init || {} });
       return new Response(JSON.stringify(reply), { status: 200 });
     }) as typeof fetch;
+  });
+
+  it('asks the previous account about a waybill the current account does not know, and prints the A6 label', async () => {
+    process.env.SUPERAI_PREVIOUS_TOKEN = 'token-old';
+    global.fetch = jest.fn(async (url: string | URL, init?: RequestInit) => {
+      calls.push({ url: String(url), init: init || {} });
+      const own = (init?.headers as Record<string, string>).Token === 'token-old';
+      const body = !own
+        ? { error: true, message: 'Đơn Hàng không tồn tại hoặc không tìm thấy.', data: null }
+        : String(url).includes('/orders/token')
+          ? { error: false, message: '', data: { token: 'print-1' } }
+          : { error: false, message: '', data: { order: { superai_code: 'OLD.1', status: '2', carrier_id: '10' } } };
+      return new Response(JSON.stringify(body), { status: 200 });
+    }) as typeof fetch;
+    expect(await orderInfo('OLD.1')).toMatchObject({ superaiCode: 'OLD.1', status: '2' });
+    expect(await labelUrl(['OLD.1'])).toMatch(/orders\/label\?token=print-1&size=S10$/);
+    expect(calls.map((call) => (call.init.headers as Record<string, string>).Token)).toEqual([
+      'token-1',
+      'token-old',
+      'token-1',
+      'token-old',
+    ]);
+    delete process.env.SUPERAI_PREVIOUS_TOKEN;
+    await expect(orderInfo('OLD.1')).rejects.toThrow(/không tồn tại/);
   });
 
   it('is in simulate mode unless live is chosen explicitly (SuperAI has no sandbox)', () => {

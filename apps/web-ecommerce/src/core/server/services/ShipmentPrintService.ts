@@ -6,7 +6,10 @@ import OrderModel from '../database/client/models/Order.Model';
 import OrderItemModel from '../database/client/models/OrderItem.Model';
 import OrderPackagePlanModel from '../database/client/models/OrderPackagePlan.Model';
 import OrderShipmentModel from '../database/client/models/OrderShipment.Model';
-import ShipmentPrintBatchModel, { LABEL_SIZES, type LabelSize } from '../database/client/models/ShipmentPrintBatch.Model';
+import ShipmentPrintBatchModel, {
+  LABEL_SIZES,
+  type LabelSize,
+} from '../database/client/models/ShipmentPrintBatch.Model';
 import UserModel from '../database/internal/models/User.Model';
 import HttpError from '../../../shared/server/utils/HttpError';
 import { formatVND } from '../../../shared/server/utils/utils';
@@ -68,6 +71,9 @@ export interface LabelRow {
 // End-of-day label printing for staff: which parcels need a label, one PDF with a label per parcel (carrier, barcode,
 // sender, receiver, COD, items), a CSV checklist, the carriers' own labels for live waybills, and a record of every
 // print run. Orders that are paid but have no waybill yet are listed too, so nothing waits unnoticed.
+// 0373498729 -> 037****729, as the carriers print it.
+const maskPhone = (phone: string) => phone.replace(/^(\d{3})\d+(\d{3})$/, '$1****$2');
+
 export default class ShipmentPrintService {
   private shipping = new ShippingService();
 
@@ -126,7 +132,11 @@ export default class ShipmentPrintService {
     const shipments = await OrderShipmentModel.findAll({
       where: {
         status: { [Op.in]: AT_SHOP },
-        ...(status === 'unprinted' ? { labelPrintedAt: null } : status === 'printed' ? { labelPrintedAt: { [Op.ne]: null } } : {}),
+        ...(status === 'unprinted'
+          ? { labelPrintedAt: null }
+          : status === 'printed'
+            ? { labelPrintedAt: { [Op.ne]: null } }
+            : {}),
         ...(range ? { createdAt: { [Op.gte]: range.start, [Op.lt]: range.end } } : {}),
       },
       order: [['id', 'ASC']],
@@ -155,9 +165,8 @@ export default class ShipmentPrintService {
         })
       : [];
     const parcelsOf = (orderId: number) =>
-      plans
-        .filter((row) => row.orderId === orderId)
-        .sort((a, b) => b.version - a.version)[0]?.plan?.parcels.length ?? 0;
+      plans.filter((row) => row.orderId === orderId).sort((a, b) => b.version - a.version)[0]?.plan?.parcels.length ??
+      0;
     const needsWaybill = paid
       .filter(
         (order) =>
@@ -257,7 +266,19 @@ export default class ShipmentPrintService {
     const { rows } = await this.batchRows(actorUserId, batchId);
     const cell = (value: unknown) => `"${String(value ?? '').replace(/"/g, '""')}"`;
     const lines = [
-      ['Mã đơn', 'Kiện', 'Thùng', 'Đơn vị vận chuyển', 'Mã vận đơn', 'Người nhận', 'Điện thoại', 'Địa chỉ', 'Thu hộ (VND)', 'Sản phẩm', 'Ghi chú'],
+      [
+        'Mã đơn',
+        'Kiện',
+        'Thùng',
+        'Đơn vị vận chuyển',
+        'Mã vận đơn',
+        'Người nhận',
+        'Điện thoại',
+        'Địa chỉ',
+        'Thu hộ (VND)',
+        'Sản phẩm',
+        'Ghi chú',
+      ],
       ...rows.map((row) => [
         row.orderCode,
         row.parcel ?? 'Kiện 1/1',
@@ -280,7 +301,7 @@ export default class ShipmentPrintService {
     const { rows } = await this.batchRows(actorUserId, batchId);
     const codes = rows.filter((row) => row.mode === 'live' && row.superaiCode).map((row) => row.superaiCode!);
     if (!codes.length) return { url: null, count: 0 };
-    return { url: await SuperAi.labelUrl(codes, 'S9'), count: codes.length };
+    return { url: await SuperAi.labelUrl(codes), count: codes.length };
   }
 
   // The carrier's own label of one live SuperAI waybill (from the order page).
@@ -290,7 +311,7 @@ export default class ShipmentPrintService {
     if (!shipment) throw HttpError.notFound();
     if (shipment.carrier !== 'SUPERAI' || shipment.mode !== 'live' || !shipment.trackingNumber)
       return { url: null, count: 0 };
-    return { url: await SuperAi.labelUrl([shipment.trackingNumber], 'S9'), count: 1 };
+    return { url: await SuperAi.labelUrl([shipment.trackingNumber]), count: 1 };
   }
 
   // One PDF: a label per parcel (A6 or 100×150 mm thermal), or four per A4 sheet.
@@ -331,20 +352,44 @@ export default class ShipmentPrintService {
     const inner = width - pad * 2;
     let cursor = y + pad;
     doc.save();
-    doc.rect(x + 4, y + 4, width - 8, height - 8).lineWidth(0.8).stroke('#000');
+    doc
+      .rect(x + 4, y + 4, width - 8, height - 8)
+      .lineWidth(0.8)
+      .stroke('#000');
+    // A live SuperAI waybill travels under the carrier's own label (sorting code, masked phone and COD); this sheet is
+    // then only the packing slip that goes inside the carton, so it shows no phone number and no shop address.
+    const packingSlip = row.mode === 'live' && !!row.superaiCode;
     // Carrier and test marker.
-    doc.font('bold').fontSize(15).fillColor('#000').text(row.carrierName, x + pad, cursor, { width: inner * 0.7 });
+    doc
+      .font('bold')
+      .fontSize(15)
+      .fillColor('#000')
+      .text(row.carrierName, x + pad, cursor, { width: inner * 0.7 });
+    if (packingSlip)
+      doc
+        .font('bold')
+        .fontSize(8)
+        .text('PHIẾU ĐÓNG GÓI · DÁN TEM HÃNG RIÊNG', x + pad + inner * 0.45, cursor + 4, {
+          width: inner * 0.55,
+          align: 'right',
+        });
     if (row.mode !== 'live')
-      doc.font('bold').fontSize(8).text('MÔ PHỎNG – KHÔNG GỬI', x + pad + inner * 0.55, cursor + 4, {
-        width: inner * 0.45,
-        align: 'right',
-      });
+      doc
+        .font('bold')
+        .fontSize(8)
+        .text('MÔ PHỎNG – KHÔNG GỬI', x + pad + inner * 0.55, cursor + 4, {
+          width: inner * 0.45,
+          align: 'right',
+        });
     // Several parcels: which one this is, large enough to match labels to cartons at a glance.
     if (row.parcel)
-      doc.font('bold').fontSize(12).text(row.parcel.toUpperCase(), x + pad + inner * 0.55, cursor + 14, {
-        width: inner * 0.45,
-        align: 'right',
-      });
+      doc
+        .font('bold')
+        .fontSize(12)
+        .text(row.parcel.toUpperCase(), x + pad + inner * 0.55, cursor + 14, {
+          width: inner * 0.45,
+          align: 'right',
+        });
     cursor += 22;
     // The carrier's waybill code as a Code 128 barcode.
     if (row.carrierCode) {
@@ -357,13 +402,23 @@ export default class ShipmentPrintService {
       });
       doc.image(barcode, x + pad, cursor, { width: inner, height: 46 });
       cursor += 49;
-      doc.font('bold').fontSize(11).text(row.carrierCode, x + pad, cursor, { width: inner, align: 'center' });
+      doc
+        .font('bold')
+        .fontSize(11)
+        .text(row.carrierCode, x + pad, cursor, { width: inner, align: 'center' });
       cursor += 16;
     }
     const section = (title: string, lines: string[], size = 8.5) => {
-      doc.moveTo(x + pad, cursor).lineTo(x + width - pad, cursor).lineWidth(0.5).stroke('#000');
+      doc
+        .moveTo(x + pad, cursor)
+        .lineTo(x + width - pad, cursor)
+        .lineWidth(0.5)
+        .stroke('#000');
       cursor += 4;
-      doc.font('bold').fontSize(7.5).text(title, x + pad, cursor, { width: inner });
+      doc
+        .font('bold')
+        .fontSize(7.5)
+        .text(title, x + pad, cursor, { width: inner });
       cursor += 10;
       for (const [index, line] of lines.entries()) {
         doc.font(index === 0 ? 'bold' : 'regular').fontSize(index === 0 ? size + 1 : size);
@@ -372,13 +427,19 @@ export default class ShipmentPrintService {
       }
       cursor += 3;
     };
-    section('NGƯỜI GỬI', [
-      origin?.warehouseName || 'MODEL universe',
-      [origin?.phone, origin?.address].filter(Boolean).join(' · '),
-    ], 7.5);
-    section('NGƯỜI NHẬN', [`${row.recipientName} · ${row.phone}`, row.address], 9);
+    if (!packingSlip)
+      section(
+        'NGƯỜI GỬI',
+        [origin?.warehouseName || 'MODEL universe', [origin?.phone, origin?.address].filter(Boolean).join(' · ')],
+        7.5,
+      );
+    section('NGƯỜI NHẬN', [`${row.recipientName} · ${packingSlip ? maskPhone(row.phone) : row.phone}`, row.address], 9);
     // Money to collect: the most important line for the courier.
-    doc.moveTo(x + pad, cursor).lineTo(x + width - pad, cursor).lineWidth(0.5).stroke('#000');
+    doc
+      .moveTo(x + pad, cursor)
+      .lineTo(x + width - pad, cursor)
+      .lineWidth(0.5)
+      .stroke('#000');
     cursor += 5;
     doc
       .font('bold')

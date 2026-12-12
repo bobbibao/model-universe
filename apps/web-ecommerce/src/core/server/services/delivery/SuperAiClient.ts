@@ -49,8 +49,14 @@ export class SuperAiError extends HttpError {
   }
 }
 
-const request = async <T>(method: 'GET' | 'POST', path: string, body?: unknown, auth = true): Promise<T> => {
-  if (auth && !superAiConfigured()) throw HttpError.serviceUnavailable('SuperAI is not configured (SUPERAI_TOKEN).');
+const request = async <T>(
+  method: 'GET' | 'POST',
+  path: string,
+  body?: unknown,
+  auth = true,
+  token = superAiToken(),
+): Promise<T> => {
+  if (auth && !token) throw HttpError.serviceUnavailable('SuperAI is not configured (SUPERAI_TOKEN).');
   let response: Response;
   try {
     response = await fetch(`${superAiBaseUrl()}/v1/platform${path}`, {
@@ -58,7 +64,7 @@ const request = async <T>(method: 'GET' | 'POST', path: string, body?: unknown, 
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        ...(auth ? { Token: superAiToken() } : {}),
+        ...(auth ? { Token: token } : {}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(15_000),
@@ -77,14 +83,34 @@ const request = async <T>(method: 'GET' | 'POST', path: string, body?: unknown, 
   return json.data as T;
 };
 
-// Read-only calls are retried once when SuperAI is unreachable or answers a server error.
-const read = async <T>(method: 'GET' | 'POST', path: string, body?: unknown, auth = true): Promise<T> => {
+// A waybill belongs to the SuperAI account that created it. After the shop moved to another account
+// (SUPERAI_PREVIOUS_TOKEN keeps the old one), calls about one waybill fall back to the old account when the current
+// one refuses them, so waybills created before the move can still be tracked, printed and cancelled.
+const previousToken = () => env('SUPERAI_PREVIOUS_TOKEN');
+const forWaybill = async <T>(call: (token: string) => Promise<T>): Promise<T> => {
   try {
-    return await request<T>(method, path, body, auth);
+    return await call(superAiToken());
+  } catch (error) {
+    const previous = previousToken();
+    if (!(error instanceof SuperAiError) || !previous || previous === superAiToken()) throw error;
+    return call(previous);
+  }
+};
+
+// Read-only calls are retried once when SuperAI is unreachable or answers a server error.
+const read = async <T>(
+  method: 'GET' | 'POST',
+  path: string,
+  body?: unknown,
+  auth = true,
+  token = superAiToken(),
+): Promise<T> => {
+  try {
+    return await request<T>(method, path, body, auth, token);
   } catch (error) {
     if (!(error instanceof HttpError) || error.statusCode !== 503) throw error;
     await new Promise((resolve) => setTimeout(resolve, 500));
-    return request<T>(method, path, body, auth);
+    return request<T>(method, path, body, auth, token);
   }
 };
 
@@ -258,9 +284,14 @@ export interface OrderInfo {
 }
 
 export const orderInfo = async (superaiCode: string): Promise<OrderInfo> => {
-  const data = await read<{ order?: Record<string, string | null> }>(
-    'GET',
-    `/orders/info?code=${encodeURIComponent(superaiCode)}&type=1`,
+  const data = await forWaybill((token) =>
+    read<{ order?: Record<string, string | null> }>(
+      'GET',
+      `/orders/info?code=${encodeURIComponent(superaiCode)}&type=1`,
+      undefined,
+      true,
+      token,
+    ),
   );
   const order = data?.order || {};
   return {
@@ -275,15 +306,18 @@ export const orderInfo = async (superaiCode: string): Promise<OrderInfo> => {
 };
 
 // The carriers' own printable labels for live orders (SuperAI renders them in the browser): a token for the codes,
-// then the label page at a paper size (S8–S14; S9 fits 100×150 mm thermal labels).
-export const labelUrl = async (superaiCodes: string[], size = 'S9') => {
-  const data = await request<{ token?: string }>('POST', '/orders/token', { code: superaiCodes });
+// then the label page at a paper size (S8–S14). S10 is the full carrier label for 100×150 mm (A6) paper: barcode,
+// sorting code, recipient (phone and COD masked by SuperAI), sender, contents; S8/S9 are small stickers.
+export const labelUrl = async (superaiCodes: string[], size = 'S10') => {
+  const data = await forWaybill((token) =>
+    request<{ token?: string }>('POST', '/orders/token', { code: superaiCodes }, true, token),
+  );
   if (!data?.token) throw new SuperAiError('no label token', 409);
   return `${superAiBaseUrl()}/v1/platform/orders/label?token=${encodeURIComponent(data.token)}&size=${encodeURIComponent(size)}`;
 };
 
 export const cancelOrder = async (superaiCode: string) => {
-  await request('POST', '/orders/cancel', { code: superaiCode });
+  await forWaybill((token) => request('POST', '/orders/cancel', { code: superaiCode }, true, token));
 };
 
 export const webhookInfo = async () => {
@@ -347,7 +381,8 @@ export const verifySuperAiWebhook = (token: unknown) => {
 const TRACKING: Record<number, (code: string) => string> = {
   2: (code) => `https://donhang.ghn.vn/?order_code=${encodeURIComponent(code)}`,
   3: (code) => `https://jtexpress.vn/vi/tracking?type=track&billcode=${encodeURIComponent(code)}`,
-  4: (code) => `https://viettelpost.vn/thong-tin-don-hang?peopleTracking=sender&orderNumber=${encodeURIComponent(code)}`,
+  4: (code) =>
+    `https://viettelpost.vn/thong-tin-don-hang?peopleTracking=sender&orderNumber=${encodeURIComponent(code)}`,
   6: (code) => `https://best-inc.vn/track?bills=${encodeURIComponent(code)}`,
   10: (code) => `https://spx.vn/track?${encodeURIComponent(code)}`,
 };
