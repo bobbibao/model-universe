@@ -1,6 +1,8 @@
 """Builds every brand asset the web app serves from the line-art logo in this folder.
 
-source-mark-line.png      the ram-head mark as black line art on white (the main logo, owner artwork 2026-12-12)
+source-mark.png           the ram-head mark exactly as the owner supplied it (2026-12-13): black lines, white shapes,
+                          the ground around and inside the ring transparent. Every place shows it as is, never
+                          recoloured, on light and dark grounds alike.
 source-logo-wordmark.png  the same mark above the "MODEL UNIVERSE" wordmark (owner artwork 2026-12-12)
 
 On the site the name stays live text in Satoshi next to the mark (BrandLogo), sharp at every size; the wordmark
@@ -9,9 +11,7 @@ artwork is the Organization logo search engines and social sites show.
 Run from anywhere (Pillow and numpy required):  python apps/web-ecommerce/assets/brand/build_brand_assets.py
 
 Outputs (paths relative to apps/web-ecommerce):
-  public/brand/mark.png                             an alpha mask of the mark for BrandLogo (CSS paints it in currentColor)
-  public/brand/mark-fill.png                        the mark for dark grounds: the artwork's white shapes as the alpha, so a
-                                                    light colour shows the emblem as drawn (white fills, dark lines between)
+  public/brand/logo-mark.png                        the mark for BrandLogo, as supplied (trimmed, 512 px tall)
   public/icons/logo.png                             512x512, the navy mark and wordmark on white (Organization logo)
   public/icons/icon-48|192|512.png                  white mark on a navy rounded square (favicons, manifest "any")
   public/icons/icon-maskable-512.png                full-bleed, mark inside the maskable safe zone
@@ -50,31 +50,6 @@ def trim(alpha: np.ndarray, pad: int = 2, like: np.ndarray | None = None) -> np.
         max(0, ys.min() - pad) : ys.max() + pad + 1,
         max(0, xs.min() - pad) : xs.max() + pad + 1,
     ]
-
-
-# The open paper inside the ring that the owner's dark version shows as background, not as white shapes: the disc on
-# either side of the head, the space above it and inside the two horn curls. Points as fractions of the artwork's width
-# and height, each inside one of those regions of source-mark-line.png.
-BACKGROUND_SEEDS = ((0.26, 0.56), (0.72, 0.56), (0.49, 0.255), (0.30, 0.23), (0.69, 0.23))
-
-
-def fill_alpha(ink: np.ndarray) -> np.ndarray:
-    """The artwork's white shapes (horns, face, ring band…) with the paper around and between them clear, so on a dark
-    ground the emblem reads as the owner's dark version: white shapes, dark lines and background. Anti-aliased by the
-    ink."""
-    from scipy import ndimage
-
-    paper = ink < 128
-    labels, _ = ndimage.label(paper)
-    border = np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]]))
-    height, width = ink.shape
-    seeds = {int(labels[round(y * height), round(x * width)]) for x, y in BACKGROUND_SEEDS}
-    if 0 in seeds:
-        raise SystemExit("A background seed sits on a line; move it into the open paper.")
-    outside = np.isin(labels, [*border[border > 0], *seeds])
-    # Grow the inside by the anti-aliased edge so the shapes keep soft edges against the lines.
-    inside = ndimage.binary_dilation(~outside, iterations=2)
-    return np.where(inside, 255 - ink, 0).astype(np.uint8)
 
 
 def solid(alpha: np.ndarray, color) -> Image.Image:
@@ -121,28 +96,17 @@ def app_icon(
 
 
 def main() -> None:
-    ink = ink_alpha(HERE / "source-mark-line.png")
-    alpha = trim(ink)
-    fill = trim(fill_alpha(ink), like=ink)
+    # The owner's mark as supplied, cropped to its artwork. BrandLogo shows it as an image, never as a recoloured mask.
+    source = Image.open(HERE / "source-mark.png").convert("RGBA")
+    mark = source.crop(source.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox())
+    save_png(fit(mark, 512), APP / "public/brand/logo-mark.png")
 
-    # BrandLogo's masks: luminance-free, alpha only, 256 px tall. mark.png (the lines) for light grounds,
-    # mark-fill.png (the white shapes) for dark ones.
-    for layer, name in ((alpha, "mark.png"), (fill, "mark-fill.png")):
-        mask = Image.fromarray(layer, "L")
-        mask = mask.resize((round(mask.width * 256 / mask.height), 256), Image.LANCZOS)
-        save_png(
-            Image.merge("LA", (Image.new("L", mask.size, 0), mask)),
-            APP / "public/brand" / name,
-        )
-
-    # On navy (icons, share card) the emblem shows as drawn: white shapes, the navy showing through as its lines.
-    white_mark = solid(fill, WHITE)
-    navy_mark = solid(alpha, NAVY)
+    white_mark = mark
     icons = APP / "public/icons"
 
-    # Organization logo: the owner's mark-and-wordmark artwork in navy, on white.
+    # Organization logo: the owner's mark-and-wordmark artwork, black on white as supplied.
     logo = Image.new("RGBA", (512, 512), (*WHITE, 255))
-    wordmark = solid(trim(ink_alpha(HERE / "source-logo-wordmark.png")), NAVY)
+    wordmark = solid(trim(ink_alpha(HERE / "source-logo-wordmark.png")), (0, 0, 0))
     paste_center(logo, fit(wordmark, 464))
     save_png(logo.convert("RGB"), icons / "logo.png")
 
