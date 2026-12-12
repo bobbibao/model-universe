@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { QRCodeSVG } from 'qrcode.react';
+import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react';
 import { showToast } from '@/shared/client/utils/toast';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import { formatVND } from '@/shared/server/utils/utils';
@@ -52,7 +52,9 @@ const NapasMark = () => (
   <svg className="pay-qr-napas" viewBox="0 0 120 28" role="img" aria-label="napas 247">
     <text x="0" y="21" fontFamily="Arial, Helvetica, sans-serif" fontWeight="800" fontStyle="italic" fontSize="21">
       <tspan fill="#1A3A8F">napas</tspan>
-      <tspan fill="#40B04A" dx="3">247</tspan>
+      <tspan fill="#40B04A" dx="3">
+        247
+      </tspan>
     </text>
   </svg>
 );
@@ -86,6 +88,19 @@ const CopyIcon = () => (
   </svg>
 );
 
+const DownloadIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+    <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" />
+  </svg>
+);
+
+const dataUrlFile = (url: string, name: string) => {
+  const bytes = atob(url.split(',')[1]);
+  const buffer = new Uint8Array(bytes.length);
+  for (let index = 0; index < bytes.length; index += 1) buffer[index] = bytes.charCodeAt(index);
+  return new File([buffer], name, { type: 'image/png' });
+};
+
 // A VietQR payment (payOS), laid out like the banks' own transfer screens: the code to scan on the left with its
 // countdown; on the right the receiving bank, the account holder and the three things to type when transferring by
 // hand (account number, exact amount, memo), each with a copy button.
@@ -93,6 +108,7 @@ export default function PaymentQr({ payment, seconds }: { payment: QrPayment; se
   const t = useTranslations('checkoutPayment'),
     locale = useLocale();
   const [copied, setCopied] = useState<string | null>(null);
+  const qrCanvas = useRef<HTMLCanvasElement>(null);
   const { user } = useCurrentUser();
   const bank = payment.bankBin ? BANKS[payment.bankBin] : undefined;
   const amount = formatVND(payment.amountVnd, locale);
@@ -103,6 +119,67 @@ export default function PaymentQr({ payment, seconds }: { payment: QrPayment; se
       setTimeout(() => setCopied((current) => (current === label ? null : current)), 1600);
       showToast.success(t('copied', { label }));
     });
+  };
+  // The QR as a picture the customer keeps: banking apps scan a code from a photo in the gallery, which is how people pay
+  // from the phone the QR is shown on. The picture repeats the amount, the memo and the account, so a transfer by hand
+  // from it is just as exact. On a phone the share sheet offers "Save image" (Photos); elsewhere it downloads.
+  const saveImage = () => {
+    const code = qrCanvas.current;
+    if (!code) return;
+    const width = 1080,
+      height = 1480,
+      canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const family = getComputedStyle(document.body).fontFamily || 'sans-serif';
+    const text = (value: string, y: number, size: number, color: string, weight = 400) => {
+      ctx.font = `${weight} ${size}px ${family}`;
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      ctx.fillText(value, width / 2, y, width - 120);
+    };
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, width, height);
+    text('Model Universe', 104, 44, '#102a43', 700);
+    text(t('imageLead'), 158, 30, '#606a7f');
+    ctx.strokeStyle = VIETQR_NAVY;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(170, 200, 740, 740);
+    ctx.drawImage(code, 200, 230, 680, 680);
+    text(t('amount'), 1022, 30, '#606a7f');
+    text(amount, 1096, 64, '#102a43', 700);
+    const rows = [
+      payment.description && `${t('memo')}: ${payment.description}`,
+      [bank?.short, payment.accountNumber].filter(Boolean).join(' · '),
+      payment.accountName,
+    ].filter(Boolean) as string[];
+    rows.forEach((row, index) => text(row, 1176 + index * 56, 34, '#1f2937', index === 0 ? 600 : 400));
+    const expires = new Date(Date.now() + seconds * 1000).toLocaleString(locale === 'vi' ? 'vi-VN' : 'en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      day: '2-digit',
+      month: '2-digit',
+    });
+    text(t('imageExpires', { time: expires }), 1176 + rows.length * 56 + 44, 28, '#7a5c1e', 600);
+    const url = canvas.toDataURL('image/png');
+    const name = `QR-thanh-toan-${payment.description || payment.amountVnd}.png`.replace(/[^\w.-]+/g, '-');
+    const file = dataUrlFile(url, name);
+    const download = () => {
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = name;
+      link.click();
+      showToast.success(t('qrSaved'));
+    };
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+      navigator.share({ files: [file] }).catch((error: unknown) => {
+        if ((error as Error)?.name !== 'AbortError') download();
+      });
+      return;
+    }
+    download();
   };
   const field = (label: string, value: string | null | undefined, copyValue?: string, emphasis = false) =>
     value ? (
@@ -170,6 +247,15 @@ export default function PaymentQr({ payment, seconds }: { payment: QrPayment; se
           <div className="pay-qr-timer" role="timer" data-urgent={seconds > 0 && seconds < 120 ? '' : undefined}>
             {t('timeLeft', { time: clock(seconds) })}
           </div>
+          {payment.qrCode && (
+            <>
+              <QRCodeCanvas ref={qrCanvas} value={payment.qrCode} size={680} marginSize={0} level="M" hidden />
+              <button type="button" className="pay-qr-save" onClick={saveImage}>
+                <DownloadIcon />
+                {t('saveQr')}
+              </button>
+            </>
+          )}
           {/* The hosted payOS page is a support tool: staff only, customers pay here. */}
           {payment.checkoutUrl && user?.role === 'ADMIN' && (
             <a className="pay-qr-alt" href={payment.checkoutUrl} target="_blank" rel="noreferrer">
