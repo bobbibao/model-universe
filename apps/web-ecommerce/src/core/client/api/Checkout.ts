@@ -21,6 +21,8 @@ export interface CheckoutSession {
   expiresAt: string;
   serverTime: string;
   shipping: { feeVnd: number; carrierName: string | null; source: string } | null;
+  // How the total was reached; null on older sessions.
+  breakdown: { subtotalVnd: number; discountVnd: number; shippingFeeVnd: number; shippingDiscountVnd: number } | null;
   // The latest QR received less than asked (staff refund it); a new QR is needed.
   underpaid?: { amountVnd: number; reference: string | null } | null;
   payment: {

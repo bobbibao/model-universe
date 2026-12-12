@@ -2667,3 +2667,21 @@
 .shipment-tracking .delivery-eta {
   margin-bottom: 12px;
 }
+.checkout-qr-row.is-total {
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid #e6dfd0;
+}
+.checkout-qr-row.is-total dt,
+.checkout-qr-row.is-total dd {
+  color: #102a43;
+  font-size: 14px;
+  font-weight: 600;
+}
+.dark .checkout-qr-row.is-total dt,
+.dark .checkout-qr-row.is-total dd {
+  color: #f5f1e8;
+}
+.dark .checkout-qr-row.is-total {
+  border-color: #1f4466;
+}

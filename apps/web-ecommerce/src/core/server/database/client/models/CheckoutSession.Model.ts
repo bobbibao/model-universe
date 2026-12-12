@@ -7,6 +7,13 @@ import type { ShippingQuoteSnapshot } from '../../../../../shared/fulfillment';
 // OPEN: waiting for the QR payment. PAID: payOS confirmed the money and the order is being created. COMPLETED: the
 // order exists (orderId). EXPIRED / CANCELLED: no payment, no order. FAILED: paid but the order could not be created
 // (stock or price changed): staff refund it.
+export interface CheckoutBreakdown {
+  subtotalVnd: number;
+  discountVnd: number;
+  shippingFeeVnd: number;
+  shippingDiscountVnd: number;
+}
+
 export type CheckoutSessionStatus = 'OPEN' | 'PAID' | 'COMPLETED' | 'EXPIRED' | 'CANCELLED' | 'FAILED';
 
 // A checkout waiting for its online upfront payment. The order is created only when payOS confirms the payment; until
@@ -40,5 +47,8 @@ export default class CheckoutSessionModel extends Model {
   // expires, is cancelled or fails; handed to the order when it is paid).
   @Column(DataType.JSONB) stockHolds!: { productId: number; quantity: number }[] | null;
   @Column(DataType.DATE) holdReleasedAt!: Date | null;
+  // How the total was reached (merchandise, discount, shipping and its discount), shown beside the QR so the customer
+  // sees where every amount goes. Null on sessions created before it was recorded.
+  @Column(DataType.JSONB) breakdown!: CheckoutBreakdown | null;
   public static async seedData(): Promise<void> {}
 }

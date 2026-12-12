@@ -75,6 +75,11 @@ export default function CheckoutPaymentModal({
   };
 
   const total = session.totalVnd;
+  const breakdown = session.breakdown;
+  // What the customer pays for shipping, after a free-shipping code (older sessions: the carrier's fee).
+  const shippingVnd = breakdown
+    ? Math.max(0, breakdown.shippingFeeVnd - breakdown.shippingDiscountVnd)
+    : (session.shipping?.feeVnd ?? null);
   const payment = session.payment;
   const expired =
     session.status === 'EXPIRED' ||
@@ -100,21 +105,36 @@ export default function CheckoutPaymentModal({
                 <span className="pay-qr-plan">{t(session.paymentPlan === 'deposit' ? 'deposit' : 'full')}</span>
               </div>
               <dl>
-                {row(t('orderTotal'), money(total))}
-                {session.shipping &&
+                {/* How the total is reached: goods, discount, shipping (what the customer pays for it). */}
+                {breakdown && row(t('merchandise'), money(breakdown.subtotalVnd))}
+                {breakdown && breakdown.discountVnd > 0 && row(t('discountLine'), `−${money(breakdown.discountVnd)}`)}
+                {shippingVnd !== null &&
                   row(
-                    t('shipping'),
-                    `${money(session.shipping.feeVnd)}${session.shipping.carrierName ? ` · ${session.shipping.carrierName}` : ''}`,
+                    session.shipping?.carrierName
+                      ? t('shippingBy', { carrier: session.shipping.carrierName })
+                      : t('shipping'),
+                    shippingVnd > 0 ? money(shippingVnd) : t('shippingFree'),
                   )}
+                <div className="checkout-qr-row is-total">
+                  <dt>{t('grandTotal')}</dt>
+                  <dd>
+                    <span>{money(total)}</span>
+                  </dd>
+                </div>
+                {/* How the total is paid: now by transfer, the rest in cash to the courier. */}
                 <div className="checkout-qr-row is-now">
-                  <dt>{t('payNow')}</dt>
+                  <dt>{t('transferNow')}</dt>
                   <dd>
                     <span>{money(payment.amountVnd)}</span>
                   </dd>
                 </div>
-                {row(t('payLater'), session.balanceVnd > 0 ? money(session.balanceVnd) : t('nothingLater'))}
+                {row(t('courierCollects'), session.balanceVnd > 0 ? money(session.balanceVnd) : t('nothingLater'))}
               </dl>
-              <p className="pay-qr-locked">{t('planLocked')}</p>
+              {session.balanceVnd > 0 && (
+                <p className="pay-qr-locked">
+                  {t('splitNote', { now: money(payment.amountVnd), total: money(total), later: money(session.balanceVnd) })}
+                </p>
+              )}
               <p className="checkout-qr-waiting">
                 <span className="checkout-qr-dot" aria-hidden="true" />
                 {t('waiting')}

@@ -1785,4 +1785,11 @@ export const MIGRATIONS: Migration[] = [
             AND s.status NOT IN ('CREATED', 'AWAITING_PICKUP', 'CANCELLED'))`);
     },
   },
+  {
+    // The QR screen shows how a checkout's total was reached (owner request 2026-12-13), so the session keeps it.
+    name: '2026-12-13-70-checkout-breakdown',
+    up: async ({ context }) => {
+      await ensureColumns(context.sequelize.getQueryInterface(), CheckoutSessionModel, ['breakdown']);
+    },
+  },
 ];
