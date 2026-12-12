@@ -36,7 +36,8 @@ export default function BrandedScrollbar() {
       moved = true;
     };
     const probe = (event: Event, down: boolean, x: number, y: number) => {
-      if (reported || pending) return;
+      // A dialog holds the page still on purpose; only a page nothing should be holding is worth a report.
+      if (reported || pending || pageScrollLocked()) return;
       const root = document.documentElement;
       const room = down ? root.scrollHeight - innerHeight - scrollY : scrollY;
       if (room < 40) return;

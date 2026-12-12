@@ -30,7 +30,7 @@ const LineChart = ({
       fontFamily: CHART_FONT,
       animations: { enabled: false },
       toolbar: { show: false },
-      zoom: { enabled: false },
+      zoom: { enabled: false, allowMouseWheelZoom: false },
     },
     colors: [color],
     stroke: { curve: 'smooth', width: 3 },

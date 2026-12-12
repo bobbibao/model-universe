@@ -26,6 +26,9 @@ function useOptions(): ApexOptions {
       background: 'transparent',
       animations: { enabled: false },
       toolbar: { show: false },
+      // ApexCharts zooms on the mouse wheel by default and cancels the wheel event, so the page stopped scrolling
+      // whenever the pointer rested on a chart (Safari on a Mac with the pointer on the revenue chart after entering).
+      zoom: { enabled: false, allowMouseWheelZoom: false },
       foreColor: dark ? '#9fb3c8' : '#546474',
       parentHeightOffset: 0,
     },
