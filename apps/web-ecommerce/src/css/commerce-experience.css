@@ -2260,3 +2260,64 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Product description: folded to its first lines with a fade and a "Xem thêm" control (ProductDescription.tsx). */
+.product-description {
+  scroll-margin-top: 96px;
+  min-width: 0;
+}
+.product-description-body {
+  color: #4d5565;
+  font-size: 15px;
+  line-height: 1.7;
+  max-width: 70ch;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.product-description-body p + p {
+  margin-top: 12px;
+}
+.product-description.is-folded .product-description-body {
+  max-height: 280px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent);
+  mask-image: linear-gradient(to bottom, #000 65%, transparent);
+}
+.product-description-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--commerce-line);
+  border-radius: 999px;
+  background: #fff;
+  color: #087f5b;
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+.product-description-toggle:hover {
+  border-color: #087f5b;
+  background: #f1f8f5;
+}
+.product-description-toggle:focus-visible {
+  outline: 2px solid #087f5b;
+  outline-offset: 2px;
+}
+.dark .product-description-body {
+  color: #c9d1dc;
+}
+.dark .product-description-toggle {
+  background: transparent;
+  color: #6fd3ae;
+}
+@media (max-width: 767px) {
+  .product-description-toggle {
+    width: 100%;
+    justify-content: center;
+  }
+}

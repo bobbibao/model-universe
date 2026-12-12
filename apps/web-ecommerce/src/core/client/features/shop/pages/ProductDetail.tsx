@@ -24,6 +24,7 @@ import OfferPanel from '../components/OfferPanel';
 import type { ProductConditionOption, ProductDetail as ProductDetailType } from '@/shared/types/product';
 import ProductGallery from '../components/ProductGallery';
 import ProductReviews from '../components/ProductReviews';
+import ProductDescription from '../components/ProductDescription';
 import PromoIcon from '@/components/PromoIcon';
 import ProductRecommendations from '../components/ProductRecommendations';
 import RestockAlert from '../components/RestockAlert';
@@ -504,14 +505,6 @@ const ProductDetail = ({ initialProduct }: { initialProduct?: ProductDetailType 
         />
       )}
       <div className="product-information">
-        <section className="product-story" aria-labelledby="product-story-title">
-          <h2 id="product-story-title">{ux('aboutProduct')}</h2>
-          <p className="whitespace-pre-line leading-relaxed">
-            {(locale === 'vi' ? product.descriptionVi : product.descriptionEn) ||
-              product.description ||
-              ux('descriptionPending')}
-          </p>
-        </section>
         <section className="product-story product-profile" aria-labelledby="product-profile-title">
           <h2 id="product-profile-title">{t('details')}</h2>
           <div className="product-information-details">
@@ -531,11 +524,11 @@ const ProductDetail = ({ initialProduct }: { initialProduct?: ProductDetailType 
             </div>
             <dl className="product-specifications grid grid-cols-2 gap-3 sm:grid-cols-3">
               <InfoItem label={t('brand')} value={product.brandName} />
-              <InfoItem label={t('modelCode')} value={product.modelCode || '—'} />
-              <InfoItem label={t('scale')} value={product.scale || '—'} />
+              {product.modelCode && <InfoItem label={t('modelCode')} value={product.modelCode} />}
+              {product.scale && <InfoItem label={t('scale')} value={product.scale} />}
               <InfoItem label={t('condition')} value={conditionTypes.label(unit.condition)} />
-              <InfoItem label={t('assembly')} value={unit.assemblyState ? t(unit.assemblyState) : '—'} />
-              <InfoItem label={t('box')} value={unit.boxCondition || '—'} />
+              {unit.assemblyState && <InfoItem label={t('assembly')} value={t(unit.assemblyState)} />}
+              {unit.boxCondition && <InfoItem label={t('box')} value={unit.boxCondition} />}
               <InfoItem
                 label={t('availability')}
                 value={
@@ -549,6 +542,16 @@ const ProductDetail = ({ initialProduct }: { initialProduct?: ProductDetailType 
               <InfoItem label="SKU" value={unit.sku} />
             </dl>
           </div>
+        </section>
+        <section className="product-story" aria-labelledby="product-story-title">
+          <h2 id="product-story-title">{ux('aboutProduct')}</h2>
+          <ProductDescription
+            text={
+              (locale === 'vi' ? product.descriptionVi : product.descriptionEn) ||
+              product.description ||
+              ux('descriptionPending')
+            }
+          />
         </section>
       </div>
       <ProductReviews
