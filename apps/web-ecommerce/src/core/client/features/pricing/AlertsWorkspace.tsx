@@ -1,9 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import Link from '@/i18n/navigation';
 import Api from '@/core/client/api/Api';
+import NoticeRow from './NoticeRow';
 
 interface Alert {
   id: number;
@@ -19,8 +20,7 @@ interface Alert {
 // Shop alerts (new deposit orders, waybills, failed deliveries, appointment changes). Without a permitted Zalo
 // integration this list is where staff read them and forward them by hand.
 export default function AlertsWorkspace() {
-  const t = useTranslations('fulfillment.notices'),
-    locale = useLocale();
+  const t = useTranslations('fulfillment.notices');
   const [status, setStatus] = useState<'open' | 'resolved' | 'all'>('open');
   const [rows, setRows] = useState<Alert[]>([]);
   const load = useCallback(async () => {
@@ -57,37 +57,36 @@ export default function AlertsWorkspace() {
         </select>
       </header>
       {!rows.length && <p className="mu-note">{t('noAlerts')}</p>}
-      {rows.map((alert) => (
-        <article key={alert.id} className="mu-panel space-y-2 p-5">
-          <h2 className="font-bold">{alert.title}</h2>
-          <p className="mu-note">{new Date(alert.createdAt).toLocaleString(locale)}</p>
-          <pre className="whitespace-pre-wrap font-sans text-sm">{alert.content}</pre>
-          <ul className="text-sm">
-            {alert.deliveries.map((delivery) => (
-              <li key={delivery.id} className="mu-note">
-                {t(`channel.${delivery.channel}`)} · {t(`status.${delivery.status}`)} {delivery.lastError ? `· ${delivery.lastError}` : ''}
-                {['failed', 'skipped'].includes(delivery.status) && (
-                  <button className="ml-2 underline" onClick={() => void act(`/admin/pricing/deliveries/${delivery.id}/retry`)}>
-                    {t('retry')}
+      {rows.length > 0 && (
+        <ul className="mu-panel divide-y divide-slate-100 px-5 py-2 dark:divide-strokedark">
+          {rows.map((alert) => (
+            <NoticeRow
+              key={alert.id}
+              audience="shop"
+              title={alert.title}
+              createdAt={alert.createdAt}
+              content={alert.content}
+              deliveries={alert.deliveries}
+            >
+              <div className="flex gap-4 text-xs">
+                {alert.orderId && (
+                  <Link className="underline" href={`/admin/orders/${alert.orderId}`}>
+                    {t('openOrder')}
+                  </Link>
+                )}
+                {alert.status === 'open' && (
+                  <button
+                    className="underline"
+                    onClick={() => void act(`/admin/pricing/alerts/${alert.id}/resolve`)}
+                  >
+                    {t('resolve')}
                   </button>
                 )}
-              </li>
-            ))}
-          </ul>
-          <div className="flex gap-4">
-            {alert.orderId && (
-              <Link className="underline" href={`/admin/orders/${alert.orderId}`}>
-                {t('openOrder')}
-              </Link>
-            )}
-            {alert.status === 'open' && (
-              <button className="underline" onClick={() => void act(`/admin/pricing/alerts/${alert.id}/resolve`)}>
-                {t('resolve')}
-              </button>
-            )}
-          </div>
-        </article>
-      ))}
+              </div>
+            </NoticeRow>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

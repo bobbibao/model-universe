@@ -26,8 +26,7 @@ const IssueList = ({ issues }: { issues: BuybackIssue[] }) => {
   if (!issues.length) {
     return (
       <div className="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
-        <span className="text-sm">✓</span>
-        <span>{v2('noIssues')}</span>
+                <span>{v2('noIssues')}</span>
       </div>
     );
   }
@@ -55,7 +54,7 @@ const Files = ({ files }: { files: BuybackEvidenceFile[] }) => (
   <div className="flex flex-wrap gap-3">
     {files.map((file) => (
       <a key={file.id} href={`/api/evidence/${file.id}`} target="_blank" rel="noreferrer" className="text-sm underline">
-        {file.mimeType?.startsWith('video/') ? '🎬 ' : ''}
+        {file.mimeType?.startsWith('video/') ? 'Video · ' : ''}
         {file.originalName}
       </a>
     ))}
@@ -81,11 +80,14 @@ export default function BuybackPricingSections({
   admin,
   busy,
   post,
+  part,
 }: {
   selected: BuybackRequest;
   admin: boolean;
   busy: boolean;
   post: Post;
+  // `info`: what is known (estimate, declared and inspected condition); `actions`: the forms for the current step.
+  part: 'info' | 'actions';
 }) {
   const v2 = useTranslations('buybackV2'),
     condition = useTranslations('itemCondition'),
@@ -100,7 +102,8 @@ export default function BuybackPricingSections({
     event.preventDefault();
     return Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
   };
-  return (
+  if (part === 'info')
+    return (
     <div className="space-y-4">
       {/* Staff see how the estimate was worked out; the customer sees only the expected price (owner request). */}
       {admin && selected.referenceProduct && (
@@ -124,6 +127,134 @@ export default function BuybackPricingSections({
           <span className="font-bold">{v2('evidenceRequested')}:</span> {selected.evidenceRequest}
         </div>
       )}
+      {/* Unified Side-by-Side Comparison Matrix */}
+      {comparison ? (
+        <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-2xs dark:border-strokedark dark:bg-boxdark space-y-3.5">
+          {/* Header */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-strokedark">
+            <div>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Đối chiếu khai báo và kiểm tra</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Khách tự khai so với kết quả shop kiểm hiện vật</p>
+            </div>
+
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
+                comparison.inspectedIssueCount === 0 && comparison.newIssueCount === 0
+                  ? 'border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300'
+                  : 'border border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300'
+              }`}
+            >
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  comparison.inspectedIssueCount === 0 && comparison.newIssueCount === 0
+                    ? 'bg-emerald-500'
+                    : 'bg-amber-500'
+                }`}
+              />
+              {comparison.inspectedIssueCount === 0 && comparison.newIssueCount === 0
+                ? 'Khớp khai báo'
+                : `Chênh lệch · ${comparison.newIssueCount} lỗi mới`}
+            </span>
+          </div>
+
+          {/* Side-by-Side 2-Column Comparison Matrix */}
+          <div className="grid gap-3 sm:grid-cols-2">
+            {/* Left: Customer Declaration */}
+            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-strokedark dark:bg-meta-4/20">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                  Khách khai báo
+                </span>
+                <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-meta-4 dark:text-slate-300">
+                  {comparison.declaredIssueCount} lỗi
+                </span>
+              </div>
+              <IssueList issues={selected.declaredIssues || []} />
+            </div>
+
+            {/* Right: Shop Actual Inspection */}
+            <div
+              className={`rounded-xl border p-3 ${
+                comparison.inspectedIssueCount === 0
+                  ? 'border-emerald-100 bg-emerald-50/40 dark:border-emerald-950/50 dark:bg-emerald-950/20'
+                  : 'border-amber-100 bg-amber-50/40 dark:border-amber-950/50 dark:bg-amber-950/20'
+              }`}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                  Shop kiểm tra
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    comparison.inspectedIssueCount === 0
+                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300'
+                      : 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300'
+                  }`}
+                >
+                  {comparison.inspectedIssueCount} lỗi
+                </span>
+              </div>
+              <IssueList issues={selected.inspectedIssues || []} />
+            </div>
+          </div>
+
+          {/* Bottom Reconciliation Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-100/80 px-3.5 py-2 text-xs dark:bg-meta-4/40">
+            <div className="flex flex-wrap items-center gap-3 text-slate-600 dark:text-slate-400">
+              <span>
+                Phát sinh thêm: <strong className="text-slate-800 dark:text-slate-200">{comparison.newIssueCount}</strong>
+              </span>
+              <span>•</span>
+              <span>
+                Khai thừa bỏ qua: <strong className="text-slate-800 dark:text-slate-200">{comparison.resolvedIssueCount}</strong>
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
+              <span>Chênh lệch khấu trừ:</span>
+              <span className="font-mono font-bold text-slate-900 dark:text-white">
+                {money(comparison.deductionDifferenceVnd)}
+              </span>
+            </div>
+          </div>
+
+          {/* Customer Review Request Note if any */}
+          {selected.reviewRequest && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
+              <span className="font-bold">Khách yêu cầu kiểm tra lại:</span>{' '}
+              <span>{selected.reviewRequest}</span>
+            </div>
+          )}
+
+          {/* Technician Inspection Notes if any */}
+          {selected.inspection && (
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 dark:border-strokedark dark:bg-meta-4/30 dark:text-slate-300">
+              <span className="font-bold text-slate-800 dark:text-white">Ghi chú kiểm hàng:</span>{' '}
+              <span className="whitespace-pre-line">{selected.inspection}</span>
+            </div>
+          )}
+        </div>
+      ) : (
+        /* If no comparison yet (pre-inspection status) */
+        <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-2xs dark:border-strokedark dark:bg-boxdark space-y-2.5">
+          <div className="flex items-center justify-between">
+            <h4 className="text-xs font-bold text-slate-600 dark:text-slate-400">
+              Khách khai báo · {selected.declaredIssues?.length || 0} lỗi
+            </h4>
+          </div>
+          <IssueList issues={selected.declaredIssues || []} />
+        </div>
+      )}
+
+      {/* Customer review request (when comparison doesn't exist yet) */}
+      {!comparison && selected.reviewRequest && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
+          <span className="font-bold">Khách yêu cầu kiểm tra lại:</span> {selected.reviewRequest}
+        </div>
+      )}
+    </div>
+  );
+  return (
+    <div className="space-y-5">
       {!admin && !selected.conditionCase && selected.status === 'need_more_evidence' && (
         <form
           className="space-y-3"
@@ -168,139 +299,6 @@ export default function BuybackPricingSections({
         </form>
       )}
 
-      {/* Unified Side-by-Side Comparison Matrix */}
-      {comparison ? (
-        <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-2xs dark:border-strokedark dark:bg-boxdark space-y-3.5">
-          {/* Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-strokedark">
-            <div className="flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-slate-50 text-xs font-bold text-slate-900 dark:bg-slate-950/60 dark:text-slate-300">
-                ⚖
-              </span>
-              <div>
-                <h3 className="text-xs font-bold text-slate-900 dark:text-white">
-                  Biên bản đối chiếu & Thẩm định
-                </h3>
-                <p className="text-[11px] text-slate-400 dark:text-slate-500">
-                  Đối chiếu giữa thông tin khách tự khai và kết quả kiểm tra hiện vật
-                </p>
-              </div>
-            </div>
-
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
-                comparison.inspectedIssueCount === 0 && comparison.newIssueCount === 0
-                  ? 'border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300'
-                  : 'border border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300'
-              }`}
-            >
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  comparison.inspectedIssueCount === 0 && comparison.newIssueCount === 0
-                    ? 'bg-emerald-500'
-                    : 'bg-amber-500'
-                }`}
-              />
-              {comparison.inspectedIssueCount === 0 && comparison.newIssueCount === 0
-                ? '✓ Hoàn toàn trùng khớp (Đạt chuẩn)'
-                : `⚠ Có chênh lệch (${comparison.newIssueCount} lỗi phát sinh)`}
-            </span>
-          </div>
-
-          {/* Side-by-Side 2-Column Comparison Matrix */}
-          <div className="grid gap-3 sm:grid-cols-2">
-            {/* Left: Customer Declaration */}
-            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-strokedark dark:bg-meta-4/20">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                  1. Khách khai báo ban đầu
-                </span>
-                <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-meta-4 dark:text-slate-300">
-                  {comparison.declaredIssueCount} lỗi
-                </span>
-              </div>
-              <IssueList issues={selected.declaredIssues || []} />
-            </div>
-
-            {/* Right: Shop Actual Inspection */}
-            <div
-              className={`rounded-xl border p-3 ${
-                comparison.inspectedIssueCount === 0
-                  ? 'border-emerald-100 bg-emerald-50/40 dark:border-emerald-950/50 dark:bg-emerald-950/20'
-                  : 'border-amber-100 bg-amber-50/40 dark:border-amber-950/50 dark:bg-amber-950/20'
-              }`}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                  2. Shop kiểm tra hiện vật
-                </span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                    comparison.inspectedIssueCount === 0
-                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300'
-                      : 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300'
-                  }`}
-                >
-                  {comparison.inspectedIssueCount} lỗi
-                </span>
-              </div>
-              <IssueList issues={selected.inspectedIssues || []} />
-            </div>
-          </div>
-
-          {/* Bottom Reconciliation Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-100/80 px-3.5 py-2 text-xs dark:bg-meta-4/40">
-            <div className="flex flex-wrap items-center gap-3 text-slate-600 dark:text-slate-400">
-              <span>
-                Phát sinh thêm: <strong className="text-slate-800 dark:text-slate-200">{comparison.newIssueCount}</strong>
-              </span>
-              <span>•</span>
-              <span>
-                Khai thừa bỏ qua: <strong className="text-slate-800 dark:text-slate-200">{comparison.resolvedIssueCount}</strong>
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
-              <span>Chênh lệch khấu trừ:</span>
-              <span className="font-mono font-bold text-slate-900 dark:text-white">
-                {money(comparison.deductionDifferenceVnd)}
-              </span>
-            </div>
-          </div>
-
-          {/* Customer Review Request Note if any */}
-          {selected.reviewRequest && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
-              <span className="font-bold">⚠ Khách yêu cầu kiểm tra lại:</span>{' '}
-              <span>{selected.reviewRequest}</span>
-            </div>
-          )}
-
-          {/* Technician Inspection Notes if any */}
-          {selected.inspection && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 dark:border-strokedark dark:bg-meta-4/30 dark:text-slate-300">
-              <span className="font-bold text-slate-800 dark:text-white">📝 Ghi chú kiểm hàng KTV:</span>{' '}
-              <span className="whitespace-pre-line">{selected.inspection}</span>
-            </div>
-          )}
-        </div>
-      ) : (
-        /* If no comparison yet (pre-inspection status) */
-        <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-2xs dark:border-strokedark dark:bg-boxdark space-y-2.5">
-          <div className="flex items-center justify-between">
-            <h4 className="text-xs font-bold text-slate-600 dark:text-slate-400">
-              Tình trạng khách tự khai báo ({selected.declaredIssues?.length || 0})
-            </h4>
-          </div>
-          <IssueList issues={selected.declaredIssues || []} />
-        </div>
-      )}
-
-      {/* Customer review request (when comparison doesn't exist yet) */}
-      {!comparison && selected.reviewRequest && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
-          <span className="font-bold">⚠ Khách yêu cầu kiểm tra lại:</span> {selected.reviewRequest}
-        </div>
-      )}
       {!admin && selected.status === 'awaiting_acceptance' && (
         <form
           className="space-y-3"
@@ -327,7 +325,7 @@ export default function BuybackPricingSections({
             });
           }}
         >
-          <h3 className="font-bold">{t('preliminaryOffer')}</h3>
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t('preliminaryOffer')}</h3>
           <label className="mu-field">
             {v2('manualAmount')}
             <input
@@ -364,7 +362,7 @@ export default function BuybackPricingSections({
             });
           }}
         >
-          <h3 className="font-bold">{t('finalOffer')}</h3>
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t('finalOffer')}</h3>
           <label className="mu-field">
             {v2('inspectionUpload')}
             <input
@@ -534,7 +532,7 @@ export function EstimateCard({ estimate }: { estimate: BuybackEstimate }) {
           onClick={() => setShowFormula(!showFormula)}
           className="font-semibold text-slate-800 hover:underline dark:text-slate-400"
         >
-          {showFormula ? '▲ Ẩn chi tiết công thức định giá' : '▼ Xem chi tiết công thức & quy tắc định giá'}
+          {showFormula ? 'Ẩn công thức' : 'Xem công thức định giá'}
         </button>
         {showFormula && (
           <p className="mt-1 leading-relaxed text-slate-500 dark:text-slate-400">

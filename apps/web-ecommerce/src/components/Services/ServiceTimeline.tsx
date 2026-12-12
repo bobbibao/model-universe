@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import AdminIcon from '@/components/Admin/AdminIcon';
 import { formatVND } from '@/shared/server/utils/utils';
 
 export interface ServiceEvent {
@@ -33,8 +32,8 @@ function getStepIndex(status: string): number {
     case 'submitted':
     case 'need_more_evidence':
       return 0;
+    // A preliminary quote is sent: the next step is the customer's parcel.
     case 'quoted':
-      return 1;
     case 'awaiting_item':
       return 2;
     case 'inspecting':
@@ -69,19 +68,7 @@ export default function ServiceTimeline({
     <div className={`service-timeline rounded-xl border border-slate-200/80 bg-white p-3.5 sm:p-4 shadow-2xs dark:border-strokedark dark:bg-boxdark ${className}`}>
       {/* Header */}
       <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-strokedark">
-        <div className="flex items-center gap-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-slate-50 text-slate-900 dark:bg-slate-950/50 dark:text-slate-300">
-            <AdminIcon name="refresh" size={14} />
-          </div>
-          <div>
-            <h3 className="text-xs font-bold text-slate-900 dark:text-white">
-              Tiến trình xử lý dịch vụ
-            </h3>
-            <p className="text-[11px] text-slate-400 dark:text-slate-500">
-              Quy trình 6 bước từ định giá đến tất toán
-            </p>
-          </div>
-        </div>
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Tiến trình xử lý</h3>
 
         {isCancelled && (
           <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-meta-4 dark:text-slate-300">
@@ -161,7 +148,7 @@ export default function ServiceTimeline({
               onClick={() => setShowAllEvents(!showAllEvents)}
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 hover:underline dark:text-slate-400"
             >
-              <span>{showAllEvents ? '▼ Thu gọn lịch sử sự kiện' : '▶ Xem chi tiết nhật ký sự kiện'}</span>
+              <span>{showAllEvents ? 'Ẩn nhật ký' : 'Xem nhật ký'}</span>
               <span className="rounded-full bg-slate-100 px-1.5 py-0.2 text-[10px] text-slate-600 dark:bg-meta-4 dark:text-slate-300">
                 {events.length}
               </span>

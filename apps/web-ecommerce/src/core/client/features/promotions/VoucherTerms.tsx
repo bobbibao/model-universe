@@ -6,7 +6,7 @@ import Modal from '@/components/Modal/Modal';
 import { formatVND } from '@/shared/server/utils/utils';
 import type { VoucherTerms, VoucherTermsProduct } from '@/shared/voucher-terms';
 
-// The terms of one voucher ("Thể lệ"): why it does not apply to this cart (when it does not), the campaign text, then
+// The details of one voucher ("Chi tiết"): why it does not apply to this cart (when it does not), the campaign text, then
 // every condition the checkout enforces, in the order a customer checks them.
 export function VoucherTermsList({ terms, reason }: { terms: VoucherTerms; reason?: string | null }) {
   const t = useTranslations('voucherTerms'),

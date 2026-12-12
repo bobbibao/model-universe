@@ -77,17 +77,12 @@ export default function ServiceConditionCasePanel({
   }, [admin, familyId, type, ids]);
   if (!snapshot) return null;
   return (
-    <div className="rounded-2xl border border-slate-200/90 bg-white p-4.5 shadow-2xs dark:border-strokedark dark:bg-boxdark">
+    <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-2xs dark:border-strokedark dark:bg-boxdark">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-strokedark">
-        <div className="flex items-center gap-2">
-          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-slate-100 text-xs font-bold text-slate-900 dark:bg-slate-950 dark:text-slate-300">
-            🏷
-          </span>
-          <h3 className="text-xs font-bold text-slate-800 dark:text-white">
-            {en ? 'Condition combination' : 'Tổ hợp tình trạng định giá'}
-          </h3>
-        </div>
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+          {en ? 'Condition combination' : 'Tổ hợp tình trạng định giá'}
+        </h3>
         <span
           className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
             status === 'resolved'
@@ -203,8 +198,8 @@ export default function ServiceConditionCasePanel({
       {snapshot.otherCondition && <blockquote>{snapshot.otherCondition}</blockquote>}
       {admin && editable && (
         <details open={status !== 'resolved'}>
-          <summary>{en ? 'Review / map conditions and approve S' : 'Đối chiếu tình trạng và duyệt S'}</summary>
-          <div className="grid gap-4">
+          <summary className="mt-3 cursor-pointer text-sm font-semibold text-slate-800 dark:text-slate-200">{en ? 'Review / map conditions and approve S' : 'Đối chiếu tình trạng và duyệt S'}</summary>
+          <div className="mt-3 grid gap-4">
             <p className="catalog-form-note">
               {en
                 ? 'New branches are created in the condition library, then selected here. Approval never increases stock.'

@@ -1,3 +1,4 @@
+import type { LoyaltyEntry } from './loyalty';
 // One customer as the admin sees it (GET /admin/users/:id/profile, CustomerProfileService.detail).
 
 // Where a phone or address was seen: the account itself, an order, the customer's address book, a hold delivered by
@@ -33,7 +34,14 @@ export interface CustomerProfile {
     returns: number;
     wishlist: number;
   };
-  loyalty: { tier: string; points: number; lifetime: number; nextTier: { name: string; points: number } | null };
+  loyalty: {
+    tier: string;
+    points: number;
+    lifetime: number;
+    nextTier: { name: string; points: number } | null;
+    history: LoyaltyEntry[];
+    entries: number;
+  };
   phones: { value: string; names: string[]; sources: ContactSource[]; uses: number; lastAt: string }[];
   addresses: { value: string; sources: ContactSource[]; uses: number; lastAt: string }[];
   orders: {

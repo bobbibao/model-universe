@@ -581,10 +581,10 @@
       "received": "received",
       "awaiting": "awaiting transfer",
       "cancelPolicy": "Cancellation and paid funds require review, reconciliation and approved refund; no automatic forfeiture.",
-      "depositHintInPerson": "10% of the model value so the shop holds it for you; pay the rest at the shop when you see it.",
+      "depositHintInPerson": "A 10% holding deposit; pay the rest at the shop when you see the model. If you do not like it, the shop refunds 100% of the deposit.",
       "fullHintInPerson": "Pay everything now; at the shop you only check and collect it.",
       "payAtShop": "Pay at the shop",
-      "noteInPerson": "The shop holds the model as soon as the deposit arrives.",
+      "noteInPerson": "The deposit only holds the model: the shop holds it for you as soon as the deposit arrives. If you do not like it when you see it, you get 100% of the deposit back.",
       "locked": "The payment plan is locked for this checkout."
     },
     "emptyTitle": "Your next build starts here",
@@ -729,7 +729,7 @@
       "voucher": "Code {code}",
       "rank": "{tier} rank benefit",
       "shipDiscount": "Shipping discount",
-      "points": "Earns {points} points once the order is completed and the return period ends",
+      "points": "Earns {points} points once the order is completed and the return period ends (1 point per 40,000 VND of goods paid, shipping excluded)",
       "member": "Member price (−10%)"
     },
     "thanks": {
@@ -778,7 +778,7 @@
       "voucher": "Code {code}",
       "rank": "{tier} rank benefit",
       "freeship": "Shipping discount {code}",
-      "points": "Earns {points} points once completed and the return period ends",
+      "points": "Earns {points} points once completed and the return period ends (1 point per 40,000 VND of goods paid)",
       "upfront": "To transfer first"
     },
     "savedLine": "You save {amount}",
@@ -912,7 +912,29 @@
     "holdsInactive": "No approved membership policy yet.",
     "walletFixed": "{amount} off",
     "walletPercent": "{percent}% off, up to {cap}",
-    "walletMinimum": "orders from {amount}"
+    "walletMinimum": "orders from {amount}",
+    "entry": {
+      "orderTitle": "Purchase: order #{order}",
+      "order": "{amount} of goods paid · 1 point per {unit}",
+      "orderLegacy": "{amount} of goods paid · by the {tier} tier (earlier rules)",
+      "reverseTitle": "Points recalculated: order #{order}",
+      "reverse": "The order was refunded; points recalculated on the {amount} of goods kept",
+      "reviewTitle": "Review reward",
+      "review": "Review of a model you bought",
+      "reviewMedia": "Review of a model you bought, with real photos/videos",
+      "profileTitle": "Profile completion reward",
+      "profile": "One-time reward for a complete name, phone and address",
+      "checkin": "Day {day} in a row",
+      "wheel": "Won: {prize}",
+      "wheelCode": "Won: {prize} · code {code}",
+      "redeemFixed": "Voucher for {amount} off orders from {minimum}",
+      "redeemPercent": "Voucher for {percent}% off, up to {cap}",
+      "redeemGift": "Gift redeemed",
+      "historical": "{amount} transaction verified by the shop",
+      "forOrder": "Order #{order}",
+      "openOrder": "Open order",
+      "notTier": "does not count towards the tier"
+    }
   },
   "returns": {
     "title": "Returns and model support",
@@ -1266,7 +1288,41 @@
     "tradeTitle": "Trade a model kit",
     "tradeEmpty": "Your trade requests will appear here.",
     "requestTitle": "Your model for the shop",
-    "requestClose": "Close"
+    "requestClose": "Close",
+    "next": {
+      "shop": {
+        "submitted": "Review the photos and the declared condition, approve the condition combination if needed, then send a preliminary quote or ask for more photos.",
+        "need_more_evidence": "Waiting for the customer to send more photos or videos. You can still send a preliminary quote if you have enough.",
+        "quoted": "Preliminary quote sent; waiting for the customer to send the model. You can revise the quote.",
+        "awaiting_item": "The customer has shipped the model. When the parcel arrives, check it is the declared model and confirm to start the inspection.",
+        "inspecting": "Record the unboxing, inspect the item, upload the recording and send the final offer.",
+        "reinspection_requested": "The customer asked for a re-inspection. Read their note, inspect again and send a new final offer.",
+        "awaiting_acceptance": "Final offer sent; waiting for the customer to accept. You can revise it.",
+        "awaiting_payout": "The customer accepted the final offer. Pay them and record the transaction reference.",
+        "returning": "The customer declined. Send the return terms, then ship the model back once accepted.",
+        "completed": "Paid. Run the quality check and take the item into stock to list it.",
+        "cancelled": "The request is closed; nothing to do."
+      },
+      "customer": {
+        "submitted": "The shop is reviewing your photos and preparing a preliminary quote.",
+        "need_more_evidence": "The shop needs more photos or videos. See the request below and send them.",
+        "quoted": "You have a preliminary quote. If you agree, send the model to the shop and enter the tracking number.",
+        "awaiting_item": "The shop is waiting for your parcel.",
+        "inspecting": "The shop has received your model and is inspecting it.",
+        "reinspection_requested": "The shop is inspecting again as you asked.",
+        "awaiting_acceptance": "The final offer is ready. Accept it to get paid, or decline to get your model back.",
+        "awaiting_payout": "You accepted the final offer. The shop is paying you.",
+        "returning": "The shop will return your model under the return terms below.",
+        "completed": "The transaction is complete.",
+        "cancelled": "The request is closed."
+      }
+    },
+    "nextStep": "Next step",
+    "pricing": "Pricing",
+    "offers": "Quotes and payment",
+    "media": "Photos and videos",
+    "declared": "Declared details",
+    "cancelSection": "Cancel request"
   },
   "pawn": {
     "title": "Pawn a model kit",
@@ -2732,7 +2788,7 @@
     "method": {
       "title": "How you receive the order",
       "DIRECT_MEETING": "See and collect at the shop",
-      "DIRECT_MEETINGHint": "Pay a deposit to hold the model, see it at the shop and pay the rest there. No shipping fee.",
+      "DIRECT_MEETINGHint": "Pay a deposit to hold the model, see it at the shop and pay the rest there. If you do not like it, the shop refunds 100% of the deposit. No shipping fee.",
       "COURIER_COD": "Home delivery – pay the rest on delivery",
       "COURIER_CODHint": "The shop compares carriers (GHN, J&T, SPX, Viettel Post…) through SuperAI and uses the cheapest. Your order ships right after your deposit or full payment.",
       "COURIER_CODShort": "Home delivery",
@@ -2881,7 +2937,8 @@
       "channel": {
         "email": "Email",
         "zalo": "Zalo",
-        "zns": "Zalo ZNS"
+        "zns": "Zalo ZNS",
+        "telegram": "Telegram"
       },
       "status": {
         "pending": "pending",
@@ -2902,7 +2959,11 @@
       },
       "noAlerts": "No alerts.",
       "openOrder": "Open the order",
-      "resolve": "Mark resolved"
+      "resolve": "Mark resolved",
+      "toShop": "Shop",
+      "toCustomer": "Customer",
+      "showEarlier": "Show {count} earlier notices",
+      "showLatest": "Show only the latest {count}"
     },
     "confirmCourier": "Home delivery, shipping fee {fee}.",
     "feeQuoting": "Comparing carriers…",
@@ -3517,7 +3578,7 @@
       },
       "visit": {
         "title": "Come and see it",
-        "text": "Check the box and the model in person on the day you choose; the shop confirms the time."
+        "text": "Check the box and the model in person on the day you choose; the shop confirms the time. If you do not like it, you do not buy it and get back 100% of what you paid."
       },
       "holdPaid": {
         "title": "Pay upfront",
@@ -3656,7 +3717,7 @@
     "rules": "Each order takes 1 voucher, may take the rank benefit on the same list price, and 1 free-shipping code. Points are not spent as money: trade them for vouchers in the member wallet. Benefits apply to shop items; when a code or the rank benefit cannot be used for the cart, the cart says so.",
     "rowRank": "Extra off with one voucher",
     "rankCell": "{percent}% · up to {cap}",
-    "terms": "Terms"
+    "terms": "Details"
   },
   "homePromotions": {
     "bannerLabel": "Featured offers",
@@ -3745,7 +3806,7 @@
     "rankOff": "Not applied",
     "rankWithCode": "Needs a code",
     "huntShort": "Find more codes",
-    "terms": "Terms"
+    "terms": "Details"
   },
   "pricingApprovals": {
     "title": "Approved prices and costs",
@@ -4628,7 +4689,7 @@
     "channelsHint": "TikTok posts videos, so no text is written there."
   },
   "voucherTerms": {
-    "title": "Terms: {name}",
+    "title": "Details: {name}",
     "code": "Code {code}",
     "whyNot": "Why it does not apply to this order",
     "benefitLabel": "Benefit",

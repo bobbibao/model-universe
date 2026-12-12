@@ -10,6 +10,7 @@ import UserApi from '@/core/client/api/User';
 import { formatVND } from '@/shared/server/utils/utils';
 import type { ContactSource, CustomerProfile } from '@/shared/types/customer-profile';
 import type { OrderStatus } from '@/shared/types/order';
+import PointsHistory from '@/core/client/features/loyalty/PointsHistory';
 
 const SOURCES: Record<ContactSource, string> = {
   profile: 'Hồ sơ',
@@ -301,6 +302,20 @@ export default function CustomerDetail() {
                 </li>
               ))}
             </ul>
+          </Panel>
+
+          <Panel
+            title={`Lịch sử điểm · ${loyalty.points.toLocaleString('vi-VN')} điểm khả dụng`}
+            empty={!loyalty.history.length && 'Khách chưa có điểm nào.'}
+          >
+            <p className="mu-note text-xs">
+              Điểm xét hạng {loyalty.lifetime.toLocaleString('vi-VN')}
+              {loyalty.nextTier
+                ? ` · còn ${(loyalty.nextTier.points - loyalty.lifetime).toLocaleString('vi-VN')} điểm lên ${tiers(loyalty.nextTier.name)}`
+                : ''}
+              {loyalty.entries > loyalty.history.length ? ` · ${loyalty.history.length} dòng gần nhất` : ''}
+            </p>
+            <PointsHistory entries={loyalty.history} admin />
           </Panel>
 
           <Panel title="Mã ưu đãi đang có" empty={!profile.vouchers.length && 'Không có mã riêng.'}>

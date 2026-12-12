@@ -25,7 +25,7 @@ export interface VoucherOption {
   rankReason?: string | null;
   eligible: boolean;
   reason: string | null;
-  // Every condition of the code ("Thể lệ"), opened from the ticket.
+  // Every condition of the code ("Chi tiết"), opened from the ticket.
   terms?: VoucherTerms;
 }
 export interface MonthlyOffer {
@@ -214,7 +214,7 @@ export default function VoucherPicker({
           const value =
             option.benefitType === 'freeship' ? short(option.maxShippingVnd ?? 0) : `${option.discountPercent}%`;
           return (
-            <li key={option.code} className="pick-item">
+            <li key={option.code} className={`pick-item${option.terms && termsOpen === option.code ? ' is-open' : ''}`}>
               {firstUnusable && <p className="picker-divider">{t('unusable')}</p>}
               <div className="pick-row">
                 <button
@@ -278,12 +278,15 @@ export default function VoucherPicker({
                     onClick={() => setTermsOpen((current) => (current === option.code ? null : option.code))}
                   >
                     {t('terms')}
+                    <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+                      <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                    </svg>
                   </button>
                 )}
               </div>
               {option.terms && termsOpen === option.code && (
                 <div className="pick-terms">
-                  <VoucherTermsList terms={option.terms} reason={option.eligible ? null : option.reason} />
+                  <VoucherTermsList terms={option.terms} />
                 </div>
               )}
             </li>

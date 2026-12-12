@@ -1,65 +1,69 @@
 'use client';
 
 import { useState } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
-import Api from '@/core/client/api/Api';
+import { useTranslations } from 'next-intl';
 import type { Order } from '@/shared/types/order';
+import NoticeRow from '@/core/client/features/pricing/NoticeRow';
 
-// Every notice this order produced: shop alerts (Zalo or the admin list) and the customer's website/email messages,
-// with each delivery attempt; failed deliveries can be sent again.
+const FIRST = 5;
+
+// Every notice this order produced, oldest first, one row each: shop alerts (Telegram, Zalo or the admin list) with
+// their text folded, and the customer's website/email messages with read state; failed deliveries can be sent again.
 export default function OrderNotices({ order }: { order: Order }) {
   const t = useTranslations('fulfillment.notices'),
-    kinds = useTranslations('customerTools.kinds'),
-    locale = useLocale();
-  const [retried, setRetried] = useState<Record<number, string>>({});
+    kinds = useTranslations('customerTools.kinds');
+  const [all, setAll] = useState(false);
   const data = order.notifications;
   if (!data || (!data.alerts.length && !data.notifications.length)) return null;
   const deliveries = (sourceType: string, sourceId: number) =>
     data.deliveries.filter((row) => row.sourceType === sourceType && row.sourceId === sourceId);
-  const delivery = (row: (typeof data.deliveries)[number]) => (
-    <li key={row.id} className="mu-note">
-      {t(`channel.${row.channel}`)} · {t(`status.${retried[row.id] || row.status}`)}
-      {row.lastError ? ` · ${row.lastError}` : ''}
-      {['failed', 'skipped'].includes(retried[row.id] || row.status) && (
+  const rows = [
+    ...data.alerts.map((alert) => ({
+      key: `a${alert.id}`,
+      at: alert.createdAt,
+      node: (
+        <NoticeRow
+          key={`a${alert.id}`}
+          audience="shop"
+          title={alert.title}
+          createdAt={alert.createdAt}
+          content={alert.content}
+          deliveries={deliveries('admin_alert', alert.id)}
+        />
+      ),
+    })),
+    ...data.notifications.map((notice) => ({
+      key: `n${notice.id}`,
+      at: notice.createdAt,
+      node: (
+        <NoticeRow
+          key={`n${notice.id}`}
+          audience="customer"
+          title={kinds.has(notice.kind) ? kinds(notice.kind) : notice.kind}
+          meta={t(notice.readAt ? 'read' : 'unread')}
+          createdAt={notice.createdAt}
+          deliveries={deliveries('customer_notification', notice.id)}
+        />
+      ),
+    })),
+  ].sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
+  const shown = all ? rows : rows.slice(-FIRST);
+  return (
+    <section className="mu-panel order-sheet text-sm">
+      <div className="order-sheet-head">
+        <h2>{t('title')}</h2>
+        <span>{rows.length}</span>
+      </div>
+      {rows.length > FIRST && (
         <button
-          className="ml-2 underline"
-          onClick={async () => {
-            try {
-              const result = (await Api.post(`/admin/pricing/deliveries/${row.id}/retry`)).data;
-              setRetried((current) => ({ ...current, [row.id]: result.status }));
-            } catch {
-              /* The toast explains it. */
-            }
-          }}
+          type="button"
+          className="mb-1 text-xs font-medium text-slate-600 underline underline-offset-2 dark:text-slate-300"
+          onClick={() => setAll((value) => !value)}
         >
-          {t('retry')}
+          {all ? t('showLatest', { count: FIRST }) : t('showEarlier', { count: rows.length - FIRST })}
         </button>
       )}
-    </li>
-  );
-  return (
-    <details className="mu-panel order-sheet space-y-3 text-sm">
-      <summary className="order-sheet-head cursor-pointer !mb-0">
-        <h2>{t('title')}</h2>
-        <span>{data.alerts.length + data.notifications.length}</span>
-      </summary>
-      {data.alerts.map((alert) => (
-        <details key={alert.id}>
-          <summary className="cursor-pointer">
-            {alert.title} · {new Date(alert.createdAt).toLocaleString(locale)}
-          </summary>
-          <pre className="mt-2 whitespace-pre-wrap font-sans">{alert.content}</pre>
-          <ul>{deliveries('admin_alert', alert.id).map(delivery)}</ul>
-        </details>
-      ))}
-      {data.notifications.map((notice) => (
-        <div key={notice.id}>
-          <p>
-            {t('customer')}: {kinds.has(notice.kind) ? kinds(notice.kind) : notice.kind} · {new Date(notice.createdAt).toLocaleString(locale)} · {t(notice.readAt ? 'read' : 'unread')}
-          </p>
-          <ul>{deliveries('customer_notification', notice.id).map(delivery)}</ul>
-        </div>
-      ))}
-    </details>
+      <ul className="divide-y divide-slate-100 dark:divide-strokedark">{shown.map((row) => row.node)}</ul>
+    </section>
   );
 }

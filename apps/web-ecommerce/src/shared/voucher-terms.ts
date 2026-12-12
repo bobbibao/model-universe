@@ -1,4 +1,4 @@
-// The terms a customer reads for one voucher ("Thể lệ"): every condition the checkout enforces, as data the client
+// The terms a customer reads for one voucher ("Chi tiết"): every condition the checkout enforces, as data the client
 // renders in the customer's language. Built from the coupon row only; product names for SKU limits are resolved by the
 // caller (voucherTermsFor in VoucherService).
 

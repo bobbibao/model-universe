@@ -231,6 +231,20 @@ export default class CustomerProfileService {
         points: balances.available,
         lifetime: balances.lifetime,
         nextTier: balances.nextTier ? { name: balances.nextTier.name, points: balances.nextTier.points } : null,
+        // The latest ledger lines, so staff see where every point came from (the member page shows the same lines).
+        history: [...ledger]
+          .sort((a, b) => b.id - a.id)
+          .slice(0, 30)
+          .map((entry) => ({
+            id: entry.id,
+            kind: entry.kind,
+            balanceDelta: entry.balanceDelta,
+            lifetimeDelta: entry.lifetimeDelta,
+            reason: entry.reason,
+            details: entry.details,
+            createdAt: (entry.get({ plain: true }) as { createdAt: string }).createdAt,
+          })),
+        entries: ledger.length,
       },
       phones: [...phones.values()].sort(byUse).map((row) => ({
         value: row.value,

@@ -1,7 +1,7 @@
 'use client';
 
-import { ServiceGuestPanel, ServiceHeader, ServiceTerms, ServiceEmpty } from '@/components/Services/ServiceExperience';
-import React, { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { ServiceGuestPanel, ServiceHeader, ServiceTerms } from '@/components/Services/ServiceExperience';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from '@/i18n/navigation';
 import Api from '@/core/client/api/Api';
@@ -32,7 +32,6 @@ export default function BuybackWorkspace({
   const t = useTranslations('buyback'),
     common = useTranslations('common'),
     catalog = useTranslations('catalog'),
-    v2 = useTranslations('buybackV2'),
     locale = useLocale();
   const { user } = useCurrentUser();
   const [rows, setRows] = useState<BuybackRequest[]>([]),
@@ -46,7 +45,6 @@ export default function BuybackWorkspace({
   const [activeViewTab, setActiveViewTab] = useState<'requests' | 'new_request'>(
     chosenModel ? 'new_request' : 'requests',
   );
-  const [detailTab, setDetailTab] = useState<'inspection' | 'specs' | 'media' | 'actions'>('inspection');
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -133,41 +131,34 @@ export default function BuybackWorkspace({
     </button>
   );
 
-  // Tab counts
-  const counts = useMemo(() => {
-    return {
+  // The tabs: requests waiting on the viewer (the shop on the admin page, the customer elsewhere), requests waiting on
+  // the other side, completed and closed ones.
+  const groups = useMemo(() => {
+    const action = admin
+      ? ['submitted', 'inspecting', 'reinspection_requested', 'awaiting_payout', 'returning']
+      : ['need_more_evidence', 'quoted', 'awaiting_acceptance', 'returning'];
+    const active = admin
+      ? ['need_more_evidence', 'quoted', 'awaiting_item', 'awaiting_acceptance']
+      : ['submitted', 'awaiting_item', 'inspecting', 'reinspection_requested', 'awaiting_payout'];
+    return { action_needed: action, active, completed: ['completed'], closed: ['cancelled'] } as Record<
+      Exclude<ServiceFilterTab, 'all'>,
+      string[]
+    >;
+  }, [admin]);
+  const counts = useMemo(
+    () => ({
       all: rows.length,
-      active: rows.filter((r) =>
-        ['submitted', 'need_more_evidence', 'awaiting_item', 'inspecting', 'reinspection_requested'].includes(r.status),
-      ).length,
-      action_needed: rows.filter((r) =>
-        ['quoted', 'awaiting_acceptance', 'returning'].includes(r.status),
-      ).length,
-      completed: rows.filter((r) =>
-        ['completed', 'awaiting_payout'].includes(r.status),
-      ).length,
-      closed: rows.filter((r) => r.status === 'cancelled').length,
-    };
-  }, [rows]);
+      active: rows.filter((r) => groups.active.includes(r.status)).length,
+      action_needed: rows.filter((r) => groups.action_needed.includes(r.status)).length,
+      completed: rows.filter((r) => groups.completed.includes(r.status)).length,
+      closed: rows.filter((r) => groups.closed.includes(r.status)).length,
+    }),
+    [rows, groups],
+  );
 
   // Filtered rows by search and tab
   const filteredRows = useMemo(() => {
-    let list = rows;
-    if (selectedTab === 'active') {
-      list = list.filter((r) =>
-        ['submitted', 'need_more_evidence', 'awaiting_item', 'inspecting', 'reinspection_requested'].includes(r.status),
-      );
-    } else if (selectedTab === 'action_needed') {
-      list = list.filter((r) =>
-        ['quoted', 'awaiting_acceptance', 'returning'].includes(r.status),
-      );
-    } else if (selectedTab === 'completed') {
-      list = list.filter((r) =>
-        ['completed', 'awaiting_payout'].includes(r.status),
-      );
-    } else if (selectedTab === 'closed') {
-      list = list.filter((r) => r.status === 'cancelled');
-    }
+    let list = selectedTab === 'all' ? rows : rows.filter((r) => groups[selectedTab].includes(r.status));
 
     if (searchQuery.trim()) {
       const q = searchQuery.trim().toLowerCase();
@@ -187,7 +178,7 @@ export default function BuybackWorkspace({
       });
     }
     return list;
-  }, [rows, selectedTab, searchQuery]);
+  }, [rows, groups, selectedTab, searchQuery]);
 
   // Compact pagination (6 items per page) to prevent giant vertical scrolling
   const PAGE_SIZE = 6;
@@ -359,6 +350,7 @@ export default function BuybackWorkspace({
                       selectedTab={selectedTab}
                       onSelectTab={setSelectedTab}
                       counts={counts}
+                      actionLabel={admin ? 'Cần shop xử lý' : 'Cần bạn xử lý'}
                     />
 
                     {filteredRows.length === 0 ? (
@@ -509,313 +501,72 @@ export default function BuybackWorkspace({
               {selected ? (
                 <div
                   id="buyback-detail"
-                  className="order-first min-w-0 scroll-mt-24 space-y-6 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs sm:p-7 lg:order-none dark:border-strokedark dark:bg-boxdark"
+                  className="order-first min-w-0 scroll-mt-24 space-y-5 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs sm:p-6 lg:order-none dark:border-strokedark dark:bg-boxdark"
                 >
-                  {/* Detail Header & Executive Summary Card */}
-                  <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 dark:border-strokedark dark:bg-meta-4/20">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/60 pb-3 dark:border-strokedark">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-slate-800 bg-white border border-slate-200 dark:bg-boxdark dark:border-strokedark dark:text-white px-2 py-0.5 rounded-md">
-                          TM{selected.id}
-                        </span>
-                        <span className="rounded-md bg-white border border-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-boxdark dark:border-strokedark dark:text-slate-300">
-                          {selected.tradeProductId !== null ? 'Dịch vụ Trade' : 'Dịch vụ Thu mua'}
-                        </span>
+                  {/* Header: the request, its model and the current price */}
+                  <header className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                        <span className="font-mono font-semibold text-slate-700 dark:text-slate-200">TM{selected.id}</span>
+                        <span aria-hidden>·</span>
+                        <span>{selected.tradeProductId !== null ? 'Trade' : 'Thu mua'}</span>
+                        <span aria-hidden>·</span>
+                        <span>{new Date(selected.createdAt).toLocaleString(locale)}</span>
                         <ServiceStatusBadge status={selected.status} label={t(`status.${selected.status}`)} size="sm" />
                       </div>
-                      <span className="text-[11px] text-slate-400">
-                        Khởi tạo: {new Date(selected.createdAt).toLocaleString(locale)}
-                      </span>
+                      <h2 className="mt-1.5 text-lg font-semibold text-slate-900 dark:text-white">
+                        {selected.asset.name}
+                      </h2>
+                      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                        {[
+                          selected.asset.modelCode,
+                          selected.asset.version,
+                          selected.inboundReference ? `Vận đơn ${selected.inboundReference}` : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
                     </div>
-
-                    <div className="mt-3 flex flex-wrap items-baseline justify-between gap-3">
-                      <div>
-                        <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
-                          {selected.asset.name}
-                        </h2>
-                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                          <span>
-                            Mã: <strong className="text-slate-700 dark:text-slate-300">{selected.asset.modelCode}</strong>
+                    {(() => {
+                      const offer = selected.finalOffer || selected.preliminaryOffer;
+                      if (!offer) return null;
+                      return (
+                        <div className="text-right">
+                          <span className="block text-xs text-slate-500 dark:text-slate-400">
+                            {selected.finalOffer ? 'Giá chốt' : 'Giá sơ bộ'}
                           </span>
-                          <span>•</span>
-                          <span>
-                            Phiên bản: <strong className="text-slate-700 dark:text-slate-300">{selected.asset.version}</strong>
+                          <span className="font-mono text-xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+                            {formatVND(offer.amountVnd, locale)}
                           </span>
-                          <span>(v{selected.version})</span>
-                          {selected.inboundReference && (
-                            <>
-                              <span>•</span>
-                              <span className="inline-flex items-center gap-1 font-mono font-semibold text-slate-900 dark:text-slate-300">
-                                🚚 {selected.inboundReference}
-                              </span>
-                            </>
-                          )}
                         </div>
-                      </div>
+                      );
+                    })()}
+                  </header>
 
-                      {(() => {
-                        const offer = selected.finalOffer || selected.preliminaryOffer;
-                        if (!offer) return null;
-                        return (
-                          <div className="text-right">
-                            <span className="text-xs font-bold text-slate-400 block">
-                              {selected.finalOffer ? 'Giá chốt giao dịch' : 'Báo giá sơ bộ'}
-                            </span>
-                            <span className="font-mono text-2xl font-black text-emerald-600 dark:text-emerald-400">
-                              {formatVND(offer.amountVnd, locale)}
-                            </span>
-                          </div>
-                        );
-                      })()}
-                    </div>
-                  </div>
-
-                  {/* Visual Process Stepper & Activity Timeline */}
                   <ServiceTimeline
                     status={selected.status}
                     events={selected.events}
                     mode={selected.tradeProductId !== null ? 'trade' : 'buyback'}
                   />
 
-                  {/* Inner Detail Navigation Tabs */}
-                  {(() => {
-                    const totalMedia =
-                      (selected.evidence?.length || 0) + (selected.inspectionEvidence?.length || 0);
-                    const needsAction = ['quoted', 'awaiting_acceptance', 'need_more_evidence'].includes(
-                      selected.status,
-                    );
-
-                    return (
-                      <div className="flex border-b border-slate-200 dark:border-strokedark text-xs overflow-x-auto">
-                        <button
-                          type="button"
-                          onClick={() => setDetailTab('inspection')}
-                          className={`flex shrink-0 items-center gap-1.5 border-b-2 px-3.5 py-2.5 font-bold transition-all ${
-                            detailTab === 'inspection'
-                              ? 'border-slate-800 text-slate-800 dark:border-slate-400 dark:text-slate-300'
-                              : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
-                          }`}
-                        >
-                          <span>🔍 Thẩm định & Đối chiếu</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => setDetailTab('specs')}
-                          className={`flex shrink-0 items-center gap-1.5 border-b-2 px-3.5 py-2.5 font-bold transition-all ${
-                            detailTab === 'specs'
-                              ? 'border-slate-800 text-slate-800 dark:border-slate-400 dark:text-slate-300'
-                              : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
-                          }`}
-                        >
-                          <span>Thông số mô hình</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => setDetailTab('media')}
-                          className={`flex shrink-0 items-center gap-1.5 border-b-2 px-3.5 py-2.5 font-bold transition-all ${
-                            detailTab === 'media'
-                              ? 'border-slate-800 text-slate-800 dark:border-slate-400 dark:text-slate-300'
-                              : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
-                          }`}
-                        >
-                          <span>📸 Ảnh & Video</span>
-                          <span className="rounded-full bg-slate-100 px-1.5 py-0.2 text-[10px] font-bold text-slate-600 dark:bg-meta-4 dark:text-slate-300">
-                            {totalMedia}
-                          </span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => setDetailTab('actions')}
-                          className={`relative flex shrink-0 items-center gap-1.5 border-b-2 px-3.5 py-2.5 font-bold transition-all ${
-                            detailTab === 'actions'
-                              ? 'border-slate-800 text-slate-800 dark:border-slate-400 dark:text-slate-300'
-                              : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
-                          }`}
-                        >
-                          <span>⚡ Thao tác & Quyết định</span>
-                          {needsAction && (
-                            <span className="flex h-2 w-2 rounded-full bg-amber-500 ring-2 ring-white animate-pulse" />
-                          )}
-                        </button>
-                      </div>
-                    );
-                  })()}
-
-                  {/* Detail Tab 1: Inspection & Comparison */}
-                  {detailTab === 'inspection' && (
-                    <div className="space-y-4 pt-1">
-                      {/* Pricing Comparison Matrix & Estimate Card */}
+                  {/* The next step: what the viewer does now, with only the forms of this status */}
+                  <section className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 dark:border-strokedark dark:bg-meta-4/20">
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t('nextStep')}</h3>
+                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                      {t(`next.${admin ? 'shop' : 'customer'}.${selected.status}`)}
+                    </p>
+                    <div className="mt-4 space-y-5 empty:hidden">
                       <BuybackPricingSections
-                        key={`${selected.id}:${selected.version}`}
+                        key={`actions:${selected.id}:${selected.version}`}
+                        part="actions"
                         selected={selected}
                         admin={admin}
                         busy={busy}
                         post={post}
                       />
 
-                      {/* Condition Case Panel */}
-                      <ServiceConditionCasePanel
-                        kind="buyback"
-                        reviewNote={selected.conditionCaseReviewNote}
-                        key={selected.id}
-                        snapshot={selected.conditionCase}
-                        status={selected.conditionCaseStatus}
-                        admin={admin}
-                        editable={[
-                          'submitted',
-                          'need_more_evidence',
-                          'quoted',
-                          'awaiting_item',
-                          'inspecting',
-                          'reinspection_requested',
-                        ].includes(selected.status)}
-                        busy={busy}
-                        post={post}
-                      />
-                    </div>
-                  )}
-
-                  {/* Detail Tab 2: Initial Asset Condition Specifications */}
-                  {detailTab === 'specs' && (
-                    <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-2xs dark:border-strokedark dark:bg-boxdark">
-                      <h3 className="text-xs font-bold text-slate-500 mb-3 dark:text-slate-400">
-                        Thông số khai báo ban đầu
-                      </h3>
-                      <div className="grid gap-2 sm:grid-cols-2 text-xs">
-                        {ASSET_FIELDS.filter((key) => key !== 'name').map((key) => (
-                          <div
-                            key={key}
-                            className="flex items-start justify-between gap-3 rounded-lg bg-slate-50/80 p-2.5 border border-slate-100 dark:bg-meta-4/20 dark:border-strokedark"
-                          >
-                            <span className="text-[11px] font-semibold text-slate-400 shrink-0">
-                              {t(`asset.${key}`)}
-                            </span>
-                            <span className="font-medium text-slate-800 text-right break-words dark:text-slate-200">
-                              {key === 'assemblyState' ? catalog(selected.asset[key]) : selected.asset[key] || '—'}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Detail Tab 3: Photos & Videos Media Galleries */}
-                  {detailTab === 'media' && (
-                    <div className="space-y-4 pt-1">
-                      {/* Customer Photos & Video Gallery */}
-                      <ServiceMediaGallery
-                        files={selected.evidence || []}
-                        title="Ảnh & Video thực tế do khách hàng cung cấp"
-                        subtitle="Chụp các góc, chi tiết mô hình, phụ kiện và tình trạng hộp"
-                        badge="Khách cung cấp"
-                        emptyMessage="Chưa có hình ảnh bằng chứng nào được tải lên."
-                      />
-
-                      {/* Shop Inspection Video & Photos Gallery */}
-                      {selected.inspectionEvidence && selected.inspectionEvidence.length > 0 ? (
-                        <ServiceMediaGallery
-                          files={selected.inspectionEvidence}
-                          title="Video & Ảnh mở kiện, kiểm hàng của shop"
-                          subtitle="Biên bản unboxing, kiểm tra chi tiết và đối chiếu từ kỹ thuật viên"
-                          badge="Biên bản shop"
-                          emptyMessage="Shop chưa tải lên ảnh/video kiểm tra."
-                        />
-                      ) : (
-                        <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-6 text-center text-xs text-slate-400 dark:border-strokedark dark:bg-meta-4/10">
-                          Shop sẽ tải lên video mở hộp và ảnh kiểm tra thực tế sau khi nhận được hàng.
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Detail Tab 3: Action Forms & Decisions */}
-                  {detailTab === 'actions' && (
-                    <div className="space-y-4 pt-1">
-                      {/* Preliminary / Final Offers Details */}
-                      {(['preliminaryOffer', 'finalOffer'] as const).map(
-                        (key) =>
-                          selected[key] && (
-                            <div
-                              key={key}
-                              className={`rounded-xl border p-4 shadow-2xs ${
-                                key === 'finalOffer'
-                                  ? 'border-emerald-200 bg-emerald-50/50 dark:border-emerald-800/40 dark:bg-emerald-950/20'
-                                  : 'border-sky-200 bg-sky-50/50 dark:border-sky-800/40 dark:bg-sky-950/20'
-                              }`}
-                            >
-                              <div className="flex items-center justify-between">
-                                <h3 className="text-xs font-bold text-slate-600 dark:text-slate-400">
-                                  {t(key)}
-                                </h3>
-                                <span
-                                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                                    key === 'finalOffer'
-                                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300'
-                                      : 'bg-sky-100 text-sky-800 dark:bg-sky-900/60 dark:text-sky-300'
-                                  }`}
-                                >
-                                  {key === 'finalOffer' ? 'Giá chốt' : 'Giá sơ bộ'}
-                                </span>
-                              </div>
-                              <p className="mt-2 text-2xl font-black text-slate-900 dark:text-white">
-                                {formatVND(selected[key]!.amountVnd, locale)}
-                              </p>
-                              <p className="mt-1 text-xs text-slate-600 whitespace-pre-line dark:text-slate-300">
-                                {selected[key]!.details}
-                              </p>
-                              <p className="mt-2 text-[11px] text-slate-400">
-                                {t(key === 'preliminaryOffer' ? 'preliminaryNote' : 'finalNote')}
-                              </p>
-                            </div>
-                          ),
-                      )}
-
-                      <TradeQuotePanel selected={selected} admin={admin} busy={busy} post={post} />
-
-                      {/* Payout Details */}
-                      {selected.payout && (
-                        <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-4 dark:border-teal-800/40 dark:bg-teal-950/30">
-                          <h3 className="text-xs font-bold text-teal-800 dark:text-teal-300">
-                            {t(selected.payout.direction === 'customer_pays' ? 'paidByCustomer' : 'paid')}
-                          </h3>
-                          <p className="mt-2 text-2xl font-black text-teal-900 dark:text-white">
-                            {formatVND(selected.payout.amountVnd, locale)}
-                          </p>
-                          <p className="mt-1 font-mono text-xs text-teal-700 break-all dark:text-teal-400">
-                            Mã giao dịch: {selected.payout.externalReference} · {new Date(selected.payout.createdAt).toLocaleString(locale)}
-                          </p>
-                        </div>
-                      )}
-
-                      {/* Return Terms */}
-                      {selected.returnTerms && (
-                        <div className="rounded-xl border border-rose-200 bg-rose-50/60 p-4 dark:border-rose-800/40 dark:bg-rose-950/30">
-                          <h3 className="text-xs font-bold text-rose-800 dark:text-rose-300">
-                            {t('returnTerms')}
-                          </h3>
-                          <p className="mt-2 text-xs text-rose-900 leading-relaxed dark:text-rose-200">
-                            {selected.returnTerms.details}
-                          </p>
-                          <p className="mt-1 text-xs font-semibold text-rose-700 dark:text-rose-400">
-                            {t(selected.returnTerms.accepted ? 'returnAccepted' : 'returnPending')}
-                          </p>
-                          {selected.returnTerms.tracking && (
-                            <p className="mt-1 font-mono text-xs text-rose-600 dark:text-rose-400">
-                              Vận đơn: {selected.returnTerms.tracking}
-                            </p>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Action Forms */}
                       {!admin && selected.status === 'quoted' && (
-                        <form className="space-y-4 rounded-xl border border-slate-200 p-4" onSubmit={(event) => submitAction(event, 'send_item')}>
-                          <h3 className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                            Gửi hiện vật về shop
-                          </h3>
+                        <form className="space-y-4" onSubmit={(event) => submitAction(event, 'send_item')}>
                           {referenceField}
                           <p className="mu-note">{t('codNote')}</p>
                           {button('sendItem')}
@@ -823,10 +574,7 @@ export default function BuybackWorkspace({
                       )}
 
                       {!admin && ['awaiting_acceptance', 'reinspection_requested'].includes(selected.status) && (
-                        <div className="space-y-4 rounded-xl border border-slate-200 p-4">
-                          <h3 className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                            Quyết định giá cuối
-                          </h3>
+                        <div className="space-y-4">
                           <p className="mu-note">{t('acceptNote')}</p>
                           {selected.status === 'awaiting_acceptance' && (
                             <button
@@ -843,19 +591,6 @@ export default function BuybackWorkspace({
                           </form>
                         </div>
                       )}
-
-                      {!admin &&
-                        ['submitted', 'need_more_evidence', 'quoted', 'awaiting_item', 'inspecting'].includes(
-                          selected.status,
-                        ) && (
-                          <form
-                            className="space-y-4 border-t border-slate-200 pt-4"
-                            onSubmit={(event) => submitAction(event, 'cancel')}
-                          >
-                            {detailsField}
-                            {button('cancelRequest')}
-                          </form>
-                        )}
 
                       {!admin &&
                         selected.status === 'returning' &&
@@ -881,25 +616,27 @@ export default function BuybackWorkspace({
                       {admin && selected.status === 'awaiting_payout' && (
                         <form className="space-y-4" onSubmit={(event) => submitAction(event, 'payout', 'payout')}>
                           <p className="mu-note">{t(selected.tradeQuote ? 'tradeSettlementNote' : 'payoutNote')}</p>
-                          <label className="mu-field">
-                            {t('amount')}
-                            <input
-                              name="amountVnd"
-                              type="number"
-                              step="1"
-                              min={selected.tradeQuote ? 0 : 1}
-                              required
-                              defaultValue={
-                                selected.tradeQuote
-                                  ? Math.abs(selected.tradeQuote.differenceVnd ?? 0)
-                                  : selected.finalOffer?.amountVnd
-                              }
-                            />
-                          </label>
-                          <label className="mu-field">
-                            {t('reference')}
-                            <input name="externalReference" minLength={8} maxLength={128} required />
-                          </label>
+                          <div className="grid gap-4 sm:grid-cols-2">
+                            <label className="mu-field">
+                              {t('amount')}
+                              <input
+                                name="amountVnd"
+                                type="number"
+                                step="1"
+                                min={selected.tradeQuote ? 0 : 1}
+                                required
+                                defaultValue={
+                                  selected.tradeQuote
+                                    ? Math.abs(selected.tradeQuote.differenceVnd ?? 0)
+                                    : selected.finalOffer?.amountVnd
+                                }
+                              />
+                            </label>
+                            <label className="mu-field">
+                              {t('reference')}
+                              <input name="externalReference" minLength={8} maxLength={128} required />
+                            </label>
+                          </div>
                           {detailsField}
                           <label className="flex items-start gap-3 text-sm">
                             <input name="moneyVerified" type="checkbox" required />
@@ -933,16 +670,175 @@ export default function BuybackWorkspace({
                           post={post}
                         />
                       )}
+                    </div>
+                    {!admin &&
+                      ['submitted', 'need_more_evidence', 'quoted', 'awaiting_item', 'inspecting'].includes(
+                        selected.status,
+                      ) && (
+                        <details className="mt-4 border-t border-slate-200 pt-3 dark:border-strokedark">
+                          <summary className="cursor-pointer text-sm text-slate-600 dark:text-slate-300">
+                            {t('cancelSection')}
+                          </summary>
+                          <form className="mt-3 space-y-4" onSubmit={(event) => submitAction(event, 'cancel')}>
+                            {detailsField}
+                            {button('cancelRequest')}
+                          </form>
+                        </details>
+                      )}
+                  </section>
 
-                      {selected.productId && (
-                        <Link
-                          className="mu-button"
-                          href={admin ? `/admin/products/${selected.productId}` : `/shop/product/${selected.productId}`}
-                        >
-                          {t('listedModel')}
-                        </Link>
+                  {/* Pricing: the estimate, the declared/inspected condition and the condition combination */}
+                  <section className="space-y-3">
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t('pricing')}</h3>
+                    <BuybackPricingSections
+                      key={`info:${selected.id}:${selected.version}`}
+                      part="info"
+                      selected={selected}
+                      admin={admin}
+                      busy={busy}
+                      post={post}
+                    />
+                    <ServiceConditionCasePanel
+                      kind="buyback"
+                      reviewNote={selected.conditionCaseReviewNote}
+                      key={selected.id}
+                      snapshot={selected.conditionCase}
+                      status={selected.conditionCaseStatus}
+                      admin={admin}
+                      editable={[
+                        'submitted',
+                        'need_more_evidence',
+                        'quoted',
+                        'awaiting_item',
+                        'inspecting',
+                        'reinspection_requested',
+                      ].includes(selected.status)}
+                      busy={busy}
+                      post={post}
+                    />
+                  </section>
+
+                  {/* Quotes, the trade difference, the payment and the return terms, as one list */}
+                  {(selected.preliminaryOffer ||
+                    selected.finalOffer ||
+                    selected.tradeQuote ||
+                    selected.payout ||
+                    selected.returnTerms) && (
+                    <section className="space-y-3">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t('offers')}</h3>
+                      <div className="divide-y divide-slate-100 rounded-xl border border-slate-200/90 dark:divide-strokedark dark:border-strokedark">
+                        {(['preliminaryOffer', 'finalOffer'] as const).map((key) => {
+                          const offer = selected[key];
+                          if (!offer) return null;
+                          return (
+                            <div key={key} className="grid gap-1 p-3 text-sm sm:grid-cols-[160px_1fr]">
+                              <span className="text-slate-500 dark:text-slate-400">{t(key)}</span>
+                              <div>
+                                <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-white">
+                                  {formatVND(offer.amountVnd, locale)}
+                                </span>
+                                {offer.details && (
+                                  <p className="mt-0.5 whitespace-pre-line text-xs text-slate-600 dark:text-slate-300">
+                                    {offer.details}
+                                  </p>
+                                )}
+                                <p className="mt-0.5 text-xs text-slate-400">
+                                  {t(key === 'preliminaryOffer' ? 'preliminaryNote' : 'finalNote')}
+                                </p>
+                              </div>
+                            </div>
+                          );
+                        })}
+                        {selected.payout && (
+                          <div className="grid gap-1 p-3 text-sm sm:grid-cols-[160px_1fr]">
+                            <span className="text-slate-500 dark:text-slate-400">
+                              {t(selected.payout.direction === 'customer_pays' ? 'paidByCustomer' : 'paid')}
+                            </span>
+                            <div>
+                              <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-white">
+                                {formatVND(selected.payout.amountVnd, locale)}
+                              </span>
+                              <p className="mt-0.5 break-all font-mono text-xs text-slate-500">
+                                {selected.payout.externalReference} ·{' '}
+                                {new Date(selected.payout.createdAt).toLocaleString(locale)}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                        {selected.returnTerms && (
+                          <div className="grid gap-1 p-3 text-sm sm:grid-cols-[160px_1fr]">
+                            <span className="text-slate-500 dark:text-slate-400">{t('returnTerms')}</span>
+                            <div className="text-xs text-slate-700 dark:text-slate-300">
+                              <p className="whitespace-pre-line">{selected.returnTerms.details}</p>
+                              <p className="mt-0.5 font-semibold">
+                                {t(selected.returnTerms.accepted ? 'returnAccepted' : 'returnPending')}
+                              </p>
+                              {selected.returnTerms.tracking && (
+                                <p className="mt-0.5 font-mono text-slate-500">Vận đơn {selected.returnTerms.tracking}</p>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                      <TradeQuotePanel selected={selected} admin={admin} busy={busy} post={post} />
+                    </section>
+                  )}
+
+                  {/* Photos and videos, and the declared details: folded, opened when needed */}
+                  <details className="group rounded-xl border border-slate-200/90 dark:border-strokedark">
+                    <summary className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white">
+                      <span>{t('media')}</span>
+                      <span className="text-xs font-normal text-slate-500">
+                        {(selected.evidence?.length || 0) + (selected.inspectionEvidence?.length || 0)} tệp
+                      </span>
+                    </summary>
+                    <div className="space-y-4 border-t border-slate-100 p-4 dark:border-strokedark">
+                      <ServiceMediaGallery
+                        files={selected.evidence || []}
+                        title="Ảnh và video của khách"
+                        subtitle="Các góc, chi tiết, phụ kiện và tình trạng hộp"
+                        badge="Khách gửi"
+                        emptyMessage="Chưa có ảnh nào."
+                      />
+                      {selected.inspectionEvidence && selected.inspectionEvidence.length > 0 ? (
+                        <ServiceMediaGallery
+                          files={selected.inspectionEvidence}
+                          title="Video mở hộp và ảnh kiểm hàng"
+                          subtitle="Do shop quay khi nhận và kiểm tra mô hình"
+                          badge="Shop kiểm"
+                          emptyMessage="Shop chưa tải lên ảnh/video kiểm tra."
+                        />
+                      ) : (
+                        <p className="text-xs text-slate-500">
+                          Video mở hộp và ảnh kiểm tra sẽ có sau khi shop nhận được mô hình.
+                        </p>
                       )}
                     </div>
+                  </details>
+
+                  <details className="rounded-xl border border-slate-200/90 dark:border-strokedark">
+                    <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white">
+                      {t('declared')}
+                    </summary>
+                    <dl className="grid gap-x-6 gap-y-2 border-t border-slate-100 p-4 text-sm sm:grid-cols-2 dark:border-strokedark">
+                      {ASSET_FIELDS.filter((key) => key !== 'name').map((key) => (
+                        <div key={key} className="flex items-start justify-between gap-3">
+                          <dt className="shrink-0 text-slate-500 dark:text-slate-400">{t(`asset.${key}`)}</dt>
+                          <dd className="break-words text-right text-slate-800 dark:text-slate-200">
+                            {key === 'assemblyState' ? catalog(selected.asset[key]) : selected.asset[key] || '—'}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </details>
+
+                  {selected.productId && (
+                    <Link
+                      className="mu-button-secondary inline-flex"
+                      href={admin ? `/admin/products/${selected.productId}` : `/shop/product/${selected.productId}`}
+                    >
+                      {t('listedModel')}
+                    </Link>
                   )}
                 </div>
               ) : (

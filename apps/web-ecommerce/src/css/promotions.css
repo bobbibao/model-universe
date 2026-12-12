@@ -2806,10 +2806,19 @@ button.voucher-row:hover {
   gap: 10px;
 }
 .picker-divider {
-  margin: 6px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 10px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--p-muted);
+}
+.picker-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--p-line);
 }
 .pick-ticket {
   --tone: var(--p-price-deep);
@@ -2887,9 +2896,10 @@ button.voucher-row:hover {
   color: var(--tone);
 }
 .pick-body i {
-  font-size: 11.5px;
+  font-size: 12px;
   font-style: normal;
-  color: var(--p-price-deep);
+  line-height: 1.4;
+  color: #8a5a12;
 }
 .pick-body .pick-expiry {
   color: var(--p-faint);
@@ -2915,7 +2925,7 @@ button.voucher-row:hover {
 }
 .pick-ticket.is-off .pick-stub {
   filter: grayscale(1);
-  opacity: 0.55;
+  opacity: 0.4;
 }
 .pick-ticket.is-off .pick-title {
   color: var(--p-muted);
@@ -2929,21 +2939,33 @@ button.voucher-row:hover {
 .pick-row .pick-expiry {
   padding-right: 52px;
 }
-/* "Thể lệ" sits on the ticket's bottom edge, beside the radio, and works on unusable codes too. */
+/* "Chi tiết" sits on the ticket's bottom edge, beside the radio, and works on unusable codes too. */
 .pick-terms-toggle {
   position: absolute;
   right: 40px;
   bottom: 8px;
-  padding: 2px 4px;
-  border-radius: 4px;
-  font-size: 11.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--mu-navy-800);
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 .pick-terms-toggle:hover {
   color: var(--mu-ink);
+  background: rgba(16, 42, 67, 0.06);
+}
+.pick-terms-toggle svg {
+  transition: transform 0.15s;
+}
+.pick-terms-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.pick-item.is-open .pick-ticket {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 .pick-terms-toggle:focus-visible,
 .voucher-terms-link:focus-visible {
@@ -2951,11 +2973,25 @@ button.voucher-row:hover {
   outline-offset: 1px;
 }
 .pick-terms {
-  margin-top: 6px;
-  padding: 12px 14px;
+  padding: 10px 14px 12px;
   border: 1px solid var(--p-line);
-  border-radius: 12px;
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
   background: #faf9f6;
+}
+.pick-terms .voucher-terms-list {
+  gap: 8px;
+  font-size: 12.5px;
+}
+.pick-terms .voucher-terms-list .terms-description {
+  color: var(--mu-muted);
+}
+.pick-terms .voucher-terms-list dl {
+  gap: 6px;
+}
+.pick-terms .voucher-terms-list dl > div {
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 10px;
 }
 .voucher-terms-link {
   font-size: inherit;
@@ -3339,6 +3375,14 @@ button.voucher-row:hover {
 .points-history-copy small {
   font-size: 12px;
   color: var(--p-faint);
+}
+.points-history-detail {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--p-muted);
+}
+.points-history.is-plain li {
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 .points-history b {
   font-size: 15px;

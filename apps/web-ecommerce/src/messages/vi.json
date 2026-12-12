@@ -581,10 +581,10 @@
       "received": "đã nhận",
       "awaiting": "chờ chuyển khoản",
       "cancelPolicy": "Hủy và tiền đã trả được xem xét, đối soát và duyệt hoàn; không tự tịch thu cọc.",
-      "depositHintInPerson": "10% giá trị mô hình để shop giữ hàng cho bạn; phần còn lại trả tại shop khi xem hàng.",
+      "depositHintInPerson": "Cọc giữ hàng 10% giá trị mô hình; phần còn lại trả tại shop khi xem hàng. Xem không ưng, shop hoàn lại 100% tiền cọc.",
       "fullHintInPerson": "Thanh toán toàn bộ trước, tới shop chỉ cần xem và nhận hàng.",
       "payAtShop": "Trả tại shop",
-      "noteInPerson": "Shop giữ hàng cho bạn ngay khi nhận được tiền cọc.",
+      "noteInPerson": "Tiền cọc chỉ để giữ hàng: shop giữ mô hình cho bạn ngay khi nhận được cọc. Đến xem mà không ưng, bạn được hoàn lại 100% tiền cọc.",
       "locked": "Phương án thanh toán đã được khóa cho phiên này."
     },
     "emptyTitle": "Sẵn sàng cho bộ kit tiếp theo?",
@@ -729,7 +729,7 @@
       "voucher": "Mã {code}",
       "rank": "Ưu đãi hạng {tier}",
       "shipDiscount": "Giảm phí vận chuyển",
-      "points": "Tích {points} điểm sau khi đơn hoàn tất và hết thời gian đổi trả",
+      "points": "Tích {points} điểm sau khi đơn hoàn tất và hết thời gian đổi trả (1 điểm cho mỗi 40.000 ₫ tiền hàng thực trả, không tính phí vận chuyển)",
       "member": "Giá thành viên (−10%)"
     },
     "thanks": {
@@ -778,7 +778,7 @@
       "voucher": "Mã giảm {code}",
       "rank": "Ưu đãi hạng {tier}",
       "freeship": "Giảm phí vận chuyển {code}",
-      "points": "Tích {points} điểm khi đơn hoàn tất và hết thời gian đổi trả",
+      "points": "Tích {points} điểm khi đơn hoàn tất và hết thời gian đổi trả (1 điểm cho mỗi 40.000 ₫ tiền hàng thực trả)",
       "upfront": "Cần chuyển khoản trước"
     },
     "savedLine": "Tiết kiệm {amount}",
@@ -912,7 +912,29 @@
     "holdsInactive": "Chưa duyệt chính sách thành viên.",
     "walletFixed": "Giảm {amount}",
     "walletPercent": "Giảm {percent}%, tối đa {cap}",
-    "walletMinimum": "đơn từ {amount}"
+    "walletMinimum": "đơn từ {amount}",
+    "entry": {
+      "orderTitle": "Mua hàng: đơn #{order}",
+      "order": "{amount} tiền hàng đã thanh toán · 1 điểm cho mỗi {unit}",
+      "orderLegacy": "{amount} tiền hàng đã thanh toán · tính theo hạng {tier} (quy định cũ)",
+      "reverseTitle": "Tính lại điểm: đơn #{order}",
+      "reverse": "Đơn có hoàn tiền; điểm tính lại trên {amount} tiền hàng còn giữ",
+      "reviewTitle": "Thưởng đánh giá sản phẩm",
+      "review": "Đánh giá mô hình đã mua",
+      "reviewMedia": "Đánh giá mô hình đã mua, kèm ảnh/video thực tế",
+      "profileTitle": "Thưởng hoàn thiện hồ sơ",
+      "profile": "Thưởng một lần khi có đủ họ tên, số điện thoại và địa chỉ",
+      "checkin": "Ngày thứ {day} liên tiếp",
+      "wheel": "Trúng: {prize}",
+      "wheelCode": "Trúng: {prize} · mã {code}",
+      "redeemFixed": "Đổi voucher giảm {amount} cho đơn từ {minimum}",
+      "redeemPercent": "Đổi voucher giảm {percent}%, tối đa {cap}",
+      "redeemGift": "Đổi quà tặng",
+      "historical": "Giao dịch {amount} được shop xác minh",
+      "forOrder": "Đơn #{order}",
+      "openOrder": "Mở đơn",
+      "notTier": "không tính vào điểm xét hạng"
+    }
   },
   "returns": {
     "title": "Trả hàng và hỗ trợ mô hình",
@@ -1266,7 +1288,41 @@
     "tradeTitle": "Trade (đổi mô hình)",
     "tradeEmpty": "Các yêu cầu đổi hàng của bạn sẽ xuất hiện tại đây.",
     "requestTitle": "Thông tin mô hình gửi shop",
-    "requestClose": "Đóng"
+    "requestClose": "Đóng",
+    "next": {
+      "shop": {
+        "submitted": "Xem ảnh và tình trạng khách khai, duyệt tổ hợp tình trạng nếu cần, rồi gửi giá sơ bộ hoặc yêu cầu thêm ảnh.",
+        "need_more_evidence": "Đang chờ khách gửi thêm ảnh hoặc video. Có thể gửi giá sơ bộ ngay nếu đã đủ thông tin.",
+        "quoted": "Đã gửi giá sơ bộ, đang chờ khách gửi mô hình về shop. Có thể sửa giá sơ bộ nếu cần.",
+        "awaiting_item": "Khách đã gửi mô hình. Khi nhận được kiện, kiểm tra đúng mô hình rồi xác nhận để bắt đầu kiểm định.",
+        "inspecting": "Quay video mở hộp, kiểm tra hiện vật, tải lên rồi gửi giá chốt.",
+        "reinspection_requested": "Khách yêu cầu kiểm tra lại. Xem ghi chú của khách, kiểm tra lại rồi gửi giá chốt mới.",
+        "awaiting_acceptance": "Đã gửi giá chốt, đang chờ khách đồng ý. Có thể sửa giá chốt nếu cần.",
+        "awaiting_payout": "Khách đã đồng ý giá chốt. Chuyển tiền cho khách rồi ghi lại mã giao dịch.",
+        "returning": "Khách không đồng ý giá. Gửi điều kiện hoàn trả, sau khi khách đồng ý thì gửi trả mô hình.",
+        "completed": "Đã thanh toán. Kiểm tra chất lượng và nhập kho để đăng bán.",
+        "cancelled": "Yêu cầu đã đóng, không cần thao tác thêm."
+      },
+      "customer": {
+        "submitted": "Shop đang xem ảnh và định giá sơ bộ cho mô hình của bạn.",
+        "need_more_evidence": "Shop cần thêm ảnh hoặc video. Xem yêu cầu bên dưới và gửi bổ sung.",
+        "quoted": "Đã có giá sơ bộ. Nếu đồng ý, hãy gửi mô hình về shop và nhập mã vận đơn.",
+        "awaiting_item": "Shop đang chờ nhận kiện hàng của bạn.",
+        "inspecting": "Shop đã nhận mô hình và đang kiểm tra thực tế.",
+        "reinspection_requested": "Shop đang kiểm tra lại theo yêu cầu của bạn.",
+        "awaiting_acceptance": "Đã có giá chốt sau kiểm tra. Đồng ý để nhận tiền, hoặc từ chối để nhận lại mô hình.",
+        "awaiting_payout": "Bạn đã đồng ý giá chốt. Shop đang chuyển tiền cho bạn.",
+        "returning": "Shop sẽ gửi trả mô hình cho bạn theo điều kiện hoàn trả bên dưới.",
+        "completed": "Giao dịch đã hoàn tất.",
+        "cancelled": "Yêu cầu đã đóng."
+      }
+    },
+    "nextStep": "Bước tiếp theo",
+    "pricing": "Định giá",
+    "offers": "Báo giá và thanh toán",
+    "media": "Ảnh và video",
+    "declared": "Thông tin khách khai báo",
+    "cancelSection": "Huỷ yêu cầu"
   },
   "pawn": {
     "title": "Cầm cố mô hình",
@@ -2732,7 +2788,7 @@
     "method": {
       "title": "Hình thức nhận hàng",
       "DIRECT_MEETING": "Đến shop xem và nhận hàng",
-      "DIRECT_MEETINGHint": "Đặt cọc để giữ hàng, đến shop xem tận tay và thanh toán phần còn lại. Không mất phí vận chuyển.",
+      "DIRECT_MEETINGHint": "Đặt cọc để shop giữ hàng, đến shop xem tận tay rồi thanh toán phần còn lại. Xem không ưng, shop hoàn lại 100% tiền cọc. Không mất phí vận chuyển.",
       "COURIER_COD": "Giao hàng tận nơi – thu phần còn lại khi nhận",
       "COURIER_CODHint": "Shop so sánh giá các đơn vị vận chuyển (GHN, J&T, SPX, Viettel Post…) qua SuperAI và chọn đơn vị rẻ nhất. Đơn được giao ngay sau khi bạn thanh toán cọc hoặc toàn bộ.",
       "COURIER_CODShort": "Giao tận nơi",
@@ -2881,7 +2937,8 @@
       "channel": {
         "email": "Email",
         "zalo": "Zalo",
-        "zns": "Zalo ZNS"
+        "zns": "Zalo ZNS",
+        "telegram": "Telegram"
       },
       "status": {
         "pending": "đang chờ gửi",
@@ -2902,7 +2959,11 @@
       },
       "noAlerts": "Không có cảnh báo.",
       "openOrder": "Mở đơn hàng",
-      "resolve": "Đánh dấu đã xử lý"
+      "resolve": "Đánh dấu đã xử lý",
+      "toShop": "Shop",
+      "toCustomer": "Khách",
+      "showEarlier": "Xem {count} thông báo trước",
+      "showLatest": "Chỉ xem {count} thông báo mới nhất"
     },
     "confirmCourier": "Giao hàng tận nơi, phí vận chuyển {fee}.",
     "feeQuoting": "Đang so sánh giá các đơn vị vận chuyển…",
@@ -3513,11 +3574,11 @@
     "steps": {
       "hold": {
         "title": "Đặt cọc giữ hàng",
-        "text": "Cửa hàng giữ riêng mô hình cho bạn tới ngày hẹn, không bán cho người khác."
+        "text": "Cọc chỉ để giữ hàng: cửa hàng giữ riêng mô hình cho bạn tới ngày hẹn, không bán cho người khác."
       },
       "visit": {
         "title": "Đến shop xem hàng",
-        "text": "Kiểm tra hộp và mô hình tận tay theo ngày giờ bạn chọn; shop sẽ xác nhận lịch."
+        "text": "Kiểm tra hộp và mô hình tận tay theo ngày giờ bạn chọn; shop sẽ xác nhận lịch. Không ưng thì không mua, shop hoàn lại 100% số tiền bạn đã trả."
       },
       "holdPaid": {
         "title": "Thanh toán trước",
@@ -3656,7 +3717,7 @@
     "rules": "Mỗi đơn dùng 1 mã giảm giá và có thể được giảm thêm theo hạng trên cùng giá niêm yết, cùng 1 mã freeship. Điểm không trừ như tiền: đổi điểm lấy voucher trong ví thành viên. Ưu đãi áp dụng cho hàng của shop; nếu mã hoặc ưu đãi hạng không dùng được cho giỏ, giỏ hàng sẽ ghi rõ.",
     "rowRank": "Giảm thêm cùng một mã",
     "rankCell": "{percent}% · tối đa {cap}",
-    "terms": "Thể lệ"
+    "terms": "Chi tiết"
   },
   "homePromotions": {
     "bannerLabel": "Chương trình nổi bật",
@@ -3745,7 +3806,7 @@
     "rankOff": "Không áp dụng",
     "rankWithCode": "Cần một mã",
     "huntShort": "Săn thêm mã",
-    "terms": "Thể lệ"
+    "terms": "Chi tiết"
   },
   "pricingApprovals": {
     "title": "Duyệt giá và giá vốn",
@@ -4628,7 +4689,7 @@
     "channelsHint": "TikTok đăng video nên không ghi chữ lên ảnh."
   },
   "voucherTerms": {
-    "title": "Thể lệ: {name}",
+    "title": "Chi tiết: {name}",
     "code": "Mã {code}",
     "whyNot": "Vì sao chưa dùng được cho đơn này",
     "benefitLabel": "Ưu đãi",

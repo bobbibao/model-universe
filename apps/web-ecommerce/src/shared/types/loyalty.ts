@@ -1,4 +1,14 @@
 export type Tier = { name: string; points: number };
+// One line of the points ledger as the member page and the admin customer page show it.
+export type LoyaltyEntry = {
+  id: number;
+  kind: string;
+  balanceDelta: number;
+  lifetimeDelta: number;
+  reason: string;
+  details?: Record<string, unknown>;
+  createdAt: string;
+};
 export type LoyaltyOverview = {
   active: boolean;
   policyVersion: number | null;
@@ -12,14 +22,7 @@ export type LoyaltyOverview = {
     maxDiscountVnd: number;
   }[];
   gifts: { id: number; productId: number; titleEn: string; titleVi: string; pointsCost: number; available: boolean }[];
-  history: {
-    id: number;
-    kind: string;
-    balanceDelta: number;
-    lifetimeDelta: number;
-    reason: string;
-    createdAt: string;
-  }[];
+  history: LoyaltyEntry[];
   wallet: Redemption[];
   claims: HistoricalClaim[];
   // Orders that will earn points once completed (one point per whole 40,000 VND).

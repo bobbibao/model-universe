@@ -11,6 +11,7 @@ import { formatVND } from '@/shared/server/utils/utils';
 import type { LoyaltyOverview, Redemption } from '@/shared/types/loyalty';
 import { ServiceHeader, ServiceTerms } from '@/components/Services/ServiceExperience';
 import Carousel from '@/components/Carousel';
+import PointsHistory from './PointsHistory';
 import PromoIcon, { type PromoIconName } from '@/components/PromoIcon';
 import MemberCard from '@/core/client/features/promotions/MemberCard';
 
@@ -422,23 +423,12 @@ export default function Membership({
               </div>
             </header>
             {overview.history.length === 0 && <p className="promo-empty">{t('historyEmpty')}</p>}
-            <ol className="points-history">
-              {overview.history.map((entry) => (
-                <li key={entry.id}>
-                  <span className={`points-history-icon${entry.balanceDelta < 0 ? ' is-out' : ''}`}>
-                    <PromoIcon name={historyIcon(entry.kind)} size={16} />
-                  </span>
-                  <span className="points-history-copy">
-                    <strong>{t.has(`kind.${entry.kind}`) ? t(`kind.${entry.kind}`) : entry.kind}</strong>
-                    <small>{new Date(entry.createdAt).toLocaleString(locale)}</small>
-                  </span>
-                  <b className={entry.balanceDelta < 0 ? 'is-out' : 'is-in'}>
-                    {entry.balanceDelta > 0 ? '+' : ''}
-                    {entry.balanceDelta.toLocaleString(locale)}
-                  </b>
-                </li>
-              ))}
-            </ol>
+            <PointsHistory entries={overview.history} icon={(entry) => (
+                <PromoIcon
+                  name={historyIcon(entry.details?.action === 'review_reward' ? 'mission' : entry.kind)}
+                  size={16}
+                />
+              )} />
           </section>
 
           <details className="membership-how membership-claim">

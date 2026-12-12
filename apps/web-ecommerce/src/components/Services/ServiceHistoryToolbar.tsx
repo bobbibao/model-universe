@@ -18,6 +18,9 @@ export interface ServiceHistoryToolbarProps {
     closed: number;
   };
   className?: string;
+  // The label of the tab of requests waiting on the viewer (the customer, or the shop on the admin page).
+  actionLabel?: string;
+  placeholder?: string;
 }
 
 export default function ServiceHistoryToolbar({
@@ -27,11 +30,13 @@ export default function ServiceHistoryToolbar({
   onSelectTab,
   counts,
   className = '',
+  actionLabel = 'Cần bạn duyệt',
+  placeholder = 'Tìm theo mã TM, tên mô hình, phiên bản...',
 }: ServiceHistoryToolbarProps) {
   const tabs: { key: ServiceFilterTab; label: string; count: number; alert?: boolean }[] = [
     { key: 'all', label: 'Tất cả', count: counts.all },
     { key: 'active', label: 'Đang xử lý', count: counts.active },
-    { key: 'action_needed', label: 'Cần bạn duyệt', count: counts.action_needed, alert: counts.action_needed > 0 },
+    { key: 'action_needed', label: actionLabel, count: counts.action_needed, alert: counts.action_needed > 0 },
     { key: 'completed', label: 'Hoàn tất', count: counts.completed },
     { key: 'closed', label: 'Đã đóng', count: counts.closed },
   ];
@@ -47,7 +52,7 @@ export default function ServiceHistoryToolbar({
           type="text"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Tìm theo mã TM, tên mô hình, phiên bản..."
+          placeholder={placeholder}
           className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-8 text-xs font-medium text-slate-800 placeholder-slate-400 shadow-2xs transition-all focus:border-slate-800 focus:bg-white focus:ring-2 focus:ring-slate-800/20 focus:outline-none dark:border-strokedark dark:bg-boxdark dark:text-white"
         />
         {searchQuery && (

@@ -75,7 +75,7 @@ export const couponPricingLines = (
       };
     });
 
-// The terms ("Thể lệ") of each coupon, keyed by coupon id, with the products its SKU limits name.
+// The terms ("Chi tiết") of each coupon, keyed by coupon id, with the products its SKU limits name.
 export const voucherTermsFor = async (coupons: CouponModel[]): Promise<Map<number, VoucherTerms>> => {
   const skus = termsSkus(coupons);
   const rows = skus.length ? await ProductModel.findAll({ where: { sku: skus }, attributes: ['id', 'name', 'sku'] }) : [];
