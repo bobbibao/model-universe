@@ -968,7 +968,34 @@
 .home-review-tags {
   display: flex;
   flex-wrap: wrap;
+  align-content: flex-start;
   gap: 6px;
+}
+.home-review-tags:empty {
+  display: none;
+}
+/* Desktop: the cards share the list's rows (subgrid), so dates, quotes, tags and products start on one line in
+   every card whatever the length of the quote. */
+@media (min-width: 1024px) {
+  @supports (grid-template-rows: subgrid) {
+    .home-reviews-list {
+      grid-template-rows: repeat(4, auto);
+      row-gap: 0;
+    }
+    .home-review {
+      display: grid;
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      row-gap: 12px;
+    }
+    .home-review-tags:empty {
+      display: flex;
+    }
+    .home-review-product {
+      margin-top: 4px;
+      align-self: end;
+    }
+  }
 }
 .home-review-tags span {
   padding: 2px 8px;

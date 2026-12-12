@@ -49,13 +49,12 @@ const HomeReviews = ({ reviews, en }: { reviews: PublicReview[]; en: boolean }) 
                 <time dateTime={review.createdAt}>{dateFormat.format(new Date(review.createdAt))}</time>
               </div>
               <blockquote>{quote}</blockquote>
-              {review.tags.length > 0 && (
-                <p className="home-review-tags">
-                  {review.tags.slice(0, 2).map((tag) => (
-                    <span key={tag}>{tag}</span>
-                  ))}
-                </p>
-              )}
+              {/* Always present (empty without tags): on desktop the cards share rows, so tags line up. */}
+              <p className="home-review-tags">
+                {review.tags.slice(0, 2).map((tag) => (
+                  <span key={tag}>{tag}</span>
+                ))}
+              </p>
               <Link href={href} className="home-review-product">
                 {review.product.imageUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
