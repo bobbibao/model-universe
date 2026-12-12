@@ -664,42 +664,6 @@
   }
 }
 
-/* Carrier comparison under the delivery fee. */
-.carrier-quote details {
-  margin-top: 6px;
-  padding: 0 4px;
-}
-.carrier-quote summary {
-  cursor: pointer;
-  font-size: 12px;
-  color: var(--mu-accent-ink);
-}
-.carrier-quote ul {
-  display: grid;
-  gap: 4px;
-  margin-top: 6px;
-}
-.carrier-quote li {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0 12px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: #f8f8f6;
-  font-size: 12px;
-}
-.carrier-quote li small {
-  grid-column: 1 / -1;
-  color: #606a7f;
-}
-.carrier-quote li.is-chosen {
-  font-weight: 600;
-  box-shadow: 0 0 0 1px #163652 inset;
-}
-.dark .carrier-quote li {
-  background: color-mix(in srgb, currentColor 8%, transparent);
-}
-
 /* The QR payment dialog of an online checkout. */
 .checkout-qr {
   display: grid;

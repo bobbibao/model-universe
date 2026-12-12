@@ -46,7 +46,7 @@ export default function FulfillmentPicker() {
 }
 
 // The courier for the address (SuperAI quotes every carrier; the cheapest is used and its fee added to the order) in
-// one line, with the other carriers' prices folded underneath.
+// one line. Customers never pick a carrier, so the other carriers' prices are not shown to them.
 export function CarrierQuoteLine({ quote, quoting }: { quote: FeeQuote | null; quoting: boolean }) {
   const t = useTranslations('fulfillment'),
     locale = useLocale();
@@ -74,20 +74,6 @@ export function CarrierQuoteLine({ quote, quoting }: { quote: FeeQuote | null; q
         {!quoting && carrier && <b>{formatVND(quote.feeVnd, locale)}</b>}
       </div>
       {!quoting && carrier?.estimatedDelivery && <DeliveryEta estimate={carrier.estimatedDelivery} />}
-      {!quoting && quote && quote.options.length > 1 && (
-        <details>
-          <summary>{t('cheapestOf', { count: quote.options.length })}</summary>
-          <ul>
-            {quote.options.map((option) => (
-              <li key={option.carrierId} className={option.carrierId === carrier?.carrierId ? 'is-chosen' : ''}>
-                <span>{option.carrierName}</span>
-                <span>{formatVND(option.feeVnd, locale)}</span>
-                <small>{option.estimatedDelivery}</small>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
     </div>
   );
 }
