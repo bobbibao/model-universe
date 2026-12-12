@@ -147,7 +147,7 @@ export default function PaymentQr({ payment, seconds }: { payment: QrPayment; se
     ctx.strokeStyle = VIETQR_NAVY;
     ctx.lineWidth = 4;
     ctx.strokeRect(170, 200, 740, 740);
-    ctx.drawImage(code, 200, 230, 680, 680);
+    ctx.drawImage(code, 220, 250, 640, 640); // a quiet zone of about three modules inside the frame
     text(t('amount'), 1022, 30, '#606a7f');
     text(amount, 1096, 64, '#102a43', 700);
     const rows = [
@@ -156,12 +156,9 @@ export default function PaymentQr({ payment, seconds }: { payment: QrPayment; se
       payment.accountName,
     ].filter(Boolean) as string[];
     rows.forEach((row, index) => text(row, 1176 + index * 56, 34, '#1f2937', index === 0 ? 600 : 400));
-    const expires = new Date(Date.now() + seconds * 1000).toLocaleString(locale === 'vi' ? 'vi-VN' : 'en-GB', {
-      hour: '2-digit',
-      minute: '2-digit',
-      day: '2-digit',
-      month: '2-digit',
-    });
+    const at = new Date(Date.now() + seconds * 1000);
+    const two = (value: number) => String(value).padStart(2, '0');
+    const expires = `${two(at.getHours())}:${two(at.getMinutes())}, ${two(at.getDate())}/${two(at.getMonth() + 1)}`;
     text(t('imageExpires', { time: expires }), 1176 + rows.length * 56 + 44, 28, '#7a5c1e', 600);
     const url = canvas.toDataURL('image/png');
     const name = `QR-thanh-toan-${payment.description || payment.amountVnd}.png`.replace(/[^\w.-]+/g, '-');
