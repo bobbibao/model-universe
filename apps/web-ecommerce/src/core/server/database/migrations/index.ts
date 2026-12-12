@@ -1785,4 +1785,17 @@ export const MIGRATIONS: Migration[] = [
             AND s.status NOT IN ('CREATED', 'AWAITING_PICKUP', 'CANCELLED'))`);
     },
   },
+  {
+    // The events behind migration 69 still said IN_TRANSIT, so the customer page showed "in transit" while the
+    // admin page said awaiting pickup. Relabel the acceptance events of waybills that are still at the shop.
+    name: '2026-12-12-70-superai-accepted-event-is-awaiting-pickup',
+    up: async ({ context }) => {
+      await context.sequelize.query(`
+        UPDATE order_shipment_event e SET status = 'AWAITING_PICKUP'
+        FROM order_shipment s
+        WHERE s.id = e."shipmentId" AND s.carrier = 'SUPERAI' AND s.mode = 'live'
+          AND s.status IN ('CREATED', 'AWAITING_PICKUP') AND e."actorUserId" IS NULL
+          AND e."carrierStatus" = '23' AND e.status = 'IN_TRANSIT'`);
+    },
+  },
 ];

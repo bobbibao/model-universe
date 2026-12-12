@@ -2919,7 +2919,7 @@
       "payNow": "Thanh toán online qua payOS"
     },
     "trackingStep": {
-      "CREATED": "Đã tạo đơn",
+      "CREATED": "Chờ lấy hàng",
       "PICKED_UP": "Đã lấy hàng",
       "IN_TRANSIT": "Đang vận chuyển",
       "OUT_FOR_DELIVERY": "Shipper đang giao",

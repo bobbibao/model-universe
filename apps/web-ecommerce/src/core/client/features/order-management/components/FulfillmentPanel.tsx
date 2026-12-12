@@ -488,8 +488,9 @@ export default function FulfillmentPanel({ order, onChange }: { order: Order; on
                 )}
                 {!!shipment.events?.length && (
                   <ol className="shipment-events">
-                    {[...shipment.events]
+                    {shipment.events
                       .filter((event) => event.applied)
+                      .filter((event, index, all) => event.status !== all[index - 1]?.status)
                       .reverse()
                       .map((event) => (
                         <li key={event.id}>

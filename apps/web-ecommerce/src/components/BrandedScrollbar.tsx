@@ -25,6 +25,82 @@ export default function BrandedScrollbar() {
     return () => cancelAnimationFrame(frame);
   }, [pathname]);
 
+  // Field report for a page that stays still under a wheel or swipe although it has room to scroll (seen after
+  // entering pages on some devices, never reproduced here): one report per page, layout facts only.
+  useEffect(() => {
+    const enteredAt = performance.now();
+    let reported = false;
+    let pending: ReturnType<typeof setTimeout> | undefined;
+    let moved = false;
+    const onScroll = () => {
+      moved = true;
+    };
+    const probe = (event: Event, down: boolean, x: number, y: number) => {
+      if (reported || pending) return;
+      const root = document.documentElement;
+      const room = down ? root.scrollHeight - innerHeight - scrollY : scrollY;
+      if (room < 40) return;
+      moved = false;
+      const before = scrollY;
+      pending = setTimeout(() => {
+        pending = undefined;
+        if (moved || scrollY !== before || reported) return;
+        reported = true;
+        const style = (node: Element) => {
+          const value = getComputedStyle(node);
+          return `${node.tagName.toLowerCase()}${node.id ? `#${node.id}` : ''}.${String(node.className).slice(0, 60)} ov=${value.overflowY} os=${value.overscrollBehaviorY} pe=${value.pointerEvents} ${node.scrollHeight}/${node.clientHeight}`;
+        };
+        const chain: string[] = [];
+        for (let node = document.elementFromPoint(x, y); node && chain.length < 10; node = node.parentElement)
+          chain.push(style(node));
+        void fetch('/api/diagnostics/stuck-scroll', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          keepalive: true,
+          body: JSON.stringify({
+            path: location.pathname,
+            input: event.type,
+            prevented: event.defaultPrevented,
+            sinceEnterMs: Math.round(performance.now() - enteredAt),
+            viewport: `${innerWidth}x${innerHeight}`,
+            scroll: `${scrollY}/${root.scrollHeight}`,
+            html: `${root.className} ${root.getAttribute('style') || ''} ${style(root)}`,
+            body: `${document.body.getAttribute('style') || ''} ${style(document.body)}`,
+            locked: pageScrollLocked(),
+            active: document.activeElement?.tagName,
+            dialogs: document.querySelectorAll('dialog[open], [aria-modal="true"], [inert]').length,
+            chain,
+          }),
+        }).catch(() => undefined);
+      }, 350);
+    };
+    const onWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && Math.abs(event.deltaY) > Math.abs(event.deltaX) && Math.abs(event.deltaY) >= 4)
+        probe(event, event.deltaY > 0, event.clientX, event.clientY);
+    };
+    let touch: { x: number; y: number } | undefined;
+    const onTouchStart = (event: TouchEvent) => {
+      touch = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : undefined;
+    };
+    const onTouchEnd = (event: TouchEvent) => {
+      const end = event.changedTouches[0];
+      if (touch && end && Math.abs(end.clientY - touch.y) > 60 && Math.abs(end.clientX - touch.x) < 40)
+        probe(event, end.clientY < touch.y, touch.x, touch.y);
+      touch = undefined;
+    };
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    return () => {
+      clearTimeout(pending);
+      document.removeEventListener('scroll', onScroll, true);
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchend', onTouchEnd);
+    };
+  }, [pathname]);
+
   useEffect(() => {
     const element = rail.current!;
     const handle = thumb.current!;

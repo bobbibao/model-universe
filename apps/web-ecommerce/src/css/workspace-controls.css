@@ -195,7 +195,8 @@ input:is([type='date'], [type='datetime-local'])::-webkit-calendar-picker-indica
   .admin-sidebar-scroll {
     scrollbar-color: transparent transparent;
   }
-  :is(*:hover, *:focus-within, [data-scrolling='true']) {
+  /* Never restyle the page scroller itself on hover (suspected in pages that would not scroll after entering). */
+  :is(*:hover, *:focus-within, [data-scrolling='true']):not(html, body) {
     scrollbar-color: var(--scroll-thumb) transparent;
   }
   .admin-sidebar-scroll:is(:hover, :focus-within, [data-scrolling='true']) {

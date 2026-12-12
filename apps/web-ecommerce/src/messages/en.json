@@ -2919,7 +2919,7 @@
       "payNow": "Pay online with payOS"
     },
     "trackingStep": {
-      "CREATED": "Created",
+      "CREATED": "Awaiting pickup",
       "PICKED_UP": "Picked up",
       "IN_TRANSIT": "In transit",
       "OUT_FOR_DELIVERY": "Courier delivering",
