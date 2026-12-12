@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 // Toggle rows deliberately stay open after selection, including while URL filters refresh.
@@ -26,7 +26,29 @@ export default function FilterMultiSelect({
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  // The menu opens under its trigger on the side the page's CSS picks; on a narrow screen that side can run past the
+  // edge (a filter in the right column of a phone), so the open menu is nudged back inside the screen.
+  useLayoutEffect(() => {
+    const element = menu.current;
+    if (!open || inline || !element) return;
+    const fit = () => {
+      element.style.translate = '';
+      const box = element.getBoundingClientRect();
+      const edge = 8;
+      const shift =
+        box.right > innerWidth - edge
+          ? Math.max(innerWidth - edge - box.right, edge - box.left)
+          : box.left < edge
+            ? edge - box.left
+            : 0;
+      if (shift) element.style.translate = `${Math.round(shift)}px 0`;
+    };
+    fit();
+    addEventListener('resize', fit);
+    return () => removeEventListener('resize', fit);
+  }, [open, inline]);
   useEffect(() => {
     if (!open || inline) return;
     const outside = (event: PointerEvent) => {
@@ -74,7 +96,7 @@ export default function FilterMultiSelect({
         </svg>
       </button>
       {open && (
-        <div className="filter-multi-menu" id={`${id}-options`} role="group" aria-labelledby={`${id}-label`}>
+        <div ref={menu} className="filter-multi-menu" id={`${id}-options`} role="group" aria-labelledby={`${id}-label`}>
           <div className="filter-multi-options">
             {[
               ...options,

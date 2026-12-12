@@ -1727,9 +1727,9 @@
 }
 .package-plan-parcels > li {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: center;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: start;
   padding: 10px;
   border-radius: 12px;
   background: #fafaf8;
@@ -1739,13 +1739,38 @@
   display: block;
   color: #606a7f;
   font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.package-plan-parcels .package-plan-why {
+  margin-top: 2px;
+  color: #8a93a3;
+  font-size: 11.5px;
 }
 .package-plan-parcels ul {
   margin-top: 4px;
   font-size: 12.5px;
 }
+/* On a phone the fee and the waybill take their own line under the parcel, so the parcel text keeps the width (a long
+   waybill code in a third column squeezed it to one word per line). */
 .package-plan-money {
-  text-align: right;
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+@media (min-width: 768px) {
+  .package-plan-parcels > li {
+    grid-template-columns: 72px minmax(0, 1fr) minmax(120px, max-content);
+    align-items: center;
+  }
+  .package-plan-money {
+    grid-column: auto;
+    display: block;
+    max-width: 220px;
+    text-align: right;
+  }
 }
 .parcel-topview {
   width: 72px;

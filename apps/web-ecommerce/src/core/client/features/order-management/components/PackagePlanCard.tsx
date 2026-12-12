@@ -157,7 +157,7 @@ export default function PackagePlanCard({
                   {t('weights', { actual: kg(parcel.actualWeightGram), billable: kg(parcel.billableWeightGram) })}
                 </small>
                 {/* Where the numbers come from, so staff can check them against the real parcel. */}
-                <small>
+                <small className="package-plan-why">
                   Cân thật = cân nặng đóng gói của sản phẩm + vỏ thùng · quy đổi thể tích theo kích thước ngoài thùng ={' '}
                   {kg(parcel.volumetricWeightGram)} · hãng tính theo số lớn hơn
                 </small>
