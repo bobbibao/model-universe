@@ -119,7 +119,10 @@ export default class AdminProductController extends ApiBaseController {
         groupByModel: req.query.groupByModel === 'true',
         categoryId: toInteger(req.query.categoryId),
         status: req.query.status as string | string[] | undefined,
-        stock: toInteger(req.query.stock),
+        stock: ([] as unknown[])
+          .concat(req.query.stock ?? [])
+          .map((value) => toInteger(value))
+          .filter((value): value is number => value !== undefined && value >= 0),
         sortKey: req.query.sort as string | undefined,
         sortDirection: req.query.direction as string | undefined,
         limit,

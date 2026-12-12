@@ -25,7 +25,7 @@ export interface AdminProductListParams {
   q?: string;
   categoryId?: number | '';
   status?: string | string[];
-  stock?: number | '';
+  stock?: string[];
   page?: number;
   per_page?: number;
   sort?: string;

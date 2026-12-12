@@ -67,8 +67,8 @@ export interface ProductListQuery {
   featured?: boolean;
   channel?: string;
   status?: string | string[];
-  // Admin listing: only listings with exactly this many units in stock.
-  stock?: number;
+  // Admin listing: only listings with exactly one of these numbers of units in stock.
+  stock?: number[];
   groupByModel?: boolean;
   sort?: string;
   limit: number;
@@ -547,9 +547,9 @@ export default class ProductService implements BaseServiceInterface<ProductModel
     });
     // The quantities the stock filter offers: every stock level present under the other filters.
     const stockLevels = [...new Set(inStatus.map((row) => row.stock))].sort((a, b) => a - b);
-    const stockFilter = Number.isSafeInteger(query.stock) && query.stock! >= 0 ? query.stock! : null;
-    if (stockFilter !== null) status.push({ stock: stockFilter });
-    const matched = stockFilter === null ? inStatus : inStatus.filter((row) => row.stock === stockFilter);
+    const stockFilter = (query.stock ?? []).filter((value) => Number.isSafeInteger(value) && value >= 0);
+    if (stockFilter.length) status.push({ stock: stockFilter });
+    const matched = stockFilter.length ? inStatus.filter((row) => stockFilter.includes(row.stock)) : inStatus;
     const summary = {
       models: new Set(
         matched.map((row) =>

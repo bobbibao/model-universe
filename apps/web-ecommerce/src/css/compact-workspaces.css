@@ -456,30 +456,6 @@ html:has(.compact-admin-product-page, .compact-admin-catalog-page, .compact-admi
   flex: 0 0 155px;
   width: 155px;
 }
-/* Rarely used filters (status, stock quantity): plain text-sized selects, quiet until set. */
-.catalog-workspace .admin-table-actions select.catalog-quiet-filter {
-  flex: 0 0 136px;
-  width: 136px;
-  height: 36px;
-  padding: 0 26px 0 10px;
-  border: 1px solid var(--admin-line);
-  border-radius: 7px;
-  background-color: transparent;
-  color: var(--admin-muted);
-  font-size: 12px;
-  cursor: pointer;
-}
-.catalog-workspace .admin-table-actions select.catalog-quiet-filter + select.catalog-quiet-filter {
-  flex-basis: 128px;
-  width: 128px;
-}
-.catalog-workspace .admin-table-actions select.catalog-quiet-filter:hover {
-  color: var(--admin-ink);
-}
-.catalog-workspace .admin-table-actions select.catalog-quiet-filter:has(option:checked:not([value=''])) {
-  color: var(--admin-ink);
-  border-color: var(--admin-accent);
-}
 .catalog-create-button {
   display: inline-flex;
   justify-content: center;
