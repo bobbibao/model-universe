@@ -17,8 +17,8 @@ interface Alert {
   deliveries: { id: number; channel: string; status: string; lastError: string | null; attemptCount: number }[];
 }
 
-// Shop alerts (new deposit orders, waybills, failed deliveries, appointment changes). Without a permitted Zalo
-// integration this list is where staff read them and forward them by hand.
+// Shop alerts (new deposit orders, waybills, failed deliveries, appointment changes). Each one also goes to
+// the Telegram group of its topic; this list keeps them all.
 export default function AlertsWorkspace() {
   const t = useTranslations('fulfillment.notices');
   const [status, setStatus] = useState<'open' | 'resolved' | 'all'>('open');

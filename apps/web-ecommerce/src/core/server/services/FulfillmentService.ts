@@ -48,7 +48,7 @@ const whole = (value: unknown, field: string, min = 0, max = 2_000_000_000) => {
 const goodsValueVnd = (order: OrderModel) =>
   Math.max(0, order.total - (order.shippingFee || 0) + (order.shippingDiscountVnd || 0));
 
-// Customer-visible statuses that get a website notice; EMAIL_STATUSES also get an email (and Zalo ZNS when set up).
+// Customer-visible statuses that get a website notice; EMAIL_STATUSES also get an email.
 const CUSTOMER_EVENT_KINDS: Partial<Record<ShipmentStatus, string>> = {
   PICKED_UP: 'order_shipment_picked_up',
   IN_TRANSIT: 'order_shipment_in_transit',
@@ -791,13 +791,6 @@ export default class FulfillmentService {
             dedupeKey: `shipment:${shipment.id}:created-customer`,
             details: { orderCode: facts.orderCode, ...info },
             email: Messages.emailShipmentCreated(facts.orderCode, facts.customerName, info),
-            zns: {
-              phone: order.phone,
-              event: 'created',
-              orderCode: facts.orderCode,
-              trackingNumber: code,
-              statusText: info.status,
-            },
           },
           transaction,
         );
@@ -1108,15 +1101,6 @@ export default class FulfillmentService {
                   trackingUrl,
                   input.reason,
                 )
-              : null,
-            zns: EMAIL_STATUSES.includes(input.status)
-              ? {
-                  phone: order.phone,
-                  event: input.status,
-                  orderCode: facts.orderCode,
-                  trackingNumber: code,
-                  statusText,
-                }
               : null,
           },
           transaction,

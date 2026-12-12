@@ -28,7 +28,6 @@ import CustomerNotificationService from './src/core/server/services/CustomerNoti
 import { assertMarketingConfig } from './src/core/server/services/marketing/platforms';
 import { assertSessionConfiguration } from './src/shared/server/utils/StartupValidation';
 import { assertSuperAiConfig } from './src/core/server/services/delivery/SuperAiClient';
-import { assertZaloConfig } from './src/core/server/services/delivery/ZaloClient';
 import VoucherService from './src/core/server/services/VoucherService';
 import PromotionService from './src/core/server/services/PromotionService';
 import NotificationDispatchService from './src/core/server/services/NotificationDispatchService';
@@ -53,7 +52,6 @@ app
     // Next loads .env during preparation; validate the effective runtime configuration before accepting traffic.
     assertMarketingConfig();
     assertSuperAiConfig();
-    assertZaloConfig();
     assertSessionConfiguration(process.env);
     await initializeApiRoutes();
     // initialize the manager database connection

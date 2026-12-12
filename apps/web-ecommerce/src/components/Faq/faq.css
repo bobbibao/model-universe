@@ -166,7 +166,7 @@
   overflow: hidden;
 }
 
-/* "Still looking?" beside or under a list: a navy card, the Zalo button first, then the call, then the contact page. */
+/* "Still looking?" beside or under a list: a navy card, the Telegram button first, then the call, then the contact page. */
 .faq-help {
   padding: 24px;
   border-radius: var(--mu-r-card);

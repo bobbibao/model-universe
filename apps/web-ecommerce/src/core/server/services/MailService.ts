@@ -22,7 +22,7 @@ const vnDayStart = (instant: Date) => {
 };
 
 // Which address a message comes from: order emails (confirmations, shipping, refunds and order alerts) can use their
-// own mailbox, e.g. "Model Universe – Đơn hàng <donhang@modeluniverse.vn>" (SMTP_FROM_ORDERS, with SMTP_ORDERS_USER and
+// own mailbox, e.g. "Model Universe <donhang@modeluniverse.vn>" (SMTP_FROM_ORDERS, with SMTP_ORDERS_USER and
 // SMTP_ORDERS_PASS when it logs in separately); everything else comes from SMTP_FROM. Replies go to SMTP_REPLY_TO.
 export type MailCategory = 'general' | 'orders';
 

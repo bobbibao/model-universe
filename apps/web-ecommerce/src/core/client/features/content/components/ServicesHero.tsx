@@ -9,7 +9,7 @@ import { CONTACT } from '@/shared/contact-channels';
 import type { ShowcasePhoto } from '@/shared/types/showcase';
 
 // The first screen of /services: where the shop takes kits in, what it does in one line, the two fastest ways in (a
-// buyback quote, or a question on Zalo), and three real kits photographed in the shop. The words rise once on load
+// buyback quote, or a question on Telegram), and three real kits photographed in the shop. The words rise once on load
 // and the photos settle; nothing loops. The figures, the services and the visit follow in their own sections.
 export default function ServicesHero({ photos }: { photos: ShowcasePhoto[] }) {
   const g = useTranslations('serviceGuide');
@@ -28,8 +28,8 @@ export default function ServicesHero({ photos }: { photos: ShowcasePhoto[] }) {
               {g('heroPrimary')}
               <AdminIcon name="arrow" size={18} />
             </Link>
-            <a className="svx-button is-outline" href={CONTACT.zalo} target="_blank" rel="noopener noreferrer">
-              <ContactIcon name="zalo" size={22} />
+            <a className="svx-button is-outline" href={CONTACT.telegram} target="_blank" rel="noopener noreferrer">
+              <ContactIcon name="telegram" size={22} />
               {g('heroSecondary')}
             </a>
           </div>

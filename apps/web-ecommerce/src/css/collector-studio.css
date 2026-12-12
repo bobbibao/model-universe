@@ -1750,7 +1750,7 @@ body:has(.mu-shell) .agent-send {
   padding-block: 32px 64px;
 }
 
-/* Quick Direct Contact Channels (Hotline, Zalo, Messenger) */
+/* Quick Direct Contact Channels (Hotline, Telegram, Messenger) */
 .studio-contact-channels {
   display: flex;
   flex-direction: column;
@@ -1793,7 +1793,7 @@ body:has(.mu-shell) .agent-send {
   color: #16a34a;
   border: 1px solid #dcfce7;
 }
-.studio-channel-card.is-zalo .channel-icon-wrap,
+.studio-channel-card.is-telegram .channel-icon-wrap,
 .studio-channel-card.is-messenger .channel-icon-wrap {
   background: transparent;
   border: none;
@@ -1859,12 +1859,12 @@ a.channel-value:hover {
   border-color: #86efac;
   color: #166534;
 }
-.studio-channel-card.is-zalo .channel-action-btn {
+.studio-channel-card.is-telegram .channel-action-btn {
   background: #eff6ff;
   border-color: #bfdbfe;
   color: #1d4ed8;
 }
-.studio-channel-card.is-zalo:hover .channel-action-btn {
+.studio-channel-card.is-telegram:hover .channel-action-btn {
   background: #dbeafe;
   border-color: #93c5fd;
   color: #1e40af;

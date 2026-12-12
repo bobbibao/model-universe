@@ -1,9 +1,10 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
 
-export type DeliveryChannel = 'email' | 'zalo' | 'zns' | 'telegram';
+// 'zalo' and 'zns' rows from before 2026-12-12 remain in the table; nothing creates or sends them any more.
+export type DeliveryChannel = 'email' | 'telegram' | 'zalo' | 'zns';
 export type DeliveryStatus = 'pending' | 'sent' | 'failed' | 'skipped' | 'cancelled';
 
-// One outbound message (an email to a customer, a Zalo message to the shop) for a customer notification or an admin
+// One outbound message (an email to a customer, a Telegram message to the shop) for a customer notification or an admin
 // alert. Created pending inside the business transaction and sent after it commits; failures retry a limited number
 // of times (NotificationDispatchService).
 @Table({

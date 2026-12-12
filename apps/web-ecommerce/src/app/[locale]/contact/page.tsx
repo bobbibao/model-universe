@@ -14,8 +14,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: '/contact',
     title: en ? 'Contact and Directions – Model Universe, Ho Chi Minh City' : 'Liên Hệ & Địa Chỉ Shop Mô Hình Gò Vấp, TP.HCM',
     description: en
-      ? 'Contact Model Universe: hotline/Zalo 0373 725 104, 730/126 Le Duc Tho, An Hoi Dong (Go Vap), Ho Chi Minh City. Kit advice and quotes for buyback, trades, pawn loans and assembly.'
-      : 'Liên hệ Model Universe: hotline/Zalo 0373 725 104, 730/126 Lê Đức Thọ, An Hội Đông (Gò Vấp), TP.HCM. Tư vấn chọn mô hình, báo giá thu mua, trade, cầm cố và lắp ráp.',
+      ? 'Contact Model Universe: hotline/Telegram 0373 725 104, 730/126 Le Duc Tho, An Hoi Dong (Go Vap), Ho Chi Minh City. Kit advice and quotes for buyback, trades, pawn loans and assembly.'
+      : 'Liên hệ Model Universe: hotline/Telegram 0373 725 104, 730/126 Lê Đức Thọ, An Hội Đông (Gò Vấp), TP.HCM. Tư vấn chọn mô hình, báo giá thu mua, trade, cầm cố và lắp ráp.',
     keywords: en ? undefined : ['liên hệ model universe', 'địa chỉ shop mô hình', 'shop mô hình gò vấp', 'shop gundam tphcm', 'shop mô hình lê đức thọ'],
   });
 }

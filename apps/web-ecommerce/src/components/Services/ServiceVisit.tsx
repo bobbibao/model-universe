@@ -6,7 +6,7 @@ import ContactIcon from '@/components/Contact/ContactIcon';
 import { CONTACT } from '@/shared/contact-channels';
 
 // Where to bring a kit, on one card: the showroom's address (a link to the map), its hours and phone, and the three
-// ways there (directions, a message on Zalo, a call).
+// ways there (directions, a message on Telegram, a call).
 export default function ServiceVisit() {
   const g = useTranslations('serviceGuide');
   return (
@@ -43,9 +43,9 @@ export default function ServiceVisit() {
           {g('visitDirections')}
           <AdminIcon name="arrow" size={18} />
         </a>
-        <a className="svx-button is-outline" href={CONTACT.zalo} target="_blank" rel="noopener noreferrer">
-          <ContactIcon name="zalo" size={22} />
-          {g('guestZalo')}
+        <a className="svx-button is-outline" href={CONTACT.telegram} target="_blank" rel="noopener noreferrer">
+          <ContactIcon name="telegram" size={22} />
+          {g('guestTelegram')}
         </a>
         <a className="svx-button is-outline" href={CONTACT.tel}>
           <ContactIcon name="phone" size={18} />

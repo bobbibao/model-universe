@@ -23,8 +23,8 @@ export default function StoreFooter() {
             <BrandLogo className="sf-brand" />
             <p>{t('description')}</p>
             <div className="sf-socials">
-              <a href={CONTACT.zalo} {...external} aria-label="Zalo">
-                <ContactIcon name="zalo" size={34} />
+              <a href={CONTACT.telegram} {...external} aria-label="Telegram">
+                <ContactIcon name="telegram" size={34} />
               </a>
               <a href={CONTACT.messenger} {...external} aria-label="Messenger">
                 <ContactIcon name="messenger" size={34} />

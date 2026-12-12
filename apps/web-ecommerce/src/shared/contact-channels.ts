@@ -7,7 +7,8 @@ export const CONTACT = {
   phone: '+84373725104',
   phoneDisplay: '0373 725 104',
   tel: `tel:+84${PHONE_DIGITS.slice(1)}`,
-  zalo: `https://zalo.me/${PHONE_DIGITS}`,
+  // A Telegram chat with the shop's phone number (t.me/+<international number>).
+  telegram: `https://t.me/+84${PHONE_DIGITS.slice(1)}`,
   facebook: 'https://www.facebook.com/modeluniverse.vn',
   messenger: 'https://m.me/modeluniverse.vn',
   tiktok: 'https://www.tiktok.com/@model.universe.c',
@@ -22,5 +23,5 @@ export const CONTACT = {
   hours: '08:00 – 22:00',
 } as const;
 
-// Messenger opens the conversation with this text typed in (m.me supports ?text=); Zalo links cannot carry text.
+// Messenger opens the conversation with this text typed in (m.me supports ?text=).
 export const messengerWithText = (text: string) => `${CONTACT.messenger}?text=${encodeURIComponent(text)}`;

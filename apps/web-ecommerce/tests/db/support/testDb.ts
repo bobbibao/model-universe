@@ -30,8 +30,6 @@ export const useTestDatabase = (): void => {
     PAYOS_PAYOUT_CHECKSUM_KEY: '',
     GOOGLE_CLIENT_ID: '',
     GOOGLE_CLIENT_SECRET: '',
-    ZALO_MODE: 'off',
-    ZALO_ZNS_ACCESS_TOKEN: '',
     SMTP_HOST: '',
   });
 };

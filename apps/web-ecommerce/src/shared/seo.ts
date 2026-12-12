@@ -50,7 +50,7 @@ export const BUSINESS = {
   locality: CONTACT.locality,
   region: CONTACT.region,
   country: 'VN',
-  socials: [CONTACT.facebook, CONTACT.tiktok, CONTACT.zalo],
+  socials: [CONTACT.facebook, CONTACT.tiktok, CONTACT.telegram],
 } as const;
 
 export const isEnglish = (locale: string) => locale === 'en';

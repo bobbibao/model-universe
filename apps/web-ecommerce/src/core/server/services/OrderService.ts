@@ -1012,7 +1012,7 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
         { orderId, actorUserId, kind, amountVnd, externalReference, reason },
         { transaction },
       );
-      // The order is confirmed once its deposit is verified: tell the shop (Zalo/admin alert) and the customer.
+      // The order is confirmed once its deposit is verified: tell the shop (Telegram/admin alert) and the customer.
       // A paid checkout's payment is announced with its order (announcePaidCheckoutOrder), not a second time here.
       if (kind === 'receipt' && !options.atPlacement) await new FulfillmentNotices().depositConfirmed(order, transaction);
     };

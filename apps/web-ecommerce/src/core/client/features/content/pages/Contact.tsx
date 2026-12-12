@@ -99,10 +99,10 @@ const Contact = () => {
       note: CONTACT.phoneDisplay,
     },
     {
-      key: 'zalo',
-      href: CONTACT.zalo,
-      icon: <ContactIcon name="zalo" size={44} />,
-      title: c('chatZalo'),
+      key: 'telegram',
+      href: CONTACT.telegram,
+      icon: <ContactIcon name="telegram" size={44} />,
+      title: c('chatTelegram'),
       note: c('fastestReply'),
       external: true,
     },
@@ -189,8 +189,8 @@ const Contact = () => {
             </span>
             <h3>{c('topicAdviceTitle')}</h3>
             <p>{c('topicAdviceText')}</p>
-            <a className="ch-topic-link" href={CONTACT.zalo} {...external}>
-              {c('chatZalo')} →
+            <a className="ch-topic-link" href={CONTACT.telegram} {...external}>
+              {c('chatTelegram')} →
             </a>
           </article>
           <article className="ch-topic">

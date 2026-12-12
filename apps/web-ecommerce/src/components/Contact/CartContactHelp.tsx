@@ -18,9 +18,9 @@ export default function CartContactHelp() {
           </span>
           {c('call')}
         </a>
-        <a className="ch-pill" href={CONTACT.zalo} target="_blank" rel="noopener noreferrer">
-          <ContactIcon name="zalo" size={28} />
-          {c('zalo')}
+        <a className="ch-pill" href={CONTACT.telegram} target="_blank" rel="noopener noreferrer">
+          <ContactIcon name="telegram" size={28} />
+          {c('telegram')}
         </a>
       </div>
     </div>

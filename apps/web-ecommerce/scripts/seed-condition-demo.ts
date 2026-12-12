@@ -12,8 +12,6 @@ Object.assign(process.env, {
   SEED_DATA: 'false',
   DROP_TABLES: 'false',
   SMTP_HOST: '',
-  ZALO_MODE: 'off',
-  ZALO_ZNS_ACCESS_TOKEN: '',
   PAYOS_CLIENT_ID: '',
   PAYOS_API_KEY: '',
   PAYOS_CHECKSUM_KEY: '',

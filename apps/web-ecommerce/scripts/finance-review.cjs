@@ -109,8 +109,6 @@ async function main() {
     SUPERAI_TOKEN: '',
     SUPERAI_ORDER_MODE: 'simulate',
     SMTP_HOST: '',
-    ZALO_MODE: 'off',
-    ZALO_ZNS_ACCESS_TOKEN: '',
     AGENT_API_TOKEN: '',
     AGENT_ACTOR_SECRET: '',
     AGENT_SERVER_URL: '',

@@ -7,7 +7,7 @@ import NoticeRow from '@/core/client/features/pricing/NoticeRow';
 
 const FIRST = 5;
 
-// Every notice this order produced, oldest first, one row each: shop alerts (Telegram, Zalo or the admin list) with
+// Every notice this order produced, oldest first, one row each: shop alerts (Telegram or the admin list) with
 // their text folded, and the customer's website/email messages with read state; failed deliveries can be sent again.
 export default function OrderNotices({ order }: { order: Order }) {
   const t = useTranslations('fulfillment.notices'),

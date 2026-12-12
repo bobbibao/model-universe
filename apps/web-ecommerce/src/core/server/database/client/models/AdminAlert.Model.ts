@@ -3,11 +3,11 @@ import { Column, DataType, Model, Table } from 'sequelize-typescript';
 export type AdminAlertKind =
   | 'contact_received'
   | 'service_condition_proposal'
-  | 'meeting_order_deposited' // ZALO-01
-  | 'cod_order_deposited' // ZALO-02
-  | 'shipment_created' // ZALO-03
-  | 'shipment_failed' // ZALO-04
-  | 'delivery_failed' // ZALO-05
+  | 'meeting_order_deposited'
+  | 'cod_order_deposited'
+  | 'shipment_created'
+  | 'shipment_failed'
+  | 'delivery_failed'
   | 'pack_discrepancy' // the carrier weighed a parcel well above its package plan
   | 'meeting_change_requested'
   | 'payment_problem'
@@ -23,9 +23,8 @@ export type AdminAlertKind =
   | 'review_posted' // a customer reviewed a product
   | 'reservation_placed'; // a customer reserved an item
 
-// An operational alert for the shop's staff about one order. It is always visible in the admin (the fallback the
-// specification requires when no Zalo integration is permitted); Zalo deliveries are recorded per attempt in
-// notification_delivery and can be retried.
+// An operational alert for the shop's staff. It is always visible in the admin; its Telegram (and email) deliveries
+// are recorded per attempt in notification_delivery and can be retried.
 @Table({
   tableName: 'admin_alert',
   indexes: [{ unique: true, fields: ['dedupeKey'] }, { fields: ['status', 'createdAt'] }],

@@ -10,7 +10,7 @@ import { toInteger } from '../../shared/server/utils/ValidationUtils';
 import HttpError from '../../shared/server/utils/HttpError';
 
 // Pricing calculator and voucher simulation, approved prices and cost profiles, the nightly promotion reconciliation,
-// and the shop's operational alerts (the Zalo fallback).
+// and the shop's operational alerts (Telegram and the admin list).
 @Controller('/admin/pricing')
 export default class AdminPricingController extends ApiBaseController {
   private vouchers = new VoucherService();

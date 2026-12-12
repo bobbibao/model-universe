@@ -36,7 +36,7 @@ export default class FulfillmentNotices {
     return requested ? `${requested.date} (${requested.slot.replace('-', 'h–')}h)` : '';
   }
 
-  // ZALO-01/02 for the shop, and the deposit confirmation for the customer (website + email).
+  // The deposit alert for the shop, and the deposit confirmation for the customer (website + email).
   async depositConfirmed(order: OrderModel, transaction: Transaction) {
     if (!order.fulfillmentMethod) return;
     const facts = await this.facts(order, transaction);

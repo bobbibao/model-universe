@@ -15,9 +15,10 @@ import {
   type TelegramTopic,
 } from './delivery/TelegramClient';
 import { adminOrderUrl } from './delivery/Messages';
-import { sendZaloText, sendZns, zaloMode, zaloRecipients, znsEnabled, znsPhone } from './delivery/ZaloClient';
 
 export const MAX_DELIVERY_ATTEMPTS = 3;
+// Deliveries staff see; rows of the removed Zalo channels stay in the table but are not shown.
+const SHOWN_CHANNELS = ['email', 'telegram'];
 
 export interface CustomerMessage {
   availableAt?: Date;
@@ -28,8 +29,6 @@ export interface CustomerMessage {
   dedupeKey: string;
   details: Record<string, unknown>;
   email?: { subject: string; body: string } | null;
-  // A Zalo ZNS message to the customer's phone (shipping updates), when ZNS is configured.
-  zns?: { phone: string; event: string; orderCode: string; trackingNumber: string; statusText: string } | null;
 }
 
 export interface AdminMessage {
@@ -71,7 +70,7 @@ export const TELEGRAM_KINDS = (Object.keys(ALERT_TOPICS) as AdminAlertKind[]).fi
   (kind) => ALERT_TOPICS[kind] === 'orders',
 );
 
-// The website inbox (always), the customer's email and the shop's Zalo/admin alerts. Rows are created inside the
+// The website inbox (always), the customer's email and the shop's Telegram/admin alerts. Rows are created inside the
 // business transaction, so a rolled-back change notifies nobody; messages go out after it commits (`dispatch`), and
 // failures are retried a few times by the background job without touching the order.
 export default class NotificationDispatchService {
@@ -93,24 +92,6 @@ export default class NotificationDispatchService {
       transaction,
     });
     if (!created) return row;
-    const phone = message.zns && znsEnabled() ? znsPhone(message.zns.phone) : null;
-    if (phone && message.zns)
-      await NotificationDeliveryModel.create(
-        {
-          channel: 'zns',
-          scheduledAt: message.availableAt || new Date(),
-          sourceType: 'customer_notification',
-          sourceId: row.id,
-          recipient: phone,
-          subject: `${message.zns.orderCode}:${message.zns.event}`,
-          body: JSON.stringify({
-            order_code: message.zns.orderCode,
-            tracking_code: message.zns.trackingNumber,
-            status: message.zns.statusText,
-          }),
-        },
-        { transaction },
-      );
     // `email: null` means website only: recorded as skipped so the email bridge (CommerceEmailService) does not send a
     // generic email for it. Leaving `email` out keeps the bridge's generic email.
     if (message.email === null) {
@@ -176,20 +157,6 @@ export default class NotificationDispatchService {
         { transaction },
       );
     }
-    const recipients = zaloMode() === 'live' ? zaloRecipients() : ['admin-alert-list'];
-    for (const recipient of recipients)
-      await NotificationDeliveryModel.create(
-        {
-          channel: 'zalo',
-          scheduledAt: new Date(),
-          sourceType: 'admin_alert',
-          sourceId: alert.id,
-          recipient,
-          subject: message.title,
-          body: `${message.title}\n${message.content}`,
-        },
-        { transaction },
-      );
     return alert;
   }
 
@@ -254,12 +221,12 @@ export default class NotificationDispatchService {
         );
         return;
       }
-      const result =
-        row.channel === 'telegram'
-          ? await sendTelegram(JSON.parse(row.body) as Record<string, unknown>)
-          : row.channel === 'zns'
-          ? await sendZns(row.recipient, JSON.parse(row.body) as Record<string, string>, `delivery-${row.id}`)
-          : await sendZaloText(row.recipient, row.body);
+      // Zalo (shop messages and ZNS) was removed on 2026-12-12; rows queued before that are never sent.
+      if (row.channel !== 'telegram') {
+        await row.update({ status: 'cancelled', attemptCount, lastError: 'Channel removed' }, { transaction });
+        return;
+      }
+      const result = await sendTelegram(JSON.parse(row.body) as Record<string, unknown>);
       await row.update(
         {
           status: result.status,
@@ -292,7 +259,11 @@ export default class NotificationDispatchService {
       limit: 100,
     });
     const deliveries = await NotificationDeliveryModel.findAll({
-      where: { sourceType: 'admin_alert', sourceId: { [Op.in]: alerts.map((alert) => alert.id) } },
+      where: {
+        sourceType: 'admin_alert',
+        sourceId: { [Op.in]: alerts.map((alert) => alert.id) },
+        channel: { [Op.in]: SHOWN_CHANNELS },
+      },
       attributes: { exclude: ['body'] },
       order: [['id', 'ASC']],
     });
@@ -329,6 +300,7 @@ export default class NotificationDispatchService {
     ]);
     const deliveries = await NotificationDeliveryModel.findAll({
       where: {
+        channel: { [Op.in]: SHOWN_CHANNELS },
         [Op.or]: [
           { sourceType: 'admin_alert', sourceId: { [Op.in]: alerts.map((row) => row.id) } },
           { sourceType: 'customer_notification', sourceId: { [Op.in]: notifications.map((row) => row.id) } },

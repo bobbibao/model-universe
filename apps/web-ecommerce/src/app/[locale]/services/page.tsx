@@ -18,8 +18,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? 'Model Kit Services: Buyback, Trade, Pawn and Assembly'
       : 'Dịch Vụ Mô Hình: Thu Mua, Trade, Cầm Cố, Lắp Ráp',
     description: en
-      ? 'Model kit services at Model Universe, Ho Chi Minh City: buyback of Gunpla, mecha and Chinese kits, trades, pawn loans, holds and assembly help. Quick quotes on Zalo.'
-      : 'Dịch vụ mô hình tại Model Universe (Gò Vấp, TP.HCM): thu mua mô hình Gunpla, Mecha, kit Trung Quốc, trade đổi mô hình, cầm cố theo thỏa thuận, giữ hàng và hỗ trợ lắp ráp. Báo giá nhanh qua Zalo.',
+      ? 'Model kit services at Model Universe, Ho Chi Minh City: buyback of Gunpla, mecha and Chinese kits, trades, pawn loans, holds and assembly help. Quick quotes on Telegram.'
+      : 'Dịch vụ mô hình tại Model Universe (Gò Vấp, TP.HCM): thu mua mô hình Gunpla, Mecha, kit Trung Quốc, trade đổi mô hình, cầm cố theo thỏa thuận, giữ hàng và hỗ trợ lắp ráp. Báo giá nhanh qua Telegram.',
     keywords: en
       ? undefined
       : [

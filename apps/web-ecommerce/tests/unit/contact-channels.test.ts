@@ -15,8 +15,8 @@ describe('contact channels', () => {
     expect(BUSINESS.phone).toBe(CONTACT.phone);
     expect(BUSINESS.email).toBe(CONTACT.email);
     expect(CONTACT.tel).toBe(`tel:${CONTACT.phone}`);
-    expect(CONTACT.zalo).toBe(`https://zalo.me/0${CONTACT.phone.slice(3)}`);
-    expect(BUSINESS.socials).toEqual([CONTACT.facebook, CONTACT.tiktok, CONTACT.zalo]);
+    expect(CONTACT.telegram).toBe(`https://t.me/${CONTACT.phone}`);
+    expect(BUSINESS.socials).toEqual([CONTACT.facebook, CONTACT.tiktok, CONTACT.telegram]);
   });
 
   it('pre-fills Messenger with an encoded message', () => {

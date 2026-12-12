@@ -18,8 +18,6 @@ Object.assign(process.env, {
   PAYOS_CHECKSUM_KEY: '',
   SUPERAI_TOKEN: '',
   SUPERAI_ORDER_MODE: 'simulate',
-  ZALO_MODE: 'off',
-  ZALO_ZNS_ACCESS_TOKEN: '',
   LOG_LEVEL: 'error',
 });
 async function main() {

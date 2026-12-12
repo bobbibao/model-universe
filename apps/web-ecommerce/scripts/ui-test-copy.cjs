@@ -88,7 +88,6 @@ function credentials() {
     // Never alert the real staff group from test data.
     'TELEGRAM_BOT_TOKEN',
     'TELEGRAM_CHAT_ID',
-    'ZALO_OA_ACCESS_TOKEN',
   ];
   const env = {
     ...process.env,
