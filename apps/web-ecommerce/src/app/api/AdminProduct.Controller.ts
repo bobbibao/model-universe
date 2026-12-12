@@ -148,11 +148,8 @@ export default class AdminProductController extends ApiBaseController {
   async bulkAdjustStock(req: Request, res: Response) {
     try {
       if (!req.user) throw HttpError.unauthorized();
-      return this.sendSuccess(
-        res,
-        await new StockAdjustmentService().adjustMany(req.user.id, req.body ?? {}),
-        'Đã điều chỉnh tồn kho.',
-      );
+      // No server message: the catalog states how many products changed.
+      return this.sendSuccess(res, await new StockAdjustmentService().adjustMany(req.user.id, req.body ?? {}));
     } catch (error) {
       return this.handleError(res, error, 'Bulk adjust stock');
     }
