@@ -34,6 +34,7 @@ import NotificationDispatchService from './src/core/server/services/Notification
 import OrderSyncService from './src/core/server/services/OrderSyncService';
 import LoyaltyService from './src/core/server/services/LoyaltyService';
 import PromotionReconciliationService from './src/core/server/services/PromotionReconciliationService';
+import CatalogHealthService from './src/core/server/services/CatalogHealthService';
 
 if (!process.env.NEXT_MANUAL_SIG_HANDLE) {
   process.on('SIGTERM', () => process.exit(0));
@@ -124,6 +125,7 @@ app
     const promotions = new PromotionService();
     const loyalty = new LoyaltyService();
     const reconciliation = new PromotionReconciliationService();
+    const catalogHealth = new CatalogHealthService();
     const remind = () =>
       Promise.allSettled([
         sales.runWeekly(),
@@ -138,11 +140,12 @@ app
         promotions.ensureStandingOffers(),
         loyalty.creditMatured(),
         reconciliation.run(),
+        catalogHealth.run(),
       ]).then((results) => {
         results.forEach((result, index) => {
           if (result.status === 'rejected')
             Logger.ERROR(
-              `${['Weekly sale', 'Reservation', 'Pawn', 'Restock', 'Voucher expiry', 'Notification delivery', 'Refund', 'Order sync', 'Voucher drops', 'Loyalty points', 'Promotion reconciliation'][index]} jobs failed:`,
+              `${['Weekly sale', 'Reservation', 'Pawn', 'Restock', 'Voucher expiry', 'Notification delivery', 'Refund', 'Order sync', 'Voucher drops', 'Loyalty points', 'Promotion reconciliation', 'Catalog health'][index]} jobs failed:`,
               result.reason,
             );
         });

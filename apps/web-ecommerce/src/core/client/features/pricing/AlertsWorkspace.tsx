@@ -9,6 +9,7 @@ import NoticeRow from './NoticeRow';
 interface Alert {
   id: number;
   kind: string;
+  dedupeKey: string;
   orderId: number | null;
   title: string;
   content: string;
@@ -72,6 +73,11 @@ export default function AlertsWorkspace() {
                 {alert.orderId && (
                   <Link className="underline" href={`/admin/orders/${alert.orderId}`}>
                     {t('openOrder')}
+                  </Link>
+                )}
+                {alert.kind === 'catalog_issue' && /^catalog_issue:\d+$/.test(alert.dedupeKey) && (
+                  <Link className="underline" href={`/admin/products/${alert.dedupeKey.split(':')[1]}`}>
+                    {t('openProduct')}
                   </Link>
                 )}
                 {alert.status === 'open' && (

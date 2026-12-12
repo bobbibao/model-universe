@@ -300,7 +300,7 @@ export default class CommerceEmailService {
     const alerts = await db.query<{ id: number }>(
       // Routine alerts (a waybill the shop just created, a new product review) and technical errors customers hit go to
       // Telegram and the admin alerts page only, never email (owner request 2026-12-13).
-      `SELECT a.id FROM admin_alert a WHERE a."createdAt">=:since AND a.kind NOT IN ('shipment_created', 'review_posted', 'system_error') AND NOT EXISTS
+      `SELECT a.id FROM admin_alert a WHERE a."createdAt">=:since AND a.kind NOT IN ('shipment_created', 'review_posted', 'system_error', 'catalog_issue') AND NOT EXISTS
        (SELECT 1 FROM notification_delivery d WHERE d.channel='email' AND d."sourceType"='admin_alert' AND d."sourceId"=a.id)
        ORDER BY a.id LIMIT 100`,
       { replacements: { since }, type: QueryTypes.SELECT },

@@ -13,6 +13,15 @@ import StockAdjustmentService from '../../core/server/services/catalog/StockAdju
 import { parsePagination, toPaginatedPayload } from '../../shared/server/utils/PaginationUtils';
 import { toInteger } from '../../shared/server/utils/ValidationUtils';
 import SocialOverlayService from '../../core/server/services/catalog/SocialOverlayService';
+import CatalogHealthService from '../../core/server/services/CatalogHealthService';
+
+// Product edits re-check the edited products' data at once (admin alerts page), in the background.
+const catalogHealth = new CatalogHealthService();
+const bodyIds = (body: unknown, key: 'items') =>
+  ([] as unknown[])
+    .concat((body as Record<string, unknown> | undefined)?.[key] ?? [])
+    .map((entry) => toInteger(typeof entry === 'object' && entry ? (entry as { id?: unknown }).id : entry))
+    .filter((id): id is number => !!id && id > 0);
 
 const parseId = (value: string): number => {
   const id = toInteger(value);
@@ -91,11 +100,10 @@ export default class AdminProductController extends ApiBaseController {
   async adjustStock(req: Request, res: Response) {
     try {
       if (!req.user) throw HttpError.unauthorized();
-      return this.sendSuccess(
-        res,
-        await new StockAdjustmentService().adjust(req.user.id, parseId(req.params.id), req.body ?? {}),
-        'Đã điều chỉnh tồn kho.',
-      );
+      const id = parseId(req.params.id);
+      const result = await new StockAdjustmentService().adjust(req.user.id, id, req.body ?? {});
+      catalogHealth.recheck([id]);
+      return this.sendSuccess(res, result, 'Đã điều chỉnh tồn kho.');
     } catch (error) {
       return this.handleError(res, error, 'Adjust stock');
     }
@@ -152,7 +160,9 @@ export default class AdminProductController extends ApiBaseController {
     try {
       if (!req.user) throw HttpError.unauthorized();
       // No server message: the catalog states how many products changed.
-      return this.sendSuccess(res, await new StockAdjustmentService().adjustMany(req.user.id, req.body ?? {}));
+      const result = await new StockAdjustmentService().adjustMany(req.user.id, req.body ?? {});
+      catalogHealth.recheck(bodyIds(req.body, 'items'));
+      return this.sendSuccess(res, result);
     } catch (error) {
       return this.handleError(res, error, 'Bulk adjust stock');
     }
@@ -162,7 +172,9 @@ export default class AdminProductController extends ApiBaseController {
   async bulkUpdate(req: Request, res: Response) {
     try {
       if (!req.user) throw HttpError.unauthorized();
-      return this.sendSuccess(res, await new ProductBulkService().update(req.user.id, req.body));
+      const result = await new ProductBulkService().update(req.user.id, req.body);
+      catalogHealth.recheck(bodyIds(req.body, 'items'));
+      return this.sendSuccess(res, result);
     } catch (error) {
       return this.handleError(res, error, 'Admin product bulk update');
     }
@@ -184,6 +196,7 @@ export default class AdminProductController extends ApiBaseController {
       const service = await this.requireService<ProductService>();
       const staff = req.user!.role === 'STAFF';
       const product = await service.create(req.body || {}, req.user!.id, { staff });
+      if ((product as { id?: number })?.id) catalogHealth.recheck([(product as { id: number }).id]);
       // A staff member's product waits for an admin: say so instead of "created".
       const message = staff ? 'Đã gửi sản phẩm. Sản phẩm chờ quản trị viên duyệt trước khi đăng bán.' : apiProductMessage(req, 'created');
       return this.sendSuccess(res, product, message, 201);
@@ -210,9 +223,11 @@ export default class AdminProductController extends ApiBaseController {
   async updateProduct(req: Request, res: Response) {
     try {
       const service = await this.requireService<ProductService>();
-      const product = await service.update(parseId(req.params.id), req.body || {}, req.user!.id, {
+      const id = parseId(req.params.id);
+      const product = await service.update(id, req.body || {}, req.user!.id, {
         staff: req.user!.role === 'STAFF',
       });
+      catalogHealth.recheck([id]);
       return this.sendSuccess(res, product, apiProductMessage(req, 'updated'));
     } catch (error) {
       return this.handleError(res, error, "AdminProductController's updateProduct");
@@ -223,7 +238,9 @@ export default class AdminProductController extends ApiBaseController {
   async deleteProduct(req: Request, res: Response) {
     try {
       const service = await this.requireService<ProductService>();
-      const { archived } = await service.remove(parseId(req.params.id));
+      const id = parseId(req.params.id);
+      const { archived } = await service.remove(id);
+      catalogHealth.recheck([id]);
       return this.sendSuccess(res, { archived }, apiProductMessage(req, archived ? 'archivedHistory' : 'deleted'));
     } catch (error) {
       return this.handleError(res, error, "AdminProductController's deleteProduct");

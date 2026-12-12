@@ -22,6 +22,7 @@ export type AdminAlertKind =
   | 'return_requested' // a customer asked to return items
   | 'review_posted' // a customer reviewed a product
   | 'reservation_placed' // a customer reserved an item
+  | 'catalog_issue' // a product on sale has data that will make something fail (CatalogHealthService)
   | 'system_error'; // a customer hit a technical error (shown to them only as a friendly message with a reference)
 
 // An operational alert for the shop's staff. It is always visible in the admin; its Telegram (and email) deliveries
