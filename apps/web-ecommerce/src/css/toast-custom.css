@@ -189,6 +189,29 @@
   color: inherit;
 }
 
+/* Labelled action (e.g. "Xem giỏ hàng" after adding to the bag): a visible button, not a hover hint */
+.mu-toast-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 6px 8px 6px 12px;
+  border-radius: 8px;
+  background: #102a43;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.16s ease;
+}
+.mu-toast-wrapper:hover .mu-toast-action {
+  background: #087f5b;
+}
+.dark .mu-toast-action {
+  background: #3bc79a;
+  color: #102a43;
+}
+
 /* Minimalist Ghost Close Button */
 .Toastify__close-button,
 .mu-toast-close {
@@ -297,13 +320,13 @@
     padding: 0 !important;
   }
   .Toastify__toast-container--top-right {
-    top: 24px !important;
+    top: 80px !important;
     right: 24px !important;
     left: auto !important;
     transform: none !important;
   }
   .Toastify__toast-container--top-center {
-    top: 24px !important;
+    top: 80px !important;
     left: 50% !important;
     right: auto !important;
     transform: translateX(-50%) !important;
@@ -323,7 +346,7 @@
   .Toastify__toast-container--top-center,
   .Toastify__toast-container--top-right {
     position: fixed !important;
-    top: calc(env(safe-area-inset-top, 0px) + 68px) !important;
+    top: calc(env(safe-area-inset-top, 0px) + 76px) !important;
     left: 50% !important;
     right: auto !important;
     transform: translateX(-50%) !important;

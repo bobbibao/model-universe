@@ -96,7 +96,15 @@ export const ToastCard: React.FC<ToastCardProps> = ({
           <div className="mu-toast-message">{message}</div>
         </div>
 
-        {isInteractive && (
+        {action?.label && targetHref ? (
+          // A labelled action is a real button (e.g. "Xem giỏ hàng" after adding to the bag), not a hover hint.
+          <span className="mu-toast-action">
+            {action.label}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </span>
+        ) : isInteractive && (
           <span className="mu-toast-nav-hint" aria-hidden="true">
             <svg
               width="14"

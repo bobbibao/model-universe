@@ -70,6 +70,8 @@ const EMAIL_STATUSES: readonly ShipmentStatus[] = [
 ];
 
 const SUPERAI_ACCEPTED = '23';
+// A 23 timestamped this long after the waybill was booked is the parcel moving, not the carrier's acceptance.
+const SUPERAI_ACCEPTANCE_WINDOW_MS = 30 * 60_000;
 
 // In-person handovers ("GDTT") and SuperAI waybills for deposit orders (docs/business/deposit-delivery-specification.md).
 export default class FulfillmentService {
@@ -892,6 +894,7 @@ export default class FulfillmentService {
       providerEventId: `superai:${code}:${carrierStatus}:${updatedAt}`.slice(0, 250),
       actorUserId: null,
       carrierStatus,
+      carrierUpdatedAt: updatedAt,
       details: {
         statusName: body.status_name ?? null,
         reasonCode: body.reason_code ?? null,
@@ -939,6 +942,7 @@ export default class FulfillmentService {
             providerEventId: `superai-poll:${shipment.trackingNumber}:${info.status}:${info.updatedAt || ''}`,
             actorUserId: null,
             carrierStatus: info.status,
+            carrierUpdatedAt: info.updatedAt,
           });
       } catch (error) {
         Logger.WARN(`SuperAI tracking for ${shipment.trackingNumber} unavailable: ${(error as Error).message}`);
@@ -982,6 +986,8 @@ export default class FulfillmentService {
     providerEventId: string;
     actorUserId: number | null;
     carrierStatus?: string | null;
+    /** The carrier's own time of this status (SuperAI updated_at), when known. */
+    carrierUpdatedAt?: string | null;
     details?: Record<string, unknown>;
   }) {
     let orderId = 0;
@@ -996,11 +1002,18 @@ export default class FulfillmentService {
       if (await OrderShipmentEventModel.findOne({ where: { providerEventId: input.providerEventId }, transaction }))
         return; // repeated webhook
       // SuperAI reports 23 "Đang vận chuyển" the moment the carrier accepts the waybill (SPX within a second), before
-      // any courier came: the parcel is still at the shop until a pickup status (4) or a later one arrives.
+      // any courier came: the parcel is still at the shop until a pickup status (4) or a later one arrives. SPX may
+      // skip 4, so a further 23 stamped well after the booking means the parcel left with the courier.
+      const carrierTime = Date.parse(input.carrierUpdatedAt ?? '');
+      const laterTwentyThree =
+        shipment.carrierStatus === SUPERAI_ACCEPTED &&
+        Number.isFinite(carrierTime) &&
+        carrierTime - shipment.createdAt.getTime() > SUPERAI_ACCEPTANCE_WINDOW_MS;
       if (
         !input.actorUserId &&
         input.carrierStatus === SUPERAI_ACCEPTED &&
-        ['CREATED', 'AWAITING_PICKUP'].includes(shipment.status)
+        ['CREATED', 'AWAITING_PICKUP'].includes(shipment.status) &&
+        !laterTwentyThree
       )
         input = { ...input, status: 'AWAITING_PICKUP' };
       // Staff follow the transition table; the carrier is believed unless the waybill is already final.

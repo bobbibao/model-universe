@@ -10,6 +10,7 @@ import CartService, { normalizeCartItems } from '../../core/server/services/Cart
 import * as SuperAi from '../../core/server/services/delivery/SuperAiClient';
 import { resolvePlace, reverseGeocode, searchAddress } from '../../core/server/services/delivery/Geocoder';
 import { asTrimmedString } from '../../shared/server/utils/ValidationUtils';
+import * as Units2025 from '../../core/server/services/delivery/AdminUnits2025';
 
 const AREA_CODE = /^[0-9A-Za-z]{1,16}$/;
 
@@ -60,6 +61,51 @@ export default class ShippingController extends ApiBaseController {
       return res.json(await SuperAi.communes(district));
     } catch (error) {
       return this.handleError(res, error, 'SuperAI communes');
+    }
+  }
+
+  // The 2025 units (34 provinces, communes without districts) and their link to the legacy units SuperAI routes by.
+  @Get('/2025/provinces')
+  async provinces2025(_req: Request, res: Response) {
+    try {
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      return res.json(await Units2025.provinces2025());
+    } catch (error) {
+      return this.handleError(res, error, '2025 provinces');
+    }
+  }
+
+  @Get('/2025/wards')
+  async wards2025(req: Request, res: Response) {
+    try {
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      return res.json(await Units2025.wards2025(asTrimmedString(req.query.province)));
+    } catch (error) {
+      return this.handleError(res, error, '2025 wards');
+    }
+  }
+
+  @Get('/2025/legacy')
+  async legacy2025(req: Request, res: Response) {
+    try {
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      return res.json(await Units2025.legacyWards(asTrimmedString(req.query.ward)));
+    } catch (error) {
+      return this.handleError(res, error, '2025 ward history');
+    }
+  }
+
+  @Get('/2025/from-legacy')
+  async fromLegacy2025(req: Request, res: Response) {
+    try {
+      const [province, district, ward] = ['province', 'district', 'ward'].map((key) =>
+        asTrimmedString(req.query[key]).slice(0, 80),
+      );
+      if (!province || !district || !ward) return res.json(null);
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      return res.json(await Units2025.fromLegacy(province, district, ward));
+    } catch (error) {
+      return this.handleError(res, error, '2025 ward lookup');
     }
   }
 

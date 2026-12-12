@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Api from '@/core/client/api/Api';
 import type { DeliveryAddress } from '@/shared/fulfillment';
+import { bareName as bare, plainName as plain, sameAreaName } from '@/shared/area-names';
 import type { Map as MapLibreMap, Marker, StyleSpecification } from 'maplibre-gl';
 
 interface Unit {
@@ -21,25 +22,25 @@ interface Suggestion {
   district: string | null;
   ward: string | null;
 }
-export type AddressDraft = Partial<DeliveryAddress>;
-
-// Accent-insensitive comparison, also without administrative prefixes ("Thành phố", "Tỉnh", "Quận", "Phường"...), so
-// "q1", "quan 1" and "Quận 1" or "ha noi" and "Thành phố Hà Nội" meet.
-const plain = (value: string) =>
-  value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/gi, 'd')
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim();
-const bare = (value: string) =>
-  plain(value)
-    .replace(
-      /^(?:(?:thanh pho|tinh|quan|huyen|thi xa|phuong|xa|thi tran|dac khu)\s+|(?:tp|q|h|tx|p|x|tt)\.\s*|[qp](?=\d))/,
-      '',
-    )
-    .replace(/^0+(?=\d)/, '');
+// The legacy units (SuperAI routes by them) plus, on the client only, the 2025 province and ward the customer chose.
+export type AddressDraft = Partial<DeliveryAddress> & {
+  newProvinceCode?: string;
+  newProvinceName?: string;
+  newWardCode?: string;
+  newWardName?: string;
+};
+interface LegacyWard {
+  provinceName: string;
+  districtName: string;
+  wardName: string;
+}
+type Mode = 'new' | 'old';
+const CLEAR_NEW = {
+  newProvinceCode: undefined,
+  newProvinceName: undefined,
+  newWardCode: undefined,
+  newWardName: undefined,
+};
 const matches = (unit: Unit, query: string) => {
   const needle = bare(query);
   return bare(unit.name).includes(needle) || plain(unit.name).includes(plain(query));
@@ -125,9 +126,12 @@ function UnitSelect({
   );
 }
 
-// Address entry that matches SuperAI (the carriers' routing units): province/city → district → ward/commune from
-// SuperAI's area master data, the house number and street with map suggestions that fill all three levels at once, and
-// a map whose pin can be dragged to the exact door. Used for the customer's delivery address and the address book.
+// Address entry that matches SuperAI (the carriers' routing units). Two ways to write it:
+//   new (default) the units since 1 July 2025: province/city → ward/commune; the legacy ward it was formed from is
+//                 chosen automatically (or among a few when it merged several) and that is what SuperAI receives;
+//   old           province/city → district → ward/commune from SuperAI's own lists.
+// "Use my location" and the map pin fill everything at once (the reverse lookup gives the legacy units, which also
+// select the 2025 ward), as do the street suggestions. Used for the delivery address and the address book.
 // `compact` (checkout) keeps the map folded away until the customer asks for it.
 export default function AddressPicker({
   value,
@@ -145,6 +149,12 @@ export default function AddressPicker({
   onChangeRef.current = onChangeProp;
   const onChange = useRef((next: AddressDraft) => onChangeRef.current(next)).current;
   const t = useTranslations('address');
+  const [mode, setMode] = useState<Mode>('new');
+  const [provinces2025, setProvinces2025] = useState<Unit[]>([]);
+  const [wards2025, setWards2025] = useState<Unit[]>([]);
+  const [legacyOptions, setLegacyOptions] = useState<LegacyWard[]>([]);
+  const [failed2025, setFailed2025] = useState(false);
+  const converted = useRef('');
   const [provinces, setProvinces] = useState<Unit[]>([]);
   const [districts, setDistricts] = useState<Unit[]>([]);
   const [wards, setWards] = useState<Unit[]>([]);
@@ -222,6 +232,140 @@ export default function AddressPicker({
     };
   }, [value.districtCode, onChange]);
 
+  // The 2025 lists, loaded when the customer writes the new address.
+  useEffect(() => {
+    if (mode !== 'new' || provinces2025.length) return;
+    void Api.get('/shipping/2025/provinces')
+      .then((response) => setProvinces2025(response.data))
+      .catch(() => setFailed2025(true));
+  }, [mode, provinces2025.length]);
+
+  useEffect(() => {
+    setWards2025([]);
+    if (mode !== 'new' || !value.newProvinceCode) return;
+    let active = true;
+    void Api.get('/shipping/2025/wards', { params: { province: value.newProvinceCode } })
+      .then((response) => active && setWards2025(response.data))
+      .catch(() => setFailed2025(true));
+    return () => {
+      active = false;
+    };
+  }, [mode, value.newProvinceCode]);
+
+  const loadLegacy = async (wardCode: string) => {
+    try {
+      const rows = (await Api.get('/shipping/2025/legacy', { params: { ward: wardCode } })).data as LegacyWard[];
+      setLegacyOptions(rows || []);
+      return rows || [];
+    } catch {
+      setLegacyOptions([]);
+      setFailed2025(true);
+      return [];
+    }
+  };
+
+  // A legacy address (from the location, the pin, a suggestion or a saved address) selects its 2025 ward.
+  useEffect(() => {
+    if (mode !== 'new' || value.newWardCode || !value.communeCode || !value.communeName) return;
+    const key = [value.provinceName, value.districtName, value.communeName].join('|');
+    if (converted.current === key) return;
+    converted.current = key;
+    void Api.get('/shipping/2025/from-legacy', {
+      params: { province: value.provinceName, district: value.districtName, ward: value.communeName },
+    })
+      .then((response) => {
+        const found = response.data as { province: Unit; ward: Unit } | null;
+        const current = latest.current;
+        if (!found?.ward || current.newWardCode || current.communeName !== value.communeName) return;
+        onChange({
+          ...current,
+          newProvinceCode: found.province.code,
+          newProvinceName: found.province.name,
+          newWardCode: found.ward.code,
+          newWardName: found.ward.name,
+        });
+        void loadLegacy(found.ward.code);
+      })
+      .catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, value.newWardCode, value.communeCode, value.communeName]);
+
+  // Sets the legacy province, district and ward by name; their SuperAI codes are resolved against the lists (the same
+  // province's districts and the same district's wards are already loaded and resolve at once).
+  const withLegacyAreas = (
+    next: AddressDraft,
+    provinceName: string | null,
+    districtName: string | null,
+    wardName: string | null,
+  ) => {
+    const province = findUnit(provincesRef.current, provinceName);
+    if (!province) return next;
+    pending.current = { district: districtName, ward: wardName };
+    const sameProvince = province.code === latest.current.provinceCode;
+    Object.assign(next, {
+      provinceCode: province.code,
+      provinceName: province.name,
+      districtCode: undefined,
+      districtName: districtName || undefined,
+      communeCode: undefined,
+      communeName: wardName || undefined,
+    });
+    if (sameProvince) {
+      const district = findUnit(districtsRef.current, districtName);
+      if (district) {
+        Object.assign(next, { districtCode: district.code, districtName: district.name });
+        pending.current.district = null;
+        const ward = district.code === latest.current.districtCode ? findUnit(wardsRef.current, wardName) : null;
+        if (ward) {
+          Object.assign(next, { communeCode: ward.code, communeName: ward.name });
+          pending.current.ward = null;
+        }
+      }
+    }
+    return next;
+  };
+
+  const applyLegacy = (legacy: LegacyWard) =>
+    onChange(withLegacyAreas({ ...latest.current }, legacy.provinceName, legacy.districtName, legacy.wardName));
+
+  const CLEAR_LEGACY = {
+    provinceCode: undefined,
+    provinceName: undefined,
+    districtCode: undefined,
+    districtName: undefined,
+    communeCode: undefined,
+    communeName: undefined,
+  };
+
+  const chooseNewProvince = (province: Unit) => {
+    setLegacyOptions([]);
+    onChange({
+      ...latest.current,
+      ...CLEAR_LEGACY,
+      newProvinceCode: province.code,
+      newProvinceName: province.name,
+      newWardCode: undefined,
+      newWardName: undefined,
+    });
+  };
+
+  // A 2025 ward chosen by hand: its legacy ward is taken when there is one (or the current one is among them);
+  // otherwise the customer picks among the few it merged.
+  const chooseNewWard = async (ward: Unit) => {
+    onChange({ ...latest.current, newWardCode: ward.code, newWardName: ward.name });
+    const options = await loadLegacy(ward.code);
+    const current = latest.current;
+    if (
+      options.some(
+        (row) =>
+          sameAreaName(row.wardName, current.communeName) && sameAreaName(row.districtName, current.districtName),
+      )
+    )
+      return;
+    if (options.length === 1) applyLegacy(options[0]);
+    else onChange({ ...latest.current, ...CLEAR_LEGACY });
+  };
+
   // Openmap suggestions carry a place id instead of coordinates: resolve it first.
   const chooseSuggestion = async (suggestion: Suggestion) => {
     if (!suggestion.placeId || (suggestion.latitude && suggestion.longitude)) return applySuggestion(suggestion);
@@ -236,7 +380,6 @@ export default function AddressPicker({
 
   // A suggestion fills the street, the map position and all three area levels (resolved against SuperAI's lists).
   const applySuggestion = (suggestion: Suggestion, keepStreet = false) => {
-    const province = findUnit(provincesRef.current, suggestion.province);
     const next: AddressDraft = {
       ...latest.current,
       street: keepStreet ? latest.current.street : suggestion.street,
@@ -244,32 +387,10 @@ export default function AddressPicker({
         ? { latitude: suggestion.latitude, longitude: suggestion.longitude }
         : {}),
     };
-    if (province) {
-      pending.current = { district: suggestion.district, ward: suggestion.ward };
-      const sameProvince = province.code === latest.current.provinceCode;
-      Object.assign(next, {
-        provinceCode: province.code,
-        provinceName: province.name,
-        districtCode: undefined,
-        districtName: suggestion.district || undefined,
-        communeCode: undefined,
-        communeName: suggestion.ward || undefined,
-      });
-      // The district list is already loaded for the same province: resolve it now (the ward follows its own list).
-      if (sameProvince) {
-        const district = findUnit(districtsRef.current, suggestion.district);
-        if (district) {
-          Object.assign(next, { districtCode: district.code, districtName: district.name });
-          pending.current.district = null;
-          // Same district: its ward list is loaded too and will not reload.
-          const ward =
-            district.code === latest.current.districtCode ? findUnit(wardsRef.current, suggestion.ward) : null;
-          if (ward) {
-            Object.assign(next, { communeCode: ward.code, communeName: ward.name });
-            pending.current.ward = null;
-          }
-        }
-      }
+    if (findUnit(provincesRef.current, suggestion.province)) {
+      Object.assign(next, CLEAR_NEW);
+      setLegacyOptions([]);
+      withLegacyAreas(next, suggestion.province, suggestion.district, suggestion.ward);
     }
     // A chosen suggestion is not a new search.
     typing.current = false;
@@ -396,52 +517,165 @@ export default function AddressPicker({
     );
   };
 
+  const legacyLine = [value.communeName, value.districtName, value.provinceName].filter(Boolean).join(', ');
+  const clearNewWhenOld = (next: AddressDraft) => onChange({ ...next, ...CLEAR_NEW });
+
   return (
-    <div className="space-y-3">
+    <div className="address-picker">
       {failed && <p className="mu-note text-danger">{t('masterDataUnavailable')}</p>}
-      <div className="grid gap-3 sm:grid-cols-3">
-        <UnitSelect
-          label={t('province')}
-          placeholder={t('provincePlaceholder')}
-          units={provinces}
-          value={value.provinceCode}
-          onChange={(province) =>
-            onChange({
-              ...latest.current,
-              provinceCode: province.code,
-              provinceName: province.name,
-              districtCode: undefined,
-              districtName: undefined,
-              communeCode: undefined,
-              communeName: undefined,
-            })
-          }
-        />
-        <UnitSelect
-          label={t('district')}
-          placeholder={t(value.provinceCode ? 'districtPlaceholder' : 'chooseProvinceFirst')}
-          units={districts}
-          value={value.districtCode}
-          disabled={!value.provinceCode}
-          onChange={(district) =>
-            onChange({
-              ...latest.current,
-              districtCode: district.code,
-              districtName: district.name,
-              communeCode: undefined,
-              communeName: undefined,
-            })
-          }
-        />
-        <UnitSelect
-          label={t('ward')}
-          placeholder={t(value.districtCode ? 'wardPlaceholder' : 'chooseDistrictFirst')}
-          units={wards}
-          value={value.communeCode}
-          disabled={!value.districtCode}
-          onChange={(ward) => onChange({ ...latest.current, communeCode: ward.code, communeName: ward.name })}
-        />
+      <div className="address-picker-bar">
+        <div className="address-mode" role="radiogroup" aria-label={t('modeLabel')}>
+          {(['new', 'old'] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              role="radio"
+              aria-checked={mode === option}
+              className={mode === option ? 'is-active' : ''}
+              onClick={() => setMode(option)}
+            >
+              {t(option === 'new' ? 'modeNew' : 'modeOld')}
+            </button>
+          ))}
+        </div>
+        <div className="address-quick">
+          <button type="button" className="address-quick-button" onClick={useMyLocation} disabled={locating}>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="3.5" />
+              <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
+              <circle cx="12" cy="12" r="7.5" />
+            </svg>
+            {t(locating ? 'locating' : 'useMyLocation')}
+          </button>
+          <button
+            type="button"
+            className={`address-quick-button${mapOpen ? ' is-active' : ''}`}
+            aria-expanded={mapOpen}
+            onClick={() => setMapOpen((open) => !open)}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z" />
+              <circle cx="12" cy="10" r="2.3" />
+            </svg>
+            {t(mapOpen ? 'hideMap' : 'showMap')}
+          </button>
+        </div>
       </div>
+
+      {mapOpen && (
+        <div className="address-map-wrap">
+          <div ref={mapElement} className="address-map h-64 w-full overflow-hidden" />
+          <p className="address-map-hint">{t('mapHint')}</p>
+        </div>
+      )}
+
+      {mode === 'new' ? (
+        <>
+          {failed2025 && <p className="mu-note text-sm text-warning">{t('newUnavailable')}</p>}
+          <div className="address-grid is-two">
+            <UnitSelect
+              label={t('province')}
+              placeholder={t('provincePlaceholder')}
+              units={provinces2025}
+              value={value.newProvinceCode}
+              onChange={chooseNewProvince}
+            />
+            <UnitSelect
+              label={t('ward')}
+              placeholder={t(value.newProvinceCode ? 'wardPlaceholder' : 'chooseProvinceFirst')}
+              units={wards2025}
+              value={value.newWardCode}
+              disabled={!value.newProvinceCode}
+              onChange={(ward) => void chooseNewWard(ward)}
+            />
+          </div>
+          {value.newWardCode && legacyOptions.length > 1 && (
+            <div className="address-legacy" role="radiogroup" aria-label={t('legacyPick')}>
+              <span>{t('legacyPick')}</span>
+              {legacyOptions.map((row) => {
+                const chosen =
+                  sameAreaName(row.wardName, value.communeName) && sameAreaName(row.districtName, value.districtName);
+                return (
+                  <button
+                    key={`${row.districtName}-${row.wardName}`}
+                    type="button"
+                    role="radio"
+                    aria-checked={chosen}
+                    className={chosen ? 'is-active' : ''}
+                    onClick={() => applyLegacy(row)}
+                  >
+                    {row.wardName}
+                    <small>{row.districtName}</small>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {value.newWardCode && value.communeCode && (
+            <p className="address-legacy-line">{t('legacyResolved', { address: legacyLine })}</p>
+          )}
+        </>
+      ) : (
+        <div className="address-grid is-three">
+          <UnitSelect
+            label={t('province')}
+            placeholder={t('provincePlaceholder')}
+            units={provinces}
+            value={value.provinceCode}
+            onChange={(province) =>
+              clearNewWhenOld({
+                ...latest.current,
+                provinceCode: province.code,
+                provinceName: province.name,
+                districtCode: undefined,
+                districtName: undefined,
+                communeCode: undefined,
+                communeName: undefined,
+              })
+            }
+          />
+          <UnitSelect
+            label={t('district')}
+            placeholder={t(value.provinceCode ? 'districtPlaceholder' : 'chooseProvinceFirst')}
+            units={districts}
+            value={value.districtCode}
+            disabled={!value.provinceCode}
+            onChange={(district) =>
+              clearNewWhenOld({
+                ...latest.current,
+                districtCode: district.code,
+                districtName: district.name,
+                communeCode: undefined,
+                communeName: undefined,
+              })
+            }
+          />
+          <UnitSelect
+            label={t('ward')}
+            placeholder={t(value.districtCode ? 'wardPlaceholder' : 'chooseDistrictFirst')}
+            units={wards}
+            value={value.communeCode}
+            disabled={!value.districtCode}
+            onChange={(ward) => clearNewWhenOld({ ...latest.current, communeCode: ward.code, communeName: ward.name })}
+          />
+        </div>
+      )}
+
       <label className="mu-field relative" htmlFor={`${idPrefix}-street`}>
         {t('street')}
         <input
@@ -473,30 +707,9 @@ export default function AddressPicker({
           </ul>
         )}
       </label>
-      <p id={`${idPrefix}-street-hint`} className={compact ? 'sr-only' : 'mu-note text-sm'}>
+      <p id={`${idPrefix}-street-hint`} className="sr-only">
         {t('streetHint')}
       </p>
-      <div className="address-map-tools">
-        {compact ? (
-          <button type="button" aria-expanded={mapOpen} onClick={() => setMapOpen((open) => !open)}>
-            {t(mapOpen ? 'hideMap' : 'showMap')}
-          </button>
-        ) : (
-          <span className="mu-note">{t('mapHint')}</span>
-        )}
-        <button type="button" onClick={useMyLocation} disabled={locating}>
-          {t(locating ? 'locating' : 'useMyLocation')}
-        </button>
-      </div>
-      {mapOpen && (
-        <>
-          {compact && <p className="mu-note text-sm">{t('mapHint')}</p>}
-          <div
-            ref={mapElement}
-            className="address-map h-64 w-full overflow-hidden rounded-md border border-stroke dark:border-store-card"
-          />
-        </>
-      )}
     </div>
   );
 }

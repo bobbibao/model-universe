@@ -42,6 +42,7 @@ const CartContext = createContext<CartContextValue | null>(null);
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const t = useTranslations('checkout');
+  const nav = useTranslations('nav');
   const [storedItems, setStoredItems] = useLocalStorage<CartItem[]>(CART_STORAGE_KEY, []);
   // One line per product (a cart saved before sizes were dropped may hold several lines of a product: they merge).
   const items = useMemo(() => {
@@ -123,7 +124,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         : [...items, { productId: product.id, quantity, ...snapshot }],
     );
     showToast.success(t('addedToBag'), {
-      href: '/cart',
+      action: { label: nav('viewBag'), href: '/cart' },
+      autoClose: 4500,
     });
     return true;
   };

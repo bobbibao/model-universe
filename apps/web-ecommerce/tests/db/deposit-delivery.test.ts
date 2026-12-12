@@ -289,6 +289,25 @@ describe('deposit delivery and smart vouchers on disposable PostgreSQL', () => {
     });
   });
 
+  it('TC17b: SPX may skip pickup (4); a later 23 well after the booking moves the waybill to in transit', async () => {
+    process.env.SUPERAI_WEBHOOK_TOKEN = 'fixture-superai-webhook-token';
+    const token = 'fixture-superai-webhook-token';
+    const order = await place({ fulfillmentMethod: 'COURIER_COD', deliveryAddress: address });
+    await deposit(order);
+    await fulfillment.createShipment(adminId, order.id, { requestKey: crypto.randomUUID(), package: box });
+    const shipment = (await OrderShipmentModel.findOne({ where: { orderId: order.id } }))!;
+    const at = (minutes: number) => new Date(shipment.createdAt.getTime() + minutes * 60_000).toISOString();
+    const body = { type: 'update_status', code: shipment.trackingNumber, soc: `MU${order.id}`, status: '23' };
+    await fulfillment.superAiWebhook(token, { ...body, updated_at: at(0.5) });
+    // The acceptance sent again (same or a near time) still waits for the courier.
+    await fulfillment.superAiWebhook(token, { ...body, updated_at: at(2) });
+    expect(await shipment.reload()).toMatchObject({ status: 'AWAITING_PICKUP', carrierStatus: '23' });
+    expect((await OrderModel.findByPk(order.id))!.status).toBe('PROCESSING');
+    await fulfillment.superAiWebhook(token, { ...body, updated_at: at(180) });
+    expect(await shipment.reload()).toMatchObject({ status: 'IN_TRANSIT', carrierStatus: '23' });
+    expect((await OrderModel.findByPk(order.id))!.status).toBe('SHIPPED');
+  });
+
   it('cancellation: a waybill waiting for pickup makes it a request; staff cancel it with the carrier; picked up blocks it', async () => {
     const order = await place({ fulfillmentMethod: 'COURIER_COD', deliveryAddress: address });
     await deposit(order);

@@ -3184,8 +3184,14 @@
     "districtPlaceholder": "Search district",
     "chooseDistrictFirst": "Choose the district first",
     "streetHint": "Type the house number and street, then pick a suggestion: province, district and ward are filled in.",
-    "showMap": "Pin the spot on the map",
-    "hideMap": "Hide the map"
+    "showMap": "Pin on the map",
+    "hideMap": "Hide the map",
+    "modeLabel": "Address format",
+    "modeNew": "New address",
+    "modeOld": "Old address",
+    "legacyPick": "Before 1 July 2025 it was",
+    "legacyResolved": "The carrier delivers by the old address: {address}",
+    "newUnavailable": "The new address lists did not load. Choose \"Old address\"."
   },
   "shippingSettings": {
     "title": "SuperAI delivery",
