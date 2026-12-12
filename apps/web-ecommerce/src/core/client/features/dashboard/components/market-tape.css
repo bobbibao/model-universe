@@ -1,0 +1,247 @@
+/* The dashboard's quote band (MarketTape.tsx): the brand navy ground, cream figures in a monospaced face, champagne for
+   the lead figure, emerald and a soft red for the change against the prior period. The same in light and dark. */
+.market-tape {
+  --tape-ground: #102a43;
+  --tape-step: #173654;
+  --tape-line: rgb(245 241 232 / 0.1);
+  --tape-ink: #f5f1e8;
+  --tape-muted: #9fb3c8;
+  --tape-gold: #d4af65;
+  --tape-up: #3bc79a;
+  --tape-down: #f28b82;
+  --tape-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, 'Roboto Mono', monospace;
+  margin-bottom: 20px;
+  border-radius: 20px;
+  background: var(--tape-ground);
+  color: var(--tape-ink);
+  overflow: hidden;
+}
+.market-tape-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 28px 20px;
+}
+.market-tape-session {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--tape-muted);
+}
+.market-tape-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tape-up);
+  box-shadow: 0 0 0 3px rgb(59 199 154 / 0.18);
+}
+.market-tape-dot.is-closed {
+  background: var(--tape-muted);
+  box-shadow: 0 0 0 3px rgb(159 179 200 / 0.16);
+}
+.market-tape-sep {
+  width: 1px;
+  height: 12px;
+  background: var(--tape-line);
+}
+.market-tape-clock {
+  font-family: var(--tape-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--tape-ink);
+}
+.market-tape-zone {
+  font-family: var(--tape-mono);
+  font-size: 11px;
+}
+.market-tape h1 {
+  margin-top: 12px;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--tape-ink);
+}
+.market-tape-lead {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--tape-muted);
+}
+.market-tape-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 16px;
+}
+.market-tape-period {
+  font-family: var(--tape-mono);
+  font-size: 12px;
+  color: var(--tape-muted);
+}
+.market-tape-primary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: #087f5b;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background-color 0.15s ease,
+    transform 0.09s ease;
+}
+.market-tape-primary:hover {
+  background: #066a4c;
+}
+.market-tape-primary:active {
+  transform: translateY(1px);
+}
+.market-tape-primary:focus-visible {
+  outline: 2px solid var(--tape-gold);
+  outline-offset: 2px;
+}
+.market-tape-quotes {
+  display: grid;
+  grid-template-columns: 1.35fr repeat(5, minmax(0, 1fr));
+  border-top: 1px solid var(--tape-line);
+  background: rgb(0 0 0 / 0.12);
+}
+.market-tape-quotes > div {
+  min-width: 0;
+  padding: 16px 20px 18px;
+  border-left: 1px solid var(--tape-line);
+}
+.market-tape-quotes > div:first-child {
+  padding-left: 28px;
+  border-left: 0;
+}
+.market-tape-quotes dt {
+  font-size: 12px;
+  color: var(--tape-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.market-tape-value {
+  margin-top: 6px;
+  font-family: var(--tape-mono);
+  font-size: 19px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--tape-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.market-tape-quotes > .is-lead .market-tape-value {
+  font-size: 24px;
+  color: var(--tape-gold);
+}
+.market-tape-change {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: 4px;
+  font-family: var(--tape-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--tape-muted);
+  white-space: nowrap;
+}
+.market-tape-change.is-up {
+  color: var(--tape-up);
+}
+.market-tape-change.is-down {
+  color: var(--tape-down);
+}
+.market-tape-change > span:first-child {
+  font-size: 9px;
+}
+.market-tape-vs {
+  margin-left: 2px;
+  font-family: var(--mu-font, inherit);
+  font-size: 11px;
+  color: var(--tape-muted);
+}
+.market-tape-quotes > .is-loading dt,
+.market-tape-quotes > .is-loading .market-tape-value {
+  height: 12px;
+  width: 60%;
+  border-radius: 4px;
+  background: var(--tape-step);
+}
+.market-tape-quotes > .is-loading .market-tape-value {
+  height: 22px;
+  width: 80%;
+  margin-top: 10px;
+}
+.dark .market-tape {
+  border: 1px solid var(--tape-line);
+}
+
+@media (max-width: 1279px) {
+  .market-tape-quotes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .market-tape-quotes > div:nth-child(3n + 1) {
+    padding-left: 28px;
+    border-left: 0;
+  }
+  .market-tape-quotes > div:nth-child(n + 4) {
+    border-top: 1px solid var(--tape-line);
+  }
+}
+@media (max-width: 760px) {
+  .market-tape {
+    border-radius: 16px;
+  }
+  .market-tape-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: 18px 16px 16px;
+  }
+  .market-tape h1 {
+    font-size: 22px;
+  }
+  .market-tape-actions {
+    justify-content: space-between;
+  }
+  .market-tape-quotes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .market-tape-quotes > div,
+  .market-tape-quotes > div:nth-child(3n + 1) {
+    padding: 14px 16px;
+    border-left: 1px solid var(--tape-line);
+  }
+  .market-tape-quotes > div:nth-child(2n + 1) {
+    border-left: 0;
+  }
+  .market-tape-quotes > div:nth-child(n + 3) {
+    border-top: 1px solid var(--tape-line);
+  }
+  .market-tape-quotes > .is-lead {
+    grid-column: 1 / -1;
+  }
+  .market-tape-quotes > .is-lead ~ div {
+    border-top: 1px solid var(--tape-line);
+  }
+  .market-tape-quotes > .is-lead ~ div:nth-child(2n) {
+    border-left: 0;
+  }
+  .market-tape-quotes > .is-lead ~ div:nth-child(2n + 1) {
+    border-left: 1px solid var(--tape-line);
+  }
+  .market-tape-value {
+    font-size: 16px;
+  }
+  .market-tape-quotes > .is-lead .market-tape-value {
+    font-size: 22px;
+  }
+}

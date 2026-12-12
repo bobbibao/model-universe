@@ -36,8 +36,8 @@ import RatingStars from '../components/RatingStars';
 // The URL parameter that keeps the chosen condition (a condition option's product id) when the page is shared.
 const CONDITION_PARAM = 'tinh-trang';
 
-const InfoItem = ({ label, value }: { label: string; value: React.ReactNode }) => (
-  <div className="rounded-md bg-gray-2 px-4 py-3 dark:bg-store-card">
+const InfoItem = ({ label, value, wide }: { label: string; value: React.ReactNode; wide?: boolean }) => (
+  <div className={`rounded-md bg-gray-2 px-4 py-3 dark:bg-store-card ${wide ? 'col-span-full break-all' : ''}`}>
     <dt className="text-sm text-body dark:text-store-muted">{label}</dt>
     <dd className="font-semibold">{value}</dd>
   </div>
@@ -539,7 +539,7 @@ const ProductDetail = ({ initialProduct }: { initialProduct?: ProductDetailType 
                   )
                 }
               />
-              <InfoItem label="SKU" value={unit.sku} />
+              <InfoItem label="SKU" value={unit.sku} wide />
             </dl>
           </div>
         </section>

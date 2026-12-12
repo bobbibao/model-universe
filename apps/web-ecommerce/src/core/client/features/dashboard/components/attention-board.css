@@ -78,7 +78,7 @@
     transform 0.15s;
 }
 .attention-tile:hover {
-  border-color: var(--finance-accent);
+  border-color: #087f5b;
   transform: translateY(-1px);
 }
 .attention-icon {
@@ -94,9 +94,10 @@
 .attention-value {
   grid-area: value;
   justify-self: end;
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 .attention-label {
@@ -114,15 +115,16 @@
   color: var(--finance-muted);
 }
 .attention-tile[data-tone='urgent'] {
-  border-color: #f2b35a;
-  background: #fff7ea;
+  border-color: var(--finance-line);
+  background: var(--finance-surface, #fff);
+  box-shadow: inset 3px 0 0 #d4af65;
 }
 .attention-tile[data-tone='urgent'] .attention-icon {
-  background: #f8dcae;
-  color: #9a5b00;
+  background: #f4ead3;
+  color: #7a5c1e;
 }
 .attention-tile[data-tone='urgent'] .attention-value {
-  color: #b86b00;
+  color: #102a43;
 }
 .attention-tile[data-tone='calm'] .attention-value,
 .attention-tile[data-tone='unknown'] .attention-value,
@@ -130,15 +132,14 @@
   color: var(--finance-muted);
 }
 .dark .attention-tile[data-tone='urgent'] {
-  border-color: #8a5a1c;
-  background: #3a2a14;
+  background: #173654;
 }
 .dark .attention-tile[data-tone='urgent'] .attention-icon {
-  background: #5a3c12;
-  color: #ffc46b;
+  background: rgb(212 175 101 / 0.16);
+  color: #e6cc94;
 }
 .dark .attention-tile[data-tone='urgent'] .attention-value {
-  color: #ffc46b;
+  color: #e6cc94;
 }
 .attention-actions {
   display: flex;

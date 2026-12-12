@@ -6,7 +6,11 @@ import { ApexChart, CHART_FONT } from '@/components/Charts/ChartCard';
 import SelectField from '@/components/FormElements/SelectField';
 import { amount, categoryLabels, type Report } from './api';
 
-const colors = ['#8b6ce0', '#20ad96', '#e6a24c', '#ec7b9b', '#65a4e8', '#b782e0'];
+// The brand palette (src/css/brand-tokens.css): emerald leads, champagne second, then navy steps; one accent per chart.
+const EMERALD = '#087f5b',
+  CHAMPAGNE = '#d4af65';
+const colors = [EMERALD, CHAMPAGNE, '#2b577e', '#9fb3c8', '#7a5c1e', '#3bc79a'];
+const MONO = "ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace";
 function useOptions(): ApexOptions {
   const [dark, setDark] = useState(false);
   useEffect(() => {
@@ -22,12 +26,12 @@ function useOptions(): ApexOptions {
       background: 'transparent',
       animations: { enabled: false },
       toolbar: { show: false },
-      foreColor: dark ? '#b2aec1' : '#666d80',
+      foreColor: dark ? '#9fb3c8' : '#546474',
       parentHeightOffset: 0,
     },
     theme: { mode: dark ? 'dark' : 'light' },
     colors,
-    grid: { borderColor: dark ? '#40364f' : '#e8e8ef', strokeDashArray: 4 },
+    grid: { borderColor: dark ? '#1f4466' : '#ebe5d9', strokeDashArray: 3 },
     dataLabels: { enabled: false },
     tooltip: { theme: dark ? 'dark' : 'light' },
     legend: { position: 'top', horizontalAlign: 'left', fontSize: '11px' },
@@ -57,9 +61,10 @@ export function FinanceTrend({ report }: { report: Report }) {
         ];
   const options: ApexOptions = {
     ...base,
-    stroke: { width: [3, 2], curve: 'straight' },
-    markers: { size: rows.length <= 32 ? 3 : 0 },
-    fill: { type: 'gradient', gradient: { opacityFrom: 0.18, opacityTo: 0.02 } },
+    colors: [EMERALD, CHAMPAGNE],
+    stroke: { width: [2.5, 2], curve: 'smooth' },
+    markers: { size: 0, hover: { size: 4 } },
+    fill: { type: 'gradient', gradient: { shadeIntensity: 0, opacityFrom: [0.24, 0.08], opacityTo: [0, 0] } },
     xaxis: {
       categories: rows.map((r) => r.date),
       tickAmount: Math.min(6, rows.length),
@@ -67,11 +72,12 @@ export function FinanceTrend({ report }: { report: Report }) {
         rotate: 0,
         hideOverlappingLabels: true,
         formatter: (value) => `${String(value).slice(8, 10)}/${String(value).slice(5, 7)}`,
+        style: { fontFamily: MONO, fontSize: '11px' },
       },
       axisBorder: { show: false },
       axisTicks: { show: false },
     },
-    yaxis: { labels: { formatter: compact } },
+    yaxis: { labels: { formatter: compact, style: { fontFamily: MONO, fontSize: '11px' } } },
     tooltip: { ...base.tooltip, shared: true, intersect: false, y: { formatter: (value) => amount(value, en) } },
   };
   return (
@@ -197,7 +203,8 @@ export function FinancePromoChart({ report }: { report: Report }) {
   ];
   const options: ApexOptions = {
     ...base,
-    plotOptions: { bar: { horizontal: true, barHeight: '50%', borderRadius: 4, distributed: true } },
+    colors: [EMERALD],
+    plotOptions: { bar: { horizontal: true, barHeight: '50%', borderRadius: 3 } },
     legend: { show: false },
     xaxis: { categories: rows.map((r) => r.label), labels: { formatter: (value) => compact(Number(value)) } },
     yaxis: { labels: { maxWidth: 145 } },
@@ -223,8 +230,8 @@ export function FinanceProductChart({ report }: { report: Report }) {
   const rows = metric === 'quantity' ? report.current.topProducts : report.current.topProductsByRevenue;
   const options: ApexOptions = {
     ...base,
-    plotOptions: { bar: { horizontal: true, barHeight: '52%', borderRadius: 4 } },
-    colors: ['#8b6ce0'],
+    plotOptions: { bar: { horizontal: true, barHeight: '52%', borderRadius: 3 } },
+    colors: [EMERALD],
     xaxis: {
       categories: rows.map((r) => r.name.replace(/[<>]/g, '')),
       labels: { formatter: (value) => compact(Number(value)) },

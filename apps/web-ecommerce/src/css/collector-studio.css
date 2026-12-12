@@ -1080,20 +1080,22 @@
 .admin-workspace .admin-sidebar-brand {
   border-color: #ffffff0d;
 }
+/* Active: one surface step up with a champagne rule; hover: half a step. */
 .admin-workspace .admin-nav-item.is-active {
-  background: #102a43;
-  color: var(--mu-emerald-glow);
+  background: #173654;
+  color: #f5f1e8;
+  box-shadow: inset 2px 0 0 #d4af65;
 }
 .admin-workspace .admin-nav-child.is-active {
-  background: #102a43;
-  color: var(--mu-emerald-glow);
+  background: #173654;
+  color: #f5f1e8;
 }
 .admin-workspace .admin-nav-child.is-active::before {
-  background: var(--mu-emerald-glow);
+  background: #d4af65;
 }
 .admin-workspace .admin-nav-item:hover,
 .admin-workspace .admin-nav-child:hover {
-  background: #102a43;
+  background: rgb(23 54 84 / 0.6);
 }
 .admin-workspace .admin-sidebar .admin-brand-caption {
   color: #9ea7b8;

@@ -4,7 +4,17 @@ import Link from '@/i18n/navigation';
 import { amount, type Report } from './api';
 import { FinanceTrend, FinanceCostChart, FinancePromoChart, FinanceProductChart } from './FinanceCharts';
 
-export default function ReportView({ report, onReconcile }: { report: Report; onReconcile: () => void }) {
+// `summarised`: the dashboard already shows the headline figures in its quote band (MarketTape), so the KPI cards and
+// the one-line metrics are left out there; the finance page shows them.
+export default function ReportView({
+  report,
+  onReconcile,
+  summarised = false,
+}: {
+  report: Report;
+  onReconcile: () => void;
+  summarised?: boolean;
+}) {
   const en = useLocale() === 'en',
     t = (vi: string, english: string) => (en ? english : vi);
   const current = report.current,
@@ -55,72 +65,76 @@ export default function ReportView({ report, onReconcile }: { report: Report; on
           {t('↓ Xuất báo cáo CSV', '↓ Export CSV')}
         </button>
       </div>
-      <div className="finance-kpis">
-        {[
-          {
-            title: t('Doanh thu thuần', 'Net revenue'),
-            value: current.netRevenueVnd,
-            prior: previous.netRevenueVnd,
-            detail: t('Hàng đã giao + phí ship khách trả − hoàn', 'Delivered goods + customer shipping − refunds'),
-          },
-          {
-            title: t('Tiền thu ròng đã xác nhận', 'Verified net receipts'),
-            value: current.verifiedCashNetVnd,
-            prior: previous.verifiedCashNetVnd,
-            detail: t('Gồm cọc / giữ chỗ; không phải doanh thu', 'Includes deposits; distinct from revenue'),
-          },
-          {
-            title: t('Chi phí đã ghi nhận', 'Recorded expenses'),
-            value: current.expenseVnd,
-            prior: previous.expenseVnd,
-            detail: t(
-              'Vận chuyển, đóng gói và vận hành; chưa gồm giá vốn',
-              'Shipping, packing and operations; excludes COGS',
-            ),
-          },
-          {
-            title: t('Lợi nhuận theo chi phí ghi nhận', 'Profit on recorded costs'),
-            value: current.profitVnd,
-            prior: previous.profitVnd,
-            detail:
-              current.profitVnd === null
-                ? current.orders === 0 &&
-                  current.refundedOrders === 0 &&
-                  current.expenseVnd === 0 &&
-                  q.missingDeliveryDates === 0
-                  ? t(
-                      'Chưa có hàng giao hoặc chi phí ghi nhận trong kỳ',
-                      'No deliveries or recorded expenses in this period',
-                    )
-                  : t('Chưa đủ hồ sơ đối soát', 'Incomplete reconciliation records')
-                : t('Chưa bao gồm thuế thu nhập và chi phí chưa nhập', 'Before income tax and unrecorded costs'),
-          },
-        ].map((metric, i) => (
-          <article className={`finance-kpi${i === 3 ? ' is-emphasis' : ''}`} key={metric.title}>
-            <span>{metric.title}</span>
-            <strong>{amount(metric.value, en)}</strong>
-            <p>{metric.detail}</p>
-            <small>{delta(metric.value, metric.prior)}</small>
-          </article>
-        ))}
-      </div>
-      <div className="finance-mini-metrics">
-        <span>
-          <strong>{current.orders}</strong>
-          {t(' đơn đã giao', ' delivered orders')}
-        </span>
-        <span>
-          {t('Giá trị đơn TB', 'Average order')} <strong>{amount(current.aovVnd, en)}</strong>
-        </span>
-        <span>
-          {t('Biên lợi nhuận', 'Profit margin')}{' '}
-          <strong>{current.marginPercent === null ? '—' : `${current.marginPercent.toFixed(1)}%`}</strong>
-        </span>
-        <span>
-          <strong>{current.cancelledOrders}</strong> {t('đơn tạo trong kỳ đã hủy', 'created in period, cancelled')} ·{' '}
-          <strong>{current.refundedOrders}</strong> {t('đơn phát sinh hoàn tiền', 'orders refunded')}
-        </span>
-      </div>
+      {!summarised && (
+        <div className="finance-kpis">
+          {[
+            {
+              title: t('Doanh thu thuần', 'Net revenue'),
+              value: current.netRevenueVnd,
+              prior: previous.netRevenueVnd,
+              detail: t('Hàng đã giao + phí ship khách trả − hoàn', 'Delivered goods + customer shipping − refunds'),
+            },
+            {
+              title: t('Tiền thu ròng đã xác nhận', 'Verified net receipts'),
+              value: current.verifiedCashNetVnd,
+              prior: previous.verifiedCashNetVnd,
+              detail: t('Gồm cọc / giữ chỗ; không phải doanh thu', 'Includes deposits; distinct from revenue'),
+            },
+            {
+              title: t('Chi phí đã ghi nhận', 'Recorded expenses'),
+              value: current.expenseVnd,
+              prior: previous.expenseVnd,
+              detail: t(
+                'Vận chuyển, đóng gói và vận hành; chưa gồm giá vốn',
+                'Shipping, packing and operations; excludes COGS',
+              ),
+            },
+            {
+              title: t('Lợi nhuận theo chi phí ghi nhận', 'Profit on recorded costs'),
+              value: current.profitVnd,
+              prior: previous.profitVnd,
+              detail:
+                current.profitVnd === null
+                  ? current.orders === 0 &&
+                    current.refundedOrders === 0 &&
+                    current.expenseVnd === 0 &&
+                    q.missingDeliveryDates === 0
+                    ? t(
+                        'Chưa có hàng giao hoặc chi phí ghi nhận trong kỳ',
+                        'No deliveries or recorded expenses in this period',
+                      )
+                    : t('Chưa đủ hồ sơ đối soát', 'Incomplete reconciliation records')
+                  : t('Chưa bao gồm thuế thu nhập và chi phí chưa nhập', 'Before income tax and unrecorded costs'),
+            },
+          ].map((metric, i) => (
+            <article className={`finance-kpi${i === 3 ? ' is-emphasis' : ''}`} key={metric.title}>
+              <span>{metric.title}</span>
+              <strong>{amount(metric.value, en)}</strong>
+              <p>{metric.detail}</p>
+              <small>{delta(metric.value, metric.prior)}</small>
+            </article>
+          ))}
+        </div>
+      )}
+      {!summarised && (
+        <div className="finance-mini-metrics">
+          <span>
+            <strong>{current.orders}</strong>
+            {t(' đơn đã giao', ' delivered orders')}
+          </span>
+          <span>
+            {t('Giá trị đơn TB', 'Average order')} <strong>{amount(current.aovVnd, en)}</strong>
+          </span>
+          <span>
+            {t('Biên lợi nhuận', 'Profit margin')}{' '}
+            <strong>{current.marginPercent === null ? '—' : `${current.marginPercent.toFixed(1)}%`}</strong>
+          </span>
+          <span>
+            <strong>{current.cancelledOrders}</strong> {t('đơn tạo trong kỳ đã hủy', 'created in period, cancelled')} ·{' '}
+            <strong>{current.refundedOrders}</strong> {t('đơn phát sinh hoàn tiền', 'orders refunded')}
+          </span>
+        </div>
+      )}
       {warning > 0 && (
         <div className="finance-notice">
           <div>
