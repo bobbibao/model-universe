@@ -11,7 +11,7 @@ export interface NoticeDelivery {
   lastError: string | null;
 }
 
-const ACRONYMS = new Set(['COD', 'SPX', 'QR', 'OTP', 'VAT', 'API', 'SMS', 'URL']);
+const ACRONYMS = new Set(['COD', 'GDTT', 'SPX', 'QR', 'OTP', 'VAT', 'API', 'SMS', 'URL']);
 
 // Alerts written before titles were sentence case read "MODEL universe – ĐƠN SHIP COD MỚI"; they are shown as
 // "Đơn ship COD mới". Codes with digits (MU898) and known acronyms keep their case.

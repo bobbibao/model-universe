@@ -21,6 +21,17 @@ import ServiceMediaGallery from '@/components/Services/ServiceMediaGallery';
 
 type Post = (endpoint: string, data: Record<string, unknown>) => Promise<void>;
 
+// A quote already sent can still be revised; the form then stays folded so the waiting state reads first.
+const Fold = ({ fold, label, children }: { fold: boolean; label: string; children: React.ReactNode }) =>
+  fold ? (
+    <details>
+      <summary className="cursor-pointer text-sm font-medium text-slate-700 dark:text-slate-200">{label}</summary>
+      <div className="mt-3">{children}</div>
+    </details>
+  ) : (
+    <>{children}</>
+  );
+
 const IssueList = ({ issues }: { issues: BuybackIssue[] }) => {
   const v2 = useTranslations('buybackV2');
   if (!issues.length) {
@@ -314,6 +325,7 @@ export default function BuybackPricingSections({
         </form>
       )}
       {admin && ['submitted', 'quoted', 'need_more_evidence'].includes(selected.status) && (
+        <Fold fold={selected.status === 'quoted'} label={v2('revisePreliminary')}>
         <form
           className="space-y-3"
           onSubmit={(event) => {
@@ -345,8 +357,10 @@ export default function BuybackPricingSections({
             {t('preliminaryOffer')}
           </button>
         </form>
+        </Fold>
       )}
       {admin && ['inspecting', 'awaiting_acceptance', 'reinspection_requested'].includes(selected.status) && (
+        <Fold fold={selected.status === 'awaiting_acceptance'} label={v2('reviseFinal')}>
         <form
           className="space-y-3"
           onSubmit={(event) => {
@@ -460,6 +474,7 @@ export default function BuybackPricingSections({
             {t('finalOffer')}
           </button>
         </form>
+        </Fold>
       )}
     </div>
   );
@@ -492,7 +507,13 @@ export function EstimateCard({ estimate }: { estimate: BuybackEstimate }) {
             {v2('estimate.total')}
           </span>
           <div className="flex items-baseline gap-2 mt-0.5">
-            <span className="font-mono text-xl font-black text-emerald-600 dark:text-emerald-400">
+            <span
+              className={
+                estimate.estimateVnd !== null && !estimate.manualReview
+                  ? 'font-mono text-xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400'
+                  : 'text-base font-semibold text-slate-700 dark:text-slate-200'
+              }
+            >
               {estimate.estimateVnd !== null && !estimate.manualReview
                 ? money(estimate.estimateVnd)
                 : v2('estimate.manual')}

@@ -3166,7 +3166,9 @@
       "search": "Tìm món muốn nhận",
       "chosen": "Đổi lấy: {name} – {price}",
       "note": "Chênh lệch D = giá món shop − giá thu được duyệt. D > 0 bạn trả thêm; D < 0 shop trả lại sau khi Admin duyệt. Giá trị đổi hàng không tích điểm."
-    }
+    },
+    "revisePreliminary": "Sửa giá sơ bộ",
+    "reviseFinal": "Sửa giá chốt"
   },
   "address": {
     "masterDataUnavailable": "Không tải được danh mục địa chỉ. Vui lòng thử lại sau.",

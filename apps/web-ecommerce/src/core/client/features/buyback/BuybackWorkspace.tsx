@@ -786,11 +786,12 @@ export default function BuybackWorkspace({
 
                   {/* Photos and videos, and the declared details: folded, opened when needed */}
                   <details className="group rounded-xl border border-slate-200/90 dark:border-strokedark">
-                    <summary className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white">
+                    <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white [&::-webkit-details-marker]:hidden">
                       <span>{t('media')}</span>
-                      <span className="text-xs font-normal text-slate-500">
+                      <span className="ml-auto text-xs font-normal text-slate-500">
                         {(selected.evidence?.length || 0) + (selected.inspectionEvidence?.length || 0)} tệp
                       </span>
+                      <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" className="shrink-0 text-slate-400 transition-transform group-open:rotate-180"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
                     </summary>
                     <div className="space-y-4 border-t border-slate-100 p-4 dark:border-strokedark">
                       <ServiceMediaGallery
@@ -816,9 +817,10 @@ export default function BuybackWorkspace({
                     </div>
                   </details>
 
-                  <details className="rounded-xl border border-slate-200/90 dark:border-strokedark">
-                    <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white">
-                      {t('declared')}
+                  <details className="group rounded-xl border border-slate-200/90 dark:border-strokedark">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white [&::-webkit-details-marker]:hidden">
+                      <span>{t('declared')}</span>
+                      <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" className="shrink-0 text-slate-400 transition-transform group-open:rotate-180"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
                     </summary>
                     <dl className="grid gap-x-6 gap-y-2 border-t border-slate-100 p-4 text-sm sm:grid-cols-2 dark:border-strokedark">
                       {ASSET_FIELDS.filter((key) => key !== 'name').map((key) => (

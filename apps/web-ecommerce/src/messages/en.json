@@ -3166,7 +3166,9 @@
       "search": "Find the item you want",
       "chosen": "Trading for: {name} – {price}",
       "note": "Difference D = the item price − the approved buy-back price. D > 0 you pay the rest; D < 0 the shop pays it back once an admin approves. Trade value earns no points."
-    }
+    },
+    "revisePreliminary": "Revise the preliminary quote",
+    "reviseFinal": "Revise the final offer"
   },
   "address": {
     "masterDataUnavailable": "The address list could not be loaded. Please try again later.",
