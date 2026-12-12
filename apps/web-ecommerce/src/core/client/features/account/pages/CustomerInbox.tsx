@@ -210,9 +210,9 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
       </div>
 
       {/* Main Grid: Feed & Sidebar */}
-      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr] items-start">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         {/* Left Column: Notifications Feed */}
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3">
           {failed && (
             <div className="rounded-xl border border-rose-200 bg-rose-50/40 p-4 text-center dark:border-rose-900 dark:bg-rose-950/20">
               <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">Không thể tải thông báo lúc này.</p>
@@ -451,7 +451,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
         </div>
 
         {/* Right Column: Restock Preferences Aside */}
-        <aside className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs dark:border-strokedark dark:bg-boxdark sm:p-5">
+        <aside className="min-w-0 rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs dark:border-strokedark dark:bg-boxdark sm:p-5">
           <div className="border-b border-slate-100 pb-3 dark:border-strokedark">
             <h2 className="text-sm font-bold text-slate-900 dark:text-white">
               {t('restockPreferences')}
