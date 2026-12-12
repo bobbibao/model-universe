@@ -1,5 +1,6 @@
-/* The dashboard's quote band (MarketTape.tsx): the brand navy ground, cream figures in a monospaced face, champagne for
-   the lead figure, emerald and a soft red for the change against the prior period. The same in light and dark. */
+/* The dashboard's quote band (MarketTape.tsx): the brand navy ground, cream figures with tabular digits (the clock
+   and period in a monospaced face), champagne for the lead figure, emerald and a soft red for the change against the
+   prior period. The same in light and dark. */
 .market-tape {
   --tape-ground: #102a43;
   --tape-step: #173654;
@@ -128,9 +129,8 @@
 }
 .market-tape-value {
   margin-top: 6px;
-  font-family: var(--tape-mono);
-  font-size: 19px;
-  font-weight: 500;
+  font-size: 20px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   color: var(--tape-ink);
@@ -147,8 +147,8 @@
   align-items: baseline;
   gap: 4px;
   margin-top: 4px;
-  font-family: var(--tape-mono);
   font-size: 12px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--tape-muted);
   white-space: nowrap;
@@ -164,8 +164,8 @@
 }
 .market-tape-vs {
   margin-left: 2px;
-  font-family: var(--mu-font, inherit);
   font-size: 11px;
+  font-weight: 400;
   color: var(--tape-muted);
 }
 .market-tape-quotes > .is-loading dt,

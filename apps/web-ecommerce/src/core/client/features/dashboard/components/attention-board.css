@@ -94,9 +94,8 @@
 .attention-value {
   grid-area: value;
   justify-self: end;
-  font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
   font-size: 24px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }

@@ -1717,11 +1717,9 @@ button.refund-stat:hover {
   }
 }
 
-/* Figures read like a terminal's: one monospaced face with tabular digits for amounts and counts. */
+/* Figures line up like a terminal's: tabular digits for amounts and counts. */
 .finance-kpi > strong,
 .finance-bridge dd,
 .finance-mini-metrics strong {
-  font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
 }

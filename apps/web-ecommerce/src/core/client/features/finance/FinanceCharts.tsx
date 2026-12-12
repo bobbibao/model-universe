@@ -10,7 +10,7 @@ import { amount, categoryLabels, type Report } from './api';
 const EMERALD = '#087f5b',
   CHAMPAGNE = '#d4af65';
 const colors = [EMERALD, CHAMPAGNE, '#2b577e', '#9fb3c8', '#7a5c1e', '#3bc79a'];
-const MONO = "ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace";
+
 function useOptions(): ApexOptions {
   const [dark, setDark] = useState(false);
   useEffect(() => {
@@ -72,12 +72,12 @@ export function FinanceTrend({ report }: { report: Report }) {
         rotate: 0,
         hideOverlappingLabels: true,
         formatter: (value) => `${String(value).slice(8, 10)}/${String(value).slice(5, 7)}`,
-        style: { fontFamily: MONO, fontSize: '11px' },
+        style: { fontSize: '11px' },
       },
       axisBorder: { show: false },
       axisTicks: { show: false },
     },
-    yaxis: { labels: { formatter: compact, style: { fontFamily: MONO, fontSize: '11px' } } },
+    yaxis: { labels: { formatter: compact, style: { fontSize: '11px' } } },
     tooltip: { ...base.tooltip, shared: true, intersect: false, y: { formatter: (value) => amount(value, en) } },
   };
   return (
