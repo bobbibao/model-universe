@@ -103,9 +103,12 @@ function DataTable<T>({
       )}
 
       <div className="admin-table-viewbar">
-        <span role="status" aria-live="polite">
-          {loading ? t('loading') : (summary ?? ux('recordCount', { count: pagination?.total ?? data.length }))}
-        </span>
+        {/* summary={false}: no count line, the toolbar gets the room (the pagination still states the total). */}
+        {summary !== false && (
+          <span role="status" aria-live="polite">
+            {loading ? t('loading') : (summary ?? ux('recordCount', { count: pagination?.total ?? data.length }))}
+          </span>
+        )}
         {mergeToolbar && actions && <div className="admin-table-actions">{actions}</div>}
         <div className="admin-table-viewtools">
           {!compactRows && (

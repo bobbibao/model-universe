@@ -3,7 +3,7 @@
 import ProductOwnership from '../components/ProductOwnership';
 import { useTranslations } from 'next-intl';
 import { useProductConditions } from '@/shared/client/hooks/useProductConditions';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from '@/i18n/navigation';
 import { useRouter } from '@/i18n/navigation';
 import { useParams, useSearchParams } from 'next/navigation';
@@ -17,6 +17,9 @@ import ProductConditions from '../components/ProductConditions';
 import SocialOverlayEditor from '../components/SocialOverlayEditor';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import StockAdjustment from '../components/StockAdjustment';
+import useUnsavedChangesGuard from '@/shared/client/hooks/useUnsavedChangesGuard';
+import { locales } from '@/i18n/config';
+import { productPath } from '@/shared/slug';
 import {
   BasicInfoFields,
   DescriptionFields,
@@ -46,6 +49,36 @@ const tabForError = (key: string) => {
   return 'basics';
 };
 
+// What the editor compares to know whether anything is unsaved: the form values and the photos (a file picked but not
+// uploaded yet counts as a change).
+interface EditorState {
+  values: ProductFormValues;
+  mainImage: ImageItem | null;
+  gallery: ImageItem[];
+}
+// The tab each form value is edited on (for the "unsaved in …" line).
+const tabOfValue = (key: keyof ProductFormValues) => {
+  if (['description', 'descriptionEn', 'descriptionVi'].includes(key)) return 'description';
+  if (['isArchived', 'isFeatured', 'inventoryStatus', 'supplierId', 'serviceReferenceEnabled'].includes(key))
+    return 'supplierStatus';
+  return tabForError(key);
+};
+const imageKey = (image: ImageItem | null) => (image ? (image.file ? `file:${image.preview}` : (image.url ?? '')) : '');
+const changedTabs = (saved: EditorState, current: EditorState) => {
+  const tabs = new Set<string>();
+  for (const key of Object.keys({ ...saved.values, ...current.values }) as (keyof ProductFormValues)[])
+    if (JSON.stringify(saved.values[key]) !== JSON.stringify(current.values[key])) tabs.add(tabOfValue(key));
+  if (
+    imageKey(saved.mainImage) !== imageKey(current.mainImage) ||
+    saved.gallery.map(imageKey).join('|') !== current.gallery.map(imageKey).join('|')
+  )
+    tabs.add('images');
+  return [...tabs];
+};
+// Links held by the guard carry the locale prefix; the app router adds it again.
+const LOCALE_PREFIX = new RegExp(`^/(?:${locales.join('|')})(?=/|$)`);
+const LIST_PATH = '/admin/products';
+
 const ProductEdit = () => {
   const router = useRouter();
   const t = useTranslations('adminProducts');
@@ -63,16 +96,41 @@ const ProductEdit = () => {
   const [mainImage, setMainImage] = useState<ImageItem | null>(null);
   const [gallery, setGallery] = useState<ImageItem[]>([]);
   const [saving, setSaving] = useState(false);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [confirmingSave, setConfirmingSave] = useState(false);
+  // The state last loaded or saved: the editor is dirty while the form differs from it.
+  const [saved, setSaved] = useState<EditorState | null>(null);
 
-  // Resets the form to the stored product (initial load, discard changes and after saving).
+  // Resets the form to the stored product (initial load and after saving).
   const applyProduct = useCallback((loaded: AdminProduct) => {
+    const state: EditorState = {
+      values: toFormValues(loaded),
+      mainImage: imageFromUrl(loaded.imageUrl),
+      gallery: loaded.images.map(imageFromUrl),
+    };
     setProduct(loaded);
-    setValues(toFormValues(loaded));
-    setMainImage(imageFromUrl(loaded.imageUrl));
-    setGallery(loaded.images.map(imageFromUrl));
+    setValues(state.values);
+    setMainImage(state.mainImage);
+    setGallery(state.gallery);
+    setSaved(state);
     setErrors({});
   }, []);
+
+  const changes = useMemo(
+    () => (saved ? changedTabs(saved, { values, mainImage, gallery }) : []),
+    [saved, values, mainImage, gallery],
+  );
+  const dirty = changes.length > 0;
+  const tabLabel = (tab: string) =>
+    ({
+      basics: t('basics'),
+      conditions: t('conditionSection'),
+      images: t('images'),
+      pricing: t('pricing'),
+      inventory: t('inventory'),
+      description: ux('descriptionTab'),
+      supplierStatus: 'Hiển thị',
+    })[tab] ?? tab;
+  const guard = useUnsavedChangesGuard(dirty, (href) => router.push(href.replace(LOCALE_PREFIX, '') || '/'));
 
   const load = useCallback(
     () => ProductApi.getAdminProduct(productId).then((loaded) => (loaded ? applyProduct(loaded) : setProduct(null))),
@@ -92,7 +150,12 @@ const ProductEdit = () => {
   const onChange = <K extends keyof ProductFormValues>(key: K, value: ProductFormValues[K]) =>
     setValues((current) => ({ ...current, [key]: value }));
 
-  const save = async () => {
+  // Save asks first: the button checks the form, then a confirmation names the tabs that changed.
+  const requestSave = () => {
+    if (validate()) setConfirmingSave(true);
+  };
+
+  const validate = () => {
     const formErrors: ProductFormErrors = validateProductForm(values, conditions.all);
     if (uniqueUnit && Number(values.stock) > (product?.stock ?? 0)) formErrors.stock = 'stockChangeRestricted';
     Object.assign(formErrors, validateProductImages(values, mainImage, conditions.all));
@@ -103,9 +166,13 @@ const ProductEdit = () => {
         const panel = document.querySelector<HTMLElement>('.compact-admin-editor [role="tabpanel"]:not([hidden])');
         (panel?.querySelector<HTMLElement>('[aria-invalid="true"]:not([disabled])') || panel)?.focus();
       });
-      return;
+      return false;
     }
+    return true;
+  };
 
+  const save = async () => {
+    if (!mainImage || !validate()) return;
     setSaving(true);
     const urls = await uploadPendingImages([mainImage, ...gallery]);
     if (urls) {
@@ -121,12 +188,8 @@ const ProductEdit = () => {
         })
       : undefined;
     setSaving(false);
+    setConfirmingSave(false);
     if (updated) applyProduct(updated);
-  };
-
-  const remove = async () => {
-    if (await ProductApi.deleteProduct(productId)) router.push('/admin/products');
-    setConfirmingDelete(false);
   };
 
   if (product === undefined) {
@@ -287,8 +350,12 @@ const ProductEdit = () => {
                         <StockAdjustment
                           product={product}
                           onAdjusted={(stock) => {
+                            // Recorded on its own: the new quantity is the saved one, not an unsaved change.
                             setProduct({ ...product, stock });
                             onChange('stock', String(stock));
+                            setSaved((current) =>
+                              current ? { ...current, values: { ...current.values, stock: String(stock) } } : current,
+                            );
                           }}
                         />
                       )}
@@ -312,29 +379,36 @@ const ProductEdit = () => {
               ]}
             />
           </fieldset>
-          <div className="admin-editor-actions flex flex-wrap justify-between gap-3">
-            <button
-              type="button"
-              hidden={user?.role === 'STAFF'}
-              onClick={() => setConfirmingDelete(true)}
-              disabled={saving}
-              className="rounded-md border border-danger px-5 py-2 font-medium text-danger hover:bg-danger hover:text-white"
-            >
-              {t('remove')}
-            </button>
-            <div className="flex gap-3">
+          <div className="admin-editor-actions product-editor-actions">
+            <div className="product-editor-meta">
+              {!product.isArchived && product.listingStatus !== 'review' && (
+                <a
+                  href={`/vi${productPath(product)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="product-editor-storefront"
+                >
+                  Xem trên cửa hàng ↗
+                </a>
+              )}
+              <span className={`product-editor-state${dirty ? ' is-dirty' : ''}`} role="status">
+                {dirty ? `Chưa lưu: ${changes.map(tabLabel).join(', ')}` : 'Đã lưu mọi thay đổi'}
+              </span>
+            </div>
+            <div className="product-editor-buttons">
               <button
                 type="button"
-                onClick={() => applyProduct(product)}
+                onClick={() => guard.leave(LIST_PATH)}
                 disabled={saving}
                 className="rounded-md border border-stroke px-5 py-2 font-medium dark:border-strokedark"
               >
-                {t('cancel')}
+                Thoát
               </button>
               <button
                 type="button"
-                onClick={save}
-                disabled={saving}
+                onClick={requestSave}
+                disabled={saving || !dirty}
+                title={dirty ? undefined : 'Chưa có thay đổi nào để lưu'}
                 className="rounded-md bg-brand px-5 py-2 font-semibold text-brand-ink hover:bg-brand-hover disabled:opacity-60"
               >
                 {saving ? t('saving') : t('save')}
@@ -346,13 +420,34 @@ const ProductEdit = () => {
 
       <ProductOwnership productId={productId} verifiedAt={product.ownershipVerifiedAt} />
       <ConfirmModal
-        open={confirmingDelete}
-        title={t('remove')}
-        message={t('deleteConfirm', { name: product.name })}
-        confirmLabel={t('deleteLabel')}
+        open={confirmingSave}
+        title="Lưu thay đổi?"
+        message={
+          <>
+            <p>
+              Lưu thay đổi của <strong>{product.name}</strong> ở: {changes.map(tabLabel).join(', ')}.
+            </p>
+            {values.isArchived !== saved?.values.isArchived && (
+              <p className="mt-2">
+                {values.isArchived ? 'Sản phẩm sẽ bị ẩn khỏi cửa hàng.' : 'Sản phẩm sẽ hiện lại trên cửa hàng.'}
+              </p>
+            )}
+          </>
+        }
+        confirmLabel="Lưu"
+        onConfirm={save}
+        onClose={() => {
+          if (!saving) setConfirmingSave(false);
+        }}
+      />
+      <ConfirmModal
+        open={guard.pendingHref !== null}
+        title="Thoát mà không lưu?"
+        message={`Các thay đổi ở ${changes.map(tabLabel).join(', ')} chưa được lưu và sẽ bị huỷ.`}
+        confirmLabel="Huỷ thay đổi và thoát"
         danger
-        onConfirm={remove}
-        onClose={() => setConfirmingDelete(false)}
+        onConfirm={guard.discardAndLeave}
+        onClose={guard.stay}
       />
     </div>
   );

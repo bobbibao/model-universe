@@ -119,6 +119,7 @@ export default class AdminProductController extends ApiBaseController {
         groupByModel: req.query.groupByModel === 'true',
         categoryId: toInteger(req.query.categoryId),
         status: req.query.status as string | string[] | undefined,
+        stock: toInteger(req.query.stock),
         sortKey: req.query.sort as string | undefined,
         sortDirection: req.query.direction as string | undefined,
         limit,
@@ -139,6 +140,21 @@ export default class AdminProductController extends ApiBaseController {
       return res.json(await service.inventoryStats());
     } catch (error) {
       return this.handleError(res, error, "AdminProductController's getInventoryStats");
+    }
+  }
+
+  // One stock correction on several products (all or nothing), recorded per product in the stock ledger.
+  @Post('/bulk-stock-adjustment')
+  async bulkAdjustStock(req: Request, res: Response) {
+    try {
+      if (!req.user) throw HttpError.unauthorized();
+      return this.sendSuccess(
+        res,
+        await new StockAdjustmentService().adjustMany(req.user.id, req.body ?? {}),
+        'Đã điều chỉnh tồn kho.',
+      );
+    } catch (error) {
+      return this.handleError(res, error, 'Bulk adjust stock');
     }
   }
 

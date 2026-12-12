@@ -12,7 +12,6 @@ import { useRouter } from '@/i18n/navigation';
 import DataTable, { DataTableColumn } from '@/components/Tables/DataTable';
 import { inputClassName } from '@/components/FormElements/TextField';
 import ProductImage from '@/components/ProductImage';
-import FilterMultiSelect from '@/components/FormElements/FilterMultiSelect';
 import useAdminTableLayout from '@/shared/client/hooks/useAdminTableLayout';
 import ProductApi from '@/core/client/api/Product';
 import InventoryStats from '../components/InventoryStats';
@@ -40,7 +39,9 @@ const ProductList = () => {
   const ux = useTranslations('commerceUX');
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
-  const [status, setStatus] = useState<string[]>([]);
+  const [status, setStatus] = useState('');
+  // '' = any quantity; otherwise the exact number of units in stock.
+  const [stock, setStock] = useState('');
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<SortState>({ key: 'id', direction: 'desc' });
 
@@ -64,7 +65,8 @@ const ProductList = () => {
       setFailed(false);
       const result = await ProductApi.getAdminProducts({
         q: search,
-        status,
+        status: status || undefined,
+        stock: stock === '' ? undefined : Number(stock),
         page,
         per_page: pageSize,
         sort: sort.key,
@@ -81,11 +83,15 @@ const ProductList = () => {
     return () => {
       cancelled = true;
     };
-  }, [search, status, page, pageSize, sort, retry]);
+  }, [search, status, stock, page, pageSize, sort, retry]);
 
   useEffect(() => {
     setSelected({});
-  }, [searchInput, status]);
+  }, [searchInput, status, stock]);
+  // The stock levels to offer: those present under the other filters, plus the chosen one while it has no rows.
+  const stockLevels = [...new Set([...(summary?.stockLevels ?? []), ...(stock === '' ? [] : [Number(stock)])])].sort(
+    (a, b) => a - b,
+  );
   const selectionBusy = loading || searchInput.trim() !== search;
   const eligible = products.filter((product) => !product.partnerId && !!product.updatedAt);
   const checkedOnPage = eligible.filter((product) => !!selected[product.id]).length;
@@ -93,7 +99,12 @@ const ProductList = () => {
     const next = { ...selected };
     for (const product of rows) {
       if (checked && !next[product.id] && !product.partnerId && product.updatedAt)
-        next[product.id] = { id: product.id, name: product.name, expectedUpdatedAt: product.updatedAt };
+        next[product.id] = {
+          id: product.id,
+          name: product.name,
+          expectedUpdatedAt: product.updatedAt,
+          stock: product.stock,
+        };
       else if (!checked) delete next[product.id];
     }
     if (Object.keys(next).length > MAX_PRODUCT_BULK) {
@@ -290,18 +301,7 @@ const ProductList = () => {
           title={t('list')}
           compactRows
           mergeToolbar
-          summary={
-            summary ? (
-              <span className="catalog-product-count">
-                <strong>{count(summary.models)}</strong> mẫu / <strong>{count(summary.products)}</strong> sản phẩm{' '}
-                <small>theo tình trạng</small>
-              </span>
-            ) : failed ? (
-              'Không tải được danh sách'
-            ) : (
-              'Đang tải sản phẩm…'
-            )
-          }
+          summary={false}
           paginationSummary={
             pagination
               ? `Trang ${pagination.page} / ${Math.max(1, pagination.totalPages)} · ${count(pagination.total)} sản phẩm`
@@ -317,23 +317,38 @@ const ProductList = () => {
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
               />
-              <FilterMultiSelect
-                label="Trạng thái sản phẩm"
-                placeholder="Tất cả trạng thái"
-                clearLabel="Bỏ lựa chọn"
-                values={status}
-                options={[
-                  { value: 'active', label: t('active') },
-                  { value: 'archived', label: t('archived') },
-                  { value: 'featured', label: t('featured') },
-                  { value: 'held', label: t('held') },
-                  { value: 'review', label: 'Chờ duyệt (nhân viên thêm)' },
-                ]}
-                onChange={(values) => {
-                  setStatus(values);
+              <select
+                className="catalog-quiet-filter"
+                aria-label="Lọc theo trạng thái"
+                value={status}
+                onChange={(event) => {
+                  setStatus(event.target.value);
                   setPage(1);
                 }}
-              />
+              >
+                <option value="">Mọi trạng thái</option>
+                <option value="active">{t('active')}</option>
+                <option value="archived">{t('archived')}</option>
+                <option value="featured">{t('featured')}</option>
+                <option value="held">{t('held')}</option>
+                <option value="review">Chờ duyệt</option>
+              </select>
+              <select
+                className="catalog-quiet-filter"
+                aria-label="Lọc theo số lượng tồn kho"
+                value={stock}
+                onChange={(event) => {
+                  setStock(event.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">Mọi tồn kho</option>
+                {stockLevels.map((level) => (
+                  <option key={level} value={String(level)}>
+                    {level === 0 ? 'Tồn 0 (hết hàng)' : `Tồn ${level}`}
+                  </option>
+                ))}
+              </select>
               <Link href="/admin/products/new" className="catalog-create-button">
                 + {t('create')}
               </Link>

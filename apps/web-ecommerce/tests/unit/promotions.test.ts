@@ -6,7 +6,12 @@ import {
   wheelPrize,
   WHEEL_PRIZES,
 } from '../../src/shared/promotions';
-import { RANK_BENEFITS, type MainVoucher, type StackLine } from '../../src/shared/voucher-stack';
+import {
+  isUnguardedVoucherCode,
+  RANK_BENEFITS,
+  type MainVoucher,
+  type StackLine,
+} from '../../src/shared/voucher-stack';
 
 // Checkout benefits under the rules v6.2. A model at R 1,111,111 with cost 800,000 (the v6.2 TC09 case): the member
 // 10% code leaves 1,000,000 and the standard profit L10 = 172,000 after the 1,120 VND per point reserve.
@@ -158,5 +163,55 @@ describe('points and engagement', () => {
     expect(WHEEL_PRIZES.reduce((sum, entry) => sum + entry.weight, 0)).toBe(1_000);
     expect(wheelPrize(0).index).toBe(0);
     expect(wheelPrize(999).index).toBe(WHEEL_PRIZES.length - 1);
+  });
+});
+
+describe('owner-exempt codes (member code, FREESHIP30/50) skip the profit guard', () => {
+  const MEMBER_CODE: MainVoucher = { code: 'MEMBER-40', kind: 'PERCENT', bps: 1000, guarded: false };
+  const noCost = line({ unitCostVnd: 0 });
+
+  it('applies the member code to a cart with a product that has no recorded cost, without a rank benefit', () => {
+    const result = evaluateCheckout({
+      lines: [noCost],
+      voucher: MEMBER_CODE,
+      rank: DIAMOND,
+      freeship: null,
+      shippingFeeVnd: 0,
+    });
+    expect(result).toMatchObject({ voucherRefusal: null, voucherDiscountVnd: 111_111, rankDiscountVnd: 0 });
+    expect(result.rankRefusal).toBe('MISSING_DATA');
+  });
+
+  it('applies the member code when it leaves too little profit, while a guarded code is refused', () => {
+    const thin = [line({ unitCostVnd: 1_000_000 })];
+    expect(
+      evaluateCheckout({ lines: thin, voucher: MEMBER_CODE, rank: null, freeship: null, shippingFeeVnd: 0 })
+        .voucherDiscountVnd,
+    ).toBe(111_111);
+    expect(
+      evaluateCheckout({ lines: thin, voucher: MEMBER10, rank: null, freeship: null, shippingFeeVnd: 0 })
+        .voucherRefusal,
+    ).not.toBeNull();
+  });
+
+  it('gives exempt free shipping on a cart the guard cannot price, still within its minimum order', () => {
+    const exempt = { ...FREESHIP, guarded: false };
+    expect(
+      evaluateCheckout({ lines: [noCost], voucher: null, rank: null, freeship: exempt, shippingFeeVnd: 25_000 }),
+    ).toMatchObject({ freeshipRefusal: null, shippingDiscountVnd: 25_000 });
+    expect(
+      evaluateCheckout({
+        lines: [noCost],
+        voucher: null,
+        rank: null,
+        freeship: { ...exempt, minOrderVnd: 2_000_000 },
+        shippingFeeVnd: 25_000,
+      }),
+    ).toMatchObject({ freeshipRefusal: 'MINIMUM_ORDER', shippingDiscountVnd: 0 });
+  });
+
+  it('names exactly the exempt codes', () => {
+    expect(['MEMBER-40', 'FREESHIP30', 'FREESHIP50'].every(isUnguardedVoucherCode)).toBe(true);
+    expect(['MEMBER-', 'M2612-40', 'FREESHIP5', 'VIP50'].some(isUnguardedVoucherCode)).toBe(false);
   });
 });

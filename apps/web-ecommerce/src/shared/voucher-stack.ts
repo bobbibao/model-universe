@@ -128,7 +128,16 @@ export interface MainVoucher {
   expiresAt?: string | null; // ISO date, tie-break only
   remainingBudgetVnd?: number | null; // tie-break only
   availability?: VoucherAvailability;
+  // false: an owner-exempt code (UNGUARDED_VOUCHER_CODES, member codes) that applies without the profit checks.
+  guarded?: boolean;
 }
+
+// Owner decision (2026-12-12): the account's member code (MEMBER-<user id>) and these free-shipping codes always apply
+// when their own terms (minimum order, scope, dates) are met; the profit guard does not refuse them. The rank benefit
+// stacked on top of a member code is still held to the profit checks.
+export const UNGUARDED_VOUCHER_CODES: readonly string[] = ['FREESHIP30', 'FREESHIP50'];
+export const isUnguardedVoucherCode = (code: string) =>
+  /^MEMBER-\d+$/.test(code) || UNGUARDED_VOUCHER_CODES.includes(code);
 
 export type StackStatus = 'VOUCHER_INVALID' | 'VOUCHER_ONLY_VALID' | 'STACK_VALID';
 
@@ -258,7 +267,9 @@ export const evaluateStack = (input: {
   // Step 1: the voucher alone. Fail closed on anything unknown (BR-018).
   if (voucher.availability && voucher.availability !== 'OK') return invalid(voucher.availability);
   if (!lines.length || listTotalVnd <= 0) return invalid('SKU_INELIGIBLE');
-  if (lines.some((line) => !line.listPriceVnd || line.listPriceVnd <= 0 || !line.unitCostVnd || line.unitCostVnd <= 0))
+  const guarded = voucher.guarded !== false;
+  const missingCost = lines.some((line) => !line.unitCostVnd || line.unitCostVnd <= 0);
+  if (lines.some((line) => !line.listPriceVnd || line.listPriceVnd <= 0) || (guarded && missingCost))
     return invalid('MISSING_DATA');
   if ((voucher.minimumOrderVnd ?? 0) > listTotalVnd) return invalid('MINIMUM_ORDER');
   if ((voucher.minimumItems ?? 0) > lines.reduce((sum, line) => sum + line.quantity, 0))
@@ -266,8 +277,8 @@ export const evaluateStack = (input: {
   const products = new Set(lines.map((line) => line.sku)).size;
   if ((voucher.cartType === 'single' && products !== 1) || (voucher.cartType === 'basket' && products < 2))
     return invalid('CART_TYPE');
-  if (standardProfitVnd <= 0) return invalid('NO_STANDARD_PROFIT');
-  const plainFailure = profitFailure(
+  if (guarded && standardProfitVnd <= 0) return invalid('NO_STANDARD_PROFIT');
+  const plainFailure = guarded && profitFailure(
     plainProfitVnd,
     plainPaidVnd,
     standardProfitVnd,
@@ -285,6 +296,9 @@ export const evaluateStack = (input: {
   });
   if (!rank) return alone;
   if (rankBaseVnd <= 0) return { ...alone, rankReason: 'SKU_INELIGIBLE' };
+  // An unguarded code still never carries a rank benefit the profit checks cannot measure.
+  if (missingCost) return { ...alone, rankReason: 'MISSING_DATA' };
+  if (standardProfitVnd <= 0) return { ...alone, rankReason: 'NO_STANDARD_PROFIT' };
 
   // Step 2: add the rank benefit on the same R, never on the price after the voucher, never above what is left.
   const rankDiscountVnd = Math.min(roundHalfUp(rankBaseVnd * rank.bps, 10_000), rank.capVnd, plainPaidVnd);

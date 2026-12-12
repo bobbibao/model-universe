@@ -85,4 +85,69 @@ describe('stock adjustment without a receipt or an order', () => {
       }),
     ).rejects.toMatchObject({ code: 'STOCK_PARTNER_OWNED' });
   });
+
+  it('adjusts several products at once, all or nothing, once per request key', async () => {
+    const [a, b] = await ProductModel.findAll({
+      where: { partnerId: null, isArchived: false, id: { [Op.ne]: product.id } },
+      order: [['id', 'ASC']],
+      limit: 2,
+    });
+    await a.update({ stock: 3 });
+    await b.update({ stock: 0 });
+    const items = () => [
+      { id: a.id, expectedStock: a.stock },
+      { id: b.id, expectedStock: b.stock },
+    ];
+    // Taking 1 off would leave b below 0: nothing changes.
+    await expect(
+      service.adjustMany(adminId, {
+        mode: 'add',
+        value: -1,
+        reason: 'lost',
+        items: items(),
+        requestKey: crypto.randomUUID(),
+      }),
+    ).rejects.toMatchObject({ code: 'STOCK_RANGE' });
+    expect((await a.reload()).stock).toBe(3);
+    const requestKey = crypto.randomUUID();
+    const data = { mode: 'add', value: 2, reason: 'found', items: items(), requestKey };
+    expect(await service.adjustMany(adminId, data)).toMatchObject({ updatedCount: 2, replayed: false });
+    expect([(await a.reload()).stock, (await b.reload()).stock]).toEqual([5, 2]);
+    // A retried click changes nothing twice.
+    expect(await service.adjustMany(adminId, data)).toMatchObject({ replayed: true });
+    expect([(await a.reload()).stock, (await b.reload()).stock]).toEqual([5, 2]);
+    expect(
+      await CatalogIntakeModel.count({
+        where: { sourceType: 'stock_adjustment', sourceId: { [Op.like]: `${requestKey}:%` } },
+      }),
+    ).toBe(2);
+    // Set: a product already at the target is skipped; a stale screen refuses the whole request.
+    expect(
+      await service.adjustMany(adminId, {
+        mode: 'set',
+        value: 5,
+        reason: 'count',
+        items: items(),
+        requestKey: crypto.randomUUID(),
+      }),
+    ).toMatchObject({ updatedCount: 1, skippedCount: 1 });
+    await expect(
+      service.adjustMany(adminId, {
+        mode: 'set',
+        value: 1,
+        reason: 'count',
+        items: [{ id: a.id, expectedStock: 4 }],
+        requestKey: crypto.randomUUID(),
+      }),
+    ).rejects.toMatchObject({ code: 'STOCK_CHANGED' });
+    await expect(
+      service.adjustMany(userId, {
+        mode: 'set',
+        value: 1,
+        reason: 'count',
+        items: items(),
+        requestKey: crypto.randomUUID(),
+      }),
+    ).rejects.toMatchObject({ statusCode: 403 });
+  });
 });

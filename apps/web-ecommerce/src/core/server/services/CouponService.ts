@@ -15,7 +15,7 @@ import {
   type VoucherRefusal,
   type VoucherTerms,
 } from '../../../shared/pricing';
-import type { MainVoucher, StackLine } from '../../../shared/voucher-stack';
+import { isUnguardedVoucherCode, type MainVoucher, type StackLine } from '../../../shared/voucher-stack';
 
 export interface CouponListQuery {
   q?: string;
@@ -109,6 +109,14 @@ export const couponVoucher = (
   expiresAt: coupon.expirationDate ? new Date(coupon.expirationDate).toISOString() : null,
   remainingBudgetVnd:
     coupon.budgetVnd === null || coupon.budgetVnd === undefined ? null : coupon.budgetVnd - (coupon.budgetUsedVnd ?? 0),
+  guarded: !isUnguardedVoucherCode(coupon.code),
+});
+
+// A free-shipping code's terms for the checkout rules.
+export const freeshipTerms = (coupon: Pick<CouponModel, 'code' | 'minOrderVnd' | 'maxShippingVnd'>) => ({
+  minOrderVnd: coupon.minOrderVnd,
+  maxShippingVnd: coupon.maxShippingVnd ?? 0,
+  guarded: !isUnguardedVoucherCode(coupon.code),
 });
 
 // Lines as the v6.2 rules see them: the price charged is R (the sale price during a managed sale, with the regular list

@@ -67,6 +67,8 @@ export interface ProductListQuery {
   featured?: boolean;
   channel?: string;
   status?: string | string[];
+  // Admin listing: only listings with exactly this many units in stock.
+  stock?: number;
   groupByModel?: boolean;
   sort?: string;
   limit: number;
@@ -539,10 +541,15 @@ export default class ProductService implements BaseServiceInterface<ProductModel
     if (selectedStatuses.includes('review')) choices.push({ listingStatus: 'review', isArchived: true });
     if (choices.length) status.push({ [Op.or]: choices });
     const ids = await this.matchingListingIds(this.buildWhere(query));
-    const matched = await ProductModel.findAll({
+    const inStatus = await ProductModel.findAll({
       attributes: ['id', 'modelFamilyId', 'partnerId', 'stock'],
       where: { [Op.and]: [...status, { id: ids }] },
     });
+    // The quantities the stock filter offers: every stock level present under the other filters.
+    const stockLevels = [...new Set(inStatus.map((row) => row.stock))].sort((a, b) => a - b);
+    const stockFilter = Number.isSafeInteger(query.stock) && query.stock! >= 0 ? query.stock! : null;
+    if (stockFilter !== null) status.push({ stock: stockFilter });
+    const matched = stockFilter === null ? inStatus : inStatus.filter((row) => row.stock === stockFilter);
     const summary = {
       models: new Set(
         matched.map((row) =>
@@ -551,6 +558,7 @@ export default class ProductService implements BaseServiceInterface<ProductModel
       ).size,
       products: matched.length,
       stock: matched.reduce((sum, row) => sum + row.stock, 0),
+      stockLevels,
     };
     if (query.groupByModel) {
       const all = await ProductModel.findAll({

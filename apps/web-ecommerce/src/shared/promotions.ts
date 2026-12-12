@@ -19,6 +19,8 @@ import {
 export interface FreeshipTerms {
   minOrderVnd: number;
   maxShippingVnd: number;
+  // false: an owner-exempt code (isUnguardedVoucherCode) — no profit check, only its own terms.
+  guarded?: boolean;
 }
 
 export type FreeshipRefusal = StackReason | 'NO_SHIPPING_FEE';
@@ -80,6 +82,7 @@ export function evaluateCheckout(input: CheckoutBenefitsInput): CheckoutBenefits
     if (base.listTotalVnd <= 0) freeshipRefusal = 'SKU_INELIGIBLE';
     else if (base.listTotalVnd < input.freeship.minOrderVnd) freeshipRefusal = 'MINIMUM_ORDER';
     else if (wanted <= 0) freeshipRefusal = 'NO_SHIPPING_FEE';
+    else if (input.freeship.guarded === false) shippingDiscountVnd = wanted;
     else if (base.status === 'VOUCHER_INVALID') freeshipRefusal = base.reason;
     else {
       const withShipping = run(voucher, wanted, withRank);

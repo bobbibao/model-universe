@@ -29,7 +29,14 @@ import {
 } from '../../../shared/promotions';
 import { VOUCHER_RULE_VERSION, type RankBenefit } from '../../../shared/voucher-stack';
 import CommercePolicyService from './CommercePolicyService';
-import { assertCouponUsable, couponDiscount, couponVoucher, normalizeCouponCode, toStackLines } from './CouponService';
+import {
+  assertCouponUsable,
+  couponDiscount,
+  couponVoucher,
+  freeshipTerms,
+  normalizeCouponCode,
+  toStackLines,
+} from './CouponService';
 import { assertVoucherBudget, couponPricingLines, voucherTermsFor } from './VoucherService';
 import { TIER_NAMES } from '../../../shared/voucher-terms';
 import PricingApprovalService from './PricingApprovalService';
@@ -180,7 +187,7 @@ export default class PromotionService {
       approvedVoucher:
         voucher && approved ? { code: voucher.code, discountVnd: couponDiscount(voucher, priced) } : null,
       rank,
-      freeship: freeship ? { minOrderVnd: freeship.minOrderVnd, maxShippingVnd: freeship.maxShippingVnd ?? 0 } : null,
+      freeship: freeship ? freeshipTerms(freeship) : null,
       shippingFeeVnd: input.shippingFeeVnd,
       policy: guard.policy,
     });

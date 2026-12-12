@@ -448,12 +448,34 @@ html:has(.compact-admin-product-page, .compact-admin-catalog-page, .compact-admi
   flex-wrap: nowrap;
 }
 .catalog-workspace .admin-table-actions input {
+  flex: 1 1 240px;
   min-width: 140px;
   width: auto;
 }
 .catalog-workspace .admin-table-actions select {
   flex: 0 0 155px;
   width: 155px;
+}
+/* Rarely used filters (status, stock quantity): plain text-sized selects, quiet until set. */
+.catalog-workspace .admin-table-actions select.catalog-quiet-filter {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: 150px;
+  height: 36px;
+  padding: 0 26px 0 10px;
+  border: 1px solid var(--admin-line);
+  border-radius: 7px;
+  background-color: transparent;
+  color: var(--admin-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.catalog-workspace .admin-table-actions select.catalog-quiet-filter:hover {
+  color: var(--admin-ink);
+}
+.catalog-workspace .admin-table-actions select.catalog-quiet-filter:has(option:checked:not([value=''])) {
+  color: var(--admin-ink);
+  border-color: var(--admin-accent);
 }
 .catalog-create-button {
   display: inline-flex;
@@ -1153,4 +1175,51 @@ html:has(.compact-admin-product-page, .compact-admin-catalog-page, .compact-admi
     grid-column: 1 / -1;
     justify-self: start;
   }
+}
+
+/* Product editor footer: storefront link and save state on the left, exit and save on the right. */
+.product-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.product-editor-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-width: 0;
+  font-size: 13px;
+}
+.product-editor-storefront {
+  color: var(--admin-accent);
+  font-weight: 500;
+  text-underline-offset: 3px;
+}
+.product-editor-storefront:hover {
+  text-decoration: underline;
+}
+.product-editor-state {
+  color: var(--admin-muted);
+}
+.product-editor-state.is-dirty {
+  color: var(--admin-ink);
+  font-weight: 500;
+}
+.product-editor-state.is-dirty::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #d4af65;
+  vertical-align: 1px;
+}
+.product-editor-buttons {
+  display: flex;
+  gap: 12px;
+  margin-left: auto;
 }

@@ -38,6 +38,7 @@ import CartService, { normalizeCartItems, type CartLine } from './CartService';
 import {
   assertCouponUsable,
   couponDiscount,
+  freeshipTerms,
   couponVoucher,
   normalizeCouponCode,
   toStackLines,
@@ -322,7 +323,7 @@ export default class VoucherService {
       voucher: freeship || approved ? null : couponVoucher(coupon),
       approvedVoucher: !freeship && approved ? { code: coupon.code, discountVnd: couponDiscount(coupon, priced) } : null,
       rank: freeship || approved ? null : rank,
-      freeship: freeship ? { minOrderVnd: coupon.minOrderVnd, maxShippingVnd: coupon.maxShippingVnd ?? 0 } : null,
+      freeship: freeship ? freeshipTerms(coupon) : null,
       shippingFeeVnd,
       policy,
     });
