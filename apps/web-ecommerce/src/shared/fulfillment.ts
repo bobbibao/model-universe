@@ -89,6 +89,24 @@ export interface DeliveryAddress {
   longitude?: number | null;
 }
 
+// SuperAI's two-level units (the provinces and wards since 1 July 2025, no district) have codes like "P29" and
+// "P29C0120"; the three-level ones are numeric. A two-level address leaves the district empty.
+export const isTwoLevelAddress = (address: Partial<Pick<DeliveryAddress, 'communeCode'>> | null | undefined) =>
+  /^P\d+C\d+$/i.test(address?.communeCode ?? '');
+// What SuperAI reads as the receiver's "district": the district (three levels) or the ward itself (two levels, sent
+// with receiver_new_address = 1).
+export const superAiReceiverArea = (address: Pick<DeliveryAddress, 'communeCode' | 'communeName' | 'districtName'>) =>
+  isTwoLevelAddress(address)
+    ? { newAddress: true, district: address.communeName }
+    : { newAddress: false, district: address.districtName };
+
+// Every area level the address needs (province, ward and, for a three-level address, the district) and a street line.
+export const isDeliveryAddressComplete = (address: Partial<DeliveryAddress>) =>
+  !!address.provinceCode &&
+  !!address.communeCode &&
+  (isTwoLevelAddress(address) || !!address.districtCode) &&
+  (address.street || '').trim().length >= 4;
+
 export const formatDeliveryAddress = (address: Partial<DeliveryAddress>) =>
   [address.street, address.communeName, address.districtName, address.provinceName].filter(Boolean).join(', ');
 
@@ -145,6 +163,14 @@ export interface ShippingQuoteSnapshot {
 export const estimateDays = (text: string | null | undefined) => {
   const numbers = (text || '').match(/\d+(?:[.,]\d+)?/g)?.map((value) => Number(value.replace(',', '.'))) || [];
   return numbers.length ? Math.max(...numbers) : Number.POSITIVE_INFINITY;
+};
+
+// A carrier estimate ("Khoảng 0.6 - 1.1 ngày") in whole days, at least one: what the customer is promised.
+export const deliveryDayRange = (text: string | null | undefined): { min: number; max: number } | null => {
+  const numbers = (text || '').match(/\d+(?:[.,]\d+)?/g)?.map((value) => Number(value.replace(',', '.'))) || [];
+  if (!numbers.length) return null;
+  const min = Math.max(1, Math.ceil(Math.min(...numbers)));
+  return { min, max: Math.max(min, Math.ceil(Math.max(...numbers))) };
 };
 
 // The cheapest carrier (fee + insurance); on a tie the faster estimate, then the lower carrier id (deterministic).

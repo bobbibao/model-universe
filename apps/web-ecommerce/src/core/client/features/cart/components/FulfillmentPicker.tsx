@@ -1,5 +1,6 @@
 'use client';
 
+import DeliveryEta from '@/components/Delivery/DeliveryEta';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCheckoutDraft } from '@/shared/client/providers/CheckoutDraftProvider';
 import { formatVND } from '@/shared/server/utils/utils';
@@ -62,7 +63,6 @@ export function CarrierQuoteLine({ quote, quoting }: { quote: FeeQuote | null; q
               <strong>
                 {carrier ? carrier.carrierName : t('feeEstimated', { amount: formatVND(quote.feeVnd, locale) })}
               </strong>
-              {carrier?.estimatedDelivery && <small>{t('eta', { text: carrier.estimatedDelivery })}</small>}
               {(quote.parcels ?? 1) > 1 && (
                 <small className="carrier-quote-parcels">{t('parcels', { count: quote.parcels! })}</small>
               )}
@@ -73,6 +73,7 @@ export function CarrierQuoteLine({ quote, quoting }: { quote: FeeQuote | null; q
         </span>
         {!quoting && carrier && <b>{formatVND(quote.feeVnd, locale)}</b>}
       </div>
+      {!quoting && carrier?.estimatedDelivery && <DeliveryEta estimate={carrier.estimatedDelivery} />}
       {!quoting && quote && quote.options.length > 1 && (
         <details>
           <summary>{t('cheapestOf', { count: quote.options.length })}</summary>

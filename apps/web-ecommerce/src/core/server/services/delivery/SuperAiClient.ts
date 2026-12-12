@@ -137,11 +137,33 @@ export const districts = (provinceCode: string) =>
 export const communes = (districtCode: string) =>
   cachedAreas(`communes:${districtCode}`, `/areas/commune?district=${encodeURIComponent(districtCode)}`);
 
+// The two-level units (since 1 July 2025): provinces ("P29") and their wards/communes ("P29C0120").
+export const provinces2 = () => cachedAreas('provinces2', '/areas/provinces');
+export const communes2 = async (provinceCode: string) => {
+  const key = `communes2:${provinceCode}`;
+  const hit = areaCache.get(key);
+  if (hit && Date.now() - hit.at < DAY_MS) return hit.rows;
+  const rows = (
+    (await read<{ commune_code: string; commune_name: string }[] | null>(
+      'GET',
+      `/areas/communes?province_code=${encodeURIComponent(provinceCode)}`,
+      undefined,
+      false,
+    )) || []
+  )
+    .map((row) => ({ code: String(row.commune_code), name: String(row.commune_name).trim() }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+  areaCache.set(key, { at: Date.now(), rows });
+  return rows;
+};
+
 export interface PriceInput {
   senderProvince: string;
   senderDistrict: string;
   receiverProvince: string;
+  /** The district, or the ward when `receiverNewAddress` (two-level address). */
   receiverDistrict: string;
+  receiverNewAddress?: boolean;
   weightGram: number;
   valueVnd: number;
 }
@@ -160,6 +182,7 @@ export const price = async (input: PriceInput): Promise<CarrierQuote[]> => {
   }>('POST', '/orders/price', {
     sender_province: input.senderProvince,
     sender_district: input.senderDistrict,
+    receiver_new_address: input.receiverNewAddress ? '1' : '0',
     receiver_province: input.receiverProvince,
     receiver_district: input.receiverDistrict,
     weight: Math.max(1, Math.round(input.weightGram)),
@@ -220,6 +243,8 @@ export interface CreateOrderInput {
   province: string;
   district: string;
   commune: string;
+  /** Two-level address (since 1 July 2025): `commune` is the ward and `district` is ignored. */
+  newAddress?: boolean;
   codAmountVnd: number;
   valueVnd: number;
   weightGram: number;
@@ -247,9 +272,10 @@ export const createOrder = async (input: CreateOrderInput): Promise<CreatedOrder
     name: input.name,
     phone: input.phone,
     address: input.address,
-    province: input.province,
-    district: input.district,
-    commune: input.commune,
+    // A two-level address names the ward as the district and needs no commune.
+    ...(input.newAddress
+      ? { receiver_new_address: '1', province: input.province, district: input.commune }
+      : { province: input.province, district: input.district, commune: input.commune }),
     amount: input.codAmountVnd,
     value: input.valueVnd,
     weight: Math.max(1, Math.round(input.weightGram)),

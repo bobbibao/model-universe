@@ -20,6 +20,7 @@ import type { Order } from '@/shared/types/order';
 import ReviewApi from '@/core/client/api/Review';
 import ReviewRewardsSheet from '@/core/client/features/shop/components/ReviewRewardsSheet';
 import { REVIEW_POINTS, type PendingReview } from '@/shared/review-rewards';
+import DeliveryEta, { orderEta } from '@/components/Delivery/DeliveryEta';
 import OrderDetails from '../components/OrderDetails';
 import OrderReturns from '../components/OrderReturns';
 import OrderRefunds from '../components/OrderRefunds';
@@ -218,6 +219,12 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
                           : ''}
                   </p>
                 )}
+                {(() => {
+                  const eta = state === 'toPay' ? null : orderEta(order);
+                  return eta ? (
+                    <DeliveryEta estimate={eta.estimate} from={eta.from} className="order-card-eta" />
+                  ) : null;
+                })()}
                 <ul className="order-card-items">
                   {(order.items || []).map((item) => (
                     <li key={item.id}>

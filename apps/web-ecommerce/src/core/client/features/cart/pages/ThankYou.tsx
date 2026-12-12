@@ -8,6 +8,7 @@ import { useSearchParams } from 'next/navigation';
 import OrderApi from '@/core/client/api/Order';
 import OrderStatusBadge from '@/components/OrderStatusBadge';
 import type { Order } from '@/shared/types/order';
+import DeliveryEta from '@/components/Delivery/DeliveryEta';
 import { trackPurchase } from '@/shared/client/utils/tracking';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import ProductImage from '@/components/ProductImage';
@@ -200,11 +201,13 @@ const ThankYou = () => {
               <div>
                 <dt>{done(inPerson ? 'visit' : 'eta')}</dt>
                 <dd>
-                  <strong>
-                    {inPerson
-                      ? `${visitDate} · ${visitSlot}`
-                      : (order.shippingQuote?.carrier?.estimatedDelivery ?? '—')}
-                  </strong>
+                  {inPerson ? (
+                    <strong>{`${visitDate} · ${visitSlot}`}</strong>
+                  ) : order.shippingQuote?.carrier?.estimatedDelivery ? (
+                    <DeliveryEta estimate={order.shippingQuote.carrier.estimatedDelivery} className="is-inline" />
+                  ) : (
+                    <strong>—</strong>
+                  )}
                 </dd>
               </div>
               <div>
@@ -247,9 +250,6 @@ const ThankYou = () => {
                       <small>
                         {order.shippingQuote.carrier.carrierName}
                         {parcels > 1 ? ` · ${done('parcels', { count: parcels })}` : ''}
-                        {order.shippingQuote.carrier.estimatedDelivery
-                          ? ` · ${order.shippingQuote.carrier.estimatedDelivery}`
-                          : ''}
                       </small>
                     )}
                   </div>

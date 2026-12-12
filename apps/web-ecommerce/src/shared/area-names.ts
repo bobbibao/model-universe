@@ -1,6 +1,6 @@
 // Vietnamese administrative names compared without accents and without their unit prefix ("Thành phố", "Tỉnh",
-// "Quận", "Phường"...), so "q1", "quan 1" and "Quận 1" or "ha noi" and "Thành phố Hà Nội" meet. Shared by the address
-// picker (SuperAI's lists, the 2025 lists) and the server's 2025 ⇄ legacy conversion.
+// "Quận", "Phường"...), so "q1", "quan 1" and "Quận 1" or "ha noi" and "Thành phố Hà Nội" meet. The address picker
+// matches map and suggestion names against SuperAI's lists with them.
 export const plainName = (value: string) =>
   value.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
 

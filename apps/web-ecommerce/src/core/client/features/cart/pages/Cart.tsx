@@ -23,6 +23,7 @@ import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import { useCheckoutDraft } from '@/shared/client/providers/CheckoutDraftProvider';
 import { formatVND } from '@/shared/server/utils/utils';
 import { isMemberCode, memberPrice } from '@/shared/pricing';
+import { isDeliveryAddressComplete } from '@/shared/fulfillment';
 import CartLineItem from '../components/CartLineItem';
 import { ShippingErrors, validateShipping } from '../components/CheckoutForm';
 import MeetingSection, { type Showroom } from '../components/MeetingSection';
@@ -167,11 +168,7 @@ const Cart = () => {
   const tierNames = useTranslations('tiers');
   const vouchers = useTranslations('voucherPicker');
   const courier = fulfillmentMethod === 'COURIER_COD';
-  const addressComplete =
-    !!deliveryAddress.provinceCode &&
-    !!deliveryAddress.districtCode &&
-    !!deliveryAddress.communeCode &&
-    (deliveryAddress.street || '').trim().length >= 4;
+  const addressComplete = isDeliveryAddressComplete(deliveryAddress);
   const [onlinePayment, setOnlinePayment] = useState(false);
   const [codLimitVnd, setCodLimitVnd] = useState<number | null>(null);
   useEffect(() => {

@@ -1178,7 +1178,7 @@
     "checking": "Checking…",
     "reviewBag": "Review bag and total",
     "openBag": "Open your bag",
-    "addressRequired": "Choose the province/city, district, ward and enter the street to quote the shipping."
+    "addressRequired": "Choose the province/city and ward, and enter the street to quote the shipping."
   },
   "buyback": {
     "title": "Sell your model kits",
@@ -2967,8 +2967,11 @@
     "feeQuoting": "Comparing carriers…",
     "feeQuoted": "Shipping: {amount} · {carrier} (cheapest).",
     "eta": "Delivery: {text}.",
+    "etaLabel": "Expected delivery",
+    "etaDays": "{min}–{max} days",
+    "etaDay": "{days, plural, one {# day} other {# days}}",
     "feeNeedsAddress": "Enter the address to quote",
-    "addressRequired": "Choose the province/city, district, ward and enter the street.",
+    "addressRequired": "Choose the province/city and ward, and enter the street.",
     "onlinePaymentNote": "Press Pay to get a VietQR code (valid for 30 minutes). The order is created only once the payment succeeds.",
     "payment": {
       "paid": "Payment received. Your order is being prepared for delivery.",
@@ -3177,7 +3180,6 @@
     "chooseProvinceFirst": "Choose the province first",
     "street": "House number and street",
     "streetPlaceholder": "e.g. 12 Le Loi",
-    "mapHint": "Drag the pin or tap the map to mark the exact delivery spot.",
     "useMyLocation": "Use my location",
     "locating": "Locating…",
     "district": "District",
@@ -3188,10 +3190,7 @@
     "hideMap": "Hide the map",
     "modeLabel": "Address format",
     "modeNew": "New address",
-    "modeOld": "Old address",
-    "legacyPick": "Before 1 July 2025 it was",
-    "legacyResolved": "The carrier delivers by the old address: {address}",
-    "newUnavailable": "The new address lists did not load. Choose \"Old address\"."
+    "modeOld": "Old address"
   },
   "shippingSettings": {
     "title": "SuperAI delivery",

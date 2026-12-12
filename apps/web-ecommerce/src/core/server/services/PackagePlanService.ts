@@ -4,6 +4,7 @@ import HttpError from '../../../shared/server/utils/HttpError';
 import OrderPackagePlanModel from '../database/client/models/OrderPackagePlan.Model';
 import {
   estimateFeeByWeightVnd,
+  superAiReceiverArea,
   type CarrierQuote,
   type DeliveryAddress,
   type ShippingQuoteSnapshot,
@@ -110,7 +111,7 @@ export default class PackagePlanService {
       route.origin!.provinceName,
       route.origin!.districtName,
       route.address.provinceName,
-      route.address.districtName,
+      superAiReceiverArea(route.address).district,
       weightGram,
       valueVnd,
     ].join('|');
@@ -120,7 +121,8 @@ export default class PackagePlanService {
       senderProvince: route.origin!.provinceName,
       senderDistrict: route.origin!.districtName,
       receiverProvince: route.address.provinceName,
-      receiverDistrict: route.address.districtName,
+      receiverDistrict: superAiReceiverArea(route.address).district,
+      receiverNewAddress: superAiReceiverArea(route.address).newAddress,
       weightGram,
       valueVnd,
     });

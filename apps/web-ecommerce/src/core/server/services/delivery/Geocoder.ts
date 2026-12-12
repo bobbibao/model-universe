@@ -108,13 +108,13 @@ const inVietnam = (row: GeoSuggestion) =>
   row.longitude <= VIETNAM.maxLon;
 
 // Openmap's place details for a chosen suggestion (coordinates and names).
-export const resolvePlace = async (placeId: string) => {
+export const resolvePlace = async (placeId: string, twoLevel = false) => {
   if (!OpenMap.openMapKey()) throw HttpError.badRequest('Place lookup needs Openmap.');
   if (!/^[A-Za-z0-9_.:=-]{6,300}$/.test(placeId)) throw HttpError.badRequest('Invalid place.');
-  const key = `openmap:p:${placeId}`;
+  const key = `openmap:p${twoLevel ? '2' : ''}:${placeId}`;
   const hit = cache.get(key);
   if (hit) return hit[0] ?? null;
-  const result = await OpenMap.placeDetail(placeId);
+  const result = await OpenMap.placeDetail(placeId, twoLevel);
   cache.set(key, result ? [result] : []);
   return result;
 };
@@ -128,14 +128,14 @@ const plainName = (value: string) =>
     .replace(/^(thanh pho|tinh)\s+/, '')
     .trim();
 
-export const searchAddress = async (query: string, provinceName?: string) => {
+export const searchAddress = async (query: string, provinceName?: string, twoLevel = false) => {
   if (OpenMap.openMapKey()) {
     const q = [query.trim(), provinceName?.trim()].filter(Boolean).join(', ');
     if (q.length < 3 || q.length > 300) return [];
-    const key = `openmap:s:${q.toLowerCase()}`;
+    const key = `openmap:s${twoLevel ? '2' : ''}:${q.toLowerCase()}`;
     const hit = cache.get(key);
     if (hit) return hit;
-    const all = (await OpenMap.autocomplete(q)).map((row) => ({ ...row, latitude: 0, longitude: 0 }));
+    const all = (await OpenMap.autocomplete(q, null, twoLevel)).map((row) => ({ ...row, latitude: 0, longitude: 0 }));
     // Openmap does not restrict to the chosen province: keep its matches first (accent-insensitive), others after.
     const target = provinceName ? plainName(provinceName) : '';
     const inProvince = (row: GeoSuggestion) => !!target && !!row.province && plainName(row.province).includes(target);
@@ -173,7 +173,7 @@ export const searchAddress = async (query: string, provinceName?: string) => {
   return result;
 };
 
-export const reverseGeocode = async (latitude: number, longitude: number) => {
+export const reverseGeocode = async (latitude: number, longitude: number, twoLevel = false) => {
   if (
     !Number.isFinite(latitude) ||
     !Number.isFinite(longitude) ||
@@ -183,7 +183,7 @@ export const reverseGeocode = async (latitude: number, longitude: number) => {
     longitude > VIETNAM.maxLon
   )
     throw HttpError.badRequest('Choose a position in Vietnam.');
-  if (OpenMap.openMapKey()) return OpenMap.reverse(latitude, longitude);
+  if (OpenMap.openMapKey()) return OpenMap.reverse(latitude, longitude, twoLevel);
   const key = `${provider()}:r:${latitude.toFixed(5)},${longitude.toFixed(5)}`;
   const hit = cache.get(key);
   if (hit) return hit[0] ?? null;

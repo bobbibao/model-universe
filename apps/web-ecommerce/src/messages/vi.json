@@ -1178,7 +1178,7 @@
     "checking": "Đang kiểm tra…",
     "reviewBag": "Kiểm tra giỏ và tổng tiền",
     "openBag": "Mở giỏ hàng",
-    "addressRequired": "Chọn tỉnh/thành, quận/huyện, phường/xã và nhập số nhà, tên đường để tính phí vận chuyển."
+    "addressRequired": "Chọn tỉnh/thành, phường/xã và nhập số nhà, tên đường để tính phí vận chuyển."
   },
   "buyback": {
     "title": "Thu mua mô hình",
@@ -2967,8 +2967,11 @@
     "feeQuoting": "Đang so sánh giá các đơn vị vận chuyển…",
     "feeQuoted": "Phí vận chuyển: {amount} · {carrier} (rẻ nhất).",
     "eta": "Giao dự kiến: {text}.",
+    "etaLabel": "Giao dự kiến",
+    "etaDays": "{min}–{max} ngày",
+    "etaDay": "{days, plural, other {# ngày}}",
     "feeNeedsAddress": "Nhập địa chỉ để tính phí",
-    "addressRequired": "Chọn tỉnh/thành, quận/huyện, phường/xã và nhập số nhà, tên đường.",
+    "addressRequired": "Chọn tỉnh/thành, phường/xã và nhập số nhà, tên đường.",
     "onlinePaymentNote": "Bấm Thanh toán để nhận mã VietQR (hiệu lực 30 phút). Đơn hàng chỉ được tạo khi thanh toán thành công.",
     "payment": {
       "paid": "Đã nhận thanh toán. Đơn hàng đang được chuẩn bị giao.",
@@ -3177,7 +3180,6 @@
     "chooseProvinceFirst": "Chọn tỉnh/thành trước",
     "street": "Số nhà, tên đường",
     "streetPlaceholder": "Ví dụ: 12 Lê Lợi",
-    "mapHint": "Kéo ghim hoặc chạm bản đồ để chọn đúng vị trí giao hàng.",
     "useMyLocation": "Vị trí hiện tại",
     "locating": "Đang xác định vị trí…",
     "district": "Quận/Huyện",
@@ -3188,10 +3190,7 @@
     "hideMap": "Ẩn bản đồ",
     "modeLabel": "Kiểu địa chỉ",
     "modeNew": "Địa chỉ mới",
-    "modeOld": "Địa chỉ cũ",
-    "legacyPick": "Trước 1/7/2025 thuộc",
-    "legacyResolved": "Đơn vị vận chuyển giao theo địa chỉ cũ: {address}",
-    "newUnavailable": "Chưa tải được danh sách địa chỉ mới. Hãy chọn \"Địa chỉ cũ\"."
+    "modeOld": "Địa chỉ cũ"
   },
   "shippingSettings": {
     "title": "Giao hàng SuperAI",

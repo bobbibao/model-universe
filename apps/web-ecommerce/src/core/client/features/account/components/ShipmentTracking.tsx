@@ -6,6 +6,7 @@ import { showToast } from '@/shared/client/utils/toast';
 import OrderApi from '@/core/client/api/Order';
 import { formatVND } from '@/shared/server/utils/utils';
 import type { Order } from '@/shared/types/order';
+import DeliveryEta, { orderEta } from '@/components/Delivery/DeliveryEta';
 
 interface Entry {
   key: string;
@@ -36,7 +37,7 @@ export default function ShipmentTracking({ order, onChange }: { order: Order; on
     parcels.find((row) => (row.parcelIndex ?? 1) === parcelIndex) ?? parcels[0] ?? order.shipments?.at(-1);
   const code = shipment ? shipment.carrierCode || shipment.trackingNumber || '' : '';
   const carrier = shipment?.carrierName || shipment?.carrier || order.shippingQuote?.carrier?.carrierName || '';
-  const estimate = order.shippingQuote?.carrier?.estimatedDelivery;
+  const eta = orderEta(order);
 
   const entries: Entry[] = [{ key: 'placed', at: order.createdAt, title: t('timeline.placed') }];
   for (const payment of order.prepayments || [])
@@ -123,18 +124,13 @@ export default function ShipmentTracking({ order, onChange }: { order: Order; on
       ) : (
         <p className="shipment-tracking-empty">{t('tracking.noWaybill')}</p>
       )}
+      {eta && <DeliveryEta estimate={eta.estimate} from={eta.from} />}
       {shipment && shipment.status !== 'CANCELLED' && (
         <div className="shipment-tracking-facts">
           <span>
             <small>{t('tracking.collect')}</small>
             <strong>{shipment.codAmountVnd > 0 ? money(shipment.codAmountVnd) : t('tracking.nothingToCollect')}</strong>
           </span>
-          {estimate && (
-            <span>
-              <small>{t('tracking.estimate')}</small>
-              <strong>{estimate}</strong>
-            </span>
-          )}
           <span>
             <small>{t('tracking.status')}</small>
             <strong>{t(`shipment.${shipment.status}`)}</strong>

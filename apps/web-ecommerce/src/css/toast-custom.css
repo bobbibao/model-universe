@@ -190,26 +190,38 @@
 }
 
 /* Labelled action (e.g. "Xem giỏ hàng" after adding to the bag): a visible button, not a hover hint */
+/* The toast's way on (e.g. "Xem giỏ hàng"): a quiet outlined link, clear enough to find, never louder than the text. */
 .mu-toast-action {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   flex-shrink: 0;
-  padding: 6px 8px 6px 12px;
-  border-radius: 8px;
-  background: #102a43;
-  color: #ffffff;
+  padding: 4px 6px 4px 10px;
+  border: 1px solid rgb(16 42 67 / 0.16);
+  border-radius: 999px;
+  background: transparent;
+  color: #102a43;
   font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
-  transition: background 0.16s ease;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease;
+}
+.mu-toast-action svg {
+  width: 14px;
+  height: 14px;
 }
 .mu-toast-wrapper:hover .mu-toast-action {
-  background: #087f5b;
+  background: rgb(16 42 67 / 0.05);
+  border-color: rgb(16 42 67 / 0.28);
 }
 .dark .mu-toast-action {
-  background: #3bc79a;
-  color: #102a43;
+  border-color: rgb(255 255 255 / 0.2);
+  color: #e0e0d7;
+}
+.dark .mu-toast-wrapper:hover .mu-toast-action {
+  background: rgb(255 255 255 / 0.06);
 }
 
 /* Minimalist Ghost Close Button */

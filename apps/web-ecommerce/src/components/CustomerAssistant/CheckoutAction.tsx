@@ -18,6 +18,7 @@ import type { CartQuote } from '@/shared/types/cart';
 import { formatVND } from '@/shared/server/utils/utils';
 import PaymentPlanPicker from '@/core/client/features/cart/components/PaymentPlanPicker';
 import { depositDueVnd } from '@/shared/payment';
+import { isDeliveryAddressComplete } from '@/shared/fulfillment';
 import AddressPicker from '@/components/Address/AddressPicker';
 import Api from '@/core/client/api/Api';
 import CheckoutApi, { type CheckoutSession } from '@/core/client/api/Checkout';
@@ -43,11 +44,7 @@ export default function CheckoutAction({ action, onDone }: { action: CustomerAct
     couponCode?: string;
   }>();
   const address = draft.deliveryAddress;
-  const addressComplete =
-    !!address.provinceCode &&
-    !!address.districtCode &&
-    !!address.communeCode &&
-    (address.street || '').trim().length >= 4;
+  const addressComplete = isDeliveryAddressComplete(address);
   // Courier delivery: the address lines come from the address picker.
   const orderShipping = {
     ...shipping,

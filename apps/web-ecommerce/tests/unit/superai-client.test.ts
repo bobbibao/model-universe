@@ -95,6 +95,7 @@ describe('SuperAI client', () => {
     expect(JSON.parse(String(calls[0].init.body))).toEqual({
       sender_province: 'Thành phố Hồ Chí Minh',
       sender_district: 'Quận Gò Vấp',
+      receiver_new_address: '0',
       receiver_province: 'Thành phố Hà Nội',
       receiver_district: 'Quận Hoàn Kiếm',
       weight: 3600,
@@ -153,6 +154,45 @@ describe('SuperAI client', () => {
       soc: 'MU901',
       commune: 'Phường Hàng Bạc',
     });
+  });
+
+  it('sends a two-level address (since 1 July 2025) with the ward as the district and no commune', async () => {
+    reply = { error: false, message: '', data: { services: [] } };
+    await price({
+      senderProvince: 'Thành phố Hồ Chí Minh',
+      senderDistrict: 'Quận Gò Vấp',
+      receiverProvince: 'Thành phố Hồ Chí Minh',
+      receiverDistrict: 'Phường An Hội Đông',
+      receiverNewAddress: true,
+      weightGram: 800,
+      valueVnd: 700_000,
+    });
+    expect(JSON.parse(String(calls[0].init.body))).toMatchObject({
+      receiver_new_address: '1',
+      receiver_district: 'Phường An Hội Đông',
+    });
+    reply = { error: false, message: '', data: { superai_code: 'X', carrier_id: 10, status: '2' } };
+    await createOrder({
+      pickupCode: 'W1',
+      carrierId: 10,
+      name: 'A',
+      phone: '0901234567',
+      address: '965 Quang Trung',
+      province: 'Thành phố Hồ Chí Minh',
+      district: '',
+      commune: 'Phường An Hội Đông',
+      newAddress: true,
+      codAmountVnd: 0,
+      valueVnd: 700_000,
+      weightGram: 800,
+      soc: 'MU1',
+      note: '',
+      config: '1',
+      products: [],
+    });
+    const body = JSON.parse(String(calls[1].init.body));
+    expect(body).toMatchObject({ receiver_new_address: '1', province: 'Thành phố Hồ Chí Minh', district: 'Phường An Hội Đông' });
+    expect(body).not.toHaveProperty('commune');
   });
 
   it('turns a refusal in the HTTP 200 envelope into a conflict', async () => {

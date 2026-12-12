@@ -10,9 +10,10 @@ import CartService, { normalizeCartItems } from '../../core/server/services/Cart
 import * as SuperAi from '../../core/server/services/delivery/SuperAiClient';
 import { resolvePlace, reverseGeocode, searchAddress } from '../../core/server/services/delivery/Geocoder';
 import { asTrimmedString } from '../../shared/server/utils/ValidationUtils';
-import * as Units2025 from '../../core/server/services/delivery/AdminUnits2025';
 
 const AREA_CODE = /^[0-9A-Za-z]{1,16}$/;
+// `level=2`: names as the two-level units (province → ward) instead of province → district → ward.
+const twoLevel = (req: Request) => req.query.level === '2';
 
 // Public delivery data for checkout (SuperAI areas, address suggestions, the carrier quote) and the SuperAI status
 // callback (authenticated by the secret token in its URL, no session).
@@ -64,55 +65,35 @@ export default class ShippingController extends ApiBaseController {
     }
   }
 
-  // The 2025 units (34 provinces, communes without districts) and their link to the legacy units SuperAI routes by.
-  @Get('/2025/provinces')
-  async provinces2025(_req: Request, res: Response) {
+  // SuperAI's two-level units since 1 July 2025 (34 provinces, wards without districts), which it routes by too.
+  @Get('/provinces2')
+  async provinces2(_req: Request, res: Response) {
     try {
       res.setHeader('Cache-Control', 'public, max-age=3600');
-      return res.json(await Units2025.provinces2025());
+      return res.json(await SuperAi.provinces2());
     } catch (error) {
-      return this.handleError(res, error, '2025 provinces');
+      return this.handleError(res, error, 'SuperAI two-level provinces');
     }
   }
 
-  @Get('/2025/wards')
-  async wards2025(req: Request, res: Response) {
+  @Get('/communes2')
+  async communes2(req: Request, res: Response) {
     try {
+      const province = asTrimmedString(req.query.province);
+      if (!AREA_CODE.test(province)) return res.json([]);
       res.setHeader('Cache-Control', 'public, max-age=3600');
-      return res.json(await Units2025.wards2025(asTrimmedString(req.query.province)));
+      return res.json(await SuperAi.communes2(province));
     } catch (error) {
-      return this.handleError(res, error, '2025 wards');
-    }
-  }
-
-  @Get('/2025/legacy')
-  async legacy2025(req: Request, res: Response) {
-    try {
-      res.setHeader('Cache-Control', 'public, max-age=3600');
-      return res.json(await Units2025.legacyWards(asTrimmedString(req.query.ward)));
-    } catch (error) {
-      return this.handleError(res, error, '2025 ward history');
-    }
-  }
-
-  @Get('/2025/from-legacy')
-  async fromLegacy2025(req: Request, res: Response) {
-    try {
-      const [province, district, ward] = ['province', 'district', 'ward'].map((key) =>
-        asTrimmedString(req.query[key]).slice(0, 80),
-      );
-      if (!province || !district || !ward) return res.json(null);
-      res.setHeader('Cache-Control', 'public, max-age=3600');
-      return res.json(await Units2025.fromLegacy(province, district, ward));
-    } catch (error) {
-      return this.handleError(res, error, '2025 ward lookup');
+      return this.handleError(res, error, 'SuperAI two-level communes');
     }
   }
 
   @Get('/geocode')
   async geocode(req: Request, res: Response) {
     try {
-      return res.json(await searchAddress(asTrimmedString(req.query.q), asTrimmedString(req.query.province)));
+      return res.json(
+        await searchAddress(asTrimmedString(req.query.q), asTrimmedString(req.query.province), twoLevel(req)),
+      );
     } catch (error) {
       return this.handleError(res, error, 'Address suggestions');
     }
@@ -121,7 +102,7 @@ export default class ShippingController extends ApiBaseController {
   @Get('/place')
   async place(req: Request, res: Response) {
     try {
-      return res.json(await resolvePlace(asTrimmedString(req.query.id)));
+      return res.json(await resolvePlace(asTrimmedString(req.query.id), twoLevel(req)));
     } catch (error) {
       return this.handleError(res, error, 'Place lookup');
     }
@@ -140,7 +121,7 @@ export default class ShippingController extends ApiBaseController {
   @Get('/reverse')
   async reverse(req: Request, res: Response) {
     try {
-      return res.json(await reverseGeocode(Number(req.query.lat), Number(req.query.lng)));
+      return res.json(await reverseGeocode(Number(req.query.lat), Number(req.query.lng), twoLevel(req)));
     } catch (error) {
       return this.handleError(res, error, 'Reverse geocoding');
     }

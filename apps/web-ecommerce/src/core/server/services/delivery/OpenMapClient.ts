@@ -15,9 +15,10 @@ export const openMapStyleUrl = () => {
 };
 const BASE = 'https://mapapis.openmap.vn/v1';
 
-const get = async <T>(path: string, params: Record<string, string>): Promise<T> => {
+// `twoLevel`: names as the units since 1 July 2025 (province → ward, `admin_v2=true`).
+const get = async <T>(path: string, params: Record<string, string>, twoLevel = false): Promise<T> => {
   const url = new URL(`${BASE}${path}`);
-  for (const [key, value] of Object.entries({ ...params, admin_v2: 'false', apikey: openMapKey() }))
+  for (const [key, value] of Object.entries({ ...params, admin_v2: String(twoLevel), apikey: openMapKey() }))
     url.searchParams.set(key, value);
   const response = await fetch(url, { signal: AbortSignal.timeout(8000) }).catch(() => null);
   if (!response?.ok) throw HttpError.serviceUnavailable('Address suggestions are temporarily unavailable.');
@@ -75,11 +76,16 @@ const fromResult = (result: GoogleResult): GeoSuggestion | null => {
 };
 
 // Suggestions without coordinates; the chosen one is resolved with `placeDetail`.
-export const autocomplete = async (query: string, near?: { latitude: number; longitude: number } | null) => {
-  const data = await get<{ predictions?: Prediction[] }>('/autocomplete', {
-    input: query,
-    ...(near ? { location: `${near.latitude},${near.longitude}`, radius: '50' } : {}),
-  });
+export const autocomplete = async (
+  query: string,
+  near?: { latitude: number; longitude: number } | null,
+  twoLevel = false,
+) => {
+  const data = await get<{ predictions?: Prediction[] }>(
+    '/autocomplete',
+    { input: query, ...(near ? { location: `${near.latitude},${near.longitude}`, radius: '50' } : {}) },
+    twoLevel,
+  );
   return (data.predictions || []).slice(0, 6).map((prediction) => {
     const { street, ward, district, province } = splitAddress(prediction.description.split(','));
     return {
@@ -93,13 +99,17 @@ export const autocomplete = async (query: string, near?: { latitude: number; lon
   });
 };
 
-export const placeDetail = async (placeId: string) => {
-  const data = await get<{ result?: GoogleResult }>('/place', { ids: placeId, format: 'google' });
+export const placeDetail = async (placeId: string, twoLevel = false) => {
+  const data = await get<{ result?: GoogleResult }>('/place', { ids: placeId, format: 'google' }, twoLevel);
   return data.result ? fromResult(data.result) : null;
 };
 
-export const reverse = async (latitude: number, longitude: number) => {
-  const data = await get<{ results?: GoogleResult[] }>('/geocode/reverse', { latlng: `${latitude},${longitude}` });
+export const reverse = async (latitude: number, longitude: number, twoLevel = false) => {
+  const data = await get<{ results?: GoogleResult[] }>(
+    '/geocode/reverse',
+    { latlng: `${latitude},${longitude}` },
+    twoLevel,
+  );
   const first = data.results?.[0];
   const result = first ? fromResult(first) : null;
   return result ? { ...result, latitude, longitude } : null;

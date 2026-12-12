@@ -13,14 +13,10 @@ import type { CustomerAddress } from '@/shared/types/customer-tools';
 import type { ShippingInfo } from '@/shared/types/order';
 import CheckoutForm, { validateShipping, type ShippingErrors } from '../../cart/components/CheckoutForm';
 import AddressPicker, { type AddressDraft } from '@/components/Address/AddressPicker';
-import { formatDeliveryAddress } from '@/shared/fulfillment';
+import { formatDeliveryAddress, isDeliveryAddressComplete } from '@/shared/fulfillment';
 
 const empty: ShippingInfo = { recipientName: '', phone: '', address: '', ward: '', district: '', city: '', note: '' };
-const complete = (address: AddressDraft) =>
-  !!address.provinceCode &&
-  !!address.districtCode &&
-  !!address.communeCode &&
-  (address.street || '').trim().length >= 4;
+const complete = (address: AddressDraft) => isDeliveryAddressComplete(address);
 const draftOf = (row: CustomerAddress): AddressDraft =>
   row.delivery ?? {
     street: row.shipping.address,

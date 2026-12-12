@@ -6,7 +6,9 @@ import {
   billableWeightGram,
   cheapestCarrier,
   estimateShippingFeeVnd,
+  isTwoLevelAddress,
   packageForUnits,
+  superAiReceiverArea,
   type DeliveryAddress,
   type PackageSpec,
   type ShippingQuoteSnapshot,
@@ -70,10 +72,12 @@ const coordinate = (value: unknown, min: number, max: number) => {
 const code = (value: unknown) => asTrimmedString(value).slice(0, 16);
 
 export default class ShippingService {
-  // A province → district → commune address checked against SuperAI's area master data when SuperAI is configured
-  // (names always come from the master data then, never from the client).
+  // A province → district → commune address (or, since 1 July 2025, province → ward with SuperAI's two-level codes)
+  // checked against SuperAI's area master data when SuperAI is configured (names always come from the master data
+  // then, never from the client).
   async validateAddress(raw: unknown): Promise<DeliveryAddress> {
     const value = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+    if (isTwoLevelAddress({ communeCode: code(value.communeCode) })) return this.validateTwoLevel(value);
     const provinceCode = code(value.provinceCode),
       districtCode = code(value.districtCode),
       communeCode = code(value.communeCode);
@@ -121,6 +125,48 @@ export default class ShippingService {
       provinceName,
       districtCode,
       districtName,
+      communeCode,
+      communeName,
+      street,
+      latitude: coordinate(value.latitude, 8, 24),
+      longitude: coordinate(value.longitude, 102, 110),
+    };
+  }
+
+  private async validateTwoLevel(value: Record<string, unknown>): Promise<DeliveryAddress> {
+    const provinceCode = code(value.provinceCode),
+      communeCode = code(value.communeCode),
+      street = asTrimmedString(value.street);
+    if (!provinceCode || !communeCode)
+      throw HttpError.badRequest('Choose the province/city and the ward/commune.', undefined, 'ADDRESS_INCOMPLETE');
+    if (street.length < 4 || street.length > 255)
+      throw HttpError.badRequest(
+        'Enter the house number and street (4–255 characters).',
+        undefined,
+        'ADDRESS_INCOMPLETE',
+      );
+    let provinceName = asTrimmedString(value.provinceName),
+      communeName = asTrimmedString(value.communeName);
+    if (SuperAi.superAiConfigured()) {
+      const province = (await SuperAi.provinces2()).find((row) => row.code === provinceCode);
+      const commune = province
+        ? (await SuperAi.communes2(provinceCode)).find((row) => row.code === communeCode)
+        : undefined;
+      if (!province || !commune)
+        throw HttpError.badRequest(
+          'The ward/commune does not belong to the chosen province. Choose it again.',
+          undefined,
+          'ADDRESS_INVALID',
+        );
+      provinceName = province.name;
+      communeName = commune.name;
+    } else if (!provinceName || !communeName)
+      throw HttpError.badRequest('Choose the province/city and the ward/commune.', undefined, 'ADDRESS_INCOMPLETE');
+    return {
+      provinceCode,
+      provinceName,
+      districtCode: '',
+      districtName: '',
       communeCode,
       communeName,
       street,
@@ -295,7 +341,8 @@ export default class ShippingService {
       senderProvince: origin.provinceName,
       senderDistrict: origin.districtName,
       receiverProvince: input.address.provinceName,
-      receiverDistrict: input.address.districtName,
+      receiverDistrict: superAiReceiverArea(input.address).district,
+      receiverNewAddress: superAiReceiverArea(input.address).newAddress,
       weightGram,
       valueVnd: input.goodsValueVnd,
     });
