@@ -23,6 +23,7 @@ interface Suggestion {
   ward: string | null;
 }
 export type AddressDraft = Partial<DeliveryAddress>;
+const sameUnit = (a: string | null | undefined, b: string | null | undefined) => !!a && !!b && bare(a) === bare(b);
 // new: SuperAI's two-level units since 1 July 2025 (province → ward); old: province → district → ward.
 type Mode = 'new' | 'old';
 const modeOf = (address: AddressDraft): Mode | null =>
@@ -350,7 +351,14 @@ export default function AddressPicker({
           silent: true,
         })
       ).data as Suggestion[] | null;
-      let place: Suggestion | null | undefined = rows?.[0];
+      // The geocoder answers an area name with loose POI matches (often in another ward or province), so only a row
+      // that sits inside the chosen unit may move the map; with none, the map stays where it was.
+      const unit = zoom >= 15 ? 'ward' : zoom >= 13 ? 'district' : 'province';
+      const province = latest.current.provinceName;
+      let place: Suggestion | null | undefined = rows?.find(
+        (row) =>
+          sameUnit(row[unit], names[0]) && (unit === 'province' || !province || sameUnit(row.province, province)),
+      );
       if (place?.placeId && !(place.latitude && place.longitude))
         place = (await Api.get('/shipping/place', { params: { id: place.placeId, level }, silent: true }))
           .data as Suggestion | null;
