@@ -49,22 +49,19 @@ export default function ShipmentTracking({ order, onChange }: { order: Order; on
   for (const row of (order.shipments || []).filter(
     (item) => parcels.length < 2 || (item.parcelIndex ?? 1) === (shipment?.parcelIndex ?? 1),
   ))
-    // A repeated status (the carrier re-confirming the same state) is one step for the customer.
-    for (const event of (row.events || []).filter(
-      (item, index, all) =>
-        item.applied && item.status !== all.slice(0, index).findLast((prev) => prev.applied)?.status,
-    ))
-      entries.push({
-        key: `event-${event.id}`,
-        at: event.createdAt,
-        title: t(`shipment.${event.status}`),
-        detail: event.reason,
-        tone: ['DELIVERY_FAILED', 'EXCEPTION', 'RETURNING'].includes(event.status)
-          ? 'warn'
-          : event.status === 'CANCELLED'
-            ? 'bad'
-            : 'done',
-      });
+    for (const event of row.events || [])
+      if (event.applied)
+        entries.push({
+          key: `event-${event.id}`,
+          at: event.createdAt,
+          title: t(`shipment.${event.status}`),
+          detail: event.reason,
+          tone: ['DELIVERY_FAILED', 'EXCEPTION', 'RETURNING'].includes(event.status)
+            ? 'warn'
+            : event.status === 'CANCELLED'
+              ? 'bad'
+              : 'done',
+        });
   if (order.status === 'CANCELLED' && order.cancelledAt)
     entries.push({ key: 'cancelled', at: order.cancelledAt, title: t('timeline.cancelled'), tone: 'bad' });
   entries.sort((a, b) => b.at.localeCompare(a.at));

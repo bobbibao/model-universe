@@ -131,6 +131,8 @@ const TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
 };
 
 const TAX = 0;
+// SuperAI's "carrier accepted the waybill" status (the parcel is still at the shop).
+const SUPERAI_ACCEPTED_STATUS = '23';
 const SORTABLE_COLUMNS = ['id', 'total', 'status', 'createdAt', 'updatedAt'];
 
 const itemsInclude = { model: OrderItemModel, as: 'items' };
@@ -840,13 +842,27 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
     });
     const events = await OrderShipmentEventModel.findAll({
       where: { shipmentId: rows.map((row) => row.id) },
-      attributes: ['id', 'shipmentId', 'status', 'applied', 'reason', 'createdAt'],
+      attributes: ['id', 'shipmentId', 'status', 'applied', 'reason', 'carrierStatus', 'createdAt'],
       order: [['id', 'ASC']],
     });
-    return rows.map((row) => ({
-      ...row.get({ plain: true }),
-      events: events.filter((event) => event.shipmentId === row.id),
-    }));
+    return rows.map((row) => {
+      const atShop = ['CREATED', 'AWAITING_PICKUP'].includes(row.status);
+      const shown: { id: number; status: string; applied: boolean; reason: string | null; createdAt: Date }[] = [];
+      let lastApplied: string | undefined;
+      for (const event of events.filter((item) => item.shipmentId === row.id)) {
+        // Events are append-only: a SuperAI acceptance (23) recorded as IN_TRANSIT before it meant "awaiting pickup"
+        // reads as awaiting pickup while the parcel is still at the shop, so admin and customer see the same state.
+        const status =
+          atShop && event.carrierStatus === SUPERAI_ACCEPTED_STATUS && event.status === 'IN_TRANSIT'
+            ? 'AWAITING_PICKUP'
+            : event.status;
+        // The carrier repeating the state it already reported is one step, not two.
+        if (event.applied && status === lastApplied) continue;
+        if (event.applied) lastApplied = status;
+        shown.push({ id: event.id, status, applied: event.applied, reason: event.reason, createdAt: event.createdAt });
+      }
+      return { ...row.get({ plain: true }), events: shown };
+    });
   }
 
   // Where and how much to transfer while an order's upfront payment is outstanding; null otherwise. The receiving

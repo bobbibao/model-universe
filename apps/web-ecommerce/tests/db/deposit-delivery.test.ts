@@ -243,6 +243,21 @@ describe('deposit delivery and smart vouchers on disposable PostgreSQL', () => {
     await fulfillment.superAiWebhook(token, { ...body, status: '23', updated_at: '2026-10-18T09:00:00+07:00' });
     expect(await shipment.reload()).toMatchObject({ status: 'AWAITING_PICKUP', carrierStatus: '23' });
     expect((await OrderModel.findByPk(order.id))!.status).toBe('PROCESSING');
+    // An acceptance recorded as IN_TRANSIT before that rule (the ledger is append-only) reads as awaiting pickup, and
+    // the repeated state is shown once, so the admin and the customer page agree.
+    await OrderShipmentEventModel.create({
+      shipmentId: shipment.id,
+      providerEventId: `legacy-23:${shipment.id}`,
+      status: 'IN_TRANSIT',
+      applied: true,
+      reason: null,
+      actorUserId: null,
+      carrierStatus: '23',
+      details: {},
+    });
+    const [shown] = await new OrderService().shipments(order.id);
+    const events = shown.events as { applied: boolean; status: string }[];
+    expect(events.filter((event) => event.applied).map((event) => event.status)).toEqual(['AWAITING_PICKUP']);
     await fulfillment.superAiWebhook(token, body);
     await fulfillment.superAiWebhook(token, body);
     expect(
