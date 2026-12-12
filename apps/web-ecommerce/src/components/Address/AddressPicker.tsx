@@ -51,6 +51,9 @@ const fitsMode = (mode: Mode, provinceCode: string) => (mode === 'new' ? /^P\d+$
 
 const DEFAULT_CENTER: [number, number] = [10.7769, 106.7009]; // Ho Chi Minh City
 
+// A leading house number ("12", "12A", "12/3", "45-47", "Số 12" is not one: the customer typed a word first).
+const HOUSE_NUMBER = /^\s*(\d[\w/-]*)(?=\s)/;
+
 // On a phone the on-screen keyboard and the sticky order bar leave little room under a field: the focused field moves
 // to the top of the screen so its list of choices is visible (scroll-margin in checkout-payment.css keeps it below the
 // header).
@@ -403,6 +406,12 @@ export default function AddressPicker({
       }
     }
     if (ticket !== lookup.current) return;
+    // The map rarely knows every house: for "12 Trần Phú" it offers 122, 126… The customer's own house number wins
+    // over the suggestion's; the road, the areas and the pin come from the suggestion.
+    const typedNumber = HOUSE_NUMBER.exec(latest.current.street ?? '')?.[1];
+    const suggestedNumber = HOUSE_NUMBER.exec(place.street ?? '')?.[1];
+    if (typedNumber && suggestedNumber && typedNumber.toLowerCase() !== suggestedNumber.toLowerCase())
+      place = { ...place, street: place.street.replace(suggestedNumber, typedNumber) };
     // A suggestion is a concrete place that shows its ward: choosing it sets the street, the pin and the areas (the
     // server only offers places inside the chosen province). One without a ward keeps the ward already chosen.
     await applyPlace(place, place.ward ? place : null, ticket);

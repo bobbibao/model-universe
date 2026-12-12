@@ -400,6 +400,15 @@ const Cart = () => {
   const startCheckout = () => {
     if (courier && (!addressComplete || !currentFee)) {
       showToast.error(fulfillment(addressComplete ? 'feeQuoting' : 'addressRequired'));
+      // Take the customer to the first address field still empty (province, district, ward, then the street).
+      if (!addressComplete)
+        requestAnimationFrame(() => {
+          const missing = [...document.querySelectorAll<HTMLInputElement>('#checkout .address-picker input')].find(
+            (input) => !input.disabled && !input.value.trim(),
+          );
+          missing?.focus();
+          missing?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        });
       return;
     }
     const errors = validateShipping(orderShipping);
