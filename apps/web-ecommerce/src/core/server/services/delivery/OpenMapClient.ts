@@ -29,6 +29,25 @@ const WARD = /^(phường|xã|thị trấn|đặc khu)\s/i;
 const DISTRICT = /^(quận|huyện|thị xã|thành phố)\s/i;
 const PROVINCE = /^(thành phố|tỉnh)\s/i;
 
+// Parts of a street line that belong to the address itself: a house number, a lane, a block or a hamlet.
+const ADDRESS_PART =
+  /^(\d|số\s|so\s|hẻm|hem\s|ngõ|ngách|kiệt|lô\s|block|tòa|toà|tầng|căn\s|kp\s|khu phố|ấp\s|thôn\s|tổ\s|đường\s|phố\s)/i;
+
+// The geocoder puts the name of a place (a shop, a company, a monument, a neighbourhood) around the street, e.g.
+// "Lẩu Băng Chuyền, 12 Nguyễn Huệ" or "17 Phố Trần Nguyên Hãn, French Quarter"; a waybill wants only the street: the
+// run of address parts from the first one, else the last part (the road), else the line as it is.
+export const streetLine = (street: string) => {
+  const parts = street
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const start = parts.findIndex((part) => ADDRESS_PART.test(part));
+  if (start < 0) return parts.length > 1 ? parts[parts.length - 1] : street.trim();
+  let end = start;
+  while (end + 1 < parts.length && ADDRESS_PART.test(parts[end + 1])) end++;
+  return parts.slice(start, end + 1).join(', ');
+};
+
 // "12 Lê Lợi, phường Bến Nghé, quận 1, thành phố Hồ Chí Minh" → street, ward, district, province. The province is the
 // last part; the district the one before it; the ward the one before that (each only when its prefix fits).
 export const splitAddress = (parts: string[]) => {
@@ -36,11 +55,14 @@ export const splitAddress = (parts: string[]) => {
   if (clean.length < 2) return { street: clean.join(', '), ward: null, district: null, province: null };
   let index = clean.length - 1;
   const province = clean[index];
-  if (!PROVINCE.test(province) && clean.length < 3) return { street: clean[0], ward: null, district: null, province };
+  // Without a recognisable province the line is not an address the carriers can route ("UBND phường X, 32, Nguyễn
+  // Huệ"): no area names are guessed from it.
+  if (!PROVINCE.test(province))
+    return { street: streetLine(clean.join(', ')), ward: null, district: null, province: null };
   index -= 1;
   const district = index >= 0 && DISTRICT.test(clean[index]) ? clean[index--] : null;
   const ward = index >= 0 && WARD.test(clean[index]) ? clean[index--] : null;
-  return { street: clean.slice(0, index + 1).join(', '), ward, district, province };
+  return { street: streetLine(clean.slice(0, index + 1).join(', ')), ward, district, province };
 };
 
 interface Prediction {

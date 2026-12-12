@@ -136,10 +136,18 @@ export const searchAddress = async (query: string, provinceName?: string, twoLev
     const hit = cache.get(key);
     if (hit) return hit;
     const all = (await OpenMap.autocomplete(q, null, twoLevel)).map((row) => ({ ...row, latitude: 0, longitude: 0 }));
-    // Openmap does not restrict to the chosen province: keep its matches first (accent-insensitive), others after.
+    // Openmap does not restrict to the chosen province and pads its answer with places elsewhere in the country; once a
+    // province is chosen only its own matches are offered (choosing one elsewhere used to move the whole address).
+    // Rows that name the same street in the same ward are offered once.
     const target = provinceName ? plainName(provinceName) : '';
-    const inProvince = (row: GeoSuggestion) => !!target && !!row.province && plainName(row.province).includes(target);
-    const result = target ? [...all.filter(inProvince), ...all.filter((row) => !inProvince(row))] : all;
+    const inProvince = (row: GeoSuggestion) => !!row.province && plainName(row.province) === target;
+    const seen = new Set<string>();
+    const result = (target ? all.filter(inProvince) : all).filter((row) => {
+      const key = `${plainName(row.street)}|${plainName(row.ward ?? '')}`;
+      if (!row.street || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
     cache.set(key, result);
     return result;
   }

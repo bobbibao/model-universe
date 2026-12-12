@@ -9,7 +9,7 @@ import {
   verifySuperAiWebhook,
   type CreateOrderInput,
 } from '../../src/core/server/services/delivery/SuperAiClient';
-import { splitAddress } from '../../src/core/server/services/delivery/OpenMapClient';
+import { splitAddress, streetLine } from '../../src/core/server/services/delivery/OpenMapClient';
 import { cheapestCarrier, estimateDays, type CarrierQuote } from '../../src/shared/fulfillment';
 import { productPath, slugify } from '../../src/shared/slug';
 
@@ -265,7 +265,7 @@ describe('cheapest carrier', () => {
 describe('Openmap address parts', () => {
   it('splits street, ward, district and province (three-level names)', () => {
     expect(splitAddress('Vincom, 72 Lê Thánh Tôn, phường Bến Nghé, quận 1, thành phố Hồ Chí Minh'.split(','))).toEqual({
-      street: 'Vincom, 72 Lê Thánh Tôn',
+      street: '72 Lê Thánh Tôn',
       ward: 'phường Bến Nghé',
       district: 'quận 1',
       province: 'thành phố Hồ Chí Minh',
@@ -278,6 +278,18 @@ describe('Openmap address parts', () => {
       district: 'thành phố Đà Lạt',
       province: 'tỉnh Lâm Đồng',
     });
+    // A line without a province is not guessed into areas.
+    expect(splitAddress('UBND Phường Quy Nhơn, 32, Nguyễn Huệ'.split(','))).toMatchObject({ province: null, ward: null });
+  });
+
+  // The geocoder wraps the street in place names; the waybill keeps only the street (owner report 2026-12-13).
+  it('keeps only the street of a geocoded line', () => {
+    expect(streetLine('Lẩu Băng Chuyền, 12 Nguyễn Huệ')).toBe('12 Nguyễn Huệ');
+    expect(streetLine('The Park Residence, Block B, 12 Nguyễn Hữu Thọ')).toBe('Block B, 12 Nguyễn Hữu Thọ');
+    expect(streetLine('17 Phố Trần Nguyên Hãn, French Quarter')).toBe('17 Phố Trần Nguyên Hãn');
+    expect(streetLine('Historic Building at Ho Chi Minh statue, Lê Thánh Tôn')).toBe('Lê Thánh Tôn');
+    expect(streetLine('Hẻm 12 Lê Văn Sỹ')).toBe('Hẻm 12 Lê Văn Sỹ');
+    expect(streetLine('Số 12 LK 06B C17')).toBe('Số 12 LK 06B C17');
   });
 });
 

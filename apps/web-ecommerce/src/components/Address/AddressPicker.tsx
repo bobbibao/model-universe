@@ -390,7 +390,10 @@ export default function AddressPicker({
       }
     }
     if (ticket !== lookup.current) return;
-    await applyPlace(place, place, ticket);
+    // The areas the customer already chose win over the map's guess: a suggestion fills the street and the position,
+    // and names the areas only when none were chosen yet (a map's ward is often the neighbouring one).
+    const chosen = latest.current;
+    await applyPlace(place, chosen.provinceCode ? null : place, ticket);
   };
 
   // The map (MapLibre GL): the Openmap.vn style when the shop has a key, otherwise CARTO raster tiles of OpenStreetMap
