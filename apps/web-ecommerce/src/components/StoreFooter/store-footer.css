@@ -181,3 +181,14 @@
 .mu-shell .mu-footer.sf .sf-mascot {
   margin: -8px -6px -8px 0;
 }
+/* On a narrow phone (360px) the logo and a 96px mascot are wider than the column and pushed the page sideways. */
+@media (max-width: 400px) {
+  .mu-shell .mu-footer.sf .sf-mascot {
+    zoom: 0.72;
+  }
+}
+@media (max-width: 340px) {
+  .mu-shell .mu-footer.sf .sf-mascot {
+    display: none;
+  }
+}
