@@ -2062,7 +2062,7 @@
     "archivedHistory": "Product has retained history and was hidden instead of deleted.",
     "packaging": {
       "title": "Packing size (for shipping fees)",
-      "hint": "The product's box as shipped, before wrapping. Leave empty to use the shop's default box.",
+      "hint": "The product's box as shipped, before wrapping. It prices shipping and is the size and weight the assistant tells customers. Leave empty to use the shop's default box.",
       "lengthCm": "Length (cm)",
       "widthCm": "Width (cm)",
       "heightCm": "Height (cm)",

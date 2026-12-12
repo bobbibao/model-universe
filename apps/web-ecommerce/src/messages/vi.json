@@ -2062,7 +2062,7 @@
     "archivedHistory": "Sản phẩm có lịch sử được giữ lại nên đã ẩn thay vì xoá.",
     "packaging": {
       "title": "Kích thước đóng gói (tính phí vận chuyển)",
-      "hint": "Hộp sản phẩm khi giao, chưa tính bọc. Để trống để dùng hộp mặc định của shop.",
+      "hint": "Hộp sản phẩm khi giao, chưa tính bọc. Dùng để tính phí vận chuyển và là kích thước, khối lượng trợ lý báo cho khách. Để trống để dùng hộp mặc định của shop.",
       "lengthCm": "Dài (cm)",
       "widthCm": "Rộng (cm)",
       "heightCm": "Cao (cm)",

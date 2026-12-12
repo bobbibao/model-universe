@@ -360,31 +360,6 @@ export const InventoryFields = ({
           </label>
         </div>
       </fieldset>
-      <fieldset className="product-form-section">
-        <legend>
-          {t('fieldGuide.displayMetadata')}
-          {readOnly && <small>{t('fieldGuide.inherited')}</small>}
-        </legend>
-        <p className="form-section-hint">{t('fieldGuide.displayMetadataHint')}</p>
-        <div className="grid gap-5 md:grid-cols-2">
-          <TextField
-            label={t('weight')}
-            name="weight"
-            placeholder={t('weightExample')}
-            readOnly={readOnly}
-            value={values.weight}
-            onChange={(event) => onChange('weight', event.target.value)}
-          />
-          <TextField
-            label={t('fieldGuide.displayDimensions')}
-            name="dimensions"
-            placeholder={t('dimensionsExample')}
-            readOnly={readOnly}
-            value={values.dimensions}
-            onChange={(event) => onChange('dimensions', event.target.value)}
-          />
-        </div>
-      </fieldset>
     </div>
   );
 };

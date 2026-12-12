@@ -852,8 +852,14 @@ export default class ProductService implements BaseServiceInterface<ProductModel
         imageUrl,
         categoryId: categoryId || null,
         supplierId: supplierId || null,
-        weight: asTrimmedString(data.weight) || null,
-        dimensions: asTrimmedString(data.dimensions) || null,
+        // The packaging (shipping box) is the one place staff enter sizes; the descriptive weight and dimensions the
+        // assistant quotes follow it. Without packaging the stored text is kept as sent.
+        ...(packaging?.value
+          ? {
+              weight: `${+(packaging.value.weightGram / 1000).toFixed(2)} kg (cả hộp)`,
+              dimensions: `${packaging.value.lengthCm} × ${packaging.value.widthCm} × ${packaging.value.heightCm} cm (hộp)`,
+            }
+          : { weight: asTrimmedString(data.weight) || null, dimensions: asTrimmedString(data.dimensions) || null }),
         ...(packaging ? { packaging: packaging.value } : {}),
         ...(conditionPercent !== undefined ? { conditionPercent } : {}),
         productionDate,
