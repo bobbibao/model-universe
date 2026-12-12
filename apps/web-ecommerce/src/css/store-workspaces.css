@@ -551,7 +551,15 @@
   .cart-workspace-layout {
     display: flex;
     flex-direction: column;
+    /* Every card takes the full width (the two-column grid's align-items: start made the offers and total cards only
+       as wide as their text, and a long total then ran past the card's edge). */
+    align-items: stretch;
     gap: 14px;
+  }
+  .cart-workspace-layout > *,
+  .cart-offers,
+  .cart-totals {
+    min-width: 0;
   }
   .cart-main,
   .cart-sidebar,
