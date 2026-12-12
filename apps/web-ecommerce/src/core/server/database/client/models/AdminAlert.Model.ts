@@ -21,7 +21,8 @@ export type AdminAlertKind =
   | 'partner_listing_submitted' // a partner submitted a consignment listing
   | 'return_requested' // a customer asked to return items
   | 'review_posted' // a customer reviewed a product
-  | 'reservation_placed'; // a customer reserved an item
+  | 'reservation_placed' // a customer reserved an item
+  | 'system_error'; // a customer hit a technical error (shown to them only as a friendly message with a reference)
 
 // An operational alert for the shop's staff. It is always visible in the admin; its Telegram (and email) deliveries
 // are recorded per attempt in notification_delivery and can be retried.

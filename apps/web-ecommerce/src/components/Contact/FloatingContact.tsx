@@ -60,11 +60,18 @@ export default function FloatingContact() {
               <small>{CONTACT.phoneDisplay}</small>
             </span>
           </a>
+          <a href={CONTACT.zalo} target="_blank" rel="noopener noreferrer">
+            <ContactIcon name="zalo" size={36} />
+            <span>
+              <strong>{c('chatZalo')}</strong>
+              <small>{c('fastestReply')}</small>
+            </span>
+          </a>
           <a href={CONTACT.telegram} target="_blank" rel="noopener noreferrer">
             <ContactIcon name="telegram" size={36} />
             <span>
               <strong>{c('chatTelegram')}</strong>
-              <small>{c('fastestReply')}</small>
+              <small>{CONTACT.telegramHandle}</small>
             </span>
           </a>
           <a href={CONTACT.messenger} target="_blank" rel="noopener noreferrer">

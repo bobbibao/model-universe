@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { ToastContainer } from 'react-toastify';
 import { Events, eventEmitter } from '@/shared/client/utils/eventEmitter';
+import { installClientErrorReporting } from '@/shared/client/utils/clientErrors';
 import { showToast, CustomCloseButton, CustomToastIcon, SmoothSlide } from '@/shared/client/utils/toast';
 
 interface ToastProviderProps {
@@ -20,6 +21,7 @@ export default function ToastProvider({ children }: ToastProviderProps) {
     if (typeof window !== 'undefined') {
       (window as unknown as { __showToast?: typeof showToast }).__showToast = showToast;
     }
+    installClientErrorReporting();
 
     eventEmitter.subscribe(Events.OPEN_MODAL_MESSAGES_ERRORS, ({ title, validationMessages }: ValidationMessagesEvent) => {
       const lines = [title, ...(validationMessages || []).map((message) => `• ${message}`)].filter(Boolean);

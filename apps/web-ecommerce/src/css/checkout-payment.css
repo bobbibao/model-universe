@@ -664,92 +664,295 @@
   }
 }
 
-/* The QR payment dialog of an online checkout. */
+/* The QR payment (checkout dialog and the orders page), laid out like a bank's transfer screen: a lead line, the
+   VietQR card on the left, the receiving bank and the fields to type on the right, then the order. */
 .checkout-qr {
   display: grid;
-  gap: 20px;
-  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: 16px;
 }
-.checkout-qr-code {
+.pay-qr {
+  display: grid;
+  gap: 16px;
+}
+.pay-qr-lead {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #f5f1e8;
+  color: #334e68;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.pay-qr-lead svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: #087f5b;
+}
+.pay-qr-lead strong {
+  color: #102a43;
+}
+.pay-qr-body {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.pay-qr-code {
   display: grid;
   justify-items: center;
   gap: 10px;
-  align-content: start;
-  text-align: center;
+  margin: 0;
 }
-.checkout-qr-code svg {
-  padding: 8px;
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 0 0 1px #eaeae4;
-}
-.checkout-qr-timer {
+.pay-qr-timer {
   padding: 4px 12px;
   border-radius: 999px;
-  font-size: 13px;
+  background: #f4ead3;
+  color: #7a5c1e;
+  font-size: 12.5px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: #a45b05;
-  background: color-mix(in srgb, #a45b05 12%, transparent);
 }
-.checkout-qr-hint {
+.pay-qr-timer[data-urgent] {
+  background: #fdecea;
+  color: #b42318;
+}
+.pay-qr-frame {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px 14px 10px;
+  border: 1px solid #e6dfd0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 10px 24px -18px rgb(16 42 67 / 0.45);
+}
+.pay-qr-frame svg {
+  display: block;
+  width: 100%;
+  max-width: 216px;
+  height: auto;
+}
+.pay-qr-wordmark {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #102a43;
+}
+.pay-qr-wordmark b {
+  color: #087f5b;
+}
+.pay-qr-frame figcaption {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: #546474;
   font-size: 12px;
-  color: #606a7f;
+  font-weight: 600;
 }
-.checkout-qr-details {
+.pay-qr-frame figcaption span + span {
+  padding-left: 10px;
+  border-left: 1px solid #e6dfd0;
+}
+.pay-qr-alt {
+  color: #087f5b;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.16s ease;
+}
+.pay-qr-alt:hover {
+  text-decoration-color: currentColor;
+}
+.pay-qr-info {
+  display: grid;
+  gap: 14px;
+}
+.pay-qr-bank {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #efeae0;
+}
+.pay-qr-bank-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.pay-qr-bank-mark svg {
+  width: 22px;
+  height: 22px;
+}
+.pay-qr-bank small,
+.pay-qr-field dt {
+  display: block;
+  color: #627d98;
+  font-size: 12.5px;
+}
+.pay-qr-bank strong {
+  display: block;
+  color: #102a43;
+  font-size: 15px;
+  font-weight: 600;
+}
+.pay-qr-info dl {
   display: grid;
   gap: 12px;
-  align-content: start;
 }
-.checkout-qr-details dl {
+.pay-qr-field dd {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 2px;
+}
+.pay-qr-field dd > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #102a43;
+  font-size: 15.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pay-qr-field.is-emphasis dd > span {
+  color: #087f5b;
+  font-size: 17px;
+}
+.pay-qr-field button {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #e8f3ee;
+  color: #087f5b;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition:
+    background 0.16s ease,
+    transform 0.12s ease;
+}
+.pay-qr-field button svg {
+  width: 14px;
+  height: 14px;
+}
+.pay-qr-field button:hover {
+  background: #d6ebe2;
+}
+.pay-qr-field button:active {
+  transform: scale(0.96);
+}
+.pay-qr-field button.is-copied {
+  background: #087f5b;
+  color: #fff;
+}
+.pay-qr-note {
+  padding: 10px 12px;
+  border-left: 3px solid #d4af65;
+  border-radius: 0 10px 10px 0;
+  background: #fbf7ee;
+  color: #486581;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.pay-qr-note strong {
+  color: #102a43;
+}
+.pay-qr-order {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid #efeae0;
+  border-radius: 14px;
+  background: #fcfbf8;
+}
+.pay-qr-order-head {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+}
+.pay-qr-order h3 {
+  color: #102a43;
+  font-size: 14px;
+  font-weight: 600;
+}
+.pay-qr-plan {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #102a43;
+  color: #f5f1e8;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.pay-qr-order dl {
   display: grid;
   gap: 6px;
 }
+.pay-qr-locked {
+  color: #829ab1;
+  font-size: 12px;
+}
 .checkout-qr-row {
-  display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
-  gap: 8px;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
   font-size: 13px;
 }
 .checkout-qr-row dt {
-  color: #606a7f;
+  color: #627d98;
 }
 .checkout-qr-row dd {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
+  color: #102a43;
   font-weight: 600;
-  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
-.checkout-qr-row button {
-  padding: 1px 8px;
-  border: 1px solid #eaeae4;
-  border-radius: 8px;
-  font-size: 11px;
-  font-weight: 600;
+.checkout-qr-row.is-now {
+  margin: 2px 0;
+  padding: 6px 0;
+  border-block: 1px dashed #e6dfd0;
 }
-.checkout-qr-summary {
-  padding-top: 10px;
-  border-top: 1px solid #f0f0ed;
+.checkout-qr-row.is-now dd {
+  color: #087f5b;
+  font-size: 15px;
 }
 .checkout-qr-waiting {
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 12px;
-  color: #606a7f;
+  font-size: 12.5px;
+  color: #486581;
 }
 .checkout-qr-dot {
+  flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #16a34a;
-  animation: checkout-qr-pulse 1.2s ease-in-out infinite;
+  background: #087f5b;
+  box-shadow: 0 0 0 0 rgb(8 127 91 / 0.45);
+  animation: checkout-qr-pulse 1.6s ease-out infinite;
 }
 @keyframes checkout-qr-pulse {
-  50% {
-    opacity: 0.25;
+  70% {
+    box-shadow: 0 0 0 7px rgb(8 127 91 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(8 127 91 / 0);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -758,7 +961,6 @@
   }
 }
 .checkout-qr-state {
-  grid-column: 1 / -1;
   display: grid;
   gap: 12px;
   justify-items: center;
@@ -777,23 +979,40 @@
   border-top: 1px solid #f0f0ed;
   font-size: 13px;
 }
+.dark .pay-qr-lead,
+.dark .pay-qr-note,
+.dark .pay-qr-order {
+  background: #173654;
+  color: #bcccdc;
+}
+.dark .pay-qr-lead strong,
+.dark .pay-qr-note strong,
+.dark .pay-qr-bank strong,
+.dark .pay-qr-field dd > span,
+.dark .pay-qr-order h3,
+.dark .checkout-qr-row dd {
+  color: #f5f1e8;
+}
+.dark .pay-qr-field.is-emphasis dd > span,
+.dark .checkout-qr-row.is-now dd {
+  color: #3bc79a;
+}
+.dark .pay-qr-bank,
+.dark .pay-qr-order {
+  border-color: #1f4466;
+}
+.dark .pay-qr-field button {
+  background: rgb(59 199 154 / 0.14);
+  color: #3bc79a;
+}
 @media (max-width: 640px) {
-  .checkout-qr {
+  .pay-qr-body {
     grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
   }
-  .checkout-qr-row {
-    grid-template-columns: 96px minmax(0, 1fr);
+  .pay-qr-frame {
+    max-width: 280px;
   }
-}
-
-/* The QR panel inside the dialog and on the orders page: the code spans the details column. */
-.checkout-qr-code {
-  grid-row: span 2;
-}
-.checkout-qr-transfer {
-  display: grid;
-  gap: 6px;
-  align-content: start;
 }
 .order-payment-qr {
   display: grid;
@@ -834,11 +1053,6 @@
   display: block;
   font-size: 12px;
   color: #606a7f;
-}
-@media (max-width: 640px) {
-  .checkout-qr-code {
-    grid-row: auto;
-  }
 }
 
 /* Admin end-of-day label printing. */

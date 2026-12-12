@@ -84,6 +84,25 @@ export const voucherTermsFor = async (coupons: CouponModel[]): Promise<Map<numbe
 };
 
 // Refusals thrown by the usability check whose message is not written for customers, by error code.
+// The line of the voucher's terms (src/shared/voucher-terms.ts, VoucherTermsList) a refusal comes from, so the picker
+// can point at the exact condition the cart fails. Codes come from the stack rules, the coupon rules and HttpErrors.
+export type VoucherTermKey = 'minimum' | 'cart' | 'scope' | 'partner' | 'tier' | 'validity' | 'uses' | 'sale' | 'price';
+export const reasonTerm = (code: string | null, reason: string): VoucherTermKey | null => {
+  const key = (code ?? '').toUpperCase();
+  if (key === 'MISSING_DATA' || key === 'MISSING_COST' || reason === BENEFIT_MESSAGES.MISSING_DATA) return 'price';
+  if (['MINIMUM_ORDER', 'MINIMUM_ITEMS'].includes(key) || /tối thiểu|đơn hàng từ/.test(reason)) return 'minimum';
+  if (key === 'CART_TYPE' || /loại giỏ hàng|loại sản phẩm/.test(reason)) return 'cart';
+  if (['SKU_INELIGIBLE', 'NO_ELIGIBLE_ITEMS'].includes(key) || /không áp dụng cho sản phẩm trong giỏ|phạm vi áp dụng/.test(reason))
+    return 'scope';
+  if (key === 'BENEFIT_CONFLICT') return 'partner';
+  if (key === 'VOUCHER_TIER') return 'tier';
+  if (/hết hạn|chưa đến thời gian|ngừng áp dụng/.test(reason) || key === 'PROMOTION_RETIRED') return 'validity';
+  if (['VOUCHER_BUDGET', 'REWARD_UNAVAILABLE', 'BUDGET_EXCEEDED'].includes(key) || /hết lượt|hết ngân sách/.test(reason))
+    return 'uses';
+  if (/PROFIT|MARGIN/.test(key) || key === 'VOUCHER_NOT_ELIGIBLE') return 'sale';
+  return null;
+};
+
 const CUSTOMER_REASONS: Record<string, string> = {
   BENEFIT_CONFLICT: 'Mã chỉ áp dụng cho sản phẩm do shop bán; sản phẩm ký gửi hoặc của đối tác không được tính.',
   REWARD_UNAVAILABLE: 'Mã này đang được giữ cho một đơn khác hoặc đã được dùng.',
@@ -335,8 +354,20 @@ export default class VoucherService {
             !coupon.excludedSkus?.includes(line.sku ?? ''),
         )
         .reduce((sum, line) => sum + line.salePrice * line.quantity, 0);
+    // Shop products in the cart whose price data the profit guard cannot use yet (no approved price or no cost): every
+    // code is refused for such a cart, so the reason names them.
+    const unpricedIds = priced
+      .filter((line) => !line.partnerId && (line.priceApproved === false || !(line.costVnd && line.costVnd > 0)))
+      .map((line) => line.productId)
+      .filter((id): id is number => !!id);
+    const unpricedNames = unpricedIds.length
+      ? (await ProductModel.findAll({ where: { id: unpricedIds }, attributes: ['name'] })).map((product) => product.name)
+      : [];
+    const MISSING = BENEFIT_MESSAGES.MISSING_DATA;
     // The specific reason a code does not apply, in the customer's words, with what would make it apply.
     const explain = (coupon: CouponModel, refusal: string | null, fallback: string) => {
+      if ((refusal === 'MISSING_DATA' || fallback === MISSING) && unpricedNames.length)
+        return `${unpricedNames.join(', ')} chưa được shop cập nhật đủ thông tin giá nên tạm chưa dùng mã được cho giỏ này. Bỏ sản phẩm này ra khỏi giỏ để dùng mã cho các sản phẩm còn lại, hoặc nhắn shop để được hỗ trợ.`;
       const subtotal = scopedSubtotal(coupon);
       if (refusal === 'MINIMUM_ORDER' || (coupon.minOrderVnd > 0 && subtotal < coupon.minOrderVnd)) {
         const scoped = !!(coupon.eligibleSkus?.length || coupon.excludedSkus?.length);
@@ -355,6 +386,7 @@ export default class VoucherService {
       let discountVnd = 0,
         rankDiscountVnd = 0,
         reason: string | null = null,
+        reasonCode: string | null = null,
         rankReason: string | null = null,
         status: string | null = null;
       try {
@@ -367,6 +399,7 @@ export default class VoucherService {
         const refusal = freeship ? result.freeshipRefusal : result.voucherRefusal;
         if (refusal) {
           reason = explain(coupon, refusal, BENEFIT_MESSAGES[refusal]);
+          reasonCode = refusal;
           status = 'VOUCHER_INVALID';
         } else {
           discountVnd = freeship ? result.shippingDiscountVnd : result.voucherDiscountVnd;
@@ -376,6 +409,7 @@ export default class VoucherService {
         }
       } catch (error) {
         const code = (error as HttpError).code;
+        reasonCode = code ?? (error as Error).message;
         reason =
           (code && CUSTOMER_REASONS[code]) ||
           (code === 'VOUCHER_TIER' ? (error as Error).message : explain(coupon, null, (error as Error).message));
@@ -398,6 +432,8 @@ export default class VoucherService {
         rankReason,
         eligible: !reason && discountVnd + rankDiscountVnd > 0,
         reason: reason ?? (discountVnd + rankDiscountVnd > 0 ? null : 'Mã chưa giảm được gì cho giỏ hàng hiện tại.'),
+        // Which line of the code's terms the cart fails (the picker highlights it), or null.
+        reasonTerm: reason ? reasonTerm(reasonCode, reason) : null,
         terms: terms.get(coupon.id)!,
       };
     });

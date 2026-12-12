@@ -94,25 +94,32 @@ export default function CheckoutPaymentModal({
         {session.status === 'OPEN' && !expired && payment && (
           <>
             <PaymentQr payment={payment} seconds={seconds} />
-            <div className="checkout-qr-details">
-              <p className="mu-note">{t('memoNote')}</p>
-              <p className="payment-plan-note">
-                <strong>{t(session.paymentPlan === 'deposit' ? 'deposit' : 'full')}</strong> · {t('planLocked')}
-              </p>
-              <dl className="checkout-qr-summary">
+            <aside className="pay-qr-order" aria-label={t('orderHeading')}>
+              <div className="pay-qr-order-head">
+                <h3>{t('orderHeading')}</h3>
+                <span className="pay-qr-plan">{t(session.paymentPlan === 'deposit' ? 'deposit' : 'full')}</span>
+              </div>
+              <dl>
                 {row(t('orderTotal'), money(total))}
                 {session.shipping &&
                   row(
                     t('shipping'),
                     `${money(session.shipping.feeVnd)}${session.shipping.carrierName ? ` · ${session.shipping.carrierName}` : ''}`,
                   )}
+                <div className="checkout-qr-row is-now">
+                  <dt>{t('payNow')}</dt>
+                  <dd>
+                    <span>{money(payment.amountVnd)}</span>
+                  </dd>
+                </div>
                 {row(t('payLater'), session.balanceVnd > 0 ? money(session.balanceVnd) : t('nothingLater'))}
               </dl>
+              <p className="pay-qr-locked">{t('planLocked')}</p>
               <p className="checkout-qr-waiting">
                 <span className="checkout-qr-dot" aria-hidden="true" />
                 {t('waiting')}
               </p>
-            </div>
+            </aside>
           </>
         )}
         {session.status === 'PAID' && <p className="checkout-qr-state">{t('creatingOrder')}</p>}

@@ -2,8 +2,8 @@ import { Controller } from '../../shared/server/decorators/controller.decorator'
 import { Post } from '../../shared/server/decorators/router.decorator';
 import ApiBaseController from './ApiBase.Controller';
 import CustomerAssistantService from '../../core/server/services/CustomerAssistantService';
+import SystemIncidentService from '../../core/server/services/SystemIncidentService';
 import HttpError from '../../shared/server/utils/HttpError';
-import Logger from '../../shared/server/utils/logger';
 import type { AssistantStreamEvent } from '../../shared/types/customer-assistant';
 import type { Request, Response } from 'express';
 
@@ -105,12 +105,26 @@ export default class CustomerAssistantController extends ApiBaseController {
       );
       send({ type: 'reply', data: reply });
     } catch (error) {
-      if (!(error instanceof HttpError)) Logger.ERROR('Error in CustomerAssistant: ', error);
-      send({
-        type: 'error',
-        status: error instanceof HttpError ? error.statusCode : 500,
-        message: error instanceof HttpError ? error.message : 'Something went wrong. Please try again.',
-      });
+      const known = error instanceof HttpError && !error.technical && error.statusCode < 500 ? error : null;
+      if (known) send({ type: 'error', status: known.statusCode, message: known.message });
+      else {
+        // A technical failure: the customer gets a friendly line with a reference, the shop an alert.
+        const ref = await new SystemIncidentService().report({
+          source: 'api',
+          where: 'POST /api/assistant (chat)',
+          message: error instanceof Error ? error.message : String(error),
+          code: error instanceof HttpError ? error.code : 'SERVER_ERROR',
+          status: error instanceof HttpError ? error.statusCode : 500,
+          userId: req.user?.id ?? null,
+          role: req.user?.role ?? null,
+          detail: error instanceof HttpError ? undefined : (error as Error)?.stack,
+        });
+        send({
+          type: 'error',
+          status: error instanceof HttpError ? error.statusCode : 500,
+          message: `The assistant could not answer just now. The shop has been notified; please try again in a moment (ref. ${ref}).`,
+        });
+      }
     }
     res.end();
   }

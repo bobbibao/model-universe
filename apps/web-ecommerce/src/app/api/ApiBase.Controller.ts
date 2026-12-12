@@ -7,6 +7,7 @@ import { ServiceTypeMap, CommonServiceMethods } from '../../shared/types/Service
 import Logger from '../../shared/server/utils/logger';
 import HttpError from '../../shared/server/utils/HttpError';
 import { toVietnamese } from '../../shared/server/utils/MessagesVi';
+import SystemIncidentService, { incidentRef } from '../../core/server/services/SystemIncidentService';
 const SERVICES_PATH = '../../core/server/services/';
 
 export default class ApiBaseController {
@@ -68,27 +69,52 @@ export default class ApiBaseController {
     }).send(res);
   }
 
-  // Expected HttpErrors become their status and user message (in Vietnamese unless the page is English); anything else
-  // is logged and reported as 500.
+  // Expected HttpErrors become their status and user message (in Vietnamese unless the page is English). Technical
+  // failures (anything unexpected, a 5xx, or an HttpError marked `technical`, such as a carrier refusing a request) are
+  // never shown as they are to customers: they get a friendly message with a reference and the shop is alerted
+  // (SystemIncidentService). Staff still see the real message, since they are the ones who fix it.
   protected handleError(res: Response, error: unknown, context: string) {
-    const english = String(res.req?.headers?.['accept-language'] ?? '').toLowerCase().startsWith('en');
+    const req = res.req;
+    const english = String(req?.headers?.['accept-language'] ?? '').toLowerCase().startsWith('en');
     const say = (message: string) => (english ? message : toVietnamese(message));
-    if (error instanceof HttpError) {
+    const known = error instanceof HttpError ? error : null;
+    const technical = !known || known.technical || known.statusCode >= 500;
+    if (known && !technical) {
       return new ApiResponse({
-        statusCode: error.statusCode,
+        statusCode: known.statusCode,
         toastType: 'error',
-        userMessages: [say(error.message)],
-        userValidationMessages: error.validationMessages,
-        errorCode: error.code,
-        errorParams: error.params,
+        userMessages: [say(known.message)],
+        userValidationMessages: known.validationMessages,
+        errorCode: known.code,
+        errorParams: known.params,
       }).send(res);
     }
-    Logger.ERROR(`Error in ${context}: `, error);
+    const staff = req?.user?.role === 'ADMIN' || req?.user?.role === 'STAFF';
+    const message = error instanceof Error ? error.message : String(error);
+    const ref = incidentRef();
+    void new SystemIncidentService().report(
+      {
+        source: 'api',
+        where: req ? `${req.method} ${req.originalUrl.split('?')[0]}` : context,
+        message,
+        code: known?.code ?? 'SERVER_ERROR',
+        status: known?.statusCode ?? 500,
+        userId: req?.user?.id ?? null,
+        role: req?.user?.role ?? null,
+        detail: known ? context : `${context}
+${(error as Error)?.stack ?? ''}`,
+      },
+      ref,
+    );
+    const friendly = english
+      ? `We could not complete this just now. The shop has been notified and is looking into it; please try again in a moment (ref. ${ref}).`
+      : `Hệ thống chưa xử lý được yêu cầu này. Shop đã nhận được thông báo và đang kiểm tra, bạn vui lòng thử lại sau ít phút (mã ${ref}).`;
     return new ApiResponse({
-      statusCode: 500,
+      statusCode: known?.statusCode ?? 500,
       toastType: 'error',
-      userMessages: [say('Something went wrong. Please try again.')],
-      errorCode: 'SERVER_ERROR',
+      userMessages: [staff && known ? `${say(known.message)} (${ref})` : friendly],
+      errorCode: 'SYSTEM_ISSUE',
+      errorParams: { ref },
     }).send(res);
   }
 

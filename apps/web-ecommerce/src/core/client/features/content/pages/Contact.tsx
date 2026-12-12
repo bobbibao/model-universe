@@ -99,10 +99,10 @@ const Contact = () => {
       note: CONTACT.phoneDisplay,
     },
     {
-      key: 'telegram',
-      href: CONTACT.telegram,
-      icon: <ContactIcon name="telegram" size={44} />,
-      title: c('chatTelegram'),
+      key: 'zalo',
+      href: CONTACT.zalo,
+      icon: <ContactIcon name="zalo" size={44} />,
+      title: c('chatZalo'),
       note: c('fastestReply'),
       external: true,
     },
@@ -117,6 +117,14 @@ const Contact = () => {
   ];
   // The other channels (the three above are not repeated).
   const channels = [
+    {
+      icon: 'telegram',
+      label: c('telegram'),
+      value: CONTACT.telegramHandle,
+      note: c('telegramNote'),
+      href: CONTACT.telegram,
+      external: true,
+    },
     {
       icon: 'tiktok',
       label: c('tiktok'),
@@ -189,8 +197,8 @@ const Contact = () => {
             </span>
             <h3>{c('topicAdviceTitle')}</h3>
             <p>{c('topicAdviceText')}</p>
-            <a className="ch-topic-link" href={CONTACT.telegram} {...external}>
-              {c('chatTelegram')} →
+            <a className="ch-topic-link" href={CONTACT.zalo} {...external}>
+              {c('chatZalo')} →
             </a>
           </article>
           <article className="ch-topic">

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { customerSafeMessage } from './clientErrors';
 import { toast as baseToast, ToastOptions, ToastContentProps, cssTransition } from 'react-toastify';
 
 /**
@@ -90,7 +91,7 @@ export const ToastCard: React.FC<ToastCardProps> = ({
         }
       }}
     >
-      <div className="mu-toast-body-inner">
+      <div className={`mu-toast-body-inner ${action?.label && targetHref ? 'has-action' : ''}`}>
         <div className="mu-toast-content">
           {title && <div className="mu-toast-title">{title}</div>}
           <div className="mu-toast-message">{message}</div>
@@ -311,8 +312,9 @@ export const showToast = Object.assign(
   {
     success: (message: React.ReactNode, options?: EnhancedToastOptions) =>
       renderToast(message, options, 'success'),
+    // Every error toast passes the technical-message guard (src/shared/client/utils/clientErrors.ts).
     error: (message: React.ReactNode, options?: EnhancedToastOptions) =>
-      renderToast(message, options, 'error'),
+      renderToast(typeof message === 'string' ? customerSafeMessage(message) : message, options, 'error'),
     info: (message: React.ReactNode, options?: EnhancedToastOptions) =>
       renderToast(message, options, 'info'),
     warn: (message: React.ReactNode, options?: EnhancedToastOptions) =>

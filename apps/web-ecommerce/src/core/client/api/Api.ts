@@ -11,9 +11,12 @@ import camelCaseKeys from 'camelcase-keys';
 import { Events, eventEmitter } from '@/shared/client/utils/eventEmitter';
 
 // `quiet`: the caller confirms the result with its own toast, so the server's success message is not shown too.
+// `silent`: a background lookup (address lists, map lookups) whose failure the caller shows in place, so no error
+// toast is shown for it.
 declare module 'axios' {
   interface AxiosRequestConfig {
     quiet?: boolean;
+    silent?: boolean;
   }
 }
 
@@ -88,6 +91,7 @@ axiosInstance.interceptors.response.use(
       return Promise.reject(error);
     }
 
+    if (error.config?.silent) return Promise.reject(error);
     if (apiResponse.userValidationMessages) {
       eventEmitter.dispatch(Events.OPEN_MODAL_MESSAGES_ERRORS, {
         title: apiResponse.userMessages?.join('\n'),

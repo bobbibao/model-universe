@@ -4,6 +4,10 @@ export default class HttpError extends Error {
   validationMessages?: string[];
   code?: string;
   params?: Record<string, string | number>;
+  // A failure of the system or of an outside service (a carrier, the payment gateway), not something the customer can
+  // fix. Customers never see its message: they get a friendly one with a reference, and the shop is alerted
+  // (ApiBase.Controller.handleError, SystemIncidentService).
+  technical = false;
 
   constructor(
     statusCode: number,
@@ -51,7 +55,14 @@ export default class HttpError extends Error {
   }
 
   static serviceUnavailable(message: string, code = 'SERVICE_UNAVAILABLE') {
-    return new HttpError(503, message, undefined, code);
+    return HttpError.technicalError(503, message, code);
+  }
+
+  // A technical failure (see `technical`) with the status the caller should get.
+  static technicalError(statusCode: number, message: string, code = 'SERVICE_UNAVAILABLE') {
+    const error = new HttpError(statusCode, message, undefined, code);
+    error.technical = true;
+    return error;
   }
 
   static tooManyRequests(message: string) {

@@ -2,6 +2,7 @@
 import { useTranslations } from 'next-intl';
 import Link from '@/i18n/navigation';
 import BrandLogo from '@/components/BrandLogo';
+import Mascot from '@/components/Brand/Mascot';
 import ContactIcon from '@/components/Contact/ContactIcon';
 import { CONTACT } from '@/shared/contact-channels';
 import { CUSTOMER_ASSISTANT_ENABLED } from '@/shared/customer-assistant-policy';
@@ -20,9 +21,15 @@ export default function StoreFooter() {
       <div className="mu-wrap">
         <div className="sf-grid">
           <div className="sf-about">
-            <BrandLogo className="sf-brand" />
+            <div className="sf-brand-row">
+              <BrandLogo className="sf-brand" />
+              <Mascot variant="line" size={96} className="sf-mascot" />
+            </div>
             <p>{t('description')}</p>
             <div className="sf-socials">
+              <a href={CONTACT.zalo} {...external} aria-label="Zalo">
+                <ContactIcon name="zalo" size={34} />
+              </a>
               <a href={CONTACT.telegram} {...external} aria-label="Telegram">
                 <ContactIcon name="telegram" size={34} />
               </a>
@@ -30,13 +37,7 @@ export default function StoreFooter() {
                 <ContactIcon name="messenger" size={34} />
               </a>
               <a href={CONTACT.facebook} {...external} aria-label="Facebook">
-                <svg width="34" height="34" viewBox="0 0 28 28" aria-hidden="true">
-                  <circle cx="14" cy="14" r="14" fill="#1877F2" />
-                  <path
-                    fill="#fff"
-                    d="M16.5 14.5l.55-3.5h-3.4v-2.3c0-.95.47-1.87 1.95-1.87h1.5V3.88s-1.37-.23-2.68-.23c-2.74 0-4.53 1.66-4.53 4.66v2.69H6.8V14.5h3.09v8.43a14.07 14.07 0 0 0 3.72 0V14.5h2.89z"
-                  />
-                </svg>
+                <ContactIcon name="facebook" size={34} />
               </a>
               <a href={CONTACT.tiktok} {...external} aria-label="TikTok">
                 <ContactIcon name="tiktok" size={34} />
@@ -107,7 +108,6 @@ export default function StoreFooter() {
           <div className="sf-payments">
             <span className="sf-payments-label">{c('footerPayments')}</span>
             <span className="sf-chip">{c('paymentTransfer')}</span>
-            <span className="sf-chip">{c('paymentQr')}</span>
             <span className="sf-chip">{c('paymentCod')}</span>
           </div>
           <div className="sf-legal">

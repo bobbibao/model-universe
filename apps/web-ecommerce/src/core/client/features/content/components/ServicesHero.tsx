@@ -28,8 +28,8 @@ export default function ServicesHero({ photos }: { photos: ShowcasePhoto[] }) {
               {g('heroPrimary')}
               <AdminIcon name="arrow" size={18} />
             </Link>
-            <a className="svx-button is-outline" href={CONTACT.telegram} target="_blank" rel="noopener noreferrer">
-              <ContactIcon name="telegram" size={22} />
+            <a className="svx-button is-outline" href={CONTACT.zalo} target="_blank" rel="noopener noreferrer">
+              <ContactIcon name="zalo" size={22} />
               {g('heroSecondary')}
             </a>
           </div>

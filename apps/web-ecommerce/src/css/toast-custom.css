@@ -189,39 +189,52 @@
   color: inherit;
 }
 
-/* Labelled action (e.g. "Xem giỏ hàng" after adding to the bag): a visible button, not a hover hint */
-/* The toast's way on (e.g. "Xem giỏ hàng"): a quiet outlined link, clear enough to find, never louder than the text. */
+/* A toast with a way on (e.g. "Xem giỏ hàng" after adding to the bag): one line, the message ellipsised before the
+   action wraps; the action is an emerald text link with an arrow that moves on hover, so it reads as clickable without
+   looking like a second button. */
+.mu-toast-body-inner.has-action {
+  gap: 12px;
+}
+.mu-toast-body-inner.has-action .mu-toast-message {
+  overflow: hidden;
+  color: #102a43;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  word-break: normal;
+}
 .mu-toast-action {
   display: inline-flex;
   align-items: center;
   gap: 2px;
   flex-shrink: 0;
-  padding: 4px 6px 4px 10px;
-  border: 1px solid rgb(16 42 67 / 0.16);
-  border-radius: 999px;
-  background: transparent;
-  color: #102a43;
+  padding: 2px 0;
+  color: #087f5b;
   font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
-  transition:
-    background 0.16s ease,
-    border-color 0.16s ease;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.16s ease;
 }
 .mu-toast-action svg {
   width: 14px;
   height: 14px;
+  transition: transform 0.16s ease;
 }
-.mu-toast-wrapper:hover .mu-toast-action {
-  background: rgb(16 42 67 / 0.05);
-  border-color: rgb(16 42 67 / 0.28);
+.mu-toast-wrapper:hover .mu-toast-action,
+.mu-toast-wrapper:focus-visible .mu-toast-action {
+  text-decoration-color: currentColor;
+}
+.mu-toast-wrapper:hover .mu-toast-action svg {
+  transform: translateX(2px);
+}
+.dark .mu-toast-body-inner.has-action .mu-toast-message {
+  color: #f5f5f4;
 }
 .dark .mu-toast-action {
-  border-color: rgb(255 255 255 / 0.2);
-  color: #e0e0d7;
-}
-.dark .mu-toast-wrapper:hover .mu-toast-action {
-  background: rgb(255 255 255 / 0.06);
+  color: #3bc79a;
 }
 
 /* Minimalist Ghost Close Button */

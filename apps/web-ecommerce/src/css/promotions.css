@@ -2979,20 +2979,6 @@ button.voucher-row:hover {
   border-radius: 0 0 12px 12px;
   background: #faf9f6;
 }
-.pick-terms .voucher-terms-list {
-  gap: 8px;
-  font-size: 12.5px;
-}
-.pick-terms .voucher-terms-list .terms-description {
-  color: var(--mu-muted);
-}
-.pick-terms .voucher-terms-list dl {
-  gap: 6px;
-}
-.pick-terms .voucher-terms-list dl > div {
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 10px;
-}
 .voucher-terms-link {
   font-size: inherit;
   color: var(--mu-navy-800);
@@ -3005,6 +2991,8 @@ button.voucher-row:hover {
   font-size: 13px;
   color: var(--mu-muted);
 }
+/* A voucher's details: the benefit as a headline, then one short line per condition with its icon. The condition the
+   cart fails is marked "Chưa đạt" with the reason, first in the list. */
 .voucher-terms-list {
   display: grid;
   gap: 12px;
@@ -3012,38 +3000,105 @@ button.voucher-row:hover {
   line-height: 1.5;
   color: var(--mu-ink);
 }
+.voucher-terms-list .terms-benefit {
+  display: grid;
+  gap: 1px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #e8f3ee;
+}
+.voucher-terms-list .terms-benefit.is-freeship {
+  background: #e7eef6;
+}
+.voucher-terms-list .terms-benefit small {
+  color: #486581;
+  font-size: 11.5px;
+}
+.voucher-terms-list .terms-benefit strong {
+  color: #087f5b;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.voucher-terms-list .terms-benefit.is-freeship strong {
+  color: #102a43;
+}
 .voucher-terms-list .terms-reason {
   display: grid;
   gap: 2px;
   padding: 10px 12px;
-  border-left: 3px solid #a62a17;
-  border-radius: 6px;
-  background: #fdf3f1;
+  border-left: 3px solid #b42318;
+  border-radius: 0 8px 8px 0;
+  background: #fdf1ef;
 }
 .voucher-terms-list .terms-reason strong {
   font-size: 12px;
   font-weight: 600;
-  color: #a62a17;
+  color: #b42318;
 }
 .voucher-terms-list .terms-description {
-  color: var(--mu-ink);
+  color: #486581;
   white-space: pre-line;
 }
 .voucher-terms-list dl {
   display: grid;
-  gap: 8px;
+  gap: 2px;
   margin: 0;
 }
 .voucher-terms-list dl > div {
   display: grid;
-  grid-template-columns: 128px minmax(0, 1fr);
+  grid-template-columns: 148px minmax(0, 1fr);
   gap: 12px;
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+.voucher-terms-list dl > div:nth-child(even) {
+  background: rgb(16 42 67 / 0.025);
 }
 .voucher-terms-list dt {
-  color: var(--mu-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  color: #627d98;
+  font-size: 12.5px;
+}
+.voucher-terms-list dt svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: #9fb3c8;
 }
 .voucher-terms-list dd {
   margin: 0;
+  color: #243b53;
+}
+.voucher-terms-list dl > div.is-failing {
+  background: #fdf1ef;
+  box-shadow: inset 3px 0 0 #b42318;
+}
+.voucher-terms-list .is-failing dt,
+.voucher-terms-list .is-failing dt svg {
+  color: #b42318;
+  font-weight: 600;
+}
+.voucher-terms-list .is-failing dt em {
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #b42318;
+  color: #fff;
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 18px;
+}
+.voucher-terms-list .is-failing dd {
+  color: #102a43;
+}
+.voucher-terms-list .terms-failing-reason {
+  display: block;
+  margin-top: 4px;
+  color: #b42318;
+  font-weight: 500;
 }
 .voucher-terms-list .terms-products {
   display: grid;
@@ -3061,10 +3116,30 @@ button.voucher-row:hover {
   list-style: none;
   color: var(--mu-muted);
 }
+.pick-terms .voucher-terms-list {
+  gap: 10px;
+  font-size: 12.5px;
+}
+.dark .voucher-terms-list .terms-benefit,
+.dark .voucher-terms-list dl > div.is-failing,
+.dark .voucher-terms-list .terms-reason {
+  background: #173654;
+}
+.dark .voucher-terms-list .terms-benefit strong {
+  color: #3bc79a;
+}
+.dark .voucher-terms-list dd,
+.dark .voucher-terms-list .is-failing dd {
+  color: #e8edf2;
+}
+.dark .voucher-terms-list .is-failing dt,
+.dark .voucher-terms-list .terms-failing-reason {
+  color: #f28b82;
+}
 @media (max-width: 480px) {
   .voucher-terms-list dl > div {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0;
+    gap: 2px;
   }
 }
 .picker-footer {

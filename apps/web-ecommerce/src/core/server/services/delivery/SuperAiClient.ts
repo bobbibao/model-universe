@@ -46,6 +46,8 @@ interface Envelope<T> {
 export class SuperAiError extends HttpError {
   constructor(message: string, status: number) {
     super(status >= 500 ? 503 : 409, `SuperAI: ${message}`, undefined, 'SUPERAI_REFUSED');
+    // The carrier's own wording (field names, codes) is for staff; customers get a friendly message instead.
+    this.technical = true;
   }
 }
 

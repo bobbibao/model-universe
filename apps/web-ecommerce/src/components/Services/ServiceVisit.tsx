@@ -43,9 +43,9 @@ export default function ServiceVisit() {
           {g('visitDirections')}
           <AdminIcon name="arrow" size={18} />
         </a>
-        <a className="svx-button is-outline" href={CONTACT.telegram} target="_blank" rel="noopener noreferrer">
-          <ContactIcon name="telegram" size={22} />
-          {g('guestTelegram')}
+        <a className="svx-button is-outline" href={CONTACT.zalo} target="_blank" rel="noopener noreferrer">
+          <ContactIcon name="zalo" size={22} />
+          {g('guestZalo')}
         </a>
         <a className="svx-button is-outline" href={CONTACT.tel}>
           <ContactIcon name="phone" size={18} />

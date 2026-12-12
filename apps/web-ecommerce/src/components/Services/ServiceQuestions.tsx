@@ -17,8 +17,8 @@ export default function ServiceQuestions({ title, items }: { title: string; item
           <strong>{g('faqHelpTitle')}</strong>
           <p>{g('faqHelpText', { hours: CONTACT.hours })}</p>
           <div className="faq-help-actions">
-            <a className="is-primary" href={CONTACT.telegram} target="_blank" rel="noopener noreferrer">
-              {g('guestTelegram')}
+            <a className="is-primary" href={CONTACT.zalo} target="_blank" rel="noopener noreferrer">
+              {g('guestZalo')}
             </a>
             <a href={CONTACT.tel}>{g('guestCall', { phone: CONTACT.phoneDisplay })}</a>
             <Link className="is-link" href="/contact">

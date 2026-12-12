@@ -184,9 +184,9 @@ export function ServiceGuestPanel({
           <Link className="sg-button is-primary" href={signInHref}>
             {signInLabel}
           </Link>
-          <a className="sg-button" href={CONTACT.telegram} target="_blank" rel="noopener noreferrer">
-            <ContactIcon name="telegram" size={22} />
-            {g('guestTelegram')}
+          <a className="sg-button" href={CONTACT.zalo} target="_blank" rel="noopener noreferrer">
+            <ContactIcon name="zalo" size={22} />
+            {g('guestZalo')}
           </a>
           <a className="sg-button is-quiet" href={CONTACT.tel}>
             <ContactIcon name="phone" size={16} />

@@ -7,8 +7,11 @@ export const CONTACT = {
   phone: '+84373725104',
   phoneDisplay: '0373 725 104',
   tel: `tel:+84${PHONE_DIGITS.slice(1)}`,
-  // A Telegram chat with the shop's phone number (t.me/+<international number>).
-  telegram: `https://t.me/+84${PHONE_DIGITS.slice(1)}`,
+  // Zalo is the main chat channel for customers in Vietnam.
+  zalo: `https://zalo.me/${PHONE_DIGITS}`,
+  // Telegram by username (a t.me/+<phone> link only works when the number allows it, so it is not used).
+  telegram: 'https://t.me/gundam102',
+  telegramHandle: '@gundam102',
   facebook: 'https://www.facebook.com/modeluniverse.vn',
   messenger: 'https://m.me/modeluniverse.vn',
   tiktok: 'https://www.tiktok.com/@model.universe.c',

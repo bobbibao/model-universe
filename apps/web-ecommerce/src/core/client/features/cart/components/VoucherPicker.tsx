@@ -25,6 +25,8 @@ export interface VoucherOption {
   rankReason?: string | null;
   eligible: boolean;
   reason: string | null;
+  // The line of the terms the cart fails (VoucherService.reasonTerm).
+  reasonTerm?: string | null;
   // Every condition of the code ("Chi tiết"), opened from the ticket.
   terms?: VoucherTerms;
 }
@@ -286,7 +288,11 @@ export default function VoucherPicker({
               </div>
               {option.terms && termsOpen === option.code && (
                 <div className="pick-terms">
-                  <VoucherTermsList terms={option.terms} />
+                  <VoucherTermsList
+                    terms={option.terms}
+                    reason={option.eligible ? null : option.reason}
+                    failing={option.eligible ? null : option.reasonTerm}
+                  />
                 </div>
               )}
             </li>

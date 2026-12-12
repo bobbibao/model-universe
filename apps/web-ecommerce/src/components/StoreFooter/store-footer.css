@@ -169,3 +169,15 @@
     align-items: flex-start;
   }
 }
+
+/* The brand with the mascot's gold line art beside it. */
+.mu-shell .mu-footer.sf .sf-brand-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 340px;
+}
+.mu-shell .mu-footer.sf .sf-mascot {
+  margin: -8px -6px -8px 0;
+}

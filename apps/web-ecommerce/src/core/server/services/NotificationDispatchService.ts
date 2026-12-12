@@ -64,6 +64,7 @@ export const ALERT_TOPICS: Record<AdminAlertKind, TelegramTopic> = {
   review_posted: 'requests',
   reservation_placed: 'requests',
   promotion_reconciliation: 'system',
+  system_error: 'system',
 };
 // The alerts the admin's live pop-ups show (the orders topic).
 export const TELEGRAM_KINDS = (Object.keys(ALERT_TOPICS) as AdminAlertKind[]).filter(

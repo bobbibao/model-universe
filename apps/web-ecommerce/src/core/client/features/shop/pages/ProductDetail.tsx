@@ -37,9 +37,9 @@ import RatingStars from '../components/RatingStars';
 const CONDITION_PARAM = 'tinh-trang';
 
 const InfoItem = ({ label, value, wide }: { label: string; value: React.ReactNode; wide?: boolean }) => (
-  <div className={`rounded-md bg-gray-2 px-4 py-3 dark:bg-store-card ${wide ? 'col-span-full break-all' : ''}`}>
-    <dt className="text-sm text-body dark:text-store-muted">{label}</dt>
-    <dd className="font-semibold">{value}</dd>
+  <div className={wide ? 'is-wide' : undefined}>
+    <dt>{label}</dt>
+    <dd>{value}</dd>
   </div>
 );
 
@@ -507,41 +507,63 @@ const ProductDetail = ({ initialProduct }: { initialProduct?: ProductDetailType 
       <div className="product-information">
         <section className="product-story product-profile" aria-labelledby="product-profile-title">
           <h2 id="product-profile-title">{t('details')}</h2>
-          <div className="product-information-details">
-            <div className="product-condition-disclosure">
-              <p className="mu-note">
-                {t('accessories')}: {listOrInspect(unit.includedAccessories)}
-              </p>
-              {unit.missingAccessories.length > 0 && (
-                <p className="mu-note">
-                  {t('missingAccessories')}: {unit.missingAccessories.join(', ')}
-                </p>
-              )}
-              <p className="mu-note">
-                {t('defects')}: {listOrInspect(unit.defects)}
-              </p>
-              <p className="mu-note">{t('unboxing')}</p>
-            </div>
-            <dl className="product-specifications grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <InfoItem label={t('brand')} value={product.brandName} />
-              {product.modelCode && <InfoItem label={t('modelCode')} value={product.modelCode} />}
-              {product.scale && <InfoItem label={t('scale')} value={product.scale} />}
-              <InfoItem label={t('condition')} value={conditionTypes.label(unit.condition)} />
-              {unit.assemblyState && <InfoItem label={t('assembly')} value={t(unit.assemblyState)} />}
-              {unit.boxCondition && <InfoItem label={t('box')} value={unit.boxCondition} />}
-              <InfoItem
-                label={t('availability')}
-                value={
-                  inStock ? (
-                    <span className="text-success">{t('availableCount', { count: unit.stock })}</span>
-                  ) : (
-                    <span className="text-danger">{t('soldOut')}</span>
-                  )
-                }
-              />
-              <InfoItem label="SKU" value={unit.sku} wide />
-            </dl>
-          </div>
+          <dl className="product-specifications">
+            <InfoItem label={t('brand')} value={product.brandName} />
+            {product.modelCode && <InfoItem label={t('modelCode')} value={product.modelCode} />}
+            {product.scale && <InfoItem label={t('scale')} value={product.scale} />}
+            <InfoItem label={t('condition')} value={conditionTypes.label(unit.condition)} />
+            {unit.assemblyState && <InfoItem label={t('assembly')} value={t(unit.assemblyState)} />}
+            {unit.boxCondition && <InfoItem label={t('box')} value={unit.boxCondition} />}
+            <InfoItem
+              label={t('availability')}
+              value={
+                inStock ? (
+                  <span className="text-success">{t('availableCount', { count: unit.stock })}</span>
+                ) : (
+                  <span className="text-danger">{t('soldOut')}</span>
+                )
+              }
+            />
+            <InfoItem label="SKU" value={unit.sku} wide />
+          </dl>
+          {/* What comes in the box and what is known to be wrong, then the unboxing advice: a checklist, not prose. */}
+          <ul className="product-checklist">
+            <li className={unit.includedAccessories.length ? '' : 'is-pending'}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                <path d="M3.5 8 12 3.5 20.5 8v8L12 20.5 3.5 16zM3.5 8 12 12.5 20.5 8M12 12.5v8" strokeLinejoin="round" />
+              </svg>
+              <span>
+                <small>{t('accessories')}</small>
+                <strong>{listOrInspect(unit.includedAccessories)}</strong>
+              </span>
+            </li>
+            {unit.missingAccessories.length > 0 && (
+              <li className="is-warning">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                  <path d="M12 4 21 19H3zM12 10v4M12 16.5h.01" strokeLinejoin="round" strokeLinecap="round" />
+                </svg>
+                <span>
+                  <small>{t('missingAccessories')}</small>
+                  <strong>{unit.missingAccessories.join(', ')}</strong>
+                </span>
+              </li>
+            )}
+            <li className={unit.defects.length ? 'is-warning' : 'is-pending'}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4" strokeLinecap="round" />
+              </svg>
+              <span>
+                <small>{t('defects')}</small>
+                <strong>{listOrInspect(unit.defects)}</strong>
+              </span>
+            </li>
+            <li className="is-tip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                <path d="M3.5 7.5h11v9h-11zM14.5 10.5l6-3v9l-6-3" strokeLinejoin="round" />
+              </svg>
+              <span>{t('unboxing')}</span>
+            </li>
+          </ul>
         </section>
         <section className="product-story" aria-labelledby="product-story-title">
           <h2 id="product-story-title">{ux('aboutProduct')}</h2>

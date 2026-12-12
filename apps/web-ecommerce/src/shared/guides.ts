@@ -98,7 +98,7 @@ export const GUIDES: Guide[] = [
       {
         heading: 'Cần tư vấn chọn mẫu',
         paragraphs: [
-          'Trợ lý AI trên website có thể lọc mô hình theo ngân sách, hãng, tỷ lệ và tình trạng, rồi so sánh các mẫu đang bán. Bạn cũng có thể nhắn Telegram hoặc gọi hotline của shop.',
+          'Trợ lý AI trên website có thể lọc mô hình theo ngân sách, hãng, tỷ lệ và tình trạng, rồi so sánh các mẫu đang bán. Bạn cũng có thể nhắn Zalo hoặc gọi hotline của shop.',
         ],
       },
     ],

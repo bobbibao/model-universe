@@ -1,0 +1,120 @@
+/* The mascot (Mascot.tsx). */
+.mu-mascot {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  isolation: isolate;
+  animation: mu-mascot-float 6s ease-in-out infinite;
+}
+.mu-mascot-orbit {
+  position: absolute;
+  inset: 2%;
+  z-index: -1;
+  border-radius: 50%;
+  border: 1px dashed rgb(212 175 101 / 0.55);
+  animation: mu-mascot-turn 28s linear infinite;
+}
+.mu-mascot-orbit::before,
+.mu-mascot-orbit::after {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d4af65;
+  box-shadow: 0 0 10px 2px rgb(212 175 101 / 0.55);
+}
+.mu-mascot-orbit::before {
+  top: -4px;
+  left: calc(50% - 3.5px);
+}
+.mu-mascot-orbit::after {
+  bottom: 18%;
+  right: 4%;
+  width: 5px;
+  height: 5px;
+  background: #3bc79a;
+  box-shadow: 0 0 10px 2px rgb(59 199 154 / 0.5);
+}
+
+/* Line art: the drawing is a mask filled with a champagne gradient; a band of light sweeps across it. */
+.mu-mascot.is-line .mu-mascot-art {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(115deg, #b8924a 0%, #d4af65 38%, #fff4d6 50%, #d4af65 62%, #b8924a 100%);
+  background-size: 300% 100%;
+  -webkit-mask: url('/brand/mascot/mascot-line-480.webp') center / contain no-repeat;
+  mask: url('/brand/mascot/mascot-line-480.webp') center / contain no-repeat;
+  animation: mu-mascot-shine 7s ease-in-out infinite;
+}
+
+/* Emblem: the colour art in a round frame with a gold rim and a glint that passes now and then. */
+.mu-mascot.is-emblem .mu-mascot-art {
+  width: 84%;
+  height: 84%;
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px #d4af65,
+    0 0 0 7px rgb(16 42 67 / 0.08),
+    0 18px 36px -18px rgb(8 127 91 / 0.65);
+}
+.mu-mascot-glint {
+  position: absolute;
+  inset: 8%;
+  overflow: hidden;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.mu-mascot-glint::after {
+  content: '';
+  position: absolute;
+  inset: -20% auto -20% -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.45), transparent);
+  transform: skewX(-18deg);
+  animation: mu-mascot-glint 6.5s ease-in-out infinite;
+}
+
+@keyframes mu-mascot-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes mu-mascot-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes mu-mascot-shine {
+  0%,
+  100% {
+    background-position: 100% 0;
+  }
+  50% {
+    background-position: 0% 0;
+  }
+}
+@keyframes mu-mascot-glint {
+  0%,
+  62% {
+    left: -60%;
+  }
+  85%,
+  100% {
+    left: 130%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mu-mascot,
+  .mu-mascot-orbit,
+  .mu-mascot-art,
+  .mu-mascot-glint::after {
+    animation: none !important;
+  }
+}

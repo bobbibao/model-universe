@@ -80,7 +80,8 @@ export default class ShippingController extends ApiBaseController {
   async communes2(req: Request, res: Response) {
     try {
       const province = asTrimmedString(req.query.province);
-      if (!AREA_CODE.test(province)) return res.json([]);
+      // Two-level province codes look like "P29"; an old three-level code ("79") has no wards here.
+      if (!/^P\d{1,3}$/.test(province)) return res.json([]);
       res.setHeader('Cache-Control', 'public, max-age=3600');
       return res.json(await SuperAi.communes2(province));
     } catch (error) {

@@ -45,6 +45,9 @@ const findUnit = (units: Unit[], name: string | null | undefined) => {
   return units.find((unit) => bare(unit.name) === target);
 };
 
+// Province codes of each system: two-level "P29", three-level "79". A code of the other system is never sent.
+const fitsMode = (mode: Mode, provinceCode: string) => (mode === 'new' ? /^P\d+$/ : /^\d+$/).test(provinceCode);
+
 const DEFAULT_CENTER: [number, number] = [10.7769, 106.7009]; // Ho Chi Minh City
 
 // A searchable select over SuperAI's areas (province, district or ward), keyboard friendly.
@@ -166,7 +169,10 @@ export default function AddressPicker({
     const key = `${path}?${new URLSearchParams(params).toString()}`;
     let rows = lists.current.get(key);
     if (!rows) {
-      rows = Api.get(path, { params }).then((response) => (response.data as Unit[]) || []);
+      rows = Api.get(path, { params, silent: true }).then((response) => {
+        setFailed(false);
+        return (response.data as Unit[]) || [];
+      });
       rows.catch(() => lists.current.delete(key));
       lists.current.set(key, rows);
     }
@@ -196,7 +202,7 @@ export default function AddressPicker({
     let active = true;
     setDistricts([]);
     if (mode === 'new') setWards([]);
-    if (!value.provinceCode) return;
+    if (!value.provinceCode || !fitsMode(mode, value.provinceCode)) return;
     const rows =
       mode === 'new'
         ? list('/shipping/communes2', { province: value.provinceCode })
@@ -290,7 +296,10 @@ export default function AddressPicker({
     onChange({ ...latest.current, latitude: lat, longitude: lng });
     try {
       const found = (
-        await Api.get('/shipping/reverse', { params: { lat, lng, level: modeRef.current === 'new' ? '2' : '3' } })
+        await Api.get('/shipping/reverse', {
+          params: { lat, lng, level: modeRef.current === 'new' ? '2' : '3' },
+          silent: true,
+        })
       ).data as Suggestion | null;
       if (!found || ticket !== lookup.current) return;
       await applyPlace(
@@ -309,15 +318,48 @@ export default function AddressPicker({
   const locateRef = useRef(locate);
   locateRef.current = locate;
 
-  // Switching mode names the same place in the other system (from the pin when there is one).
+  // Switching mode names the same place in the other system: from the pin when there is one, otherwise the province
+  // by its name (wards and districts differ between the systems and are chosen again).
   const setMode = (next: Mode) => {
     if (next === modeRef.current) return;
+    const before = latest.current;
     modeRef.current = next;
     setModeState(next);
-    lookup.current += 1;
-    onChange({ ...latest.current, ...CLEAR_AREAS });
-    const { latitude, longitude } = latest.current;
-    if (latitude && longitude) void locate(latitude, longitude, true);
+    const ticket = ++lookup.current;
+    onChange({ ...before, ...CLEAR_AREAS });
+    if (before.latitude && before.longitude) void locate(before.latitude, before.longitude, true);
+    else if (before.provinceName)
+      void resolveAreas(next, { province: before.provinceName, district: null, ward: null })
+        .then((areas) => {
+          if (ticket === lookup.current && next === modeRef.current && areas.provinceCode)
+            onChange({ ...latest.current, ...areas });
+        })
+        .catch(() => undefined);
+  };
+
+  // The other way round: choosing a province, district or ward moves the map and the pin there (closer for a smaller
+  // unit), so the customer only has to tap the door. The pin's earlier position no longer fits the new area and is
+  // dropped; a tap or drag on the map saves the exact spot again.
+  const showOnMap = async (names: (string | null | undefined)[], zoom: number, ticket = ++lookup.current) => {
+    if (!map.current) return;
+    const level = modeRef.current === 'new' ? '2' : '3';
+    try {
+      const rows = (
+        await Api.get('/shipping/geocode', {
+          params: { q: names.filter(Boolean).join(', '), province: latest.current.provinceName || '', level },
+          silent: true,
+        })
+      ).data as Suggestion[] | null;
+      let place: Suggestion | null | undefined = rows?.[0];
+      if (place?.placeId && !(place.latitude && place.longitude))
+        place = (await Api.get('/shipping/place', { params: { id: place.placeId, level }, silent: true }))
+          .data as Suggestion | null;
+      if (!place?.latitude || !place.longitude || ticket !== lookup.current || !map.current) return;
+      marker.current?.setLngLat([place.longitude, place.latitude]);
+      map.current.flyTo({ center: [place.longitude, place.latitude], zoom, speed: 1.4 });
+    } catch {
+      /* the map stays where it was */
+    }
   };
 
   // Openmap suggestions carry a place id instead of coordinates: resolve it first.
@@ -331,6 +373,7 @@ export default function AddressPicker({
         const found = (
           await Api.get('/shipping/place', {
             params: { id: suggestion.placeId, level: modeRef.current === 'new' ? '2' : '3' },
+            silent: true,
           })
         ).data as Suggestion | null;
         if (found) place = { ...found, street: suggestion.street || found.street };
@@ -425,6 +468,7 @@ export default function AddressPicker({
       const q = [query, value.communeName, value.districtName].filter(Boolean).join(', ');
       void Api.get('/shipping/geocode', {
         params: { q, province: value.provinceName || '', level: mode === 'new' ? '2' : '3' },
+        silent: true,
       })
         .then((response) => setSuggestions(response.data))
         .catch(() => setSuggestions([]));
@@ -445,8 +489,29 @@ export default function AddressPicker({
     );
   };
 
-  const chooseProvince = (province: Unit) =>
-    onChange({ ...latest.current, ...CLEAR_AREAS, provinceCode: province.code, provinceName: province.name });
+  const chooseProvince = (province: Unit) => {
+    if (province.code === latest.current.provinceCode) return;
+    onChange({
+      ...latest.current,
+      ...CLEAR_AREAS,
+      provinceCode: province.code,
+      provinceName: province.name,
+      latitude: undefined,
+      longitude: undefined,
+    });
+    void showOnMap([province.name], 11);
+  };
+  const chooseWard = (ward: Unit) => {
+    if (ward.code === latest.current.communeCode) return;
+    onChange({
+      ...latest.current,
+      communeCode: ward.code,
+      communeName: ward.name,
+      latitude: undefined,
+      longitude: undefined,
+    });
+    void showOnMap([ward.name, latest.current.districtName, latest.current.provinceName], 15);
+  };
 
   return (
     <div className="address-picker">
@@ -522,7 +587,7 @@ export default function AddressPicker({
             units={wards}
             value={value.communeCode}
             disabled={!value.provinceCode}
-            onChange={(ward) => onChange({ ...latest.current, communeCode: ward.code, communeName: ward.name })}
+            onChange={chooseWard}
           />
         </div>
       ) : (
@@ -540,15 +605,18 @@ export default function AddressPicker({
             units={districts}
             value={value.districtCode}
             disabled={!value.provinceCode}
-            onChange={(district) =>
+            onChange={(district) => {
               onChange({
                 ...latest.current,
                 districtCode: district.code,
                 districtName: district.name,
                 communeCode: undefined,
                 communeName: undefined,
-              })
-            }
+                latitude: undefined,
+                longitude: undefined,
+              });
+              void showOnMap([district.name, latest.current.provinceName], 13);
+            }}
           />
           <UnitSelect
             label={t('ward')}
@@ -556,7 +624,7 @@ export default function AddressPicker({
             units={wards}
             value={value.communeCode}
             disabled={!value.districtCode}
-            onChange={(ward) => onChange({ ...latest.current, communeCode: ward.code, communeName: ward.name })}
+            onChange={chooseWard}
           />
         </div>
       )}

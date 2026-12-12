@@ -493,7 +493,7 @@ const Cart = () => {
     return (
       <section className="mu-wrap store-workspace cart-workspace">
         <WorkspaceHeader title={t('title')} icon="bag" />
-        <EmptyState icon="bag" title={t('emptyTitle')} description={t('empty')}>
+        <EmptyState icon="bag" mascot title={t('emptyTitle')} description={t('empty')}>
           <Link href="/cua-hang" className="mu-button">
             {t('continue')}
             <AdminIcon name="arrow" size={16} />

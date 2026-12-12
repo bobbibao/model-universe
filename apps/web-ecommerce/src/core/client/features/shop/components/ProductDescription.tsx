@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { descriptionBlocks } from '@/shared/description-blocks';
 
 // Longer than this many characters, the description opens folded (decided from the text so server and client agree).
 const FOLD_AT_CHARS = 420;
@@ -32,7 +33,7 @@ const ProductDescription = ({ text }: { text: string }) => {
     return () => observer.disconnect();
   }, [text]);
 
-  const paragraphs = text.split(/\n{2,}/).filter((part) => part.trim());
+  const blocks = descriptionBlocks(text);
   const toggle = () => {
     if (open) section.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
     setOpen(!open);
@@ -41,9 +42,44 @@ const ProductDescription = ({ text }: { text: string }) => {
   return (
     <div ref={section} className={`product-description ${foldable && !open ? 'is-folded' : ''}`}>
       <div ref={body} id={id} className="product-description-body">
-        {paragraphs.map((part, index) => (
-          <p key={index}>{part.trim()}</p>
-        ))}
+        {blocks.map((block, index) => {
+          if (block.kind === 'lead')
+            return (
+              <p key={index} className="pd-lead">
+                {block.text}
+              </p>
+            );
+          if (block.kind === 'facts')
+            return (
+              <dl key={index} className="pd-facts">
+                {block.facts.map((fact) => (
+                  <div key={fact.label}>
+                    <dt>{fact.label}</dt>
+                    <dd>{fact.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            );
+          if (block.kind === 'list')
+            return (
+              <ul key={index} className="pd-list">
+                {block.items.map((item, itemIndex) => (
+                  <li key={itemIndex}>{item}</li>
+                ))}
+              </ul>
+            );
+          if (block.kind === 'note')
+            return (
+              <p key={index} className="pd-note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                  <path d="M4 10.5 12 4l8 6.5V20H4z" strokeLinejoin="round" />
+                  <path d="M9.5 20v-5.5h5V20" strokeLinejoin="round" />
+                </svg>
+                <span>{block.text}</span>
+              </p>
+            );
+          return <p key={index}>{block.text}</p>;
+        })}
       </div>
       {foldable && (
         <button
