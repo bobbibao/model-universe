@@ -9,6 +9,8 @@ const FOLD_AT_CHARS = 420;
 // The folded height (keep in step with .product-description.is-folded in commerce-experience.css), plus the slack
 // below which folding would hide only a line or two.
 const FOLDED_PX = 280;
+// Desktop, where the description sits beside the model profile.
+const FOLDED_WIDE_PX = 440;
 const SLACK_PX = 72;
 
 // The product description as large marketplaces show it: the first lines with a fade and "Xem thêm", the whole text
@@ -26,7 +28,8 @@ const ProductDescription = ({ text }: { text: string }) => {
   useEffect(() => {
     const element = body.current;
     if (!element) return;
-    const measure = () => setFoldable(element.scrollHeight > FOLDED_PX + SLACK_PX);
+    const measure = () =>
+      setFoldable(element.scrollHeight > (matchMedia('(min-width: 1024px)').matches ? FOLDED_WIDE_PX : FOLDED_PX) + SLACK_PX);
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);

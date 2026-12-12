@@ -476,6 +476,64 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* Two tile columns (phones, and the profile column on desktop): the SKU is an ordinary tile, and whichever tile ends
+   up alone on the last row takes the whole row, so the sheet never shows an empty cell. */
+@media (max-width: 767px), (min-width: 1024px) {
+  .product-specifications > div.is-wide {
+    grid-column: auto;
+  }
+  .product-specifications > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+/* Tablets: the tiles wrap and the last row's tiles stretch to the edge, so no empty cells are left at its end. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .product-specifications {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .product-specifications > div {
+    flex: 1 1 150px;
+  }
+}
+/* Desktop: the description reads in the wide left column at a comfortable line length, the model profile sits beside
+   it, so the card uses its full width instead of leaving the right side of each section empty. */
+@media (min-width: 1024px) {
+  .product-information {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+  }
+  .product-information .product-story {
+    align-content: start;
+  }
+  .product-information .product-story:not(.product-profile) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  /* Beside the profile the description has room for more of itself before folding (FOLDED_PX in ProductDescription). */
+  .product-information .product-description.is-folded .product-description-body {
+    max-height: 440px;
+  }
+  .product-information .product-profile {
+    grid-column: 2;
+    grid-row: 1;
+    align-content: start;
+    border-left: 1px solid var(--commerce-line);
+    background: #fcfbf8;
+  }
+  .product-information .product-story + .product-story {
+    border-top: 0;
+  }
+  .product-information .product-description-body {
+    max-width: 82ch;
+  }
+  .product-specifications {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dark .product-information .product-profile {
+    background: transparent;
+  }
+}
 .product-dock {
   position: fixed;
   bottom: 20px;
