@@ -41,8 +41,9 @@ export default class ReviewApi {
   // Received products not reviewed yet; empty when signed out or on error.
   static async getPending(): Promise<PendingReview[]> {
     try {
+      // The Api layer unwraps the { data } envelope.
       const response = await Api.get(REVIEW_API.GET_PENDING);
-      return response.data?.data || [];
+      return Array.isArray(response.data) ? response.data : response.data?.data || [];
     } catch (error) {
       return [];
     }
