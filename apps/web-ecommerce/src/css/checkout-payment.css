@@ -620,6 +620,7 @@
 @media (max-width: 560px) {
   .address-picker-bar {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .address-mode {
     width: 100%;
