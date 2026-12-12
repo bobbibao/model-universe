@@ -16,6 +16,15 @@
   -webkit-mask: url('/brand/mark.png?v=20261211') center / contain no-repeat;
   mask: url('/brand/mark.png?v=20261211') center / contain no-repeat;
 }
+/* On dark grounds (footer, admin sidebar, dark theme) the mark shows the artwork's white shapes, so a light colour
+   reads as the owner's dark version: white shapes with the ground as its lines. */
+.dark .brand-logo-mark,
+.sf-brand .brand-logo-mark,
+.admin-sidebar-brand .brand-logo-mark,
+.brand-logo.is-on-dark .brand-logo-mark {
+  -webkit-mask-image: url('/brand/mark-fill.png?v=20261213');
+  mask-image: url('/brand/mark-fill.png?v=20261213');
+}
 .brand-logo-word {
   font-family: 'Satoshi', var(--mu-font);
   font-size: var(--brand-word, 19px);
