@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { QRCodeSVG } from 'qrcode.react';
 import { showToast } from '@/shared/client/utils/toast';
+import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import { formatVND } from '@/shared/server/utils/utils';
 
 export interface QrPayment {
@@ -16,17 +17,45 @@ export interface QrPayment {
   description: string | null;
 }
 
-// The receiving bank by its NAPAS BIN (payOS returns the BIN of the account the QR pays into).
-const BANKS: Record<string, { short: string; name: string; color: string }> = {
-  '970422': { short: 'MB', name: 'Ngân hàng TMCP Quân đội (MB)', color: '#1e3a8a' },
-  '970436': { short: 'VCB', name: 'Ngân hàng TMCP Ngoại thương Việt Nam', color: '#0f7a3d' },
-  '970415': { short: 'CTG', name: 'Ngân hàng TMCP Công thương Việt Nam', color: '#0f4c81' },
-  '970418': { short: 'BIDV', name: 'Ngân hàng TMCP Đầu tư và Phát triển Việt Nam', color: '#00695c' },
-  '970407': { short: 'TCB', name: 'Ngân hàng TMCP Kỹ thương Việt Nam', color: '#b91c1c' },
-  '970416': { short: 'ACB', name: 'Ngân hàng TMCP Á Châu', color: '#1d4ed8' },
-  '970432': { short: 'VPB', name: 'Ngân hàng TMCP Việt Nam Thịnh Vượng', color: '#047857' },
-  '970423': { short: 'TPB', name: 'Ngân hàng TMCP Tiên Phong', color: '#6d28d9' },
+// The receiving bank by its NAPAS BIN (payOS returns the BIN of the account the QR pays into). `code` names the bank's
+// logo on the VietQR CDN, the same artwork the banks' and payOS' own payment screens show.
+const BANKS: Record<string, { code: string; short: string; name: string }> = {
+  '970422': { code: 'MB', short: 'MB', name: 'Ngân hàng TMCP Quân đội' },
+  '970436': { code: 'VCB', short: 'VCB', name: 'Ngân hàng TMCP Ngoại thương Việt Nam' },
+  '970415': { code: 'ICB', short: 'VietinBank', name: 'Ngân hàng TMCP Công thương Việt Nam' },
+  '970418': { code: 'BIDV', short: 'BIDV', name: 'Ngân hàng TMCP Đầu tư và Phát triển Việt Nam' },
+  '970407': { code: 'TCB', short: 'TCB', name: 'Ngân hàng TMCP Kỹ thương Việt Nam' },
+  '970416': { code: 'ACB', short: 'ACB', name: 'Ngân hàng TMCP Á Châu' },
+  '970432': { code: 'VPB', short: 'VPB', name: 'Ngân hàng TMCP Việt Nam Thịnh Vượng' },
+  '970423': { code: 'TPB', short: 'TPB', name: 'Ngân hàng TMCP Tiên Phong' },
 };
+const bankLogo = (code: string) => `https://cdn.vietqr.io/img/${code}.png`;
+
+// The VietQR scheme marks, drawn here (no third-party request): the wordmark above the code, the "V" in its centre.
+const VIETQR_RED = '#E52F33',
+  VIETQR_DARK_RED = '#A8192E',
+  VIETQR_NAVY = '#1A3A8F';
+const VietQrWordmark = () => (
+  <svg className="pay-qr-vietqr" viewBox="0 0 210 52" role="img" aria-label="VietQR">
+    <path d="M2 6h15l14 30-7 14z" fill={VIETQR_DARK_RED} />
+    <path d="M24 50 45 6h15L38 50z" fill={VIETQR_RED} />
+    <text x="62" y="47" fontFamily="Arial, Helvetica, sans-serif" fontWeight="800" fontSize="40" letterSpacing="-1">
+      <tspan fill={VIETQR_RED}>IET</tspan>
+      <tspan fill={VIETQR_NAVY}>QR</tspan>
+    </text>
+  </svg>
+);
+const V_MARK = `data:image/svg+xml;utf8,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><rect width="60" height="60" rx="10" fill="#fff"/><path d="M10 14h11l11 24-5 10z" fill="${VIETQR_DARK_RED}"/><path d="M27 48 44 14h9L36 48z" fill="${VIETQR_RED}"/></svg>`,
+)}`;
+const NapasMark = () => (
+  <svg className="pay-qr-napas" viewBox="0 0 120 28" role="img" aria-label="napas 247">
+    <text x="0" y="21" fontFamily="Arial, Helvetica, sans-serif" fontWeight="800" fontStyle="italic" fontSize="21">
+      <tspan fill="#1A3A8F">napas</tspan>
+      <tspan fill="#40B04A" dx="3">247</tspan>
+    </text>
+  </svg>
+);
 
 const secondsLeft = (expiresAt: string | Date, offsetMs: number) =>
   Math.max(0, Math.floor((new Date(expiresAt).getTime() - (Date.now() + offsetMs)) / 1000));
@@ -64,6 +93,7 @@ export default function PaymentQr({ payment, seconds }: { payment: QrPayment; se
   const t = useTranslations('checkoutPayment'),
     locale = useLocale();
   const [copied, setCopied] = useState<string | null>(null);
+  const { user } = useCurrentUser();
   const bank = payment.bankBin ? BANKS[payment.bankBin] : undefined;
   const amount = formatVND(payment.amountVnd, locale);
   const copy = (value: string | null | undefined, label: string) => {
@@ -112,24 +142,36 @@ export default function PaymentQr({ payment, seconds }: { payment: QrPayment; se
       </p>
       <div className="pay-qr-body">
         <figure className="pay-qr-code">
-          <div className="pay-qr-timer" role="timer" data-urgent={seconds > 0 && seconds < 120 ? '' : undefined}>
-            {t('timeLeft', { time: clock(seconds) })}
-          </div>
+          <VietQrWordmark />
           <div className="pay-qr-frame">
-            <span className="pay-qr-wordmark" aria-hidden="true">
-              Viet<b>QR</b>
-            </span>
             {payment.qrCode ? (
-              <QRCodeSVG value={payment.qrCode} size={216} marginSize={1} title={t('qrAlt')} />
+              <QRCodeSVG
+                value={payment.qrCode}
+                size={232}
+                marginSize={1}
+                level="M"
+                title={t('qrAlt')}
+                imageSettings={{ src: V_MARK, height: 44, width: 44, excavate: true }}
+              />
             ) : (
               <p className="mu-note">{t('qrUnavailable')}</p>
             )}
-            <figcaption>
-              <span>napas 247</span>
-              {bank && <span>{bank.short}</span>}
-            </figcaption>
           </div>
-          {payment.checkoutUrl && (
+          <figcaption>
+            <NapasMark />
+            {bank && (
+              <>
+                <span className="pay-qr-divider" aria-hidden="true" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="pay-qr-bank-logo" src={bankLogo(bank.code)} alt={bank.short} height={30} />
+              </>
+            )}
+          </figcaption>
+          <div className="pay-qr-timer" role="timer" data-urgent={seconds > 0 && seconds < 120 ? '' : undefined}>
+            {t('timeLeft', { time: clock(seconds) })}
+          </div>
+          {/* The hosted payOS page is a support tool: staff only, customers pay here. */}
+          {payment.checkoutUrl && user?.role === 'ADMIN' && (
             <a className="pay-qr-alt" href={payment.checkoutUrl} target="_blank" rel="noreferrer">
               {t('openPayos')}
             </a>
@@ -137,8 +179,11 @@ export default function PaymentQr({ payment, seconds }: { payment: QrPayment; se
         </figure>
         <div className="pay-qr-info">
           <div className="pay-qr-bank">
-            <span className="pay-qr-bank-mark" style={{ background: bank?.color ?? '#102a43' }} aria-hidden="true">
-              {bank?.short ?? (
+            <span className="pay-qr-bank-mark" aria-hidden="true">
+              {bank ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={bankLogo(bank.code)} alt="" />
+              ) : (
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
                   <path d="M3 10 12 4l9 6M5 10v8M19 10v8M9.5 10v8M14.5 10v8M3 20h18" />
                 </svg>

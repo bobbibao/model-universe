@@ -696,15 +696,53 @@
 }
 .pay-qr-body {
   display: grid;
-  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
-  gap: 28px;
-  align-items: start;
+  grid-template-columns: minmax(0, 272px) minmax(0, 1fr);
+  gap: 36px;
+  align-items: center;
 }
+/* The code as the banks show it: the VietQR wordmark, the code in a thin navy frame, napas 247 and the bank below. */
 .pay-qr-code {
   display: grid;
   justify-items: center;
-  gap: 10px;
+  gap: 12px;
   margin: 0;
+}
+.pay-qr-vietqr {
+  width: 172px;
+  height: auto;
+}
+.pay-qr-frame {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 260px;
+  padding: 10px;
+  border: 2px solid #1a3a8f;
+  background: #fff;
+}
+.pay-qr-frame svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pay-qr-code figcaption {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+}
+.pay-qr-napas {
+  width: 104px;
+  height: auto;
+}
+.pay-qr-divider {
+  width: 1.5px;
+  height: 30px;
+  background: #1a3a8f;
+}
+.pay-qr-bank-logo {
+  height: 30px;
+  width: auto;
 }
 .pay-qr-timer {
   padding: 4px 12px;
@@ -719,44 +757,6 @@
   background: #fdecea;
   color: #b42318;
 }
-.pay-qr-frame {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 14px 14px 10px;
-  border: 1px solid #e6dfd0;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 10px 24px -18px rgb(16 42 67 / 0.45);
-}
-.pay-qr-frame svg {
-  display: block;
-  width: 100%;
-  max-width: 216px;
-  height: auto;
-}
-.pay-qr-wordmark {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: #102a43;
-}
-.pay-qr-wordmark b {
-  color: #087f5b;
-}
-.pay-qr-frame figcaption {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  color: #546474;
-  font-size: 12px;
-  font-weight: 600;
-}
-.pay-qr-frame figcaption span + span {
-  padding-left: 10px;
-  border-left: 1px solid #e6dfd0;
-}
 .pay-qr-alt {
   color: #087f5b;
   font-size: 12.5px;
@@ -769,48 +769,53 @@
 .pay-qr-alt:hover {
   text-decoration-color: currentColor;
 }
+/* The details as a bank's transfer screen: grey labels, large black values, a light "Sao chép" pill on the right. */
 .pay-qr-info {
   display: grid;
-  gap: 14px;
+  gap: 16px;
 }
 .pay-qr-bank {
   display: flex;
-  gap: 12px;
+  gap: 14px;
   align-items: center;
-  padding-bottom: 14px;
-  border-bottom: 1px solid #efeae0;
 }
 .pay-qr-bank-mark {
   display: grid;
   flex: none;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
   border-radius: 50%;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  background: #fff;
+  color: #1a3a8f;
+}
+.pay-qr-bank-mark img {
+  width: 48px;
+  height: auto;
 }
 .pay-qr-bank-mark svg {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
 }
 .pay-qr-bank small,
 .pay-qr-field dt {
   display: block;
-  color: #627d98;
-  font-size: 12.5px;
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 1.4;
 }
 .pay-qr-bank strong {
   display: block;
-  color: #102a43;
-  font-size: 15px;
-  font-weight: 600;
+  color: #111827;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
 }
 .pay-qr-info dl {
   display: grid;
-  gap: 12px;
+  gap: 14px;
 }
 .pay-qr-field dd {
   display: flex;
@@ -822,25 +827,25 @@
 .pay-qr-field dd > span {
   min-width: 0;
   overflow-wrap: anywhere;
-  color: #102a43;
-  font-size: 15.5px;
-  font-weight: 600;
+  color: #111827;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
 }
 .pay-qr-field.is-emphasis dd > span {
-  color: #087f5b;
-  font-size: 17px;
+  color: #111827;
 }
 .pay-qr-field button {
   display: inline-flex;
   flex: none;
   gap: 6px;
   align-items: center;
-  padding: 6px 12px;
-  border-radius: 10px;
-  background: #e8f3ee;
-  color: #087f5b;
-  font-size: 12.5px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #ecf4ef;
+  color: #374151;
+  font-size: 14px;
   font-weight: 600;
   transition:
     background 0.16s ease,
@@ -851,7 +856,7 @@
   height: 14px;
 }
 .pay-qr-field button:hover {
-  background: #d6ebe2;
+  background: #dcebe2;
 }
 .pay-qr-field button:active {
   transform: scale(0.96);
@@ -865,12 +870,12 @@
   border-left: 3px solid #d4af65;
   border-radius: 0 10px 10px 0;
   background: #fbf7ee;
-  color: #486581;
-  font-size: 12.5px;
+  color: #374151;
+  font-size: 13px;
   line-height: 1.55;
 }
 .pay-qr-note strong {
-  color: #102a43;
+  color: #111827;
 }
 .pay-qr-order {
   display: grid;
