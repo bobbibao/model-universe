@@ -218,6 +218,9 @@ export function SeriesChart({
   if (!series.some((item) => item.data.some((value) => value)))
     return <p className="ana-muted">Chưa có số liệu trong kỳ.</p>;
   const right = series.some((item) => item.right);
+  // Bar charts draw every category label: keep about ten so they never run into each other (the tooltip names all).
+  const step = horizontal ? 1 : Math.max(1, Math.ceil(categories.length / 10));
+  const shown = categories.map((name, index) => (index % step === 0 ? name : ''));
   const leftName = series.find((item) => !item.right)?.name;
   const rightName = series.find((item) => item.right)?.name;
   const options: ApexOptions = {
@@ -236,7 +239,7 @@ export function SeriesChart({
     legend: { show: false },
     grid: GRID,
     xaxis: {
-      categories,
+      categories: shown,
       tickAmount: horizontal ? undefined : Math.min(10, categories.length),
       labels: {
         rotate: 0,
@@ -252,22 +255,21 @@ export function SeriesChart({
       : right
         ? [
             { seriesName: leftName, labels: { formatter: (v) => format(v), style: AXIS } },
-            ...series
-              .slice(1)
-              .map((item) =>
-                item.right
-                  ? {
-                      seriesName: rightName,
-                      opposite: true,
-                      labels: { formatter: (v: number) => (formatRight ?? format)(v), style: AXIS },
-                    }
-                  : { seriesName: leftName, show: false },
-              ),
+            ...series.slice(1).map((item) =>
+              item.right
+                ? {
+                    seriesName: rightName,
+                    opposite: true,
+                    labels: { formatter: (v: number) => (formatRight ?? format)(v), style: AXIS },
+                  }
+                : { seriesName: leftName, show: false },
+            ),
           ]
         : { labels: { formatter: (v) => format(v), style: AXIS } },
     tooltip: {
       shared: true,
       intersect: false,
+      x: { formatter: (_value, context) => categories[context?.dataPointIndex ?? 0] ?? '' },
       y: series.map((item) => ({ formatter: (v: number) => (item.right ? (formatRight ?? format) : format)(v) })),
     },
   };
