@@ -4681,6 +4681,20 @@
     "failed": "Chưa lấy được báo giá giữ hàng.",
     "retry": "Thử lại"
   },
+  "saleSplash": {
+    "kicker": "Đang sale",
+    "upTo": "Giảm đến",
+    "ribbon": "Sale -{percent}%",
+    "endsIn": "Kết thúc sau",
+    "days": "ngày",
+    "hours": "giờ",
+    "minutes": "phút",
+    "seconds": "giây",
+    "more": "+{count} mẫu khác đang giảm giá",
+    "cta": "Săn sale ngay",
+    "later": "Để sau",
+    "close": "Đóng"
+  },
   "rewardCelebration": {
     "pointsTitle": "Bạn vừa nhận điểm thưởng",
     "voucherTitle": "Bạn vừa nhận mã ưu đãi",

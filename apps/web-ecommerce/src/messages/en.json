@@ -4681,6 +4681,20 @@
     "failed": "Could not get the hold quote.",
     "retry": "Try again"
   },
+  "saleSplash": {
+    "kicker": "Sale is on",
+    "upTo": "Up to",
+    "ribbon": "Sale -{percent}%",
+    "endsIn": "Ends in",
+    "days": "days",
+    "hours": "hrs",
+    "minutes": "min",
+    "seconds": "sec",
+    "more": "+{count} more models on sale",
+    "cta": "Shop the sale",
+    "later": "Maybe later",
+    "close": "Close"
+  },
   "rewardCelebration": {
     "pointsTitle": "You earned reward points",
     "voucherTitle": "You got a voucher",

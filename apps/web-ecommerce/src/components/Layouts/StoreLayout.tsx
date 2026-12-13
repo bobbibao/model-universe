@@ -9,6 +9,7 @@ import AttributionCapture from '@/components/Tracking/AttributionCapture';
 import ConsentBanner from '@/components/Tracking/ConsentBanner';
 import TrackingTags from '@/components/Tracking/TrackingTags';
 import PointsRewardHost from '@/core/client/features/loyalty/PointsReward';
+import SaleSplash from '@/core/client/features/sales/SaleSplash';
 import ReviewPrompt from '@/core/client/features/shop/components/ReviewPrompt';
 
 export default function StoreLayout({ children }: { children: React.ReactNode }) {
@@ -22,6 +23,7 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
           <FloatingContact />
           <ReviewPrompt />
           <PointsRewardHost />
+          <SaleSplash />
           <AttributionCapture />
           <TrackingTags />
           <ConsentBanner />
