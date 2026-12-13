@@ -240,10 +240,10 @@ export function SeriesChart({
     grid: GRID,
     xaxis: {
       categories: shown,
-      tickAmount: horizontal ? undefined : Math.min(10, categories.length),
+      tickAmount: undefined,
       labels: {
         rotate: 0,
-        hideOverlappingLabels: true,
+        hideOverlappingLabels: false,
         style: AXIS,
         formatter: horizontal ? (value: string) => format(Number(value)) : undefined,
       },
