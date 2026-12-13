@@ -132,7 +132,7 @@ export default function HomePromotions({ products = [] }: { products?: ProductSu
   const claim = async (drop: VoucherDrop) => {
     if (!user) {
       showToast.info(p('signInFirst'), {
-        href: '/auth/signin',
+        action: { label: p('signIn'), href: '/auth/signin' },
       });
       return;
     }
@@ -140,7 +140,7 @@ export default function HomePromotions({ products = [] }: { products?: ProductSu
     try {
       const value = await PromotionApi.claim(drop.id);
       showToast.success(p('savedCode', { code: value.code }), {
-        href: '/cart',
+        action: { label: p('useNow'), href: '/cart' },
       });
       load();
     } catch {

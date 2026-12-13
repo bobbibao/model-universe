@@ -40,19 +40,22 @@ export default function PromotionsHub({ photo }: { photo?: ShowcasePhoto }) {
   useEffect(load, [load, user?.id]);
   const money = (value: number) => formatVND(value, locale);
 
-  const act = async <T,>(action: () => Promise<T>, success: (value: T) => string) => {
+  // `toCart`: the result is a code the customer can use now, so the toast offers "Dùng ngay" (the cart). Points and
+  // other results are just a message.
+  const act = async <T,>(action: () => Promise<T>, success: (value: T) => string, toCart?: (value: T) => boolean) => {
     if (!user) {
       showToast.info(t('signInFirst'), {
-        href: '/auth/signin',
+        action: { label: t('signIn'), href: '/auth/signin' },
       });
       return null;
     }
     setBusy(true);
     try {
       const value = await action();
-      showToast.success(success(value), {
-        href: '/cart',
-      });
+      showToast.success(
+        success(value),
+        toCart?.(value) ? { action: { label: t('useNow'), href: '/cart' } } : undefined,
+      );
       load();
       return value;
     } catch {
@@ -106,6 +109,7 @@ export default function PromotionsHub({ photo }: { photo?: ShowcasePhoto }) {
     void act(
       () => PromotionApi.claim(target.id),
       (value) => t('savedCode', { code: value.code }),
+      () => true,
     );
 
   const today = (
@@ -272,6 +276,7 @@ export default function PromotionsHub({ photo }: { photo?: ShowcasePhoto }) {
                     value.couponCode
                       ? t('checkinGift', { code: value.couponCode })
                       : t('checkinDone', { points: value.points }),
+                  (value) => Boolean(value.couponCode),
                 )
               }
             >
@@ -298,6 +303,7 @@ export default function PromotionsHub({ photo }: { photo?: ShowcasePhoto }) {
                     value.couponCode
                       ? t('wheelWonCode', { prize: value.label, code: value.couponCode })
                       : t('wheelWon', { prize: value.label }),
+                  (value) => Boolean(value.couponCode),
                 );
                 return result ? result.index : null;
               }}

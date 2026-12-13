@@ -58,7 +58,10 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
         const path = window.location.pathname.replace(/^\/(vi|en)(?=\/|$)/, '') || '/';
         showToast.info(t('signInHint'), {
           title: t('signInTitle'),
-          href: `/auth/signin?redirect=${encodeURIComponent(path + window.location.search)}`,
+          action: {
+            label: t('signIn'),
+            href: `/auth/signin?redirect=${encodeURIComponent(path + window.location.search)}`,
+          },
         });
         return;
       }
@@ -69,7 +72,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
         if (existing) {
           setItems((current) => current.filter((item) => item.productId !== product.id));
           if (await WishlistApi.removeItem(existing.itemId, true)) {
-            showToast(t('removedHint'), { title: t('removedTitle'), href: '/wishlist' });
+            showToast(t('removedHint'), { title: t('removedTitle') });
           } else {
             setItems((current) => [...current, existing]);
           }
@@ -84,7 +87,10 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
         setItems((current) =>
           current.map((item) => (item.productId === product.id ? { itemId: added.id, productId: product.id } : item)),
         );
-        showToast.success(t('savedHint', { name: product.name }), { title: t('savedTitle'), href: '/wishlist' });
+        showToast.success(t('savedHint', { name: product.name }), {
+          title: t('savedTitle'),
+          action: { label: t('viewSaved'), href: '/wishlist' },
+        });
         trackRecommendationEvent({
           eventType: 'wishlist_add',
           productId: product.id,

@@ -68,11 +68,7 @@ export default function ShipmentTracking({ order, onChange }: { order: Order; on
   entries.sort((a, b) => b.at.localeCompare(a.at));
 
   const copy = () =>
-    void navigator.clipboard?.writeText(code).then(() =>
-      showToast.success(t('tracking.copied', { code }), {
-        href: '/services',
-      }),
-    );
+    void navigator.clipboard?.writeText(code).then(() => showToast.success(t('tracking.copied', { code })));
   const refresh = async () => {
     setBusy(true);
     const updated = await OrderApi.tracking(order.id);

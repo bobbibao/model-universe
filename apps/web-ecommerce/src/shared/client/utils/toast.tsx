@@ -37,16 +37,9 @@ interface ToastCardProps {
   closeToast?: () => void;
 }
 
-export const ToastCard: React.FC<ToastCardProps> = ({
-  message,
-  title,
-  action,
-  href,
-  closeToast,
-}) => {
-  const targetHref = action?.href || href;
-  const isInteractive = Boolean(targetHref || action?.onClick);
-
+// A toast is a message, not a link: tapping it (to read it, or to swipe it away) never leaves the page. Only a labelled
+// action ("Xem giỏ hàng", "Đăng nhập") is a button that navigates or acts. A bare `href` without a label is ignored.
+export const ToastCard: React.FC<ToastCardProps> = ({ message, title, action, closeToast }) => {
   const navigateTo = (url: string) => {
     if (typeof window === 'undefined') return;
     const locale = document.documentElement.lang === 'en' ? 'en' : 'vi';
@@ -59,68 +52,33 @@ export const ToastCard: React.FC<ToastCardProps> = ({
     window.location.assign(destination);
   };
 
-  const handleClick = (e: React.MouseEvent) => {
-    const target = e.target as HTMLElement;
-    if (target.closest('.mu-toast-close')) return;
-
+  const runAction = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
     if (action?.onClick) {
-      e.preventDefault();
       action.onClick();
       closeToast?.();
-    } else if (targetHref) {
-      e.preventDefault();
-      navigateTo(targetHref);
+    } else if (action?.href) {
+      navigateTo(action.href);
     }
   };
+  const hasAction = Boolean(action?.label && (action.href || action.onClick));
 
   return (
-    <div
-      className={`mu-toast-wrapper ${isInteractive ? 'is-navigable' : ''}`}
-      onClick={isInteractive ? handleClick : undefined}
-      role={isInteractive ? 'button' : undefined}
-      tabIndex={isInteractive ? 0 : undefined}
-      onKeyDown={(e) => {
-        if (isInteractive && (e.key === 'Enter' || e.key === ' ')) {
-          e.preventDefault();
-          if (action?.onClick) {
-            action.onClick();
-            closeToast?.();
-          } else if (targetHref) {
-            navigateTo(targetHref);
-          }
-        }
-      }}
-    >
-      <div className={`mu-toast-body-inner ${action?.label && targetHref ? 'has-action' : ''}`}>
+    <div className="mu-toast-wrapper">
+      <div className={`mu-toast-body-inner ${hasAction ? 'has-action' : ''}`}>
         <div className="mu-toast-content">
           {title && <div className="mu-toast-title">{title}</div>}
           <div className="mu-toast-message">{message}</div>
         </div>
 
-        {action?.label && targetHref ? (
-          // A labelled action is a real button (e.g. "Xem giỏ hàng" after adding to the bag), not a hover hint.
-          <span className="mu-toast-action">
-            {action.label}
+        {hasAction && (
+          <button type="button" className="mu-toast-action" onClick={runAction}>
+            {action?.label}
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <polyline points="9 18 15 12 9 6" />
             </svg>
-          </span>
-        ) : isInteractive && (
-          <span className="mu-toast-nav-hint" aria-hidden="true">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="mu-toast-nav-icon"
-            >
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </span>
+          </button>
         )}
       </div>
     </div>

@@ -289,9 +289,7 @@ const Cart = () => {
   useEffect(() => {
     if (coupon && !quoting && entries.every((entry) => !!entry.line) && benefitSubtotalVnd < coupon.minOrderVnd) {
       setCoupon(null);
-      showToast.info(t('couponMinimum', { code: coupon.code, amount: formatVND(coupon.minOrderVnd, locale) }), {
-        href: '/uu-dai',
-      });
+      showToast.info(t('couponMinimum', { code: coupon.code, amount: formatVND(coupon.minOrderVnd, locale) }));
     }
   }, [coupon, benefitSubtotalVnd, quoting, entries, setCoupon, t, locale]);
 

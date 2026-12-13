@@ -3713,6 +3713,7 @@
     "expires": "Until {date}",
     "save": "Save",
     "saved": "Saved",
+    "useNow": "Use now",
     "savedCode": "Saved {code} to your wallet.",
     "opensIn": "Opens in",
     "soldOut": "All gone",
@@ -4688,11 +4689,13 @@
   },
   "wishlistToast": {
     "savedTitle": "Saved",
-    "savedHint": "{name} · Tap to see your saved kits",
+    "savedHint": "{name}",
     "removedTitle": "Removed from saved",
-    "removedHint": "Tap to see your saved kits",
+    "removedHint": "You can save it again any time.",
     "signInTitle": "Sign in to save kits",
-    "signInHint": "Tap to sign in; your saved kits are kept in your account."
+    "signInHint": "Your saved kits are kept in your account.",
+    "viewSaved": "View saved",
+    "signIn": "Sign in"
   },
   "socialOverlay": {
     "straighten": "Original size and angle",

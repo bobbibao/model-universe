@@ -3713,6 +3713,7 @@
     "expires": "HSD {date}",
     "save": "Lưu mã",
     "saved": "Đã lưu",
+    "useNow": "Dùng ngay",
     "savedCode": "Đã lưu mã {code} vào ví.",
     "opensIn": "Mở sau",
     "soldOut": "Hết lượt",
@@ -4688,11 +4689,13 @@
   },
   "wishlistToast": {
     "savedTitle": "Đã lưu vào Yêu thích",
-    "savedHint": "{name} · Bấm để xem danh sách",
+    "savedHint": "{name}",
     "removedTitle": "Đã bỏ khỏi Yêu thích",
-    "removedHint": "Bấm để xem các mô hình đã lưu",
+    "removedHint": "Bạn có thể lưu lại bất cứ lúc nào.",
     "signInTitle": "Đăng nhập để lưu mô hình",
-    "signInHint": "Bấm để đăng nhập, danh sách yêu thích được lưu trong tài khoản của bạn."
+    "signInHint": "Danh sách yêu thích được lưu trong tài khoản của bạn.",
+    "viewSaved": "Xem danh sách",
+    "signIn": "Đăng nhập"
   },
   "socialOverlay": {
     "straighten": "Cỡ và góc gốc",

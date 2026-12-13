@@ -126,12 +126,7 @@ const ThankYou = () => {
   // Greet by the first name of the account (or the recipient's given name).
   const firstName = user?.firstName || order?.recipientName?.split(' ').filter(Boolean).pop() || '';
   const copyCode = () =>
-    order &&
-    void navigator.clipboard?.writeText(transferMemo(order.id)).then(() =>
-      showToast.success(done('copied'), {
-        href: '/order-history',
-      }),
-    );
+    order && void navigator.clipboard?.writeText(transferMemo(order.id)).then(() => showToast.success(done('copied')));
 
   return (
     <div className="thanks-page">
