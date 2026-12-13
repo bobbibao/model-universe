@@ -981,7 +981,7 @@ function TrendChart({
     grid: { borderColor: 'rgba(148,163,184,0.2)', strokeDashArray: 4 },
     xaxis: {
       categories: report.series.map((point) => labels(point.key)),
-      tickAmount: Math.min(12, report.series.length),
+      tickAmount: Math.min(8, report.series.length),
       labels: { rotate: 0, style: { colors: '#8a99a8' } },
       axisBorder: { show: false },
       axisTicks: { show: false },

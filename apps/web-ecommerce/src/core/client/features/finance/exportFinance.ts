@@ -16,8 +16,8 @@ export function exportFinance(report: Report) {
   )} · tạo lúc ${new Date(report.generatedAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}`;
   const row = (name: string, now: number | null, before: number | null): CellValue[] => [
     name,
-    now,
-    before,
+    now ?? 'Chưa đủ dữ liệu',
+    before ?? 'Chưa đủ dữ liệu',
     change(now, before),
   ];
   const sheets: SheetSpec[] = [
