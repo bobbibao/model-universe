@@ -1,5 +1,6 @@
 import { downloadWorkbook, type CellValue, type SheetSpec } from '@/shared/client/utils/workbook';
 import { changePercent, sharePercent, type AnalyticsReport, type Slice } from '@/shared/analytics';
+import { deriveCustomers, segmentLabel, tierLabel } from './customerInsights';
 
 const dmy = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(0, 4)}`;
 const round1 = (value: number | null) => (value === null ? null : Math.round(value * 10) / 10);
@@ -38,6 +39,21 @@ export function exportAnalytics(report: AnalyticsReport, label: (value: string) 
   const profit = report.products.profit;
   // A percent in a money column: written as text.
   const margin = profit.netSalesVnd ? sharePercent(profit.grossProfitVnd, profit.netSalesVnd) : null;
+  const crm = deriveCustomers(report);
+  // Customer groups: how many people and what they have spent in all.
+  const people = (rows: Slice[], name: string): SheetSpec['tables'][number] => {
+    const total = rows.reduce((sum, row) => sum + row.value, 0);
+    return {
+      title: name,
+      columns: [
+        { header: 'Nhóm', width: 34 },
+        { header: 'Số khách', format: 'int' },
+        { header: 'Tỉ trọng (%)', format: 'pct' },
+        { header: 'Tổng đã chi', format: 'vnd', width: 18 },
+      ],
+      rows: rows.map((row) => [row.label, row.value, sharePercent(row.value, total), row.amountVnd ?? null]),
+    };
+  };
   const slices = (rows: Slice[], name: string, money = true): SheetSpec['tables'][number] => {
     const total = rows.reduce((sum, row) => sum + (money ? (row.amountVnd ?? 0) : row.value), 0);
     return {
@@ -251,6 +267,188 @@ export function exportAnalytics(report: AnalyticsReport, label: (value: string) 
           ]),
         },
         slices(report.customers.provinces, 'Khu vực đặt hàng'),
+      ],
+    },
+    {
+      name: 'Phân tích khách',
+      title: 'Phân tích khách hàng',
+      subtitle: `${subtitle} · số trọn đời tính tới cuối kỳ`,
+      tables: [
+        {
+          title: 'Toàn bộ khách hàng',
+          columns: [
+            { header: 'Chỉ số', width: 40 },
+            { header: 'Giá trị', format: 'decimal', width: 18 },
+          ],
+          rows: [
+            ['Tổng tài khoản', crm.accounts],
+            ['Khách hoạt động trong kỳ', crm.activeInPeriod],
+            ['Đã từng mua', crm.buyers],
+            ['Chưa từng mua', crm.neverBought],
+            ['Mua từ 2 lần', crm.repeatBuyers],
+            ['Tỉ lệ mua lại (%)', round1(sharePercent(crm.repeatBuyers, crm.buyers))],
+            ['Số đơn trung bình mỗi khách đã mua', round1(crm.ordersPerBuyer)],
+            ['Số ngày trung bình giữa hai đơn', round1(crm.daysBetweenOrders)],
+            ['Số ngày từ tạo tài khoản tới đơn đầu (trung vị)', round1(crm.daysToFirstOrder)],
+            ['Lượt xem trung bình mỗi khách hoạt động', round1(crm.viewsPerActive)],
+            ['Khách có số điện thoại', crm.withPhone],
+            ['Điểm được cộng trong kỳ', report.customers.points.earned],
+            ['Điểm đã dùng trong kỳ', report.customers.points.used],
+            ['Điểm khách đang giữ', report.customers.points.outstanding],
+          ],
+        },
+        {
+          title: 'Giá trị khách',
+          columns: [
+            { header: 'Chỉ số', width: 40 },
+            { header: 'Giá trị', format: 'vnd', width: 18 },
+          ],
+          rows: [
+            ['Tổng đã chi của khách đã mua', crm.lifetimeSpentVnd],
+            ['Giá trị trọn đời trung bình', crm.clvVnd],
+          ],
+        },
+        people(crm.segments, 'Phân khúc khách hàng'),
+        people(crm.tiers, 'Hạng thành viên'),
+        people(crm.spendBands, 'Khách theo tổng đã chi'),
+        people(crm.orderCounts, 'Số đơn mỗi khách'),
+        people(crm.signups, 'Cách tạo tài khoản'),
+        people(
+          crm.firstSources.map((slice) => ({ ...slice, label: label(slice.label) })),
+          'Nguồn của đơn đầu tiên',
+        ),
+        people(crm.provinces, 'Khách theo tỉnh/thành'),
+        people(crm.genders, 'Giới tính'),
+        {
+          title: 'Khách theo tháng tạo tài khoản',
+          columns: [
+            { header: 'Tháng', width: 14 },
+            { header: 'Tài khoản', format: 'int' },
+            { header: 'Đã mua', format: 'int' },
+            { header: 'Tỉ lệ mua (%)', format: 'pct' },
+            { header: 'Mua lại', format: 'int' },
+            { header: 'Đã chi', format: 'vnd', width: 18 },
+          ],
+          rows: report.customers.cohorts.map((row) => [
+            `${row.month.slice(5)}/${row.month.slice(0, 4)}`,
+            row.accounts,
+            row.buyers,
+            sharePercent(row.buyers, row.accounts),
+            row.repeat,
+            row.spentVnd,
+          ]),
+        },
+        {
+          title: 'Khách đang quan tâm nhưng chưa mua trong kỳ',
+          columns: [
+            { header: 'Khách', width: 26 },
+            { header: 'Điện thoại', width: 14 },
+            { header: 'Email', width: 28 },
+            { header: 'Mẫu đang để ý', width: 56 },
+            { header: 'Lượt xem', format: 'int' },
+            { header: 'Thêm giỏ', format: 'int' },
+            { header: 'Thả tim', format: 'int' },
+            { header: 'Lần cuối ghé', format: 'datetime', width: 18 },
+          ],
+          rows: crm.interested.map((item) => [
+            item.name,
+            item.phone,
+            item.email,
+            item.interests,
+            item.views,
+            item.cartAdds,
+            item.wishlist,
+            item.lastSeenAt,
+          ]),
+        },
+        {
+          title: 'Khách có nguy cơ rời (hơn 90 ngày chưa mua lại)',
+          columns: [
+            { header: 'Khách', width: 26 },
+            { header: 'Điện thoại', width: 14 },
+            { header: 'Số đơn', format: 'int' },
+            { header: 'Đã chi', format: 'vnd', width: 18 },
+            { header: 'Số ngày từ đơn gần nhất', format: 'int', width: 16 },
+          ],
+          rows: crm.slipping.map((item) => [item.name, item.phone, item.orders, item.spentVnd, item.daysSinceOrder]),
+        },
+      ],
+    },
+    {
+      name: 'Danh sách khách',
+      title: 'Danh sách khách hàng',
+      subtitle: `${subtitle} · cột "trong kỳ" theo kỳ đã chọn, các cột khác tính trọn đời tới cuối kỳ`,
+      tables: [
+        {
+          columns: [
+            { header: 'Mã', format: 'int', width: 8 },
+            { header: 'Khách', width: 26 },
+            { header: 'Email', width: 30 },
+            { header: 'Điện thoại', width: 14 },
+            { header: 'Giới tính', width: 10 },
+            { header: 'Tạo tài khoản', format: 'datetime', width: 18 },
+            { header: 'Đăng ký bằng', width: 12 },
+            { header: 'Phân khúc', width: 18 },
+            { header: 'Hạng', width: 12 },
+            { header: 'Điểm có thể dùng', format: 'int' },
+            { header: 'Điểm xét hạng', format: 'int' },
+            { header: 'Số đơn', format: 'int' },
+            { header: 'Đơn huỷ', format: 'int' },
+            { header: 'Đã chi', format: 'vnd', width: 16 },
+            { header: 'Trung bình/đơn', format: 'vnd', width: 16 },
+            { header: 'Đơn đầu', format: 'datetime', width: 18 },
+            { header: 'Đơn gần nhất', format: 'datetime', width: 18 },
+            { header: 'Số ngày từ đơn gần nhất', format: 'int' },
+            { header: 'Đơn trong kỳ', format: 'int' },
+            { header: 'Chi trong kỳ', format: 'vnd', width: 16 },
+            { header: 'Lượt ghé trong kỳ', format: 'int' },
+            { header: 'Lượt xem trong kỳ', format: 'int' },
+            { header: 'Thêm giỏ trong kỳ', format: 'int' },
+            { header: 'Tìm kiếm trong kỳ', format: 'int' },
+            { header: 'Thả tim', format: 'int' },
+            { header: 'Chờ báo có hàng', format: 'int' },
+            { header: 'Đánh giá', format: 'int' },
+            { header: 'Yêu cầu trả hàng', format: 'int' },
+            { header: 'Lần cuối ghé', format: 'datetime', width: 18 },
+            { header: 'Tỉnh/thành', width: 18 },
+            { header: 'Nguồn đơn đầu', width: 16 },
+            { header: 'Mẫu đang để ý trong kỳ', width: 56 },
+          ],
+          rows: report.customers.profiles.map((item) => [
+            item.userId,
+            item.name,
+            item.email,
+            item.phone,
+            item.gender === 'M' ? 'Nam' : item.gender === 'F' ? 'Nữ' : null,
+            item.joinedAt,
+            item.signup === 'google' ? 'Google' : 'Email',
+            segmentLabel(item.segment),
+            tierLabel(item.tier),
+            item.pointsAvailable,
+            item.pointsLifetime,
+            item.orders,
+            item.cancelled,
+            item.spentVnd,
+            item.aovVnd,
+            item.firstOrderAt,
+            item.lastOrderAt,
+            item.daysSinceOrder,
+            item.periodOrders,
+            item.periodSpentVnd,
+            item.visits,
+            item.views,
+            item.cartAdds,
+            item.searches,
+            item.wishlist,
+            item.restockAlerts,
+            item.reviews,
+            item.returns,
+            item.lastSeenAt,
+            item.province,
+            item.firstSource ? label(item.firstSource) : null,
+            item.interests,
+          ]),
+        },
       ],
     },
     {

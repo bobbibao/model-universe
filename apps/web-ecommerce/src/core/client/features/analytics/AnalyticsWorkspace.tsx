@@ -8,9 +8,12 @@ import Api from '@/core/client/api/Api';
 import ProductImage from '@/components/ProductImage';
 import { ApexChart } from '@/components/Charts/ChartCard';
 import { shopDay } from '@/shared/finance';
-import { changePercent, sharePercent, type AnalyticsReport, type Slice } from '@/shared/analytics';
+import { sharePercent, type AnalyticsReport } from '@/shared/analytics';
 import { showToast } from '@/shared/client/utils/toast';
 import { exportAnalytics } from './exportAnalytics';
+import { Bars, Card, Donut, Kpi } from './parts';
+import { deriveCustomers } from './customerInsights';
+import { CustomerDeepDive, CustomerSummary } from './CustomerSections';
 import './analytics.css';
 
 type Range = { from: string; to: string };
@@ -96,8 +99,6 @@ const LABELS: Record<string, string> = {
   defective: 'Có lỗi',
 };
 
-const PALETTE = ['#102a43', '#1f9d6b', '#e3b341', '#2563eb', '#db2777', '#7c3aed', '#0891b2', '#94a3b8'];
-
 export default function AnalyticsWorkspace() {
   const locale = useLocale();
   const reasons = useTranslations('cancellation.reasons');
@@ -165,6 +166,8 @@ export default function AnalyticsWorkspace() {
     p = report?.previous;
   // Visits are counted from browsing events; fewer visits than orders means tracking missed most of the period.
   const tracked = (t?: { visitors: number; orders: number }) => !!t && t.visitors > 0 && t.visitors >= t.orders;
+
+  const crm = useMemo(() => (report ? deriveCustomers(report) : null), [report]);
 
   // Plain sentences a busy owner reads first.
   const insights = useMemo(() => {
@@ -636,6 +639,7 @@ export default function AnalyticsWorkspace() {
                 />
                 <Kpi label="Tài khoản mới" value={count(c.newCustomers)} now={c.newCustomers} before={p.newCustomers} />
               </section>
+              {crm && <CustomerSummary report={report} crm={crm} money={money} count={count} label={label} />}
               <section className="ana-grid-2">
                 <Card title="Khách mua nhiều nhất">
                   {report.customers.top.length ? (
@@ -704,6 +708,7 @@ export default function AnalyticsWorkspace() {
                   <small>{count(c.reviews)} đánh giá mới trong kỳ</small>
                 </p>
               </Card>
+              {crm && <CustomerDeepDive report={report} crm={crm} money={money} count={count} label={label} />}
             </>
           )}
 
@@ -865,95 +870,6 @@ export default function AnalyticsWorkspace() {
         </div>
       )}
     </div>
-  );
-}
-
-function Card({
-  title,
-  note,
-  action,
-  wide,
-  children,
-}: {
-  title: string;
-  note?: string;
-  action?: React.ReactNode;
-  wide?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className={`ana-card${wide ? ' is-wide' : ''}`}>
-      <header>
-        <div>
-          <h2>{title}</h2>
-          {note && <p>{note}</p>}
-        </div>
-        {action && <div className="ana-card-action">{action}</div>}
-      </header>
-      {children}
-    </section>
-  );
-}
-
-// One figure with its change against the previous period. `lowerIsBetter` flips the colour (cancellations, discounts).
-function Kpi({
-  label,
-  value,
-  sub,
-  hint,
-  now,
-  before,
-  spark,
-  lead,
-  lowerIsBetter,
-}: {
-  label: string;
-  value: string;
-  sub?: string;
-  hint?: string;
-  now?: number | null;
-  before?: number | null;
-  spark?: number[];
-  lead?: boolean;
-  lowerIsBetter?: boolean;
-}) {
-  const change = now === undefined ? undefined : changePercent(now, before);
-  const good = change !== null && change !== undefined && (lowerIsBetter ? change <= 0 : change >= 0);
-  return (
-    <article className={`ana-kpi${lead ? ' is-lead' : ''}`} title={hint}>
-      <p className="ana-kpi-label">{label}</p>
-      <p className="ana-kpi-value">{value}</p>
-      {sub && <p className="ana-kpi-sub">{sub}</p>}
-      {change !== undefined && (
-        <p className={`ana-delta ${change === null ? 'is-flat' : good ? 'is-good' : 'is-bad'}`}>
-          {change === null ? (
-            before === 0 && now ? (
-              'Mới so với kỳ trước'
-            ) : (
-              'Kỳ trước chưa có số liệu'
-            )
-          ) : (
-            <>
-              <span aria-hidden="true">{change >= 0 ? '↑' : '↓'}</span>
-              {Math.abs(change).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}% so với kỳ trước
-            </>
-          )}
-        </p>
-      )}
-      {spark && spark.some((v) => v > 0) && <Sparkline values={spark} />}
-    </article>
-  );
-}
-
-function Sparkline({ values }: { values: number[] }) {
-  const max = Math.max(...values, 1);
-  const step = values.length > 1 ? 100 / (values.length - 1) : 100;
-  const points = values.map((v, i) => `${(i * step).toFixed(2)},${(30 - (v / max) * 28).toFixed(2)}`).join(' ');
-  return (
-    <svg className="ana-spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
-      <polyline points={`0,32 ${points} 100,32`} className="ana-spark-fill" />
-      <polyline points={points} className="ana-spark-line" />
-    </svg>
   );
 }
 
@@ -1165,70 +1081,5 @@ function ProductTable({
         </tbody>
       </table>
     </div>
-  );
-}
-
-function Donut({ slices, money, byAmount }: { slices: Slice[]; money: (value: number) => string; byAmount?: boolean }) {
-  if (!slices.length) return <p className="ana-muted">Chưa có số liệu trong kỳ.</p>;
-  const values = slices.map((slice) => (byAmount ? (slice.amountVnd ?? 0) : slice.value));
-  const total = values.reduce((a, b) => a + b, 0);
-  const options: ApexOptions = {
-    labels: slices.map((slice) => slice.label),
-    colors: PALETTE,
-    legend: { show: false },
-    dataLabels: { enabled: false },
-    stroke: { width: 2 },
-    plotOptions: { pie: { donut: { size: '68%' } } },
-    tooltip: { y: { formatter: (value) => (byAmount ? money(value) : `${value} đơn`) } },
-    chart: { fontFamily: 'inherit' },
-  };
-  return (
-    <div className="ana-donut">
-      <ApexChart type="donut" height={220} options={options} series={values} />
-      <ul>
-        {slices.map((slice, index) => (
-          <li key={slice.label}>
-            <i style={{ background: PALETTE[index % PALETTE.length] }} />
-            <span>{slice.label}</span>
-            <b>{sharePercent(values[index], total).toLocaleString('vi-VN')}%</b>
-            <small>
-              {byAmount
-                ? money(values[index])
-                : `${slice.value} đơn${slice.amountVnd ? ` · ${money(slice.amountVnd)}` : ''}`}
-            </small>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function Bars({
-  slices,
-  format,
-  byAmount,
-  unit,
-}: {
-  slices: Slice[];
-  format: (value: number) => string;
-  byAmount?: boolean;
-  unit?: string;
-}) {
-  if (!slices.length) return <p className="ana-muted">Chưa có số liệu trong kỳ.</p>;
-  const values = slices.map((slice) => (byAmount ? (slice.amountVnd ?? 0) : slice.value));
-  const top = Math.max(...values, 1);
-  return (
-    <ul className="ana-bars">
-      {slices.map((slice, index) => (
-        <li key={slice.label}>
-          <span>{slice.label}</span>
-          <b>
-            {format(values[index])}
-            {unit ? ` ${unit}` : ''}
-          </b>
-          <i style={{ width: `${Math.max(2, (values[index] / top) * 100)}%` }} />
-        </li>
-      ))}
-    </ul>
   );
 }

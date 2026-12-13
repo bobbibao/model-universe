@@ -63,6 +63,53 @@ export interface AbandonedCheckout {
   status: string;
 }
 
+// Where a customer stands at the end of the period, from their orders and browsing.
+export type CustomerSegment = 'new' | 'active' | 'atRisk' | 'lapsed' | 'browsing' | 'dormant';
+
+// Order recency thresholds (days before the end of the period) of the segments.
+export const ACTIVE_DAYS = 90;
+export const AT_RISK_DAYS = 180;
+// A registered customer who never ordered but browsed this recently is still interested.
+export const BROWSING_DAYS = 30;
+
+// One customer account, everything the shop knows about them up to the end of the period. `period*` figures, views,
+// cart adds and searches count the period only; the rest is lifetime.
+export interface CustomerProfile {
+  userId: number;
+  name: string;
+  email: string;
+  phone: string | null;
+  gender: 'M' | 'F' | null;
+  joinedAt: string;
+  signup: 'google' | 'email';
+  segment: CustomerSegment;
+  tier: string;
+  pointsAvailable: number;
+  pointsLifetime: number;
+  orders: number;
+  spentVnd: number;
+  aovVnd: number | null;
+  firstOrderAt: string | null;
+  lastOrderAt: string | null;
+  daysSinceOrder: number | null;
+  periodOrders: number;
+  periodSpentVnd: number;
+  cancelled: number;
+  returns: number;
+  reviews: number;
+  visits: number;
+  views: number;
+  cartAdds: number;
+  searches: number;
+  wishlist: number;
+  restockAlerts: number;
+  lastSeenAt: string | null;
+  province: string | null;
+  firstSource: string | null;
+  // The kits they looked at or put in the cart most in the period.
+  interests: string;
+}
+
 export interface Slice {
   label: string;
   value: number;
@@ -115,6 +162,11 @@ export interface AnalyticsReport {
   };
   customers: {
     top: { userId: number; name: string; orders: number; spentVnd: number }[];
+    // Every customer account (newest activity first), and what follows from them.
+    profiles: CustomerProfile[];
+    // Signup month cohorts, the last 12 months with accounts.
+    cohorts: { month: string; accounts: number; buyers: number; repeat: number; spentVnd: number }[];
+    points: { earned: number; used: number; outstanding: number };
     provinces: Slice[];
     checkouts: {
       started: number;
@@ -167,3 +219,28 @@ export const changePercent = (now: number | null | undefined, before: number | n
 
 // A share in percent with one decimal, 0 when the whole is 0.
 export const sharePercent = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 1000) / 10 : 0);
+
+// Whole days between two instants (0 for the same instant), never negative.
+export const daysBetween = (from: string | Date, to: string | Date) =>
+  Math.max(0, Math.floor((new Date(to).getTime() - new Date(from).getTime()) / DAY_MS));
+
+// The segment of a customer at `end`: by the recency of their last order, else by whether they still browse.
+export function customerSegment(
+  profile: Pick<CustomerProfile, 'orders' | 'firstOrderAt' | 'lastOrderAt' | 'lastSeenAt'>,
+  periodStart: string | Date,
+  end: string | Date,
+): CustomerSegment {
+  if (!profile.orders || !profile.lastOrderAt) {
+    return profile.lastSeenAt && daysBetween(profile.lastSeenAt, end) <= BROWSING_DAYS ? 'browsing' : 'dormant';
+  }
+  if (profile.firstOrderAt && new Date(profile.firstOrderAt) >= new Date(periodStart)) return 'new';
+  const days = daysBetween(profile.lastOrderAt, end);
+  return days <= ACTIVE_DAYS ? 'active' : days <= AT_RISK_DAYS ? 'atRisk' : 'lapsed';
+}
+
+export const median = (values: number[]) => {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+};

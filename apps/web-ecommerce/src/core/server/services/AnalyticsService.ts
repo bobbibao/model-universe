@@ -2,9 +2,13 @@ import { QueryTypes, Transaction } from 'sequelize';
 import DatabaseProvider from '../database/Database.Provider';
 import HttpError from '../../../shared/server/utils/HttpError';
 import { periodBounds, shopDay } from '../../../shared/finance';
+import { LOYALTY_TIERS } from '../../../shared/loyalty-rules';
 import {
   bucketKeys,
+  customerSegment,
+  daysBetween,
   granularityOf,
+  type CustomerProfile,
   type AnalyticsReport,
   type AnalyticsTotals,
   type Granularity,
@@ -39,6 +43,10 @@ const num = (value: unknown) => {
   return Number.isFinite(parsed) ? parsed : 0;
 };
 const whole = (value: unknown) => Math.round(num(value));
+// "Thành phố Hồ Chí Minh" and "Hồ Chí Minh" are one province.
+const provinceName = (value: unknown) =>
+  typeof value === 'string' && value.trim() ? value.trim().replace(/^(Thành phố|TP\.?|Tỉnh)\s+/i, '') : null;
+const iso = (value: unknown) => (value === null || value === undefined ? null : new Date(String(value)).toISOString());
 const text = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 
 // The shop's statistics: sales, orders, products, customers, promotions and operations for a period of shop days,
@@ -448,6 +456,28 @@ export default class AnalyticsService {
         t,
       ),
     ]);
+    const [profiles, cohorts, points] = [
+      await this.profiles(r, t),
+      await this.query(
+        `SELECT to_char(u."createdAt" AT TIME ZONE :tz, 'YYYY-MM') AS month, COUNT(*) AS accounts,
+                COUNT(*) FILTER (WHERE b.orders > 0) AS buyers, COUNT(*) FILTER (WHERE b.orders > 1) AS repeat,
+                COALESCE(SUM(b.spent), 0) AS spent
+           FROM "user" u
+           LEFT JOIN (SELECT "userId", COUNT(*) AS orders, SUM(subtotal - discount) AS spent FROM "order"
+                       WHERE status <> 'CANCELLED' AND "createdAt" < :e GROUP BY 1) b ON b."userId" = u.id
+          WHERE u.role = 'USER' AND u."createdAt" < :e
+          GROUP BY 1 ORDER BY 1 DESC LIMIT 12`,
+        r,
+        t,
+      ),
+      await this.query(
+        `SELECT COALESCE(SUM("lifetimeDelta") FILTER (WHERE "lifetimeDelta" > 0 AND "createdAt" >= :s), 0) AS earned,
+                COALESCE(SUM("usedDelta") FILTER (WHERE "usedDelta" > 0 AND "createdAt" >= :s), 0) AS used
+           FROM loyalty_ledger WHERE "createdAt" < :e`,
+        r,
+        t,
+      ),
+    ];
     const recent = abandoned
       .map((row) => ({
         userId: whole(row.user_id),
@@ -459,6 +489,19 @@ export default class AnalyticsService {
       }))
       .sort((a, b) => b.at.localeCompare(a.at));
     return {
+      profiles,
+      cohorts: cohorts.map((row) => ({
+        month: String(row.month),
+        accounts: whole(row.accounts),
+        buyers: whole(row.buyers),
+        repeat: whole(row.repeat),
+        spentVnd: whole(row.spent),
+      })),
+      points: {
+        earned: whole(points[0]?.earned),
+        used: whole(points[0]?.used),
+        outstanding: profiles.reduce((sum, profile) => sum + profile.pointsAvailable, 0),
+      },
       checkouts: {
         started: whole(checkouts.started),
         completed: whole(checkouts.completed),
@@ -478,6 +521,109 @@ export default class AnalyticsService {
         amountVnd: whole(row.amount),
       })),
     };
+  }
+
+  // Every customer account with their lifetime record up to the end of the period and their activity in it.
+  private async profiles(r: Range, t: Transaction): Promise<CustomerProfile[]> {
+    const rows = await this.query(
+      `WITH o AS (
+         SELECT "userId" AS uid,
+                COUNT(*) FILTER (WHERE status <> 'CANCELLED') AS orders,
+                COUNT(*) FILTER (WHERE status = 'CANCELLED') AS cancelled,
+                COALESCE(SUM(subtotal - discount) FILTER (WHERE status <> 'CANCELLED'), 0) AS spent,
+                MIN("createdAt") FILTER (WHERE status <> 'CANCELLED') AS first_at,
+                MAX("createdAt") FILTER (WHERE status <> 'CANCELLED') AS last_at,
+                COUNT(*) FILTER (WHERE status <> 'CANCELLED' AND "createdAt" >= :s) AS p_orders,
+                COALESCE(SUM(subtotal - discount) FILTER (WHERE status <> 'CANCELLED' AND "createdAt" >= :s), 0) AS p_spent,
+                (array_agg(NULLIF(TRIM(city), '') ORDER BY "createdAt" DESC)
+                   FILTER (WHERE status <> 'CANCELLED' AND NULLIF(TRIM(city), '') IS NOT NULL))[1] AS city,
+                (array_agg(CASE WHEN "directSale" IS NOT NULL THEN 'counter'
+                                 ELSE COALESCE(NULLIF(LOWER(TRIM("utmSource")), ''), 'direct') END ORDER BY "createdAt")
+                   FILTER (WHERE status <> 'CANCELLED'))[1] AS first_source
+           FROM "order" WHERE "userId" IS NOT NULL AND "createdAt" < :e GROUP BY 1),
+       ev AS (
+         SELECT "userId" AS uid,
+                COUNT(DISTINCT "sessionKey") FILTER (WHERE "eventType" IN ${VISIT_EVENTS} AND "createdAt" >= :s) AS visits,
+                COUNT(*) FILTER (WHERE "eventType" = 'product_view' AND "createdAt" >= :s) AS views,
+                COUNT(*) FILTER (WHERE "eventType" = 'add_to_cart' AND "createdAt" >= :s) AS carts,
+                COUNT(*) FILTER (WHERE "eventType" = 'search' AND "createdAt" >= :s) AS searches,
+                MAX("createdAt") AS last_seen
+           FROM recommendation_event WHERE "userId" IS NOT NULL AND "createdAt" < :e GROUP BY 1),
+       interest AS (
+         SELECT uid, string_agg(name, ', ' ORDER BY n DESC) AS names FROM (
+           SELECT e."userId" AS uid, p.name, COUNT(*) AS n,
+                  ROW_NUMBER() OVER (PARTITION BY e."userId" ORDER BY COUNT(*) DESC, p.name) AS rn
+             FROM recommendation_event e JOIN product p ON p.id = e."productId"
+            WHERE e."userId" IS NOT NULL AND e."eventType" IN ('product_view', 'add_to_cart', 'wishlist_add')
+              AND e."createdAt" >= :s AND e."createdAt" < :e
+            GROUP BY 1, 2) x
+          WHERE rn <= 3 GROUP BY uid),
+       pts AS (
+         SELECT "userId" AS uid, SUM("balanceDelta") AS balance, SUM("lifetimeDelta") AS lifetime
+           FROM loyalty_ledger WHERE "createdAt" < :e GROUP BY 1)
+       SELECT u.id, TRIM(CONCAT(u."lastName", ' ', u."firstName")) AS name, u.email, NULLIF(TRIM(u.phone), '') AS phone,
+              u.gender, u."createdAt" AS joined, u."googleSubject" IS NOT NULL AS google,
+              o.orders, o.cancelled, o.spent, o.first_at, o.last_at, o.p_orders, o.p_spent, o.city, o.first_source,
+              ev.visits, ev.views, ev.carts, ev.searches, ev.last_seen, interest.names AS interests,
+              pts.balance, pts.lifetime,
+              (SELECT COUNT(*) FROM wishlist_item w WHERE w."userId" = u.id AND w."createdAt" < :e) AS wishlist,
+              (SELECT COUNT(*) FROM restock_subscription rs WHERE rs."userId" = u.id AND rs.active) AS restock,
+              (SELECT COUNT(*) FROM review rv WHERE rv."userId" = u.id AND rv."createdAt" < :e) AS reviews,
+              (SELECT COUNT(*) FROM return_request rr WHERE rr."userId" = u.id AND rr."createdAt" < :e) AS returns,
+              (SELECT a.delivery->>'provinceName' FROM customer_address a WHERE a."userId" = u.id
+                ORDER BY a."updatedAt" DESC LIMIT 1) AS address_province
+         FROM "user" u
+         LEFT JOIN o ON o.uid = u.id
+         LEFT JOIN ev ON ev.uid = u.id
+         LEFT JOIN interest ON interest.uid = u.id
+         LEFT JOIN pts ON pts.uid = u.id
+        WHERE u.role = 'USER' AND u."createdAt" < :e
+        ORDER BY GREATEST(o.last_at, ev.last_seen, u."createdAt") DESC NULLS LAST
+        LIMIT 2000`,
+      r,
+      t,
+    );
+    const end = r.e.toISOString();
+    return rows.map((row) => {
+      const orders = whole(row.orders);
+      const spent = whole(row.spent);
+      const lifetime = Math.max(0, whole(row.lifetime));
+      const lastOrderAt = iso(row.last_at);
+      const profile = {
+        userId: whole(row.id),
+        name: String(row.name || `#${row.id}`),
+        email: String(row.email ?? ''),
+        phone: row.phone ? String(row.phone) : null,
+        gender: row.gender === 'M' || row.gender === 'F' ? (row.gender as 'M' | 'F') : null,
+        joinedAt: iso(row.joined) ?? end,
+        signup: row.google ? ('google' as const) : ('email' as const),
+        tier: [...LOYALTY_TIERS].reverse().find((item) => lifetime >= item.points)!.name,
+        pointsAvailable: Math.max(0, whole(row.balance)),
+        pointsLifetime: lifetime,
+        orders,
+        spentVnd: spent,
+        aovVnd: orders ? Math.round(spent / orders) : null,
+        firstOrderAt: iso(row.first_at),
+        lastOrderAt,
+        daysSinceOrder: lastOrderAt ? daysBetween(lastOrderAt, end) : null,
+        periodOrders: whole(row.p_orders),
+        periodSpentVnd: whole(row.p_spent),
+        cancelled: whole(row.cancelled),
+        returns: whole(row.returns),
+        reviews: whole(row.reviews),
+        visits: whole(row.visits),
+        views: whole(row.views),
+        cartAdds: whole(row.carts),
+        searches: whole(row.searches),
+        wishlist: whole(row.wishlist),
+        restockAlerts: whole(row.restock),
+        lastSeenAt: iso(row.last_seen),
+        province: provinceName(row.city) ?? provinceName(row.address_province),
+        firstSource: (row.first_source as string | null) || null,
+        interests: String(row.interests ?? ''),
+      };
+      return { ...profile, segment: customerSegment(profile, r.s, r.e) };
+    });
   }
 
   private async promotions(r: Range, t: Transaction) {

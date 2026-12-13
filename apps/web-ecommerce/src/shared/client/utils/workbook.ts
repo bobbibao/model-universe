@@ -26,6 +26,7 @@ export interface SheetSpec {
   tables: SheetTable[];
 }
 
+const VN_OFFSET_MS = 7 * 3_600_000;
 const NAVY = 'FF102A43';
 const BAND = 'FFF5F7FA';
 const LINE = 'FFD9E2EC';
@@ -92,7 +93,9 @@ export async function downloadWorkbook(fileName: string, sheets: SheetSpec[]) {
         const row = sheet.addRow(
           values.map((value, column) => {
             if (value === null || value === undefined || value === '') return null;
-            if (table.columns[column]?.format === 'datetime' && typeof value === 'string') return new Date(value);
+            // Excel has no time zones: write the Vietnam wall-clock time (ExcelJS stores a Date's UTC fields).
+            if (table.columns[column]?.format === 'datetime' && typeof value === 'string')
+              return new Date(Date.parse(value) + VN_OFFSET_MS);
             return value;
           }),
         );
