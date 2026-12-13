@@ -75,7 +75,7 @@ const LABELS: Record<string, string> = {
   full: 'Thanh toán đủ trước',
   deposit: 'Đặt cọc, trả phần còn lại sau',
   counter: 'Bán tại quầy',
-  other: 'Khác',
+  other: 'Chưa ghi nhận',
   web: 'Website',
   direct: 'Truy cập trực tiếp',
   facebook: 'Facebook',
@@ -163,6 +163,8 @@ export default function AnalyticsWorkspace() {
 
   const c = report?.current,
     p = report?.previous;
+  // Visits are counted from browsing events; fewer visits than orders means tracking missed most of the period.
+  const tracked = (t?: { visitors: number; orders: number }) => !!t && t.visitors > 0 && t.visitors >= t.orders;
 
   // Plain sentences a busy owner reads first.
   const insights = useMemo(() => {
@@ -194,7 +196,7 @@ export default function AnalyticsWorkspace() {
         title: 'Mẫu bán chạy nhất',
         text: `${top.name}: ${count(top.units)} chiếc, ${money(top.netSalesVnd)}.`,
       });
-    if (c.visitors > 0)
+    if (tracked(c))
       list.push({
         tone: 'info',
         title: `Chuyển đổi ${sharePercent(c.orders, c.visitors).toLocaleString('vi-VN')}%`,
@@ -212,7 +214,8 @@ export default function AnalyticsWorkspace() {
         title: `Tỉ lệ huỷ ${sharePercent(c.cancelledOrders, c.createdOrders).toLocaleString('vi-VN')}%`,
         text: 'Cao hơn mức thường gặp. Xem lý do huỷ ở tab Vận hành.',
       });
-    return list;
+    // Warnings first, at most four cards so the strip stays one row.
+    return [...list.filter((i) => i.tone === 'warn'), ...list.filter((i) => i.tone !== 'warn')].slice(0, 4);
     // `money` and `count` only format.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [report]);
@@ -343,7 +346,6 @@ export default function AnalyticsWorkspace() {
                   sub={`${count(c.units)} mẫu · ${count(c.buyers)} người mua`}
                   now={c.orders}
                   before={p.orders}
-                  spark={report.series.map((s) => s.orders)}
                 />
                 <Kpi
                   label="Đơn đã giao"
@@ -381,10 +383,14 @@ export default function AnalyticsWorkspace() {
                 />
                 <Kpi
                   label="Chuyển đổi"
-                  value={c.visitors ? `${sharePercent(c.orders, c.visitors).toLocaleString('vi-VN')}%` : '—'}
-                  sub={`${count(c.visitors)} lượt ghé · ${count(c.productViews)} lượt xem mẫu`}
-                  now={c.visitors ? sharePercent(c.orders, c.visitors) : null}
-                  before={p.visitors ? sharePercent(p.orders, p.visitors) : null}
+                  value={tracked(c) ? `${sharePercent(c.orders, c.visitors).toLocaleString('vi-VN')}%` : '—'}
+                  sub={
+                    tracked(c)
+                      ? `${count(c.visitors)} lượt ghé · ${count(c.productViews)} lượt xem mẫu`
+                      : `Chưa đủ dữ liệu lượt ghé (${count(c.visitors)} lượt ghi nhận)`
+                  }
+                  now={tracked(c) ? sharePercent(c.orders, c.visitors) : undefined}
+                  before={tracked(p) ? sharePercent(p.orders, p.visitors) : null}
                 />
               </section>
               <section className="ana-grid-2">
@@ -888,7 +894,7 @@ function Funnel({ steps, format }: { steps: [string, number][]; format: (value: 
             <div className="ana-funnel-bar" style={{ width: `${Math.max(6, (value / top) * 100)}%` }} />
             <span className="ana-funnel-name">{name}</span>
             <b>{format(value)}</b>
-            {previous !== null && previous > 0 && (
+            {previous !== null && previous > 0 && value <= previous && (
               <small>{sharePercent(value, previous).toLocaleString('vi-VN')}% bước trước</small>
             )}
           </li>

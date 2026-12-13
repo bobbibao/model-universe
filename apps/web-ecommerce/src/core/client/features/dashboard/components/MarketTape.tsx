@@ -30,7 +30,14 @@ const greetingFor = (hour: number, en: boolean) => {
   return hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
 };
 
-type Quote = { label: string; value: string; change: number | null; lead?: boolean; isNew?: boolean };
+type Quote = {
+  label: string;
+  value: string;
+  change: number | null;
+  lead?: boolean;
+  isNew?: boolean;
+  snapshot?: boolean;
+};
 
 // Percentage change against the prior period of the same length; null when there is nothing to compare with.
 const changeOf = (now: number | null | undefined, then: number | null | undefined) =>
@@ -104,6 +111,7 @@ export default function MarketTape({
             label: en ? 'Stock at cost' : 'Vốn tồn kho',
             value: amount(report.inventory.referenceValueVnd, en),
             change: null,
+            snapshot: true,
           },
         ]
       : [];
@@ -182,29 +190,35 @@ export default function MarketTape({
                 <div key={quote.label} className={quote.lead ? 'is-lead' : ''}>
                   <dt>{quote.label}</dt>
                   <dd className="market-tape-value">{quote.value}</dd>
-                  <dd
-                    className={`market-tape-change ${
-                      quote.change === null ? '' : quote.change >= 0 ? 'is-up' : 'is-down'
-                    }`}
-                  >
-                    {quote.change === null ? (
-                      <span>
-                        {quote.isNew
-                          ? en
-                            ? 'None in the prior period'
-                            : 'Kỳ trước chưa có'
-                          : en
-                            ? 'Nothing to compare'
-                            : 'Chưa có số kỳ trước'}
-                      </span>
-                    ) : (
-                      <>
-                        <span aria-hidden="true">{quote.change >= 0 ? '▲' : '▼'}</span>
-                        {Math.abs(quote.change).toLocaleString(locale, { maximumFractionDigits: 1 })}%
-                        <span className="market-tape-vs">{en ? 'vs prior' : 'so với kỳ trước'}</span>
-                      </>
-                    )}
-                  </dd>
+                  {quote.snapshot ? (
+                    <dd className="market-tape-change">
+                      <span>{en ? 'Right now' : 'Hiện tại'}</span>
+                    </dd>
+                  ) : (
+                    <dd
+                      className={`market-tape-change ${
+                        quote.change === null ? '' : quote.change >= 0 ? 'is-up' : 'is-down'
+                      }`}
+                    >
+                      {quote.change === null ? (
+                        <span>
+                          {quote.isNew
+                            ? en
+                              ? 'None in the prior period'
+                              : 'Kỳ trước chưa có'
+                            : en
+                              ? 'Nothing to compare'
+                              : 'Chưa có số kỳ trước'}
+                        </span>
+                      ) : (
+                        <>
+                          <span aria-hidden="true">{quote.change >= 0 ? '▲' : '▼'}</span>
+                          {Math.abs(quote.change).toLocaleString(locale, { maximumFractionDigits: 1 })}%
+                          <span className="market-tape-vs">{en ? 'vs prior' : 'so với kỳ trước'}</span>
+                        </>
+                      )}
+                    </dd>
+                  )}
                 </div>
               ))
             : Array.from({ length: 6 }, (_, index) => (

@@ -13,8 +13,13 @@
   --ana-warn: #b7791f;
   color: var(--ana-ink);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   font-variant-numeric: tabular-nums;
+}
+.ana > *,
+.ana-body > * {
+  min-width: 0;
 }
 .dark .ana {
   --ana-ink: #e6edf5;
@@ -125,6 +130,7 @@
 }
 .ana-custom {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   color: var(--ana-ink-3);
@@ -174,6 +180,7 @@
 
 .ana-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   transition: opacity 0.2s;
 }
