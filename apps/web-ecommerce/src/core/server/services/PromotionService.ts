@@ -617,6 +617,28 @@ export default class PromotionService {
 
   // Everything the promotions hub shows: today's voucher drops, the check-in streak, the wheel, missions, tier perks and
   // the running sale events. Signed-out visitors see the offers without their own progress.
+  // Points granted without the customer on the page (a completed order, an approved purchase claim, a staff credit),
+  // newest first, so the storefront can celebrate them on the next visit. Check-in, wheel, missions and reviews are
+  // celebrated the moment they happen and are left out.
+  async recentRewards(userId: number) {
+    const rows = await LoyaltyLedgerModel.findAll({
+      where: {
+        userId,
+        kind: ['earn', 'historical', 'adjust'],
+        balanceDelta: { [Op.gt]: 0 },
+        createdAt: { [Op.gt]: new Date(Date.now() - 14 * DAY_MS) },
+      },
+      order: [['id', 'DESC']],
+      limit: 10,
+    });
+    const entries = await LoyaltyLedgerModel.findAll({ where: { userId } });
+    return {
+      balance: loyaltyBalances(entries).available,
+      latestId: entries.reduce((max, entry) => Math.max(max, entry.id), 0),
+      rewards: rows.map((row) => ({ id: row.id, points: row.balanceDelta, kind: row.kind, reason: row.reason })),
+    };
+  }
+
   async hub(userId?: number) {
     const now = new Date(),
       endOfDay = new Date(now.getTime() + DAY_MS);

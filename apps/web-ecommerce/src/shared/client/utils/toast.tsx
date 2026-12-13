@@ -37,8 +37,9 @@ interface ToastCardProps {
   closeToast?: () => void;
 }
 
-// A toast is a message, not a link: tapping it (to read it, or to swipe it away) never leaves the page. Only a labelled
-// action ("Xem giỏ hàng", "Đăng nhập") is a button that navigates or acts. A bare `href` without a label is ignored.
+// A toast with a labelled action ("Xem giỏ hàng", "Xem danh sách", "Đăng nhập", "Dùng ngay") takes the customer
+// there: the label shows where, and a tap anywhere on the toast (except the close button) goes. A toast without one is
+// just a message and stays put. A bare `href` without a label is ignored, so a toast never jumps somewhere unannounced.
 export const ToastCard: React.FC<ToastCardProps> = ({ message, title, action, closeToast }) => {
   const navigateTo = (url: string) => {
     if (typeof window === 'undefined') return;
@@ -52,7 +53,9 @@ export const ToastCard: React.FC<ToastCardProps> = ({ message, title, action, cl
     window.location.assign(destination);
   };
 
+  const hasAction = Boolean(action?.label && (action.href || action.onClick));
   const runAction = (e: React.MouseEvent) => {
+    if ((e.target as HTMLElement).closest('.mu-toast-close')) return;
     e.preventDefault();
     e.stopPropagation();
     if (action?.onClick) {
@@ -62,10 +65,9 @@ export const ToastCard: React.FC<ToastCardProps> = ({ message, title, action, cl
       navigateTo(action.href);
     }
   };
-  const hasAction = Boolean(action?.label && (action.href || action.onClick));
 
   return (
-    <div className="mu-toast-wrapper">
+    <div className={`mu-toast-wrapper${hasAction ? ' is-navigable' : ''}`} onClick={hasAction ? runAction : undefined}>
       <div className={`mu-toast-body-inner ${hasAction ? 'has-action' : ''}`}>
         <div className="mu-toast-content">
           {title && <div className="mu-toast-title">{title}</div>}

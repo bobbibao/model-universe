@@ -72,7 +72,10 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
         if (existing) {
           setItems((current) => current.filter((item) => item.productId !== product.id));
           if (await WishlistApi.removeItem(existing.itemId, true)) {
-            showToast(t('removedHint'), { title: t('removedTitle') });
+            showToast(t('removedHint'), {
+              title: t('removedTitle'),
+              action: { label: t('viewSaved'), href: '/wishlist' },
+            });
           } else {
             setItems((current) => [...current, existing]);
           }

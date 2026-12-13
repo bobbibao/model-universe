@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { showToast } from '@/shared/client/utils/toast';
+import { celebrateReward } from '@/core/client/features/loyalty/celebratePoints';
 import Link from '@/i18n/navigation';
 import Carousel from '@/components/Carousel';
 import ProductImage from '@/components/ProductImage';
@@ -108,6 +109,7 @@ function Clock({ endsAt, label }: { endsAt: string; label: string }) {
 export default function HomePromotions({ products = [] }: { products?: ProductSummary[] }) {
   const t = useTranslations('homePromotions'),
     p = useTranslations('promotions'),
+    fx = useTranslations('rewardCelebration'),
     tiers = useTranslations('tiers'),
     locale = useLocale();
   const { user } = useCurrentUser();
@@ -139,9 +141,7 @@ export default function HomePromotions({ products = [] }: { products?: ProductSu
     setBusy(true);
     try {
       const value = await PromotionApi.claim(drop.id);
-      showToast.success(p('savedCode', { code: value.code }), {
-        action: { label: p('useNow'), href: '/cart' },
-      });
+      celebrateReward({ title: fx('savedTitle'), voucher: { code: value.code, label: drop.title } });
       load();
     } catch {
       /* The toast explains it. */

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { toast } from 'react-toastify';
+import { showToast as toast } from '@/shared/client/utils/toast';
 import PromoIcon from '@/components/PromoIcon';
 import { useCountdown } from '@/components/PriceTag';
 import { formatVND } from '@/shared/server/utils/utils';
@@ -40,7 +40,7 @@ export default function VoucherTicket({
     try {
       await navigator.clipboard.writeText(drop.code);
       setCopied(true);
-      toast.success(t('copied', { code: drop.code }));
+      toast.success(t('copied', { code: drop.code }), { action: { label: t('useNow'), href: '/cart' } });
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.info(drop.code);

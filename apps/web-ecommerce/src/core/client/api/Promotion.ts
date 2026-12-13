@@ -55,6 +55,7 @@ export interface PromotionsHub {
 export interface WheelResult {
   index: number;
   label: string;
+  prize?: { kind: string; points?: number };
   couponCode: string | null;
 }
 
@@ -63,6 +64,18 @@ export default class PromotionApi {
   static async hub(): Promise<PromotionsHub | null> {
     try {
       return (await Api.get('/promotions/hub')).data as PromotionsHub;
+    } catch {
+      return null;
+    }
+  }
+  // Points granted while the customer was away (completed orders, approved claims), for the next-visit celebration.
+  static async recentRewards() {
+    try {
+      return (await Api.get('/promotions/rewards/recent', { silent: true })).data as {
+        balance: number | null;
+        latestId: number;
+        rewards: { id: number; points: number; kind: string; reason: string }[];
+      };
     } catch {
       return null;
     }

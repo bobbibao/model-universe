@@ -124,6 +124,15 @@
 }
 
 /* Content Layout */
+/* react-toastify wraps the card in a plain div inside the flex body: let it shrink, or a long product name pushes the
+   action and the close button off the toast. */
+.Toastify__toast-body {
+  min-width: 0;
+}
+.Toastify__toast-body > div:last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
 .mu-toast-wrapper {
   flex: 1 1 auto;
   min-width: 0;
@@ -195,6 +204,11 @@
 .mu-toast-body-inner.has-action {
   gap: 12px;
 }
+.mu-toast-body-inner.has-action .mu-toast-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .mu-toast-body-inner.has-action .mu-toast-message {
   overflow: hidden;
   color: #102a43;
@@ -227,11 +241,11 @@
   height: 14px;
   transition: transform 0.16s ease;
 }
-.mu-toast-action:hover,
+.mu-toast-wrapper.is-navigable:hover .mu-toast-action,
 .mu-toast-action:focus-visible {
   text-decoration-color: currentColor;
 }
-.mu-toast-action:hover svg {
+.mu-toast-wrapper.is-navigable:hover .mu-toast-action svg {
   transform: translateX(2px);
 }
 .dark .mu-toast-body-inner.has-action .mu-toast-message {

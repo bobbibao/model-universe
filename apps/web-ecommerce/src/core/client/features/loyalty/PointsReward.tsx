@@ -1,17 +1,18 @@
 'use client';
 
-import { CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
+import { CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from '@/i18n/navigation';
-import { POINTS_EARNED_EVENT, type PointsEarned } from './celebratePoints';
-
-const VISIBLE_MS = 5200;
+import PromotionApi from '@/core/client/api/Promotion';
+import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
+import { lockPageScroll } from '@/shared/client/utils/scrollLock';
+import { POINTS_EARNED_EVENT, celebrateReward, type PointsEarned } from './celebratePoints';
 
 const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Counts from `from` to `to` with an ease-out curve; lands on `to` at once when motion is reduced.
-function useCountUp(from: number, to: number, run: number, delay = 250, duration = 900) {
+function useCountUp(from: number, to: number, delay = 450, duration = 1100) {
   const [value, setValue] = useState(from);
   useEffect(() => {
     if (reducedMotion()) {
@@ -28,76 +29,244 @@ function useCountUp(from: number, to: number, run: number, delay = 250, duration
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [from, to, run, delay, duration]);
+  }, [from, to, delay, duration]);
   return value;
 }
 
-const PointsCard = ({ earned, run, onClose }: { earned: PointsEarned; run: number; onClose: () => void }) => {
-  const t = useTranslations('reviewRewards');
-  const locale = useLocale();
-  const points = useCountUp(0, earned.points, run);
-  const hasBalance = typeof earned.balance === 'number' && earned.balance >= earned.points;
-  const balance = useCountUp(hasBalance ? earned.balance! - earned.points : 0, earned.balance ?? 0, run, 450);
+const CONFETTI_COLOURS = ['#e3b341', '#f4d27a', '#1f9d6b', '#7ee0b5', '#ffffff', '#102a43'];
+
+// One burst of confetti from the centre of the screen: each piece flies out to a random point, spins and falls.
+function Confetti({ seed }: { seed: number }) {
+  const pieces = useMemo(
+    () =>
+      Array.from({ length: 64 }, (_, index) => {
+        const angle = Math.random() * Math.PI * 2,
+          distance = 180 + Math.random() * 420;
+        return {
+          index,
+          style: {
+            '--x': `${Math.round(Math.cos(angle) * distance)}px`,
+            '--y': `${Math.round(Math.sin(angle) * distance * 0.7 - 120)}px`,
+            '--r': `${Math.round(Math.random() * 720 - 360)}deg`,
+            '--d': `${(Math.random() * 0.25).toFixed(2)}s`,
+            '--t': `${(1.6 + Math.random() * 1.2).toFixed(2)}s`,
+            '--c': CONFETTI_COLOURS[index % CONFETTI_COLOURS.length],
+            '--w': `${6 + Math.round(Math.random() * 6)}px`,
+            '--h': `${index % 3 === 0 ? 6 : 12 + Math.round(Math.random() * 8)}px`,
+            '--br': index % 3 === 0 ? '50%' : '2px',
+          } as CSSProperties,
+        };
+      }),
+    // A new burst for every celebration.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [seed],
+  );
   return (
-    <div className="points-reward" role="status" aria-live="polite">
-      <div className="points-reward-coin" aria-hidden="true">
-        <span className="points-reward-ring" />
-        {Array.from({ length: 8 }, (_, index) => (
-          <i key={index} style={{ '--i': index } as CSSProperties} />
-        ))}
-        <svg viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8L12 2.8z" />
-        </svg>
-      </div>
-      <div className="points-reward-text">
-        <small>{earned.title || t('earnedTitle')}</small>
-        <strong>
-          +{points.toLocaleString(locale)} <span>{t('pointsUnit')}</span>
-        </strong>
-        {hasBalance && (
-          <span className="points-reward-balance">{t('balance', { points: balance.toLocaleString(locale) })}</span>
-        )}
-      </div>
-      <div className="points-reward-actions">
-        <button type="button" onClick={onClose} aria-label={t('close')}>
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-            <path d="M5 5l10 10M15 5L5 15" />
-          </svg>
-        </button>
-        <Link href="/user-profile?section=membership" onClick={onClose}>
-          {t('openWallet')}
-        </Link>
-      </div>
-      <span className="points-reward-timer" style={{ animationDuration: `${VISIBLE_MS}ms` }} aria-hidden="true" />
+    <div className="reward-fx-confetti" aria-hidden="true">
+      {pieces.map((piece) => (
+        <i key={piece.index} style={piece.style} />
+      ))}
     </div>
   );
-};
+}
 
-// Mounted once in the store layout; listens for celebratePoints() (./celebratePoints).
+const Sparkle = ({ style }: { style: CSSProperties }) => (
+  <svg className="reward-fx-sparkle" style={style} viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0z" />
+  </svg>
+);
+
+const SPARKLES = [
+  { left: '10%', top: '20%', '--s': '18px', '--d': '0.2s' },
+  { left: '84%', top: '14%', '--s': '24px', '--d': '0.7s' },
+  { left: '76%', top: '58%', '--s': '14px', '--d': '1.1s' },
+  { left: '16%', top: '62%', '--s': '12px', '--d': '1.5s' },
+  { left: '60%', top: '8%', '--s': '10px', '--d': '0.4s' },
+] as unknown as CSSProperties[];
+
+const StarIcon = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8L12 2.8z" />
+  </svg>
+);
+const TicketIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+    <path d="M3 8.5V6.8c0-.4.4-.8.8-.8h16.4c.4 0 .8.4.8.8v1.7a2.5 2.5 0 0 0 0 5v1.7c0 .4-.4.8-.8.8H3.8c-.4 0-.8-.4-.8-.8v-1.7a2.5 2.5 0 0 0 0-5Z" />
+    <path d="M14.5 6v12" strokeDasharray="1.6 2.2" />
+  </svg>
+);
+
+function RewardCard({ reward, onClose }: { reward: PointsEarned & { run: number }; onClose: () => void }) {
+  const t = useTranslations('rewardCelebration');
+  const locale = useLocale();
+  const points = reward.points ?? 0;
+  const amount = useCountUp(0, points);
+  const hasBalance = typeof reward.balance === 'number' && reward.balance >= points && points > 0;
+  const balance = useCountUp(hasBalance ? reward.balance! - points : 0, reward.balance ?? 0, 900);
+  const [copied, setCopied] = useState(false);
+  const primaryButton = useRef<HTMLButtonElement>(null);
+  const primaryLink = useRef<HTMLAnchorElement>(null);
+  useEffect(() => (primaryLink.current ?? primaryButton.current)?.focus({ preventScroll: true }), []);
+  const voucher = reward.voucher;
+  const copy = () => {
+    if (!voucher) return;
+    void navigator.clipboard?.writeText(voucher.code).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    });
+  };
+  const title = reward.title || (points > 0 ? t('pointsTitle') : t('voucherTitle'));
+  return (
+    <div className="reward-fx-card" data-kind={points > 0 ? 'points' : 'voucher'}>
+      <button type="button" className="reward-fx-close" onClick={onClose} aria-label={t('close')}>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+          <path d="M5 5l10 10M15 5L5 15" />
+        </svg>
+      </button>
+      <div className="reward-fx-stage">
+        <span className="reward-fx-art" aria-hidden="true" />
+        <span className="reward-fx-rays" aria-hidden="true" />
+        <span className="reward-fx-shine" aria-hidden="true" />
+        {SPARKLES.map((style, index) => (
+          <Sparkle key={index} style={style} />
+        ))}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="reward-fx-logo" src="/brand/logo-full.webp?v=20261213" alt="Model Universe" />
+      </div>
+      <div className="reward-fx-medal" aria-hidden="true">
+        <span className="reward-fx-medal-ring" />
+        {points > 0 ? <StarIcon /> : <TicketIcon />}
+      </div>
+      <div className="reward-fx-body">
+        <p className="reward-fx-eyebrow" id="reward-fx-title">
+          {title}
+        </p>
+        {points > 0 && (
+          <p className="reward-fx-amount">
+            +{amount.toLocaleString(locale)}
+            <span>{t('pointsUnit')}</span>
+          </p>
+        )}
+        {reward.subtitle && <p className="reward-fx-subtitle">{reward.subtitle}</p>}
+        {hasBalance && <p className="reward-fx-balance">{t('balance', { points: balance.toLocaleString(locale) })}</p>}
+        {voucher && (
+          <div className="reward-fx-ticket">
+            <div>
+              {voucher.label && <strong>{voucher.label}</strong>}
+              <code>{voucher.code}</code>
+            </div>
+            <button type="button" onClick={copy}>
+              {copied ? t('copied') : t('copy')}
+            </button>
+          </div>
+        )}
+        <div className="reward-fx-actions">
+          {voucher ? (
+            <Link href="/cart" className="reward-fx-primary" onClick={onClose} ref={primaryLink}>
+              {t('useNow')}
+            </Link>
+          ) : (
+            <button type="button" className="reward-fx-primary" onClick={onClose} ref={primaryButton}>
+              {t('great')}
+            </button>
+          )}
+          <Link href="/user-profile?section=membership" className="reward-fx-secondary" onClick={onClose}>
+            {t('openWallet')}
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const seenKey = (userId: number) => `mu-reward-seen:${userId}`;
+
+// Points granted while the customer was away (a completed order, an approved claim): celebrated once on the next
+// visit. The first visit on a device only records where the ledger stands, so old points are never replayed.
+function useAwayRewards(userId: number | undefined, t: ReturnType<typeof useTranslations>) {
+  useEffect(() => {
+    if (!userId || sessionStorage.getItem(seenKey(userId))) return;
+    sessionStorage.setItem(seenKey(userId), '1');
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      const recent = await PromotionApi.recentRewards();
+      if (cancelled || !recent) return;
+      const stored = Number(localStorage.getItem(seenKey(userId)));
+      localStorage.setItem(seenKey(userId), String(recent.latestId));
+      if (!stored) return;
+      const fresh = recent.rewards.filter((reward) => reward.id > stored);
+      const points = fresh.reduce((sum, reward) => sum + reward.points, 0);
+      if (points > 0)
+        celebrateReward({
+          points,
+          balance: recent.balance ?? undefined,
+          title: t('awayTitle'),
+          subtitle: fresh.length === 1 ? fresh[0].reason : t('awayMany', { count: fresh.length }),
+        });
+    }, 1500);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [userId, t]);
+}
+
+// Mounted once in the store layout; listens for celebrateReward() / celebratePoints() (./celebratePoints) and shows a
+// full-screen celebration: the mascot artwork with the logo, a confetti burst, the amount counting up and, for a
+// voucher, the code ready to copy or use.
 export default function PointsRewardHost() {
-  const [earned, setEarned] = useState<(PointsEarned & { run: number }) | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const t = useTranslations('rewardCelebration');
+  const { user } = useCurrentUser();
+  const [reward, setReward] = useState<(PointsEarned & { run: number }) | null>(null);
+  const [closing, setClosing] = useState(false);
+  useAwayRewards(user?.id, t);
 
   const close = useCallback(() => {
-    clearTimeout(timer.current);
-    setEarned(null);
+    setClosing(true);
+    setTimeout(
+      () => {
+        setReward(null);
+        setClosing(false);
+      },
+      reducedMotion() ? 0 : 220,
+    );
   }, []);
 
   useEffect(() => {
     const listener = (event: Event) => {
       const detail = (event as CustomEvent<PointsEarned>).detail;
-      if (!detail?.points) return;
-      clearTimeout(timer.current);
-      setEarned({ ...detail, run: Date.now() });
-      timer.current = setTimeout(() => setEarned(null), VISIBLE_MS);
+      if (!detail) return;
+      setClosing(false);
+      setReward({ ...detail, run: Date.now() });
     };
     window.addEventListener(POINTS_EARNED_EVENT, listener);
-    return () => {
-      window.removeEventListener(POINTS_EARNED_EVENT, listener);
-      clearTimeout(timer.current);
-    };
+    return () => window.removeEventListener(POINTS_EARNED_EVENT, listener);
   }, []);
 
-  if (!earned) return null;
-  return <PointsCard key={earned.run} earned={earned} run={earned.run} onClose={close} />;
+  useEffect(() => {
+    if (!reward) return;
+    const release = lockPageScroll({ keepScrollbarGap: true });
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') close();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      release();
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [reward, close]);
+
+  if (!reward) return null;
+  return (
+    <div
+      className={`reward-fx${closing ? ' is-closing' : ''}`}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="reward-fx-title"
+    >
+      <div className="reward-fx-backdrop" onClick={close} />
+      {!reducedMotion() && <Confetti seed={reward.run} />}
+      <RewardCard key={reward.run} reward={reward} onClose={close} />
+    </div>
+  );
 }

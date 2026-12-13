@@ -16,10 +16,13 @@ export default function LuckyWheel({
   prizes,
   disabled,
   onSpin,
+  onLanded,
 }: {
   prizes: string[];
   disabled: boolean;
   onSpin: () => Promise<number | null>;
+  // Called when the wheel has stopped on the prize, so the result is announced only then.
+  onLanded?: () => void;
 }) {
   const t = useTranslations('promotions');
   const [angle, setAngle] = useState(0);
@@ -35,7 +38,13 @@ export default function LuckyWheel({
     // Five full turns, then stop with the prize's segment under the pointer at the top.
     const target = 360 * 5 + (360 - (index * slice + slice / 2));
     setAngle((current) => current - (current % 360) + target);
-    window.setTimeout(() => setSpinning(false), 4200);
+    window.setTimeout(
+      () => {
+        setSpinning(false);
+        onLanded?.();
+      },
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 4200,
+    );
   };
   const point = (deg: number, radius: number) => {
     const rad = ((deg - 90) * Math.PI) / 180;

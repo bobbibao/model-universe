@@ -25,6 +25,15 @@ export default class PromotionController extends ApiBaseController {
     }
   }
 
+  @Get('/rewards/recent')
+  async recentRewards(req: Request, res: Response) {
+    try {
+      return this.sendSuccess(res, await this.service.recentRewards(this.user(req)));
+    } catch (error) {
+      return this.handleError(res, error, 'Recent rewards');
+    }
+  }
+
   @Post('/checkin')
   async checkin(req: Request, res: Response) {
     try {

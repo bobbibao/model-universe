@@ -149,7 +149,7 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
       if (product && product.stock > 0 && addItem(product, Math.min(item.quantity, product.stock))) added += 1;
     }
     if (added) router.push('/cart');
-    else showToast.info(t('buyAgainUnavailable'));
+    else showToast.info(t('buyAgainUnavailable'), { action: { label: t('browseModels'), href: '/cua-hang' } });
   };
 
   // The API layer camel-cases response keys (to_ship → toShip).

@@ -1,11 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { showToast } from '@/shared/client/utils/toast';
+import { celebrateReward } from '@/core/client/features/loyalty/celebratePoints';
 import Link from '@/i18n/navigation';
 import PromoIcon, { type PromoIconName } from '@/components/PromoIcon';
-import PromotionApi, { type PromotionsHub as Hub, type VoucherDrop } from '@/core/client/api/Promotion';
+import PromotionApi, {
+  type PromotionsHub as Hub,
+  type VoucherDrop,
+  type WheelResult,
+} from '@/core/client/api/Promotion';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import { CHECKIN_POINTS, TIER_ORDER } from '@/shared/promotions';
 import { RANK_BENEFITS } from '@/shared/voucher-stack';
@@ -30,19 +35,22 @@ const MISSION_ICONS: Record<string, PromoIconName> = {
 // use and timed drops to save), the daily check-in and wheel, one-off missions, and a table of what each tier gets.
 export default function PromotionsHub({ photo }: { photo?: ShowcasePhoto }) {
   const t = useTranslations('promotions'),
+    fx = useTranslations('rewardCelebration'),
     tiers = useTranslations('tiers'),
     locale = useLocale();
   const { user } = useCurrentUser();
   const [hub, setHub] = useState<Hub | null>();
   const [busy, setBusy] = useState(false);
+  const spun = useRef<WheelResult | null>(null);
   const [filter, setFilter] = useState<'all' | 'discount' | 'freeship'>('all');
   const load = useCallback(() => void PromotionApi.hub().then(setHub), []);
   useEffect(load, [load, user?.id]);
   const money = (value: number) => formatVND(value, locale);
 
-  // `toCart`: the result is a code the customer can use now, so the toast offers "Dùng ngay" (the cart). Points and
-  // other results are just a message.
-  const act = async <T,>(action: () => Promise<T>, success: (value: T) => string, toCart?: (value: T) => boolean) => {
+  // Every reward (points, a code) is celebrated full screen with the numbers from the server's answer; `reward` builds
+  // that celebration. The wheel celebrates only once it has landed (see LuckyWheel `onLanded`).
+  const balanceAfter = (points: number) => (hub?.member ? hub.member.points + points : undefined);
+  const act = async <T,>(action: () => Promise<T>, reward?: (value: T) => void) => {
     if (!user) {
       showToast.info(t('signInFirst'), {
         action: { label: t('signIn'), href: '/auth/signin' },
@@ -52,11 +60,10 @@ export default function PromotionsHub({ photo }: { photo?: ShowcasePhoto }) {
     setBusy(true);
     try {
       const value = await action();
-      showToast.success(
-        success(value),
-        toCart?.(value) ? { action: { label: t('useNow'), href: '/cart' } } : undefined,
-      );
-      load();
+      if (reward) {
+        reward(value);
+        load();
+      }
       return value;
     } catch {
       return null; // The toast explains it.
@@ -108,8 +115,7 @@ export default function PromotionsHub({ photo }: { photo?: ShowcasePhoto }) {
   const claim = (target: VoucherDrop) =>
     void act(
       () => PromotionApi.claim(target.id),
-      (value) => t('savedCode', { code: value.code }),
-      () => true,
+      (value) => celebrateReward({ title: fx('savedTitle'), voucher: { code: value.code, label: target.title } }),
     );
 
   const today = (
@@ -273,10 +279,12 @@ export default function PromotionsHub({ photo }: { photo?: ShowcasePhoto }) {
                 void act(
                   () => PromotionApi.checkin(),
                   (value) =>
-                    value.couponCode
-                      ? t('checkinGift', { code: value.couponCode })
-                      : t('checkinDone', { points: value.points }),
-                  (value) => Boolean(value.couponCode),
+                    celebrateReward({
+                      title: fx(value.couponCode ? 'checkinGiftTitle' : 'checkinTitle', { day: value.day }),
+                      points: value.points,
+                      balance: balanceAfter(value.points),
+                      voucher: value.couponCode ? { code: value.couponCode, label: 'Freeship' } : undefined,
+                    }),
                 )
               }
             >
@@ -297,15 +305,24 @@ export default function PromotionsHub({ photo }: { photo?: ShowcasePhoto }) {
               prizes={hub.wheel.prizes}
               disabled={!hub.loyaltyOpen || hub.wheel.spunToday || busy}
               onSpin={async () => {
-                const result = await act(
-                  () => PromotionApi.spin(),
-                  (value) =>
-                    value.couponCode
-                      ? t('wheelWonCode', { prize: value.label, code: value.couponCode })
-                      : t('wheelWon', { prize: value.label }),
-                  (value) => Boolean(value.couponCode),
-                );
+                const result = await act(() => PromotionApi.spin());
+                spun.current = result;
                 return result ? result.index : null;
+              }}
+              onLanded={() => {
+                const result = spun.current;
+                spun.current = null;
+                if (!result) return;
+                const points = result.prize?.kind === 'points' ? (result.prize.points ?? 0) : 0;
+                if (result.couponCode)
+                  celebrateReward({
+                    title: fx('wheelVoucher', { prize: result.label }),
+                    voucher: { code: result.couponCode, label: result.label },
+                  });
+                else if (points > 0)
+                  celebrateReward({ title: fx('wheelPoints'), points, balance: balanceAfter(points) });
+                else showToast.info(t('wheelWon', { prize: result.label }));
+                load();
               }}
             />
           </article>
@@ -349,7 +366,12 @@ export default function PromotionsHub({ photo }: { photo?: ShowcasePhoto }) {
                           .catch(() => undefined);
                       void act(
                         () => PromotionApi.mission(mission.key),
-                        (value) => t('missionDone', { points: value.points }),
+                        (value) =>
+                          celebrateReward({
+                            title: fx('missionTitle'),
+                            points: value.points,
+                            balance: balanceAfter(value.points),
+                          }),
                       );
                     }}
                   >
