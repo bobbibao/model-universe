@@ -84,6 +84,14 @@ const SPARKLES = [
   { left: '60%', top: '8%', '--s': '10px', '--d': '0.4s' },
 ] as unknown as CSSProperties[];
 
+// Gold motes rising through the dark lower half of the card.
+const MOTES = Array.from({ length: 14 }, (_, index) => ({
+  left: `${(index * 37) % 100}%`,
+  '--d': `${((index * 0.53) % 4).toFixed(2)}s`,
+  '--t': `${(4 + ((index * 0.7) % 3)).toFixed(2)}s`,
+  '--s': `${2 + (index % 3)}px`,
+})) as unknown as CSSProperties[];
+
 const StarIcon = () => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8L12 2.8z" />
@@ -130,12 +138,22 @@ function RewardCard({ reward, onClose }: { reward: PointsEarned & { run: number 
         {SPARKLES.map((style, index) => (
           <Sparkle key={index} style={style} />
         ))}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="reward-fx-logo" src="/brand/logo-full.webp?v=20261213" alt="Model Universe" />
       </div>
-      <div className="reward-fx-medal" aria-hidden="true">
-        <span className="reward-fx-medal-ring" />
-        {points > 0 ? <StarIcon /> : <TicketIcon />}
+      <div className="reward-fx-medal">
+        <span className="reward-fx-medal-halo" aria-hidden="true" />
+        <span className="reward-fx-medal-ring" aria-hidden="true" />
+        <span className="reward-fx-medal-coin">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/logo-full.webp?v=20261213" alt="Model Universe" />
+        </span>
+        <span className="reward-fx-medal-badge" aria-hidden="true">
+          {points > 0 ? <StarIcon /> : <TicketIcon />}
+        </span>
+      </div>
+      <div className="reward-fx-motes" aria-hidden="true">
+        {MOTES.map((style, index) => (
+          <i key={index} style={style} />
+        ))}
       </div>
       <div className="reward-fx-body">
         <p className="reward-fx-eyebrow" id="reward-fx-title">
@@ -151,11 +169,12 @@ function RewardCard({ reward, onClose }: { reward: PointsEarned & { run: number 
         {hasBalance && <p className="reward-fx-balance">{t('balance', { points: balance.toLocaleString(locale) })}</p>}
         {voucher && (
           <div className="reward-fx-ticket">
+            <span className="reward-fx-ticket-foil" aria-hidden="true" />
             <div>
               {voucher.label && <strong>{voucher.label}</strong>}
               <code>{voucher.code}</code>
             </div>
-            <button type="button" onClick={copy}>
+            <button type="button" onClick={copy} className={copied ? 'is-copied' : undefined}>
               {copied ? t('copied') : t('copy')}
             </button>
           </div>
