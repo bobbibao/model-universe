@@ -1,7 +1,14 @@
 // Building blocks of the statistics page: cards, figures with their change, donuts and bar lists.
+import { createContext, useContext } from 'react';
 import type { ApexOptions } from 'apexcharts';
 import { ApexChart } from '@/components/Charts/ChartCard';
 import { changePercent, sharePercent, type Slice } from '@/shared/analytics';
+
+// What the figures are compared with, in plain words ("30 ngày liền trước"); set once by the page.
+export const CompareContext = createContext('những ngày liền trước');
+
+// "30 ngày liền trước", or "ngày liền trước" for a single day.
+export const previousName = (days: number) => (days <= 1 ? 'ngày liền trước' : `${days} ngày liền trước`);
 
 export const PALETTE = ['#102a43', '#1f9d6b', '#e3b341', '#2563eb', '#db2777', '#7c3aed', '#0891b2', '#94a3b8'];
 
@@ -54,6 +61,7 @@ export function Kpi({
   lead?: boolean;
   lowerIsBetter?: boolean;
 }) {
+  const compared = useContext(CompareContext);
   const change = now === undefined ? undefined : changePercent(now, before);
   const good = change !== null && change !== undefined && (lowerIsBetter ? change <= 0 : change >= 0);
   return (
@@ -65,14 +73,14 @@ export function Kpi({
         <p className={`ana-delta ${change === null ? 'is-flat' : good ? 'is-good' : 'is-bad'}`}>
           {change === null ? (
             before === 0 && now ? (
-              'Mới so với kỳ trước'
+              `Mới, ${compared} chưa có`
             ) : (
-              'Kỳ trước chưa có số liệu'
+              `Chưa có số liệu ${compared} để so`
             )
           ) : (
             <>
               <span aria-hidden="true">{change >= 0 ? '↑' : '↓'}</span>
-              {Math.abs(change).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}% so với kỳ trước
+              {Math.abs(change).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}% so với {compared}
             </>
           )}
         </p>
@@ -106,7 +114,7 @@ export function Donut({
   byAmount?: boolean;
   unit?: string;
 }) {
-  if (!slices.length) return <p className="ana-muted">Chưa có số liệu trong kỳ.</p>;
+  if (!slices.length) return <p className="ana-muted">Chưa có số liệu trong thời gian đã chọn.</p>;
   const values = slices.map((slice) => (byAmount ? (slice.amountVnd ?? 0) : slice.value));
   const total = values.reduce((a, b) => a + b, 0);
   const options: ApexOptions = {
@@ -151,7 +159,7 @@ export function Bars({
   byAmount?: boolean;
   unit?: string;
 }) {
-  if (!slices.length) return <p className="ana-muted">Chưa có số liệu trong kỳ.</p>;
+  if (!slices.length) return <p className="ana-muted">Chưa có số liệu trong thời gian đã chọn.</p>;
   const values = slices.map((slice) => (byAmount ? (slice.amountVnd ?? 0) : slice.value));
   const top = Math.max(...values, 1);
   return (
@@ -204,7 +212,6 @@ export function SeriesChart({
   format,
   formatRight,
   height = 280,
-  stacked,
   horizontal,
 }: {
   categories: string[];
@@ -212,11 +219,10 @@ export function SeriesChart({
   format: (value: number) => string;
   formatRight?: (value: number) => string;
   height?: number;
-  stacked?: boolean;
   horizontal?: boolean;
 }) {
   if (!series.some((item) => item.data.some((value) => value)))
-    return <p className="ana-muted">Chưa có số liệu trong kỳ.</p>;
+    return <p className="ana-muted">Chưa có số liệu trong thời gian đã chọn.</p>;
   const right = series.some((item) => item.right);
   // Bar charts draw every category label: keep about ten so they never run into each other (the tooltip names all).
   const step = horizontal ? 1 : Math.max(1, Math.ceil(categories.length / 10));
@@ -224,7 +230,8 @@ export function SeriesChart({
   const leftName = series.find((item) => !item.right)?.name;
   const rightName = series.find((item) => item.right)?.name;
   const options: ApexOptions = {
-    chart: { ...BASE, stacked },
+    // Bars are drawn side by side and without animation: stacked or animated bars render upside down in Safari.
+    chart: { ...BASE, animations: { enabled: !series.some((item) => item.type === 'bar') } },
     colors: series.map((item) => item.color),
     stroke: {
       curve: 'smooth',
@@ -294,7 +301,11 @@ export function SeriesChart({
         height={height}
         width="100%"
         options={options}
-        series={series.map((item) => ({ name: item.name, type: item.type ?? 'line', data: item.data }))}
+        series={series.map((item) =>
+          series.every((other) => other.type === 'bar')
+            ? { name: item.name, data: item.data }
+            : { name: item.name, type: item.type ?? 'line', data: item.data },
+        )}
       />
     </div>
   );
@@ -346,7 +357,7 @@ export function Gauge({
 // Areas sized by value: where the money comes from at a glance.
 export function Treemap({ slices, format }: { slices: Slice[]; format: (value: number) => string }) {
   const data = slices.filter((slice) => (slice.amountVnd ?? 0) > 0);
-  if (!data.length) return <p className="ana-muted">Chưa có số liệu trong kỳ.</p>;
+  if (!data.length) return <p className="ana-muted">Chưa có số liệu trong thời gian đã chọn.</p>;
   const options: ApexOptions = {
     chart: BASE,
     colors: PALETTE,
@@ -376,7 +387,7 @@ export function InterestMap({
 }: {
   points: { name: string; views: number; units: number; cartAdds: number; stock: number }[];
 }) {
-  if (!points.length) return <p className="ana-muted">Chưa có lượt xem hay đơn trong kỳ.</p>;
+  if (!points.length) return <p className="ana-muted">Chưa có lượt xem hay đơn trong thời gian đã chọn.</p>;
   const group = (inStock: boolean) =>
     points
       .filter((point) => point.stock > 0 === inStock)

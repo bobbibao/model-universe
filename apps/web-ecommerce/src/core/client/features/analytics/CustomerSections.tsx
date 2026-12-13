@@ -59,7 +59,7 @@ export function CustomerSummary({
     crm.interested.length && {
       tone: 'warn',
       title: `${count(crm.interested.length)} khách đang quan tâm, chưa mua`,
-      text: 'Đã xem, thêm giỏ hoặc thả tim trong kỳ. Nhắn tư vấn hoặc gửi mã ưu đãi cho mẫu họ xem.',
+      text: 'Đã xem, thêm giỏ hoặc thả tim gần đây. Nhắn tư vấn hoặc gửi mã ưu đãi cho mẫu họ xem.',
     },
     crm.slipping.length && {
       tone: 'warn',
@@ -89,8 +89,8 @@ export function CustomerSummary({
         <Kpi
           label="Tổng tài khoản"
           value={count(crm.accounts)}
-          sub={`${count(crm.activeInPeriod)} khách hoạt động trong kỳ`}
-          hint="Tài khoản khách tạo tới cuối kỳ"
+          sub={`${count(crm.activeInPeriod)} khách hoạt động trong thời gian đã chọn`}
+          hint="Tài khoản khách tạo tới ngày cuối đã chọn"
         />
         <Kpi
           label="Đã từng mua"
@@ -126,7 +126,10 @@ export function CustomerSummary({
       )}
 
       <section className="ana-grid-2">
-        <Card title="Phân khúc khách hàng" note="Theo lần mua gần nhất và lần ghé shop gần nhất, tính tới cuối kỳ">
+        <Card
+          title="Phân khúc khách hàng"
+          note="Theo lần mua gần nhất và lần ghé shop gần nhất, tính tới ngày cuối đã chọn"
+        >
           <ul className="ana-segments">
             {SEGMENTS.map((segment) => {
               const slice = crm.segments.find((item) => item.label === segment.label);
@@ -145,7 +148,7 @@ export function CustomerSummary({
         </Card>
         <Card
           title="Hạng thành viên"
-          note={`${count(points.earned)} điểm được cộng, ${count(points.used)} điểm đã dùng trong kỳ · ${count(points.outstanding)} điểm khách đang giữ`}
+          note={`${count(points.earned)} điểm được cộng, ${count(points.used)} điểm đã dùng trong thời gian đã chọn · ${count(points.outstanding)} điểm khách đang giữ`}
         >
           <Bars slices={crm.tiers} format={count} unit="khách" />
         </Card>
@@ -153,7 +156,7 @@ export function CustomerSummary({
 
       <Card
         title="Khách đang quan tâm nhưng chưa mua"
-        note="Có xem, thêm giỏ hoặc thả tim trong kỳ mà chưa đặt đơn nào trong kỳ. Ưu tiên người thêm giỏ nhiều."
+        note="Có xem, thêm giỏ hoặc thả tim trong thời gian đã chọn mà chưa đặt đơn nào. Ưu tiên người thêm giỏ nhiều."
       >
         {crm.interested.length ? (
           <div className="ana-table-wrap">
@@ -189,7 +192,7 @@ export function CustomerSummary({
             </table>
           </div>
         ) : (
-          <p className="ana-muted">Không có khách nào xem mà chưa mua trong kỳ.</p>
+          <p className="ana-muted">Không có khách nào xem mà chưa mua trong thời gian này.</p>
         )}
       </Card>
 
@@ -256,7 +259,7 @@ export function CustomerDeepDive({
   return (
     <>
       <section className="ana-grid-2">
-        <Card title="Khách theo tổng đã chi" note="Khách đã mua, theo tổng tiền hàng từ trước tới cuối kỳ">
+        <Card title="Khách theo tổng đã chi" note="Khách đã mua, theo tổng tiền hàng từ trước tới ngày cuối đã chọn">
           <Bars slices={crm.spendBands} format={count} unit="khách" />
         </Card>
         <Card title="Số đơn mỗi khách" note="Bao nhiêu khách mua 1 lần, bao nhiêu khách quay lại">
@@ -353,7 +356,7 @@ const COLUMNS: { key: SortKey; label: string }[] = [
   { key: 'orders', label: 'Đơn' },
   { key: 'spentVnd', label: 'Đã chi' },
   { key: 'aovVnd', label: 'TB/đơn' },
-  { key: 'periodSpentVnd', label: 'Chi trong kỳ' },
+  { key: 'periodSpentVnd', label: 'Chi trong thời gian đã chọn' },
   { key: 'daysSinceOrder', label: 'Đơn gần nhất' },
   { key: 'views', label: 'Xem' },
   { key: 'cartAdds', label: 'Thêm giỏ' },
@@ -415,7 +418,7 @@ function CustomerDirectory({ report, money, count }: { report: AnalyticsReport }
   return (
     <Card
       title="Danh sách khách hàng"
-      note={`${count(rows.length)}/${count(report.customers.profiles.length)} khách · Bấm tên cột để sắp xếp. Số lượt xem, thêm giỏ và chi trong kỳ tính theo kỳ đang chọn.`}
+      note={`${count(rows.length)}/${count(report.customers.profiles.length)} khách · Bấm tên cột để sắp xếp. Lượt xem, thêm giỏ và cột chi trong thời gian đã chọn chỉ tính những ngày đang xem.`}
     >
       <div className="ana-directory-tools">
         <div className="ana-chips" role="group" aria-label="Lọc theo phân khúc">

@@ -11,7 +11,7 @@ import {
 } from '@/shared/analytics';
 
 export const SEGMENTS: { id: CustomerSegment; label: string; hint: string }[] = [
-  { id: 'new', label: 'Khách mới', hint: 'Mua đơn đầu tiên trong kỳ' },
+  { id: 'new', label: 'Khách mới', hint: 'Mua đơn đầu tiên trong thời gian đã chọn' },
   { id: 'active', label: 'Đang mua', hint: 'Có đơn trong 90 ngày gần nhất' },
   { id: 'atRisk', label: 'Có nguy cơ rời', hint: '91–180 ngày chưa mua lại' },
   { id: 'lapsed', label: 'Lâu không mua', hint: 'Hơn 180 ngày chưa mua lại' },

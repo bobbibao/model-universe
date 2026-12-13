@@ -1,6 +1,7 @@
 import { downloadWorkbook, type CellValue, type SheetSpec } from '@/shared/client/utils/workbook';
 import { changePercent, sharePercent, type AnalyticsReport, type Slice } from '@/shared/analytics';
 import { deriveCustomers, segmentLabel, tierLabel } from './customerInsights';
+import { previousName } from './parts';
 
 const WEEKDAYS = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'];
 const dmy = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(0, 4)}`;
@@ -11,9 +12,11 @@ const round1 = (value: number | null) => (value === null ? null : Math.round(val
 export function exportAnalytics(report: AnalyticsReport, label: (value: string) => string) {
   const c = report.current,
     p = report.previous;
-  const subtitle = `Kỳ ${dmy(report.from)} – ${dmy(report.to)} · so với ${dmy(report.previousFrom)} – ${dmy(
+  const compared = previousName(report.days);
+  const capitalized = compared.charAt(0).toUpperCase() + compared.slice(1);
+  const subtitle = `Từ ${dmy(report.from)} đến ${dmy(report.to)} · so sánh với ${compared} (${dmy(report.previousFrom)} – ${dmy(
     report.previousTo,
-  )} · tạo lúc ${new Date(report.generatedAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}`;
+  )}) · tạo lúc ${new Date(report.generatedAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}`;
   const kpi = (name: string, now: number | null, before: number | null, format: 'vnd' | 'int') => ({
     row: [name, now, before, round1(changePercent(now, before))] as CellValue[],
     format,
@@ -99,8 +102,8 @@ export function exportAnalytics(report: AnalyticsReport, label: (value: string) 
           title: format === 'vnd' ? 'Tiền (₫)' : 'Số lượng',
           columns: [
             { header: 'Chỉ số', width: 32 },
-            { header: 'Kỳ này', format, width: 18 },
-            { header: 'Kỳ trước', format, width: 18 },
+            { header: 'Thời gian đã chọn', format, width: 18 },
+            { header: capitalized, format, width: 18 },
             { header: 'Thay đổi (%)', format: 'pct' as const, width: 14 },
           ],
           rows: kpis.filter((item) => item.format === format).map((item) => item.row),
@@ -311,7 +314,7 @@ export function exportAnalytics(report: AnalyticsReport, label: (value: string) 
         slices(report.products.stockByCategory, 'Tồn kho theo nhóm (số chiếc, giá trị theo giá nhập)'),
         slices(report.products.categoryProfit, 'Lãi gộp theo nhóm (mẫu có giá nhập)'),
         {
-          title: 'Bản đồ quan tâm: xem, thêm giỏ và bán trong kỳ',
+          title: 'Bản đồ quan tâm: xem, thêm giỏ và bán trong thời gian đã chọn',
           columns: [
             { header: 'Mẫu', width: 48 },
             { header: 'Lượt xem', format: 'int' },
@@ -368,7 +371,7 @@ export function exportAnalytics(report: AnalyticsReport, label: (value: string) 
     {
       name: 'Phân tích khách',
       title: 'Phân tích khách hàng',
-      subtitle: `${subtitle} · số trọn đời tính tới cuối kỳ`,
+      subtitle: `${subtitle} · số trọn đời tính tới ngày cuối đã chọn`,
       tables: [
         {
           title: 'Toàn bộ khách hàng',
@@ -378,7 +381,7 @@ export function exportAnalytics(report: AnalyticsReport, label: (value: string) 
           ],
           rows: [
             ['Tổng tài khoản', crm.accounts],
-            ['Khách hoạt động trong kỳ', crm.activeInPeriod],
+            ['Khách hoạt động trong thời gian đã chọn', crm.activeInPeriod],
             ['Đã từng mua', crm.buyers],
             ['Chưa từng mua', crm.neverBought],
             ['Mua từ 2 lần', crm.repeatBuyers],
@@ -388,8 +391,8 @@ export function exportAnalytics(report: AnalyticsReport, label: (value: string) 
             ['Số ngày từ tạo tài khoản tới đơn đầu (trung vị)', round1(crm.daysToFirstOrder)],
             ['Lượt xem trung bình mỗi khách hoạt động', round1(crm.viewsPerActive)],
             ['Khách có số điện thoại', crm.withPhone],
-            ['Điểm được cộng trong kỳ', report.customers.points.earned],
-            ['Điểm đã dùng trong kỳ', report.customers.points.used],
+            ['Điểm được cộng', report.customers.points.earned],
+            ['Điểm đã dùng', report.customers.points.used],
             ['Điểm khách đang giữ', report.customers.points.outstanding],
           ],
         },
@@ -435,7 +438,7 @@ export function exportAnalytics(report: AnalyticsReport, label: (value: string) 
           ]),
         },
         {
-          title: 'Khách đang quan tâm nhưng chưa mua trong kỳ',
+          title: 'Khách đang quan tâm nhưng chưa mua trong thời gian đã chọn',
           columns: [
             { header: 'Khách', width: 26 },
             { header: 'Điện thoại', width: 14 },
@@ -473,7 +476,7 @@ export function exportAnalytics(report: AnalyticsReport, label: (value: string) 
     {
       name: 'Danh sách khách',
       title: 'Danh sách khách hàng',
-      subtitle: `${subtitle} · cột "trong kỳ" theo kỳ đã chọn, các cột khác tính trọn đời tới cuối kỳ`,
+      subtitle: `${subtitle} · các cột có chữ "đã chọn" chỉ tính thời gian đã chọn, các cột khác tính từ trước tới ngày cuối đã chọn`,
       tables: [
         {
           columns: [
@@ -495,12 +498,12 @@ export function exportAnalytics(report: AnalyticsReport, label: (value: string) 
             { header: 'Đơn đầu', format: 'datetime', width: 18 },
             { header: 'Đơn gần nhất', format: 'datetime', width: 18 },
             { header: 'Số ngày từ đơn gần nhất', format: 'int' },
-            { header: 'Đơn trong kỳ', format: 'int' },
-            { header: 'Chi trong kỳ', format: 'vnd', width: 16 },
-            { header: 'Lượt ghé trong kỳ', format: 'int' },
-            { header: 'Lượt xem trong kỳ', format: 'int' },
-            { header: 'Thêm giỏ trong kỳ', format: 'int' },
-            { header: 'Tìm kiếm trong kỳ', format: 'int' },
+            { header: 'Đơn (đã chọn)', format: 'int' },
+            { header: 'Chi (đã chọn)', format: 'vnd', width: 16 },
+            { header: 'Lượt ghé (đã chọn)', format: 'int' },
+            { header: 'Lượt xem (đã chọn)', format: 'int' },
+            { header: 'Thêm giỏ (đã chọn)', format: 'int' },
+            { header: 'Tìm kiếm (đã chọn)', format: 'int' },
             { header: 'Thả tim', format: 'int' },
             { header: 'Chờ báo có hàng', format: 'int' },
             { header: 'Đánh giá', format: 'int' },
@@ -508,7 +511,7 @@ export function exportAnalytics(report: AnalyticsReport, label: (value: string) 
             { header: 'Lần cuối ghé', format: 'datetime', width: 18 },
             { header: 'Tỉnh/thành', width: 18 },
             { header: 'Nguồn đơn đầu', width: 16 },
-            { header: 'Mẫu đang để ý trong kỳ', width: 56 },
+            { header: 'Mẫu đang để ý (đã chọn)', width: 56 },
           ],
           rows: report.customers.profiles.map((item) => [
             item.userId,
@@ -598,9 +601,9 @@ export function exportAnalytics(report: AnalyticsReport, label: (value: string) 
             { header: 'Điểm', format: 'int' },
           ],
           rows: [
-            ['Được cộng trong kỳ', report.customers.points.earned],
-            ['Đã dùng trong kỳ', report.customers.points.used],
-            ['Đã trừ trên đơn trong kỳ', report.promotions.pointsRedeemed],
+            ['Được cộng', report.customers.points.earned],
+            ['Đã dùng', report.customers.points.used],
+            ['Đã trừ trên đơn', report.promotions.pointsRedeemed],
             ['Khách đang giữ', report.customers.points.outstanding],
           ],
         },
