@@ -19,10 +19,13 @@ import { heroProduct } from '@/core/client/features/home/heroProduct';
 import VoucherTicket from './VoucherTicket';
 
 // Up to three product photos on the right of a banner: one large, two stacked beside it; each opens its product.
+// Fewer photos (a shop with one or two kits in stock) fill the same frame: one alone, or two side by side.
 function Collage({ products, priority = false }: { products: ProductSummary[]; priority?: boolean }) {
+  const shown = products.slice(0, 3);
+  if (!shown.length) return null;
   return (
-    <div className="banner-collage">
-      {products.slice(0, 3).map((product, index) => (
+    <div className="banner-collage" data-count={shown.length}>
+      {shown.map((product, index) => (
         <Link key={product.id} href={productPath(product)} className={`banner-photo is-${index}`} title={product.name}>
           <ProductImage
             src={product.imageUrl}

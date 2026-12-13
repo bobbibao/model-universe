@@ -2178,6 +2178,23 @@
 .banner-photo.is-0 {
   grid-row: span 2;
 }
+.banner-collage[data-count='1'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* One kit alone is shown whole, not cropped to the wide frame. */
+.banner-collage[data-count='1'] .banner-photo img {
+  object-fit: contain;
+}
+/* No kit with a real photo in stock: the copy takes the whole banner. */
+.home-banner:not(:has(.banner-collage)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.banner-collage[data-count='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.banner-collage[data-count='2'] .banner-photo {
+  grid-row: span 2;
+}
 .banner-photo img {
   transition: transform 600ms var(--mu-ease);
 }
