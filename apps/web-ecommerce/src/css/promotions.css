@@ -935,6 +935,47 @@
 .member-card.tier-diamond {
   --tier: #8c96ff;
 }
+/* The tier skin (tier-pass.css): the tier's night colour and metal rim, the mascot in its foil, the logo as the medal. */
+.member-card[data-tier] {
+  isolation: isolate;
+  border: 1.5px solid transparent;
+  background:
+    radial-gradient(120% 90% at 85% 10%, var(--pass-glow), transparent 60%) padding-box,
+    linear-gradient(140deg, var(--pass-bg-1), var(--pass-bg-2)) padding-box,
+    var(--pass-rim) border-box;
+}
+.member-card[data-level='6'] {
+  animation: tier-pass-turn 8s linear infinite;
+}
+.member-card .tier-pass-art {
+  width: 44%;
+  height: 130%;
+  top: -15%;
+}
+.member-card[data-tier] .member-medal {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.06);
+}
+.member-medal .tier-foil-logo {
+  width: 36px;
+  height: 38px;
+}
+.member-card[data-tier] .member-card-head > span:nth-child(2) strong {
+  background: var(--pass-foil);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.member-card[data-tier] .member-track li.is-reached .member-track-dot {
+  background: var(--pass-foil);
+}
+.member-card[data-tier] .member-track-bar i {
+  background: var(--pass-foil);
+  box-shadow: 0 0 12px var(--pass-glow);
+}
 .member-card-head {
   display: grid;
   grid-template-columns: auto 1fr auto;

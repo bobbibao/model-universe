@@ -10,6 +10,7 @@ import Link from '@/i18n/navigation';
 import Api from '@/core/client/api/Api';
 import UserApi from '@/core/client/api/User';
 import AdminIcon from '@/components/Admin/AdminIcon';
+import TierPass from '@/components/TierPass';
 import SignOutButton from '@/components/StoreHeader/SignOutButton';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import { useCustomerAssistant } from '@/shared/client/providers/CustomerAssistantProvider';
@@ -147,21 +148,21 @@ function AccountWorkspace({ user }: { user: User }) {
           {(visited.includes('overview') || section === 'overview') && (
             <section hidden={section !== 'overview'} aria-labelledby="account-nav-overview" className="account-panel">
               <div className="account-overview-grid">
-                <article className="account-member-card">
-                  <div className="account-card-top">
-                    <span>Model Universe</span>
-                    <AdminIcon name="spark" size={26} />
-                  </div>
-                  <p>{t('memberPass')}</p>
-                  <h2>{overview ? tierNames(overview.balances.tier.name) : failed ? t('unavailable') : common('loading')}</h2>
-                  <strong className="account-pass-name">{fullName || user.email}</strong>
-                  <div className="account-card-bottom">
-                    <span>{t('collectorId', { id: user.id })}</span>
+                <TierPass
+                  tier={overview?.balances.tier.name ?? null}
+                  tierLabel={
+                    overview ? tierNames(overview.balances.tier.name) : failed ? t('unavailable') : common('loading')
+                  }
+                  kicker={t('memberPass')}
+                  wordmarkNote={t('passNote')}
+                  name={fullName || user.email}
+                  collectorId={t('collectorId', { id: String(user.id).padStart(4, '0') })}
+                  action={
                     <Link href={href('membership')} scroll={false}>
                       {t('manageMembership')} ↗
                     </Link>
-                  </div>
-                </article>
+                  }
+                />
                 <article className="account-card account-next-build">
                   <span className="account-icon">
                     <AdminIcon name="box" size={26} />

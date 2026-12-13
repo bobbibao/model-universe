@@ -3,8 +3,8 @@ export const adminNavigation = [
     name: 'overview',
     items: [
       { label: 'dashboard', route: '/admin/dashboard', icon: 'dashboard' },
-      { label: 'analytics', route: '/admin/analytics', icon: 'chart' },
-      { label: 'finance', route: '/admin/finance', icon: 'chart' },
+      { label: 'analytics', route: '/admin/analytics', icon: 'trend' },
+      { label: 'finance', route: '/admin/finance', icon: 'receipt' },
     ],
   },
   {

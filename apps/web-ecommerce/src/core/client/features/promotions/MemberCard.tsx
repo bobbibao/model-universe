@@ -7,6 +7,7 @@ import { LOYALTY_TIERS } from '@/shared/loyalty-rules';
 import { TIER_ORDER, spendForPoints } from '@/shared/promotions';
 import { RANK_BENEFITS, rankBenefitFor } from '@/shared/voucher-stack';
 import { formatVND } from '@/shared/server/utils/utils';
+import '@/css/tier-pass.css';
 
 export interface MemberSummary {
   tier: string;
@@ -62,10 +63,15 @@ export default function MemberCard({ member, compact = false }: { member: Member
   const firstRank = RANK_BENEFITS[0];
   const percent = (bps: number) => (bps / 100).toLocaleString(locale === 'en' ? 'en-GB' : 'vi-VN');
   return (
-    <article className={`member-card tier-${member.tier.toLowerCase()}${compact ? ' is-compact' : ''}`}>
+    <article
+      className={`member-card tier-${member.tier.toLowerCase()}${compact ? ' is-compact' : ''}`}
+      data-tier={member.tier}
+      data-level={index}
+    >
+      <span className="tier-pass-art" aria-hidden="true" />
       <header className="member-card-head">
         <span className="member-medal" aria-hidden="true">
-          <PromoIcon name="crown" size={22} />
+          <span className="tier-foil-logo" />
         </span>
         <span>
           <small>{t('tier')}</small>

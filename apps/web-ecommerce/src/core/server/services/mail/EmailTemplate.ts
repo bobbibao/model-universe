@@ -1,8 +1,8 @@
 /**
  * Model Universe - transactional email templates.
  *
- * One layout for every email: the shop's navy band with its logo, then a white card whose status hero (a coloured
- * circle with a check, a cross, an exclamation mark or an "i", a badge and the title) says at a glance what happened:
+ * One layout for every email: a slim navy band with the logo and the shop's name, then a white card whose status line (a
+ * small coloured mark with a check, a cross, an exclamation mark or an "i", a badge, then the title) says what happened:
  * green for success, blue for information and shipping, amber for something to do, red for cancelled or refused,
  * navy for account and security. Table-based and inline-styled for Gmail, Apple Mail and Outlook.
  */
@@ -101,43 +101,46 @@ export function wrapMasterEmailTemplate(opts: EmailBaseOptions): string {
 
   <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: ${GROUND};">
     <tr>
-      <td align="center" class="email-outer" style="padding: 32px 12px;">
+      <td align="center" class="email-outer" style="padding: 24px 12px;">
         <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" class="email-container" style="max-width: 600px; background-color: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid ${HAIRLINE};">
 
-          <!-- Brand band -->
+          <!-- Brand band: one compact row, the logo beside the shop's name and tagline -->
           <tr>
-            <td align="center" style="background-color: ${NAVY}; padding: 28px 24px 22px 24px;">
+            <td class="content-padding" style="background-color: ${NAVY}; padding: 14px 40px;">
               <a href="${baseUrl()}" target="_blank" style="text-decoration: none;">
-                <img src="${logoUrl()}" width="77" height="88" alt="Model Universe" style="display: block; width: 77px; height: 88px; margin: 0 auto; color: #ffffff; font-size: 18px; font-weight: 700;">
+                <table role="presentation" border="0" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td valign="middle" style="padding-right: 12px;">
+                      <img src="${logoUrl()}" width="42" height="48" alt="Model Universe" style="display: block; width: 42px; height: 48px; color: #ffffff; font-size: 14px; font-weight: 700;">
+                    </td>
+                    <td valign="middle">
+                      <div style="font-size: 15px; font-weight: 700; line-height: 1.2; letter-spacing: 1.5px; color: #ffffff;">MODEL UNIVERSE</div>
+                      <div style="margin-top: 2px; font-size: 11.5px; line-height: 1.4; color: #9fb3c8;">${SHOP_TAGLINE}</div>
+                    </td>
+                  </tr>
+                </table>
               </a>
-              <div style="margin-top: 10px; font-size: 12px; line-height: 1.4; color: #9fb3c8; letter-spacing: 0.2px;">${SHOP_TAGLINE}</div>
             </td>
           </tr>
-          <tr><td style="height: 4px; line-height: 4px; font-size: 0; background-color: ${tone.main};">&nbsp;</td></tr>
+          <tr><td style="height: 3px; line-height: 3px; font-size: 0; background-color: ${tone.main};">&nbsp;</td></tr>
 
-          <!-- Status hero -->
+          <!-- Status: a small coloured mark and the badge on one line, then the title -->
           <tr>
-            <td align="center" class="content-padding" style="padding: 36px 40px 8px 40px;">
-              <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin: 0 auto;">
+            <td class="content-padding" style="padding: 24px 40px 0 40px;">
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td align="center" valign="middle" width="64" height="64" style="width: 64px; height: 64px; border-radius: 32px; background-color: ${tone.soft};">
-                    <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin: 0 auto;">
-                      <tr>
-                        <td align="center" valign="middle" width="44" height="44" style="width: 44px; height: 44px; border-radius: 22px; background-color: ${tone.main}; color: #ffffff; font-family: Arial, Helvetica, sans-serif; font-size: 24px; font-weight: 700; line-height: 44px; text-align: center;">${tone.glyph}</td>
-                      </tr>
-                    </table>
-                  </td>
+                  <td align="center" valign="middle" width="26" height="26" style="width: 26px; height: 26px; border-radius: 13px; background-color: ${tone.main}; color: #ffffff; font-family: Arial, Helvetica, sans-serif; font-size: 14px; font-weight: 700; line-height: 26px; text-align: center;">${tone.glyph}</td>
+                  ${badge ? `<td valign="middle" style="padding-left: 10px;"><span style="display: inline-block; padding: 4px 10px; font-size: 12px; font-weight: 600; line-height: 1.3; color: ${tone.ink}; background-color: ${tone.soft}; border-radius: 999px;">${badge}</span></td>` : ''}
                 </tr>
               </table>
-              ${badge ? `<div style="margin-top: 16px;"><span style="display: inline-block; padding: 5px 12px; font-size: 12px; font-weight: 600; line-height: 1.3; color: ${tone.ink}; background-color: ${tone.soft}; border-radius: 999px;">${badge}</span></div>` : ''}
-              <h1 style="margin: 14px 0 0 0; font-size: 23px; font-weight: 700; line-height: 1.35; color: ${NAVY};">${title}</h1>
-              ${subtitle ? `<p style="margin: 10px 0 0 0; font-size: 15px; line-height: 1.6; color: #52606d;">${subtitle}</p>` : ''}
+              <h1 style="margin: 12px 0 0 0; font-size: 21px; font-weight: 700; line-height: 1.35; color: ${NAVY};">${title}</h1>
+              ${subtitle ? `<p style="margin: 6px 0 0 0; font-size: 15px; line-height: 1.6; color: #52606d;">${subtitle}</p>` : ''}
             </td>
           </tr>
 
           <!-- Content -->
           <tr>
-            <td class="content-padding" style="padding: 24px 40px 8px 40px; font-size: 14px; line-height: 1.6; color: ${INK};">
+            <td class="content-padding" style="padding: 18px 40px 4px 40px; font-size: 14px; line-height: 1.6; color: ${INK};">
               ${contentHtml}
 
               ${actionButton ? `
