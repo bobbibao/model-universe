@@ -37,6 +37,7 @@ type Quote = {
   lead?: boolean;
   isNew?: boolean;
   snapshot?: boolean;
+  detail?: string;
 };
 
 // Percentage change against the prior period of the same length; null when there is nothing to compare with.
@@ -96,9 +97,8 @@ export default function MarketTape({
           {
             // Orders and the units in them: "5 orders" alone hides how much stock went out.
             label: en ? 'Delivered' : 'Đã giao',
-            value: en
-              ? `${current.orders.toLocaleString(locale)} orders · ${current.soldUnits.toLocaleString(locale)} items`
-              : `${current.orders.toLocaleString(locale)} đơn · ${current.soldUnits.toLocaleString(locale)} sản phẩm`,
+            value: `${current.orders.toLocaleString(locale)} ${en ? 'orders' : 'đơn'}`,
+            detail: `${current.soldUnits.toLocaleString(locale)} ${en ? 'items went out' : 'sản phẩm đã ra khỏi kho'}`,
             change: changeOf(current.orders, previous.orders),
             isNew: previous.orders === 0 && current.orders > 0,
           },
@@ -190,6 +190,7 @@ export default function MarketTape({
                 <div key={quote.label} className={quote.lead ? 'is-lead' : ''}>
                   <dt>{quote.label}</dt>
                   <dd className="market-tape-value">{quote.value}</dd>
+                  {quote.detail && <dd className="market-tape-detail">{quote.detail}</dd>}
                   {quote.snapshot ? (
                     <dd className="market-tape-change">
                       <span>{en ? 'Right now' : 'Hiện tại'}</span>

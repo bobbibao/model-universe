@@ -157,6 +157,12 @@
   font-size: 24px;
   color: var(--tape-gold);
 }
+.market-tape-detail {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tape-gold);
+}
 .market-tape-change {
   display: flex;
   align-items: baseline;
