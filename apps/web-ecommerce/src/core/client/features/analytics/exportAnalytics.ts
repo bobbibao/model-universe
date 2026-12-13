@@ -2,6 +2,7 @@ import { downloadWorkbook, type CellValue, type SheetSpec } from '@/shared/clien
 import { changePercent, sharePercent, type AnalyticsReport, type Slice } from '@/shared/analytics';
 import { deriveCustomers, segmentLabel, tierLabel } from './customerInsights';
 
+const WEEKDAYS = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'];
 const dmy = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(0, 4)}`;
 const round1 = (value: number | null) => (value === null ? null : Math.round(value * 10) / 10);
 
@@ -154,21 +155,94 @@ export function exportAnalytics(report: AnalyticsReport, label: (value: string) 
             { header: 'Đơn', format: 'int' },
             { header: 'Sản phẩm', format: 'int' },
             { header: 'Lượt ghé', format: 'int' },
+            { header: 'Giá niêm yết', format: 'vnd', width: 18 },
+            { header: 'Giảm giá', format: 'vnd', width: 16 },
+            { header: 'Hỗ trợ phí giao', format: 'vnd', width: 16 },
+            { header: 'Đơn huỷ', format: 'int' },
+            { header: 'Khách mua', format: 'int' },
+            { header: 'Lượt xem mẫu', format: 'int' },
+            { header: 'Thêm giỏ', format: 'int' },
+            { header: 'Tài khoản mới', format: 'int' },
+            { header: 'Doanh thu luỹ kế', format: 'vnd', width: 18 },
           ],
-          rows: report.series.map((point) => [
+          rows: report.series.map((point, index) => [
             point.key.length === 10 ? dmy(point.key) : `${point.key.slice(5)}/${point.key.slice(0, 4)}`,
             point.netSalesVnd,
             point.orders,
             point.units,
             point.visitors,
+            point.grossSalesVnd,
+            point.discountVnd,
+            point.shippingDiscountVnd,
+            point.cancelledOrders,
+            point.buyers,
+            point.productViews,
+            point.cartAdds,
+            point.newAccounts,
+            report.series.slice(0, index + 1).reduce((sum, item) => sum + item.netSalesVnd, 0),
           ]),
           total: [
             'Tổng',
-            report.series.reduce((sum, point) => sum + point.netSalesVnd, 0),
-            report.series.reduce((sum, point) => sum + point.orders, 0),
-            report.series.reduce((sum, point) => sum + point.units, 0),
-            report.series.reduce((sum, point) => sum + point.visitors, 0),
+            ...(
+              [
+                'netSalesVnd',
+                'orders',
+                'units',
+                'visitors',
+                'grossSalesVnd',
+                'discountVnd',
+                'shippingDiscountVnd',
+                'cancelledOrders',
+                'buyers',
+                'productViews',
+                'cartAdds',
+                'newAccounts',
+              ] as const
+            ).map((key) => report.series.reduce((sum, point) => sum + point[key], 0)),
+            null,
           ],
+        },
+      ],
+    },
+    {
+      name: 'Thời điểm & đơn',
+      title: 'Khi nào khách mua và đơn trông thế nào',
+      subtitle: `${subtitle} · giờ Việt Nam`,
+      tables: [
+        {
+          title: 'Theo thứ trong tuần',
+          columns: [
+            { header: 'Thứ', width: 14 },
+            { header: 'Đơn', format: 'int' },
+            { header: 'Sản phẩm', format: 'int' },
+            { header: 'Doanh thu thuần', format: 'vnd', width: 18 },
+          ],
+          rows: report.sales.byWeekday.map((slot, day) => [WEEKDAYS[day], slot.orders, slot.units, slot.netSalesVnd]),
+        },
+        {
+          title: 'Theo giờ trong ngày',
+          columns: [
+            { header: 'Giờ', width: 14 },
+            { header: 'Đơn', format: 'int' },
+            { header: 'Sản phẩm', format: 'int' },
+            { header: 'Doanh thu thuần', format: 'vnd', width: 18 },
+          ],
+          rows: report.sales.byHour.map((slot, hour) => [
+            `${hour}:00 – ${hour + 1}:00`,
+            slot.orders,
+            slot.units,
+            slot.netSalesVnd,
+          ]),
+        },
+        slices(report.sales.orderValueBands, 'Đơn theo giá trị', false),
+        slices(report.sales.itemsPerOrder, 'Số mẫu trong mỗi đơn', false),
+        {
+          title: 'Phí giao',
+          columns: [
+            { header: 'Chỉ số', width: 32 },
+            { header: 'Số tiền', format: 'vnd', width: 18 },
+          ],
+          rows: [['Phí giao thu của khách', report.sales.shippingFeeVnd]],
         },
       ],
     },
@@ -232,6 +306,28 @@ export function exportAnalytics(report: AnalyticsReport, label: (value: string) 
             ['Mẫu tồn lâu (> 60 ngày chưa bán)', report.products.stock.slowMovers],
           ],
           total: ['Vốn tồn kho (₫)', report.products.stock.valueAtCostVnd],
+        },
+        slices(report.products.stockAge, 'Tuổi hàng tồn (số mẫu còn hàng, giá trị theo giá nhập)', false),
+        slices(report.products.stockByCategory, 'Tồn kho theo nhóm (số chiếc, giá trị theo giá nhập)'),
+        slices(report.products.categoryProfit, 'Lãi gộp theo nhóm (mẫu có giá nhập)'),
+        {
+          title: 'Bản đồ quan tâm: xem, thêm giỏ và bán trong kỳ',
+          columns: [
+            { header: 'Mẫu', width: 48 },
+            { header: 'Lượt xem', format: 'int' },
+            { header: 'Thêm giỏ', format: 'int' },
+            { header: 'Đã bán', format: 'int' },
+            { header: 'Doanh thu thuần', format: 'vnd', width: 18 },
+            { header: 'Tồn kho', format: 'int' },
+          ],
+          rows: report.products.interestMap.map((item) => [
+            item.name,
+            item.views,
+            item.cartAdds,
+            item.units,
+            item.netSalesVnd,
+            item.stock,
+          ]),
         },
       ],
     },
@@ -473,6 +569,41 @@ export function exportAnalytics(report: AnalyticsReport, label: (value: string) 
           ],
           rows: report.promotions.codes.map((row) => [row.code, row.orders, row.discountVnd]),
         },
+        {
+          title: 'Đơn có ưu đãi và đơn trả giá gốc',
+          columns: [
+            { header: 'Nhóm', width: 24 },
+            { header: 'Số đơn', format: 'int' },
+            { header: 'Sản phẩm', format: 'int' },
+            { header: 'Doanh thu thuần', format: 'vnd', width: 18 },
+            { header: 'Giá trị đơn TB', format: 'vnd', width: 18 },
+          ],
+          rows: (
+            [
+              ['Có ưu đãi', report.promotions.withDiscount],
+              ['Giá gốc', report.promotions.withoutDiscount],
+            ] as const
+          ).map(([name, half]) => [
+            name,
+            half.orders,
+            half.units,
+            half.netSalesVnd,
+            half.orders ? Math.round(half.netSalesVnd / half.orders) : null,
+          ]),
+        },
+        {
+          title: 'Điểm thành viên',
+          columns: [
+            { header: 'Chỉ số', width: 32 },
+            { header: 'Điểm', format: 'int' },
+          ],
+          rows: [
+            ['Được cộng trong kỳ', report.customers.points.earned],
+            ['Đã dùng trong kỳ', report.customers.points.used],
+            ['Đã trừ trên đơn trong kỳ', report.promotions.pointsRedeemed],
+            ['Khách đang giữ', report.customers.points.outstanding],
+          ],
+        },
       ],
     },
     {
@@ -497,6 +628,16 @@ export function exportAnalytics(report: AnalyticsReport, label: (value: string) 
         slices(report.operations.channels, 'Kênh bán'),
         slices(report.operations.sources, 'Nguồn khách', false),
         slices(report.operations.cancelReasons, 'Lý do huỷ', false),
+        slices(report.operations.statuses, 'Trạng thái hiện tại của đơn', false),
+        slices(report.operations.paymentStatuses, 'Thanh toán', false),
+        slices(report.operations.shippingPayers, 'Ai trả phí giao', false),
+        slices(report.operations.confirmBands, 'Thời gian xác nhận đơn', false),
+        slices(report.operations.deliveryBands, 'Thời gian giao tới khách', false),
+        slices(
+          report.operations.returnStatuses.map((row) => ({ ...row, label: `return.${row.label}` })),
+          'Yêu cầu trả hàng',
+          false,
+        ),
         {
           title: 'Khách tìm gì nhiều nhất',
           columns: [

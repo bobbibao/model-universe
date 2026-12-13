@@ -35,6 +35,34 @@ export interface SeriesPoint {
   orders: number;
   units: number;
   visitors: number;
+  // Goods at list price, the order discount and the shipping support of the bucket's orders (not cancelled).
+  grossSalesVnd: number;
+  discountVnd: number;
+  shippingDiscountVnd: number;
+  // Orders created in the bucket that were later cancelled.
+  cancelledOrders: number;
+  buyers: number;
+  newAccounts: number;
+  productViews: number;
+  cartAdds: number;
+}
+
+// Orders, units and sales of one weekday (0 = Monday) or one hour of the day, Vietnam time.
+export interface TimeSlot {
+  orders: number;
+  units: number;
+  netSalesVnd: number;
+}
+
+// A product on the interest map: how much it was looked at against how much it sold in the period.
+export interface ProductPoint {
+  productId: number;
+  name: string;
+  views: number;
+  cartAdds: number;
+  units: number;
+  netSalesVnd: number;
+  stock: number;
 }
 
 export interface RankedProduct {
@@ -138,6 +166,14 @@ export interface AnalyticsReport {
   };
   // Orders per weekday (0 = Monday) and hour, Vietnam time.
   heatmap: number[][];
+  sales: {
+    byWeekday: TimeSlot[];
+    byHour: TimeSlot[];
+    // Orders by the value of their goods after discounts, and by the number of units in them.
+    orderValueBands: Slice[];
+    itemsPerOrder: Slice[];
+    shippingFeeVnd: number;
+  };
   products: {
     topBySales: RankedProduct[];
     viewedNotSold: RankedProduct[];
@@ -159,6 +195,12 @@ export interface AnalyticsReport {
     // Estimated gross profit of the period's sales at current purchase prices; `coveredUnits` of `units` have a price.
     profit: { netSalesVnd: number; costVnd: number; grossProfitVnd: number; coveredUnits: number; units: number };
     recommendations: { impressions: number; clicks: number; cartAdds: number };
+    // In-stock listings by days since they were listed (value at cost), and stock by category.
+    stockAge: Slice[];
+    stockByCategory: Slice[];
+    // Gross profit by category at current purchase prices (lines with a purchase price only).
+    categoryProfit: Slice[];
+    interestMap: ProductPoint[];
   };
   customers: {
     top: { userId: number; name: string; orders: number; spentVnd: number }[];
@@ -180,6 +222,9 @@ export interface AnalyticsReport {
     breakdown: Slice[];
     codes: { code: string; orders: number; discountVnd: number }[];
     pointsRedeemed: number;
+    // Orders that used any discount against orders that paid full price.
+    withDiscount: { orders: number; netSalesVnd: number; units: number };
+    withoutDiscount: { orders: number; netSalesVnd: number; units: number };
   };
   operations: {
     fulfillment: Slice[];
@@ -190,6 +235,14 @@ export interface AnalyticsReport {
     confirmHoursAverage: number | null;
     deliveryDaysAverage: number | null;
     returns: number;
+    // The current state of the period's orders (cancelled included).
+    statuses: Slice[];
+    paymentStatuses: Slice[];
+    shippingPayers: Slice[];
+    // Time to confirm (hours) and to deliver (days), in bands.
+    confirmBands: Slice[];
+    deliveryBands: Slice[];
+    returnStatuses: Slice[];
   };
   searches: { query: string; count: number }[];
 }

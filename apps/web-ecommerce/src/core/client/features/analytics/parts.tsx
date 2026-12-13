@@ -169,3 +169,338 @@ export function Bars({
     </ul>
   );
 }
+
+const AXIS = { colors: '#8a99a8' };
+const GRID = { borderColor: 'rgba(148,163,184,0.2)', strokeDashArray: 4 };
+const BASE = { toolbar: { show: false }, zoom: { enabled: false }, fontFamily: 'inherit', animations: { speed: 400 } };
+
+// A titled group of cards, so each subject reads as one block.
+export function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+  return (
+    <section className="ana-section">
+      <header>
+        <h2>{title}</h2>
+        {note && <p>{note}</p>}
+      </header>
+      <div className="ana-section-body">{children}</div>
+    </section>
+  );
+}
+
+export type ChartSeries = {
+  name: string;
+  data: number[];
+  type?: 'bar' | 'line' | 'area';
+  color: string;
+  // Series on the right axis (a second unit: orders against money).
+  right?: boolean;
+  dashed?: boolean;
+};
+
+// Bars, lines and areas over shared categories, with up to two value axes and an own legend.
+export function SeriesChart({
+  categories,
+  series,
+  format,
+  formatRight,
+  height = 280,
+  stacked,
+  horizontal,
+}: {
+  categories: string[];
+  series: ChartSeries[];
+  format: (value: number) => string;
+  formatRight?: (value: number) => string;
+  height?: number;
+  stacked?: boolean;
+  horizontal?: boolean;
+}) {
+  if (!series.some((item) => item.data.some((value) => value)))
+    return <p className="ana-muted">Chưa có số liệu trong kỳ.</p>;
+  const right = series.some((item) => item.right);
+  const leftName = series.find((item) => !item.right)?.name;
+  const rightName = series.find((item) => item.right)?.name;
+  const options: ApexOptions = {
+    chart: { ...BASE, stacked },
+    colors: series.map((item) => item.color),
+    stroke: {
+      curve: 'smooth',
+      width: series.map((item) => (item.type === 'bar' ? 0 : item.dashed ? 2 : 3)),
+      dashArray: series.map((item) => (item.dashed ? 5 : 0)),
+    },
+    fill: {
+      opacity: series.map((item) => (item.type === 'area' ? 0.18 : 1)),
+    },
+    plotOptions: { bar: { borderRadius: 4, columnWidth: '58%', barHeight: '62%', horizontal } },
+    dataLabels: { enabled: false },
+    legend: { show: false },
+    grid: GRID,
+    xaxis: {
+      categories,
+      tickAmount: horizontal ? undefined : Math.min(10, categories.length),
+      labels: {
+        rotate: 0,
+        hideOverlappingLabels: true,
+        style: AXIS,
+        formatter: horizontal ? (value: string) => format(Number(value)) : undefined,
+      },
+      axisBorder: { show: false },
+      axisTicks: { show: false },
+    },
+    yaxis: horizontal
+      ? { labels: { style: AXIS, maxWidth: 160 } }
+      : right
+        ? [
+            { seriesName: leftName, labels: { formatter: (v) => format(v), style: AXIS } },
+            ...series
+              .slice(1)
+              .map((item) =>
+                item.right
+                  ? {
+                      seriesName: rightName,
+                      opposite: true,
+                      labels: { formatter: (v: number) => (formatRight ?? format)(v), style: AXIS },
+                    }
+                  : { seriesName: leftName, show: false },
+              ),
+          ]
+        : { labels: { formatter: (v) => format(v), style: AXIS } },
+    tooltip: {
+      shared: true,
+      intersect: false,
+      y: series.map((item) => ({ formatter: (v: number) => (item.right ? (formatRight ?? format) : format)(v) })),
+    },
+  };
+  return (
+    <div className="ana-chart">
+      <ul className="ana-legend" aria-hidden="true">
+        {series.map((item) => (
+          <li key={item.name}>
+            <i
+              style={{
+                background: item.color,
+                height: item.type === 'bar' ? 10 : 3,
+                width: item.type === 'bar' ? 10 : 16,
+              }}
+            />
+            {item.name}
+          </li>
+        ))}
+      </ul>
+      <ApexChart
+        type={series.some((item) => item.type === 'bar') ? 'bar' : 'line'}
+        height={height}
+        width="100%"
+        options={options}
+        series={series.map((item) => ({ name: item.name, type: item.type ?? 'line', data: item.data }))}
+      />
+    </div>
+  );
+}
+
+// One rate out of 100 as a ring, with what it means under it.
+export function Gauge({
+  value,
+  label,
+  sub,
+  color,
+}: {
+  value: number | null;
+  label: string;
+  sub: string;
+  color: string;
+}) {
+  const options: ApexOptions = {
+    chart: { ...BASE, sparkline: { enabled: true } },
+    colors: [color],
+    plotOptions: {
+      radialBar: {
+        hollow: { size: '62%' },
+        track: { background: 'rgba(148,163,184,0.18)' },
+        dataLabels: {
+          name: { show: false },
+          value: {
+            offsetY: 6,
+            fontSize: '20px',
+            fontWeight: 600,
+            formatter: () => (value === null ? '—' : `${value.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`),
+          },
+        },
+      },
+    },
+    stroke: { lineCap: 'round' },
+  };
+  return (
+    <figure className="ana-gauge">
+      <ApexChart type="radialBar" height={150} options={options} series={[Math.max(0, Math.min(100, value ?? 0))]} />
+      <figcaption>
+        <b>{label}</b>
+        <small>{sub}</small>
+      </figcaption>
+    </figure>
+  );
+}
+
+// Areas sized by value: where the money comes from at a glance.
+export function Treemap({ slices, format }: { slices: Slice[]; format: (value: number) => string }) {
+  const data = slices.filter((slice) => (slice.amountVnd ?? 0) > 0);
+  if (!data.length) return <p className="ana-muted">Chưa có số liệu trong kỳ.</p>;
+  const options: ApexOptions = {
+    chart: BASE,
+    colors: PALETTE,
+    legend: { show: false },
+    plotOptions: { treemap: { distributed: true, enableShades: false } },
+    dataLabels: {
+      enabled: true,
+      style: { fontSize: '13px', fontWeight: 500 },
+      formatter: (text, op) => [String(text), format(op.value)] as unknown as string,
+    },
+    tooltip: { y: { formatter: (value) => format(value) } },
+  };
+  return (
+    <ApexChart
+      type="treemap"
+      height={300}
+      width="100%"
+      options={options}
+      series={[{ data: data.map((slice) => ({ x: slice.label, y: slice.amountVnd ?? 0 })) }]}
+    />
+  );
+}
+
+// Each point a product: views across, units sold up, bubble size the cart adds.
+export function InterestMap({
+  points,
+}: {
+  points: { name: string; views: number; units: number; cartAdds: number; stock: number }[];
+}) {
+  if (!points.length) return <p className="ana-muted">Chưa có lượt xem hay đơn trong kỳ.</p>;
+  const group = (inStock: boolean) =>
+    points
+      .filter((point) => point.stock > 0 === inStock)
+      .map((point) => ({ x: point.views, y: point.units, z: Math.max(1, point.cartAdds), name: point.name }));
+  const options: ApexOptions = {
+    chart: BASE,
+    colors: ['#1f9d6b', '#94a3b8'],
+    legend: { show: false },
+    dataLabels: { enabled: false },
+    fill: { opacity: 0.7 },
+    grid: GRID,
+    plotOptions: { bubble: { minBubbleRadius: 5, maxBubbleRadius: 22 } },
+    xaxis: {
+      type: 'numeric',
+      title: { text: 'Lượt xem', style: { color: '#8a99a8', fontWeight: 400 } },
+      labels: { style: AXIS, formatter: (value) => String(Math.round(Number(value))) },
+      tickAmount: 6,
+    },
+    yaxis: {
+      title: { text: 'Đã bán', style: { color: '#8a99a8', fontWeight: 400 } },
+      labels: { style: AXIS, formatter: (value) => String(Math.round(value)) },
+      min: 0,
+      forceNiceScale: true,
+    },
+    tooltip: {
+      custom: ({ seriesIndex, dataPointIndex, w }) => {
+        const point = w.config.series[seriesIndex].data[dataPointIndex] as {
+          x: number;
+          y: number;
+          z: number;
+          name: string;
+        };
+        const safe = point.name.replace(/[<>&]/g, '');
+        return `<div class="ana-tip"><b>${safe}</b><span>${point.x} lượt xem · ${point.y} đã bán · ${point.z} thêm giỏ</span></div>`;
+      },
+    },
+  };
+  return (
+    <div className="ana-chart">
+      <ul className="ana-legend" aria-hidden="true">
+        <li>
+          <i style={{ background: '#1f9d6b', width: 10, height: 10, borderRadius: 5 }} />
+          Còn hàng
+        </li>
+        <li>
+          <i style={{ background: '#94a3b8', width: 10, height: 10, borderRadius: 5 }} />
+          Hết hàng
+        </li>
+      </ul>
+      <ApexChart
+        type="bubble"
+        height={340}
+        width="100%"
+        options={options}
+        series={[
+          { name: 'Còn hàng', data: group(true) },
+          { name: 'Hết hàng', data: group(false) },
+        ]}
+      />
+    </div>
+  );
+}
+
+// From the list price to what is kept: each step a bar, deductions in red.
+export function Waterfall({
+  steps,
+  money,
+}: {
+  steps: { label: string; value: number | null; kind: 'total' | 'minus' | 'result' }[];
+  money: (value: number | null | undefined) => string;
+}) {
+  const top = Math.max(...steps.map((step) => Math.abs(step.value ?? 0)), 1);
+  return (
+    <ul className="ana-waterfall">
+      {steps.map((step) => (
+        <li key={step.label} className={`is-${step.kind}`}>
+          <span>{step.label}</span>
+          <b>
+            {step.kind === 'minus' && step.value ? '−' : ''}
+            {money(step.value)}
+          </b>
+          <i style={{ width: `${Math.max(1, (Math.abs(step.value ?? 0) / top) * 100)}%` }} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// Two halves side by side (with discounts against full price): each figure as paired bars.
+export function Compare({
+  left,
+  right,
+  rows,
+}: {
+  left: string;
+  right: string;
+  rows: { label: string; a: number; b: number; format: (value: number) => string }[];
+}) {
+  return (
+    <div className="ana-compare">
+      <ul className="ana-legend" aria-hidden="true">
+        <li>
+          <i style={{ background: '#1f9d6b', width: 10, height: 10 }} />
+          {left}
+        </li>
+        <li>
+          <i style={{ background: '#94a3b8', width: 10, height: 10 }} />
+          {right}
+        </li>
+      </ul>
+      {rows.map((row) => {
+        const top = Math.max(row.a, row.b, 1);
+        return (
+          <div key={row.label} className="ana-compare-row">
+            <span>{row.label}</span>
+            <div>
+              <i className="is-a" style={{ width: `${(row.a / top) * 100}%` }} />
+              <b>{row.format(row.a)}</b>
+            </div>
+            <div>
+              <i className="is-b" style={{ width: `${(row.b / top) * 100}%` }} />
+              <b>{row.format(row.b)}</b>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

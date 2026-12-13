@@ -704,6 +704,7 @@ li:first-child > .ana-rank-no {
 }
 .ana-legend {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 16px;
   font-size: 13px;
@@ -860,5 +861,173 @@ li:first-child > .ana-rank-no {
   }
   .ana-segments li > small {
     display: none;
+  }
+}
+
+/* Groups: a heading over each subject, its cards under it. */
+.ana-section {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.ana-section + .ana-section,
+.ana-insights + .ana-section {
+  margin-top: 12px;
+}
+.ana-section > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--ana-line);
+}
+.ana-section > header h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+.ana-section > header p {
+  font-size: 13px;
+  color: var(--ana-ink-3);
+}
+.ana-section-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.ana-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.ana-grid-3 .ana-donut {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Health rings. */
+.ana-gauges {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+.ana-gauge {
+  display: grid;
+  justify-items: center;
+  padding: 12px 8px 16px;
+  border-radius: 16px;
+  background: var(--ana-card);
+  border: 1px solid var(--ana-line);
+  text-align: center;
+}
+.ana-gauge figcaption b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ana-gauge figcaption small {
+  font-size: 12px;
+  color: var(--ana-ink-3);
+}
+
+/* From list price to profit. */
+.ana-waterfall {
+  display: grid;
+  gap: 12px;
+}
+.ana-waterfall li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  font-size: 14px;
+}
+.ana-waterfall li i {
+  grid-column: 1 / -1;
+  height: 10px;
+  border-radius: 6px;
+  background: var(--ana-ink);
+}
+.ana-waterfall .is-minus {
+  color: var(--ana-ink-2);
+}
+.ana-waterfall .is-minus b {
+  color: var(--ana-bad);
+}
+.ana-waterfall .is-minus i {
+  background: var(--ana-bad);
+  opacity: 0.55;
+}
+.ana-waterfall .is-result b {
+  font-weight: 600;
+}
+.ana-waterfall .is-result i {
+  background: var(--ana-accent);
+}
+
+/* Two halves compared, figure by figure. */
+.ana-compare {
+  display: grid;
+  gap: 14px;
+}
+.ana-compare .ana-legend {
+  justify-content: flex-start;
+}
+.ana-compare-row {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+.ana-compare-row > span {
+  color: var(--ana-ink-2);
+}
+.ana-compare-row > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.ana-compare-row i {
+  height: 8px;
+  min-width: 2px;
+  border-radius: 6px;
+}
+.ana-compare-row .is-a {
+  background: var(--ana-accent);
+}
+.ana-compare-row .is-b {
+  background: #94a3b8;
+}
+.ana-compare-row b {
+  font-size: 13px;
+  font-weight: 500;
+}
+.ana-tip {
+  display: grid;
+  gap: 2px;
+  max-width: 280px;
+  padding: 8px 10px;
+  font-size: 12px;
+  white-space: normal;
+}
+.ana-tip span {
+  color: #627d98;
+}
+.ana-big + .ana-funnel {
+  margin-top: 12px;
+}
+
+@media (max-width: 1100px) {
+  .ana-gauges {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ana-grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .ana-gauges {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ana-section > header h2 {
+    font-size: 16px;
   }
 }

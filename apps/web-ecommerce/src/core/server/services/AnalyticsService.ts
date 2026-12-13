@@ -15,6 +15,7 @@ import {
   type RankedProduct,
   type SeriesPoint,
   type Slice,
+  type TimeSlot,
 } from '../../../shared/analytics';
 
 const TZ = 'Asia/Ho_Chi_Minh';
@@ -46,6 +47,13 @@ const whole = (value: unknown) => Math.round(num(value));
 // "Thành phố Hồ Chí Minh" and "Hồ Chí Minh" are one province.
 const provinceName = (value: unknown) =>
   typeof value === 'string' && value.trim() ? value.trim().replace(/^(Thành phố|TP\.?|Tỉnh)\s+/i, '') : null;
+// Slices whose labels carry a sort prefix ("2|1 – 2 triệu"), in that order, without it.
+const banded = (rows: Row[]): Slice[] =>
+  rows.map((row) => ({
+    label: String(row.label).replace(/^\d+\|/, ''),
+    value: whole(row.value),
+    amountVnd: whole(row.amount),
+  }));
 const iso = (value: unknown) => (value === null || value === undefined ? null : new Date(String(value)).toISOString());
 const text = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 
@@ -100,6 +108,7 @@ export default class AnalyticsService {
         previousSeries,
         funnel: await this.funnel(current, now, t),
         heatmap: await this.heatmap(current, t),
+        sales: await this.sales(current, t),
         products: await this.products(current, t),
         customers: await this.customers(current, t),
         promotions: await this.promotions(current, t),
@@ -182,10 +191,16 @@ export default class AnalyticsService {
   private async series(r: Range, keys: string[], granularity: Granularity, t: Transaction): Promise<SeriesPoint[]> {
     const bucket = (column: string) =>
       `to_char(${column} AT TIME ZONE :tz, '${granularity === 'day' ? 'YYYY-MM-DD' : 'YYYY-MM'}')`;
-    const [orders, units, visits] = await Promise.all([
+    const [orders, units, visits, accounts] = await Promise.all([
       this.query(
-        `SELECT ${bucket('o."createdAt"')} AS key, COUNT(*) AS orders, SUM(o.subtotal - o.discount) AS net
-           FROM "order" o WHERE ${LIVE} AND o."createdAt" >= :s AND o."createdAt" < :e GROUP BY 1`,
+        `SELECT ${bucket('o."createdAt"')} AS key, COUNT(*) FILTER (WHERE ${LIVE}) AS orders,
+                COALESCE(SUM(o.subtotal - o.discount) FILTER (WHERE ${LIVE}), 0) AS net,
+                COALESCE(SUM(o.subtotal) FILTER (WHERE ${LIVE}), 0) AS gross,
+                COALESCE(SUM(o.discount) FILTER (WHERE ${LIVE}), 0) AS discount,
+                COALESCE(SUM(o."shippingDiscountVnd") FILTER (WHERE ${LIVE}), 0) AS freeship,
+                COUNT(*) FILTER (WHERE o.status = 'CANCELLED') AS cancelled,
+                COUNT(DISTINCT o."userId") FILTER (WHERE ${LIVE}) AS buyers
+           FROM "order" o WHERE o."createdAt" >= :s AND o."createdAt" < :e GROUP BY 1`,
         r,
         t,
       ),
@@ -197,9 +212,20 @@ export default class AnalyticsService {
         t,
       ),
       this.query(
-        `SELECT ${bucket('"createdAt"')} AS key, COUNT(DISTINCT "sessionKey") AS visitors
-           FROM recommendation_event WHERE "eventType" IN ${VISIT_EVENTS} AND "createdAt" >= :s AND "createdAt" < :e
+        `SELECT ${bucket('"createdAt"')} AS key,
+                COUNT(DISTINCT "sessionKey") FILTER (WHERE "eventType" IN ${VISIT_EVENTS}) AS visitors,
+                COUNT(*) FILTER (WHERE "eventType" = 'product_view') AS views,
+                COUNT(*) FILTER (WHERE "eventType" = 'add_to_cart') AS carts
+           FROM recommendation_event
+          WHERE "eventType" IN ('product_view', 'category_view', 'search', 'add_to_cart')
+            AND "createdAt" >= :s AND "createdAt" < :e
           GROUP BY 1`,
+        r,
+        t,
+      ),
+      this.query(
+        `SELECT ${bucket('"createdAt"')} AS key, COUNT(*) AS accounts
+           FROM "user" WHERE role = 'USER' AND "createdAt" >= :s AND "createdAt" < :e GROUP BY 1`,
         r,
         t,
       ),
@@ -207,14 +233,81 @@ export default class AnalyticsService {
     const byKey = (rows: Row[]) => new Map(rows.map((row) => [String(row.key), row]));
     const o = byKey(orders),
       u = byKey(units),
-      v = byKey(visits);
+      v = byKey(visits),
+      a = byKey(accounts);
     return keys.map((key) => ({
       key,
       netSalesVnd: whole(o.get(key)?.net),
       orders: whole(o.get(key)?.orders),
       units: whole(u.get(key)?.units),
       visitors: whole(v.get(key)?.visitors),
+      grossSalesVnd: whole(o.get(key)?.gross),
+      discountVnd: whole(o.get(key)?.discount),
+      shippingDiscountVnd: whole(o.get(key)?.freeship),
+      cancelledOrders: whole(o.get(key)?.cancelled),
+      buyers: whole(o.get(key)?.buyers),
+      newAccounts: whole(a.get(key)?.accounts),
+      productViews: whole(v.get(key)?.views),
+      cartAdds: whole(v.get(key)?.carts),
     }));
+  }
+
+  // When and how people buy: weekdays, hours, order sizes and values.
+  private async sales(r: Range, t: Transaction): Promise<AnalyticsReport['sales']> {
+    const perOrder = `(SELECT o.id, o."createdAt", o.subtotal - o.discount AS net, o."shippingFee",
+                              (SELECT COALESCE(SUM(oi.quantity), 0) FROM order_item oi WHERE oi."orderId" = o.id) AS units
+                         FROM "order" o WHERE ${LIVE} AND o."createdAt" >= :s AND o."createdAt" < :e)`;
+    const [days, hours, values, sizes, [fees]] = await Promise.all([
+      this.query(
+        `SELECT EXTRACT(ISODOW FROM x."createdAt" AT TIME ZONE :tz)::int - 1 AS slot, COUNT(*) AS orders,
+                SUM(x.units) AS units, SUM(x.net) AS net
+           FROM ${perOrder} x GROUP BY 1`,
+        r,
+        t,
+      ),
+      this.query(
+        `SELECT EXTRACT(HOUR FROM x."createdAt" AT TIME ZONE :tz)::int AS slot, COUNT(*) AS orders,
+                SUM(x.units) AS units, SUM(x.net) AS net
+           FROM ${perOrder} x GROUP BY 1`,
+        r,
+        t,
+      ),
+      this.query(
+        `SELECT CASE WHEN x.net < 1000000 THEN '1|Dưới 1 triệu'
+                     WHEN x.net < 2000000 THEN '2|1 – 2 triệu'
+                     WHEN x.net < 3000000 THEN '3|2 – 3 triệu'
+                     WHEN x.net < 5000000 THEN '4|3 – 5 triệu'
+                     WHEN x.net < 10000000 THEN '5|5 – 10 triệu'
+                     ELSE '6|Từ 10 triệu' END AS label, COUNT(*) AS value, SUM(x.net) AS amount
+           FROM ${perOrder} x GROUP BY 1 ORDER BY 1`,
+        r,
+        t,
+      ),
+      this.query(
+        `SELECT CASE WHEN x.units >= 4 THEN '4|Từ 4 mẫu' ELSE x.units || '|' || x.units || ' mẫu' END AS label,
+                COUNT(*) AS value, SUM(x.net) AS amount
+           FROM ${perOrder} x GROUP BY 1 ORDER BY 1`,
+        r,
+        t,
+      ),
+      this.query(`SELECT COALESCE(SUM(x."shippingFee"), 0) AS fee FROM ${perOrder} x`, r, t),
+    ]);
+    const slots = (rows: Row[], size: number): TimeSlot[] => {
+      const list = Array.from({ length: size }, () => ({ orders: 0, units: 0, netSalesVnd: 0 }));
+      for (const row of rows) {
+        const at = whole(row.slot);
+        if (at >= 0 && at < size)
+          list[at] = { orders: whole(row.orders), units: whole(row.units), netSalesVnd: whole(row.net) };
+      }
+      return list;
+    };
+    return {
+      byWeekday: slots(days, 7),
+      byHour: slots(hours, 24),
+      orderValueBands: banded(values),
+      itemsPerOrder: banded(sizes),
+      shippingFeeVnd: whole(fees.fee),
+    };
   }
 
   private async funnel(r: Range, totals: AnalyticsTotals, t: Transaction) {
@@ -381,6 +474,60 @@ export default class AnalyticsService {
         t,
       ),
     ]);
+    const [stockAge, stockByCategory, categoryProfit, interestMap] = await Promise.all([
+      this.query(
+        `SELECT CASE WHEN age < 30 THEN '1|Dưới 30 ngày' WHEN age < 60 THEN '2|30 – 60 ngày'
+                     WHEN age < 90 THEN '3|60 – 90 ngày' WHEN age < 180 THEN '4|90 – 180 ngày'
+                     ELSE '5|Từ 180 ngày' END AS label,
+                COUNT(*) AS value, SUM(value) AS amount
+           FROM (SELECT EXTRACT(DAY FROM now() - "createdAt") AS age,
+                        stock::bigint * COALESCE(CASE WHEN "partnerId" IS NULL THEN "importPrice" END, 0) AS value
+                   FROM product WHERE "isArchived" = false AND "catalogCanonicalId" IS NULL AND stock > 0) x
+          GROUP BY 1 ORDER BY 1`,
+        r,
+        t,
+      ),
+      this.query(
+        `SELECT COALESCE(c.name, 'Khác') AS label, SUM(p.stock) AS value,
+                SUM(p.stock::bigint * COALESCE(CASE WHEN p."partnerId" IS NULL THEN p."importPrice" END, 0)) AS amount
+           FROM product p LEFT JOIN category c ON c.id = p."categoryId"
+          WHERE p."isArchived" = false AND p."catalogCanonicalId" IS NULL AND p.stock > 0
+          GROUP BY 1 ORDER BY 3 DESC, 2 DESC`,
+        r,
+        t,
+      ),
+      this.query(
+        `SELECT COALESCE(c.name, 'Khác') AS label, SUM(oi.quantity) AS value,
+                ROUND(SUM(${LINE_NET} - oi.quantity * p."importPrice")) AS amount
+           FROM order_item oi JOIN "order" o ON o.id = oi."orderId"
+           JOIN product p ON p.id = oi."productId" LEFT JOIN category c ON c.id = p."categoryId"
+          WHERE ${LIVE} AND o."createdAt" >= :s AND o."createdAt" < :e
+            AND p."partnerId" IS NULL AND p."importPrice" > 0
+          GROUP BY 1 ORDER BY 3 DESC`,
+        r,
+        t,
+      ),
+      // The most looked-at or best-selling kits of the period, for the interest map.
+      this.query(
+        `SELECT p.id, p.name, p.stock, COALESCE(i.views, 0) AS views, COALESCE(i.carts, 0) AS carts,
+                COALESCE(s.units, 0) AS units, COALESCE(s.net, 0) AS net
+           FROM product p
+           LEFT JOIN (SELECT "productId" AS id,
+                             COUNT(*) FILTER (WHERE "eventType" = 'product_view') AS views,
+                             COUNT(*) FILTER (WHERE "eventType" = 'add_to_cart') AS carts
+                        FROM recommendation_event
+                       WHERE "productId" IS NOT NULL AND "createdAt" >= :s AND "createdAt" < :e GROUP BY 1) i
+             ON i.id = p.id
+           LEFT JOIN (SELECT oi."productId" AS id, SUM(oi.quantity) AS units, ROUND(SUM(${LINE_NET})) AS net
+                        FROM order_item oi JOIN "order" o ON o.id = oi."orderId"
+                       WHERE ${LIVE} AND o."createdAt" >= :s AND o."createdAt" < :e GROUP BY 1) s
+             ON s.id = p.id
+          WHERE COALESCE(i.views, 0) + COALESCE(s.units, 0) > 0
+          ORDER BY COALESCE(i.views, 0) + COALESCE(s.units, 0) * 10 DESC LIMIT 40`,
+        r,
+        t,
+      ),
+    ]);
     const slices = (rows: Row[]): Slice[] =>
       rows.map((row) => ({ label: String(row.label), value: whole(row.value), amountVnd: whole(row.amount) }));
     return {
@@ -412,6 +559,18 @@ export default class AnalyticsService {
         clicks: whole(recs.clicks),
         cartAdds: whole(recs.carts),
       },
+      stockAge: banded(stockAge),
+      stockByCategory: slices(stockByCategory),
+      categoryProfit: slices(categoryProfit),
+      interestMap: interestMap.map((row) => ({
+        productId: whole(row.id),
+        name: String(row.name ?? ''),
+        views: whole(row.views),
+        cartAdds: whole(row.carts),
+        units: whole(row.units),
+        netSalesVnd: whole(row.net),
+        stock: whole(row.stock),
+      })),
     };
   }
 
@@ -653,6 +812,18 @@ export default class AnalyticsService {
         t,
       ),
     ]);
+    const split = await this.query(
+      `SELECT (o.discount > 0 OR o."shippingDiscountVnd" > 0 OR COALESCE(o."pointsUsed", 0) > 0) AS discounted,
+              COUNT(*) AS orders, COALESCE(SUM(o.subtotal - o.discount), 0) AS net,
+              COALESCE(SUM((SELECT SUM(oi.quantity) FROM order_item oi WHERE oi."orderId" = o.id)), 0) AS units
+         FROM "order" o WHERE ${LIVE} AND o."createdAt" >= :s AND o."createdAt" < :e GROUP BY 1`,
+      r,
+      t,
+    );
+    const half = (discounted: boolean) => {
+      const found = split.find((item) => Boolean(item.discounted) === discounted);
+      return { orders: whole(found?.orders), netSalesVnd: whole(found?.net), units: whole(found?.units) };
+    };
     const member = whole(row.member),
       other = whole(row.voucher),
       rank = whole(row.rank);
@@ -670,6 +841,8 @@ export default class AnalyticsService {
         discountVnd: whole(code.discount),
       })),
       pointsRedeemed: whole(row.points),
+      withDiscount: half(true),
+      withoutDiscount: half(false),
     };
   }
 
@@ -698,6 +871,37 @@ export default class AnalyticsService {
         t,
       ),
     ]);
+    const [statuses, payments, payers, confirm, delivery, returns] = await Promise.all([
+      group(`o.status`, 'true'),
+      group(`COALESCE(o."paymentStatus", 'PENDING')`),
+      group(
+        `COALESCE(o."shippingFeePayer", CASE WHEN o."fulfillmentMethod" = 'DIRECT_MEETING' THEN 'none' ELSE 'customer' END)`,
+      ),
+      this.query(
+        `SELECT CASE WHEN h < 1 THEN '1|Dưới 1 giờ' WHEN h < 4 THEN '2|1 – 4 giờ' WHEN h < 12 THEN '3|4 – 12 giờ'
+                     WHEN h < 24 THEN '4|12 – 24 giờ' ELSE '5|Hơn 1 ngày' END AS label, COUNT(*) AS value, 0 AS amount
+           FROM (SELECT EXTRACT(EPOCH FROM (o."confirmedAt" - o."createdAt")) / 3600 AS h FROM "order" o
+                  WHERE o."confirmedAt" IS NOT NULL AND o."createdAt" >= :s AND o."createdAt" < :e) x
+          GROUP BY 1 ORDER BY 1`,
+        r,
+        t,
+      ),
+      this.query(
+        `SELECT CASE WHEN d <= 2 THEN '1|Trong 2 ngày' WHEN d <= 4 THEN '2|3 – 4 ngày' WHEN d <= 7 THEN '3|5 – 7 ngày'
+                     ELSE '4|Hơn 7 ngày' END AS label, COUNT(*) AS value, 0 AS amount
+           FROM (SELECT EXTRACT(EPOCH FROM (o."deliveredAt" - o."createdAt")) / 86400 AS d FROM "order" o
+                  WHERE o.status = 'DELIVERED' AND o."deliveredAt" >= :s AND o."deliveredAt" < :e) x
+          GROUP BY 1 ORDER BY 1`,
+        r,
+        t,
+      ),
+      this.query(
+        `SELECT status AS label, COUNT(*) AS value, 0 AS amount FROM return_request
+          WHERE "createdAt" >= :s AND "createdAt" < :e GROUP BY 1 ORDER BY 2 DESC`,
+        r,
+        t,
+      ),
+    ]);
     const slices = (rows: Row[]): Slice[] =>
       rows.map((row) => ({ label: String(row.label), value: whole(row.value), amountVnd: whole(row.amount) }));
     const round1 = (value: unknown) =>
@@ -711,6 +915,12 @@ export default class AnalyticsService {
       confirmHoursAverage: round1(timing.confirm_hours),
       deliveryDaysAverage: round1(timing.delivery_days),
       returns: whole(timing.returns),
+      statuses: slices(statuses),
+      paymentStatuses: slices(payments),
+      shippingPayers: slices(payers),
+      confirmBands: banded(confirm),
+      deliveryBands: banded(delivery),
+      returnStatuses: slices(returns),
     };
   }
 
