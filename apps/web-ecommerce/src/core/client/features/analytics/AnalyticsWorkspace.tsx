@@ -9,6 +9,8 @@ import ProductImage from '@/components/ProductImage';
 import { ApexChart } from '@/components/Charts/ChartCard';
 import { shopDay } from '@/shared/finance';
 import { changePercent, sharePercent, type AnalyticsReport, type Slice } from '@/shared/analytics';
+import { showToast } from '@/shared/client/utils/toast';
+import { exportAnalytics } from './exportAnalytics';
 import './analytics.css';
 
 type Range = { from: string; to: string };
@@ -88,6 +90,10 @@ const LABELS: Record<string, string> = {
   rank: 'Ưu đãi hạng',
   legacy: 'Giảm giá khác',
   freeship: 'Hỗ trợ phí giao',
+  new: 'Hàng mới (new)',
+  preowned: 'Hàng 2hand',
+  incomplete: 'Thiếu phụ kiện',
+  defective: 'Có lỗi',
 };
 
 const PALETTE = ['#102a43', '#1f9d6b', '#e3b341', '#2563eb', '#db2777', '#7c3aed', '#0891b2', '#94a3b8'];
@@ -142,23 +148,17 @@ export default function AnalyticsWorkspace() {
     setDraft(next);
   };
 
-  const exportCsv = () => {
-    if (!report) return;
-    const rows = [
-      ['Kỳ', 'Doanh thu thuần (VND)', 'Đơn hàng', 'Sản phẩm bán ra', 'Lượt ghé'],
-      ...report.series.map((point) => [point.key, point.netSalesVnd, point.orders, point.units, point.visitors]),
-      [],
-      ['Sản phẩm', 'Đã bán', 'Doanh thu thuần (VND)', 'Lượt xem', 'Thêm vào giỏ'],
-      ...report.products.topBySales.map((p) => [p.name, p.units, p.netSalesVnd, p.views, p.cartAdds]),
-    ];
-    const csv = rows
-      .map((row) => row.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
-      .join('\n');
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([`\ufeff${csv}`], { type: 'text/csv;charset=utf-8' }));
-    link.download = `thong-ke-${report.from}_${report.to}.csv`;
-    link.click();
-    URL.revokeObjectURL(link.href);
+  const [exporting, setExporting] = useState(false);
+  const exportXlsx = async () => {
+    if (!report || exporting) return;
+    setExporting(true);
+    try {
+      await exportAnalytics(report, label);
+    } catch {
+      showToast.error('Chưa xuất được file Excel. Thử lại sau.');
+    } finally {
+      setExporting(false);
+    }
   };
 
   const c = report?.current,
@@ -202,6 +202,19 @@ export default function AnalyticsWorkspace() {
         title: `Chuyển đổi ${sharePercent(c.orders, c.visitors).toLocaleString('vi-VN')}%`,
         text: `${count(c.visitors)} lượt ghé shop, ${count(c.orders)} đơn được đặt.`,
       });
+    const lost = report.customers.checkouts;
+    if (lost.abandoned > 0)
+      list.push({
+        tone: 'warn',
+        title: `${count(lost.abandoned)} khách bỏ dở thanh toán`,
+        text: `Giỏ hàng ${money(lost.abandonedVnd)} chưa được trả. Danh sách ở tab Khách hàng, nhắn lại cho họ.`,
+      });
+    if (report.products.restock.length > 0)
+      list.push({
+        tone: 'warn',
+        title: `${count(report.products.restock.length)} mẫu hết hàng vẫn được hỏi`,
+        text: `Khách vẫn xem, thêm giỏ hoặc thả tim. Nên nhập lại: ${report.products.restock[0].name}.`,
+      });
     if (report.products.stock.slowMovers > 0)
       list.push({
         tone: 'warn',
@@ -239,8 +252,8 @@ export default function AnalyticsWorkspace() {
           <button type="button" className="ana-ghost" onClick={() => setRevision((n) => n + 1)} disabled={loading}>
             Làm mới
           </button>
-          <button type="button" className="ana-ghost" onClick={exportCsv} disabled={!report}>
-            Xuất CSV
+          <button type="button" className="ana-ghost is-strong" onClick={exportXlsx} disabled={!report || exporting}>
+            {exporting ? 'Đang tạo file…' : 'Xuất Excel'}
           </button>
         </div>
       </header>
@@ -403,6 +416,7 @@ export default function AnalyticsWorkspace() {
                       ['Ghé shop', report.funnel.visitors],
                       ['Xem mẫu', report.funnel.productViewers],
                       ['Thêm vào giỏ', report.funnel.cartSessions],
+                      ['Tới bước thanh toán', report.funnel.checkouts],
                       ['Đặt hàng', report.funnel.orders],
                       ['Đã giao', report.funnel.delivered],
                     ]}
@@ -517,11 +531,42 @@ export default function AnalyticsWorkspace() {
                   value={count(report.products.stock.slowMovers)}
                   sub="Còn hàng, chưa bán 60 ngày"
                 />
-                <Kpi label="Lượt xem mẫu" value={count(c.productViews)} now={c.productViews} before={p.productViews} />
+                <Kpi
+                  label="Lãi gộp ước tính"
+                  value={money(report.products.profit.grossProfitVnd)}
+                  sub={
+                    report.products.profit.netSalesVnd
+                      ? `Biên ${sharePercent(report.products.profit.grossProfitVnd, report.products.profit.netSalesVnd).toLocaleString('vi-VN')}% · theo giá nhập hiện tại`
+                      : 'Theo giá nhập hiện tại'
+                  }
+                  hint={`${report.products.profit.coveredUnits}/${report.products.profit.units} sản phẩm bán ra có giá nhập`}
+                />
               </section>
-              <Card title="Bảng xếp hạng mẫu bán chạy" note="Doanh thu đã trừ giảm giá của đơn">
-                <ProductTable items={report.products.topBySales} money={money} count={count} />
+              <Card title="Bảng xếp hạng mẫu bán chạy" note="Doanh thu đã trừ giảm giá; lãi gộp theo giá nhập hiện tại">
+                <ProductTable items={report.products.topBySales} money={money} count={count} mode="sold" />
               </Card>
+              <Card
+                title="Hết hàng nhưng khách vẫn quan tâm"
+                note="Gợi ý nhập lại: khách vẫn xem, thêm giỏ hoặc thả tim trong kỳ"
+              >
+                {report.products.restock.length ? (
+                  <ProductTable items={report.products.restock} money={money} count={count} mode="restock" />
+                ) : (
+                  <p className="ana-muted">Không có mẫu hết hàng nào được hỏi trong kỳ.</p>
+                )}
+              </Card>
+              <section className="ana-grid-2">
+                <Card title="Bán theo khoảng giá" note="Khách hay mua ở tầm giá nào">
+                  <Bars slices={report.products.priceBands} format={count} unit="chiếc" />
+                </Card>
+                <Card title="Bán theo tình trạng">
+                  <Donut
+                    slices={report.products.conditions.map((slice) => ({ ...slice, label: label(slice.label) }))}
+                    money={money}
+                    byAmount
+                  />
+                </Card>
+              </section>
               <section className="ana-grid-2">
                 <Card title="Theo nhóm sản phẩm">
                   <Donut slices={report.products.categories} money={money} byAmount />
@@ -530,13 +575,45 @@ export default function AnalyticsWorkspace() {
                   <Bars slices={report.products.brands} format={money} byAmount />
                 </Card>
               </section>
-              <Card title="Được xem nhiều nhưng chưa bán" note="Khách quan tâm, cần đẩy thêm: ảnh, giá, ưu đãi">
+              <Card
+                title="Còn hàng, được xem nhiều nhưng chưa bán"
+                note="Khách quan tâm, cần đẩy thêm: ảnh, giá, ưu đãi"
+              >
                 {report.products.viewedNotSold.length ? (
-                  <ProductTable items={report.products.viewedNotSold} money={money} count={count} interestOnly />
+                  <ProductTable items={report.products.viewedNotSold} money={money} count={count} mode="interest" />
                 ) : (
                   <p className="ana-muted">Chưa có mẫu nào như vậy trong kỳ.</p>
                 )}
               </Card>
+              <section className="ana-grid-2">
+                <Card title="Được thả tim nhiều nhất" note="Mẫu khách muốn mua sau">
+                  {report.products.mostWished.length ? (
+                    <ol className="ana-rank">
+                      {report.products.mostWished.map((item, index) => (
+                        <li key={item.productId}>
+                          <span className="ana-rank-no">{index + 1}</span>
+                          <Link href={`/admin/products/${item.productId}`}>{item.name}</Link>
+                          <small>{item.stock ? `còn ${count(item.stock)}` : 'hết hàng'}</small>
+                          <b>{count(item.wishlists ?? 0)} tim</b>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <p className="ana-muted">Chưa có lượt thả tim trong kỳ.</p>
+                  )}
+                </Card>
+                <Card title="Ô gợi ý sản phẩm" note='Các ô "có thể bạn thích" trên shop'>
+                  <p className="ana-big">
+                    {report.products.recommendations.impressions
+                      ? `${sharePercent(report.products.recommendations.clicks, report.products.recommendations.impressions).toLocaleString('vi-VN')}%`
+                      : '—'}
+                    <small>
+                      {count(report.products.recommendations.clicks)} lượt bấm trên{' '}
+                      {count(report.products.recommendations.impressions)} lượt hiện
+                    </small>
+                  </p>
+                </Card>
+              </section>
             </>
           )}
 
@@ -580,6 +657,47 @@ export default function AnalyticsWorkspace() {
                   <Bars slices={report.customers.provinces} format={count} />
                 </Card>
               </section>
+              <Card
+                title="Thanh toán bỏ dở"
+                note={`${count(report.customers.checkouts.started)} khách tới bước thanh toán, ${count(report.customers.checkouts.completed)} khách đã trả. Nhắn lại cho những khách dưới đây.`}
+              >
+                {report.customers.checkouts.recent.length ? (
+                  <div className="ana-table-wrap">
+                    <table className="ana-table">
+                      <thead>
+                        <tr>
+                          <th>Khách</th>
+                          <th>Mẫu trong giỏ</th>
+                          <th>Giá trị</th>
+                          <th>Lúc</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {report.customers.checkouts.recent.map((row) => (
+                          <tr key={row.userId}>
+                            <td>
+                              <Link href={`/admin/customers/${row.userId}`}>{row.name}</Link>
+                            </td>
+                            <td className="ana-cell-wrap">{row.items}</td>
+                            <td>{money(row.totalVnd)}</td>
+                            <td>
+                              {new Date(row.at).toLocaleString('vi-VN', {
+                                timeZone: 'Asia/Ho_Chi_Minh',
+                                day: '2-digit',
+                                month: '2-digit',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="ana-muted">Không có khách nào bỏ dở thanh toán trong kỳ.</p>
+                )}
+              </Card>
               <Card title="Đánh giá sản phẩm">
                 <p className="ana-big">
                   {c.ratingAverage === null ? '—' : `${c.ratingAverage.toLocaleString('vi-VN')}★`}
@@ -858,7 +976,8 @@ function TrendChart({
     stroke: { curve: 'smooth', width: [3, 2], dashArray: [0, 5] },
     fill: { type: ['gradient', 'solid'], opacity: [0.35, 0], gradient: { opacityFrom: 0.4, opacityTo: 0.02 } },
     dataLabels: { enabled: false },
-    legend: { position: 'top', horizontalAlign: 'right' },
+    // The legend is drawn by the card (ApexCharts places its own outside narrow cards).
+    legend: { show: false },
     grid: { borderColor: 'rgba(148,163,184,0.2)', strokeDashArray: 4 },
     xaxis: {
       categories: report.series.map((point) => labels(point.key)),
@@ -871,15 +990,28 @@ function TrendChart({
     tooltip: { y: { formatter: (value) => format(value) } },
   };
   return (
-    <ApexChart
-      type="area"
-      height={tall ? 360 : 280}
-      options={options}
-      series={[
-        { name: 'Kỳ này', data: report.series.map((point) => point[metric]) },
-        { name: 'Kỳ trước', data: report.previousSeries.map((point) => point[metric]) },
-      ]}
-    />
+    <div className="ana-chart">
+      <ul className="ana-legend" aria-hidden="true">
+        <li>
+          <i className="is-now" />
+          Kỳ này
+        </li>
+        <li>
+          <i className="is-before" />
+          Kỳ trước
+        </li>
+      </ul>
+      <ApexChart
+        type="area"
+        height={tall ? 360 : 280}
+        width="100%"
+        options={options}
+        series={[
+          { name: 'Kỳ này', data: report.series.map((point) => point[metric]) },
+          { name: 'Kỳ trước', data: report.previousSeries.map((point) => point[metric]) },
+        ]}
+      />
+    </div>
   );
 }
 
@@ -965,53 +1097,71 @@ function ProductList({
   );
 }
 
+// `sold`: the period's best sellers with revenue and estimated gross profit; `interest`: in stock, viewed, unsold;
+// `restock`: sold out but still wanted.
 function ProductTable({
   items,
   money,
   count,
-  interestOnly,
+  mode,
 }: {
   items: AnalyticsReport['products']['topBySales'];
   money: (value: number) => string;
   count: (value: number) => string;
-  interestOnly?: boolean;
+  mode: 'sold' | 'interest' | 'restock';
 }) {
   if (!items.length) return <p className="ana-muted">Chưa có đơn trong kỳ.</p>;
+  const sold = mode === 'sold';
   return (
     <div className="ana-table-wrap">
       <table className="ana-table">
         <thead>
           <tr>
             <th>Mẫu</th>
-            {!interestOnly && <th>Đã bán</th>}
-            {!interestOnly && <th>Doanh thu</th>}
+            {sold && <th>Đã bán</th>}
+            {sold && <th>Doanh thu</th>}
+            {sold && <th>Lãi gộp</th>}
+            {!sold && <th>Tồn</th>}
             <th>Lượt xem</th>
             <th>Thêm giỏ</th>
-            <th>{interestOnly ? 'Giỏ/xem' : 'Mua/xem'}</th>
+            <th>Thả tim</th>
+            {mode === 'restock' ? <th>Bán 90 ngày</th> : <th>{sold ? 'Mua/xem' : 'Giỏ/xem'}</th>}
           </tr>
         </thead>
         <tbody>
-          {items.map((item) => (
-            <tr key={item.productId}>
-              <td>
-                <span className="ana-table-product">
-                  <span className="ana-thumb">
-                    <ProductImage src={item.imageUrl} alt={item.name} sizes="40px" className="object-contain" />
+          {items.map((item) => {
+            const profit = item.costVnd === null || item.costVnd === undefined ? null : item.netSalesVnd - item.costVnd;
+            return (
+              <tr key={item.productId}>
+                <td>
+                  <span className="ana-table-product">
+                    <span className="ana-thumb">
+                      <ProductImage src={item.imageUrl} alt={item.name} sizes="40px" className="object-contain" />
+                    </span>
+                    <Link href={`/admin/products/${item.productId}`}>{item.name}</Link>
                   </span>
-                  <Link href={`/shop/product/${item.productId}`}>{item.name}</Link>
-                </span>
-              </td>
-              {!interestOnly && <td>{count(item.units)}</td>}
-              {!interestOnly && <td>{money(item.netSalesVnd)}</td>}
-              <td>{count(item.views)}</td>
-              <td>{count(item.cartAdds)}</td>
-              <td>
-                {item.views
-                  ? `${sharePercent(interestOnly ? item.cartAdds : item.units, item.views).toLocaleString('vi-VN')}%`
-                  : '—'}
-              </td>
-            </tr>
-          ))}
+                </td>
+                {sold && <td>{count(item.units)}</td>}
+                {sold && <td>{money(item.netSalesVnd)}</td>}
+                {sold && (
+                  <td className={profit !== null && profit < 0 ? 'is-negative' : undefined}>
+                    {profit === null ? '—' : money(profit)}
+                  </td>
+                )}
+                {!sold && <td>{count(item.stock ?? 0)}</td>}
+                <td>{count(item.views)}</td>
+                <td>{count(item.cartAdds)}</td>
+                <td>{count(item.wishlists ?? 0)}</td>
+                <td>
+                  {mode === 'restock'
+                    ? count(item.sold90d ?? 0)
+                    : item.views
+                      ? `${sharePercent(sold ? item.units : item.cartAdds, item.views).toLocaleString('vi-VN')}%`
+                      : '—'}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -1057,10 +1207,12 @@ function Bars({
   slices,
   format,
   byAmount,
+  unit,
 }: {
   slices: Slice[];
   format: (value: number) => string;
   byAmount?: boolean;
+  unit?: string;
 }) {
   if (!slices.length) return <p className="ana-muted">Chưa có số liệu trong kỳ.</p>;
   const values = slices.map((slice) => (byAmount ? (slice.amountVnd ?? 0) : slice.value));
@@ -1070,7 +1222,10 @@ function Bars({
       {slices.map((slice, index) => (
         <li key={slice.label}>
           <span>{slice.label}</span>
-          <b>{format(values[index])}</b>
+          <b>
+            {format(values[index])}
+            {unit ? ` ${unit}` : ''}
+          </b>
           <i style={{ width: `${Math.max(2, (values[index] / top) * 100)}%` }} />
         </li>
       ))}

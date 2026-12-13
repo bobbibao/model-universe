@@ -21,6 +21,13 @@ const VISIT_EVENTS = `('product_view', 'category_view', 'search')`;
 // The share of an order's discount carried by one line, so product and category sales add up to the order's net sales.
 const LINE_NET = `oi.quantity * oi."unitPrice"::numeric * (o.subtotal - o.discount) / NULLIF(o.subtotal, 0)`;
 const MEMBER_CODE = `'^(M[0-9]{4}|MEMBER)-[0-9]+$'`;
+// Price bands of a unit's list price, in VND.
+const PRICE_BAND = `CASE WHEN oi."unitPrice" < 500000 THEN '1|Dưới 500k'
+                       WHEN oi."unitPrice" < 1000000 THEN '2|500k – 1 triệu'
+                       WHEN oi."unitPrice" < 2000000 THEN '3|1 – 2 triệu'
+                       WHEN oi."unitPrice" < 3000000 THEN '4|2 – 3 triệu'
+                       WHEN oi."unitPrice" < 5000000 THEN '5|3 – 5 triệu'
+                       ELSE '6|Từ 5 triệu' END`;
 // A product unsold this long while in stock is a slow mover.
 const SLOW_DAYS = 60;
 
@@ -205,7 +212,8 @@ export default class AnalyticsService {
   private async funnel(r: Range, totals: AnalyticsTotals, t: Transaction) {
     const [row] = await this.query(
       `SELECT COUNT(DISTINCT "sessionKey") FILTER (WHERE "eventType" = 'product_view') AS viewers,
-              COUNT(DISTINCT "sessionKey") FILTER (WHERE "eventType" = 'add_to_cart') AS carts
+              COUNT(DISTINCT "sessionKey") FILTER (WHERE "eventType" = 'add_to_cart') AS carts,
+              (SELECT COUNT(DISTINCT "userId") FROM checkout_session WHERE "createdAt" >= :s AND "createdAt" < :e) AS checkouts
          FROM recommendation_event WHERE "createdAt" >= :s AND "createdAt" < :e`,
       r,
       t,
@@ -214,6 +222,7 @@ export default class AnalyticsService {
       visitors: totals.visitors,
       productViewers: whole(row.viewers),
       cartSessions: whole(row.carts),
+      checkouts: whole(row.checkouts),
       orders: totals.orders,
       delivered: totals.deliveredOrders,
     };
@@ -242,16 +251,77 @@ export default class AnalyticsService {
         netSalesVnd: whole(row.net),
         views: whole(row.views),
         cartAdds: whole(row.carts),
+        wishlists: whole(row.wishes),
+        costVnd: row.cost === null || row.cost === undefined ? null : whole(row.cost),
+        stock: whole(row.stock),
+        sold90d: whole(row.sold90),
       }));
     const interest = `
       LEFT JOIN LATERAL (
         SELECT COUNT(*) FILTER (WHERE e."eventType" = 'product_view') AS views,
-               COUNT(*) FILTER (WHERE e."eventType" = 'add_to_cart') AS carts
+               COUNT(*) FILTER (WHERE e."eventType" = 'add_to_cart') AS carts,
+               COUNT(*) FILTER (WHERE e."eventType" = 'wishlist_add') AS wishes
           FROM recommendation_event e WHERE e."productId" = p.id AND e."createdAt" >= :s AND e."createdAt" < :e
       ) i ON true`;
+    const sold90 = `(SELECT COALESCE(SUM(oi.quantity), 0) FROM order_item oi JOIN "order" o ON o.id = oi."orderId"
+                      WHERE oi."productId" = p.id AND ${LIVE} AND o."createdAt" >= now() - interval '90 days')`;
+    const [restock, mostWished, priceBands, conditions, [profit], [recs]] = await Promise.all([
+      this.query(
+        `SELECT p.id, p.name, p."imageUrl" AS image, 0 AS units, 0 AS net, i.views, i.carts, i.wishes, p.stock,
+                ${sold90} AS sold90
+           FROM product p ${interest}
+          WHERE p."isArchived" = false AND p.stock = 0 AND p."catalogCanonicalId" IS NULL
+            AND (i.views > 0 OR i.carts > 0 OR i.wishes > 0)
+          ORDER BY i.carts * 3 + i.wishes * 2 + i.views DESC LIMIT 10`,
+        r,
+        t,
+      ),
+      this.query(
+        `SELECT p.id, p.name, p."imageUrl" AS image, 0 AS units, 0 AS net, i.views, i.carts, i.wishes, p.stock
+           FROM product p ${interest}
+          WHERE p."isArchived" = false AND i.wishes > 0 ORDER BY i.wishes DESC, i.views DESC LIMIT 8`,
+        r,
+        t,
+      ),
+      this.query(
+        `SELECT ${PRICE_BAND} AS label, SUM(oi.quantity) AS value, ROUND(SUM(${LINE_NET})) AS amount
+           FROM order_item oi JOIN "order" o ON o.id = oi."orderId"
+          WHERE ${LIVE} AND o."createdAt" >= :s AND o."createdAt" < :e GROUP BY 1 ORDER BY 1`,
+        r,
+        t,
+      ),
+      this.query(
+        `SELECT COALESCE(oi."modelSnapshot"->>'condition', 'other') AS label, SUM(oi.quantity) AS value,
+                ROUND(SUM(${LINE_NET})) AS amount
+           FROM order_item oi JOIN "order" o ON o.id = oi."orderId"
+          WHERE ${LIVE} AND o."createdAt" >= :s AND o."createdAt" < :e GROUP BY 1 ORDER BY 3 DESC`,
+        r,
+        t,
+      ),
+      this.query(
+        `SELECT COALESCE(ROUND(SUM(${LINE_NET}) FILTER (WHERE p."partnerId" IS NULL AND p."importPrice" > 0)), 0) AS net,
+                COALESCE(SUM(oi.quantity * p."importPrice") FILTER (WHERE p."partnerId" IS NULL AND p."importPrice" > 0), 0) AS cost,
+                COALESCE(SUM(oi.quantity) FILTER (WHERE p."partnerId" IS NULL AND p."importPrice" > 0), 0) AS covered,
+                COALESCE(SUM(oi.quantity), 0) AS units
+           FROM order_item oi JOIN "order" o ON o.id = oi."orderId" LEFT JOIN product p ON p.id = oi."productId"
+          WHERE ${LIVE} AND o."createdAt" >= :s AND o."createdAt" < :e`,
+        r,
+        t,
+      ),
+      this.query(
+        `SELECT COUNT(*) FILTER (WHERE "eventType" = 'rec_impression') AS impressions,
+                COUNT(*) FILTER (WHERE "eventType" = 'rec_click') AS clicks,
+                COUNT(*) FILTER (WHERE "eventType" = 'add_to_cart' AND strategy IS NOT NULL) AS carts
+           FROM recommendation_event WHERE "createdAt" >= :s AND "createdAt" < :e`,
+        r,
+        t,
+      ),
+    ]);
     const [topBySales, viewedNotSold, categories, brands, [stock]] = await Promise.all([
       this.query(
-        `SELECT p.id, COALESCE(p.name, s.name) AS name, p."imageUrl" AS image, s.units, s.net, i.views, i.carts
+        `SELECT p.id, COALESCE(p.name, s.name) AS name, p."imageUrl" AS image, s.units, s.net, i.views, i.carts,
+                i.wishes, p.stock,
+                CASE WHEN p."partnerId" IS NULL AND p."importPrice" > 0 THEN s.units * p."importPrice" END AS cost
            FROM (SELECT oi."productId" AS id, MAX(oi."productName") AS name, SUM(oi.quantity) AS units,
                         ROUND(SUM(${LINE_NET})) AS net
                    FROM order_item oi JOIN "order" o ON o.id = oi."orderId"
@@ -262,7 +332,7 @@ export default class AnalyticsService {
         t,
       ),
       this.query(
-        `SELECT p.id, p.name, p."imageUrl" AS image, 0 AS units, 0 AS net, i.views, i.carts
+        `SELECT p.id, p.name, p."imageUrl" AS image, 0 AS units, 0 AS net, i.views, i.carts, i.wishes, p.stock
            FROM product p ${interest}
           WHERE p."isArchived" = false AND p.stock > 0 AND i.views > 0
             AND NOT EXISTS (SELECT 1 FROM order_item oi JOIN "order" o ON o.id = oi."orderId"
@@ -318,11 +388,27 @@ export default class AnalyticsService {
         valueAtCostVnd: whole(stock.value),
         slowMovers: whole(stock.slow),
       },
+      restock: ranked(restock),
+      mostWished: ranked(mostWished),
+      priceBands: slices(priceBands).map((slice) => ({ ...slice, label: slice.label.replace(/^\d\|/, '') })),
+      conditions: slices(conditions),
+      profit: {
+        netSalesVnd: whole(profit.net),
+        costVnd: whole(profit.cost),
+        grossProfitVnd: whole(profit.net) - whole(profit.cost),
+        coveredUnits: whole(profit.covered),
+        units: whole(profit.units),
+      },
+      recommendations: {
+        impressions: whole(recs.impressions),
+        clicks: whole(recs.clicks),
+        cartAdds: whole(recs.carts),
+      },
     };
   }
 
   private async customers(r: Range, t: Transaction) {
-    const [top, provinces] = await Promise.all([
+    const [top, provinces, [checkouts], abandoned] = await Promise.all([
       this.query(
         `SELECT u.id, TRIM(CONCAT(u."lastName", ' ', u."firstName")) AS name, COUNT(o.id) AS orders,
                 SUM(o.subtotal - o.discount) AS spent
@@ -339,8 +425,47 @@ export default class AnalyticsService {
         r,
         t,
       ),
+      this.query(
+        `SELECT COUNT(DISTINCT "userId") AS started,
+                COUNT(DISTINCT "userId") FILTER (WHERE status = 'COMPLETED') AS completed
+           FROM checkout_session WHERE "createdAt" >= :s AND "createdAt" < :e`,
+        r,
+        t,
+      ),
+      // Each customer's latest unpaid checkout, unless they placed an order after it.
+      this.query(
+        `SELECT DISTINCT ON (c."userId") c."userId" AS user_id,
+                TRIM(CONCAT(u."lastName", ' ', u."firstName")) AS name, c."totalVnd" AS total, c.status,
+                c."createdAt" AS at,
+                (SELECT string_agg(COALESCE(p.name, '#' || (item->>'productId')), ', ')
+                   FROM jsonb_array_elements(COALESCE(c.payload->'items', '[]'::jsonb)) item
+                   LEFT JOIN product p ON p.id = (item->>'productId')::int) AS items
+           FROM checkout_session c JOIN "user" u ON u.id = c."userId"
+          WHERE c.status IN ('EXPIRED', 'CANCELLED') AND c."createdAt" >= :s AND c."createdAt" < :e
+            AND NOT EXISTS (SELECT 1 FROM "order" o WHERE o."userId" = c."userId" AND o."createdAt" >= c."createdAt")
+          ORDER BY c."userId", c."createdAt" DESC`,
+        r,
+        t,
+      ),
     ]);
+    const recent = abandoned
+      .map((row) => ({
+        userId: whole(row.user_id),
+        name: String(row.name || `#${row.user_id}`),
+        items: String(row.items ?? ''),
+        totalVnd: whole(row.total),
+        at: new Date(String(row.at)).toISOString(),
+        status: String(row.status),
+      }))
+      .sort((a, b) => b.at.localeCompare(a.at));
     return {
+      checkouts: {
+        started: whole(checkouts.started),
+        completed: whole(checkouts.completed),
+        abandoned: recent.length,
+        abandonedVnd: recent.reduce((sum, row) => sum + row.totalVnd, 0),
+        recent: recent.slice(0, 12),
+      },
       top: top.map((row) => ({
         userId: whole(row.id),
         name: String(row.name || `#${row.id}`),

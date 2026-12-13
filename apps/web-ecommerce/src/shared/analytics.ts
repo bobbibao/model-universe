@@ -45,6 +45,22 @@ export interface RankedProduct {
   netSalesVnd: number;
   views: number;
   cartAdds: number;
+  wishlists?: number;
+  // At the product's current purchase price; null when the price is not recorded (or a partner's consigned kit).
+  costVnd?: number | null;
+  stock?: number;
+  // Units sold in the last 90 days, whatever the period (restock list).
+  sold90d?: number;
+}
+
+// A checkout that reached payment and was never paid, newest per customer: worth a follow-up message.
+export interface AbandonedCheckout {
+  userId: number;
+  name: string;
+  items: string;
+  totalVnd: number;
+  at: string;
+  status: string;
 }
 
 export interface Slice {
@@ -65,7 +81,14 @@ export interface AnalyticsReport {
   previous: AnalyticsTotals;
   series: SeriesPoint[];
   previousSeries: SeriesPoint[];
-  funnel: { visitors: number; productViewers: number; cartSessions: number; orders: number; delivered: number };
+  funnel: {
+    visitors: number;
+    productViewers: number;
+    cartSessions: number;
+    checkouts: number;
+    orders: number;
+    delivered: number;
+  };
   // Orders per weekday (0 = Monday) and hour, Vietnam time.
   heatmap: number[][];
   products: {
@@ -81,10 +104,25 @@ export interface AnalyticsReport {
       valueAtCostVnd: number;
       slowMovers: number;
     };
+    // Sold-out kits customers still look at, add to carts or wishlists: what to buy in again.
+    restock: RankedProduct[];
+    mostWished: RankedProduct[];
+    priceBands: Slice[];
+    conditions: Slice[];
+    // Estimated gross profit of the period's sales at current purchase prices; `coveredUnits` of `units` have a price.
+    profit: { netSalesVnd: number; costVnd: number; grossProfitVnd: number; coveredUnits: number; units: number };
+    recommendations: { impressions: number; clicks: number; cartAdds: number };
   };
   customers: {
     top: { userId: number; name: string; orders: number; spentVnd: number }[];
     provinces: Slice[];
+    checkouts: {
+      started: number;
+      completed: number;
+      abandoned: number;
+      abandonedVnd: number;
+      recent: AbandonedCheckout[];
+    };
   };
   promotions: {
     breakdown: Slice[];

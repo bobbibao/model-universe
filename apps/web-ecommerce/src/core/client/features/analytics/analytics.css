@@ -695,3 +695,52 @@ li:first-child > .ana-rank-no {
     transform: none;
   }
 }
+
+/* The chart's own legend, so it never spills out of a narrow card. */
+.ana-chart {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+.ana-legend {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--ana-ink-2);
+}
+.ana-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ana-legend i {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background: #1f9d6b;
+}
+.ana-legend i.is-before {
+  background: repeating-linear-gradient(90deg, #94a3b8 0 4px, transparent 4px 7px);
+}
+.ana-ghost.is-strong {
+  background: var(--ana-accent);
+  border-color: var(--ana-accent);
+  color: #fff;
+}
+.ana-ghost.is-strong:hover:not(:disabled) {
+  color: #fff;
+  filter: brightness(0.95);
+}
+.ana-table td.is-negative {
+  color: var(--ana-bad);
+}
+.ana-table td.ana-cell-wrap {
+  min-width: 220px;
+  max-width: 420px;
+  white-space: normal;
+  color: var(--ana-ink-2);
+}
+.ana-rank li small {
+  white-space: nowrap;
+}

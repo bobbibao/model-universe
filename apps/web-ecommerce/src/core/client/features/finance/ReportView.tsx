@@ -1,7 +1,10 @@
 'use client';
+import { useState } from 'react';
 import { useLocale } from 'next-intl';
+import { showToast } from '@/shared/client/utils/toast';
 import Link from '@/i18n/navigation';
 import { amount, type Report } from './api';
+import { exportFinance } from './exportFinance';
 import { FinanceTrend, FinanceCostChart, FinancePromoChart, FinanceProductChart } from './FinanceCharts';
 
 // `summarised`: the dashboard already shows the headline figures in its quote band (MarketTape), so the KPI cards and
@@ -31,29 +34,17 @@ export default function ReportView({
     now === null || then === null || then === 0
       ? t('Chưa có kỳ gốc để so sánh', 'No comparable baseline')
       : `${now >= then ? '+' : ''}${(((now - then) / Math.abs(then)) * 100).toLocaleString(en ? 'en-GB' : 'vi-VN', { maximumFractionDigits: 1 })}% ${t('so với kỳ trước', 'vs prior period')}`;
-  const exportReport = () => {
-    const data = [
-      ['MODEL UNIVERSE', `${report.from} → ${report.to}`],
-      ['Chỉ tiêu', 'VND / số lượng'],
-      ['Doanh thu thuần', current.netRevenueVnd],
-      ['Tiền thu ròng đã xác nhận', current.verifiedCashNetVnd],
-      ['Giá vốn đã đối soát', current.cogsVnd ?? 'Chưa đủ dữ liệu'],
-      ['Chi phí đã ghi nhận', current.expenseVnd],
-      ['Lợi nhuận theo chi phí đã ghi nhận', current.profitVnd ?? 'Chưa đủ dữ liệu'],
-      ['Đơn đã giao', current.orders],
-      ['Đơn chưa rà soát chi phí', q.unreviewedOrders],
-      ['Ngày tạo báo cáo', report.generatedAt],
-    ];
-    const blob = new Blob(
-      ['\uFEFF', data.map((row) => row.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(',')).join('\r\n')],
-      { type: 'text/csv;charset=utf-8' },
-    );
-    const url = URL.createObjectURL(blob),
-      link = document.createElement('a');
-    link.href = url;
-    link.download = `model-universe-finance-${report.from}-${report.to}.csv`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const [exporting, setExporting] = useState(false);
+  const exportReport = async () => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      await exportFinance(report);
+    } catch {
+      showToast.error(t('Chưa xuất được file Excel. Thử lại sau.', 'The Excel file could not be created. Try again.'));
+    } finally {
+      setExporting(false);
+    }
   };
   return (
     <div className="finance-report">
@@ -61,8 +52,8 @@ export default function ReportView({
         <span>
           {t('So sánh', 'Compared with')} {report.previousFrom} → {report.previousTo}
         </span>
-        <button className="finance-link" onClick={exportReport}>
-          {t('↓ Xuất báo cáo CSV', '↓ Export CSV')}
+        <button className="finance-link" onClick={exportReport} disabled={exporting}>
+          {exporting ? t('Đang tạo file…', 'Preparing…') : t('↓ Xuất báo cáo Excel', '↓ Export Excel')}
         </button>
       </div>
       {!summarised && (
