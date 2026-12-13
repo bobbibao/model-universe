@@ -1,0 +1,456 @@
+import { QueryTypes, Transaction } from 'sequelize';
+import DatabaseProvider from '../database/Database.Provider';
+import HttpError from '../../../shared/server/utils/HttpError';
+import { periodBounds, shopDay } from '../../../shared/finance';
+import {
+  bucketKeys,
+  granularityOf,
+  type AnalyticsReport,
+  type AnalyticsTotals,
+  type Granularity,
+  type RankedProduct,
+  type SeriesPoint,
+  type Slice,
+} from '../../../shared/analytics';
+
+const TZ = 'Asia/Ho_Chi_Minh';
+// A placed order counts unless it was cancelled.
+const LIVE = `o.status <> 'CANCELLED'`;
+// Browsing that marks a visit: a product or category page, or a search.
+const VISIT_EVENTS = `('product_view', 'category_view', 'search')`;
+// The share of an order's discount carried by one line, so product and category sales add up to the order's net sales.
+const LINE_NET = `oi.quantity * oi."unitPrice"::numeric * (o.subtotal - o.discount) / NULLIF(o.subtotal, 0)`;
+const MEMBER_CODE = `'^(M[0-9]{4}|MEMBER)-[0-9]+$'`;
+// A product unsold this long while in stock is a slow mover.
+const SLOW_DAYS = 60;
+
+type Row = Record<string, unknown>;
+type Range = { s: Date; e: Date };
+
+const num = (value: unknown) => {
+  const parsed = Number(value ?? 0);
+  return Number.isFinite(parsed) ? parsed : 0;
+};
+const whole = (value: unknown) => Math.round(num(value));
+const text = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+
+// The shop's statistics: sales, orders, products, customers, promotions and operations for a period of shop days,
+// each against the previous period of the same length. Read only; one repeatable-read snapshot per report.
+export default class AnalyticsService {
+  private db = DatabaseProvider.getInstance();
+
+  // One report's queries share one connection, which runs one query at a time: they are queued per transaction.
+  private queues = new WeakMap<Transaction, Promise<unknown>>();
+
+  private query<T extends Row>(sql: string, replacements: Row, transaction: Transaction): Promise<T[]> {
+    const run = (this.queues.get(transaction) ?? Promise.resolve())
+      .catch(() => undefined)
+      .then(() =>
+        this.db.query<T>(sql, { replacements: { tz: TZ, ...replacements }, type: QueryTypes.SELECT, transaction }),
+      );
+    this.queues.set(transaction, run);
+    return run;
+  }
+
+  async report(raw: Record<string, unknown>): Promise<AnalyticsReport> {
+    const to = text(raw.to, 10) || shopDay(new Date());
+    const from = text(raw.from, 10) || `${to.slice(0, 7)}-01`;
+    let bounds: ReturnType<typeof periodBounds>;
+    try {
+      bounds = periodBounds(from, to);
+    } catch {
+      throw HttpError.badRequest('Chọn khoảng ngày hợp lệ, tối đa 366 ngày.');
+    }
+    const current: Range = { s: new Date(`${from}T00:00:00+07:00`), e: bounds.end };
+    const previous: Range = { s: bounds.start, e: current.s };
+    const granularity = granularityOf(bounds.days);
+    return this.db.transaction({ isolationLevel: Transaction.ISOLATION_LEVELS.REPEATABLE_READ }, async (t) => {
+      const [now, before, series, previousSeries] = await Promise.all([
+        this.totals(current, t),
+        this.totals(previous, t),
+        this.series(current, bucketKeys(from, to, granularity), granularity, t),
+        this.series(previous, bucketKeys(bounds.previousFrom, bounds.previousTo, granularity), granularity, t),
+      ]);
+      return {
+        from,
+        to,
+        previousFrom: bounds.previousFrom,
+        previousTo: bounds.previousTo,
+        days: bounds.days,
+        granularity,
+        generatedAt: new Date().toISOString(),
+        current: now,
+        previous: before,
+        series,
+        previousSeries,
+        funnel: await this.funnel(current, now, t),
+        heatmap: await this.heatmap(current, t),
+        products: await this.products(current, t),
+        customers: await this.customers(current, t),
+        promotions: await this.promotions(current, t),
+        operations: await this.operations(current, t),
+        searches: await this.searches(current, t),
+      };
+    });
+  }
+
+  private async totals(r: Range, t: Transaction): Promise<AnalyticsTotals> {
+    const [orders] = await this.query(
+      `SELECT COUNT(*) FILTER (WHERE ${LIVE}) AS orders,
+              COUNT(*) AS created,
+              COUNT(*) FILTER (WHERE o.status = 'CANCELLED') AS cancelled,
+              COALESCE(SUM(o.subtotal - o.discount) FILTER (WHERE ${LIVE}), 0) AS net,
+              COALESCE(SUM(o.subtotal) FILTER (WHERE ${LIVE}), 0) AS gross,
+              COALESCE(SUM(o.discount) FILTER (WHERE ${LIVE}), 0) AS discount,
+              COALESCE(SUM(o."shippingDiscountVnd") FILTER (WHERE ${LIVE}), 0) AS shipping_discount,
+              COUNT(DISTINCT o."userId") FILTER (WHERE ${LIVE}) AS buyers,
+              COUNT(DISTINCT o."userId") FILTER (
+                WHERE ${LIVE} AND EXISTS (
+                  SELECT 1 FROM "order" p WHERE p."userId" = o."userId" AND p.status <> 'CANCELLED' AND p."createdAt" < :s
+                )
+              ) AS returning
+         FROM "order" o WHERE o."createdAt" >= :s AND o."createdAt" < :e`,
+      r,
+      t,
+    );
+    const [units] = await this.query(
+      `SELECT COALESCE(SUM(oi.quantity), 0) AS units
+         FROM order_item oi JOIN "order" o ON o.id = oi."orderId"
+        WHERE ${LIVE} AND o."createdAt" >= :s AND o."createdAt" < :e`,
+      r,
+      t,
+    );
+    const [delivered] = await this.query(
+      `SELECT COUNT(*) AS orders, COALESCE(SUM(o.subtotal - o.discount), 0) AS net,
+              COALESCE((SELECT SUM(oi.quantity) FROM order_item oi JOIN "order" d ON d.id = oi."orderId"
+                         WHERE d.status = 'DELIVERED' AND d."deliveredAt" >= :s AND d."deliveredAt" < :e), 0) AS units
+         FROM "order" o WHERE o.status = 'DELIVERED' AND o."deliveredAt" >= :s AND o."deliveredAt" < :e`,
+      r,
+      t,
+    );
+    const [people] = await this.query(
+      `SELECT (SELECT COUNT(*) FROM "user" WHERE role = 'USER' AND "createdAt" >= :s AND "createdAt" < :e) AS new_customers,
+              (SELECT COUNT(DISTINCT "sessionKey") FROM recommendation_event
+                WHERE "eventType" IN ${VISIT_EVENTS} AND "createdAt" >= :s AND "createdAt" < :e) AS visitors,
+              (SELECT COUNT(*) FROM recommendation_event
+                WHERE "eventType" = 'product_view' AND "createdAt" >= :s AND "createdAt" < :e) AS product_views,
+              (SELECT COUNT(*) FROM review WHERE "createdAt" >= :s AND "createdAt" < :e) AS reviews,
+              (SELECT AVG(rating) FROM review WHERE "createdAt" >= :s AND "createdAt" < :e) AS rating`,
+      r,
+      t,
+    );
+    const count = whole(orders.orders);
+    const net = whole(orders.net);
+    return {
+      netSalesVnd: net,
+      grossSalesVnd: whole(orders.gross),
+      orders: count,
+      units: whole(units.units),
+      aovVnd: count ? Math.round(net / count) : null,
+      deliveredOrders: whole(delivered.orders),
+      deliveredUnits: whole(delivered.units),
+      deliveredSalesVnd: whole(delivered.net),
+      createdOrders: whole(orders.created),
+      cancelledOrders: whole(orders.cancelled),
+      discountVnd: whole(orders.discount),
+      shippingDiscountVnd: whole(orders.shipping_discount),
+      newCustomers: whole(people.new_customers),
+      buyers: whole(orders.buyers),
+      returningBuyers: whole(orders.returning),
+      visitors: whole(people.visitors),
+      productViews: whole(people.product_views),
+      reviews: whole(people.reviews),
+      ratingAverage: people.rating === null ? null : Math.round(num(people.rating) * 10) / 10,
+    };
+  }
+
+  private async series(r: Range, keys: string[], granularity: Granularity, t: Transaction): Promise<SeriesPoint[]> {
+    const bucket = (column: string) =>
+      `to_char(${column} AT TIME ZONE :tz, '${granularity === 'day' ? 'YYYY-MM-DD' : 'YYYY-MM'}')`;
+    const [orders, units, visits] = await Promise.all([
+      this.query(
+        `SELECT ${bucket('o."createdAt"')} AS key, COUNT(*) AS orders, SUM(o.subtotal - o.discount) AS net
+           FROM "order" o WHERE ${LIVE} AND o."createdAt" >= :s AND o."createdAt" < :e GROUP BY 1`,
+        r,
+        t,
+      ),
+      this.query(
+        `SELECT ${bucket('o."createdAt"')} AS key, SUM(oi.quantity) AS units
+           FROM order_item oi JOIN "order" o ON o.id = oi."orderId"
+          WHERE ${LIVE} AND o."createdAt" >= :s AND o."createdAt" < :e GROUP BY 1`,
+        r,
+        t,
+      ),
+      this.query(
+        `SELECT ${bucket('"createdAt"')} AS key, COUNT(DISTINCT "sessionKey") AS visitors
+           FROM recommendation_event WHERE "eventType" IN ${VISIT_EVENTS} AND "createdAt" >= :s AND "createdAt" < :e
+          GROUP BY 1`,
+        r,
+        t,
+      ),
+    ]);
+    const byKey = (rows: Row[]) => new Map(rows.map((row) => [String(row.key), row]));
+    const o = byKey(orders),
+      u = byKey(units),
+      v = byKey(visits);
+    return keys.map((key) => ({
+      key,
+      netSalesVnd: whole(o.get(key)?.net),
+      orders: whole(o.get(key)?.orders),
+      units: whole(u.get(key)?.units),
+      visitors: whole(v.get(key)?.visitors),
+    }));
+  }
+
+  private async funnel(r: Range, totals: AnalyticsTotals, t: Transaction) {
+    const [row] = await this.query(
+      `SELECT COUNT(DISTINCT "sessionKey") FILTER (WHERE "eventType" = 'product_view') AS viewers,
+              COUNT(DISTINCT "sessionKey") FILTER (WHERE "eventType" = 'add_to_cart') AS carts
+         FROM recommendation_event WHERE "createdAt" >= :s AND "createdAt" < :e`,
+      r,
+      t,
+    );
+    return {
+      visitors: totals.visitors,
+      productViewers: whole(row.viewers),
+      cartSessions: whole(row.carts),
+      orders: totals.orders,
+      delivered: totals.deliveredOrders,
+    };
+  }
+
+  private async heatmap(r: Range, t: Transaction) {
+    const rows = await this.query(
+      `SELECT EXTRACT(ISODOW FROM o."createdAt" AT TIME ZONE :tz)::int - 1 AS day,
+              EXTRACT(HOUR FROM o."createdAt" AT TIME ZONE :tz)::int AS hour, COUNT(*) AS orders
+         FROM "order" o WHERE ${LIVE} AND o."createdAt" >= :s AND o."createdAt" < :e GROUP BY 1, 2`,
+      r,
+      t,
+    );
+    const grid = Array.from({ length: 7 }, () => Array<number>(24).fill(0));
+    for (const row of rows) grid[whole(row.day)][whole(row.hour)] = whole(row.orders);
+    return grid;
+  }
+
+  private async products(r: Range, t: Transaction) {
+    const ranked = (rows: Row[]): RankedProduct[] =>
+      rows.map((row) => ({
+        productId: whole(row.id),
+        name: String(row.name ?? ''),
+        imageUrl: (row.image as string | null) ?? null,
+        units: whole(row.units),
+        netSalesVnd: whole(row.net),
+        views: whole(row.views),
+        cartAdds: whole(row.carts),
+      }));
+    const interest = `
+      LEFT JOIN LATERAL (
+        SELECT COUNT(*) FILTER (WHERE e."eventType" = 'product_view') AS views,
+               COUNT(*) FILTER (WHERE e."eventType" = 'add_to_cart') AS carts
+          FROM recommendation_event e WHERE e."productId" = p.id AND e."createdAt" >= :s AND e."createdAt" < :e
+      ) i ON true`;
+    const [topBySales, viewedNotSold, categories, brands, [stock]] = await Promise.all([
+      this.query(
+        `SELECT p.id, COALESCE(p.name, s.name) AS name, p."imageUrl" AS image, s.units, s.net, i.views, i.carts
+           FROM (SELECT oi."productId" AS id, MAX(oi."productName") AS name, SUM(oi.quantity) AS units,
+                        ROUND(SUM(${LINE_NET})) AS net
+                   FROM order_item oi JOIN "order" o ON o.id = oi."orderId"
+                  WHERE ${LIVE} AND o."createdAt" >= :s AND o."createdAt" < :e GROUP BY oi."productId") s
+           JOIN product p ON p.id = s.id ${interest}
+          ORDER BY s.net DESC, s.units DESC LIMIT 10`,
+        r,
+        t,
+      ),
+      this.query(
+        `SELECT p.id, p.name, p."imageUrl" AS image, 0 AS units, 0 AS net, i.views, i.carts
+           FROM product p ${interest}
+          WHERE p."isArchived" = false AND p.stock > 0 AND i.views > 0
+            AND NOT EXISTS (SELECT 1 FROM order_item oi JOIN "order" o ON o.id = oi."orderId"
+                             WHERE oi."productId" = p.id AND ${LIVE} AND o."createdAt" >= :s AND o."createdAt" < :e)
+          ORDER BY i.views DESC, i.carts DESC LIMIT 8`,
+        r,
+        t,
+      ),
+      this.query(
+        `SELECT COALESCE(c.name, 'Khác') AS label, SUM(oi.quantity) AS value, ROUND(SUM(${LINE_NET})) AS amount
+           FROM order_item oi JOIN "order" o ON o.id = oi."orderId"
+           LEFT JOIN product p ON p.id = oi."productId" LEFT JOIN category c ON c.id = p."categoryId"
+          WHERE ${LIVE} AND o."createdAt" >= :s AND o."createdAt" < :e GROUP BY 1 ORDER BY 3 DESC`,
+        r,
+        t,
+      ),
+      this.query(
+        `SELECT COALESCE(NULLIF(TRIM(p."brandName"), ''), 'Khác') AS label, SUM(oi.quantity) AS value,
+                ROUND(SUM(${LINE_NET})) AS amount
+           FROM order_item oi JOIN "order" o ON o.id = oi."orderId" LEFT JOIN product p ON p.id = oi."productId"
+          WHERE ${LIVE} AND o."createdAt" >= :s AND o."createdAt" < :e GROUP BY 1 ORDER BY 3 DESC LIMIT 8`,
+        r,
+        t,
+      ),
+      this.query(
+        `SELECT COUNT(*) FILTER (WHERE "listingStatus" = 'published') AS listed,
+                COUNT(*) FILTER (WHERE "listingStatus" = 'published' AND stock > 0) AS in_stock,
+                COUNT(*) FILTER (WHERE "listingStatus" = 'published' AND stock = 0) AS out_of_stock,
+                COALESCE(SUM(stock) FILTER (WHERE stock > 0), 0) AS units,
+                COALESCE(SUM(stock::bigint * COALESCE("importPrice", 0)) FILTER (WHERE stock > 0 AND "partnerId" IS NULL), 0) AS value,
+                COUNT(*) FILTER (
+                  WHERE stock > 0 AND "createdAt" < now() - make_interval(days => :slow)
+                    AND NOT EXISTS (SELECT 1 FROM order_item oi WHERE oi."productId" = product.id
+                                     AND oi."createdAt" >= now() - make_interval(days => :slow))
+                ) AS slow
+           FROM product WHERE "isArchived" = false AND "catalogCanonicalId" IS NULL`,
+        { slow: SLOW_DAYS },
+        t,
+      ),
+    ]);
+    const slices = (rows: Row[]): Slice[] =>
+      rows.map((row) => ({ label: String(row.label), value: whole(row.value), amountVnd: whole(row.amount) }));
+    return {
+      topBySales: ranked(topBySales),
+      viewedNotSold: ranked(viewedNotSold),
+      categories: slices(categories),
+      brands: slices(brands),
+      stock: {
+        listed: whole(stock.listed),
+        inStock: whole(stock.in_stock),
+        outOfStock: whole(stock.out_of_stock),
+        units: whole(stock.units),
+        valueAtCostVnd: whole(stock.value),
+        slowMovers: whole(stock.slow),
+      },
+    };
+  }
+
+  private async customers(r: Range, t: Transaction) {
+    const [top, provinces] = await Promise.all([
+      this.query(
+        `SELECT u.id, TRIM(CONCAT(u."lastName", ' ', u."firstName")) AS name, COUNT(o.id) AS orders,
+                SUM(o.subtotal - o.discount) AS spent
+           FROM "order" o JOIN "user" u ON u.id = o."userId"
+          WHERE ${LIVE} AND o."createdAt" >= :s AND o."createdAt" < :e AND u.role = 'USER'
+          GROUP BY u.id ORDER BY 4 DESC LIMIT 8`,
+        r,
+        t,
+      ),
+      this.query(
+        `SELECT COALESCE(NULLIF(TRIM(o.city), ''), 'Nhận tại shop') AS label, COUNT(*) AS value,
+                SUM(o.subtotal - o.discount) AS amount
+           FROM "order" o WHERE ${LIVE} AND o."createdAt" >= :s AND o."createdAt" < :e GROUP BY 1 ORDER BY 2 DESC LIMIT 8`,
+        r,
+        t,
+      ),
+    ]);
+    return {
+      top: top.map((row) => ({
+        userId: whole(row.id),
+        name: String(row.name || `#${row.id}`),
+        orders: whole(row.orders),
+        spentVnd: whole(row.spent),
+      })),
+      provinces: provinces.map((row) => ({
+        label: String(row.label),
+        value: whole(row.value),
+        amountVnd: whole(row.amount),
+      })),
+    };
+  }
+
+  private async promotions(r: Range, t: Transaction) {
+    const voucher = `COALESCE(ROUND((o."benefitSnapshot"->'voucher'->>'discountVnd')::numeric), 0)`;
+    const [[row], codes] = await Promise.all([
+      this.query(
+        `SELECT COALESCE(SUM(${voucher}) FILTER (WHERE o."benefitSnapshot"->'voucher'->>'source' = 'member'), 0) AS member,
+                COALESCE(SUM(${voucher}) FILTER (WHERE COALESCE(o."benefitSnapshot"->'voucher'->>'source', '') <> 'member'), 0) AS voucher,
+                COALESCE(SUM(COALESCE(ROUND((o."benefitSnapshot"->'rank'->>'discountVnd')::numeric), 0)), 0) AS rank,
+                COALESCE(SUM(o.discount), 0) AS discount,
+                COALESCE(SUM(o."shippingDiscountVnd"), 0) AS freeship,
+                COALESCE(SUM(o."pointsUsed"), 0) AS points
+           FROM "order" o WHERE ${LIVE} AND o."createdAt" >= :s AND o."createdAt" < :e`,
+        r,
+        t,
+      ),
+      this.query(
+        `SELECT code, COUNT(*) AS orders, SUM(amount) AS discount FROM (
+            SELECT CASE WHEN o."couponCode" ~ ${MEMBER_CODE} THEN 'Mã thành viên' ELSE o."couponCode" END AS code,
+                   COALESCE(ROUND((o."benefitSnapshot"->'voucher'->>'discountVnd')::numeric), o.discount) AS amount
+              FROM "order" o WHERE ${LIVE} AND o."createdAt" >= :s AND o."createdAt" < :e AND o."couponCode" IS NOT NULL
+            UNION ALL
+            SELECT o."freeshipCode", o."shippingDiscountVnd"
+              FROM "order" o WHERE ${LIVE} AND o."createdAt" >= :s AND o."createdAt" < :e AND o."freeshipCode" IS NOT NULL
+          ) c GROUP BY code ORDER BY 2 DESC, 3 DESC LIMIT 10`,
+        r,
+        t,
+      ),
+    ]);
+    const member = whole(row.member),
+      other = whole(row.voucher),
+      rank = whole(row.rank);
+    return {
+      breakdown: [
+        { label: 'member', value: member },
+        { label: 'voucher', value: other },
+        { label: 'rank', value: rank },
+        { label: 'legacy', value: Math.max(0, whole(row.discount) - member - other - rank) },
+        { label: 'freeship', value: whole(row.freeship) },
+      ].filter((slice) => slice.value > 0),
+      codes: codes.map((code) => ({
+        code: String(code.code),
+        orders: whole(code.orders),
+        discountVnd: whole(code.discount),
+      })),
+      pointsRedeemed: whole(row.points),
+    };
+  }
+
+  private async operations(r: Range, t: Transaction) {
+    const group = (expression: string, where = LIVE) =>
+      this.query(
+        `SELECT ${expression} AS label, COUNT(*) AS value, SUM(o.subtotal - o.discount) AS amount
+           FROM "order" o WHERE ${where} AND o."createdAt" >= :s AND o."createdAt" < :e GROUP BY 1 ORDER BY 2 DESC`,
+        r,
+        t,
+      );
+    const [fulfillment, plans, channels, sources, reasons, [timing]] = await Promise.all([
+      group(`COALESCE(o."fulfillmentMethod", 'OTHER')`),
+      group(`CASE WHEN o."directSale" IS NOT NULL THEN 'counter' ELSE COALESCE(o."paymentPlan", 'other') END`),
+      group(`CASE WHEN o."directSale" IS NOT NULL OR o."createdByUserId" IS NOT NULL AND o."createdByUserId" <> o."userId"
+                  THEN 'counter' ELSE 'web' END`),
+      group(`COALESCE(NULLIF(LOWER(TRIM(o."utmSource")), ''), 'direct')`),
+      group(`COALESCE(NULLIF(o."cancelReason", ''), 'other')`, `o.status = 'CANCELLED'`),
+      this.query(
+        `SELECT (SELECT AVG(EXTRACT(EPOCH FROM (o."confirmedAt" - o."createdAt"))) / 3600 FROM "order" o
+                  WHERE o."confirmedAt" IS NOT NULL AND o."createdAt" >= :s AND o."createdAt" < :e) AS confirm_hours,
+                (SELECT AVG(EXTRACT(EPOCH FROM (o."deliveredAt" - o."createdAt"))) / 86400 FROM "order" o
+                  WHERE o.status = 'DELIVERED' AND o."deliveredAt" >= :s AND o."deliveredAt" < :e) AS delivery_days,
+                (SELECT COUNT(*) FROM return_request WHERE "createdAt" >= :s AND "createdAt" < :e) AS returns`,
+        r,
+        t,
+      ),
+    ]);
+    const slices = (rows: Row[]): Slice[] =>
+      rows.map((row) => ({ label: String(row.label), value: whole(row.value), amountVnd: whole(row.amount) }));
+    const round1 = (value: unknown) =>
+      value === null || value === undefined ? null : Math.round(num(value) * 10) / 10;
+    return {
+      fulfillment: slices(fulfillment),
+      paymentPlans: slices(plans),
+      channels: slices(channels),
+      sources: slices(sources),
+      cancelReasons: slices(reasons),
+      confirmHoursAverage: round1(timing.confirm_hours),
+      deliveryDaysAverage: round1(timing.delivery_days),
+      returns: whole(timing.returns),
+    };
+  }
+
+  private async searches(r: Range, t: Transaction) {
+    const rows = await this.query(
+      `SELECT LOWER(TRIM("searchQuery")) AS query, COUNT(*) AS count FROM recommendation_event
+        WHERE "eventType" = 'search' AND COALESCE(TRIM("searchQuery"), '') <> '' AND "createdAt" >= :s AND "createdAt" < :e
+        GROUP BY 1 ORDER BY 2 DESC LIMIT 10`,
+      r,
+      t,
+    );
+    return rows.map((row) => ({ query: String(row.query), count: whole(row.count) }));
+  }
+}

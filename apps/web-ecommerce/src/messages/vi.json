@@ -1057,6 +1057,7 @@
   "adminNavigation": {
     "finance": "Chi phí & đối soát",
     "overview": "Tổng quan",
+    "analytics": "Thống kê & báo cáo",
     "dashboard": "Bảng điều hành",
     "charts": "Biểu đồ",
     "bar": "Biểu đồ cột",
@@ -2327,6 +2328,7 @@
     "dashboardIntro": "Vận hành liền mạch. Quản lý bộ sưu tập, chăm sóc khách hàng và biến dữ liệu thành hành động.",
     "addProduct": "Thêm mô hình",
     "descriptions": {
+      "analytics": "Doanh thu, đơn, sản phẩm, khách hàng và khuyến mãi theo từng kỳ, có so sánh kỳ trước.",
       "dashboard": "Theo dõi hiệu quả cửa hàng và hoạt động hằng ngày.",
       "bar": "So sánh doanh thu và số đơn hàng theo tháng.",
       "pie": "Khám phá cơ cấu tồn kho và khách hàng.",

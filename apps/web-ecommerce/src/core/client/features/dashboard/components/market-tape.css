@@ -95,6 +95,21 @@
     background-color 0.15s ease,
     transform 0.09s ease;
 }
+.market-tape-secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid currentColor;
+  color: var(--tape-muted);
+  font-size: 13px;
+  font-weight: 600;
+  transition: color 0.15s ease;
+}
+.market-tape-secondary:hover {
+  color: inherit;
+}
 .market-tape-primary:hover {
   background: #066a4c;
 }

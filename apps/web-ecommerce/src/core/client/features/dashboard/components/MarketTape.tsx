@@ -30,7 +30,7 @@ const greetingFor = (hour: number, en: boolean) => {
   return hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
 };
 
-type Quote = { label: string; value: string; change: number | null; lead?: boolean };
+type Quote = { label: string; value: string; change: number | null; lead?: boolean; isNew?: boolean };
 
 // Percentage change against the prior period of the same length; null when there is nothing to compare with.
 const changeOf = (now: number | null | undefined, then: number | null | undefined) =>
@@ -87,9 +87,13 @@ export default function MarketTape({
             change: changeOf(current.profitVnd, previous.profitVnd),
           },
           {
-            label: en ? 'Delivered orders' : 'Đơn đã giao',
-            value: current.orders.toLocaleString(locale),
+            // Orders and the units in them: "5 orders" alone hides how much stock went out.
+            label: en ? 'Delivered' : 'Đã giao',
+            value: en
+              ? `${current.orders.toLocaleString(locale)} orders · ${current.soldUnits.toLocaleString(locale)} items`
+              : `${current.orders.toLocaleString(locale)} đơn · ${current.soldUnits.toLocaleString(locale)} sản phẩm`,
             change: changeOf(current.orders, previous.orders),
+            isNew: previous.orders === 0 && current.orders > 0,
           },
           {
             label: en ? 'Average order' : 'Giá trị đơn TB',
@@ -161,6 +165,11 @@ export default function MarketTape({
               {report.from} → {report.to}
             </span>
           )}
+          {!staff && (
+            <Link className="market-tape-secondary" href="/admin/analytics">
+              {en ? 'Full analytics' : 'Xem thống kê đầy đủ'}
+            </Link>
+          )}
           <Link className="market-tape-primary" href="/admin/orders/new">
             {en ? 'Create sale' : '+ Tạo đơn bán'}
           </Link>
@@ -179,7 +188,15 @@ export default function MarketTape({
                     }`}
                   >
                     {quote.change === null ? (
-                      <span>{en ? 'No baseline' : 'Chưa có kỳ gốc'}</span>
+                      <span>
+                        {quote.isNew
+                          ? en
+                            ? 'None in the prior period'
+                            : 'Kỳ trước chưa có'
+                          : en
+                            ? 'Nothing to compare'
+                            : 'Chưa có số kỳ trước'}
+                      </span>
                     ) : (
                       <>
                         <span aria-hidden="true">{quote.change >= 0 ? '▲' : '▼'}</span>

@@ -1057,6 +1057,7 @@
   "adminNavigation": {
     "finance": "Costs & reconciliation",
     "overview": "Overview",
+    "analytics": "Analytics",
     "dashboard": "Dashboard",
     "charts": "Charts",
     "bar": "Bar chart",
@@ -2327,6 +2328,7 @@
     "dashboardIntro": "Keep commerce moving. Manage your collection, take care of customers and turn insight into action.",
     "addProduct": "Add a kit",
     "descriptions": {
+      "analytics": "Sales, orders, products, customers and promotions per period, against the previous period.",
       "dashboard": "A live view of store performance and daily operations.",
       "bar": "Compare sales and order volume across months.",
       "pie": "Explore your inventory and customer mix.",
