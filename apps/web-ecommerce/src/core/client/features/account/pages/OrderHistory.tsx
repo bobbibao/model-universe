@@ -7,6 +7,8 @@ import useCustomerActionRefresh from '@/hooks/useCustomerActionRefresh';
 import Link, { useRouter } from '@/i18n/navigation';
 import CancelOrderModal from '@/components/Modal/CancelOrderModal';
 import ProductImage from '@/components/ProductImage';
+import OrderLinePrice from '@/components/Order/OrderLinePrice';
+import { shownOrderPrices } from '@/shared/order-line-prices';
 import AdminIcon from '@/components/Admin/AdminIcon';
 import OrderApi from '@/core/client/api/Order';
 import ProductApi from '@/core/client/api/Product';
@@ -261,7 +263,7 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
                   </p>
                 )}
                 <ul className="order-card-items">
-                  {(order.items || []).map((item) => (
+                  {(order.items || []).map((item, index, items) => (
                     <li key={item.id}>
                       <span className="order-card-thumb">
                         <ProductImage
@@ -292,7 +294,12 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
                             <small className="order-card-reviewed is-expired">{reviewText('expired')}</small>
                           ))}
                       </span>
-                      <span className="order-card-price">{money(item.unitPrice * item.quantity)}</span>
+                      <OrderLinePrice
+                        className="order-card-price"
+                        line={shownOrderPrices(items, order, order.benefitSnapshot).lines[index]}
+                        quantity={item.quantity}
+                        money={money}
+                      />
                     </li>
                   ))}
                 </ul>

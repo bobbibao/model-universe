@@ -70,6 +70,7 @@ import {
 import { siteUrl } from '../../../shared/server/utils/SiteUrl';
 import { formatVND } from '../../../shared/server/utils/utils';
 import { adminOrderUrl } from './delivery/Messages';
+import { shownOrderPrices } from '../../../shared/order-line-prices';
 
 // A waybill in one of these states has left the shop: the order can no longer be cancelled.
 const PICKED_UP_STATUSES = [
@@ -564,10 +565,17 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
       const paymentMethod =
         order.fulfillmentMethod === 'DIRECT_MEETING' ? 'Nhận trực tiếp tại showroom' : 'Giao hàng tận nơi';
       const rawItems = (order.getDataValue('items') || []) as OrderItemModel[];
-      const items = rawItems.map((it: OrderItemModel) => ({
+      // Member and sale prices shown per item with the list price struck, as on the shop.
+      const shown = shownOrderPrices(
+        rawItems.map((it) => ({ ...it.get({ plain: true }), unitPrice: it.unitPrice || 0 })),
+        order,
+        order.benefitSnapshot as Parameters<typeof shownOrderPrices>[2],
+      );
+      const items = rawItems.map((it: OrderItemModel, index) => ({
         name: it.productName || `Mô hình #${it.productId}`,
         quantity: it.quantity,
-        unitPrice: it.unitPrice || 0,
+        unitPrice: shown.lines[index].unitVnd,
+        listUnitPrice: shown.lines[index].listUnitVnd,
       }));
       const emailHtml = renderOrderConfirmationEmail({
         orderId: order.id,
@@ -580,8 +588,8 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
         orderUrl,
         placedAt: order.createdAt ? new Date(order.createdAt) : undefined,
         money: {
-          subtotalVnd: order.subtotal || undefined,
-          discountVnd: order.discount || 0,
+          subtotalVnd: shown.subtotalVnd,
+          discountVnd: shown.discountVnd,
           shippingFeeVnd: order.shippingFee || 0,
           shippingDiscountVnd: order.shippingDiscountVnd || 0,
           paidVnd: Math.min(order.prepaidVnd || 0, order.total),
@@ -1239,7 +1247,9 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
       await new PromotionService().finalize(order, transaction);
       await new LoyaltyService().reconcileOrder(order, actorUserId || order.userId, transaction);
     }
-    if (delivered) {
+    // Orders with a delivery workflow tell the customer through their waybill (delivered) or handover email; a second
+    // "delivered" email here would repeat it (MU960 got both, 2026-12-13).
+    if (delivered && !order.fulfillmentMethod) {
       try {
         const emailHtml = renderServiceNoticeEmail({
           badge: 'Giao hàng thành công',

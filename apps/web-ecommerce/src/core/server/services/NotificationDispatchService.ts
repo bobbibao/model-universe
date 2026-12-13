@@ -49,6 +49,7 @@ export const ALERT_TOPICS: Record<AdminAlertKind, TelegramTopic> = {
   shipment_created: 'shipping',
   shipment_failed: 'shipping',
   delivery_failed: 'shipping',
+  shipment_progress: 'shipping',
   pack_discrepancy: 'shipping',
   meeting_change_requested: 'shipping',
   meeting_order_deposited: 'payments',

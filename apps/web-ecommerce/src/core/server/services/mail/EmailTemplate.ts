@@ -252,7 +252,10 @@ export function renderRestockAlertEmail(data: {
 export interface OrderEmailItem {
   name: string;
   quantity: number;
+  // What the customer paid per unit (the member or sale price when one applied).
   unitPrice: number;
+  // The list price per unit, struck next to the paid price when higher (as the shop shows prices).
+  listUnitPrice?: number | null;
 }
 
 export interface OrderEmailMoney {
@@ -275,7 +278,11 @@ export function orderItemsHtml(items: OrderEmailItem[], money: OrderEmailMoney):
           <div style="font-size: 14px; font-weight: 600; line-height: 1.45; color: ${INK};">${item.name}</div>
           <div style="margin-top: 3px; font-size: 13px; color: ${MUTED};">${item.quantity} × ${vndText(item.unitPrice)}</div>
         </td>
-        <td align="right" style="padding: 14px 18px 14px 12px; ${index ? `border-top: 1px solid ${HAIRLINE};` : ''} font-size: 14px; font-weight: 600; color: ${INK}; white-space: nowrap;" valign="top">${vndText(item.unitPrice * item.quantity)}</td>
+        <td align="right" style="padding: 14px 18px 14px 12px; ${index ? `border-top: 1px solid ${HAIRLINE};` : ''} font-size: 14px; font-weight: 600; color: ${INK}; white-space: nowrap;" valign="top">${vndText(item.unitPrice * item.quantity)}${
+          item.listUnitPrice && item.listUnitPrice > item.unitPrice
+            ? `<div style="margin-top: 3px; font-size: 12px; font-weight: 500; color: ${MUTED}; text-decoration: line-through;">${vndText(item.listUnitPrice * item.quantity)}</div>`
+            : ''
+        }</td>
       </tr>`,
     )
     .join('');

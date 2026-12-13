@@ -62,12 +62,23 @@ const CUSTOMER_EVENT_KINDS: Partial<Record<ShipmentStatus, string>> = {
 };
 const EMAIL_STATUSES: readonly ShipmentStatus[] = [
   'PICKED_UP',
+  'IN_TRANSIT',
   'OUT_FOR_DELIVERY',
   'DELIVERED',
   'DELIVERY_FAILED',
   'RETURNING',
   'RETURNED',
   'EXCEPTION',
+];
+
+// Status changes the shop is told about on Telegram (failures have their own alert).
+const PROGRESS_ALERT_STATUSES: readonly ShipmentStatus[] = [
+  'PICKED_UP',
+  'IN_TRANSIT',
+  'OUT_FOR_DELIVERY',
+  'DELIVERED',
+  'RETURNING',
+  'RETURNED',
 ];
 
 const SUPERAI_ACCEPTED = '23';
@@ -293,7 +304,17 @@ export default class FulfillmentService {
         },
         transaction,
       );
+      await this.notices.alertAdmins(
+        {
+          kind: 'shipment_progress',
+          orderId: order.id,
+          dedupeKey: `order:${order.id}:handover-admin`,
+          ...Messages.adminHandoverCompleted(facts, balance, method, order.id),
+        },
+        transaction,
+      );
     });
+    this.notices.dispatchSoon();
     return this.orders.getAdmin(orderId);
   }
 
@@ -1090,6 +1111,26 @@ export default class FulfillmentService {
           transaction,
         );
       }
+      if (PROGRESS_ALERT_STATUSES.includes(input.status))
+        await this.notices.alertAdmins(
+          {
+            kind: 'shipment_progress',
+            orderId: order.id,
+            dedupeKey: `shipment-event:${input.providerEventId}:progress`,
+            ...Messages.adminShipmentProgress(
+              facts,
+              {
+                carrierName,
+                trackingNumber: code,
+                statusText: Messages.shipmentStatusText(input.status),
+                codAmountVnd: shipment.codAmountVnd,
+                trackingUrl,
+              },
+              order.id,
+            ),
+          },
+          transaction,
+        );
       if (kind) {
         const statusText = Messages.shipmentStatusText(input.status);
         await this.notices.notifyCustomer(

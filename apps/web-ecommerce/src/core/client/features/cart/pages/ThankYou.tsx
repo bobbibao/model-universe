@@ -12,6 +12,8 @@ import DeliveryEta from '@/components/Delivery/DeliveryEta';
 import { trackPurchase } from '@/shared/client/utils/tracking';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import ProductImage from '@/components/ProductImage';
+import OrderLinePrice from '@/components/Order/OrderLinePrice';
+import { shownOrderPrices } from '@/shared/order-line-prices';
 import { showToast } from '@/shared/client/utils/toast';
 import Api from '@/core/client/api/Api';
 import { formatVND } from '@/shared/server/utils/utils';
@@ -117,6 +119,9 @@ const ThankYou = () => {
 
   const paidVnd = order?.prepaidVnd || 0;
   const benefits = order ? orderBenefits(order) : { voucher: null, rank: null, freeship: null, earnedPoints: null };
+  const shown = order ? shownOrderPrices(order.items || [], order, order.benefitSnapshot) : null;
+  // The member price is already in the item prices; the voucher line would count it twice.
+  const voucher = shown?.memberInPrices ? null : benefits.voucher;
   // What is left after the upfront payment the order asks for (paid or still to transfer).
   const balanceVnd = order ? Math.max(0, order.total - Math.max(paidVnd, order.upfrontDueVnd || 0)) : 0;
   const inPerson = order?.fulfillmentMethod === 'DIRECT_MEETING';
@@ -256,7 +261,7 @@ const ThankYou = () => {
                   {done('itemsTitle', { count: (order.items || []).reduce((sum, item) => sum + item.quantity, 0) })}
                 </h2>
                 <ul className="thanks-items">
-                  {(order.items || []).map((item) => (
+                  {(order.items || []).map((item, index) => (
                     <li key={item.id}>
                       <span className="thanks-thumb">
                         <ProductImage
@@ -269,10 +274,10 @@ const ThankYou = () => {
                       <span className="thanks-item-name">
                         <strong>{item.productName}</strong>
                         <small>
-                          {item.quantity} × {money(item.unitPrice)}
+                          {item.quantity} × {money(shown!.lines[index].unitVnd)}
                         </small>
                       </span>
-                      <b>{money(item.quantity * item.unitPrice)}</b>
+                      <OrderLinePrice line={shown!.lines[index]} quantity={item.quantity} money={money} />
                     </li>
                   ))}
                 </ul>
@@ -286,12 +291,12 @@ const ThankYou = () => {
                 <dl className="thanks-money">
                   <div>
                     <dt>{done('subtotal')}</dt>
-                    <dd>{money(order.subtotal)}</dd>
+                    <dd>{money(shown!.subtotalVnd)}</dd>
                   </div>
-                  {benefits.voucher && (
+                  {voucher && (
                     <div className="is-saving">
-                      <dt>{benefitText('voucher', { code: benefits.voucher.code ?? '' })}</dt>
-                      <dd>-{money(benefits.voucher.amountVnd)}</dd>
+                      <dt>{benefitText('voucher', { code: voucher.code ?? '' })}</dt>
+                      <dd>-{money(voucher.amountVnd)}</dd>
                     </div>
                   )}
                   {benefits.rank && (

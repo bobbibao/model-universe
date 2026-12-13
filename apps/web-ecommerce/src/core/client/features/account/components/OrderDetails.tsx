@@ -5,6 +5,8 @@ import { useProductConditions } from '@/shared/client/hooks/useProductConditions
 import { orderBenefits } from './orderBenefits';
 import Link from '@/i18n/navigation';
 import ProductImage from '@/components/ProductImage';
+import OrderLinePrice from '@/components/Order/OrderLinePrice';
+import { shownOrderPrices } from '@/shared/order-line-prices';
 import { formatVND } from '@/shared/server/utils/utils';
 import type { Order } from '@/shared/types/order';
 import TransferInstructions from './TransferInstructions';
@@ -39,13 +41,16 @@ export default function OrderDetails({
   const conditionTypes = useProductConditions();
   const money = (amount: number) => formatVND(amount, locale);
   const benefits = orderBenefits(order);
+  const shown = shownOrderPrices(order.items || [], order, order.benefitSnapshot);
+  // The member price is already in the item prices; the voucher line would count it twice.
+  const voucher = shown.memberInPrices ? null : benefits.voucher;
   return (
     <div className="space-y-6">
       <TransferInstructions order={order} />
       {onChange && <OrderPaymentQr order={order} onChange={onChange} />}
       <OrderFulfillment order={order} onChange={onChange} compact={hideItems} />
       <ul className={`divide-y divide-slate-200${hideItems ? ' hidden' : ''}`}>
-        {(order.items || []).map((item) => (
+        {(order.items || []).map((item, index) => (
           <li key={item.id} className="flex flex-wrap gap-4 py-4">
             <div className="relative h-20 w-20 shrink-0">
               <ProductImage src={item.imageUrl} alt={item.productName} sizes="80px" className="object-contain" />
@@ -59,10 +64,10 @@ export default function OrderDetails({
                 {item.modelSnapshot?.condition ? conditionTypes.label(String(item.modelSnapshot.condition)) : ''}
               </p>
               <p className="mu-note">
-                {item.quantity} × {money(item.unitPrice)}
+                {item.quantity} × {money(shown.lines[index].unitVnd)}
               </p>
             </div>
-            <p className="font-bold">{money(item.quantity * item.unitPrice)}</p>
+            <OrderLinePrice line={shown.lines[index]} quantity={item.quantity} money={money} />
           </li>
         ))}
       </ul>
@@ -97,12 +102,9 @@ export default function OrderDetails({
           </p>
         </div>
         <div>
-          <Row label={t('subtotal')} value={money(order.subtotal)} />
-          {benefits.voucher && (
-            <Row
-              label={benefitText('voucher', { code: benefits.voucher.code ?? '' })}
-              value={`-${money(benefits.voucher.amountVnd)}`}
-            />
+          <Row label={t('subtotal')} value={money(shown.subtotalVnd)} />
+          {voucher && (
+            <Row label={benefitText('voucher', { code: voucher.code ?? '' })} value={`-${money(voucher.amountVnd)}`} />
           )}
           {benefits.rank && (
             <Row
@@ -117,9 +119,7 @@ export default function OrderDetails({
               value={`-${money(benefits.freeship.amountVnd)}`}
             />
           )}
-          {!benefits.voucher && !benefits.rank && !benefits.freeship && (
-            <Row label={t('discount')} value={t('noDiscount')} />
-          )}
+          {!voucher && !benefits.rank && !benefits.freeship && <Row label={t('discount')} value={t('noDiscount')} />}
           <Row label={t('total')} value={money(order.total)} strong />
           {(benefits.earnedPoints ?? 0) > 0 && order.status !== 'CANCELLED' && (
             <p className="mu-note">{benefitText('points', { points: benefits.earnedPoints! })}</p>

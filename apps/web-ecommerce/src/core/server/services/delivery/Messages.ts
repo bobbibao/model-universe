@@ -100,6 +100,42 @@ export const adminShipmentFailed = (orderCode: string, error: string, orderId: n
   ),
 });
 
+// A parcel moved on: the shop sees every status change of its waybills in the shipping topic.
+export const adminShipmentProgress = (
+  order: Pick<OrderFacts, 'orderCode' | 'customerName'>,
+  shipment: { carrierName: string; trackingNumber: string; statusText: string; codAmountVnd: number; trackingUrl: string },
+  orderId: number,
+) => ({
+  title: `${shipment.statusText} · ${order.orderCode}`,
+  content: lines(
+    `Mã đơn: ${order.orderCode}`,
+    `Khách hàng: ${order.customerName}`,
+    `Đơn vị vận chuyển: ${shipment.carrierName}`,
+    `Mã vận đơn: ${shipment.trackingNumber}`,
+    `Trạng thái mới: ${shipment.statusText}`,
+    shipment.codAmountVnd > 0 && `COD: ${vnd(shipment.codAmountVnd)}`,
+    `Theo dõi: ${shipment.trackingUrl}`,
+    `Xem đơn: ${adminOrderUrl(orderId)}`,
+  ),
+});
+
+// An in-person handover was completed (the order is delivered).
+export const adminHandoverCompleted = (
+  order: Pick<OrderFacts, 'orderCode' | 'customerName'>,
+  balanceVnd: number,
+  method: string,
+  orderId: number,
+) => ({
+  title: `Đã giao nhận trực tiếp · ${order.orderCode}`,
+  content: lines(
+    `Mã đơn: ${order.orderCode}`,
+    `Khách hàng: ${order.customerName}`,
+    balanceVnd > 0 ? `Thu tại chỗ: ${vnd(balanceVnd)} (${method === 'transfer' ? 'chuyển khoản' : 'tiền mặt'})` : 'Đã thanh toán đủ trước',
+    'Trạng thái: Đã giao.',
+    `Xem đơn: ${adminOrderUrl(orderId)}`,
+  ),
+});
+
 export const adminDeliveryFailed = (orderCode: string, trackingNumber: string, reason: string, orderId: number) => ({
   title: 'Giao hàng thất bại',
   content: lines(
@@ -326,9 +362,9 @@ export const emailHandoverCompleted = (
   const body = renderServiceNoticeEmail({
     badge: 'Giao dịch hoàn tất',
     title: subject,
-    subtitle: 'Cảm ơn bạn đã ghé thăm showroom và mua sắm tại Model Universe!',
+    subtitle: 'Cảm ơn bạn đã mua sắm tại Model Universe!',
     preheader: subject,
-    message: `Xin chào <strong>${customerName}</strong>, đơn hàng #${orderCode} đã được bàn giao thành công tại showroom. Chúc bạn có trải nghiệm tuyệt vời cùng mẫu mô hình mới!`,
+    message: `Xin chào <strong>${customerName}</strong>, đơn hàng #${orderCode} đã được bàn giao thành công. Chúc bạn có trải nghiệm tuyệt vời cùng mẫu mô hình mới!`,
     details: [
       { label: 'Mã đơn hàng', value: `#${orderCode}`, isHighlight: true },
       { label: 'Trạng thái', value: 'Đã nhận hàng thành công' },

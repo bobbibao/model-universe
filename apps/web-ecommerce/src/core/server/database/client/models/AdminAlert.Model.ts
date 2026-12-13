@@ -8,6 +8,7 @@ export type AdminAlertKind =
   | 'shipment_created'
   | 'shipment_failed'
   | 'delivery_failed'
+  | 'shipment_progress' // a parcel moved on (picked up, in transit, out for delivery, delivered, returned) or an in-person handover completed
   | 'pack_discrepancy' // the carrier weighed a parcel well above its package plan
   | 'meeting_change_requested'
   | 'payment_problem'

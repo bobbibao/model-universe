@@ -268,16 +268,19 @@ describe('deposit delivery and smart vouchers on disposable PostgreSQL', () => {
     expect(
       await CommerceNotificationModel.count({ where: { entityId: order.id, kind: 'order_shipment_picked_up' } }),
     ).toBe(1);
-    // In transit is website only: no generic email from the email bridge.
+    // In transit is emailed to the customer (owner request 2026-12-13) and posted to the shop's shipping topic.
     await fulfillment.superAiWebhook(token, { ...body, status: '7', updated_at: '2026-10-18T12:00:00+07:00' });
     const transit = await CommerceNotificationModel.findOne({
       where: { entityId: order.id, kind: 'order_shipment_in_transit' },
     });
+    const transitEmail = await NotificationDeliveryModel.findOne({
+      where: { sourceType: 'customer_notification', sourceId: transit!.id, channel: 'email' },
+    });
+    expect(transitEmail?.status).not.toBe('skipped');
+    expect(transitEmail?.subject).toContain('Đang vận chuyển');
     expect(
-      await NotificationDeliveryModel.findOne({
-        where: { sourceType: 'customer_notification', sourceId: transit!.id, channel: 'email' },
-      }),
-    ).toMatchObject({ status: 'skipped' });
+      await AdminAlertModel.count({ where: { orderId: order.id, kind: 'shipment_progress' } }),
+    ).toBeGreaterThanOrEqual(2);
     // Carriers may skip states: delivered straight from picked up; a final waybill ignores late events.
     await fulfillment.superAiWebhook(token, { ...body, status: '12', updated_at: '2026-10-19T10:00:00+07:00' });
     expect((await shipment.reload()).status).toBe('DELIVERED');

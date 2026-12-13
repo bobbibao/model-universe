@@ -17,6 +17,7 @@ import '@/css/commerce-experience.css';
 import '@/css/review-rewards.css';
 import '@/css/reward-celebration.css';
 import '@/css/sale-splash.css';
+import '@/css/order-line-price.css';
 import { Be_Vietnam_Pro } from 'next/font/google';
 import { getLocale, getMessages } from 'next-intl/server';
 import { NextIntlClientProvider } from 'next-intl';
