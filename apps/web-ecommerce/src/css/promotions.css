@@ -957,13 +957,13 @@
 .member-card[data-tier][data-level='6'] > .tier-pass-art {
   width: 46%;
   height: 62%;
-  opacity: 0.55;
+  opacity: 0.38;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 55%), linear-gradient(180deg, #000 55%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 55%), linear-gradient(180deg, #000 55%, transparent);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
-/* A narrow track names only the member's tier, the next one and the top one. */
+/* A narrow track names only the member's tier and the top one (the next one is named in the line below it). */
 .member-track {
   container-type: inline-size;
 }
@@ -972,7 +972,6 @@
     display: none;
   }
   .member-track li.is-current small,
-  .member-track li.is-current + li small,
   .member-track li:last-child small {
     display: block;
   }
@@ -993,6 +992,10 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+.member-card[data-tier] .member-points,
+.member-card[data-tier] .member-track small {
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.65);
 }
 .member-card[data-tier] .member-track li.is-reached .member-track-dot {
   background: var(--pass-foil);
