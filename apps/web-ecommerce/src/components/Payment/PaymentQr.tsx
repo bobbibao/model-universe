@@ -30,6 +30,8 @@ const BANKS: Record<string, { code: string; short: string; name: string }> = {
   '970423': { code: 'TPB', short: 'TPB', name: 'Ngân hàng TMCP Tiên Phong' },
 };
 const bankLogo = (code: string) => `https://cdn.vietqr.io/img/${code}.png`;
+// The full Model Universe logo (mark and name) heading the saved QR picture.
+const BRAND_LOGO = '/brand/logo-full.webp?v=20261213';
 
 // The VietQR scheme marks, drawn here (no third-party request): the wordmark above the code, the "V" in its centre.
 const VIETQR_RED = '#E52F33',
@@ -121,45 +123,183 @@ export default function PaymentQr({ payment, seconds }: { payment: QrPayment; se
     });
   };
   // The QR as a picture the customer keeps: banking apps scan a code from a photo in the gallery, which is how people pay
-  // from the phone the QR is shown on. The picture repeats the amount, the memo and the account, so a transfer by hand
+  // from the phone the QR is shown on. The picture shows the same VietQR card as the page (wordmark, framed code with its
+  // "V", napas 247 and the bank) under the shop's logo, then the amount, the memo and the account, so a transfer by hand
   // from it is just as exact. On a phone the share sheet offers "Save image" (Photos); elsewhere it downloads.
+  // The logo and the bank logo are loaded ahead (same origin, so the canvas stays exportable) to keep the click
+  // synchronous: iOS only opens the share sheet straight from the tap.
+  const artwork = useRef<{ logo?: HTMLImageElement; bank?: HTMLImageElement }>({});
+  useEffect(() => {
+    if (!payment.qrCode) return;
+    const load = (src: string, key: 'logo' | 'bank') => {
+      const image = new Image();
+      image.onload = () => (artwork.current[key] = image);
+      image.src = src;
+    };
+    load(BRAND_LOGO, 'logo');
+    if (bank) load(`/_next/image?url=${encodeURIComponent(bankLogo(bank.code))}&w=256&q=90`, 'bank');
+  }, [payment.qrCode, bank]);
   const saveImage = () => {
     const code = qrCanvas.current;
     if (!code) return;
+    const at = new Date(Date.now() + seconds * 1000);
+    const two = (value: number) => String(value).padStart(2, '0');
+    const expires = `${two(at.getHours())}:${two(at.getMinutes())}, ${two(at.getDate())}/${two(at.getMonth() + 1)}`;
+    const rows = [
+      [t('memo'), payment.description],
+      [t('bank'), bank?.short],
+      [t('accountNumber'), payment.accountNumber],
+      [t('accountName'), payment.accountName],
+    ].filter((row): row is [string, string] => Boolean(row[1]));
+    // Layout on a 1080px-wide canvas: a navy band with the logo, then a white card holding the VietQR block and the
+    // transfer details; the card overlaps the band by 64px.
     const width = 1080,
-      height = 1480,
-      canvas = document.createElement('canvas');
+      cardX = 72,
+      cardW = width - cardX * 2,
+      cardTop = 360,
+      wordTop = cardTop + 64,
+      frameTop = wordTop + 96 + 28,
+      frameSize = 640,
+      footTop = frameTop + frameSize + 36,
+      leadY = footTop + 56 + 64,
+      amountTop = leadY + 56,
+      rowsTop = amountTop + 170,
+      rowH = 84,
+      pillTop = rowsTop + rows.length * rowH + 40,
+      cardBottom = pillTop + 64 + 56,
+      height = cardBottom + 72;
+    const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const family = getComputedStyle(document.body).fontFamily || 'sans-serif';
-    const text = (value: string, y: number, size: number, color: string, weight = 400) => {
+    const text = (
+      value: string,
+      x: number,
+      y: number,
+      size: number,
+      color: string,
+      weight = 400,
+      align: CanvasTextAlign = 'center',
+      max = cardW - 112,
+    ) => {
       ctx.font = `${weight} ${size}px ${family}`;
       ctx.fillStyle = color;
-      ctx.textAlign = 'center';
-      ctx.fillText(value, width / 2, y, width - 120);
+      ctx.textAlign = align;
+      ctx.fillText(value, x, y, max);
     };
-    ctx.fillStyle = '#ffffff';
+    const rounded = (x: number, y: number, w: number, h: number, r: number) => {
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+      else ctx.rect(x, y, w, h); // Safari before 16
+    };
+    // Ground, band and logo.
+    ctx.fillStyle = '#eef2f7';
     ctx.fillRect(0, 0, width, height);
-    text('Model Universe', 104, 44, '#102a43', 700);
-    text(t('imageLead'), 158, 30, '#606a7f');
+    ctx.fillStyle = '#102a43';
+    ctx.fillRect(0, 0, width, cardTop + 64);
+    const logo = artwork.current.logo;
+    if (logo) {
+      const logoH = 248,
+        logoW = (logo.naturalWidth / logo.naturalHeight) * logoH;
+      ctx.drawImage(logo, (width - logoW) / 2, 48, logoW, logoH);
+    } else text('Model Universe', width / 2, 200, 56, '#ffffff', 600);
+    // The card.
+    ctx.save();
+    ctx.shadowColor = 'rgba(16, 42, 67, 0.14)';
+    ctx.shadowBlur = 48;
+    ctx.shadowOffsetY = 16;
+    ctx.fillStyle = '#ffffff';
+    rounded(cardX, cardTop, cardW, cardBottom - cardTop, 32);
+    ctx.fill();
+    ctx.restore();
+    // VietQR wordmark, drawn from the same shapes as the page's SVG (viewBox 210 x 52).
+    const wordScale = 96 / 52;
+    ctx.save();
+    ctx.translate((width - 210 * wordScale) / 2, wordTop);
+    ctx.scale(wordScale, wordScale);
+    ctx.fillStyle = VIETQR_DARK_RED;
+    ctx.fill(new Path2D('M2 6h15l14 30-7 14z'));
+    ctx.fillStyle = VIETQR_RED;
+    ctx.fill(new Path2D('M24 50 45 6h15L38 50z'));
+    ctx.font = '800 40px Arial, Helvetica, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('IET', 62, 47);
+    const ietWidth = ctx.measureText('IET').width;
+    ctx.fillStyle = VIETQR_NAVY;
+    ctx.fillText('QR', 62 + ietWidth - 1, 47);
+    ctx.restore();
+    // The framed code with the "V" in its centre, as on the page.
+    const frameX = (width - frameSize) / 2;
     ctx.strokeStyle = VIETQR_NAVY;
     ctx.lineWidth = 4;
-    ctx.strokeRect(170, 200, 740, 740);
-    ctx.drawImage(code, 220, 250, 640, 640); // a quiet zone of about three modules inside the frame
-    text(t('amount'), 1022, 30, '#606a7f');
-    text(amount, 1096, 64, '#102a43', 700);
-    const rows = [
-      payment.description && `${t('memo')}: ${payment.description}`,
-      [bank?.short, payment.accountNumber].filter(Boolean).join(' · '),
-      payment.accountName,
-    ].filter(Boolean) as string[];
-    rows.forEach((row, index) => text(row, 1176 + index * 56, 34, '#1f2937', index === 0 ? 600 : 400));
-    const at = new Date(Date.now() + seconds * 1000);
-    const two = (value: number) => String(value).padStart(2, '0');
-    const expires = `${two(at.getHours())}:${two(at.getMinutes())}, ${two(at.getDate())}/${two(at.getMonth() + 1)}`;
-    text(t('imageExpires', { time: expires }), 1176 + rows.length * 56 + 44, 28, '#7a5c1e', 600);
+    ctx.strokeRect(frameX, frameTop, frameSize, frameSize);
+    const inset = 32,
+      qrSize = frameSize - inset * 2;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(code, frameX + inset, frameTop + inset, qrSize, qrSize);
+    ctx.imageSmoothingEnabled = true;
+    const markSize = Math.round(qrSize * (44 / 232)),
+      markX = (width - markSize) / 2,
+      markY = frameTop + (frameSize - markSize) / 2;
+    ctx.save();
+    ctx.translate(markX, markY);
+    ctx.scale(markSize / 60, markSize / 60);
+    ctx.fillStyle = '#ffffff';
+    rounded(0, 0, 60, 60, 10);
+    ctx.fill();
+    ctx.fillStyle = VIETQR_DARK_RED;
+    ctx.fill(new Path2D('M10 14h11l11 24-5 10z'));
+    ctx.fillStyle = VIETQR_RED;
+    ctx.fill(new Path2D('M27 48 44 14h9L36 48z'));
+    ctx.restore();
+    // napas 247 | bank logo.
+    const napasScale = 56 / 28,
+      napasW = 116 * napasScale,
+      bankLogoImage = artwork.current.bank,
+      bankH = 56,
+      bankW = bankLogoImage ? (bankLogoImage.naturalWidth / bankLogoImage.naturalHeight) * bankH : 0,
+      gap = 40,
+      rowW = napasW + (bankW ? gap * 2 + 3 + bankW : 0);
+    let footX = (width - rowW) / 2;
+    ctx.save();
+    ctx.translate(footX, footTop);
+    ctx.scale(napasScale, napasScale);
+    ctx.font = 'italic 800 21px Arial, Helvetica, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = VIETQR_NAVY;
+    ctx.fillText('napas', 0, 21);
+    ctx.fillStyle = '#40B04A';
+    ctx.fillText('247', ctx.measureText('napas').width + 4, 21);
+    ctx.restore();
+    if (bankLogoImage) {
+      footX += napasW + gap;
+      ctx.fillStyle = VIETQR_NAVY;
+      ctx.fillRect(footX, footTop - 4, 3, 64);
+      ctx.drawImage(bankLogoImage, footX + 3 + gap, footTop, bankW, bankH);
+    }
+    text(t('imageLead'), width / 2, leadY, 28, '#606a7f');
+    // Amount, then the transfer details as label / value rows.
+    ctx.fillStyle = '#e4e9f0';
+    ctx.fillRect(cardX + 56, amountTop - 8, cardW - 112, 2);
+    text(t('amount'), width / 2, amountTop + 56, 28, '#606a7f');
+    text(amount, width / 2, amountTop + 132, 72, '#102a43', 600);
+    rows.forEach(([label, value], index) => {
+      const y = rowsTop + index * rowH;
+      ctx.fillStyle = '#eef1f5';
+      ctx.fillRect(cardX + 56, y, cardW - 112, 2);
+      text(label, cardX + 56, y + 54, 28, '#606a7f', 400, 'left', 300);
+      text(value, cardX + cardW - 56, y + 54, 32, '#111827', label === t('memo') ? 600 : 500, 'right', cardW - 420);
+    });
+    // Expiry, a quiet amber pill.
+    const expiry = t('imageExpires', { time: expires });
+    ctx.font = `500 28px ${family}`;
+    const pillW = ctx.measureText(expiry).width + 64;
+    ctx.fillStyle = '#fdf3dc';
+    rounded((width - pillW) / 2, pillTop, pillW, 64, 32);
+    ctx.fill();
+    text(expiry, width / 2, pillTop + 42, 28, '#7a5c1e', 500);
     const url = canvas.toDataURL('image/png');
     const name = `QR-thanh-toan-${payment.description || payment.amountVnd}.png`.replace(/[^\w.-]+/g, '-');
     const file = dataUrlFile(url, name);
