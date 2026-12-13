@@ -948,9 +948,7 @@
   animation: tier-pass-turn 8s linear infinite;
 }
 .member-card .tier-pass-art {
-  width: 44%;
-  height: 130%;
-  top: -15%;
+  width: min(48%, 460px);
 }
 /* The colour artwork stays in the top-right corner, behind the points, not behind the text. */
 .member-card[data-tier][data-level='5'] > .tier-pass-art,

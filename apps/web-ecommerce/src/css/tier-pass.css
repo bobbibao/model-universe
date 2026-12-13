@@ -114,30 +114,22 @@
   box-shadow: 0 32px 56px -28px rgb(4 10 20 / 0.8);
 }
 
-/* The mascot artwork on the right, tinted in the tier's foil, melting into the card. */
+/* The mascot artwork on the right, tinted in the tier's foil. Its box is a square the size of the image,
+   faded out on every side, so no edge of the box shows. */
 .tier-pass-art {
   position: absolute;
   z-index: -1;
-  top: -8%;
-  right: -6%;
+  top: 50%;
+  right: -4%;
   width: 62%;
-  height: 120%;
+  aspect-ratio: 1;
+  transform: translateY(-50%);
   background: var(--pass-foil);
   opacity: var(--pass-art-opacity);
-  -webkit-mask-image: url('/brand/mascot/mascot-line-480.webp'), linear-gradient(90deg, transparent, #000 45%);
-  mask-image: url('/brand/mascot/mascot-line-480.webp'), linear-gradient(90deg, transparent, #000 45%);
-  -webkit-mask-size:
-    contain,
-    100% 100%;
-  mask-size:
-    contain,
-    100% 100%;
-  -webkit-mask-position:
-    right center,
-    0 0;
-  mask-position:
-    right center,
-    0 0;
+  -webkit-mask-image: url('/brand/mascot/mascot-line-480.webp'), radial-gradient(closest-side, #000 55%, transparent);
+  mask-image: url('/brand/mascot/mascot-line-480.webp'), radial-gradient(closest-side, #000 55%, transparent);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-composite: source-in;
@@ -151,6 +143,8 @@
   right: 0;
   width: 66%;
   height: 100%;
+  aspect-ratio: auto;
+  transform: none;
   background: url('/brand/mascot/mascot-color-640.webp') 60% 22% / cover no-repeat;
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 55%);
   mask-image: linear-gradient(90deg, transparent 0%, #000 55%);
