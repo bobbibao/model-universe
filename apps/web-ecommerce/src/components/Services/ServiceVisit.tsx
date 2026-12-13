@@ -6,7 +6,7 @@ import ContactIcon from '@/components/Contact/ContactIcon';
 import { CONTACT } from '@/shared/contact-channels';
 
 // Where to bring a kit, on one card: the showroom's address (a link to the map), its hours and phone, and the three
-// ways there (directions, a message on Telegram, a call).
+// ways there (directions, a message on Zalo, a call).
 export default function ServiceVisit() {
   const g = useTranslations('serviceGuide');
   return (

@@ -67,13 +67,6 @@ export default function FloatingContact() {
               <small>{c('fastestReply')}</small>
             </span>
           </a>
-          <a href={CONTACT.telegram} target="_blank" rel="noopener noreferrer">
-            <ContactIcon name="telegram" size={36} />
-            <span>
-              <strong>{c('chatTelegram')}</strong>
-              <small>{CONTACT.telegramHandle}</small>
-            </span>
-          </a>
           <a href={CONTACT.messenger} target="_blank" rel="noopener noreferrer">
             <ContactIcon name="messenger" size={36} />
             <span>

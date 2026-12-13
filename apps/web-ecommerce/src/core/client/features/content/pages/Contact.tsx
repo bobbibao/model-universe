@@ -118,14 +118,6 @@ const Contact = () => {
   // The other channels (the three above are not repeated).
   const channels = [
     {
-      icon: 'telegram',
-      label: c('telegram'),
-      value: CONTACT.telegramHandle,
-      note: c('telegramNote'),
-      href: CONTACT.telegram,
-      external: true,
-    },
-    {
       icon: 'tiktok',
       label: c('tiktok'),
       value: CONTACT.tiktokHandle,

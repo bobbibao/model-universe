@@ -1,8 +1,8 @@
 import { useId } from 'react';
 
-// Icons for contact channels. Brand marks (Zalo, Telegram, Messenger, Facebook, TikTok) keep their own colors and are
+// Icons for contact channels. Brand marks (Zalo, Messenger, Facebook, TikTok) keep their own colors and are
 // drawn from their official glyphs, centred in a 28px disc; line icons use currentColor.
-type Brand = 'zalo' | 'telegram' | 'messenger' | 'facebook' | 'tiktok';
+type Brand = 'zalo' | 'messenger' | 'facebook' | 'tiktok';
 type Name = Brand | 'phone' | 'mail' | 'pin' | 'clock' | 'copy' | 'chat' | 'close';
 
 const LINE: Record<Exclude<Name, Brand>, string> = {
@@ -19,12 +19,15 @@ const LINE: Record<Exclude<Name, Brand>, string> = {
 export default function ContactIcon({ name, size = 20 }: { name: Name; size?: number }) {
   const gradient = `mu-messenger-${useId().replace(/:/g, '')}`;
   if (name === 'zalo')
+    // The Zalo app mark: a white speech bubble on Zalo blue with the wordmark inside, centred on its true bounds
+    // (the wordmark path spans 0..24 x 7.8..16.2).
     return (
       <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden="true">
         <circle cx="14" cy="14" r="14" fill="#0068FF" />
-        <g transform="translate(4 8) scale(.67)">
+        <path fill="#fff" d="M10.5 7h7a6 6 0 0 1 0 12h-5.2l-3.6 2.4.7-2.9A6 6 0 0 1 10.5 7Z" />
+        <g transform="translate(6.8 5.8) scale(.6)">
           <path
-            fill="#fff"
+            fill="#0068FF"
             d="M12.49 10.272v-.45h1.347v6.322h-.77a.576.576 0 0 1-.577-.573v.001a3.27 3.27 0 0 1-1.938.632a3.284 3.284 0 0 1-3.284-3.282a3.284 3.284 0 0 1 3.284-3.282a3.27 3.27 0 0 1 1.937.632zM6.919 7.79v.205c0 .382-.051.694-.3 1.06l-.03.034a8 8 0 0 0-.242.285L2.024 14.8h4.895v.768a.576.576 0 0 1-.577.576H0v-.362c0-.443.11-.641.25-.847L4.858 9.23H.192V7.79zm8.551 8.354a.48.48 0 0 1-.48-.48V7.79h1.441v8.354zM20.693 9.6a3.306 3.306 0 1 1 .002 6.612a3.306 3.306 0 0 1-.002-6.612m-10.14 5.253a1.932 1.932 0 1 0 0-3.863a1.932 1.932 0 0 0 0 3.863m10.14-.003a1.945 1.945 0 1 0 0-3.89a1.945 1.945 0 0 0 0 3.89"
           />
         </g>
@@ -38,16 +41,6 @@ export default function ContactIcon({ name, size = 20 }: { name: Name; size?: nu
           fill="#fff"
           transform="translate(9.3 6.5) scale(.0293)"
           d="M279.14 288l14.22-92.66h-88.91v-60.13c0-25.35 12.42-50.06 52.24-50.06h40.42V6.26S260.43 0 225.36 0c-73.22 0-121.08 44.38-121.08 124.72v70.62H22.89V288h81.39v224h100.17V288z"
-        />
-      </svg>
-    );
-  if (name === 'telegram')
-    return (
-      <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden="true">
-        <circle cx="14" cy="14" r="14" fill="#229ED9" />
-        <path
-          fill="#fff"
-          d="M6.3 13.6 19.8 8.4c.63-.23 1.18.15.98 1.1l-2.3 10.83c-.17.77-.63.96-1.27.6l-3.5-2.58-1.69 1.63c-.19.19-.34.34-.7.34l.25-3.56 6.48-5.85c.28-.25-.06-.39-.44-.14l-8 5.04-3.45-1.08c-.75-.23-.76-.75.16-1.11z"
         />
       </svg>
     );

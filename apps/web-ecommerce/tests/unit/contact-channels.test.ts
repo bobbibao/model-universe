@@ -16,8 +16,9 @@ describe('contact channels', () => {
     expect(BUSINESS.email).toBe(CONTACT.email);
     expect(CONTACT.tel).toBe(`tel:${CONTACT.phone}`);
     expect(CONTACT.zalo).toBe(`https://zalo.me/0${CONTACT.phone.slice(3)}`);
-    expect(CONTACT.telegram).toBe(`https://t.me/${CONTACT.telegramHandle.slice(1)}`);
-    expect(BUSINESS.socials).toEqual([CONTACT.facebook, CONTACT.tiktok, CONTACT.zalo, CONTACT.telegram]);
+    // Telegram is not a customer channel (removed 2026-12-13).
+    expect(BUSINESS.socials).toEqual([CONTACT.facebook, CONTACT.tiktok, CONTACT.zalo]);
+    expect(JSON.stringify(CONTACT)).not.toMatch(/t\.me|telegram/i);
   });
 
   it('pre-fills Messenger with an encoded message', () => {

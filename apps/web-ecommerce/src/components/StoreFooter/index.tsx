@@ -30,12 +30,6 @@ export default function StoreFooter() {
               <a href={CONTACT.zalo} {...external} aria-label="Zalo">
                 <ContactIcon name="zalo" size={34} />
               </a>
-              <a href={CONTACT.telegram} {...external} aria-label="Telegram">
-                <ContactIcon name="telegram" size={34} />
-              </a>
-              <a href={CONTACT.messenger} {...external} aria-label="Messenger">
-                <ContactIcon name="messenger" size={34} />
-              </a>
               <a href={CONTACT.facebook} {...external} aria-label="Facebook">
                 <ContactIcon name="facebook" size={34} />
               </a>
