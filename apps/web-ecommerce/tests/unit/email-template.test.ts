@@ -1,0 +1,46 @@
+import {
+  inferTone,
+  renderOrderConfirmationEmail,
+  renderOrderCancelledEmail,
+} from '../../src/core/server/services/mail/EmailTemplate';
+
+describe('email template', () => {
+  it('reads the status tone from the badge and title', () => {
+    expect(inferTone('Đơn hàng mới Đặt hàng thành công')).toBe('success');
+    expect(inferTone('Yêu cầu huỷ đơn chưa được chấp thuận')).toBe('danger');
+    expect(inferTone('Mã ưu đãi của bạn sắp hết hạn')).toBe('warning');
+    expect(inferTone('Đang vận chuyển')).toBe('info');
+    expect(inferTone('Bảo mật tài khoản Xác thực tài khoản')).toBe('brand');
+  });
+
+  it('shows the logo, the success colour and the money of an order with a deposit', () => {
+    process.env.SHOP_PUBLIC_URL = 'https://modeluniverse.vn';
+    const html = renderOrderConfirmationEmail({
+      orderId: 957,
+      orderCode: 'MU957',
+      customerName: 'An',
+      totalVnd: 3_600_000,
+      paymentMethod: 'Nhận trực tiếp tại showroom',
+      shippingAddress: '730/126 Đ. Lê Đức Thọ',
+      items: [{ name: 'Kit', quantity: 2, unitPrice: 2_000_000 }],
+      orderUrl: 'https://modeluniverse.vn/vi/user-profile?section=orders',
+      money: { subtotalVnd: 4_000_000, discountVnd: 400_000, paidVnd: 360_000 },
+    });
+    expect(html).toContain('https://modeluniverse.vn/brand/email-logo.png');
+    expect(html).toContain('#1f9d55');
+    expect(html).toContain('−400.000&nbsp;₫');
+    expect(html).toContain('Đã nhận cọc 360.000&nbsp;₫');
+    expect(html).toContain('3.240.000&nbsp;₫');
+  });
+
+  it('marks a cancelled order red', () => {
+    const html = renderOrderCancelledEmail({
+      orderCode: 'MU9',
+      reasonText: 'x',
+      feeVnd: 0,
+      refundVnd: 0,
+      prepaidVnd: 0,
+    });
+    expect(html).toContain('#dc2626');
+  });
+});

@@ -554,18 +554,15 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
     try {
       const baseUrl = siteUrl();
       const orderUrl = `${baseUrl}/vi/user-profile?section=orders`;
-      const shippingAddress = order.address
-        ? `${order.address}, ${order.ward || ''}, ${order.district || ''}, ${order.city || ''}`
-        : 'Nhận trực tiếp tại Showroom';
-      const paid =
-        order.prepaidVnd >= order.total && order.prepaidVnd > 0
-          ? ' · đã thanh toán đủ'
-          : order.prepaidVnd > 0
-            ? ` · đã cọc ${formatVND(order.prepaidVnd)}, thu khi nhận ${formatVND(order.total - order.prepaidVnd)}`
-            : '';
+      // The address parts, each once (a showroom pickup stores the showroom's full address in `address`).
+      const parts: string[] = [];
+      for (const part of [order.address, order.ward, order.district, order.city]) {
+        const value = (part || '').trim();
+        if (value && !parts.some((kept) => kept.toLowerCase().includes(value.toLowerCase()))) parts.push(value);
+      }
+      const shippingAddress = parts.length ? parts.join(', ') : 'Nhận trực tiếp tại showroom';
       const paymentMethod =
-        (order.fulfillmentMethod === 'DIRECT_MEETING' ? 'Giao dịch trực tiếp tại showroom' : 'Giao hàng tận nơi (COD)') +
-        paid;
+        order.fulfillmentMethod === 'DIRECT_MEETING' ? 'Nhận trực tiếp tại showroom' : 'Giao hàng tận nơi';
       const rawItems = (order.getDataValue('items') || []) as OrderItemModel[];
       const items = rawItems.map((it: OrderItemModel) => ({
         name: it.productName || `Mô hình #${it.productId}`,
@@ -581,6 +578,14 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
         shippingAddress,
         items,
         orderUrl,
+        placedAt: order.createdAt ? new Date(order.createdAt) : undefined,
+        money: {
+          subtotalVnd: order.subtotal || undefined,
+          discountVnd: order.discount || 0,
+          shippingFeeVnd: order.shippingFee || 0,
+          shippingDiscountVnd: order.shippingDiscountVnd || 0,
+          paidVnd: Math.min(order.prepaidVnd || 0, order.total),
+        },
       });
       await new NotificationDispatchService().notifyCustomer({
         userId,
@@ -1238,12 +1243,12 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
       try {
         const emailHtml = renderServiceNoticeEmail({
           badge: 'Giao hàng thành công',
-          title: `Đơn hàng #${order.id} đã được giao thành công!`,
-          message: `Đơn hàng #${order.id} của bạn đã được giao hoàn tất. Bạn có thể kiểm tra sản phẩm và gửi đánh giá để nhận tới +40 điểm thưởng tích lũy (Model Universe Rewards).`,
+          title: `Đơn hàng #${transferMemo(order.id)} đã được giao thành công`,
+          message: `Đơn hàng #${transferMemo(order.id)} của bạn đã được giao hoàn tất. Bạn có thể kiểm tra sản phẩm và gửi đánh giá để nhận tới +40 điểm thưởng tích lũy (Model Universe Rewards).`,
           details: [
-            { label: 'Mã đơn hàng', value: `#${order.id}`, isHighlight: true },
-            { label: 'Trạng thái', value: 'Đã giao hàng (DELIVERED)' },
-            { label: 'Tổng thanh toán', value: `${(order.total || 0).toLocaleString('vi-VN')} VND` },
+            { label: 'Mã đơn hàng', value: `#${transferMemo(order.id)}`, isHighlight: true },
+            { label: 'Trạng thái', value: 'Đã giao hàng' },
+            { label: 'Tổng thanh toán', value: `${(order.total || 0).toLocaleString('vi-VN')}&nbsp;₫` },
           ],
           actionButton: {
             text: 'Đánh giá sản phẩm nhận điểm thưởng',
@@ -1260,7 +1265,7 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
               dedupeKey: `email-delivered:${order.id}`,
               details: { orderId: order.id },
               email: {
-                subject: `Đơn hàng #${order.id} đã được giao thành công - Tích lũy điểm thưởng!`,
+                subject: `Đơn hàng #${transferMemo(order.id)} đã được giao thành công`,
                 body: emailHtml,
               },
             },

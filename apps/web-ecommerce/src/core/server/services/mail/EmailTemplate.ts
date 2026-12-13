@@ -1,16 +1,14 @@
 /**
- * Model Universe - Professional E-Commerce Email Template Engine
- * 
- * Design Standards:
- * - Clean, modern, minimalist typography (inspired by Apple, Uniqlo, Steam)
- * - Deep neutral palette (#09090b, #18181b, #71717a, #e4e4e7, #ffffff)
- * - 100% responsive table-based layout compatible with Gmail, Apple Mail, Outlook
- * - No cheesy AI emojis, no rainbow gradients
+ * Model Universe - transactional email templates.
+ *
+ * One layout for every email: the shop's navy band with its logo, then a white card whose status hero (a coloured
+ * circle with a check, a cross, an exclamation mark or an "i", a badge and the title) says at a glance what happened:
+ * green for success, blue for information and shipping, amber for something to do, red for cancelled or refused,
+ * navy for account and security. Table-based and inline-styled for Gmail, Apple Mail and Outlook.
  */
 
 import { siteUrl } from '../../../../shared/server/utils/SiteUrl';
 
-const SHOP_NAME = 'MODEL UNIVERSE';
 const SHOP_TAGLINE = 'Mô hình Gunpla & Mecha Collectibles chính hãng';
 const SHOP_PHONE = '0373725104';
 const SHOP_EMAIL = 'support@modeluniverse.vn';
@@ -18,6 +16,39 @@ const SHOP_ADDRESS = '730/126 Đ. Lê Đức Thọ, An Hội Đông, Hồ Chí M
 // The shop's public address, read when an email is built (not when this module loads, which can be before the
 // environment is loaded: links then pointed at localhost).
 const baseUrl = () => siteUrl();
+// PNG, not WebP: Outlook and some webmail clients do not show WebP.
+const logoUrl = () => `${baseUrl()}/brand/email-logo.png?v=20261213`;
+
+const NAVY = '#102a43';
+const INK = '#1f2933';
+const MUTED = '#627d98';
+const HAIRLINE = '#e4e9f0';
+const GROUND = '#eef2f7';
+const PANEL = '#f7f9fb';
+const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+
+export type EmailTone = 'success' | 'info' | 'warning' | 'danger' | 'brand';
+
+const TONES: Record<EmailTone, { main: string; soft: string; ink: string; glyph: string }> = {
+  success: { main: '#1f9d55', soft: '#e7f6ed', ink: '#146c3b', glyph: '&#10003;' },
+  info: { main: '#2563eb', soft: '#e8f0fe', ink: '#1d4ed8', glyph: 'i' },
+  warning: { main: '#d97706', soft: '#fdf3dc', ink: '#8a5a00', glyph: '!' },
+  danger: { main: '#dc2626', soft: '#fdecec', ink: '#b42318', glyph: '&#10005;' },
+  brand: { main: NAVY, soft: '#e8eef5', ink: NAVY, glyph: '&#9679;' },
+};
+
+// The tone an email reads as, from its badge and title when the caller does not name one.
+export function inferTone(text: string): EmailTone {
+  const t = text.toLowerCase();
+  if (/otp|mật khẩu|bảo mật|xác thực|khôi phục/.test(t)) return 'brand';
+  if (/sắp hết hạn|nhắc|cần |chờ thanh toán|quá hạn thanh toán|hạn chót|cảnh báo/.test(t)) return 'warning';
+  if (/huỷ|hủy|từ chối|chưa được chấp thuận|không thành công|thất bại|lỗi|hết hạn|bị/.test(t)) return 'danger';
+  if (/thành công|đã giao|đã nhận|xác nhận|hoàn tất|đã thanh toán|điểm|có hàng|hàng mới về|duyệt|chấp thuận|đơn hàng mới|biên lai|ưu đãi/.test(t))
+    return 'success';
+  return 'info';
+}
+
+export const vndText = (amount: number) => `${Math.round(amount).toLocaleString('vi-VN')}&nbsp;₫`;
 
 export interface EmailBaseOptions {
   preheader?: string;
@@ -30,6 +61,7 @@ export interface EmailBaseOptions {
     url: string;
   };
   noteHtml?: string;
+  tone?: EmailTone;
 }
 
 /**
@@ -37,6 +69,7 @@ export interface EmailBaseOptions {
  */
 export function wrapMasterEmailTemplate(opts: EmailBaseOptions): string {
   const { preheader = '', badge, title, subtitle, contentHtml, actionButton, noteHtml } = opts;
+  const tone = TONES[opts.tone ?? inferTone(`${badge ?? ''} ${title}`)];
 
   return `<!DOCTYPE html>
 <html lang="vi" xmlns="http://www.w3.org/1999/xhtml">
@@ -44,107 +77,102 @@ export function wrapMasterEmailTemplate(opts: EmailBaseOptions): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="color-scheme" content="light">
+  <meta name="supported-color-schemes" content="light">
   <title>${title}</title>
   <style type="text/css">
     body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
     table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
     img { -ms-interpolation-mode: bicubic; border: 0; outline: none; text-decoration: none; }
-    body { margin: 0; padding: 0; width: 100% !important; background-color: #f4f4f5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #18181b; }
+    body { margin: 0; padding: 0; width: 100% !important; background-color: ${GROUND}; font-family: ${FONT}; color: ${INK}; }
+    a { color: ${NAVY}; }
     @media screen and (max-width: 600px) {
-      .email-container { width: 100% !important; margin: 0 !important; }
-      .content-padding { padding: 24px 20px !important; }
-      .mobile-stack { display: block !important; width: 100% !important; }
+      .email-outer { padding: 0 !important; }
+      .email-container { width: 100% !important; border-radius: 0 !important; }
+      .content-padding { padding-left: 20px !important; padding-right: 20px !important; }
+      .mu-amount { font-size: 26px !important; }
     }
   </style>
 </head>
-<body style="margin: 0; padding: 0; background-color: #f4f4f5;">
-  <!-- Preheader text (hidden preview in inbox) -->
-  <div style="display: none; max-height: 0px; overflow: hidden; font-size: 1px; line-height: 1px; color: #fff; opacity: 0;">
+<body style="margin: 0; padding: 0; background-color: ${GROUND};">
+  <div style="display: none; max-height: 0px; overflow: hidden; font-size: 1px; line-height: 1px; color: ${GROUND}; opacity: 0;">
     ${preheader || title}
   </div>
 
-  <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #f4f4f5; padding: 32px 12px;">
+  <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: ${GROUND};">
     <tr>
-      <td align="center">
-        <!-- Container Card -->
-        <table border="0" cellpadding="0" cellspacing="0" width="100%" class="email-container" style="max-width: 580px; background-color: #ffffff; border-radius: 8px; border: 1px solid #e4e4e7; overflow: hidden;">
-          
-          <!-- Header Bar -->
+      <td align="center" class="email-outer" style="padding: 32px 12px;">
+        <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" class="email-container" style="max-width: 600px; background-color: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid ${HAIRLINE};">
+
+          <!-- Brand band -->
           <tr>
-            <td style="padding: 24px 32px 20px 32px; border-bottom: 1px solid #f4f4f5; background-color: #ffffff;">
-              <table border="0" cellpadding="0" cellspacing="0" width="100%">
+            <td align="center" style="background-color: ${NAVY}; padding: 28px 24px 22px 24px;">
+              <a href="${baseUrl()}" target="_blank" style="text-decoration: none;">
+                <img src="${logoUrl()}" width="77" height="88" alt="Model Universe" style="display: block; width: 77px; height: 88px; margin: 0 auto; color: #ffffff; font-size: 18px; font-weight: 700;">
+              </a>
+              <div style="margin-top: 10px; font-size: 12px; line-height: 1.4; color: #9fb3c8; letter-spacing: 0.2px;">${SHOP_TAGLINE}</div>
+            </td>
+          </tr>
+          <tr><td style="height: 4px; line-height: 4px; font-size: 0; background-color: ${tone.main};">&nbsp;</td></tr>
+
+          <!-- Status hero -->
+          <tr>
+            <td align="center" class="content-padding" style="padding: 36px 40px 8px 40px;">
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin: 0 auto;">
                 <tr>
-                  <td align="left" valign="middle">
-                    <span style="font-size: 18px; font-weight: 800; letter-spacing: 1.5px; color: #09090b; text-transform: uppercase;">
-                      ${SHOP_NAME}
-                    </span>
-                    <div style="font-size: 11px; color: #71717a; margin-top: 3px; letter-spacing: 0.3px;">
-                      ${SHOP_TAGLINE}
-                    </div>
+                  <td align="center" valign="middle" width="64" height="64" style="width: 64px; height: 64px; border-radius: 32px; background-color: ${tone.soft};">
+                    <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin: 0 auto;">
+                      <tr>
+                        <td align="center" valign="middle" width="44" height="44" style="width: 44px; height: 44px; border-radius: 22px; background-color: ${tone.main}; color: #ffffff; font-family: Arial, Helvetica, sans-serif; font-size: 24px; font-weight: 700; line-height: 44px; text-align: center;">${tone.glyph}</td>
+                      </tr>
+                    </table>
                   </td>
-                  ${badge ? `
-                  <td align="right" valign="middle">
-                    <span style="display: inline-block; padding: 4px 10px; font-size: 11px; font-weight: 600; color: #3f3f46; background-color: #f4f4f5; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;">
-                      ${badge}
-                    </span>
-                  </td>
-                  ` : ''}
                 </tr>
               </table>
+              ${badge ? `<div style="margin-top: 16px;"><span style="display: inline-block; padding: 5px 12px; font-size: 12px; font-weight: 600; line-height: 1.3; color: ${tone.ink}; background-color: ${tone.soft}; border-radius: 999px;">${badge}</span></div>` : ''}
+              <h1 style="margin: 14px 0 0 0; font-size: 23px; font-weight: 700; line-height: 1.35; color: ${NAVY};">${title}</h1>
+              ${subtitle ? `<p style="margin: 10px 0 0 0; font-size: 15px; line-height: 1.6; color: #52606d;">${subtitle}</p>` : ''}
             </td>
           </tr>
 
-          <!-- Main Content Area -->
+          <!-- Content -->
           <tr>
-            <td class="content-padding" style="padding: 32px 32px 24px 32px; background-color: #ffffff;">
-              <h1 style="margin: 0 0 10px 0; font-size: 21px; font-weight: 700; color: #09090b; line-height: 1.35;">
-                ${title}
-              </h1>
-              ${subtitle ? `
-              <p style="margin: 0 0 24px 0; font-size: 14px; line-height: 1.6; color: #52525b;">
-                ${subtitle}
-              </p>
-              ` : '<div style="height: 16px;"></div>'}
-
-              <!-- Body Injected Content -->
+            <td class="content-padding" style="padding: 24px 40px 8px 40px; font-size: 14px; line-height: 1.6; color: ${INK};">
               ${contentHtml}
 
-              <!-- Action Button -->
               ${actionButton ? `
-              <table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin: 28px 0 16px 0;">
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="margin: 24px 0 8px 0;">
                 <tr>
                   <td align="center">
-                    <a href="${actionButton.url}" target="_blank" style="display: inline-block; background-color: #09090b; color: #ffffff; font-size: 14px; font-weight: 600; text-decoration: none; padding: 13px 28px; border-radius: 6px; letter-spacing: 0.3px; text-align: center;">
-                      ${actionButton.text} &rarr;
-                    </a>
+                    <a href="${actionButton.url}" target="_blank" style="display: inline-block; background-color: ${NAVY}; color: #ffffff; font-size: 15px; font-weight: 600; text-decoration: none; padding: 14px 30px; border-radius: 10px; text-align: center;">${actionButton.text}</a>
                   </td>
                 </tr>
               </table>
               ` : ''}
 
-              <!-- Subtle Note / Security disclaimer -->
               ${noteHtml ? `
-              <div style="margin-top: 24px; padding: 12px 16px; background-color: #fafafa; border-left: 3px solid #d4d4d8; font-size: 12px; line-height: 1.5; color: #71717a; border-radius: 0 4px 4px 0;">
+              <div style="margin: 20px 0 8px 0; padding: 14px 16px; background-color: ${PANEL}; border-radius: 10px; font-size: 13px; line-height: 1.55; color: #52606d;">
                 ${noteHtml}
               </div>
               ` : ''}
             </td>
           </tr>
 
-          <!-- Footer Area -->
+          <!-- Footer -->
           <tr>
-            <td style="padding: 24px 32px; background-color: #fafafa; border-top: 1px solid #f4f4f5;">
-              <table border="0" cellpadding="0" cellspacing="0" width="100%">
+            <td class="content-padding" style="padding: 24px 40px 28px 40px;">
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="border-top: 1px solid ${HAIRLINE};">
                 <tr>
-                  <td style="font-size: 12px; line-height: 1.6; color: #71717a;">
-                    <strong style="color: #3f3f46;">Model Universe</strong> &bull; Hotline: <span style="color: #18181b; font-weight: 600;">${SHOP_PHONE}</span><br>
-                    Địa chỉ: ${SHOP_ADDRESS}<br>
-                    Email hỗ trợ: <a href="mailto:${SHOP_EMAIL}" style="color: #2563eb; text-decoration: none;">${SHOP_EMAIL}</a>
+                  <td style="padding-top: 20px; font-size: 12px; line-height: 1.7; color: ${MUTED};">
+                    <strong style="color: ${NAVY};">Model Universe</strong><br>
+                    Hotline <a href="tel:${SHOP_PHONE}" style="color: ${INK}; font-weight: 600; text-decoration: none;">${SHOP_PHONE}</a>
+                    &nbsp;·&nbsp; <a href="mailto:${SHOP_EMAIL}" style="color: ${INK}; text-decoration: none;">${SHOP_EMAIL}</a><br>
+                    ${SHOP_ADDRESS}
                   </td>
                 </tr>
                 <tr>
-                  <td style="padding-top: 16px; font-size: 11px; line-height: 1.5; color: #a1a1aa; border-top: 1px solid #e4e4e7; margin-top: 16px;">
-                    Email này được gửi tự động từ hệ thống Model Universe để phục vụ giao dịch và tài khoản của bạn. Vui lòng không chia sẻ mã xác thực hoặc mật khẩu cho bất kỳ ai.
+                  <td style="padding-top: 12px; font-size: 11px; line-height: 1.5; color: #9aa5b1;">
+                    Email tự động từ Model Universe cho giao dịch và tài khoản của bạn. Không chia sẻ mã xác thực hoặc mật khẩu cho bất kỳ ai.
                   </td>
                 </tr>
               </table>
@@ -159,6 +187,27 @@ export function wrapMasterEmailTemplate(opts: EmailBaseOptions): string {
 </html>`;
 }
 
+// A panel of label / value rows separated by hairlines. Highlighted values are navy and bold.
+export function detailRowsHtml(rows: ServiceDetailRow[], highlight = NAVY): string {
+  if (!rows.length) return '';
+  return `
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="margin: 8px 0 16px 0; background-color: ${PANEL}; border-radius: 12px;">
+      ${rows
+        .map(
+          (row, index) => `
+      <tr>
+        <td style="padding: 12px 0 12px 18px; ${index ? `border-top: 1px solid ${HAIRLINE};` : ''} font-size: 13px; line-height: 1.5; color: ${MUTED}; width: 42%;" valign="top">${row.label}</td>
+        <td align="right" style="padding: 12px 18px 12px 12px; ${index ? `border-top: 1px solid ${HAIRLINE};` : ''} font-size: 14px; line-height: 1.5; color: ${row.isHighlight ? highlight : INK}; font-weight: ${row.isHighlight ? '700' : '500'};" valign="top">${row.value}</td>
+      </tr>`,
+        )
+        .join('')}
+    </table>`;
+}
+
+const paragraph = (html: string) => `<p style="font-size: 15px; line-height: 1.65; color: ${INK}; margin: 0 0 16px 0;">${html}</p>`;
+const sectionLabel = (text: string) =>
+  `<div style="margin: 20px 0 8px 0; font-size: 13px; font-weight: 600; color: ${MUTED};">${text}</div>`;
+
 /**
  * 1. Restock Notification Email (Thông báo hàng về)
  */
@@ -169,48 +218,103 @@ export function renderRestockAlertEmail(data: {
   priceVnd?: number;
   imageUrl?: string;
 }): string {
-  const formattedPrice = data.priceVnd ? `${data.priceVnd.toLocaleString('vi-VN')} ₫` : 'Giá niêm yết chính hãng';
   const contentHtml = `
-    <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 20px; margin-bottom: 20px;">
-      <table border="0" cellpadding="0" cellspacing="0" width="100%">
-        <tr>
-          ${data.imageUrl ? `
-          <td width="90" valign="top" style="padding-right: 16px;">
-            <img src="${data.imageUrl}" alt="${data.productName}" width="90" style="border-radius: 4px; border: 1px solid #e2e8f0; display: block; object-fit: cover;">
-          </td>
-          ` : ''}
-          <td valign="top">
-            <div style="font-size: 16px; font-weight: 700; color: #0f172a; line-height: 1.4; margin-bottom: 8px;">
-              ${data.productName}
-            </div>
-            <div style="font-size: 14px; font-weight: 600; color: #0284c7; margin-bottom: 6px;">
-              ${formattedPrice}
-            </div>
-            <div style="font-size: 13px; color: #475569;">
-              Tình trạng kho: <span style="display: inline-block; padding: 2px 8px; background-color: #ecfdf5; color: #065f46; font-size: 12px; font-weight: 600; border-radius: 4px;">Còn ${data.stock} sản phẩm</span>
-            </div>
-          </td>
-        </tr>
-      </table>
-    </div>
-
-    <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0 0 16px 0;">
-      Sản phẩm mô hình mà bạn quan tâm và đăng ký theo dõi hiện đã được bổ sung vào kho Model Universe. Vì số lượng mỗi đợt hàng có hạn, bạn vui lòng hoàn tất đặt hàng sớm để đảm bảo giữ được sản phẩm.
-    </p>
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="margin: 0 0 16px 0; background-color: ${PANEL}; border-radius: 12px;">
+      <tr>
+        ${data.imageUrl ? `
+        <td width="96" valign="top" style="padding: 16px 0 16px 16px;">
+          <img src="${data.imageUrl}" alt="" width="96" style="display: block; width: 96px; border-radius: 8px;">
+        </td>` : ''}
+        <td valign="top" style="padding: 16px 18px;">
+          <div style="font-size: 16px; font-weight: 600; line-height: 1.4; color: ${NAVY};">${data.productName}</div>
+          ${data.priceVnd ? `<div style="margin-top: 6px; font-size: 15px; font-weight: 700; color: ${INK};">${vndText(data.priceVnd)}</div>` : ''}
+          <div style="margin-top: 10px;"><span style="display: inline-block; padding: 3px 10px; font-size: 12px; font-weight: 600; color: ${TONES.success.ink}; background-color: ${TONES.success.soft}; border-radius: 999px;">Còn ${data.stock} sản phẩm</span></div>
+        </td>
+      </tr>
+    </table>
+    ${paragraph('Mỗi đợt hàng có số lượng giới hạn, bạn đặt sớm để giữ được mẫu mình thích.')}
   `;
 
   return wrapMasterEmailTemplate({
-    preheader: `Sản phẩm ${data.productName} đã có hàng trở lại tại kho Model Universe!`,
+    preheader: `${data.productName} đã có hàng trở lại tại Model Universe`,
     badge: 'Hàng mới về',
-    title: 'Sản phẩm bạn theo dõi đã có hàng',
-    subtitle: 'Mô hình mà bạn quan tâm vừa cập bến kho hàng chính hãng.',
+    title: 'Mẫu bạn theo dõi đã có hàng',
     contentHtml,
+    tone: 'success',
     actionButton: {
-      text: 'Xem chi tiết & Đặt mua ngay',
+      text: 'Xem và đặt mua',
       url: data.productUrl,
     },
-    noteHtml: 'Lưu ý: Đăng ký nhận thông báo không thay thế cho hình thức đặt cọc giữ hàng. Sản phẩm sẽ được phân bổ theo thứ tự đặt hàng thành công.',
+    noteHtml: 'Đăng ký nhận thông báo không giữ hàng cho bạn. Sản phẩm được phân bổ theo thứ tự đặt hàng thành công.',
   });
+}
+
+export interface OrderEmailItem {
+  name: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+export interface OrderEmailMoney {
+  subtotalVnd?: number;
+  discountVnd?: number;
+  shippingFeeVnd?: number;
+  shippingDiscountVnd?: number;
+  totalVnd: number;
+  paidVnd?: number;
+}
+
+// The items and the money of an order: one row per item, then subtotal, discounts, shipping, the total and, when
+// something was paid, what was paid and what is left.
+export function orderItemsHtml(items: OrderEmailItem[], money: OrderEmailMoney): string {
+  const itemRows = items
+    .map(
+      (item, index) => `
+      <tr>
+        <td style="padding: 14px 0 14px 18px; ${index ? `border-top: 1px solid ${HAIRLINE};` : ''}" valign="top">
+          <div style="font-size: 14px; font-weight: 600; line-height: 1.45; color: ${INK};">${item.name}</div>
+          <div style="margin-top: 3px; font-size: 13px; color: ${MUTED};">${item.quantity} × ${vndText(item.unitPrice)}</div>
+        </td>
+        <td align="right" style="padding: 14px 18px 14px 12px; ${index ? `border-top: 1px solid ${HAIRLINE};` : ''} font-size: 14px; font-weight: 600; color: ${INK}; white-space: nowrap;" valign="top">${vndText(item.unitPrice * item.quantity)}</td>
+      </tr>`,
+    )
+    .join('');
+  const line = (label: string, value: string, color = INK, weight = 500) => `
+      <tr>
+        <td style="padding: 4px 0 4px 18px; font-size: 14px; color: ${MUTED};">${label}</td>
+        <td align="right" style="padding: 4px 18px 4px 12px; font-size: 14px; color: ${color}; font-weight: ${weight}; white-space: nowrap;">${value}</td>
+      </tr>`;
+  const subtotal = money.subtotalVnd ?? items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+  const paid = money.paidVnd ?? 0;
+  const left = Math.max(0, money.totalVnd - paid);
+  return `
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="margin: 8px 0 16px 0; background-color: ${PANEL}; border-radius: 12px;">
+      ${itemRows}
+      <tr><td colspan="2" style="padding: 0 18px;"><div style="border-top: 1px solid ${HAIRLINE}; height: 10px; line-height: 10px; font-size: 0;">&nbsp;</div></td></tr>
+      ${line('Tạm tính', vndText(subtotal))}
+      ${money.discountVnd ? line('Giảm giá', `−${vndText(money.discountVnd)}`, TONES.success.ink) : ''}
+      ${money.shippingFeeVnd ? line('Phí giao hàng', vndText(money.shippingFeeVnd)) : ''}
+      ${money.shippingDiscountVnd ? line('Ưu đãi phí giao', `−${vndText(money.shippingDiscountVnd)}`, TONES.success.ink) : ''}
+      <tr>
+        <td style="padding: 12px 0 4px 18px; font-size: 15px; font-weight: 700; color: ${NAVY};">Tổng cộng</td>
+        <td align="right" class="mu-amount" style="padding: 12px 18px 4px 12px; font-size: 22px; font-weight: 700; color: ${NAVY}; white-space: nowrap;">${vndText(money.totalVnd)}</td>
+      </tr>
+      ${paid > 0 ? line('Đã thanh toán', vndText(paid), TONES.success.ink, 600) : ''}
+      ${paid > 0 ? line(left > 0 ? 'Còn lại' : 'Còn lại', vndText(left), left > 0 ? INK : TONES.success.ink, 700) : ''}
+      <tr><td colspan="2" style="height: 12px; line-height: 12px; font-size: 0;">&nbsp;</td></tr>
+    </table>`;
+}
+
+// A one-line status strip (coloured dot + text) for the payment state of an order.
+export function statusStripHtml(tone: EmailTone, html: string): string {
+  const t = TONES[tone];
+  return `
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="margin: 0 0 16px 0; background-color: ${t.soft}; border-radius: 12px;">
+      <tr>
+        <td width="20" valign="top" style="padding: 15px 0 14px 16px;"><div style="width: 10px; height: 10px; border-radius: 5px; background-color: ${t.main}; font-size: 0; line-height: 0;">&nbsp;</div></td>
+        <td style="padding: 12px 16px 12px 10px; font-size: 14px; line-height: 1.5; color: ${t.ink};">${html}</td>
+      </tr>
+    </table>`;
 }
 
 /**
@@ -223,73 +327,125 @@ export function renderOrderConfirmationEmail(data: {
   totalVnd: number;
   paymentMethod: string;
   shippingAddress: string;
-  items?: Array<{ name: string; quantity: number; unitPrice: number }>;
+  items?: OrderEmailItem[];
   orderUrl: string;
+  placedAt?: Date;
+  money?: Omit<OrderEmailMoney, 'totalVnd'>;
 }): string {
-  const itemsRows = (data.items || []).map((item) => `
-    <tr>
-      <td style="padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; color: #1e293b; font-weight: 500;">
-        ${item.name} <span style="color: #64748b;">&times; ${item.quantity}</span>
-      </td>
-      <td align="right" style="padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; color: #0f172a; font-weight: 600;">
-        ${(item.unitPrice * item.quantity).toLocaleString('vi-VN')} ₫
-      </td>
-    </tr>
-  `).join('');
-
+  const paid = data.money?.paidVnd ?? 0;
+  const left = Math.max(0, data.totalVnd - paid);
+  const strip =
+    paid >= data.totalVnd && paid > 0
+      ? statusStripHtml('success', `<strong>Đã thanh toán đủ ${vndText(paid)}</strong>. Bạn không cần trả thêm khi nhận hàng.`)
+      : paid > 0
+        ? statusStripHtml('success', `<strong>Đã nhận cọc ${vndText(paid)}</strong>. Còn lại ${vndText(left)} thanh toán khi nhận hàng.`)
+        : statusStripHtml('warning', `Thanh toán <strong>${vndText(data.totalVnd)}</strong> khi nhận hàng.`);
+  const placedAt = data.placedAt
+    ? data.placedAt.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' })
+    : null;
   const contentHtml = `
-    <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0 0 20px 0;">
-      Xin chào <strong>${data.customerName}</strong>, cảm ơn bạn đã đặt hàng tại Model Universe! Đơn hàng của bạn đã được ghi nhận trên hệ thống và nhân viên đang tiến hành chuẩn bị đơn.
-    </p>
-
-    <!-- Order summary card -->
-    <div style="background-color: #fafafa; border: 1px solid #e4e4e7; border-radius: 6px; padding: 18px; margin-bottom: 24px;">
-      <table border="0" cellpadding="0" cellspacing="0" width="100%">
-        <tr>
-          <td style="font-size: 12px; color: #71717a; text-transform: uppercase; font-weight: 600;">Mã đơn hàng</td>
-          <td align="right" style="font-size: 14px; color: #09090b; font-weight: 700;">#${data.orderCode}</td>
-        </tr>
-        <tr>
-          <td style="padding-top: 8px; font-size: 12px; color: #71717a; text-transform: uppercase; font-weight: 600;">Hình thức</td>
-          <td align="right" style="padding-top: 8px; font-size: 13px; color: #18181b; font-weight: 500;">${data.paymentMethod}</td>
-        </tr>
-        <tr>
-          <td style="padding-top: 8px; font-size: 12px; color: #71717a; text-transform: uppercase; font-weight: 600;">Nơi nhận</td>
-          <td align="right" style="padding-top: 8px; font-size: 13px; color: #18181b; font-weight: 500; max-width: 250px;">${data.shippingAddress}</td>
-        </tr>
-      </table>
-
-      ${data.items && data.items.length > 0 ? `
-      <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid #e4e4e7;">
-        <table border="0" cellpadding="0" cellspacing="0" width="100%">
-          ${itemsRows}
-          <tr>
-            <td style="padding-top: 12px; font-size: 14px; font-weight: 700; color: #09090b;">Tổng thanh toán</td>
-            <td align="right" style="padding-top: 12px; font-size: 16px; font-weight: 700; color: #09090b;">
-              ${data.totalVnd.toLocaleString('vi-VN')} ₫
-            </td>
-          </tr>
-        </table>
-      </div>
-      ` : `
-      <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #e4e4e7; font-size: 15px; font-weight: 700; color: #09090b; text-align: right;">
-        Tổng thanh toán: ${data.totalVnd.toLocaleString('vi-VN')} ₫
-      </div>
-      `}
-    </div>
+    ${paragraph(`Xin chào <strong>${data.customerName}</strong>, cảm ơn bạn đã đặt hàng tại Model Universe. Shop đang chuẩn bị đơn của bạn.`)}
+    ${strip}
+    ${detailRowsHtml([
+      { label: 'Mã đơn hàng', value: `#${data.orderCode}`, isHighlight: true },
+      ...(placedAt ? [{ label: 'Thời gian đặt', value: placedAt }] : []),
+      { label: 'Hình thức nhận', value: data.paymentMethod },
+      { label: 'Địa chỉ', value: data.shippingAddress },
+    ])}
+    ${data.items && data.items.length ? `${sectionLabel(`Sản phẩm (${data.items.reduce((sum, item) => sum + item.quantity, 0)})`)}${orderItemsHtml(data.items, { ...data.money, totalVnd: data.totalVnd })}` : ''}
   `;
 
   return wrapMasterEmailTemplate({
-    preheader: `Xác nhận đơn hàng #${data.orderCode} - Model Universe`,
+    preheader: `Đơn #${data.orderCode} đã được ghi nhận. Tổng cộng ${data.totalVnd.toLocaleString('vi-VN')} ₫.`,
     badge: 'Đơn hàng mới',
-    title: 'Xác nhận đặt hàng thành công',
-    subtitle: `Đơn hàng #${data.orderCode} đã được tạo thành công trên hệ thống.`,
+    title: 'Đặt hàng thành công',
+    subtitle: `Đơn hàng #${data.orderCode} đã được ghi nhận.`,
     contentHtml,
+    tone: 'success',
     actionButton: {
-      text: 'Xem chi tiết đơn hàng',
+      text: 'Xem đơn hàng',
       url: data.orderUrl,
     },
-    noteHtml: 'Bạn có thể theo dõi tiến độ chuẩn bị và mã vận đơn theo thời gian thực tại mục "Đơn mua" trong trang cá nhân.',
+    noteHtml: 'Theo dõi tiến độ chuẩn bị và mã vận đơn tại mục <strong>Đơn mua</strong> trong tài khoản của bạn.',
+  });
+}
+
+/**
+ * Payment receipt (Biên lai thanh toán): one per payment the shop records on an order.
+ */
+export function renderPaymentReceiptEmail(data: {
+  receiptNo: string;
+  orderCode: string;
+  customerName: string;
+  paidAt: Date;
+  method: string;
+  reference?: string | null;
+  amountVnd: number;
+  purpose: string;
+  orderTotalVnd: number;
+  paidToDateVnd: number;
+  items?: OrderEmailItem[];
+  money?: Omit<OrderEmailMoney, 'totalVnd' | 'paidVnd'>;
+  orderUrl: string;
+}): string {
+  const left = Math.max(0, data.orderTotalVnd - data.paidToDateVnd);
+  const when = data.paidAt.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
+  const dashed = `border-top: 2px dashed ${HAIRLINE};`;
+  const contentHtml = `
+    ${paragraph(`Xin chào <strong>${data.customerName}</strong>, Model Universe đã nhận khoản thanh toán của bạn cho đơn <strong>#${data.orderCode}</strong>.`)}
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="margin: 8px 0 16px 0; border: 1px solid ${HAIRLINE}; border-radius: 14px;">
+      <tr>
+        <td style="padding: 18px 20px 6px 20px; font-size: 12px; font-weight: 600; letter-spacing: 0.4px; color: ${MUTED};">BIÊN LAI THANH TOÁN</td>
+        <td align="right" style="padding: 18px 20px 6px 12px; font-size: 13px; font-family: 'SFMono-Regular', Consolas, Menlo, monospace; color: ${INK};">${data.receiptNo}</td>
+      </tr>
+      <tr>
+        <td colspan="2" align="center" style="padding: 14px 20px 4px 20px; font-size: 13px; color: ${MUTED};">Số tiền đã nhận</td>
+      </tr>
+      <tr>
+        <td colspan="2" align="center" class="mu-amount" style="padding: 0 20px 6px 20px; font-size: 34px; font-weight: 700; color: ${TONES.success.ink};">${vndText(data.amountVnd)}</td>
+      </tr>
+      <tr>
+        <td colspan="2" align="center" style="padding: 0 20px 18px 20px; font-size: 13px; color: ${MUTED};">${data.purpose}</td>
+      </tr>
+      ${[
+        ['Thời gian', when],
+        ['Phương thức', data.method],
+        ...(data.reference ? [['Mã giao dịch', `<span style="font-family: 'SFMono-Regular', Consolas, Menlo, monospace;">${data.reference}</span>`]] : []),
+        ['Đơn hàng', `#${data.orderCode}`],
+      ]
+        .map(
+          ([label, value], index) => `
+      <tr>
+        <td style="padding: 10px 0 10px 20px; ${index === 0 ? dashed : ''} font-size: 13px; color: ${MUTED};">${label}</td>
+        <td align="right" style="padding: 10px 20px 10px 12px; ${index === 0 ? dashed : ''} font-size: 14px; font-weight: 500; color: ${INK};">${value}</td>
+      </tr>`,
+        )
+        .join('')}
+      <tr>
+        <td style="padding: 12px 0 6px 20px; ${dashed} font-size: 13px; color: ${MUTED};">Giá trị đơn</td>
+        <td align="right" style="padding: 12px 20px 6px 12px; ${dashed} font-size: 14px; color: ${INK};">${vndText(data.orderTotalVnd)}</td>
+      </tr>
+      <tr>
+        <td style="padding: 6px 0 6px 20px; font-size: 13px; color: ${MUTED};">Đã thanh toán đến nay</td>
+        <td align="right" style="padding: 6px 20px 6px 12px; font-size: 14px; font-weight: 600; color: ${TONES.success.ink};">${vndText(data.paidToDateVnd)}</td>
+      </tr>
+      <tr>
+        <td style="padding: 6px 0 18px 20px; font-size: 14px; font-weight: 700; color: ${NAVY};">Còn lại</td>
+        <td align="right" style="padding: 6px 20px 18px 12px; font-size: 16px; font-weight: 700; color: ${NAVY};">${left > 0 ? vndText(left) : 'Đã thanh toán đủ'}</td>
+      </tr>
+    </table>
+    ${data.items && data.items.length ? `${sectionLabel('Sản phẩm trong đơn')}${orderItemsHtml(data.items, { ...data.money, totalVnd: data.orderTotalVnd })}` : ''}
+  `;
+  return wrapMasterEmailTemplate({
+    preheader: `Biên lai ${data.receiptNo}: đã nhận ${data.amountVnd.toLocaleString('vi-VN')} ₫ cho đơn #${data.orderCode}.`,
+    badge: 'Biên lai thanh toán',
+    title: 'Thanh toán thành công',
+    subtitle: `Đã nhận ${vndText(data.amountVnd)} cho đơn #${data.orderCode}.`,
+    contentHtml,
+    tone: 'success',
+    actionButton: { text: 'Xem đơn hàng', url: data.orderUrl },
+    noteHtml:
+      'Biên lai này xác nhận Model Universe đã nhận tiền, không thay thế hoá đơn GTGT. Cần hoá đơn, bạn trả lời email này kèm thông tin xuất hoá đơn.',
   });
 }
 
@@ -306,49 +462,29 @@ export function renderShipmentEmail(data: {
   orderUrl: string;
 }): string {
   const contentHtml = `
-    <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0 0 20px 0;">
-      Xin chào <strong>${data.customerName}</strong>, kiện hàng cho đơn <strong>#${data.orderCode}</strong> đã được đóng gói và bàn giao cho đối tác vận chuyển.
-    </p>
-
-    <div style="background-color: #fafafa; border: 1px solid #e4e4e7; border-radius: 6px; padding: 20px; margin-bottom: 24px;">
-      <table border="0" cellpadding="0" cellspacing="0" width="100%">
-        <tr>
-          <td style="font-size: 12px; color: #71717a; text-transform: uppercase; font-weight: 600;">Đơn vị vận chuyển</td>
-          <td align="right" style="font-size: 14px; color: #09090b; font-weight: 700;">${data.carrierName}</td>
-        </tr>
-        <tr>
-          <td style="padding-top: 10px; font-size: 12px; color: #71717a; text-transform: uppercase; font-weight: 600;">Mã vận đơn</td>
-          <td align="right" style="padding-top: 10px; font-size: 15px; color: #2563eb; font-weight: 700; font-family: monospace;">
-            ${data.trackingNumber}
-          </td>
-        </tr>
-        ${data.codAmountVnd !== undefined && data.codAmountVnd > 0 ? `
-        <tr>
-          <td style="padding-top: 10px; font-size: 12px; color: #71717a; text-transform: uppercase; font-weight: 600;">Thu hộ COD</td>
-          <td align="right" style="padding-top: 10px; font-size: 14px; color: #09090b; font-weight: 600;">
-            ${data.codAmountVnd.toLocaleString('vi-VN')} ₫
-          </td>
-        </tr>
-        ` : ''}
-      </table>
-    </div>
-
-    <p style="font-size: 13px; line-height: 1.6; color: #64748b; margin: 0 0 16px 0;">
-      Bạn có thể tra cứu trực tiếp hành trình bưu kiện thông qua mã vận đơn trên trang của đối tác vận chuyển hoặc ngay tại tài khoản Model Universe.
-    </p>
+    ${paragraph(`Xin chào <strong>${data.customerName}</strong>, kiện hàng của đơn <strong>#${data.orderCode}</strong> đã được đóng gói và bàn giao cho ${data.carrierName}.`)}
+    ${detailRowsHtml(
+      [
+        { label: 'Đơn vị vận chuyển', value: data.carrierName },
+        { label: 'Mã vận đơn', value: `<span style="font-family: 'SFMono-Regular', Consolas, Menlo, monospace;">${data.trackingNumber}</span>`, isHighlight: true },
+        ...(data.codAmountVnd !== undefined && data.codAmountVnd > 0 ? [{ label: 'Thu hộ khi nhận (COD)', value: vndText(data.codAmountVnd), isHighlight: true }] : []),
+      ],
+      TONES.info.ink,
+    )}
   `;
 
   return wrapMasterEmailTemplate({
-    preheader: `Đơn hàng #${data.orderCode} đã xuất kho với mã vận đơn ${data.trackingNumber}`,
+    preheader: `Đơn #${data.orderCode} đã xuất kho, mã vận đơn ${data.trackingNumber}`,
     badge: 'Đang vận chuyển',
-    title: 'Kiện hàng của bạn đang được giao',
-    subtitle: `Hãng vận chuyển ${data.carrierName} đang thực hiện giao kiện hàng đến bạn.`,
+    title: 'Kiện hàng đang trên đường đến bạn',
+    subtitle: `${data.carrierName} đang giao đơn #${data.orderCode}.`,
     contentHtml,
+    tone: 'info',
     actionButton: {
-      text: 'Tra cứu hành trình đơn hàng',
+      text: 'Theo dõi hành trình',
       url: data.trackingUrl || data.orderUrl,
     },
-    noteHtml: 'Lưu ý kiểm tra kỹ kiện hàng và đối chiếu mã vận đơn khi nhận từ nhân viên bưu tá. Nếu có vấn đề phát sinh, hãy liên hệ ngay hotline 0373725104.',
+    noteHtml: `Kiểm tra kỹ kiện hàng và mã vận đơn khi nhận. Có vấn đề, gọi ngay hotline ${SHOP_PHONE}.`,
   });
 }
 
@@ -361,34 +497,28 @@ export function renderOtpEmail(data: {
   email: string;
 }): string {
   const contentHtml = `
-    <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0 0 20px 0;">
-      Chào mừng bạn đến với Model Universe! Để hoàn tất đăng ký tài khoản cho địa chỉ email <strong>${data.email}</strong>, vui lòng nhập mã xác thực bảo mật dưới đây:
-    </p>
-
-    <div style="background-color: #fafafa; border: 1px dashed #d4d4d8; border-radius: 8px; padding: 24px; text-align: center; margin: 24px 0;">
-      <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #71717a; margin-bottom: 8px; font-weight: 600;">
-        Mã xác thực của bạn (OTP)
-      </div>
-      <div style="font-size: 32px; font-weight: 800; letter-spacing: 8px; color: #09090b; font-family: monospace;">
-        ${data.otp}
-      </div>
-      <div style="font-size: 12px; color: #a1a1aa; margin-top: 8px;">
-        Mã có hiệu lực trong vòng ${data.ttlMinutes} phút
-      </div>
-    </div>
-
-    <p style="font-size: 13px; line-height: 1.5; color: #64748b; margin: 0;">
-      Nếu bạn không thực hiện yêu cầu đăng ký này, xin vui lòng bỏ qua email. Tài khoản của bạn sẽ không được khởi tạo nếu chưa nhập mã.
-    </p>
+    ${paragraph(`Nhập mã dưới đây để hoàn tất đăng ký tài khoản cho <strong>${data.email}</strong>.`)}
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="margin: 8px 0 16px 0; background-color: ${PANEL}; border-radius: 12px;">
+      <tr>
+        <td align="center" style="padding: 24px 16px 8px 16px; font-size: 13px; color: ${MUTED};">Mã xác thực</td>
+      </tr>
+      <tr>
+        <td align="center" style="padding: 0 16px 6px 16px; font-size: 34px; font-weight: 700; letter-spacing: 10px; color: ${NAVY}; font-family: 'SFMono-Regular', Consolas, Menlo, monospace;">${data.otp}</td>
+      </tr>
+      <tr>
+        <td align="center" style="padding: 0 16px 22px 16px; font-size: 13px; color: ${MUTED};">Hiệu lực trong ${data.ttlMinutes} phút</td>
+      </tr>
+    </table>
+    ${paragraph('Nếu bạn không yêu cầu đăng ký, hãy bỏ qua email này. Tài khoản sẽ không được tạo khi chưa nhập mã.')}
   `;
 
   return wrapMasterEmailTemplate({
-    preheader: `Mã OTP xác thực đăng ký Model Universe của bạn là ${data.otp}`,
+    preheader: `Mã xác thực Model Universe của bạn là ${data.otp}`,
     badge: 'Bảo mật tài khoản',
-    title: 'Xác thực tài khoản Model Universe',
-    subtitle: 'Vui lòng sử dụng mã bảo mật dưới đây để hoàn tất đăng ký.',
+    title: 'Xác thực tài khoản',
     contentHtml,
-    noteHtml: 'Bảo mật: Không bao giờ chia sẻ mã OTP này cho bất kỳ ai, kể cả nhân viên tự xưng từ Model Universe.',
+    tone: 'brand',
+    noteHtml: 'Không chia sẻ mã này với bất kỳ ai, kể cả người tự xưng là nhân viên Model Universe.',
   });
 }
 
@@ -400,26 +530,22 @@ export function renderPasswordResetEmail(data: {
   ttlMinutes: number;
   email: string;
 }): string {
-  const contentHtml = `
-    <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0 0 20px 0;">
-      Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản Model Universe gắn với email <strong>${data.email}</strong>.
-    </p>
-    <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0 0 24px 0;">
-      Nhấn vào nút bên dưới để tiến hành thiết lập mật khẩu mới an toàn cho tài khoản của bạn:
-    </p>
-  `;
+  const contentHtml = paragraph(
+    `Shop nhận được yêu cầu đặt lại mật khẩu cho tài khoản <strong>${data.email}</strong>. Nhấn nút bên dưới để đặt mật khẩu mới.`,
+  );
 
   return wrapMasterEmailTemplate({
     preheader: 'Yêu cầu đặt lại mật khẩu Model Universe',
     badge: 'Khôi phục tài khoản',
-    title: 'Yêu cầu đặt lại mật khẩu',
-    subtitle: `Liên kết đổi mật khẩu có hiệu lực trong vòng ${data.ttlMinutes} phút.`,
+    title: 'Đặt lại mật khẩu',
+    subtitle: `Liên kết có hiệu lực trong ${data.ttlMinutes} phút.`,
     contentHtml,
+    tone: 'brand',
     actionButton: {
       text: 'Đặt lại mật khẩu',
       url: data.resetUrl,
     },
-    noteHtml: 'Nếu không phải bạn yêu cầu, hãy yên tâm bỏ qua email này. Mật khẩu hiện tại của bạn vẫn được bảo vệ tuyệt đối.',
+    noteHtml: 'Nếu không phải bạn yêu cầu, hãy bỏ qua email này. Mật khẩu hiện tại vẫn giữ nguyên.',
   });
 }
 
@@ -501,32 +627,8 @@ export function renderAutoFormattedEmail(subject: string, text: string): string 
   }
 
   const contentParts: string[] = [];
-  if (narrativeLines.length > 0) {
-    contentParts.push(
-      `<p style="font-size: 14px; line-height: 1.6; color: #374151; margin: 0 0 16px 0;">${narrativeLines.join('<br>')}</p>`
-    );
-  }
-
-  if (detailRows.length > 0) {
-    const rowsHtml = detailRows.map((row, idx) => `
-      <tr>
-        <td style="padding: ${idx === 0 ? '0' : '8px'} 0; font-size: 12px; color: #71717a; text-transform: uppercase; font-weight: 600; width: 42%;">
-          ${row.label}
-        </td>
-        <td align="right" style="padding: ${idx === 0 ? '0' : '8px'} 0; font-size: 13px; color: ${row.isHighlight ? '#2563eb' : '#09090b'}; font-weight: ${row.isHighlight ? '700' : '600'};">
-          ${row.value}
-        </td>
-      </tr>
-    `).join('');
-
-    contentParts.push(`
-      <div style="background-color: #fafafa; border: 1px solid #e4e4e7; border-radius: 6px; padding: 18px; margin: 18px 0;">
-        <table border="0" cellpadding="0" cellspacing="0" width="100%">
-          ${rowsHtml}
-        </table>
-      </div>
-    `);
-  }
+  if (narrativeLines.length > 0) contentParts.push(paragraph(narrativeLines.join('<br>')));
+  if (detailRows.length > 0) contentParts.push(detailRowsHtml(detailRows));
 
   const noteHtml = securityNotes.length > 0
     ? securityNotes.join(' ')
@@ -563,37 +665,16 @@ export interface ServiceNoticeOptions {
     url: string;
   };
   note?: string;
+  tone?: EmailTone;
 }
 
 /**
  * 7. Service Notice Email (Hợp đồng, Dịch vụ, Cầm đồ, Giữ hàng, Thu mua)
  */
 export function renderServiceNoticeEmail(opts: ServiceNoticeOptions): string {
-  const detailsHtml = opts.details && opts.details.length > 0 ? `
-    <div style="background-color: #fafafa; border: 1px solid #e4e4e7; border-radius: 6px; padding: 18px; margin: 20px 0;">
-      <table border="0" cellpadding="0" cellspacing="0" width="100%">
-        ${opts.details.map((row, idx) => `
-        <tr>
-          <td style="padding: ${idx === 0 ? '0' : '8px'} 0; font-size: 12px; color: #71717a; text-transform: uppercase; font-weight: 600; width: 45%;">
-            ${row.label}
-          </td>
-          <td align="right" style="padding: ${idx === 0 ? '0' : '8px'} 0; font-size: 13px; color: ${row.isHighlight ? '#2563eb' : '#09090b'}; font-weight: ${row.isHighlight ? '700' : '600'};">
-            ${row.value}
-          </td>
-        </tr>
-        `).join('')}
-      </table>
-    </div>
-  ` : '';
-
   const contentHtml = `
-    ${opts.message ? `
-    <p style="font-size: 14px; line-height: 1.6; color: #374151; margin: 0 0 16px 0;">
-      ${opts.message.replace(/\n/g, '<br>')}
-    </p>
-    ` : ''}
-
-    ${detailsHtml}
+    ${opts.message ? paragraph(opts.message.replace(/\n/g, '<br>')) : ''}
+    ${detailRowsHtml(opts.details ?? [])}
   `;
 
   return wrapMasterEmailTemplate({
@@ -602,8 +683,9 @@ export function renderServiceNoticeEmail(opts: ServiceNoticeOptions): string {
     title: opts.title,
     subtitle: opts.subtitle,
     contentHtml,
+    tone: opts.tone,
     actionButton: opts.actionButton,
-    noteHtml: opts.note || 'Lưu ý: Đăng nhập vào tài khoản Model Universe để xem toàn bộ thông tin chi tiết và tiến trình xử lý hồ sơ. Tuyệt đối không chia sẻ mật khẩu hoặc OTP.',
+    noteHtml: opts.note || 'Đăng nhập tài khoản Model Universe để xem đầy đủ chi tiết và tiến trình xử lý. Không chia sẻ mật khẩu hoặc OTP.',
   });
 }
 
@@ -717,6 +799,7 @@ export function renderVoucherNoticeEmail(opts: {
 }): string {
   return renderServiceNoticeEmail({
     badge: 'Ưu đãi dành riêng',
+    tone: 'warning',
     title: 'Mã ưu đãi của bạn sắp hết hạn',
     subtitle: `Xin chào ${opts.customerName}, đừng bỏ lỡ ưu đãi đặc biệt này.`,
     preheader: `Mã ưu đãi ${opts.code} sắp hết hạn - Model Universe`,
@@ -763,6 +846,7 @@ export function renderOrderCancelledEmail(opts: {
 
   return renderServiceNoticeEmail({
     badge: 'Huỷ đơn hàng',
+    tone: 'danger',
     title: `Đơn hàng #${opts.orderCode} đã được huỷ`,
     subtitle: 'Thông báo xác nhận huỷ đơn và đối soát hoàn tiền.',
     preheader: `Đơn hàng #${opts.orderCode} đã được huỷ - Model Universe`,
@@ -800,7 +884,8 @@ export function renderLoyaltyRewardEmail(opts: {
 
   return renderServiceNoticeEmail({
     badge: 'Điểm tích luỹ',
-    title: 'Bạn vừa nhận được điểm thưởng thành viên!',
+    tone: 'success',
+    title: 'Bạn vừa nhận được điểm thưởng thành viên',
     subtitle: opts.customerName ? `Xin chào ${opts.customerName}, tài khoản của bạn vừa được cộng điểm tích luỹ.` : 'Tài khoản của bạn vừa được cộng điểm tích luỹ.',
     preheader: `+${opts.points} điểm thưởng thành viên đã được cộng vào tài khoản Model Universe!`,
     message: 'Cảm ơn bạn đã luôn tin tưởng và đồng hành cùng Model Universe. Hệ thống vừa ghi nhận giao dịch và cộng điểm thưởng vào ví thành viên của bạn:',
