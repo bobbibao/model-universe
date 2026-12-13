@@ -53,6 +53,9 @@
   text-align: center;
   animation: sale-fx-in 0.7s cubic-bezier(0.18, 0.9, 0.22, 1.25) both;
 }
+.sale-fx-card:focus {
+  outline: none;
+}
 .sale-fx-card::-webkit-scrollbar {
   display: none;
 }
@@ -478,7 +481,14 @@
   gap: 8px;
   min-height: 52px;
   border-radius: 999px;
-  background: linear-gradient(100deg, var(--sx-red), var(--sx-orange) 55%, #ffb31a);
+  background: linear-gradient(
+    100deg,
+    var(--sx-red),
+    var(--sx-orange) 25%,
+    #ffb31a 50%,
+    var(--sx-orange) 75%,
+    var(--sx-red)
+  );
   background-size: 200% 100%;
   color: #ffffff;
   font-size: 16px;

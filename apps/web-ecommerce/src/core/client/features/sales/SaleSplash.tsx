@@ -151,8 +151,8 @@ function SaleCard({ event, onClose }: { event: SaleEvent; onClose: () => void })
   const locale = useLocale();
   const percent = useCountUp(event.maximumPercent);
   const remaining = useRemaining(event.endsAt);
-  const primary = useRef<HTMLAnchorElement>(null);
-  useEffect(() => primary.current?.focus({ preventScroll: true }), []);
+  const card = useRef<HTMLDivElement>(null);
+  useEffect(() => card.current?.focus({ preventScroll: true }), []);
   const shown = event.products.slice(0, 3);
   const more = event.products.length - shown.length;
   const ribbonText = t('ribbon', { percent: event.maximumPercent });
@@ -164,7 +164,7 @@ function SaleCard({ event, onClose }: { event: SaleEvent; onClose: () => void })
   ];
 
   return (
-    <div className="sale-fx-card">
+    <div className="sale-fx-card" ref={card} tabIndex={-1}>
       <button type="button" className="sale-fx-close" onClick={onClose} aria-label={t('close')}>
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
           <path d="M5 5l10 10M15 5L5 15" />
@@ -235,7 +235,7 @@ function SaleCard({ event, onClose }: { event: SaleEvent; onClose: () => void })
         )}
 
         <div className="sale-fx-actions">
-          <Link href={`/su-kien/${event.id}`} className="sale-fx-primary" onClick={onClose} ref={primary}>
+          <Link href={`/su-kien/${event.id}`} className="sale-fx-primary" onClick={onClose}>
             <BoltIcon />
             {t('cta')}
           </Link>

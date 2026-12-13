@@ -59,6 +59,9 @@
   transform-origin: 50% 60%;
   animation: reward-fx-in 0.8s cubic-bezier(0.18, 0.9, 0.22, 1.15) both;
 }
+.reward-fx-card:focus {
+  outline: none;
+}
 .reward-fx-card::-webkit-scrollbar {
   display: none;
 }
@@ -217,7 +220,7 @@
   place-items: center;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 50% 50%, #12304f 0 58%, transparent 59%),
+    radial-gradient(closest-side, #183a5e 0, #0f2a48 84%, transparent 85%),
     conic-gradient(
       from 210deg,
       #fff3c4,
@@ -249,18 +252,17 @@
   animation: reward-fx-glint 3.2s 1.6s ease-in-out infinite;
 }
 .reward-fx-medal-coin img {
-  width: 74%;
+  width: 60%;
   height: auto;
-  margin-top: 4%;
   filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.5));
 }
 .reward-fx-medal-badge {
   position: absolute;
-  right: -2px;
-  bottom: 6px;
+  right: -8px;
+  bottom: -2px;
   z-index: 2;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   display: grid;
   place-items: center;
   border-radius: 50%;

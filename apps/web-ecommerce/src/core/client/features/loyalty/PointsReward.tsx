@@ -112,9 +112,9 @@ function RewardCard({ reward, onClose }: { reward: PointsEarned & { run: number 
   const hasBalance = typeof reward.balance === 'number' && reward.balance >= points && points > 0;
   const balance = useCountUp(hasBalance ? reward.balance! - points : 0, reward.balance ?? 0, 900);
   const [copied, setCopied] = useState(false);
-  const primaryButton = useRef<HTMLButtonElement>(null);
-  const primaryLink = useRef<HTMLAnchorElement>(null);
-  useEffect(() => (primaryLink.current ?? primaryButton.current)?.focus({ preventScroll: true }), []);
+  // Focus moves into the dialog itself, so no button wears a focus ring before the customer touches anything.
+  const card = useRef<HTMLDivElement>(null);
+  useEffect(() => card.current?.focus({ preventScroll: true }), []);
   const voucher = reward.voucher;
   const copy = () => {
     if (!voucher) return;
@@ -125,7 +125,7 @@ function RewardCard({ reward, onClose }: { reward: PointsEarned & { run: number 
   };
   const title = reward.title || (points > 0 ? t('pointsTitle') : t('voucherTitle'));
   return (
-    <div className="reward-fx-card" data-kind={points > 0 ? 'points' : 'voucher'}>
+    <div className="reward-fx-card" ref={card} tabIndex={-1} data-kind={points > 0 ? 'points' : 'voucher'}>
       <button type="button" className="reward-fx-close" onClick={onClose} aria-label={t('close')}>
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
           <path d="M5 5l10 10M15 5L5 15" />
@@ -181,11 +181,11 @@ function RewardCard({ reward, onClose }: { reward: PointsEarned & { run: number 
         )}
         <div className="reward-fx-actions">
           {voucher ? (
-            <Link href="/cart" className="reward-fx-primary" onClick={onClose} ref={primaryLink}>
+            <Link href="/cart" className="reward-fx-primary" onClick={onClose}>
               {t('useNow')}
             </Link>
           ) : (
-            <button type="button" className="reward-fx-primary" onClick={onClose} ref={primaryButton}>
+            <button type="button" className="reward-fx-primary" onClick={onClose}>
               {t('great')}
             </button>
           )}
