@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useProductConditions } from '@/shared/client/hooks/useProductConditions';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
+import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 
 import ProductPicker from '@/core/client/features/inventory/components/ProductPicker';
 import Breadcrumb from '@/components/Breadcrumbs/Breadcrumb';
@@ -28,6 +29,7 @@ const ProductCreate = () => {
   const t = useTranslations('adminProducts');
   const ux = useTranslations('commerceUX');
   const conditions = useProductConditions();
+  const { user } = useCurrentUser();
   const bodyRef = useRef<HTMLFieldSetElement>(null);
   const steps = [...['basics', 'images', 'pricing', 'inventory'].map((key) => t(key)), t('review')];
   const [step, setStep] = useState(0);
@@ -161,6 +163,24 @@ const ProductCreate = () => {
                   </div>
                 </dl>
               </div>
+              {user?.role === 'STAFF' ? (
+                <p className="text-sm text-body">
+                  Sản phẩm sẽ chờ quản trị viên duyệt trước khi được đăng bán.
+                </p>
+              ) : (
+                <label className="flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    className="mt-1 h-5 w-5 accent-brand-hover"
+                    checked={values.isArchived}
+                    onChange={(event) => onChange('isArchived', event.target.checked)}
+                  />
+                  <span>
+                    <span className="block font-medium text-black dark:text-white">{t('archived')}</span>
+                    <span className="text-sm text-body">{t('hiddenNote')}</span>
+                  </span>
+                </label>
+              )}
             </div>
           )}
         </fieldset>
