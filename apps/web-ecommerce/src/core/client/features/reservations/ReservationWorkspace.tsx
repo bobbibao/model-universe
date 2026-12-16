@@ -117,6 +117,14 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
       event.target.value = '';
     }
   };
+  // Only a hold that has started and still has money owed can be extended; the server refuses the rest.
+  const canExtend =
+    !!selected &&
+    ['holding', 'delivery_requested'].includes(selected.status) &&
+    !!selected.startedAt &&
+    selected.remainingVnd > 0;
+  const actions = canExtend ? ['payment', 'extend', 'cancel'] : ['payment', 'cancel'];
+  const currentAction = actions.includes(action) ? action : 'payment';
   return (
     <section className="mu-wrap service-workspace py-10">
       <ServiceHeader service="reserve" admin={admin} title={t(admin ? 'adminTitle' : 'title')} />
@@ -202,6 +210,12 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     #{selected.id} · {t(`status.${selected.status}`)}
                   </p>
                   <h2 className="text-2xl font-bold">{selected.productName}</h2>
+                  {admin && selected.customer && (
+                    <p className="mu-note">
+                      {t('customer')}: {selected.customer.name} · {selected.customer.email}
+                      {selected.customer.phone ? ` · ${selected.customer.phone}` : ''}
+                    </p>
+                  )}
                 </div>
                 <dl className="grid grid-cols-2 gap-3">
                   <div>
@@ -302,8 +316,8 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     <>
                     <label className="mu-field">
                       {t('action')}
-                      <select value={action} onChange={(event) => setAction(event.target.value)}>
-                        {['payment', 'extend', 'cancel'].map((value) => (
+                      <select value={currentAction} onChange={(event) => setAction(event.target.value)}>
+                        {actions.map((value) => (
                           <option key={value} value={value}>
                             {t(value)}
                           </option>
@@ -311,11 +325,11 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                       </select>
                     </label>
                     <form
-                      key={`${selected.id}-${action}`}
-                      onSubmit={(event) => void submit(event, action)}
+                      key={`${selected.id}-${currentAction}`}
+                      onSubmit={(event) => void submit(event, currentAction)}
                       className="space-y-3"
                     >
-                      {action === 'payment' && (
+                      {currentAction === 'payment' && (
                         <>
                           <label className="mu-field">
                             Căn cứ đối chiếu ngân hàng
@@ -335,7 +349,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                           </label>
                         </>
                       )}
-                      {action === 'extend' && (
+                      {currentAction === 'extend' && (
                         <label className="mu-field">
                           {t('days')}
                           <input name="days" type="number" min="1" max="365" required />

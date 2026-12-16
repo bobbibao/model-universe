@@ -30,6 +30,8 @@ const PAIRS: [string, string][] = [
     'Mã yêu cầu này đã dùng cho ảnh hoặc tình trạng khác.',
   ],
   ['Catalog model not found.', 'Không tìm thấy mẫu trong danh mục.'],
+  ['No promo code has this code or ID.', 'Không có mã khuyến mãi nào có mã hoặc ID này.'],
+  ['No active member account has this ID.', 'Không có tài khoản thành viên đang hoạt động với ID này.'],
   [
     'Upload at least three distinct photographs of the actual model.',
     'Tải lên ít nhất 3 ảnh khác nhau của chính mô hình.',
@@ -408,6 +410,7 @@ const PAIRS: [string, string][] = [
     'Hiện chưa có đơn vị vận chuyển giao tới địa chỉ này. Hãy kiểm tra lại địa chỉ.',
   ],
   ['Provide {} ({}–{}).', 'Nhập {} ({}–{}).'],
+  ['Provide {}, from {} to {}.', 'Nhập {}, từ {} đến {}.'],
   ['Unknown carrier.', 'Đơn vị vận chuyển không xác định.'],
   ['Keep the default carrier limits.', 'Giữ nguyên giới hạn mặc định của đơn vị vận chuyển.'],
   ['Unknown grade.', 'Loại mô hình không xác định.'],
@@ -833,6 +836,11 @@ const PAIRS: [string, string][] = [
   ['Extension exceeds one year.', 'Gia hạn vượt quá một năm.'],
   ['Only unpaid allocated holds can be extended.', 'Chỉ gia hạn được lượt giữ hàng chưa thanh toán đủ.'],
   [
+    'The hold has not started yet. Confirm the deposit first.',
+    'Lượt giữ hàng chưa bắt đầu. Hãy xác nhận tiền cọc trước.',
+  ],
+  ['This hold is fully paid, so it needs no extension.', 'Lượt giữ hàng đã thanh toán đủ nên không cần gia hạn.'],
+  [
     'Manage the linked order before cancelling its reservation.',
     'Xử lý đơn hàng liên kết trước khi huỷ lượt giữ hàng.',
   ],
@@ -880,6 +888,10 @@ const PAIRS: [string, string][] = [
   [
     'Enter the shop name, address and province where customers meet you.',
     'Nhập tên shop, địa chỉ và tỉnh/thành nơi gặp khách.',
+  ],
+  [
+    'Enter the shop phone number with digits only, for example 0901234567.',
+    'Nhập số điện thoại shop bằng chữ số, ví dụ 0901234567.',
   ],
   ['Choose the SuperAI pickup warehouse.', 'Chọn kho lấy hàng SuperAI.'],
   [
@@ -950,6 +962,39 @@ const PAIRS: [string, string][] = [
   ['SuperAI is not configured (SUPERAI_TOKEN).', 'Chưa cấu hình SuperAI.'],
   ['SuperAI is temporarily unreachable. Please try again.', 'Tạm thời không kết nối được SuperAI. Vui lòng thử lại.'],
   ['Something went wrong. Please try again.', 'Đã có lỗi xảy ra. Vui lòng thử lại.'],
+  // Field names that valued messages carry (for example "Provide {} ({}–{})."); each is translated on its own.
+  ['the preparation time (hours)', 'thời gian chuẩn bị (giờ)'],
+  ['the default weight per kit (g)', 'cân nặng mặc định mỗi mô hình (g)'],
+  ['the default length (cm)', 'chiều dài mặc định (cm)'],
+  ['the default width (cm)', 'chiều rộng mặc định (cm)'],
+  ['the default height (cm)', 'chiều cao mặc định (cm)'],
+  ['the inner length (cm)', 'chiều dài trong (cm)'],
+  ['the inner width (cm)', 'chiều rộng trong (cm)'],
+  ['the inner height (cm)', 'chiều cao trong (cm)'],
+  ['the outer length (cm)', 'chiều dài ngoài (cm)'],
+  ['the outer width (cm)', 'chiều rộng ngoài (cm)'],
+  ['the outer height (cm)', 'chiều cao ngoài (cm)'],
+  ['the empty carton weight (g)', 'khối lượng vỏ thùng (g)'],
+  ['the carton price (VND)', 'giá thùng (₫)'],
+  ['the carton load (g)', 'tải tối đa của thùng (g)'],
+  ['the carton cushioning (cm)', 'đệm thành thùng (cm)'],
+  ['the bubble wrap (cm)', 'lớp bọc mỗi hộp (cm)'],
+  ['the weight a kit box may carry (g)', 'tải tối đa đè lên hộp (g)'],
+  ['the handling cost per parcel (VND)', 'chi phí đóng mỗi kiện (₫)'],
+  ['the cost of an extra parcel (VND)', 'phí phạt mỗi kiện thêm (₫)'],
+  ['the most parcels per order', 'số kiện tối đa mỗi đơn'],
+  ['Default carrier', 'hãng mặc định'],
+  ['The fallback box', 'hộp không rõ grade'],
+  ['{} length + width + height (cm)', 'tổng dài + rộng + cao (cm) của {}'],
+  ['{} maximum weight (g)', 'khối lượng tối đa (g) của {}'],
+  ['{} longest side (cm)', 'cạnh dài nhất (cm) của {}'],
+  ['{} volumetric divisor', 'hệ số quy đổi của {}'],
+  ['{} length (cm)', 'chiều dài (cm) của {}'],
+  ['{} width (cm)', 'chiều rộng (cm) của {}'],
+  ['{} height (cm)', 'chiều cao (cm) của {}'],
+  ['{} weight (g)', 'khối lượng (g) của {}'],
+  // After the field patterns above, which would otherwise be read as a carrier's name.
+  ['Carrier {}', 'hãng {}'],
 ];
 
 const exact = new Map<string, string>();
@@ -976,7 +1021,8 @@ export function toVietnamese(message: string): string {
     const found = match.exec(message);
     if (!found) continue;
     let index = 1;
-    return text.replace(/\{\}/g, () => found[index++] ?? '');
+    // A value can itself be a known phrase, such as a field name; it is shorter than the message, so this ends.
+    return text.replace(/\{\}/g, () => toVietnamese(found[index++] ?? ''));
   }
   return message;
 }

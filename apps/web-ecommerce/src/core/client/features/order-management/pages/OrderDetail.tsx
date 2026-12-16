@@ -65,11 +65,25 @@ export default function OrderDetail() {
   const confirmOrder = async () => {
     setBusy(true);
     const result = await OrderApi.confirmOrders([orderId]);
+    let fresh: Order | null = null;
     if (result?.confirmed.length) {
-      const fresh = (await Api.get(`/admin/orders/${orderId}`)).data;
+      fresh = (await Api.get(`/admin/orders/${orderId}`)).data;
       if (fresh) setOrder(fresh);
     }
     setBusy(false);
+    // A courier order's waybill is created by the server just after the confirmation: show it once it exists, so staff
+    // do not see "no waybill yet" and make one by hand.
+    for (
+      let attempt = 0;
+      fresh?.fulfillmentMethod === 'COURIER_COD' && !fresh.shipments?.length && attempt < 5;
+      attempt++
+    ) {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      const next: Order | null = (await Api.get(`/admin/orders/${orderId}`)).data;
+      if (!next) break;
+      fresh = next;
+      if (next.shipments?.length) setOrder(next);
+    }
   };
   const collect = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();

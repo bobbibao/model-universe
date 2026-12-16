@@ -32,6 +32,7 @@ export default function BuybackWorkspace({
   const t = useTranslations('buyback'),
     common = useTranslations('common'),
     catalog = useTranslations('catalog'),
+    experience = useTranslations('experience'),
     locale = useLocale();
   const { user } = useCurrentUser();
   const [rows, setRows] = useState<BuybackRequest[]>([]),
@@ -239,7 +240,7 @@ export default function BuybackWorkspace({
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
-                  <span>Yêu cầu của bạn</span>
+                  <span>{t('yourRequests')}</span>
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
                       activeViewTab === 'requests'
@@ -260,7 +261,7 @@ export default function BuybackWorkspace({
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
-                  <span>{mode === 'trade' ? 'Tạo yêu cầu Trade' : 'Gửi yêu cầu Thu mua'}</span>
+                  <span>{t(mode === 'trade' ? 'newTradeTab' : 'newBuybackTab')}</span>
                 </button>
               </div>
 
@@ -270,7 +271,7 @@ export default function BuybackWorkspace({
                   onClick={() => setActiveViewTab('new_request')}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-slate-900 transition-colors"
                 >
-                  <span>+ Gửi yêu cầu mới</span>
+                  <span>{t('sendAnother')}</span>
                 </button>
               ) : rows.length > 0 ? (
                 <button
@@ -278,7 +279,7 @@ export default function BuybackWorkspace({
                   onClick={() => setActiveViewTab('requests')}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 hover:underline dark:text-slate-400"
                 >
-                  <span>← Xem lại yêu cầu đã gửi ({rows.length})</span>
+                  <span>{t('seeSent', { count: rows.length })}</span>
                 </button>
               ) : null}
             </div>
@@ -287,8 +288,11 @@ export default function BuybackWorkspace({
           {/* View Tab 1: New Request Intake Form & Guidelines */}
           {!admin && activeViewTab === 'new_request' && (
             <div className="space-y-6">
-              <ol className="my-6 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label={t('process')}>
-                {['submit', 'inspect', 'agree', 'getPaid'].map((step, index) => (
+              <ol
+                className="my-6 grid grid-cols-2 gap-3 sm:grid-cols-4"
+                aria-label={t(mode === 'trade' ? 'tradeProcess' : 'process')}
+              >
+                {['submit', 'inspect', 'agree', mode === 'trade' ? 'tradeDone' : 'getPaid'].map((step, index) => (
                   <li className="mu-panel p-4 rounded-xl border border-slate-200/80 shadow-2xs dark:border-strokedark" key={step}>
                     <span className="mu-eyebrow">0{index + 1}</span>
                     <p className="mt-2 font-bold text-slate-900 dark:text-white">{t(`steps.${step}`)}</p>
@@ -306,9 +310,10 @@ export default function BuybackWorkspace({
                 key={user.id}
                 kind={mode}
                 initialProductId={chosenModel}
-                onSent={async () => {
+                onSent={async (allSent) => {
                   await load();
-                  setActiveViewTab('requests');
+                  // A request that failed stays in the form with its photos, so the form stays open.
+                  if (allSent) setActiveViewTab('requests');
                 }}
               />
             </div>
@@ -325,16 +330,16 @@ export default function BuybackWorkspace({
                   <h3 className="text-base font-bold text-slate-800 dark:text-white">
                     {t(mode === 'trade' && !admin ? 'tradeEmpty' : 'empty')}
                   </h3>
-                  <p className="mx-auto mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">
-                    Bạn chưa có bản ghi nào trong hệ thống. Hãy gửi yêu cầu đầu tiên để shop định giá ngay.
-                  </p>
+                  {!admin && (
+                    <p className="mx-auto mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">{t('emptyHint')}</p>
+                  )}
                   {!admin && (
                     <button
                       type="button"
                       onClick={() => setActiveViewTab('new_request')}
                       className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-slate-900"
                     >
-                      <span>+ Gửi yêu cầu ngay</span>
+                      <span>{t('sendFirst')}</span>
                     </button>
                   )}
                 </div>
@@ -375,12 +380,15 @@ export default function BuybackWorkspace({
                         {/* Summary & Page Info */}
                         <div className="flex items-center justify-between px-1 text-[11px] font-semibold text-slate-400">
                           <span>
-                            Hiển thị {(currentPage - 1) * PAGE_SIZE + 1} -{' '}
-                            {Math.min(currentPage * PAGE_SIZE, filteredRows.length)} / {filteredRows.length} yêu cầu
+                            {experience('showingRequests', {
+                              from: (currentPage - 1) * PAGE_SIZE + 1,
+                              to: Math.min(currentPage * PAGE_SIZE, filteredRows.length),
+                              total: filteredRows.length,
+                            })}
                           </span>
                           {totalPages > 1 && (
                             <span>
-                              Trang {currentPage}/{totalPages}
+                              {experience('pageOf', { page: currentPage, pages: totalPages })}
                             </span>
                           )}
                         </div>

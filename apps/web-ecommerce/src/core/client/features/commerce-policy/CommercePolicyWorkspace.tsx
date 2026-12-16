@@ -87,6 +87,10 @@ const STARTING_VALUES: Record<string, Record<string, string | number>> = {
   voucher: DEFAULT_VOUCHER_POLICY as unknown as Record<string, string | number>,
 };
 
+// Only the voucher guard applies its v6.2 values before an approval; reservation and pawn take no new transaction
+// until a version is approved (CommercePolicyService.approved), whatever values the form starts from.
+const IN_FORCE_WITHOUT_APPROVAL = new Set(['voucher']);
+
 // Message keys cannot contain dots (next-intl nesting): 'v6.2' is looked up as 'v6_2'.
 const valueKey = (value: string | number) => String(value).replace(/\./g, '_');
 
@@ -187,7 +191,7 @@ export default function CommercePolicyWorkspace() {
                     <span className="pa-chip is-success justify-self-start">
                       {t('versionShort', { version: row.version })}
                     </span>
-                  ) : STARTING_VALUES[policy] ? (
+                  ) : IN_FORCE_WITHOUT_APPROVAL.has(policy) ? (
                     <span className="pa-chip is-info justify-self-start">{t('defaultRules')}</span>
                   ) : (
                     <span className="pa-chip is-warning justify-self-start">{t('notApproved')}</span>
@@ -210,7 +214,7 @@ export default function CommercePolicyWorkspace() {
                         version: current.version,
                         date: new Date(current.createdAt).toLocaleDateString(locale),
                       })
-                    : t(STARTING_VALUES[name] ? 'defaultRules' : 'notApproved')}
+                    : t(IN_FORCE_WITHOUT_APPROVAL.has(name) ? 'defaultRules' : 'notApproved')}
                 </span>
               </div>
               <p className="text-[12.5px] leading-relaxed text-[var(--admin-muted)]">{t(`disclosures.${name}`)}</p>
@@ -289,7 +293,7 @@ export default function CommercePolicyWorkspace() {
               </div>
               {!history.length && (
                 <p className="text-sm text-[var(--admin-muted)]">
-                  {t(STARTING_VALUES[name] ? 'voucherDefault' : 'inactive')}
+                  {t(IN_FORCE_WITHOUT_APPROVAL.has(name) ? 'voucherDefault' : 'inactive')}
                 </p>
               )}
               <ul className="pa-history">

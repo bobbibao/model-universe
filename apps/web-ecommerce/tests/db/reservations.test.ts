@@ -115,6 +115,9 @@ describe('reservation transactions on a disposable database', () => {
   });
   it('adds time from the first confirmation and keeps expired inventory allocated', async () => {
     const row = await create('deadline-test-request');
+    await expect(service.extend(row.id, adminId, { days: 2, reason: 'Before the deposit' })).rejects.toThrow(
+      'The hold has not started yet. Confirm the deposit first.',
+    );
     const first = await payment(row.id, 'bank-deadline-initial');
     const next = await payment(row.id, 'bank-deadline-topup', 20000);
     expect(next.expiresAt?.getTime()).toBe(first.expiresAt?.getTime());

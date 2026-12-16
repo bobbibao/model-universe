@@ -10,5 +10,10 @@ describe('Vietnamese error messages', () => {
     );
     expect(toVietnamese('Không tìm thấy đơn hàng.')).toBe('Không tìm thấy đơn hàng.');
     expect(toVietnamese('Some new message.')).toBe('Some new message.');
+    // Field names inside a valued message are translated too.
+    expect(toVietnamese('Provide the outer length (cm), from 1 to 210.')).toBe('Nhập chiều dài ngoài (cm), từ 1 đến 210.');
+    expect(toVietnamese('Provide Carrier 5 maximum weight (g), from 500 to 100000.')).toBe(
+      'Nhập khối lượng tối đa (g) của hãng 5, từ 500 đến 100000.',
+    );
   });
 });

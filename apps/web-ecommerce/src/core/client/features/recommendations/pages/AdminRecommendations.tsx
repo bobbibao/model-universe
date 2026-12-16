@@ -52,7 +52,7 @@ export default function AdminRecommendations() {
         void load(days);
       }
     } catch {
-      toast.error(t('saveError'));
+      // The shared API client already shows the server's reason.
     } finally {
       setSaving(false);
     }
@@ -281,10 +281,10 @@ export default function AdminRecommendations() {
                   id="rec-default-limit"
                   type="number"
                   min={1}
-                  max={24}
+                  max={12}
                   value={config.defaultLimit}
                   onChange={(e) =>
-                    setConfig({ ...config, defaultLimit: Math.max(1, Math.min(24, Number(e.target.value) || 8)) })
+                    setConfig({ ...config, defaultLimit: Math.max(1, Math.min(12, Number(e.target.value) || 1)) })
                   }
                   className="mt-1 w-full rounded border border-stroke bg-transparent px-3 py-1.5 text-sm dark:border-strokedark"
                 />

@@ -49,7 +49,7 @@
     "account": "Account",
     "cart": "Bag",
     "home": "Home",
-    "bagCount": "{count} items",
+    "bagCount": "{count, plural, one {# item} other {# items}}",
     "subtotal": "Subtotal",
     "viewBag": "View bag",
     "compare": "Compare kits",
@@ -127,7 +127,7 @@
     "refineHint": "Condition, scale & budget",
     "instantFilterHint": "Results update automatically as you change filters.",
     "loadFailed": "The collection could not load. Please try again.",
-    "results": "{count} models",
+    "results": "{count, plural, one {# model} other {# models}}",
     "details": "Model dossier",
     "assembly": "Assembly",
     "box": "Box condition",
@@ -151,7 +151,7 @@
     "descriptionVi": "Vietnamese description",
     "notFound": "Model not found.",
     "backToShop": "Back to the collection",
-    "reviewCount": "{count} reviews",
+    "reviewCount": "{count, plural, one {# review} other {# reviews}}",
     "noReviews": "No reviews yet",
     "offerUntil": "Offer ends",
     "assistantPrompt": "Explain model #{id} ({name}): verified specifications, condition, pros and cons, and store reviews. Respond in English.",
@@ -167,12 +167,13 @@
     "availableCount": "Available ({count})",
     "receivedDate": "Received date",
     "inspectionRequired": "Requires inspection",
+    "noDefects": "No issues recorded",
     "unboxing": "Record a continuous unboxing video to help us review any missing items or damage.",
     "imageCredits": "Image credits",
     "photo": "Photo {number}",
     "reviews": "Collector reviews",
     "noProductReviews": "No collector reviews yet.",
-    "stars": "{count} stars",
+    "stars": "{count, plural, one {# star} other {# stars}}",
     "more": "Load more",
     "compareNote": "Choose up to three models. Compare current verified specifications, condition, and availability.",
     "clearCompare": "Clear comparison",
@@ -300,6 +301,7 @@
     "remaining": "Remaining balance",
     "deadline": "Hold deadline",
     "notStarted": "Starts after payment confirmation",
+    "customer": "Customer",
     "order": "View order",
     "action": "Record an operation",
     "payment": "Confirm payment",
@@ -683,7 +685,7 @@
     "historyTitle": "Your orders",
     "historyEmpty": "No orders yet. Explore your next build.",
     "cancelOrder": "Cancel order",
-    "cancelOrderConfirm": "Cancel order #{id} before dispatch?",
+    "cancelOrderConfirm": "Cancel order {id} before dispatch?",
     "partnerItem": "Partner merchandise",
     "shopBenefitsOnly": "Vouchers and member benefits apply to Model Universe merchandise only. Eligible merchandise: {amount}.",
     "paidToast": "Payment received. Your order has been created.",
@@ -794,7 +796,7 @@
       "guest": "Sign in for the member price: save {amount}",
       "other": "Choose your member code to save {amount}"
     },
-    "mobileTotal": "Total ({count} items)",
+    "mobileTotal": "Total ({count, plural, one {# item} other {# items}})",
     "savedShort": "Saved {percent}%"
   },
   "loyalty": {
@@ -858,6 +860,7 @@
     "handoverVerified": "I verified this gift was handed over or dispatched.",
     "fulfillmentReference": "Handover / dispatch reference",
     "fulfill": "Record gift fulfillment",
+    "done": "Saved.",
     "refund": "Record a verified sales refund",
     "orderId": "Order ID",
     "merchandiseVnd": "Merchandise refund (VND)",
@@ -894,7 +897,7 @@
     },
     "pendingTitle": "Pending points",
     "pendingText": "Points are added once an order is delivered and paid (cash on delivery: after the shop confirms the payment) and the return-control period has passed.",
-    "pendingRow": "Order #{id}",
+    "pendingRow": "Order {id}",
     "orderStatus": {
       "PROCESSING": "Processing",
       "SHIPPED": "On the way",
@@ -944,7 +947,7 @@
     "toastRejected": "Support request rejected with a recorded reason.",
     "toastRestocked": "Received model restocked.",
     "request": "Open a support case",
-    "requestTitle": "Support case · Order #{id}",
+    "requestTitle": "Support case · Order {id}",
     "intro": "Select the model and explain what differs from the agreed condition. A continuous video from opening the parcel until the problem is clear is required; photos can be added.",
     "deadline": "Requests are available until {date} under the current 30-day return window.",
     "notDelivered": "Support requests become available after delivery.",
@@ -1019,6 +1022,7 @@
     "details": "Exact agreement details",
     "refund": "Net merchandise payout (VND)",
     "product": "Actual replacement or parts SKU",
+    "pickProduct": "Pick the replacement model or accessory from stock to send the offer.",
     "quantity": "Replacement quantity",
     "version": "Offer version {version}",
     "pending": "The shop is reviewing the evidence and agreed condition.",
@@ -1187,11 +1191,13 @@
     "adminTitle": "Buyback appraisal and custody",
     "intro": "Choose the same model the shop sells to see the buyback price, the pawn amount and a trade difference for a new unit without defects. Used, incomplete or faulty units, and other models: send real photos and the shop will quote them. The price is final only after the shop inspects the unit and you accept.",
     "process": "Buyback process",
+    "tradeProcess": "Trade process",
     "steps": {
       "submit": "Share your model",
       "inspect": "Physical inspection",
       "agree": "Accept final terms",
-      "getPaid": "Verified payout"
+      "getPaid": "Verified payout",
+      "tradeDone": "Settle the difference, receive your pick"
     },
     "ownershipNote": "Your model remains yours until the final inspected quote is accepted and the shop has paid you.",
     "codNote": "Inbound COD requires a confirmed inspection and courier policy. Do not send a COD parcel before staff confirm the arrangement.",
@@ -1289,6 +1295,13 @@
     "backToValuation": "Back to the quick valuation",
     "tradeTitle": "Trade a model kit",
     "tradeEmpty": "Your trade requests will appear here.",
+    "yourRequests": "Your requests",
+    "newTradeTab": "New trade request",
+    "newBuybackTab": "New buyback request",
+    "sendAnother": "+ New request",
+    "seeSent": "← See sent requests ({count})",
+    "emptyHint": "Nothing here yet. Send your first request and the shop will price it.",
+    "sendFirst": "+ Send a request",
     "requestTitle": "Your model for the shop",
     "requestClose": "Close",
     "next": {
@@ -1432,7 +1445,9 @@
     "disposalAccountingNote": "Disposal does not settle the loan automatically. Staff must reconcile debt, sale proceeds and any customer balance under an approved agreement.",
     "webQuote": "Web pawn quote (C50 = 50% of the real selling price)",
     "webQuoteManual": "This model needs the shop to value it.",
-    "webQuoteNote": "The final amount is confirmed after inspection; disbursement is recorded only after the actual transfer."
+    "webQuoteNote": "The final amount is confirmed after inspection; disbursement is recorded only after the actual transfer.",
+    "adminEmptyTitle": "No pawn records yet",
+    "adminEmpty": "Pawn requests that customers send will show here."
   },
   "partner": {
     "title": "Sell on Model Universe",
@@ -1635,6 +1650,35 @@
     "consent": "I request this change and understand that open obligations must be reconciled and publication requires a new review."
   },
   "customerTools": {
+    "inboxView": {
+      "categories": {
+        "voucher": "Offers & vouchers",
+        "buyback": "Buyback & appraisal",
+        "pawn": "Pawn & custody",
+        "reservation": "Reservations",
+        "order": "Orders",
+        "restock": "Stock",
+        "other": "Notification"
+      },
+      "signInNote": "Please sign in to see your notifications.",
+      "unread": "{count} unread",
+      "markAll": "Mark all as read",
+      "filters": {
+        "all": "All",
+        "unread": "Unread ({count})",
+        "services": "Services & appraisal",
+        "orders": "Orders",
+        "promos": "Offers & stock"
+      },
+      "loadFailed": "Notifications could not be loaded right now.",
+      "noUnread": "No unread notifications",
+      "seeAll": "See all",
+      "codes": "Code:",
+      "voucherExpires": "Use by: {date}",
+      "holdUntil": "Held until: {date}",
+      "payBy": "Pay by: {date}",
+      "restockNote": "Get told when a product is back in stock"
+    },
     "addresses": "Delivery address book",
     "addressNote": "Save up to 20 delivery addresses. Editing or deleting a saved address never changes existing orders or reservations.",
     "addressForm": "Delivery address form",
@@ -1783,6 +1827,21 @@
     "securityIntro": "Change your password using your current password for verification.",
     "sessionTitle": "Your session",
     "signoutNote": "Using a shared device? Sign out when you are done.",
+    "profileCard": {
+      "roleAdmin": "Administrator",
+      "roleStaff": "Staff",
+      "roleMember": "Member",
+      "memberCode": "Member ID:",
+      "personalTitle": "Personal details",
+      "personalNote": "Your profile",
+      "defaultBadge": "Default",
+      "contactTitle": "Contact & delivery",
+      "contactNote": "Verified details",
+      "accountEmail": "Account email",
+      "verified": "✓ Verified",
+      "passwordMasked": "Password: ••••••••••••",
+      "secureSession": "You are signed in securely."
+    },
     "supportEyebrow": "WE ARE HERE TO HELP",
     "supportTitle": "Good builds start with good support.",
     "supportIntro": "Ask the kit assistant about products or your account. Sensitive actions still need your confirmation.",
@@ -2217,7 +2276,7 @@
     "voucherRulesNote": "One money-off code per order. Capped codes must publish both the percentage and the cap. Products without a cost block the code automatically.",
     "promo": {
       "title": "Benefit type & voucher drops",
-      "benefitType": "Code type",
+      "benefitType": "Benefit type",
       "discount": "Discount on goods",
       "freeship": "Free shipping",
       "maxShipping": "Max shipping discount (VND)",
@@ -2453,7 +2512,10 @@
     "hubIntro": "Each service page shows the expected price right away. The final price is agreed only after the shop inspects the kit and you accept.",
     "hubBadge": "ONE COLLECTION. MANY POSSIBILITIES.",
     "formTools": "Choose an operation",
-    "photoOnly": "Depth is an effect applied to the photograph; this is not a rotatable 3D model."
+    "photoOnly": "Depth is an effect applied to the photograph; this is not a rotatable 3D model.",
+    "showingRecords": "Showing {from}–{to} of {total} records",
+    "showingRequests": "Showing {from}–{to} of {total} requests",
+    "pageOf": "Page {page}/{pages}"
   },
   "studioContent": {
     "aboutEyebrow": "For the collectors",
@@ -3049,7 +3111,7 @@
     "notAllowed": "Not allowed",
     "simulateTitle": "Simulate a voucher on the catalog",
     "simulateNote": "Applies the code to every in-stock product as a single-product order, with the profit guard.",
-    "couponId": "Coupon ID",
+    "couponId": "Coupon code or ID",
     "simulate": "Simulate",
     "eligibleCount": "Eligible: {eligible}/{total} products",
     "refusals": {
@@ -3211,6 +3273,7 @@
     "warehouse": "Pickup warehouse (SuperAI)",
     "chooseWarehouse": "Choose a warehouse",
     "noWarehouses": "No warehouse on SuperAI yet. Add one in the SuperAI portal and reload this page.",
+    "notSavedYet": "Not saved yet: customers cannot see delivery fees or order delivery until you press “Save delivery settings”.",
     "viewConfig": "On delivery",
     "viewConfigs": {
       "1": "May inspect, not try",
@@ -3432,7 +3495,9 @@
     "returnState": {
       "REQUESTED": "Return: awaiting inspection",
       "RECEIVED": "Return: received by the shop",
-      "REJECTED": "Return: rejected"
+      "REJECTED": "Return: rejected",
+      "offered": "Return: your answer to the offer is needed",
+      "resolved": "Return: resolved"
     },
     "state": {
       "toPay": "To pay",
@@ -3675,7 +3740,7 @@
     "todayTitle": "To do today",
     "checkedInStreak": "Checked in · {streak}-day streak",
     "wheelReady": "You have 1 spin left today",
-    "openVouchers": "{count} vouchers waiting to be saved",
+    "openVouchers": "{count, plural, one {# voucher} other {# vouchers}} waiting to be saved",
     "points": "points",
     "joinTitle": "Sign in for offers",
     "joinText": "Save vouchers, check in, spin and earn points on every order.",
@@ -4127,6 +4192,7 @@
     "searchError": "Could not load merchandise. Please refresh.",
     "noProducts": "No matching merchandise in stock.",
     "stock": "{count} in stock",
+    "overStock": "More than in stock: only {count} left.",
     "add": "Add",
     "addProduct": "Add {name}, {sku}",
     "selected": "Sale · {count} items",
@@ -4281,7 +4347,7 @@
     "even": "Even",
     "youPay": "you pay the shop",
     "shopPays": "the shop pays you",
-    "count": "{count} models",
+    "count": "{count, plural, one {# model} other {# models}}",
     "quotedCount": "{count} quoted by the shop",
     "chooseItem": "Choose the item you want to continue.",
     "help": "Need advice before sending?",
@@ -4290,7 +4356,7 @@
     "agree": "I confirm the information is true and agree to the shop inspecting the units and sending the official price.",
     "terms": "Read the terms",
     "sending": "Sending…",
-    "send": "Send {count} models"
+    "send": "Send {count, plural, one {# model} other {# models}}"
   },
   "smartRecs": {
     "tabLabels": {
@@ -4664,13 +4730,13 @@
     "subtitle": "Pay a deposit and the shop keeps this kit for you.",
     "quantity": "Quantity {count}",
     "minimum": "Minimum deposit",
-    "holdFor": "Held {days} days",
+    "holdFor": "Held {days, plural, one {# day} other {# days}}",
     "merchandise": "Merchandise",
     "discount": "Discount",
     "total": "Deposit basis",
     "bandsTitle": "A larger deposit holds it longer",
     "bandFrom": "From {percent}%",
-    "days": "{days} days",
+    "days": "{days, plural, one {# day} other {# days}}",
     "paidInFull": "Paid in full, awaiting delivery",
     "note": "The deposit counts toward the order when you collect the kit. The kit is set aside for you as soon as the deposit is confirmed.",
     "couponToggle": "Have a discount code?",
@@ -4836,5 +4902,68 @@
     "noneYet": "You have not reviewed anything yet.",
     "earned": "+{points} points",
     "reviewedOn": "Reviewed on {date}"
+  },
+  "notFoundPage": {
+    "title": "Page not found",
+    "body": "The page you are looking for does not exist or has moved.",
+    "home": "Back to home",
+    "shop": "Browse products"
+  },
+  "errorPage": {
+    "badge": "Error",
+    "title": "Something went wrong",
+    "body": "Please try again. If it keeps happening, come back a little later.",
+    "retry": "Try again",
+    "home": "Back to home"
+  },
+  "reviewForm": {
+    "ratingLabels": {
+      "1": "Very unhappy",
+      "2": "Unhappy",
+      "3": "Okay",
+      "4": "Happy",
+      "5": "Very happy / Excellent"
+    },
+    "tags": {
+      "quality": "Excellent quality",
+      "packing": "Very carefully packed",
+      "genuine": "Sharp, genuine kit",
+      "fast": "Super fast delivery",
+      "service": "Attentive service",
+      "asDescribed": "As described",
+      "value": "Great value"
+    },
+    "tooLarge": "\"{name}\" is larger than 50MB.",
+    "wrongType": "\"{name}\" is not a supported photo or video.",
+    "tooMany": "You can attach up to {max} photos or videos.",
+    "uploadFailed": "The upload didn't go through. Please try again.",
+    "titleRequired": "Please enter a review title.",
+    "thanks": "Thanks for your review",
+    "posted": "Your review is posted.",
+    "failed": "Your review couldn't be posted. Please check the details.",
+    "heading": "Write your review",
+    "points": "+{points} points",
+    "withMedia": "with a photo +{points}",
+    "pointsNote": "Points go to your member wallet as soon as you send your review.",
+    "overall": "Overall quality",
+    "star": "{count, plural, one {# star} other {# stars}}",
+    "highlights": "Highlights",
+    "media": "Real photos and videos ({count}/{max})",
+    "mediaBonus": "+{points} points with at least 1 photo or video",
+    "mediaAlt": "Review photo",
+    "removeFile": "Remove this file",
+    "uploading": "Uploading...",
+    "addMedia": "Add photo / video",
+    "formats": "JPG, PNG, WEBP photos and MP4, WEBM videos (up to 50MB each).",
+    "title": "Review title",
+    "titlePlaceholder": "Sum up your experience (for example: Beautiful kit, carefully packed)",
+    "content": "Share more details (optional)",
+    "contentPlaceholder": "How did you find the detail, joints, accessories, delivery time and the shop's help?",
+    "rule": "Only customers who received the item can review it, once per kit.",
+    "sending": "Sending review...",
+    "send": "Send review",
+    "starsOutOf": "{rating} out of 5 stars",
+    "fromBuyers": "From customers who bought and received the model at Model Universe",
+    "verified": "Verified purchase"
   }
 }

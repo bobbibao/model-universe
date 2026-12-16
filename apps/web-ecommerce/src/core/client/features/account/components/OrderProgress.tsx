@@ -39,7 +39,9 @@ export default function OrderProgress({ order }: { order: Order }) {
   const shown = cancelled
     ? [...steps.filter((step) => step.at), { key: 'cancelled', at: order.cancelledAt ?? order.updatedAt }]
     : steps;
-  const reached = shown.filter((step) => step.at).length;
+  // The last step with a time is the current one. A step before it that has no time of its own (a COD order is
+  // paid at the door, so it has no prepayment receipt) still counts as done.
+  const current = shown.reduce((last, step, index) => (step.at ? index : last), -1);
   const time = (iso: string) =>
     new Date(iso).toLocaleString(locale, { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
   return (
@@ -48,11 +50,11 @@ export default function OrderProgress({ order }: { order: Order }) {
         <li
           key={step.key}
           style={{ '--step': index } as React.CSSProperties}
-          className={step.at ? (index === reached - 1 ? 'is-current' : 'is-done') : ''}
-          aria-current={step.at && index === reached - 1 ? 'step' : undefined}
+          className={index === current ? 'is-current' : index < current ? 'is-done' : ''}
+          aria-current={index === current ? 'step' : undefined}
         >
           <span className="order-progress-dot" aria-hidden="true">
-            {step.at ? (step.key === 'cancelled' ? '×' : '✓') : index + 1}
+            {index <= current ? (step.key === 'cancelled' ? '×' : '✓') : index + 1}
           </span>
           <strong>{t(step.key)}</strong>
           {step.at && <small>{time(step.at)}</small>}

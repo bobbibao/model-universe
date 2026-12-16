@@ -129,8 +129,20 @@ export default class ReservationService {
     const forfeitedVnd = payments
       .filter((payment) => payment.kind === 'forfeit')
       .reduce((sum, payment) => sum + payment.amountVnd, 0);
+    // Staff see whose hold it is, to match a bank transfer and to reach the customer.
+    const owner =
+      userId === undefined
+        ? await UserModel.findByPk(row.userId, { attributes: ['firstName', 'lastName', 'email', 'phone'] })
+        : null;
     return {
       ...this.view(row),
+      customer: owner
+        ? {
+            name: [owner.lastName, owner.firstName].filter(Boolean).join(' '),
+            email: owner.email,
+            phone: owner.phone || null,
+          }
+        : null,
       payments,
       events,
       evidence,
@@ -639,6 +651,9 @@ export default class ReservationService {
     await DatabaseProvider.getInstance().transaction(async (transaction) => {
       await this.admin(actorUserId, transaction);
       const row = await this.locked(id, transaction);
+      if (row.status === 'awaiting_payment')
+        throw HttpError.conflict('The hold has not started yet. Confirm the deposit first.');
+      if (row.paidVnd === row.totalVnd) throw HttpError.conflict('This hold is fully paid, so it needs no extension.');
       if (
         row.ruleVersion !== HOLD_RULE_VERSION ||
         expired(row) ||

@@ -23,6 +23,8 @@ export interface Reservation {
   expiresAt?: string;
   orderId?: number;
   policyVersion: number;
+  // Staff only: whose hold it is.
+  customer?: { name: string; email: string; phone: string | null } | null;
   evidence?: { id: number; originalName: string }[];
   // The customer's request to receive the held model (status delivery_requested).
   deliveryMethod?: 'delivery' | 'pickup' | null;

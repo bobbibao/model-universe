@@ -223,6 +223,12 @@ export default class CustomerProfileService {
         discountVnd: delivered.reduce((sum, order) => sum + Number(order.discount || 0), 0),
         firstOrderAt: orders.at(-1)?.createdAt ?? null,
         lastOrderAt: orders[0]?.createdAt ?? null,
+        // As the customer list counts it: the latest delivery (or that order's date when no delivery time is kept).
+        lastDeliveredAt:
+          delivered
+            .map((order) => order.deliveredAt ?? order.createdAt)
+            .filter(Boolean)
+            .sort((a, b) => new Date(b as Date).getTime() - new Date(a as Date).getTime())[0] ?? null,
         returns: returns.length,
         wishlist,
       },

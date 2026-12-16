@@ -219,6 +219,26 @@ describe('deposit delivery and smart vouchers on disposable PostgreSQL', () => {
     });
   });
 
+  it('courier COD with a two-level address (ward and province, no district) gets its waybill', async () => {
+    const order = await place({
+      fulfillmentMethod: 'COURIER_COD',
+      deliveryAddress: {
+        provinceCode: 'P79',
+        provinceName: 'Thành phố Hồ Chí Minh',
+        communeCode: 'P79C26734',
+        communeName: 'Phường Sài Gòn',
+        street: '12 Lê Lợi',
+        latitude: 10.7731,
+        longitude: 106.7004,
+      },
+    });
+    expect(order).toMatchObject({ communeCode: 'P79C26734', ward: 'Phường Sài Gòn', city: 'Thành phố Hồ Chí Minh' });
+    expect(order.district || null).toBeNull();
+    await deposit(order);
+    await fulfillment.createShipment(adminId, order.id, { requestKey: crypto.randomUUID(), package: box });
+    expect(await OrderShipmentModel.count({ where: { orderId: order.id } })).toBe(1);
+  });
+
   it('TC17: the SuperAI callback needs its token, maps statuses and notifies once per event', async () => {
     process.env.SUPERAI_WEBHOOK_TOKEN = 'fixture-superai-webhook-token';
     const order = await place({ fulfillmentMethod: 'COURIER_COD', deliveryAddress: address });
@@ -674,6 +694,15 @@ describe('deposit delivery and smart vouchers on disposable PostgreSQL', () => {
 
   it('in-person handover: confirmed appointment, right code, verified balance; arrival alone completes nothing', async () => {
     const date = vnDate(new Date(Date.now() + 2 * 86_400_000));
+    // Customers call the shop's number, so a phone that is not digits is refused.
+    await expect(
+      new ShippingService().saveShowroom(adminId, {
+        name: 'MODEL universe',
+        address: '99 Fixture Showroom Street, Quận 3',
+        city: 'Thành phố Hồ Chí Minh',
+        phone: 'abc',
+      }),
+    ).rejects.toMatchObject({ statusCode: 400 });
     // The customer comes to the shop: the order's address is the shop's, whatever the client sent.
     await new ShippingService().saveShowroom(adminId, {
       name: 'MODEL universe',

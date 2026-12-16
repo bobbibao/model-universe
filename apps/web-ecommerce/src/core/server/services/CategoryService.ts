@@ -1,4 +1,4 @@
-import { literal } from 'sequelize';
+import { col, fn, literal, where } from 'sequelize';
 import CategoryModel from '../database/client/models/Category.Model';
 import ProductModel from '../database/client/models/Product.Model';
 import { BaseServiceInterface } from './BaseServiceInterface';
@@ -53,6 +53,9 @@ export default class CategoryService implements BaseServiceInterface<CategoryMod
     if (!slug) throw HttpError.badRequest('Đường dẫn (slug) không hợp lệ.');
     const existing = await CategoryModel.findOne({ where: { slug } });
     if (existing && existing.id !== currentId) throw HttpError.conflict('Đường dẫn (slug) đã được sử dụng.');
+    // Two categories with the same name look like one in the shop's filters, so a name is used once.
+    const sameName = await CategoryModel.findOne({ where: where(fn('lower', col('name')), name.toLowerCase()) });
+    if (sameName && sameName.id !== currentId) throw HttpError.conflict('Tên danh mục đã có. Hãy đặt tên khác.');
     return { name, slug };
   }
 

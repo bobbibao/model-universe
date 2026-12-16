@@ -232,7 +232,14 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
                     <small>{new Date(order.createdAt).toLocaleString(locale)}</small>
                   </span>
                   <span className={`order-state is-${order.returnStatus ? 'return' : state}`}>
-                    {order.returnStatus ? t(`returnState.${order.returnStatus}`) : t(`state.${state}`)}
+                    {order.returnStatus
+                      ? t(
+                          order.returnStatus !== 'REJECTED' &&
+                            (order.returnResolution === 'offered' || order.returnResolution === 'resolved')
+                            ? `returnState.${order.returnResolution}`
+                            : `returnState.${order.returnStatus}`,
+                        )
+                      : t(`state.${state}`)}
                   </span>
                 </header>
                 {(shipment || state === 'toPay' || (order.meeting && state !== 'cancelled')) && (
@@ -421,9 +428,11 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
         <ReviewRewardsSheet
           items={pendingReviews}
           initialProductId={reviewSheet.productId}
-          onReviewed={(productId) =>
-            setPendingReviews((current) => current.filter((row) => row.productId !== productId))
-          }
+          onReviewed={(productId) => {
+            setPendingReviews((current) => current.filter((row) => row.productId !== productId));
+            // Fetch "my reviews" too, or the row behind the sheet reads "Hết hạn đánh giá" until it closes.
+            void loadPendingReviews();
+          }}
           onClose={() => {
             setReviewSheet(null);
             // A review moves the order out of "Chờ đánh giá" and into "Đã đánh giá".
@@ -436,7 +445,7 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
       <CancelOrderModal
         open={!!cancelling}
         audience="customer"
-        title={checkout('cancelOrderConfirm', { id: cancelling?.id || 0 })}
+        title={checkout('cancelOrderConfirm', { id: `MU${cancelling?.id || 0}` })}
         request={!!cancelling && needsRequest(cancelling)}
         notice={
           cancelling && needsRequest(cancelling)

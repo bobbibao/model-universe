@@ -167,6 +167,7 @@
     "availableCount": "Còn hàng ({count})",
     "receivedDate": "Ngày nhập",
     "inspectionRequired": "Cần kiểm tra",
+    "noDefects": "Không ghi nhận lỗi",
     "unboxing": "Nên quay video mở hộp liên tục để hỗ trợ kiểm tra thiếu phụ kiện hoặc hư hỏng.",
     "imageCredits": "Nguồn ảnh",
     "photo": "Ảnh {number}",
@@ -300,6 +301,7 @@
     "remaining": "Số tiền còn lại",
     "deadline": "Hạn giữ hàng",
     "notStarted": "Bắt đầu sau khi xác nhận thanh toán",
+    "customer": "Khách hàng",
     "order": "Xem đơn hàng",
     "action": "Ghi nhận nghiệp vụ",
     "payment": "Xác nhận nhận tiền",
@@ -683,7 +685,7 @@
     "historyTitle": "Đơn hàng của bạn",
     "historyEmpty": "Bạn chưa có đơn hàng. Khám phá mô hình tiếp theo.",
     "cancelOrder": "Hủy đơn hàng",
-    "cancelOrderConfirm": "Hủy đơn hàng #{id} trước khi gửi hàng?",
+    "cancelOrderConfirm": "Hủy đơn hàng {id} trước khi gửi hàng?",
     "partnerItem": "Hàng của đối tác",
     "shopBenefitsOnly": "Voucher và ưu đãi thành viên chỉ áp dụng cho hàng của Model Universe. Tiền hàng đủ điều kiện: {amount}.",
     "paidToast": "Đã nhận thanh toán. Đơn hàng của bạn đã được tạo.",
@@ -858,6 +860,7 @@
     "handoverVerified": "Tôi đã xác nhận quà được bàn giao hoặc gửi đi.",
     "fulfillmentReference": "Mã bàn giao / gửi hàng",
     "fulfill": "Ghi nhận giao quà",
+    "done": "Đã ghi nhận.",
     "refund": "Ghi nhận hoàn tiền đã chi",
     "orderId": "ID đơn hàng",
     "merchandiseVnd": "Hoàn tiền mô hình (VND)",
@@ -894,7 +897,7 @@
     },
     "pendingTitle": "Điểm đang chờ",
     "pendingText": "Điểm được cộng khi đơn đã giao thành công, đã thanh toán (đơn COD: sau khi shop xác nhận đã nhận tiền) và hết thời gian kiểm soát đổi trả.",
-    "pendingRow": "Đơn #{id}",
+    "pendingRow": "Đơn {id}",
     "orderStatus": {
       "PROCESSING": "Đang xử lý",
       "SHIPPED": "Đang giao",
@@ -944,7 +947,7 @@
     "toastRejected": "Đã từ chối yêu cầu hỗ trợ với lý do được ghi nhận.",
     "toastRestocked": "Đã nhập lại mô hình vào kho.",
     "request": "Gửi yêu cầu hỗ trợ",
-    "requestTitle": "Hỗ trợ · Đơn #{id}",
+    "requestTitle": "Hỗ trợ · Đơn {id}",
     "intro": "Chọn mô hình và mô tả điểm khác với tình trạng đã thoả thuận. Cần một video quay liên tục từ lúc mở kiện tới khi thấy rõ lỗi; có thể thêm ảnh.",
     "deadline": "Có thể gửi yêu cầu đến {date} theo thời hạn trả hàng hiện tại là 30 ngày.",
     "notDelivered": "Có thể gửi yêu cầu hỗ trợ sau khi giao hàng.",
@@ -1019,6 +1022,7 @@
     "details": "Nội dung thỏa thuận cụ thể",
     "refund": "Tiền hoàn cho hàng hóa ròng (VND)",
     "product": "Mô hình hoặc phụ kiện thay thế thực tế",
+    "pickProduct": "Chọn mô hình hoặc phụ kiện thay thế có trong kho để gửi đề xuất.",
     "quantity": "Số lượng thay thế",
     "version": "Phiên bản đề xuất {version}",
     "pending": "Cửa hàng đang kiểm tra bằng chứng và tình trạng đã thỏa thuận.",
@@ -1187,11 +1191,13 @@
     "adminTitle": "Thẩm định và tiếp nhận thu mua",
     "intro": "Chọn đúng mẫu shop đang bán để xem ngay giá thu, giá cầm và chênh lệch đổi hàng cho hàng mới, không lỗi. Hàng đã qua sử dụng, thiếu phụ kiện, có lỗi hoặc mẫu khác: gửi ảnh thật để shop báo giá. Giá chỉ chốt sau khi shop kiểm tra hiện vật và bạn đồng ý.",
     "process": "Quy trình thu mua",
+    "tradeProcess": "Quy trình trade",
     "steps": {
       "submit": "Gửi mô hình",
       "inspect": "Kiểm tra hiện vật",
       "agree": "Chấp nhận giá cuối",
-      "getPaid": "Xác nhận chi trả"
+      "getPaid": "Xác nhận chi trả",
+      "tradeDone": "Thanh toán chênh lệch, nhận món đổi"
     },
     "ownershipNote": "Mô hình vẫn thuộc về bạn cho đến khi bạn chấp nhận giá sau kiểm tra và cửa hàng đã chi trả.",
     "codNote": "SHIP COD đầu vào cần chính sách kiểm tra và vận chuyển được xác nhận. Không gửi kiện COD trước khi nhân viên xác nhận phương án.",
@@ -1289,6 +1295,13 @@
     "backToValuation": "Quay lại định giá nhanh",
     "tradeTitle": "Trade (đổi mô hình)",
     "tradeEmpty": "Các yêu cầu đổi hàng của bạn sẽ xuất hiện tại đây.",
+    "yourRequests": "Yêu cầu của bạn",
+    "newTradeTab": "Tạo yêu cầu Trade",
+    "newBuybackTab": "Gửi yêu cầu Thu mua",
+    "sendAnother": "+ Gửi yêu cầu mới",
+    "seeSent": "← Xem lại yêu cầu đã gửi ({count})",
+    "emptyHint": "Bạn chưa có bản ghi nào trong hệ thống. Hãy gửi yêu cầu đầu tiên để shop định giá ngay.",
+    "sendFirst": "+ Gửi yêu cầu ngay",
     "requestTitle": "Thông tin mô hình gửi shop",
     "requestClose": "Đóng",
     "next": {
@@ -1432,7 +1445,9 @@
     "disposalAccountingNote": "Xử lý tài sản không tự tất toán khoản vay. Nhân viên phải đối soát nợ, tiền bán và số dư của khách theo thỏa thuận đã được duyệt.",
     "webQuote": "Giá cầm dự kiến trên web (C50 = 50% giá bán thực)",
     "webQuoteManual": "Mẫu này cần shop định giá trực tiếp.",
-    "webQuoteNote": "Khoản cầm chính thức được xác nhận sau kiểm hàng; chỉ ghi nhận giải ngân khi tiền thực tế đã chuyển."
+    "webQuoteNote": "Khoản cầm chính thức được xác nhận sau kiểm hàng; chỉ ghi nhận giải ngân khi tiền thực tế đã chuyển.",
+    "adminEmptyTitle": "Chưa có hồ sơ cầm cố",
+    "adminEmpty": "Yêu cầu cầm cố khách gửi sẽ hiện tại đây."
   },
   "partner": {
     "title": "Bán mô hình trên Model Universe",
@@ -1635,6 +1650,35 @@
     "consent": "Tôi yêu cầu thay đổi này và hiểu rằng cần đối soát nghĩa vụ còn mở; việc đăng bán phải được duyệt lại."
   },
   "customerTools": {
+    "inboxView": {
+      "categories": {
+        "voucher": "Ưu đãi & Voucher",
+        "buyback": "Thu mua & Thẩm định",
+        "pawn": "Cầm đồ & Bảo quản",
+        "reservation": "Giữ mô hình",
+        "order": "Đơn hàng",
+        "restock": "Tồn kho",
+        "other": "Thông báo"
+      },
+      "signInNote": "Vui lòng đăng nhập để xem thông báo cá nhân của bạn.",
+      "unread": "{count} chưa đọc",
+      "markAll": "Đánh dấu tất cả đã đọc",
+      "filters": {
+        "all": "Tất cả",
+        "unread": "Chưa đọc ({count})",
+        "services": "Dịch vụ & Thẩm định",
+        "orders": "Đơn hàng",
+        "promos": "Ưu đãi & Tồn kho"
+      },
+      "loadFailed": "Không thể tải thông báo lúc này.",
+      "noUnread": "Không có thông báo chưa đọc",
+      "seeAll": "Xem tất cả",
+      "codes": "Mã:",
+      "voucherExpires": "Hạn chót sử dụng: {date}",
+      "holdUntil": "Giữ đến: {date}",
+      "payBy": "Hạn thanh toán: {date}",
+      "restockNote": "Thông báo khi sản phẩm có hàng lại"
+    },
     "addresses": "Sổ địa chỉ giao hàng",
     "addressNote": "Lưu tối đa 20 địa chỉ. Sửa hoặc xóa địa chỉ đã lưu không thay đổi đơn hàng hay yêu cầu giữ hàng trước đó.",
     "addressForm": "Biểu mẫu địa chỉ giao hàng",
@@ -1783,6 +1827,21 @@
     "securityIntro": "Đổi mật khẩu với mật khẩu hiện tại để xác minh.",
     "sessionTitle": "Phiên đăng nhập",
     "signoutNote": "Dùng thiết bị chung? Hãy đăng xuất khi sử dụng xong.",
+    "profileCard": {
+      "roleAdmin": "Quản trị viên",
+      "roleStaff": "Nhân viên",
+      "roleMember": "Thành viên chính thức",
+      "memberCode": "Mã thành viên:",
+      "personalTitle": "Thông tin cá nhân",
+      "personalNote": "Hồ sơ người dùng",
+      "defaultBadge": "Mặc định",
+      "contactTitle": "Liên hệ & Giao nhận",
+      "contactNote": "Thông tin xác thực",
+      "accountEmail": "Email tài khoản",
+      "verified": "✓ Đã xác thực",
+      "passwordMasked": "Mật khẩu: ••••••••••••",
+      "secureSession": "Đang đăng nhập an toàn với JWT và cookie bảo mật HttpOnly."
+    },
     "supportEyebrow": "LUÔN SẴN SÀNG HỖ TRỢ",
     "supportTitle": "Build tốt hơn, khi có người đồng hành.",
     "supportIntro": "Hỏi trợ lý về mô hình hoặc tài khoản. Các thao tác nhạy cảm vẫn cần bạn xác nhận.",
@@ -2217,7 +2276,7 @@
     "voucherRulesNote": "Một đơn chỉ dùng một mã giảm tiền. Mã có trần phải công bố cả % và mức tối đa. Mã thiếu giá vốn sẽ bị chặn tự động.",
     "promo": {
       "title": "Loại ưu đãi & săn mã",
-      "benefitType": "Loại mã",
+      "benefitType": "Loại ưu đãi",
       "discount": "Giảm giá tiền hàng",
       "freeship": "Miễn phí vận chuyển",
       "maxShipping": "Giảm phí ship tối đa (VND)",
@@ -2453,7 +2512,10 @@
     "hubIntro": "Giá dự kiến hiện ngay trên trang của từng dịch vụ. Giá cuối chỉ chốt sau khi shop kiểm tra hiện vật và bạn đồng ý.",
     "hubBadge": "MỘT BỘ SƯU TẬP. NHIỀU KHẢ NĂNG.",
     "formTools": "Chọn thao tác",
-    "photoOnly": "Chiều sâu là hiệu ứng trên ảnh, không phải mô hình 3D có thể xoay tự do."
+    "photoOnly": "Chiều sâu là hiệu ứng trên ảnh, không phải mô hình 3D có thể xoay tự do.",
+    "showingRecords": "Hiển thị {from} - {to} / {total} hồ sơ",
+    "showingRequests": "Hiển thị {from} - {to} / {total} yêu cầu",
+    "pageOf": "Trang {page}/{pages}"
   },
   "studioContent": {
     "aboutEyebrow": "Dành cho người sưu tầm",
@@ -3049,7 +3111,7 @@
     "notAllowed": "Không đạt",
     "simulateTitle": "Tính thử voucher trên danh mục",
     "simulateNote": "Áp mã lên từng sản phẩm còn hàng như một đơn một sản phẩm, với bảo vệ lợi nhuận.",
-    "couponId": "ID mã khuyến mãi",
+    "couponId": "Mã khuyến mãi hoặc ID",
     "simulate": "Tính thử",
     "eligibleCount": "Đủ điều kiện: {eligible}/{total} sản phẩm",
     "refusals": {
@@ -3211,6 +3273,7 @@
     "warehouse": "Kho lấy hàng (SuperAI)",
     "chooseWarehouse": "Chọn kho",
     "noWarehouses": "Chưa có kho nào trên SuperAI. Thêm kho tại trang quản lý SuperAI rồi tải lại trang này.",
+    "notSavedYet": "Chưa lưu: khách chưa xem được phí giao hàng và chưa đặt hàng giao tận nơi được cho đến khi bạn bấm “Lưu cài đặt giao hàng”.",
     "viewConfig": "Khi nhận hàng",
     "viewConfigs": {
       "1": "Cho xem hàng, không cho thử",
@@ -3432,7 +3495,9 @@
     "returnState": {
       "REQUESTED": "Trả hàng: chờ shop kiểm tra",
       "RECEIVED": "Trả hàng: shop đã nhận",
-      "REJECTED": "Trả hàng: bị từ chối"
+      "REJECTED": "Trả hàng: bị từ chối",
+      "offered": "Trả hàng: chờ bạn đồng ý phương án",
+      "resolved": "Trả hàng: đã xử lý xong"
     },
     "state": {
       "toPay": "Chờ thanh toán",
@@ -4127,6 +4192,7 @@
     "searchError": "Không tải được hàng. Vui lòng thử tải lại.",
     "noProducts": "Không có hàng phù hợp còn tồn kho.",
     "stock": "Tồn {count}",
+    "overStock": "Vượt tồn kho: chỉ còn {count}.",
     "add": "Thêm",
     "addProduct": "Thêm {name}, {sku}",
     "selected": "Đơn bán · {count} mặt hàng",
@@ -4836,5 +4902,68 @@
     "noneYet": "Bạn chưa đánh giá sản phẩm nào.",
     "earned": "+{points} điểm",
     "reviewedOn": "Đánh giá ngày {date}"
+  },
+  "notFoundPage": {
+    "title": "Không tìm thấy trang",
+    "body": "Trang bạn tìm không tồn tại hoặc đã được di chuyển.",
+    "home": "Về trang chủ",
+    "shop": "Xem sản phẩm"
+  },
+  "errorPage": {
+    "badge": "Lỗi",
+    "title": "Đã có lỗi xảy ra",
+    "body": "Vui lòng thử lại. Nếu lỗi vẫn tiếp diễn, hãy quay lại sau.",
+    "retry": "Thử lại",
+    "home": "Về trang chủ"
+  },
+  "reviewForm": {
+    "ratingLabels": {
+      "1": "Rất không hài lòng",
+      "2": "Không hài lòng",
+      "3": "Bình thường",
+      "4": "Hài lòng",
+      "5": "Rất hài lòng / Tuyệt vời"
+    },
+    "tags": {
+      "quality": "Chất lượng tuyệt vời",
+      "packing": "Đóng gói rất cẩn thận",
+      "genuine": "Mô hình sắc nét chính hãng",
+      "fast": "Giao hàng siêu nhanh",
+      "service": "Phục vụ chu đáo",
+      "asDescribed": "Đúng như mô tả",
+      "value": "Rất đáng tiền"
+    },
+    "tooLarge": "Tệp \"{name}\" vượt quá giới hạn 50MB.",
+    "wrongType": "Tệp \"{name}\" không phải ảnh hoặc video hợp lệ.",
+    "tooMany": "Bạn chỉ có thể đính kèm tối đa {max} ảnh hoặc video.",
+    "uploadFailed": "Tải ảnh hoặc video lên chưa được. Vui lòng thử lại.",
+    "titleRequired": "Vui lòng nhập tiêu đề đánh giá.",
+    "thanks": "Cảm ơn bạn đã đánh giá",
+    "posted": "Đánh giá của bạn đã được đăng.",
+    "failed": "Không thể đăng đánh giá. Vui lòng kiểm tra lại thông tin.",
+    "heading": "Viết đánh giá của bạn",
+    "points": "+{points} điểm",
+    "withMedia": "kèm ảnh +{points}",
+    "pointsNote": "Điểm được cộng vào ví thành viên ngay khi bạn gửi đánh giá.",
+    "overall": "Chất lượng chung",
+    "star": "{count} sao",
+    "highlights": "Điểm nổi bật",
+    "media": "Ảnh và video thật ({count}/{max})",
+    "mediaBonus": "+{points} điểm khi có ít nhất 1 ảnh hoặc video",
+    "mediaAlt": "Ảnh đánh giá",
+    "removeFile": "Xóa tệp này",
+    "uploading": "Đang tải...",
+    "addMedia": "Thêm ảnh / video",
+    "formats": "Hỗ trợ ảnh JPG, PNG, WEBP và video MP4, WEBM (tối đa 50MB/tệp).",
+    "title": "Tiêu đề đánh giá",
+    "titlePlaceholder": "Tóm tắt ngắn gọn trải nghiệm của bạn (ví dụ: Mô hình rất đẹp, đóng gói kỹ lưỡng)",
+    "content": "Chia sẻ chi tiết đánh giá (không bắt buộc)",
+    "contentPlaceholder": "Bạn cảm thấy thế nào về độ chi tiết mô hình, chất lượng khớp, phụ kiện, thời gian giao hàng và sự hỗ trợ của shop?",
+    "rule": "Chỉ khách đã nhận hàng mới đánh giá được, mỗi mô hình một lần.",
+    "sending": "Đang gửi đánh giá...",
+    "send": "Gửi đánh giá",
+    "starsOutOf": "{rating} trên 5 sao",
+    "fromBuyers": "Từ khách đã mua và nhận mô hình tại Model Universe",
+    "verified": "Đã mua hàng"
   }
 }

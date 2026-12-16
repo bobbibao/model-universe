@@ -103,6 +103,12 @@ export default function ProductBulkActions({
         if (attempt.current?.signature !== signature) attempt.current = { signature, key: crypto.randomUUID() };
         const result = await ProductApi.bulkUpdate({ items, changes, requestKey: attempt.current.key });
         if (!result.ok) return;
+        if (!stockReady)
+          showToast.success(
+            en
+              ? `Updated ${result.result.updatedCount} products.`
+              : `Đã cập nhật ${result.result.updatedCount} sản phẩm.`,
+          );
       }
       if (stockReady) {
         const data = {

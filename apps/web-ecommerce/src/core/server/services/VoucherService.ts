@@ -651,9 +651,13 @@ export default class VoucherService {
 
   // Simulates a voucher on every shop-owned product in stock as a single-product cart, alone and with the highest rank
   // benefit (Diamond), under the checkout rules v6.2.
-  async simulate(couponId: number) {
-    const coupon = await CouponModel.findByPk(couponId);
-    if (!coupon) throw HttpError.notFound();
+  // Takes the coupon's ID or its code, since admins know codes like SALE10 rather than row IDs.
+  async simulate(couponIdOrCode: number | string) {
+    const coupon =
+      typeof couponIdOrCode === 'number'
+        ? await CouponModel.findByPk(couponIdOrCode)
+        : await CouponModel.findOne({ where: { code: couponIdOrCode.trim().toUpperCase() } });
+    if (!coupon) throw HttpError.badRequest('No promo code has this code or ID.');
     const voucher = { ...couponVoucher(coupon), minimumOrderVnd: 0 };
     const diamond = RANK_BENEFITS[RANK_BENEFITS.length - 1];
     const products = (

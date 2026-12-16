@@ -17,7 +17,7 @@ const PACKING_KEY = 'shipping.packing';
 const whole = (value: unknown, field: string, min: number, max: number) => {
   const number = typeof value === 'string' && value.trim() ? Number(value) : value;
   if (typeof number !== 'number' || !Number.isSafeInteger(number) || number < min || number > max)
-    throw HttpError.badRequest(`Provide ${field} (${min}–${max}).`, undefined, 'PACKING_INVALID');
+    throw HttpError.badRequest(`Provide ${field}, from ${min} to ${max}.`, undefined, 'PACKING_INVALID');
   return number;
 };
 const object = (value: unknown) =>
