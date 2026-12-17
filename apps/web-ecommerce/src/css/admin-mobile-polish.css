@@ -125,3 +125,15 @@
     inset: -7px;
   }
 }
+
+/* Admin dashboard on phones (read in code at 360/390px): the attention board's "Làm mới / Cập nhật hh:mm" button was
+   32px tall and the market tape's "Tạo đơn" and "Phân tích" links 40px. Bring them to 44px. */
+@media (max-width: 640px) {
+  .attention-refresh.attention-refresh {
+    height: 44px;
+  }
+  .market-tape-primary.market-tape-primary,
+  .market-tape-secondary.market-tape-secondary {
+    min-height: 44px;
+  }
+}
