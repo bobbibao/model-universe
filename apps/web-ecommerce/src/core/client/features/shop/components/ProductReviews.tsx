@@ -91,7 +91,7 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
             {t('reviews')}
             {reviewCount > 0 && <span>{reviewCount}</span>}
           </h2>
-          <p>Từ khách đã mua và nhận mô hình tại Model Universe</p>
+          <p>{t('reviewsSource')}</p>
         </div>
         {canReview && !formOpen && (
           <button type="button" className="mu-button product-reviews-write" onClick={() => setFormOpen(true)}>
@@ -177,7 +177,7 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
                         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                           <path d="M5 10.5l3.2 3L15 7" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
-                        Đã mua hàng
+                        {t('reviewVerified')}
                       </span>
                       {review.location ? ` · ${review.location}` : ''} ·{' '}
                       {new Date(review.createdAt).toLocaleDateString(dateFormat)}
@@ -248,7 +248,7 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
               type="button"
               onClick={() => setActiveMedia(null)}
               className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white shadow-lg backdrop-blur hover:bg-black/90 focus:outline-none"
-              aria-label="Đóng xem trước"
+              aria-label={t('closePreview')}
             >
               ✕
             </button>
@@ -257,7 +257,7 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
             ) : (
               <img
                 src={activeMedia.url}
-                alt={activeMedia.name || 'Ảnh chi tiết'}
+                alt={activeMedia.name || t('reviewMedia')}
                 className="max-h-[85vh] max-w-[85vw] rounded-xl object-contain"
               />
             )}
