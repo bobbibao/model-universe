@@ -24,6 +24,7 @@ import AdminIcon from '@/components/Admin/AdminIcon';
 // The buyback page (`sell`) and the trade page (`trade`) share the buyback request; a customer sees on each page only
 // its own requests (a trade request carries the shop item), an admin sees them all.
 const ADMIN_STATUS_WORDING = new Set(['awaiting_item', 'awaiting_acceptance']);
+const tradeSide = (difference: number) => (difference > 0 ? 'customerPays' : difference < 0 ? 'shopPays' : 'even');
 
 export default function BuybackWorkspace({
   admin = false,
@@ -46,10 +47,13 @@ export default function BuybackWorkspace({
   const root = admin ? '/admin/buyback' : '/buyback';
   // Two statuses are worded to the customer ("Chờ mô hình của bạn"); staff see their own wording for them.
   // A finished trade is settled both ways, so "paid, ownership transferred" would misread who paid; it gets its own word.
+  // An accepted trade waits on whoever owes the difference, not on a "payout".
   const statusLabel = (status: string, request?: Pick<BuybackRequest, 'tradeQuote'>) =>
     request?.tradeQuote && status === 'completed'
       ? t('tradeCompleted')
-      : t(admin && ADMIN_STATUS_WORDING.has(status) ? `statusAdmin.${status}` : `status.${status}`);
+      : request?.tradeQuote && status === 'awaiting_payout' && request.tradeQuote.differenceVnd !== null
+        ? t(`${admin ? 'tradeAwaitingAdmin' : 'tradeAwaiting'}.${tradeSide(request.tradeQuote.differenceVnd)}`)
+        : t(admin && ADMIN_STATUS_WORDING.has(status) ? `statusAdmin.${status}` : `status.${status}`);
   const searchParams = useSearchParams();
   const chosenModel = Number(searchParams.get('mau')) || null;
   // "Xem chi tiết" in the service history links here with ?yeucau=<id>: open that request once it is in the list.
@@ -907,7 +911,7 @@ export default function BuybackWorkspace({
 
                   <details className="group rounded-xl border border-slate-200/90 dark:border-strokedark">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white [&::-webkit-details-marker]:hidden">
-                      <span>{t('declared')}</span>
+                      <span>{t(admin ? 'declared' : 'customerDeclared')}</span>
                       <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" className="shrink-0 text-slate-400 transition-transform group-open:rotate-180"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
                     </summary>
                     <dl className="grid gap-x-6 gap-y-2 border-t border-slate-100 p-4 text-sm sm:grid-cols-2 dark:border-strokedark">

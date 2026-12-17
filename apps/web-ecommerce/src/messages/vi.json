@@ -1309,7 +1309,7 @@
     "status": {
       "submitted": "Đã gửi để kiểm tra",
       "quoted": "Có báo giá sơ bộ",
-      "awaiting_item": "Chờ mô hình của bạn",
+      "awaiting_item": "Shop đang chờ nhận hàng",
       "inspecting": "Đang kiểm tra hiện vật",
       "awaiting_acceptance": "Chờ bạn quyết định giá cuối",
       "awaiting_payout": "Đã chấp nhận, chờ chi trả",
@@ -1320,7 +1320,7 @@
       "reinspection_requested": "Đang kiểm tra lại theo yêu cầu"
     },
     "statusAdmin": {
-      "awaiting_item": "Chờ khách gửi mô hình",
+      "awaiting_item": "Khách đã gửi, chờ nhận hàng",
       "awaiting_acceptance": "Chờ khách quyết định giá cuối"
     },
     "version": "Phiên bản yêu cầu {version}",
@@ -1494,6 +1494,17 @@
       "shopMediaLater": "Video mở hộp và ảnh kiểm tra sẽ có sau khi shop nhận được mô hình.",
       "pickTitle": "Chọn một yêu cầu để xem chi tiết",
       "pickHint": "Theo dõi đầy đủ tiến trình, ảnh kiểm hàng, thẩm định và lịch sử quyết định bên tay phải."
+    },
+    "customerDeclared": "Thông tin bạn đã khai báo",
+    "tradeAwaiting": {
+      "customerPays": "Đã đồng ý, chờ bạn chuyển chênh lệch",
+      "shopPays": "Đã đồng ý, chờ shop trả chênh lệch",
+      "even": "Đã đồng ý, chờ bàn giao món đổi"
+    },
+    "tradeAwaitingAdmin": {
+      "customerPays": "Khách đã đồng ý, chờ nhận chênh lệch",
+      "shopPays": "Khách đã đồng ý, chờ shop trả chênh lệch",
+      "even": "Khách đã đồng ý, chờ bàn giao món đổi"
     }
   },
   "pawn": {
@@ -3516,7 +3527,9 @@
       "inspectionNote": "Ghi chú kiểm hàng:",
       "declaredCount": "Khách khai báo · {count} lỗi",
       "showFormula": "Xem công thức định giá",
-      "hideFormula": "Ẩn công thức"
+      "hideFormula": "Ẩn công thức",
+      "customerDeclared": "Bạn khai báo",
+      "customerDeclaredCount": "Bạn khai báo · {count} lỗi"
     }
   },
   "address": {
@@ -4422,7 +4435,16 @@
     "transferNote": "Shop giao món đổi sau khi xác minh đã nhận đủ tiền.",
     "customerPaysYou": "Bạn trả thêm {amount}",
     "shopPaysYou": "Shop trả lại bạn {amount}",
-    "transferMemoAdmin": "Khách được hướng dẫn ghi nội dung chuyển khoản {memo}; đối chiếu sao kê theo mã này."
+    "transferMemoAdmin": "Khách được hướng dẫn ghi nội dung chuyển khoản {memo}; đối chiếu sao kê theo mã này.",
+    "customerStatus": {
+      "incomplete": "Shop sẽ chốt chênh lệch sau khi kiểm tra mô hình bạn gửi.",
+      "ready": "Báo giá đã đủ, chờ bạn chấp nhận.",
+      "accepted": "Bạn đã chấp nhận báo giá này.",
+      "settled": "Đã thanh toán chênh lệch và bàn giao món đổi."
+    },
+    "estimateYouPay": "Dự kiến theo giá sơ bộ: bạn trả thêm {amount}",
+    "estimateShopPays": "Dự kiến theo giá sơ bộ: shop trả lại bạn {amount}",
+    "estimateEven": "Dự kiến theo giá sơ bộ: ngang giá"
   },
   "listingQc": {
     "title": "Kiểm duyệt trước đăng bán (QC)",
@@ -4642,7 +4664,8 @@
     "terms": "Xem điều khoản",
     "sending": "Đang gửi…",
     "send": "Gửi {count} mô hình",
-    "sent": "Đã gửi {count} yêu cầu. Shop sẽ báo giá cho bạn sớm."
+    "sent": "Đã gửi {count} yêu cầu. Shop sẽ báo giá cho bạn sớm.",
+    "sentNeedsMore": "Đã gửi {count} yêu cầu. Shop cần thêm video trước khi báo giá: bạn mở yêu cầu trong mục Yêu cầu của bạn để gửi bổ sung."
   },
   "smartRecs": {
     "tabLabels": {

@@ -22,7 +22,7 @@ import { NEW_CONDITION_VALUE, useConditionPayload, type ConditionValue } from '.
 import TextField from '@/components/FormElements/TextField';
 import ServiceIcon from './ServiceIcon';
 import ServiceSummary from './ServiceSummary';
-import { shortConditionLabel } from '@/shared/condition-selection';
+import { shortConditionLabel, unitConditionLabel } from '@/shared/condition-selection';
 import EvidenceUploader, { type UploadedEvidence } from './EvidenceUploader';
 import ServiceRequestPanel from './ServiceRequestPanel';
 import './quick-valuation.css';
@@ -131,6 +131,7 @@ export default function ServiceBasket({
   const send = async () => {
     setBusy(true);
     const failed: string[] = [];
+    let needsMore = 0;
     for (const [index, row] of rows.entries()) {
       const reference = row.product ? { name: row.product.name, modelCode: row.product.modelCode ?? null } : null;
       const described = !row.product || !!row.otherCondition.trim();
@@ -174,7 +175,8 @@ export default function ServiceBasket({
       const requestKey = pending?.digest === digest ? pending.key : crypto.randomUUID();
       keys.current.set(row.key, { digest, key: requestKey });
       try {
-        await Api.post(kind === 'pawn' ? '/pawn' : '/buyback', { ...data, requestKey });
+        const response = await Api.post(kind === 'pawn' ? '/pawn' : '/buyback', { ...data, requestKey });
+        if (response.data?.status === 'need_more_evidence') needsMore += 1;
       } catch {
         failed.push(row.key);
       }
@@ -188,7 +190,9 @@ export default function ServiceBasket({
     setRows((current) => current.filter((row) => failed.includes(row.key)));
     for (const row of rows) if (row.product && !failed.includes(row.key)) chosen.current.delete(row.product.id);
     // Say how many went through; a failed row already shows its own error and stays in the basket.
-    if (rows.length > failed.length) showToast.success(t('sent', { count: rows.length - failed.length }));
+    // A request sent without the whole-model video is waiting on the customer, not on the shop: say so.
+    if (rows.length > failed.length)
+      showToast.success(t(needsMore ? 'sentNeedsMore' : 'sent', { count: rows.length - failed.length }));
     if (!failed.length) {
       setRequesting(0);
       setAgreed(false);
@@ -306,7 +310,9 @@ export default function ServiceBasket({
                     </span>
                     <div className="sb-row-copy">
                       <strong>{item.name}</strong>
-                      <small>{t('memberPrice')}</small>
+                      <small>
+                        {unitConditionLabel(item)} · {t('memberPrice')}
+                      </small>
                     </div>
                     <span className="sb-row-price">{money(memberPrice(item.price))}</span>
                     <button

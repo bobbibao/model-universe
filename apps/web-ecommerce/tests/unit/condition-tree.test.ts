@@ -1,4 +1,9 @@
-import { conditionSelected, shortConditionLabel, toggleCondition } from '../../src/shared/condition-selection';
+import {
+  conditionSelected,
+  shortConditionLabel,
+  toggleCondition,
+  unitConditionLabel,
+} from '../../src/shared/condition-selection';
 import {
   ancestors,
   conditionPath,
@@ -125,5 +130,16 @@ describe('condition selection interaction', () => {
   it('uses only the specific condition in a compact card caption', () => {
     expect(shortConditionLabel('Phụ kiện / Thiếu phụ kiện / Thiếu vũ khí / Thiếu súng')).toBe('Thiếu súng');
     expect(shortConditionLabel('Khớp / Lỏng khớp / Khớp tay / Tay trái')).toBe('Lỏng khớp · Tay trái');
+  });
+
+  it('tells units of one model apart by type and their specific defects', () => {
+    expect(unitConditionLabel({ itemTypeKey: 'new', conditionLabels: [] })).toBe('New');
+    expect(unitConditionLabel({ itemTypeKey: 'preowned' })).toBe('2hand');
+    expect(
+      unitConditionLabel({
+        itemTypeKey: 'preowned',
+        conditionLabels: ['Hộp / Thiếu hộp', 'Khớp / Lỏng khớp / Khớp tay / Tay trái'],
+      }),
+    ).toBe('2hand · Thiếu hộp, Lỏng khớp · Tay trái');
   });
 });

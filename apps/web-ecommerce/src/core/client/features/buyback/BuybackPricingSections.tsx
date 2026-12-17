@@ -177,7 +177,7 @@ export default function BuybackPricingSections({
             <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-strokedark dark:bg-meta-4/20">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                  {v2('compare.declared')}
+                  {v2(admin ? 'compare.declared' : 'compare.customerDeclared')}
                 </span>
                 <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-meta-4 dark:text-slate-300">
                   {v2('compare.issues', { count: comparison.declaredIssueCount })}
@@ -252,7 +252,7 @@ export default function BuybackPricingSections({
         <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-2xs dark:border-strokedark dark:bg-boxdark space-y-2.5">
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-bold text-slate-600 dark:text-slate-400">
-              {v2('compare.declaredCount', { count: selected.declaredIssues?.length || 0 })}
+              {v2(admin ? 'compare.declaredCount' : 'compare.customerDeclaredCount', { count: selected.declaredIssues?.length || 0 })}
             </h4>
           </div>
           <IssueList issues={selected.declaredIssues || []} />

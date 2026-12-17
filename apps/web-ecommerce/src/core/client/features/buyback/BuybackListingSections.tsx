@@ -29,6 +29,11 @@ export function TradeQuotePanel({
   if (!quote) return null;
   const money = (amount: number) => formatVND(amount, locale);
   const difference = quote.differenceVnd;
+  // Before the final price the customer still sees what the trade should cost them, from the preliminary price.
+  const estimate =
+    !admin && difference === null && selected.preliminaryOffer
+      ? quote.itemPriceVnd - selected.preliminaryOffer.amountVnd
+      : null;
   return (
     <div className="rounded-lg border border-slate-200 p-4">
       <h3 className="font-bold">{t('title', { revision: quote.revision })}</h3>
@@ -46,7 +51,13 @@ export function TradeQuotePanel({
         <dt className="font-bold">{t('difference')}</dt>
         <dd className="font-bold">
           {difference === null
-            ? t('incomplete')
+            ? estimate === null
+              ? t('incomplete')
+              : estimate > 0
+                ? t('estimateYouPay', { amount: money(estimate) })
+                : estimate < 0
+                  ? t('estimateShopPays', { amount: money(-estimate) })
+                  : t('estimateEven')
             : difference > 0
               ? t(admin ? 'customerPays' : 'customerPaysYou', { amount: money(difference) })
               : difference < 0
@@ -54,7 +65,7 @@ export function TradeQuotePanel({
                 : t('even')}
         </dd>
       </dl>
-      <p className="mu-note mt-2">{t(`status.${quote.status}`)}</p>
+      <p className="mu-note mt-2">{t(`${admin ? 'status' : 'customerStatus'}.${quote.status}`)}</p>
       {difference !== null && difference < 0 && quote.status === 'ready' && (
         <p className="mu-note">{quote.refundApprovedByUserId ? t('refundApproved') : t('refundPending')}</p>
       )}
@@ -64,7 +75,9 @@ export function TradeQuotePanel({
       )}
       {!admin && selected.differenceTransfer && (
         <div className="mt-3 rounded-lg border border-cyan-200 bg-white p-3 text-sm dark:border-cyan-900 dark:bg-boxdark">
-          <p className="font-semibold">{t('transferTitle', { amount: money(selected.differenceTransfer.amountVnd) })}</p>
+          <p className="font-semibold">
+            {t('transferTitle', { amount: money(selected.differenceTransfer.amountVnd) })}
+          </p>
           <p>
             {t('transferMemo')}: <b>{selected.differenceTransfer.memo}</b>
           </p>

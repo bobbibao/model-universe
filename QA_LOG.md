@@ -374,3 +374,17 @@ Cần Bobby quyết (ghi thêm):
 
 Ghi nhận, chưa sửa:
 - Đơn tạo từ giữ hàng không có phương thức nhận hàng (fulfillmentMethod rỗng), kể cả khi khách chọn nhận trực tiếp. Theo ghi chú trong OrderService đây là lối cũ "nhân viên tự giao tay", nên không tạo được vận đơn SuperAI cho đơn từ giữ hàng. Muốn nối vào luồng vận chuyển tự động thì cần địa chỉ chuẩn (mã tỉnh/xã) ngay ở form nhận hàng của giữ hàng; đây là thay đổi lớn, để Bobby quyết.
+
+## Vòng 2v (17/12, trade hai phía trên bản demo tình trạng)
+
+Đã thử trọn vòng TM15: khách chọn CD-01 New, chọn món muốn nhận CD-01B 2hand thiếu súng → gửi 3 ảnh (chưa có video) → bổ sung video → admin duyệt tổ hợp tình trạng, báo giá sơ bộ 996.000 ₫ → khách xác nhận đã gửi → admin nhận hàng, tải video kiểm hàng, báo giá cuối → khách chấp nhận → admin ghi nhận khách trả 894.000 ₫ chênh lệch và bàn giao. Mọi bước trả 200/201, tồn kho món đổi giảm 1, không tràn ngang ở 390 và 1280.
+
+Đã sửa:
+- Danh sách "Món bạn muốn nhận" hiện cùng một mẫu 4 lần chỉ khác giá, khách không biết món nào New hay 2hand, lỗi gì → mỗi dòng và món đã chọn ghi "New" hoặc "2hand · Thiếu súng, …" (hàm unitConditionLabel dùng chung, có unit test).
+- Gửi yêu cầu khi chưa có video báo "Shop sẽ báo giá cho bạn sớm" nhưng yêu cầu lập tức chuyển sang "Cần bổ sung ảnh/video" → thông báo nói rõ shop cần thêm video trước khi báo giá.
+- Trang chi tiết của khách ghi "Khách khai báo", "Thông tin khách khai báo" → "Bạn khai báo", "Thông tin bạn đã khai báo".
+- Sau báo giá sơ bộ, mục đổi hàng của khách chỉ ghi "Chưa tính được" → hiện "Dự kiến theo giá sơ bộ: bạn trả thêm 894.000 ₫"; câu trạng thái báo giá cho khách đổi sang ngôi "bạn" ("Bạn đã chấp nhận báo giá này").
+- Khách bấm "Xác nhận đã gửi mô hình" xong thấy trạng thái "Chờ mô hình của bạn" (như thể chưa gửi) → "Shop đang chờ nhận hàng"; phía admin "Chờ khách gửi mô hình" → "Khách đã gửi, chờ nhận hàng".
+- Trade đã chấp nhận hiện "Đã chấp nhận, chờ chi trả" dù khách là người phải trả → ghi theo bên nợ chênh lệch: "Đã đồng ý, chờ bạn chuyển chênh lệch" / admin "Khách đã đồng ý, chờ nhận chênh lệch" (cả ở trang lịch sử dịch vụ).
+
+Ghi nhận, chưa sửa: món đổi trong báo giá của khách vẫn hiện mã SKU nội bộ (DEMO-COND-02-4); API không trả tình trạng của món đổi nên chưa thay bằng "2hand · Thiếu súng".

@@ -1309,7 +1309,7 @@
     "status": {
       "submitted": "Submitted for review",
       "quoted": "Preliminary quote available",
-      "awaiting_item": "Awaiting your model",
+      "awaiting_item": "On its way to the shop",
       "inspecting": "Physical inspection",
       "awaiting_acceptance": "Final quote awaiting your decision",
       "awaiting_payout": "Accepted, awaiting payout",
@@ -1320,7 +1320,7 @@
       "reinspection_requested": "Re-inspection requested"
     },
     "statusAdmin": {
-      "awaiting_item": "Waiting for the customer to send the model",
+      "awaiting_item": "Sent by the customer, awaiting arrival",
       "awaiting_acceptance": "Waiting for the customer to decide on the final price"
     },
     "version": "Request version {version}",
@@ -1494,6 +1494,17 @@
       "shopMediaLater": "The unboxing video and inspection photos appear once the shop receives the model.",
       "pickTitle": "Pick a request to see its details",
       "pickHint": "Its progress, inspection photos, quotes and decision history show on the right."
+    },
+    "customerDeclared": "What you declared",
+    "tradeAwaiting": {
+      "customerPays": "Accepted, waiting for your payment",
+      "shopPays": "Accepted, waiting for the shop to pay you",
+      "even": "Accepted, waiting for the handover"
+    },
+    "tradeAwaitingAdmin": {
+      "customerPays": "Accepted, waiting for the customer's payment",
+      "shopPays": "Accepted, the shop pays the customer",
+      "even": "Accepted, waiting for the handover"
     }
   },
   "pawn": {
@@ -3516,7 +3527,9 @@
       "inspectionNote": "Inspection note:",
       "declaredCount": "Declared · {count, plural, one {# issue} other {# issues}}",
       "showFormula": "See the pricing formula",
-      "hideFormula": "Hide the formula"
+      "hideFormula": "Hide the formula",
+      "customerDeclared": "You declared",
+      "customerDeclaredCount": "You declared · {count, plural, one {# issue} other {# issues}}"
     }
   },
   "address": {
@@ -4422,7 +4435,16 @@
     "transferNote": "The shop hands over your new item once it verifies the full payment.",
     "customerPaysYou": "You pay {amount}",
     "shopPaysYou": "The shop pays you back {amount}",
-    "transferMemoAdmin": "The customer is told to use the transfer memo {memo}; match the bank statement by it."
+    "transferMemoAdmin": "The customer is told to use the transfer memo {memo}; match the bank statement by it.",
+    "customerStatus": {
+      "incomplete": "The shop settles the difference after it inspects the model you send.",
+      "ready": "The quote is complete and waiting for you to accept it.",
+      "accepted": "You accepted this quote.",
+      "settled": "Difference settled and the item handed over."
+    },
+    "estimateYouPay": "Estimate from the preliminary price: you pay {amount}",
+    "estimateShopPays": "Estimate from the preliminary price: the shop pays you back {amount}",
+    "estimateEven": "Estimate from the preliminary price: even"
   },
   "listingQc": {
     "title": "Pre-listing review (QC)",
@@ -4642,7 +4664,8 @@
     "terms": "Read the terms",
     "sending": "Sending…",
     "send": "Send {count} models",
-    "sent": "Sent {count, plural, one {# request} other {# requests}}. The shop will send you a quote soon."
+    "sent": "Sent {count, plural, one {# request} other {# requests}}. The shop will send you a quote soon.",
+    "sentNeedsMore": "Sent {count, plural, one {# request} other {# requests}}. The shop needs a video before it can quote: open the request under Your requests to add it."
   },
   "smartRecs": {
     "tabLabels": {

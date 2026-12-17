@@ -1,4 +1,4 @@
-import { ancestors, normalizeSelection, type ConditionNode, type ItemTypeKey } from './condition-tree';
+import { ancestors, itemTypeLabel, normalizeSelection, type ConditionNode, type ItemTypeKey } from './condition-tree';
 
 export const shortConditionLabel = (path: string) => {
   const parts = path.split(' / ').map((part) => part.trim());
@@ -12,6 +12,12 @@ export const shortConditionLabel = (path: string) => {
   }
   return leaf;
 };
+
+// One unit the shop sells, told apart from other units of the same model: "2hand · Thiếu súng, Lỏng khớp · Tay trái".
+export const unitConditionLabel = (unit: { itemTypeKey?: string; conditionLabels?: string[] }) =>
+  [itemTypeLabel(unit.itemTypeKey), (unit.conditionLabels ?? []).map(shortConditionLabel).join(', ')]
+    .filter(Boolean)
+    .join(' · ');
 
 // Derived ticks do not replace specific defect IDs with their broader parent in SKU identity.
 export function conditionSelected(id: number, selected: readonly number[], nodes: readonly ConditionNode[]): boolean {
