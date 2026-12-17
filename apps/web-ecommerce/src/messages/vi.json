@@ -1665,6 +1665,8 @@
     "alertOff": "Đã dừng thông báo tồn kho.",
     "stopAlert": "Dừng thông báo này",
     "startAlert": "Nhận thông báo khi có hàng",
+    "startAlertShort": "Báo khi có hàng",
+    "stopAlertShort": "Tắt báo",
     "alertNote": "Nhận một thông báo trong tài khoản khi đúng tin đăng này có hàng trở lại. Không bao gồm email hay giữ hàng.",
     "signInAlert": "Đăng nhập để nhận báo có hàng",
     "finder": "Tìm mô hình tiếp theo",

@@ -253,3 +253,20 @@
     gap: 9px;
   }
 }
+
+/* Out-of-stock product tiles on phones: "Nhận thông báo khi có hàng" / "Notify me when available" wrapped to two lines
+   (or was cut with "…"), so that tile's button was taller than "Thêm vào giỏ" beside it. Phones show a short label;
+   the full one stays as the button's accessible name and on wider screens. */
+.restock-alert-short {
+  display: none;
+}
+@media (max-width: 640px) {
+  .product-tile-alert-btn:has(.restock-alert-short) .restock-alert-label {
+    display: none;
+  }
+  .product-tile-alert-btn .restock-alert-short {
+    display: inline;
+    white-space: nowrap;
+    color: var(--mu-accent-ink);
+  }
+}

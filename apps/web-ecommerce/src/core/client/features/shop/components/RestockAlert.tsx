@@ -10,10 +10,14 @@ export default function RestockAlert({
   productId,
   returnTo,
   className = 'mu-button',
+  shortLabel = false,
 }: {
   productId: number;
   returnTo?: string;
   className?: string;
+  // Product tiles: also render a short label that phones show in place of the full one (which stays the accessible
+  // name), so the button keeps one line beside "Thêm vào giỏ".
+  shortLabel?: boolean;
 }) {
   const t = useTranslations('customerTools');
   const locale = useLocale();
@@ -48,9 +52,15 @@ export default function RestockAlert({
           className={className}
           href={'/auth/signin?redirect=' + encodeURIComponent(returnTo || '/shop/product/' + productId)}
           title={t('startAlert')}
+          aria-label={shortLabel ? t('startAlert') : undefined}
         >
           {bellIcon}
           <span className="restock-alert-label">{t('startAlert')}</span>
+          {shortLabel && (
+            <span className="restock-alert-short" aria-hidden="true">
+              {t('startAlertShort')}
+            </span>
+          )}
         </Link>
       ) : (
         <button
@@ -58,6 +68,7 @@ export default function RestockAlert({
           className={className}
           disabled={busy || loading}
           aria-pressed={active}
+          aria-label={shortLabel ? (active ? t('stopAlert') : t('startAlert')) : undefined}
           onClick={async () => {
             setBusy(true);
             setFailed(false);
@@ -94,6 +105,11 @@ export default function RestockAlert({
         >
           {bellIcon}
           <span className="restock-alert-label">{active ? t('stopAlert') : t('startAlert')}</span>
+          {shortLabel && (
+            <span className="restock-alert-short" aria-hidden="true">
+              {active ? t('stopAlertShort') : t('startAlertShort')}
+            </span>
+          )}
         </button>
       )}
       {active && (

@@ -1665,6 +1665,8 @@
     "alertOff": "Stock alert stopped.",
     "stopAlert": "Stop this stock alert",
     "startAlert": "Notify me when available",
+    "startAlertShort": "Notify me",
+    "stopAlertShort": "Stop alert",
     "alertNote": "Receive one notification in your account inbox when this exact listing is available again. No email or stock reservation is included.",
     "signInAlert": "Sign in for a stock alert",
     "finder": "Find your next model",
