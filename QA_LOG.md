@@ -417,3 +417,14 @@ Luồng chạy trên 6050, đơn MU918 (đơn từ giữ hàng #1, đã cọc 60
 - Hộp thư khách: thông báo hoàn cọc giữ hàng không ghi giữ hàng nào → nay có "Giữ hàng #6". Cả trang hộp thư (bộ lọc, nhãn mục, "Mã:", hạn, đánh dấu đã đọc…) chỉ có tiếng Việt → có vi/en; trạng thái hoàn tiền hiện theo ngôn ngữ người đọc (thông báo chuyển tiền thất bại vẫn ghi đúng là chuyển chưa thành công). Ngày giờ gọn hơn (bỏ giây).
 
 Cần Bobby quyết: không có mới.
+
+## Vòng 2y — Trang cầm cố bản tiếng Anh, thẻ đơn hàng (17/12 tối)
+
+Đã sửa:
+- Trang cầm cố /en của khách còn chữ Việt cứng: "Hiển thị 1 - 6 / 6 hồ sơ", nhãn "Cầm cố" trên mỗi hồ sơ, nút trang "← Trước"/"Sau →", dòng credit gia hạn/hoàn credit dư phía nhân viên → có vi/en.
+- Khung tình trạng (thu mua/cầm cố/trade) cho khách hiện "Mẫu định giá: SKU #5" (mã nội bộ) → khách chỉ thấy giá niêm yết và nút xem mô hình; nhân viên vẫn thấy mã. Bản tiếng Anh ghi "2hand (Đã qua sử dụng)" → "2hand (used)".
+- Thẻ đơn đã giao: dòng "Đánh giá trước … để nhận điểm" sát mép thẻ trên điện thoại → thẳng hàng với chữ của thẻ.
+
+Ghi nhận, chưa sửa: nhãn tình trạng (Hộp / Thiếu hộp, Khớp / Lỏng khớp…) và tên sản phẩm "(màu gốc)" là dữ liệu tiếng Việt nên vẫn hiện như vậy ở /en.
+
+Cần Bobby quyết: không có mới.

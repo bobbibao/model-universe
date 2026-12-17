@@ -1702,7 +1702,16 @@
     "customerPrincipal": "Loan amount you receive",
     "customerTermDays": "Loan term (days)",
     "customerWebQuote": "Estimated pawn amount on the web (50% of this model's selling price)",
-    "customerCustodyReference": "Storage receipt number"
+    "customerCustodyReference": "Storage receipt number",
+    "listShowing": "Showing {from} - {to} of {total} contracts",
+    "listPage": "Page {page}/{total}",
+    "listPrev": "← Previous",
+    "listNext": "Next →",
+    "kindBadge": "Pawn",
+    "staffPaymentKinds": {
+      "extension_credit": "Extension credit received",
+      "other": "Surplus credit refunded"
+    }
   },
   "partner": {
     "title": "Sell on Model Universe",

@@ -1702,7 +1702,16 @@
     "customerPrincipal": "Tiền cầm bạn nhận",
     "customerTermDays": "Thời hạn cầm (ngày)",
     "customerWebQuote": "Giá cầm dự kiến trên web (50% giá bán của mẫu này)",
-    "customerCustodyReference": "Mã biên nhận lưu giữ"
+    "customerCustodyReference": "Mã biên nhận lưu giữ",
+    "listShowing": "Hiển thị {from} - {to} / {total} hồ sơ",
+    "listPage": "Trang {page}/{total}",
+    "listPrev": "← Trước",
+    "listNext": "Sau →",
+    "kindBadge": "Cầm cố",
+    "staffPaymentKinds": {
+      "extension_credit": "Credit gia hạn đã nhận",
+      "other": "Hoàn credit dư"
+    }
   },
   "partner": {
     "title": "Bán mô hình trên Model Universe",

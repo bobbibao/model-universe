@@ -126,7 +126,13 @@ export default function ServiceConditionCasePanel({
       {/* Condition chips */}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <span className="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-bold text-white shadow-2xs">
-          {snapshot.itemTypeKey === 'new' ? 'New (Mới)' : '2hand (Đã qua sử dụng)'}
+          {snapshot.itemTypeKey === 'new'
+            ? en
+              ? 'New'
+              : 'New (Mới)'
+            : en
+              ? '2hand (used)'
+              : '2hand (Đã qua sử dụng)'}
         </span>
         {snapshot.labels.length > 0 ? (
           snapshot.labels.map((lbl, idx) => (
@@ -147,10 +153,13 @@ export default function ServiceConditionCasePanel({
       {/* Reference SKU & Real sale price S */}
       {snapshot.productId && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/50 p-2.5 text-xs dark:border-slate-950 dark:bg-slate-950/20">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-slate-950 dark:text-slate-200">{en ? 'Pricing model:' : 'Mẫu định giá:'}</span>
-            <span className="font-mono font-bold text-slate-900 dark:text-slate-300">SKU #{snapshot.productId}</span>
-          </div>
+          {/* The internal product number helps staff; customers get the price and the model's page. */}
+          {admin && (
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-slate-950 dark:text-slate-200">{en ? 'Pricing model:' : 'Mẫu định giá:'}</span>
+              <span className="font-mono font-bold text-slate-900 dark:text-slate-300">SKU #{snapshot.productId}</span>
+            </div>
+          )}
           {snapshot.salePriceVnd && (
             <span className="font-mono font-extrabold text-slate-950 dark:text-slate-200">
               {en ? 'Listed selling price (S)' : 'Giá bán niêm yết (S)'}: {formatVND(snapshot.salePriceVnd, locale)}
