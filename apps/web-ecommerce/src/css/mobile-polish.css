@@ -150,3 +150,32 @@
     font-size: 11px;
   }
 }
+
+/* Step indicator (sign-up, new product, stock import) on phones: every step's label stayed on one line, so three or
+   four labels wrapped the indicator into ragged rows with dangling connector lines. On phones show the numbered
+   circles on one row and only the current step's label (the others stay readable to screen readers). */
+@media (max-width: 640px) {
+  .mu-stepper {
+    flex-wrap: nowrap;
+  }
+  .mu-stepper > li:not([aria-current='step']) .mu-stepper-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .mu-stepper > li[aria-current='step'] {
+    min-width: 0;
+  }
+  .mu-stepper > li[aria-current='step'] .mu-stepper-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mu-stepper .mu-stepper-line {
+    min-width: 12px;
+    margin-inline: 6px;
+  }
+}
