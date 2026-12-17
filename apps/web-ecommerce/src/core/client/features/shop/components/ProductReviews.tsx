@@ -247,7 +247,7 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
             <button
               type="button"
               onClick={() => setActiveMedia(null)}
-              className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white shadow-lg backdrop-blur hover:bg-black/90 focus:outline-none"
+              className="absolute right-3 top-3 z-10 flex h-9 w-9 max-[640px]:h-11 max-[640px]:w-11 items-center justify-center rounded-full bg-black/60 text-white shadow-lg backdrop-blur hover:bg-black/90 focus:outline-none"
               aria-label={t('closePreview')}
             >
               ✕
