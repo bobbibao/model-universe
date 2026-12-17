@@ -446,3 +446,11 @@
     content: '';
   }
 }
+
+/* About page (seen live on /en/about at 500px): the grey note on the green "Keep the collection moving" card is
+   #545d6f on #3bc79a, a 3.1:1 contrast, below the 4.5:1 that 14px text needs. Use the navy ink there. */
+@media (max-width: 640px) {
+  .mu-shell .studio-about-values a:nth-child(3) p {
+    color: #1f3347;
+  }
+}
