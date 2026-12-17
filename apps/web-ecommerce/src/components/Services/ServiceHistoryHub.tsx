@@ -379,7 +379,7 @@ export default function ServiceHistoryHub() {
                   )}
                 </div>
 
-                <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-[minmax(0,1fr)] gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                   {paginatedItems.map((item) => {
                     const serviceLabel =
                       item.serviceType === 'sell'
@@ -402,8 +402,8 @@ export default function ServiceHistoryHub() {
                       >
                         <div>
                           {/* Top Row: Service Badge + TM Code + Status Badge */}
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-1.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex min-w-0 items-center gap-1.5">
                               <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-700 dark:bg-meta-4 dark:text-slate-200">
                                 {item.serviceType === 'pawn' ? `#${item.id}` : `TM${item.id}`}
                               </span>
