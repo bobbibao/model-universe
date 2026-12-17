@@ -304,7 +304,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
 
               {/* Compact Pagination Bar */}
               {totalPages > 1 && (
-                <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs dark:border-strokedark/50">
+                <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs dark:border-strokedark/50 max-[640px]:gap-3 max-[640px]:[&>button]:min-h-11 max-[640px]:[&>button]:flex-1">
                   <button
                     type="button"
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
@@ -313,7 +313,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                   >
                     {ph('prev')}
                   </button>
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1 max-[640px]:hidden">
                     {Array.from({ length: totalPages }, (_, i) => i + 1)
                       .filter((page) => page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1)
                       .map((page, idx, arr) => {
