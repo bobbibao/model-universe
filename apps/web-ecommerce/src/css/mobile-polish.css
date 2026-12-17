@@ -893,3 +893,29 @@
     width: 40px;
   }
 }
+
+/* Text-link controls on phones (read in code at 360/390px): the hold dialog's "Có mã ưu đãi?", the buyback form's
+   "Xem tất cả tổ hợp" (11px), "Đổi mẫu", "Mẫu không có trong danh mục" and "Liên hệ shop", the parcel's
+   "Cập nhật trạng thái mới nhất", the checkout showroom's "Gọi shop" and the account page's text links were one line
+   of text, about 18–36px tall. Give each a 44px row; the doubled classes beat the component stylesheets that load
+   after this file. */
+@media (max-width: 640px) {
+  .hold-link.hold-link,
+  .qv-manual-line .qv-link.qv-link,
+  .shipment-tracking-refresh.shipment-tracking-refresh,
+  .showroom-call.showroom-call,
+  .studio-text-link.studio-text-link,
+  .service-condition-link.service-condition-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .service-condition-link.service-condition-link {
+    padding-top: 0;
+    font-size: 13px;
+  }
+  .cc-change.cc-change,
+  .sb-add-manual.sb-add-manual {
+    min-height: 44px;
+  }
+}
