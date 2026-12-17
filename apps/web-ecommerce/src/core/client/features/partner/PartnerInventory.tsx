@@ -470,7 +470,7 @@ export default function PartnerInventory({ admin = false }: { admin?: boolean })
                         </a>
                         <button
                           type="button"
-                          className="underline"
+                          className="underline max-[640px]:min-h-11 max-[640px]:px-2"
                           disabled={busy}
                           onClick={() => setPhotos((current) => current.filter((row) => row.id !== photo.id))}
                         >
