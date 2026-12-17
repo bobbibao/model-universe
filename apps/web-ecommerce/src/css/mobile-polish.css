@@ -519,3 +519,13 @@
     align-items: center;
   }
 }
+
+/* "← Collector services" back link on every service page (seen live on /en/services/sell at 500px): a 13.5px text
+   link about 20px tall. Pad it to a 44px tap target and pull the space back so the heading does not move. */
+@media (max-width: 640px) {
+  .mu-shell .sv-back {
+    display: inline-block;
+    margin-block: -12px;
+    padding-block: 12px;
+  }
+}
