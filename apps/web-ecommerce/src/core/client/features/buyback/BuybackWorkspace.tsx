@@ -269,7 +269,7 @@ export default function BuybackWorkspace({
                 <button
                   type="button"
                   onClick={() => setActiveViewTab('new_request')}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-slate-900 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-slate-900 transition-colors max-[640px]:min-h-11"
                 >
                   <span>{th('newRequest')}</span>
                 </button>
@@ -277,7 +277,7 @@ export default function BuybackWorkspace({
                 <button
                   type="button"
                   onClick={() => setActiveViewTab('requests')}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 hover:underline dark:text-slate-400"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 hover:underline dark:text-slate-400 max-[640px]:min-h-11"
                 >
                   <span>{th('backToRequests', { count: rows.length })}</span>
                 </button>
@@ -333,7 +333,7 @@ export default function BuybackWorkspace({
                     <button
                       type="button"
                       onClick={() => setActiveViewTab('new_request')}
-                      className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-slate-900"
+                      className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-slate-900 max-[640px]:min-h-11"
                     >
                       <span>{th('startNow')}</span>
                     </button>
@@ -365,7 +365,7 @@ export default function BuybackWorkspace({
                           <button
                             type="button"
                             onClick={() => setSearchQuery('')}
-                            className="mt-3 inline-block rounded-md bg-slate-100 px-3 py-1 font-semibold text-slate-800 hover:bg-slate-200 dark:bg-meta-4 dark:text-slate-300"
+                            className="mt-3 inline-block rounded-md bg-slate-100 px-3 py-1 max-[640px]:inline-flex max-[640px]:min-h-11 max-[640px]:items-center font-semibold text-slate-800 hover:bg-slate-200 dark:bg-meta-4 dark:text-slate-300"
                           >
                             {th('clearSearch')}
                           </button>
@@ -455,7 +455,7 @@ export default function BuybackWorkspace({
 
                         {/* Compact Pagination Bar */}
                         {totalPages > 1 && (
-                          <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs dark:border-strokedark/50">
+                          <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs dark:border-strokedark/50 max-[640px]:gap-3 max-[640px]:[&>button]:min-h-11 max-[640px]:[&>button]:flex-1">
                             <button
                               type="button"
                               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
@@ -464,7 +464,7 @@ export default function BuybackWorkspace({
                             >
                               {th('prev')}
                             </button>
-                            <div className="flex items-center gap-1">
+                            <div className="flex items-center gap-1 max-[640px]:hidden">
                               {Array.from({ length: totalPages }, (_, i) => i + 1)
                                 .filter((page) => page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1)
                                 .map((page, idx, arr) => {
