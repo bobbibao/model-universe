@@ -16,6 +16,14 @@ import PointsHistory from './PointsHistory';
 import PromoIcon, { type PromoIconName } from '@/components/PromoIcon';
 import MemberCard from '@/core/client/features/promotions/MemberCard';
 
+const GIFT_AUTOCOMPLETE: Record<string, string> = {
+  recipientName: 'name',
+  phone: 'tel',
+  address: 'street-address',
+  city: 'address-level1',
+  note: 'off',
+};
+
 export default function Membership({
   embedded = false,
   onChange,
@@ -84,6 +92,7 @@ export default function Membership({
     try {
       await Api.post('/loyalty/redeem', { requestKey: pending.current.key, rewardKey });
       pending.current = undefined;
+      showToast.success(t(rewardKey.startsWith('gift-') ? 'redeemedGift' : 'redeemedVoucher'));
       try {
         sessionStorage.removeItem(storageKey);
       } catch {
@@ -142,6 +151,7 @@ export default function Membership({
     try {
       await Api.post(`/loyalty/gifts/${gift.id}/delivery`, { shipping: Object.fromEntries(form) });
       setGift(null);
+      showToast.success(t('giftDeliverySent'));
       await load();
     } catch {
       /* The shared API reports the failure. */
@@ -391,7 +401,7 @@ export default function Membership({
                   </span>
                   {item.giftProductId && item.status !== 'fulfilled' && (
                     <button className="promo-button is-ghost" onClick={() => setGift(item)}>
-                      {t('requestGift')}
+                      {t(item.status === 'requested' ? 'editGiftDelivery' : 'requestGift')}
                     </button>
                   )}
                 </article>
@@ -406,7 +416,20 @@ export default function Membership({
               {['recipientName', 'phone', 'address', 'city', 'note'].map((key) => (
                 <label key={key} className="mu-field">
                   {checkout(key)}
-                  <input name={key} required={key !== 'note'} defaultValue={gift.shipping?.[key] || ''} />
+                  {/* First request: start from the account's own name and phone; later edits keep what was sent. */}
+                  <input
+                    name={key}
+                    required={key !== 'note'}
+                    autoComplete={GIFT_AUTOCOMPLETE[key]}
+                    defaultValue={
+                      gift.shipping?.[key] ||
+                      (key === 'recipientName'
+                        ? `${user?.lastName ?? ''} ${user?.firstName ?? ''}`.trim()
+                        : key === 'phone'
+                          ? user?.phone || ''
+                          : '')
+                    }
+                  />
                 </label>
               ))}
               <button className="mu-button" disabled={busy}>

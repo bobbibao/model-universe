@@ -147,3 +147,13 @@ Fixed:
 
 Cần Bobby quyết (ghi thêm):
 - tests/db/loyalty.test.ts có 5 ca lỗi ngay trên code hiện tại (không do vòng này): test cho rằng chưa duyệt chính sách thành viên thì không cộng điểm, nhưng LoyaltyService đang dùng "Chính sách mặc định" khi chưa có chính sách, nên đơn giao xong vẫn được cộng điểm. Cần chọn: giữ chính sách mặc định (thì sửa test theo ý mới) hay bỏ nó (thì code phải chờ chính sách được duyệt). Vòng QA không tự đổi test.
+
+## Round 2f — 2026-12-17 (đổi điểm lấy quà, điều chỉnh điểm)
+
+Tested on the local demo (port 6050): admin tạo quà từ SKU trong kho (20 điểm) → admin cộng điểm tay cho khách → khách mở tab "Quà hiện có", đổi quà, đăng ký giao → admin ghi nhận giao quà với mã vận đơn → quà rời hàng chờ.
+
+Fixed:
+- Khách đổi điểm (voucher hoặc quà) và gửi thông tin giao quà mà không thấy phản hồi nào. Giờ có thông báo cho từng bước, chỉ chỗ voucher / quà nằm trong ví.
+- Form giao quà để trống hết. Giờ điền sẵn tên và số điện thoại tài khoản, có autocomplete; quà đã đăng ký thì nút ghi "Sửa thông tin giao".
+- Địa chỉ giao quà phía admin in theo thứ tự lưu trữ (thành phố, điện thoại, địa chỉ, tên). Giờ in như nhãn gửi hàng: tên · điện thoại · địa chỉ, thành phố · ghi chú.
+- Điều chỉnh điểm bắt admin nhập ID tài khoản (số nội bộ). Giờ nhập email khách hoặc ID; email không khớp ai thì báo rõ, không gửi.
