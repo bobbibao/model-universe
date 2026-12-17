@@ -5184,5 +5184,15 @@
     "noPhotos": "No photos uploaded yet.",
     "extensionCredit": "Extension credit received",
     "creditRefund": "Credit refund"
+  },
+  "errorPages": {
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "The page you are looking for does not exist or has moved.",
+    "home": "Back to home",
+    "shop": "Browse models",
+    "errorMark": "Error",
+    "errorTitle": "Something went wrong",
+    "errorBody": "Please try again. If it keeps happening, come back a little later.",
+    "retry": "Try again"
   }
 }

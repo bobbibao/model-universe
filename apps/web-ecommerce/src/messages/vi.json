@@ -5184,5 +5184,15 @@
     "noPhotos": "Chưa có ảnh bằng chứng nào được tải lên.",
     "extensionCredit": "Credit gia hạn đã nhận",
     "creditRefund": "Hoàn credit dư"
+  },
+  "errorPages": {
+    "notFoundTitle": "Không tìm thấy trang",
+    "notFoundBody": "Trang bạn tìm không tồn tại hoặc đã được di chuyển.",
+    "home": "Về trang chủ",
+    "shop": "Xem sản phẩm",
+    "errorMark": "Lỗi",
+    "errorTitle": "Đã có lỗi xảy ra",
+    "errorBody": "Vui lòng thử lại. Nếu lỗi vẫn tiếp diễn, hãy quay lại sau.",
+    "retry": "Thử lại"
   }
 }
