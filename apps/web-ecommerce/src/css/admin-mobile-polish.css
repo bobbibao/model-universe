@@ -66,3 +66,19 @@
     inset: -5px -2px;
   }
 }
+
+/* Sidebar menu on phones: main items were about 40px and sub-items about 32px tall, so neighbouring links were easy
+   to hit by mistake in the slide-out menu. Both get 44px; the active dot stays centred on its row. */
+@media (max-width: 640px) {
+  .admin-nav-item {
+    min-height: 44px;
+  }
+  .admin-nav-child {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .admin-nav-child.is-active::before {
+    top: calc(50% - 2.5px);
+  }
+}
