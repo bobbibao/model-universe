@@ -35,3 +35,12 @@
     height: 20px;
   }
 }
+
+/* Recommendation shelf head: the strategy tabs are meant to drop to their own full-width row under 900px, but
+   ".product-rail-head > div { flex: 1 }" also hit the tabs' wrapper (basis 0), so on phones they squeezed in beside the
+   title and "Xem tất cả" and the title broke over two lines. Give the tabs a full row. */
+@media (max-width: 900px) {
+  .product-rail-head > .smart-recommendations-controls {
+    flex: 0 0 100%;
+  }
+}
