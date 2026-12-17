@@ -58,7 +58,7 @@ export default async function GuidesPage({ params }: Props) {
               <p className="mt-2 leading-relaxed">{guide.answer}</p>
               <Link
                 href={`/huong-dan/${guide.slug}`}
-                className="mt-3 inline-block font-medium text-primary hover:underline"
+                className="mt-3 inline-block font-medium text-primary hover:underline max-[640px]:-mb-3 max-[640px]:mt-0 max-[640px]:py-3 max-[640px]:text-brand"
               >
                 Đọc hướng dẫn →
               </Link>

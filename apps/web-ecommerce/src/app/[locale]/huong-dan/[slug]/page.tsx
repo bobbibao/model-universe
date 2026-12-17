@@ -94,7 +94,7 @@ export default async function GuidePage({ params }: Props) {
           <ul className="mt-3 space-y-2">
             {guide.related.filter((link) => CUSTOMER_ASSISTANT_ENABLED || link.path !== '/assistant').map((link) => (
               <li key={link.path}>
-                <Link href={link.path} className="font-medium text-primary hover:underline">
+                <Link href={link.path} className="font-medium text-primary hover:underline max-[640px]:text-brand max-[640px]:-my-3 max-[640px]:inline-block max-[640px]:py-3">
                   {link.label} →
                 </Link>
               </li>
