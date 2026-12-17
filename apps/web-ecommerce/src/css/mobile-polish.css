@@ -465,3 +465,12 @@
     height: 44px;
   }
 }
+
+/* Product description lead (seen live on an /en product page at 500px): when the whole description is one paragraph,
+   the 17px medium lead fills the phone screen in a heavy block. Bring it closer to the body size. */
+@media (max-width: 640px) {
+  .mu-shell .product-description-body .pd-lead {
+    font-size: 16px;
+    line-height: 1.65;
+  }
+}
