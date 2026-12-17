@@ -90,3 +90,11 @@
     min-height: 40px;
   }
 }
+
+/* Admin cards on phones (Agent market, settings, thread detail and other panels): 24px padding inside a page that
+   already has 16px gutters left about 280px for forms and text at 360px. Trim the card padding to 16px on phones. */
+@media (max-width: 640px) {
+  .admin-page .p-6.shadow-default {
+    padding: 16px;
+  }
+}
