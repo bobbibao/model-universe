@@ -1453,7 +1453,45 @@
     "offers": "Quotes and payment",
     "media": "Photos and videos",
     "declared": "Declared details",
-    "cancelSection": "Cancel request"
+    "cancelSection": "Cancel request",
+    "list": {
+      "yourRequests": "Your requests",
+      "newTrade": "New trade request",
+      "newBuyback": "New buyback request",
+      "newShort": "+ New request",
+      "backToRequests": "← Back to your requests ({count})",
+      "emptyHint": "You have no requests yet. Send your first one and the shop will quote it.",
+      "sendFirst": "+ Send a request",
+      "actionShop": "Needs the shop",
+      "actionYou": "Needs you",
+      "noMatch": "No requests found",
+      "noMatchHint": "Try other words or another filter.",
+      "clearFilter": "Clear search",
+      "showing": "Showing {from} - {to} of {total} requests",
+      "page": "Page {page}/{pages}",
+      "prev": "← Previous",
+      "next": "Next →",
+      "finalShort": "Final:",
+      "quoteShort": "Quote:",
+      "awaitingQuote": "Awaiting quote",
+      "kindTrade": "Trade",
+      "kindBuyback": "Buyback",
+      "tracking": "Tracking {ref}",
+      "finalPrice": "Final price",
+      "firstPrice": "First quote",
+      "files": "{count, plural, one {# file} other {# files}}",
+      "customerMedia": "Customer's photos and videos",
+      "customerMediaSub": "Angles, details, accessories and box condition",
+      "customerMediaBadge": "From customer",
+      "customerMediaEmpty": "No photos yet.",
+      "shopMedia": "Unboxing video and inspection photos",
+      "shopMediaSub": "Recorded by the shop when receiving and inspecting the model",
+      "shopMediaBadge": "Shop check",
+      "shopMediaEmpty": "The shop has not uploaded inspection photos or videos yet.",
+      "shopMediaLater": "The unboxing video and inspection photos appear once the shop receives the model.",
+      "pickTitle": "Pick a request to see its details",
+      "pickHint": "Its progress, inspection photos, quotes and decision history show on the right."
+    }
   },
   "pawn": {
     "title": "Pawn a model kit",
@@ -3424,7 +3462,24 @@
       "note": "Difference D = the item price − the approved buy-back price. D > 0 you pay the rest; D < 0 the shop pays it back once an admin approves. Trade value earns no points."
     },
     "revisePreliminary": "Revise the preliminary quote",
-    "reviseFinal": "Revise the final offer"
+    "reviseFinal": "Revise the final offer",
+    "compare": {
+      "title": "Declared vs inspected",
+      "sub": "The customer's own declaration next to what the shop found on the model",
+      "match": "Matches the declaration",
+      "differs": "Differs · {count, plural, one {# new issue} other {# new issues}}",
+      "declared": "Declared",
+      "inspected": "Shop inspection",
+      "issues": "{count, plural, one {# issue} other {# issues}}",
+      "newIssues": "New issues:",
+      "dropped": "Declared but not found:",
+      "deductionDiff": "Deduction difference:",
+      "reviewRequest": "Re-inspection requested:",
+      "inspectionNote": "Inspection note:",
+      "declaredCount": "Declared · {count, plural, one {# issue} other {# issues}}",
+      "showFormula": "See the pricing formula",
+      "hideFormula": "Hide the formula"
+    }
   },
   "address": {
     "masterDataUnavailable": "The address list could not be loaded. Please try again later.",
@@ -5115,5 +5170,51 @@
       "rejected": "Rejected",
       "reconciliation": "Needs reconciliation"
     }
+  },
+  "serviceProgress": {
+    "title": "Progress",
+    "ended": "Ended",
+    "returning": "Being returned",
+    "showLog": "Show history",
+    "hideLog": "Hide history",
+    "lastUpdate": "Last update: {time}",
+    "agreedPrice": "Agreed price: {amount}",
+    "amount": "Amount: {amount}",
+    "reference": "Tracking / reference: {ref}",
+    "steps": {
+      "submitted": {
+        "title": "Request sent",
+        "desc": "Description and photos"
+      },
+      "quoted": {
+        "title": "First quote",
+        "desc": "Shop reviews remotely"
+      },
+      "awaiting_item": {
+        "title": "Ship to the shop",
+        "desc": "You send the model"
+      },
+      "inspecting": {
+        "title": "Shop inspection",
+        "desc": "Unboxing and QC"
+      },
+      "awaiting_acceptance": {
+        "title": "Final price",
+        "desc": "Both sides agree"
+      },
+      "completed": {
+        "title": "Payment and done",
+        "desc": "Settled"
+      }
+    }
+  },
+  "serviceHistory": {
+    "all": "All",
+    "active": "In progress",
+    "actionNeeded": "Needs you",
+    "completed": "Done",
+    "closed": "Closed",
+    "search": "Search by TM code, model name, version...",
+    "clearSearch": "Clear search"
   }
 }

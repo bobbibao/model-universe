@@ -2,6 +2,7 @@
 
 import React from 'react';
 import AdminIcon from '@/components/Admin/AdminIcon';
+import { useTranslations } from 'next-intl';
 
 export type ServiceFilterTab = 'all' | 'active' | 'action_needed' | 'completed' | 'closed';
 
@@ -30,15 +31,16 @@ export default function ServiceHistoryToolbar({
   onSelectTab,
   counts,
   className = '',
-  actionLabel = 'Cần bạn duyệt',
-  placeholder = 'Tìm theo mã TM, tên mô hình, phiên bản...',
+  actionLabel,
+  placeholder,
 }: ServiceHistoryToolbarProps) {
+  const t = useTranslations('serviceHistory');
   const tabs: { key: ServiceFilterTab; label: string; count: number; alert?: boolean }[] = [
-    { key: 'all', label: 'Tất cả', count: counts.all },
-    { key: 'active', label: 'Đang xử lý', count: counts.active },
-    { key: 'action_needed', label: actionLabel, count: counts.action_needed, alert: counts.action_needed > 0 },
-    { key: 'completed', label: 'Hoàn tất', count: counts.completed },
-    { key: 'closed', label: 'Đã đóng', count: counts.closed },
+    { key: 'all', label: t('all'), count: counts.all },
+    { key: 'active', label: t('active'), count: counts.active },
+    { key: 'action_needed', label: actionLabel ?? t('actionNeeded'), count: counts.action_needed, alert: counts.action_needed > 0 },
+    { key: 'completed', label: t('completed'), count: counts.completed },
+    { key: 'closed', label: t('closed'), count: counts.closed },
   ];
 
   return (
@@ -52,7 +54,7 @@ export default function ServiceHistoryToolbar({
           type="text"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t('search')}
           className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-8 text-xs font-medium text-slate-800 placeholder-slate-400 shadow-2xs transition-all focus:border-slate-800 focus:bg-white focus:ring-2 focus:ring-slate-800/20 focus:outline-none dark:border-strokedark dark:bg-boxdark dark:text-white"
         />
         {searchQuery && (
@@ -60,7 +62,7 @@ export default function ServiceHistoryToolbar({
             type="button"
             onClick={() => onSearchChange('')}
             className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-            aria-label="Xóa tìm kiếm"
+            aria-label={t('clearSearch')}
           >
             ✕
           </button>

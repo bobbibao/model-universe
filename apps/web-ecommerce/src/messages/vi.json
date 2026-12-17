@@ -1453,7 +1453,45 @@
     "offers": "Báo giá và thanh toán",
     "media": "Ảnh và video",
     "declared": "Thông tin khách khai báo",
-    "cancelSection": "Huỷ yêu cầu"
+    "cancelSection": "Huỷ yêu cầu",
+    "list": {
+      "yourRequests": "Yêu cầu của bạn",
+      "newTrade": "Tạo yêu cầu Trade",
+      "newBuyback": "Gửi yêu cầu Thu mua",
+      "newShort": "+ Gửi yêu cầu mới",
+      "backToRequests": "← Xem lại yêu cầu đã gửi ({count})",
+      "emptyHint": "Bạn chưa có yêu cầu nào. Hãy gửi yêu cầu đầu tiên để shop định giá.",
+      "sendFirst": "+ Gửi yêu cầu ngay",
+      "actionShop": "Cần shop xử lý",
+      "actionYou": "Cần bạn xử lý",
+      "noMatch": "Không tìm thấy yêu cầu nào",
+      "noMatchHint": "Thử tìm kiếm bằng từ khóa hoặc bộ lọc khác.",
+      "clearFilter": "Xóa bộ lọc tìm kiếm",
+      "showing": "Hiển thị {from} - {to} / {total} yêu cầu",
+      "page": "Trang {page}/{pages}",
+      "prev": "← Trước",
+      "next": "Sau →",
+      "finalShort": "Chốt:",
+      "quoteShort": "Báo:",
+      "awaitingQuote": "Chờ định giá",
+      "kindTrade": "Trade",
+      "kindBuyback": "Thu mua",
+      "tracking": "Vận đơn {ref}",
+      "finalPrice": "Giá chốt",
+      "firstPrice": "Giá sơ bộ",
+      "files": "{count} tệp",
+      "customerMedia": "Ảnh và video của khách",
+      "customerMediaSub": "Các góc, chi tiết, phụ kiện và tình trạng hộp",
+      "customerMediaBadge": "Khách gửi",
+      "customerMediaEmpty": "Chưa có ảnh nào.",
+      "shopMedia": "Video mở hộp và ảnh kiểm hàng",
+      "shopMediaSub": "Do shop quay khi nhận và kiểm tra mô hình",
+      "shopMediaBadge": "Shop kiểm",
+      "shopMediaEmpty": "Shop chưa tải lên ảnh/video kiểm tra.",
+      "shopMediaLater": "Video mở hộp và ảnh kiểm tra sẽ có sau khi shop nhận được mô hình.",
+      "pickTitle": "Chọn một yêu cầu để xem chi tiết",
+      "pickHint": "Theo dõi đầy đủ tiến trình, ảnh kiểm hàng, thẩm định và lịch sử quyết định bên tay phải."
+    }
   },
   "pawn": {
     "title": "Cầm cố mô hình",
@@ -3424,7 +3462,24 @@
       "note": "Chênh lệch D = giá món shop − giá thu được duyệt. D > 0 bạn trả thêm; D < 0 shop trả lại sau khi Admin duyệt. Giá trị đổi hàng không tích điểm."
     },
     "revisePreliminary": "Sửa giá sơ bộ",
-    "reviseFinal": "Sửa giá chốt"
+    "reviseFinal": "Sửa giá chốt",
+    "compare": {
+      "title": "Đối chiếu khai báo và kiểm tra",
+      "sub": "Khách tự khai so với kết quả shop kiểm hiện vật",
+      "match": "Khớp khai báo",
+      "differs": "Chênh lệch · {count} lỗi mới",
+      "declared": "Khách khai báo",
+      "inspected": "Shop kiểm tra",
+      "issues": "{count} lỗi",
+      "newIssues": "Phát sinh thêm:",
+      "dropped": "Khai thừa bỏ qua:",
+      "deductionDiff": "Chênh lệch khấu trừ:",
+      "reviewRequest": "Khách yêu cầu kiểm tra lại:",
+      "inspectionNote": "Ghi chú kiểm hàng:",
+      "declaredCount": "Khách khai báo · {count} lỗi",
+      "showFormula": "Xem công thức định giá",
+      "hideFormula": "Ẩn công thức"
+    }
   },
   "address": {
     "masterDataUnavailable": "Không tải được danh mục địa chỉ. Vui lòng thử lại sau.",
@@ -5115,5 +5170,51 @@
       "rejected": "Từ chối",
       "reconciliation": "Cần đối soát"
     }
+  },
+  "serviceProgress": {
+    "title": "Tiến trình xử lý",
+    "ended": "Đã kết thúc",
+    "returning": "Đang hoàn trả",
+    "showLog": "Xem nhật ký",
+    "hideLog": "Ẩn nhật ký",
+    "lastUpdate": "Cập nhật gần nhất: {time}",
+    "agreedPrice": "Giá thỏa thuận: {amount}",
+    "amount": "Số tiền: {amount}",
+    "reference": "Mã vận đơn / tham chiếu: {ref}",
+    "steps": {
+      "submitted": {
+        "title": "Gửi yêu cầu",
+        "desc": "Khách gửi mô tả & ảnh"
+      },
+      "quoted": {
+        "title": "Báo giá sơ bộ",
+        "desc": "Shop thẩm định từ xa"
+      },
+      "awaiting_item": {
+        "title": "Gửi hàng về shop",
+        "desc": "Khách gửi hiện vật"
+      },
+      "inspecting": {
+        "title": "Shop kiểm định",
+        "desc": "Mở hộp & kiểm tra QC"
+      },
+      "awaiting_acceptance": {
+        "title": "Chốt giá cuối",
+        "desc": "Hai bên duyệt giá"
+      },
+      "completed": {
+        "title": "Chi trả & Hoàn tất",
+        "desc": "Tất toán giao dịch"
+      }
+    }
+  },
+  "serviceHistory": {
+    "all": "Tất cả",
+    "active": "Đang xử lý",
+    "actionNeeded": "Cần bạn duyệt",
+    "completed": "Hoàn tất",
+    "closed": "Đã đóng",
+    "search": "Tìm theo mã TM, tên mô hình, phiên bản...",
+    "clearSearch": "Xóa tìm kiếm"
   }
 }

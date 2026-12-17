@@ -285,3 +285,15 @@ Cần Bobby quyết:
 - Thu mua từ xa: khách chấp nhận giá thì được báo "Shop đang chuyển tiền cho bạn", nhưng hệ thống không hỏi số tài khoản nhận tiền của khách và admin không thấy tài khoản nào để chuyển. Muốn cho khách nhập tài khoản nhận tiền khi chấp nhận giá, hay shop tự liên hệ qua Zalo/điện thoại?
 - Khách gửi thêm video cho yêu cầu đã duyệt tổ hợp tình trạng thì tổ hợp quay về "Chờ thẩm định", admin phải duyệt lại trước khi báo giá. Giữ vậy (an toàn) hay chỉ cần duyệt lại khi tổ hợp đang chờ bằng chứng?
 - Trang thu mua bản tiếng Anh còn nhiều chữ tiếng Việt cứng (tab, bộ lọc, tiến trình, "Vận đơn", "Giá chốt"…). Sẽ dịch ở vòng sau.
+
+## Round 2n · Trang thu mua / trade bản tiếng Anh (17/12/2026)
+
+Xem /en/services/sell ở 390px: phần lớn trang (tab, bộ lọc, số trang, nhãn "Thu mua", "Chốt:", "Chờ định giá", tiến trình 6 bước, "Xem nhật ký", ảnh/video, khung đối chiếu khai báo và kiểm tra, "Xem công thức định giá") là tiếng Việt cứng.
+
+Đã sửa:
+- Thanh lọc yêu cầu và tiến trình dùng chung cho dịch vụ nay có vi/en.
+- Danh sách và chi tiết yêu cầu thu mua / trade, khung ảnh và video, khung đối chiếu khai báo và kiểm tra nay có vi/en. Bản tiếng Việt giữ nguyên chữ cũ (chỉ sửa "Bạn chưa có bản ghi nào trong hệ thống" thành "Bạn chưa có yêu cầu nào").
+
+Kiểm thử: type-check 0 lỗi; 91 bộ / 1155 test đạt; build OK; xem lại /vi và /en phía khách, /vi phía admin.
+
+Cần Bobby quyết: không có.
