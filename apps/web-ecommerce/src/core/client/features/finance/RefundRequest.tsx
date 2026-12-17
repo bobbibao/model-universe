@@ -73,7 +73,7 @@ export default function RefundRequest({
   if (maximum < 1) return null;
   return (
     <details className="rounded-xl border border-slate-200 p-4">
-      <summary className="cursor-pointer font-semibold">{t('title')}</summary>
+      <summary className="cursor-pointer font-semibold max-[640px]:-my-2.5 max-[640px]:py-2.5">{t('title')}</summary>
       <p className="mu-note mt-2">{t('intro')}</p>
       {done ? (
         <p role="status" className="mt-3 text-sm">
