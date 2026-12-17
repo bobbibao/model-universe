@@ -285,7 +285,7 @@ export default function ServiceHistoryHub() {
                     key={s.key}
                     type="button"
                     onClick={() => setServiceFilter(s.key as any)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all max-[640px]:min-h-10 max-[640px]:flex-1 ${
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all max-[640px]:min-h-11 max-[640px]:flex-1 ${
                       serviceFilter === s.key
                         ? 'bg-white text-slate-900 shadow-2xs dark:bg-boxdark dark:text-white'
                         : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
