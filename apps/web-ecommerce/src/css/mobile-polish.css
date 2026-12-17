@@ -217,3 +217,14 @@
     height: calc(100dvh - 74px - var(--mu-bottom-nav-h, 72px));
   }
 }
+
+/* Product tiles on phones (seen on the live shop page at 500px; worse at 360px): the condition badge and the
+   "Hết hàng" / sale badge kept one row in a space that ends 48px before the save heart, so with "2hand / 99%" they ran
+   under the heart. Let the second badge drop to a second row. */
+@media (max-width: 640px) {
+  .mu-shell .product-tile .mu-product-photo .product-tile-badges {
+    flex-wrap: wrap;
+    align-content: flex-start;
+    row-gap: 4px;
+  }
+}
