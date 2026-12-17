@@ -1122,3 +1122,15 @@
     font-size: 11px;
   }
 }
+
+/* While the phone keyboard is open, the fixed bottom layer (bottom menu, quick-contact button, assistant button, the
+   cart / product / buyback summary bars) is pinned to the layout viewport: on iPhone it floats up over the keyboard
+   as soon as the page scrolls, and on browsers that resize the page it sits right above the keyboard, covering the
+   field being typed in and the one below it. Like native apps, hide that layer while a text field has focus; it comes
+   back when typing ends. None of these bars holds a text field, and visibility keeps the layout from jumping. */
+@media (max-width: 640px) and (hover: none) and (pointer: coarse) {
+  body:has(:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='button'], [type='submit'], [type='color'], [readonly]), textarea:not([readonly])):focus)
+    :is(.mu-mobile-nav, .ch-fab, .agent-launcher, .qv-mobile-track, .cart-mobile-bar, .product-dock, .mu-floating-scrollbar) {
+    visibility: hidden;
+  }
+}
