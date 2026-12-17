@@ -20,6 +20,7 @@ import StockAdjustment from '../components/StockAdjustment';
 import useUnsavedChangesGuard from '@/shared/client/hooks/useUnsavedChangesGuard';
 import { locales } from '@/i18n/config';
 import { productPath } from '@/shared/slug';
+import { formatVND } from '@/shared/server/utils/utils';
 import {
   BasicInfoFields,
   DescriptionFields,
@@ -120,6 +121,9 @@ const ProductEdit = () => {
     [saved, values, mainImage, gallery],
   );
   const dirty = changes.length > 0;
+  const memberPrice = Number(values.pricingReferenceMemberVnd);
+  const unitCost = Number(values.importPrice);
+  const belowCost = memberPrice > 0 && unitCost > 0 && memberPrice < unitCost;
   const tabLabel = (tab: string) =>
     ({
       basics: t('basics'),
@@ -427,6 +431,12 @@ const ProductEdit = () => {
             <p>
               Lưu thay đổi của <strong>{product.name}</strong> ở: {changes.map(tabLabel).join(', ')}.
             </p>
+            {belowCost && (
+              <p className="mt-2 font-semibold text-danger">
+                Giá bán S {formatVND(memberPrice, 'vi')} thấp hơn giá vốn H {formatVND(unitCost, 'vi')}: mỗi chiếc lỗ{' '}
+                {formatVND(unitCost - memberPrice, 'vi')}.
+              </p>
+            )}
             {values.isArchived !== saved?.values.isArchived && (
               <p className="mt-2">
                 {values.isArchived ? 'Sản phẩm sẽ bị ẩn khỏi cửa hàng.' : 'Sản phẩm sẽ hiện lại trên cửa hàng.'}
