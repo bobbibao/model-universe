@@ -105,6 +105,7 @@ export default function CalendarPanel({
           </select>
           <input
             type="number"
+            inputMode="numeric"
             aria-label={t('year')}
             min={minDate?.getFullYear() ?? 1}
             max={maxDate?.getFullYear() ?? 9999}

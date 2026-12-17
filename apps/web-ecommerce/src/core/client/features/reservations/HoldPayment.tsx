@@ -78,6 +78,7 @@ export default function HoldPayment({ row, onUpdated }: { row: Reservation; onUp
             <input
               name="amountVnd"
               type="number"
+              inputMode="numeric"
               min="1"
               max={remaining}
               step="1"
