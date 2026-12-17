@@ -13,6 +13,7 @@ import { COPILOT_TOOLS, copilotRequest } from '@/shared/server/utils/CopilotTool
 import type { CopilotThread, ToolApprovalRequest, ToolDecision } from '@/shared/types/agent';
 import ActionView from '../components/ActionView';
 import { fieldLabel, formatDateTime, parseFieldValue, showFieldValue } from '../components/agentLabels';
+import { loadCopilotDraft, saveCopilotDraft } from '../utils/copilotDraft';
 
 const MEMORY_TOOLS = ['write_file', 'edit_file'];
 
@@ -184,7 +185,13 @@ const Chat = ({
   const t = useTranslations('adminCopilot');
   const messages = useRef<HTMLDivElement>(null),
     input = useRef<HTMLInputElement>(null);
-  const [draft, setDraft] = useState('');
+  const [draft, setDraftState] = useState('');
+  // Restored after mount (not in the initial state) so the server render and the first client render agree.
+  useEffect(() => setDraftState(loadCopilotDraft()), []);
+  const setDraft = useCallback((value: string) => {
+    setDraftState(value);
+    saveCopilotDraft(value);
+  }, []);
   const stream = useStream<{ messages: Message[] }>({
     apiUrl,
     apiKey: null,

@@ -377,6 +377,9 @@
   background: #abb3c3;
 }
 .finance-table-wrap {
+  /* The containing block of the screen-reader-only header labels (position: absolute): without it they escape the
+     scroll box and widen the whole page on a phone. */
+  position: relative;
   max-width: 100%;
   overflow-x: auto;
 }
