@@ -209,3 +209,11 @@
     padding-inline: 12px;
   }
 }
+
+/* Assistant page on phones: the chat panel was sized to the screen minus the header only, so its message box sat
+   under the bottom tab bar and had to be found by scrolling. Subtract the tab bar's height too. */
+@media (max-width: 640px) {
+  .agent-workspace {
+    height: calc(100dvh - 74px - var(--mu-bottom-nav-h, 72px));
+  }
+}
