@@ -84,14 +84,14 @@ export default function ServiceTimeline({
       </div>
 
       {/* Visual Stepper Bar */}
-      <div className="py-2.5 overflow-x-auto">
-        <div className="min-w-[560px] flex items-center justify-between relative px-2">
+      <div className="py-2.5 overflow-x-auto max-[640px]:overflow-visible">
+        <div className="min-w-[560px] flex items-center justify-between relative px-2 max-[640px]:grid max-[640px]:min-w-0 max-[640px]:grid-cols-3 max-[640px]:items-start max-[640px]:gap-x-2 max-[640px]:gap-y-3 max-[640px]:px-0">
           {/* Connector Line Background */}
-          <div className="absolute left-5 right-5 top-3.5 h-0.5 bg-slate-200 dark:bg-slate-700 -z-0" />
+          <div className="absolute left-5 right-5 top-3.5 h-0.5 bg-slate-200 dark:bg-slate-700 -z-0 max-[640px]:hidden" />
 
           {/* Active Connector Line Fill */}
           <div
-            className="absolute left-5 top-3.5 h-0.5 bg-emerald-500 transition-all duration-500 -z-0"
+            className="absolute left-5 top-3.5 h-0.5 bg-emerald-500 transition-all duration-500 -z-0 max-[640px]:hidden"
             style={{
               width: `${Math.min(100, Math.max(0, (currentStep / (BUYBACK_STEPS.length - 1)) * 96))}%`,
             }}
@@ -104,7 +104,7 @@ export default function ServiceTimeline({
             return (
               <div
                 key={step.key}
-                className="flex flex-col items-center text-center relative z-10 max-w-[88px]"
+                className="flex flex-col items-center text-center relative z-10 max-w-[88px] max-[640px]:max-w-none"
               >
                 {/* Node Circle */}
                 <div
@@ -143,11 +143,11 @@ export default function ServiceTimeline({
       {/* Events Activity Feed */}
       {events && events.length > 0 && (
         <div className="mt-2 border-t border-slate-100 pt-3 dark:border-strokedark">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between max-[640px]:flex-wrap max-[640px]:gap-x-3">
             <button
               type="button"
               onClick={() => setShowAllEvents(!showAllEvents)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 hover:underline dark:text-slate-400"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 hover:underline dark:text-slate-400 max-[640px]:min-h-11"
             >
               <span>{showAllEvents ? ts('hideLog') : ts('showLog')}</span>
               <span className="rounded-full bg-slate-100 px-1.5 py-0.2 text-[10px] text-slate-600 dark:bg-meta-4 dark:text-slate-300">
