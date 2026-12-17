@@ -69,9 +69,9 @@ const CheckoutForm = ({
               className="sm:col-span-2"
               {...field('address')}
             />
-            <TextField label={t('ward')} {...field('ward')} />
-            <TextField label={t('district')} {...field('district')} />
-            <TextField label={t('city')} className="sm:col-span-2" {...field('city')} />
+            <TextField label={t('ward')} autoComplete="address-level3" {...field('ward')} />
+            <TextField label={t('district')} autoComplete="address-level2" {...field('district')} />
+            <TextField label={t('city')} autoComplete="address-level1" className="sm:col-span-2" {...field('city')} />
           </>
         )}
         <TextField label={t('note')} placeholder={t('optional')} className="sm:col-span-2" {...field('note')} />
