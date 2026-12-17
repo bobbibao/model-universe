@@ -138,7 +138,7 @@ export default function ServiceSummary({
             {en ? 'Your request' : 'Tóm tắt yêu cầu'}
           </h3>
           <span>
-            {rows.length} {en ? 'models' : 'mô hình'}
+            {rows.length} {en ? (rows.length === 1 ? 'model' : 'models') : 'mô hình'}
           </span>
         </header>
         <ol className="qv-summary-steps" aria-label={en ? 'Request steps' : 'Các bước gửi yêu cầu'}>
@@ -176,7 +176,7 @@ export default function ServiceSummary({
                         {row.conditions.length
                           ? row.conditions.join(' · ')
                           : row.conditionCount
-                            ? `${row.conditionCount} ${en ? 'conditions' : 'mục tình trạng'}`
+                            ? `${row.conditionCount} ${en ? (row.conditionCount === 1 ? 'condition' : 'conditions') : 'mục tình trạng'}`
                             : en
                               ? 'No issues recorded'
                               : 'Không ghi nhận lỗi'}
@@ -289,8 +289,9 @@ export default function ServiceSummary({
         >
           <span>
             <strong>
-              {rows.length} {en ? 'models' : 'mô hình'}
-              {unpriced > 0 && ` · ${unpriced} ${en ? 'await quote' : 'chờ báo giá'}`}
+              {rows.length} {en ? (rows.length === 1 ? 'model' : 'models') : 'mô hình'}
+              {unpriced > 0 &&
+                ` · ${unpriced} ${en ? (unpriced === 1 ? 'awaits a quote' : 'await a quote') : 'chờ báo giá'}`}
             </strong>
             <small>
               {priced.length
