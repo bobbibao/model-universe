@@ -798,3 +798,11 @@
     min-height: 44px;
   }
 }
+
+/* Dialog footers on phones: the action buttons (for example "Hủy" + a long confirm label) sat in one row that could
+   not wrap, so at 360px a long label pushed the row past the dialog's edge. Let the buttons wrap to a second row. */
+@media (max-width: 640px) {
+  .admin-modal-overlay .admin-modal > div:last-child:not(:nth-child(2)) {
+    flex-wrap: wrap;
+  }
+}
