@@ -215,12 +215,12 @@ export default function ServiceMediaGallery({
             }}
           >
             {/* Top Toolbar */}
-            <div className="flex shrink-0 items-center justify-between border-b border-white/15 pb-3">
-              <div className="flex items-center gap-3">
-                <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-bold text-white shadow-xs">
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/15 pb-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="shrink-0 rounded-full bg-white/20 px-3 py-1 text-xs font-bold text-white shadow-xs">
                   {activeIndex! + 1} / {files.length}
                 </span>
-                <span className="truncate max-w-[200px] sm:max-w-md text-sm font-bold text-white">
+                <span className="min-w-0 truncate max-w-[200px] sm:max-w-md text-sm font-bold text-white">
                   {activeFile.originalName}
                 </span>
                 {badge && (
@@ -229,20 +229,22 @@ export default function ServiceMediaGallery({
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <a
                   href={`/api/evidence/${activeFile.id}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/25 shadow-xs"
+                  aria-label="Mở tab mới"
+                  title="Mở tab mới"
+                  className="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/25 shadow-xs max-[640px]:flex max-[640px]:h-11 max-[640px]:w-11 max-[640px]:items-center max-[640px]:justify-center max-[640px]:p-0 max-[640px]:text-base"
                 >
-                  Mở tab mới ↗
+                  <span className="max-[640px]:hidden">Mở tab mới </span>↗
                 </a>
                 <button
                   type="button"
                   onClick={handleClose}
                   aria-label="Đóng (Escape)"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 text-white font-bold transition-colors hover:bg-white/35 shadow-xs"
+                  className="flex h-8 w-8 max-[640px]:h-11 max-[640px]:w-11 items-center justify-center rounded-lg bg-white/20 text-white font-bold transition-colors hover:bg-white/35 shadow-xs"
                 >
                   ✕
                 </button>
