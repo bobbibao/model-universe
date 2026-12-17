@@ -31,7 +31,7 @@ export default function ServiceRequestPanel({
     <div ref={root} key={revision} className="service-request-panel" role="region" aria-label={t('requestTitle')}>
       <div className="service-request-panel-head">
         <h2>{t('requestTitle')}</h2>
-        <button type="button" className="text-sm underline" onClick={onClose}>
+        <button type="button" className="text-sm underline max-[640px]:min-h-11 max-[640px]:px-2" onClick={onClose}>
           {t('requestClose')}
         </button>
       </div>

@@ -299,7 +299,7 @@ const ProductDetail = ({ initialProduct }: { initialProduct?: ProductDetailType 
           <OfferPanel product={offer} />
           <ConditionPicker shopOwned={!product.partnerId} units={units} selected={unit} onSelect={chooseUnit} />
           {product.partnerId && (
-            <Link className="text-sm underline" href={`/sellers/${product.partnerId}`}>
+            <Link className="text-sm underline max-[640px]:inline-flex max-[640px]:min-h-11 max-[640px]:items-center" href={`/sellers/${product.partnerId}`}>
               {seller('view')}
             </Link>
           )}

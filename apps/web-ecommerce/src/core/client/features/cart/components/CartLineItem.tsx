@@ -90,7 +90,7 @@ const CartLineItem = ({ entry, memberPriced }: { entry: CartEntry; memberPriced:
           </div>
           {status === 'INSUFFICIENT_STOCK' && line && line.availableStock > 0 && (
             <button
-              className="text-sm font-medium text-brand-hover hover:underline"
+              className="text-sm font-medium text-brand-hover hover:underline max-[640px]:min-h-11"
               onClick={() => updateQuantity(item.productId, Math.min(item.quantity, line.availableStock))}
             >
               {t('reduce', { count: Math.min(item.quantity, line.availableStock) })}

@@ -218,7 +218,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
               <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">{t('inboxLoadError')}</p>
               <button
                 type="button"
-                className="mt-2 text-xs font-bold text-slate-900 underline dark:text-white"
+                className="mt-2 text-xs font-bold text-slate-900 underline dark:text-white max-[640px]:min-h-11 max-[640px]:px-3"
                 onClick={() => void load()}
               >
                 {common('retry')}

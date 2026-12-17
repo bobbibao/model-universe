@@ -91,7 +91,7 @@ export default function HoldPayment({ row, onUpdated }: { row: Reservation; onUp
         </form>
       )}
       <button
-        className="text-sm font-semibold underline"
+        className="text-sm font-semibold underline max-[640px]:min-h-11"
         disabled={busy}
         onClick={async () => {
           setBusy(true);
