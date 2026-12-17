@@ -389,7 +389,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
                   {href && (
                     <Link
                       href={href}
-                      className="text-xs font-bold text-slate-900 hover:underline dark:text-white"
+                      className="text-xs font-bold text-slate-900 hover:underline dark:text-white max-[640px]:inline-flex max-[640px]:min-h-11 max-[640px]:items-center"
                     >
                       {t('view')} ↗
                     </Link>
@@ -410,7 +410,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
                           setBusy(false);
                         }
                       }}
-                      className="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                      className="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white max-[640px]:min-h-11 max-[640px]:px-2"
                     >
                       {t('markRead')}
                     </button>
@@ -431,7 +431,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
               <div className="flex gap-2">
                 <button
                   type="button"
-                  className="rounded border border-slate-200 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-50 disabled:opacity-40 dark:border-strokedark dark:text-slate-300"
+                  className="rounded border border-slate-200 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-50 disabled:opacity-40 dark:border-strokedark dark:text-slate-300 max-[640px]:min-h-11 max-[640px]:px-4"
                   disabled={busy || offset === 0}
                   onClick={() => setOffset(Math.max(0, offset - 30))}
                 >
@@ -439,7 +439,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
                 </button>
                 <button
                   type="button"
-                  className="rounded border border-slate-200 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-50 disabled:opacity-40 dark:border-strokedark dark:text-slate-300"
+                  className="rounded border border-slate-200 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-50 disabled:opacity-40 dark:border-strokedark dark:text-slate-300 max-[640px]:min-h-11 max-[640px]:px-4"
                   disabled={busy || offset + 30 >= count}
                   onClick={() => setOffset(offset + 30)}
                 >
@@ -493,7 +493,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
                         setBusy(false);
                       }
                     }}
-                    className="flex-shrink-0 text-[11px] text-slate-500 hover:text-rose-600 hover:underline"
+                    className="flex-shrink-0 text-[11px] text-slate-500 hover:text-rose-600 hover:underline max-[640px]:min-h-11 max-[640px]:px-2 max-[640px]:text-xs"
                   >
                     {t('stopAlert')}
                   </button>
