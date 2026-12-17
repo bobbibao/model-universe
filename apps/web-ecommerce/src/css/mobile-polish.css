@@ -786,3 +786,15 @@
     min-height: 44px;
   }
 }
+
+/* Account hub: the 12px "All services ↗" heading link and the progress
+   "next tier" link were one text line tall on phones. account-hub.css is
+   imported by the page, so the .mu-shell prefix keeps these rules ahead. */
+@media (max-width: 640px) {
+  .mu-shell .account-section-heading > a,
+  .mu-shell .account-progress > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
