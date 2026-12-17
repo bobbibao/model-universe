@@ -31,3 +31,16 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Table paging (every admin list): the «, Trước, Sau, » buttons were about 32px tall and bunched at the right. On a
+   phone the summary takes its own line and the buttons share the full width at 44px. */
+@media (max-width: 640px) {
+  .admin-table-pagination > div {
+    width: 100%;
+  }
+  .admin-table-pagination button {
+    flex: 1 1 0;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
