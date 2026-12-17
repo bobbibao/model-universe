@@ -1,7 +1,7 @@
 'use client';
 
 import { lockPageScroll } from '@/shared/client/utils/scrollLock';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import AdminIcon from '@/components/Admin/AdminIcon';
 import { useTranslations } from 'next-intl';
@@ -61,6 +61,25 @@ export default function ServiceMediaGallery({
   const handleClose = useCallback(() => {
     setActiveIndex(null);
   }, []);
+
+  // Phones: a sideways swipe on the photo shows the next or previous file, as in a photo app. Swipes that start on a
+  // video are left to its own controls (seeking), and short or mostly vertical moves do nothing.
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    swipeStart.current = (e.target as HTMLElement).closest('video') ? null : { x: touch.clientX, y: touch.clientY };
+  };
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    const touch = e.changedTouches[0];
+    if (!start || !touch || files.length < 2) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx < 0) handleNext();
+    else handlePrev();
+  };
 
   useEffect(() => {
     if (activeIndex === null) return;
@@ -254,7 +273,11 @@ export default function ServiceMediaGallery({
             </div>
 
             {/* Central Media Viewer */}
-            <div className="relative flex flex-1 items-center justify-center overflow-hidden py-4">
+            <div
+              className="relative flex flex-1 items-center justify-center overflow-hidden py-4"
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+            >
               {/* Prev Button */}
               {files.length > 1 && (
                 <button
