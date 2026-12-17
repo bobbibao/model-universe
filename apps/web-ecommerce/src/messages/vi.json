@@ -1229,6 +1229,10 @@
       "need_more_evidence": "Cần bổ sung ảnh/video",
       "reinspection_requested": "Đang kiểm tra lại theo yêu cầu"
     },
+    "statusAdmin": {
+      "awaiting_item": "Chờ khách gửi mô hình",
+      "awaiting_acceptance": "Chờ khách quyết định giá cuối"
+    },
     "version": "Phiên bản yêu cầu {version}",
     "inspection": "Biên bản kiểm tra hiện vật",
     "preliminaryOffer": "Thẩm định sơ bộ",
@@ -1243,6 +1247,7 @@
     "acceptNote": "Kiểm tra giá cuối và toàn bộ tình trạng được điều chỉnh. Chấp nhận phiên bản này ghi nhận thỏa thuận; quyền sở hữu chỉ chuyển sau khi xác minh chi trả.",
     "accept": "Chấp nhận báo giá cuối này",
     "reject": "Từ chối giá và sắp xếp trả lại",
+    "rejectReason": "Lý do bạn không đồng ý giá cuối",
     "cancelRequest": "Hủy yêu cầu",
     "acceptReturn": "Chấp nhận điều kiện trả lại và chi phí",
     "inspect": "Ghi nhận kiểm tra hiện vật",
@@ -1371,6 +1376,7 @@
     "quote": "Đề xuất hoặc điều chỉnh thẩm định",
     "disposalChoice": "Quyền xử lý tài sản theo hợp đồng",
     "quoteNote": "Cần chính sách được duyệt. Thay đổi điều khoản trước giải ngân cần khách chấp nhận lại và xác minh thỏa thuận đã ký mới.",
+    "casePendingNote": "Hồ sơ này có tổ hợp tình trạng chưa duyệt. Duyệt tổ hợp và giá S ở mục “Đối chiếu tình trạng và duyệt S” trước khi đề xuất thẩm định.",
     "signatureVerified": "Tôi đã xác minh hai bên ký đúng thỏa thuận hiện tại và ảnh hợp đồng khớp điều khoản này.",
     "confirmContract": "Xác minh thỏa thuận hiện tại đã ký",
     "conditionMatches": "Tôi đã xác minh đúng tài sản và tình trạng khớp hợp đồng đã ký. Sai khác cần điều chỉnh điều khoản và chấp thuận trước khi giải ngân.",
@@ -1403,6 +1409,9 @@
       "disposed": "Đã ghi nhận xử lý theo hợp đồng",
       "DUE_GRACE": "Ân hạn 48 giờ",
       "OVERDUE_REVIEW": "Chờ xem xét quá hạn"
+    },
+    "statusAdmin": {
+      "quoted": "Chờ khách quyết định điều khoản"
     },
     "events": {
       "submitted": "Đã gửi yêu cầu",

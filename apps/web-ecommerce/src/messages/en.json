@@ -1229,6 +1229,10 @@
       "need_more_evidence": "More photos/video needed",
       "reinspection_requested": "Re-inspection requested"
     },
+    "statusAdmin": {
+      "awaiting_item": "Waiting for the customer to send the model",
+      "awaiting_acceptance": "Waiting for the customer to decide on the final price"
+    },
     "version": "Request version {version}",
     "inspection": "Physical inspection record",
     "preliminaryOffer": "Preliminary appraisal",
@@ -1243,6 +1247,7 @@
     "acceptNote": "Review the final amount and all revised condition details. Accepting this version records your agreement; ownership transfers only after verified payout.",
     "accept": "Accept this final quote",
     "reject": "Reject quote and arrange return",
+    "rejectReason": "Why you do not agree with the final price",
     "cancelRequest": "Cancel request",
     "acceptReturn": "Accept these return and cost terms",
     "inspect": "Record physical inspection",
@@ -1371,6 +1376,7 @@
     "quote": "Propose or revise appraisal terms",
     "disposalChoice": "Contractual disposal permission",
     "quoteNote": "A confirmed policy is required. Changing terms before disbursement requires new customer acceptance and a new verified signed agreement.",
+    "casePendingNote": "This contract has a condition combination that is not approved yet. Approve it and its price S under “Review / map conditions and approve S” before proposing terms.",
     "signatureVerified": "I verified both parties signed this exact current agreement and the scans match these terms.",
     "confirmContract": "Verify the signed current agreement",
     "conditionMatches": "I verified the exact asset and its condition match the signed agreement. Any mismatch requires revised terms and consent before disbursement.",
@@ -1403,6 +1409,9 @@
       "disposed": "Contractual disposal recorded",
       "DUE_GRACE": "48h grace",
       "OVERDUE_REVIEW": "Overdue review"
+    },
+    "statusAdmin": {
+      "quoted": "Waiting for the customer to decide on the terms"
     },
     "events": {
       "submitted": "Request submitted",

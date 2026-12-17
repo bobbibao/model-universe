@@ -82,3 +82,21 @@ Fixed:
 
 Notes:
 - Dữ liệu demo không có model family nào, nên ô "Chọn mô hình" ở trang dịch vụ luôn trống; chỉ thử được đường "Mẫu không có trong danh mục".
+
+## Round 2b — 2026-12-17 (thu mua trọn vòng, cầm cố)
+
+How: seeded a separate local database with model families (`yarn seed:condition-demo --database=mu_condition_demo`) and ran a second server on port 6051 (`DB_NAME=mu_condition_demo PORT=6051`). Approved the buyback policy there through /admin/commerce/policies (local data only).
+
+Tested end to end: khách gửi (mẫu trong danh mục) → admin báo giá sơ bộ → khách ghi vận đơn → admin nhận hàng → admin báo giá cuối có ảnh kiểm hàng → khách chấp nhận → admin ghi chi trả → khách thấy "Giao dịch đã hoàn tất". Cầm cố: khách gửi, admin mở hồ sơ, thử đề xuất điều khoản.
+
+Fixed:
+- Admin thấy trạng thái viết cho khách ("Chờ mô hình của bạn", "Chờ bạn quyết định giá cuối", cầm cố "Chờ bạn quyết định điều khoản"). Admin giờ thấy "Chờ khách ...".
+- Trang admin thu mua không cho biết khách là ai, dù bước tiếp theo bảo "Chuyển tiền cho khách". Giờ hiện tên, số điện thoại, email và link hồ sơ khách.
+- Form khách từ chối giá cuối dùng nhãn của admin ("Chi tiết tình trạng, thỏa thuận và quyết định") và nút xanh giống nút chấp nhận. Giờ có nhãn riêng và nút phụ.
+- Cầm cố admin: nút "Đề xuất hoặc điều chỉnh thẩm định" bị từ chối khi tổ hợp chưa duyệt; giờ tắt sẵn và ghi lý do.
+- Cầm cố khách chưa có hồ sơ: dòng "Hiển thị 1 - 0 / 0 hồ sơ" không còn hiện.
+
+Cần Bobby quyết (ghi thêm):
+- Shop chuyển tiền thu mua cho khách nhưng web không có chỗ để khách nhập tài khoản nhận tiền; nhân viên phải hỏi riêng. Có muốn thêm ô "tài khoản nhận tiền" không?
+- Trang khách thu mua hiện "Tiền lời của shop (B) 17% × S". Code ghi rõ là cố ý, nhưng nên xác nhận có muốn khách thấy lời của shop không.
+- Khi chính sách thu mua chưa được duyệt, admin vẫn báo giá được, nhưng khách bị chặn ở bước gửi hàng. Có thể chặn hoặc cảnh báo sớm từ phía admin.

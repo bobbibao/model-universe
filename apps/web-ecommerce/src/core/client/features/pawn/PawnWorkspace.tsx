@@ -39,6 +39,8 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
   const [contractUploads, setContractUploads] = useState<{ id: number; name: string }[]>([]),
     [product, setProduct] = useState<PickedProduct | null>(null);
   const root = admin ? '/admin/pawn' : '/pawn';
+  // "quoted" is worded to the customer ("Chờ bạn quyết định điều khoản"); staff see their own wording for it.
+  const statusLabel = (status: string) => t(admin && status === 'quoted' ? 'statusAdmin.quoted' : `status.${status}`);
   const chosenModel = Number(useSearchParams().get('mau')) || null;
   const load = useCallback(async () => {
     if (!user) return;
@@ -186,6 +188,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
     </button>
   );
   const terms = selected?.terms;
+  const casePending = !!selected?.conditionCase && selected.conditionCaseStatus !== 'resolved';
   const forecast = terms
     ? pawnInterest(terms.principalVnd, terms.policy, new Date(0), new Date(terms.termDays * PAWN_DAY_MS)).interestVnd
     : 0;
@@ -224,18 +227,20 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
           {!failed && !rows.length && <ServiceEmpty>{t('empty')}</ServiceEmpty>}
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(330px,380px)_minmax(0,1fr)]">
             <div className="space-y-3 lg:sticky lg:top-24">
-              {/* Summary & Page Info */}
-              <div className="flex items-center justify-between px-1 text-[11px] font-semibold text-slate-400">
-                <span>
-                  Hiển thị {(currentPage - 1) * PAGE_SIZE + 1} -{' '}
-                  {Math.min(currentPage * PAGE_SIZE, rows.length)} / {rows.length} hồ sơ
-                </span>
-                {totalPages > 1 && (
+              {/* Summary & Page Info (with no record the empty note above says it all; "1 - 0 / 0" read as a bug) */}
+              {rows.length > 0 && (
+                <div className="flex items-center justify-between px-1 text-[11px] font-semibold text-slate-400">
                   <span>
-                    Trang {currentPage}/{totalPages}
+                    Hiển thị {(currentPage - 1) * PAGE_SIZE + 1} - {Math.min(currentPage * PAGE_SIZE, rows.length)} /{' '}
+                    {rows.length} hồ sơ
                   </span>
-                )}
-              </div>
+                  {totalPages > 1 && (
+                    <span>
+                      Trang {currentPage}/{totalPages}
+                    </span>
+                  )}
+                </div>
+              )}
 
               {/* Compact Card List */}
               <div className="space-y-2">
@@ -266,7 +271,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                           Cầm cố
                         </span>
                       </div>
-                      <ServiceStatusBadge status={row.status} label={t(`status.${row.status}`)} size="sm" />
+                      <ServiceStatusBadge status={row.status} label={statusLabel(row.status)} size="sm" />
                     </div>
 
                     {/* Middle row: Model Name (single line, truncate) */}
@@ -277,7 +282,8 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                     {/* Bottom Row: Date / Model Code + Principal/Status */}
                     <div className="mt-1.5 pl-1 flex items-center justify-between text-[11px] text-slate-400">
                       <span className="truncate max-w-[170px]">
-                        {row.asset.modelCode ? `${row.asset.modelCode} · ` : ''}{new Date(row.createdAt).toLocaleDateString(locale)}
+                        {row.asset.modelCode ? `${row.asset.modelCode} · ` : ''}
+                        {new Date(row.createdAt).toLocaleDateString(locale)}
                       </span>
                       {row.terms?.principalVnd ? (
                         <div className="flex items-baseline gap-1 shrink-0 ml-2">
@@ -354,7 +360,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                       <span className="font-mono text-xs font-bold text-slate-700 bg-slate-100 dark:bg-meta-4 dark:text-slate-200 px-2.5 py-1 rounded-md">
                         #{selected.id}
                       </span>
-                      <ServiceStatusBadge status={selected.status} label={t(`status.${selected.status}`)} size="md" />
+                      <ServiceStatusBadge status={selected.status} label={statusLabel(selected.status)} size="md" />
                     </div>
                     {selected.terms?.principalVnd && (
                       <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
@@ -625,7 +631,15 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                         </select>
                       </label>
                       <p className="mu-note">{t('quoteNote')}</p>
-                      {button('quote')}
+                      {/* The server refuses terms while the condition combination waits for approval, so say so first. */}
+                      {casePending && (
+                        <p role="note" className="mu-note text-amber-700 dark:text-amber-300">
+                          {t('casePendingNote')}
+                        </p>
+                      )}
+                      <button className="mu-button" disabled={busy || casePending}>
+                        {t('quote')}
+                      </button>
                     </form>
                   )}
                 {admin && selected.status === 'accepted' && !!selected.contractEvidenceIds.length && (

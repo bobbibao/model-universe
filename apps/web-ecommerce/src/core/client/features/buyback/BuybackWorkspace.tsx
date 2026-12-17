@@ -22,6 +22,8 @@ import AdminIcon from '@/components/Admin/AdminIcon';
 
 // The buyback page (`sell`) and the trade page (`trade`) share the buyback request; a customer sees on each page only
 // its own requests (a trade request carries the shop item), an admin sees them all.
+const ADMIN_STATUS_WORDING = new Set(['awaiting_item', 'awaiting_acceptance']);
+
 export default function BuybackWorkspace({
   admin = false,
   mode = 'sell',
@@ -41,6 +43,9 @@ export default function BuybackWorkspace({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTab, setSelectedTab] = useState<ServiceFilterTab>('all');
   const root = admin ? '/admin/buyback' : '/buyback';
+  // Two statuses are worded to the customer ("Chờ mô hình của bạn"); staff see their own wording for them.
+  const statusLabel = (status: string) =>
+    t(admin && ADMIN_STATUS_WORDING.has(status) ? `statusAdmin.${status}` : `status.${status}`);
   const chosenModel = Number(useSearchParams().get('mau')) || null;
   const [activeViewTab, setActiveViewTab] = useState<'requests' | 'new_request'>(
     chosenModel ? 'new_request' : 'requests',
@@ -418,7 +423,7 @@ export default function BuybackWorkspace({
                                       {row.tradeProductId !== null ? 'Trade' : 'Thu mua'}
                                     </span>
                                   </div>
-                                  <ServiceStatusBadge status={row.status} label={t(`status.${row.status}`)} size="sm" />
+                                  <ServiceStatusBadge status={row.status} label={statusLabel(row.status)} size="sm" />
                                 </div>
 
                                 {/* Middle Row: Model Name (single line truncated) */}
@@ -512,7 +517,7 @@ export default function BuybackWorkspace({
                         <span>{selected.tradeProductId !== null ? 'Trade' : 'Thu mua'}</span>
                         <span aria-hidden>·</span>
                         <span>{new Date(selected.createdAt).toLocaleString(locale)}</span>
-                        <ServiceStatusBadge status={selected.status} label={t(`status.${selected.status}`)} size="sm" />
+                        <ServiceStatusBadge status={selected.status} label={statusLabel(selected.status)} size="sm" />
                       </div>
                       <h2 className="mt-1.5 text-lg font-semibold text-slate-900 dark:text-white">
                         {selected.asset.name}
@@ -526,6 +531,22 @@ export default function BuybackWorkspace({
                           .filter(Boolean)
                           .join(' · ')}
                       </p>
+                      {admin && selected.customer && (
+                        <p className="mt-1 flex flex-wrap gap-x-2 text-xs text-slate-600 dark:text-slate-300">
+                          <span>Khách:</span>
+                          <Link className="font-semibold underline" href={`/admin/customers/${selected.customer.id}`}>
+                            {selected.customer.name}
+                          </Link>
+                          {selected.customer.phone && (
+                            <a className="underline" href={`tel:${selected.customer.phone}`}>
+                              {selected.customer.phone}
+                            </a>
+                          )}
+                          <a className="break-all underline" href={`mailto:${selected.customer.email}`}>
+                            {selected.customer.email}
+                          </a>
+                        </p>
+                      )}
                     </div>
                     {(() => {
                       const offer = selected.finalOffer || selected.preliminaryOffer;
@@ -585,9 +606,15 @@ export default function BuybackWorkspace({
                               {t('accept')}
                             </button>
                           )}
+                          {/* The customer's own reason, worded to them, and a quieter button than "accept". */}
                           <form className="space-y-3" onSubmit={(event) => submitAction(event, 'reject')}>
-                            {detailsField}
-                            {button('reject')}
+                            <label className="mu-field">
+                              {t('rejectReason')}
+                              <textarea name="details" required maxLength={1500} />
+                            </label>
+                            <button className="mu-button-secondary" disabled={busy}>
+                              {t('reject')}
+                            </button>
                           </form>
                         </div>
                       )}

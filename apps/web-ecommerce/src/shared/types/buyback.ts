@@ -68,6 +68,8 @@ export interface BuybackRequest {
   conditionCaseStatus?: 'pending' | 'resolved' | 'needs_evidence' | 'rejected' | null;
   id: number;
   userId: number;
+  // Staff only: who sent the request, so they can reach them and pay them.
+  customer?: { id: number; name: string; email: string; phone: string | null } | null;
   status: BuybackStatus;
   version: number;
   asset: BuybackAsset;
