@@ -644,3 +644,16 @@
     padding-inline: 2px;
   }
 }
+
+/* Review form: the star buttons were 40px and the quick tags ("Đóng gói kỹ", "Đúng mô tả"...) ~29px pills. On phones
+   the stars reach 44px and the tags 40px with a little more space between them. */
+@media (max-width: 640px) {
+  .review-form-star {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .review-form-tag {
+    min-height: 40px;
+    padding-inline: 14px;
+  }
+}
