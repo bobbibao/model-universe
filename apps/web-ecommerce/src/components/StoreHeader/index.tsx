@@ -22,7 +22,25 @@ export default function StoreHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
+  const mobileNav = useRef<HTMLElement>(null);
   useEffect(() => setMenuOpen(false), [pathname]);
+  // Bars that float above the phone tab bar (cart total, product buy bar, contact button) read its real height, which
+  // grows with the iPhone home-indicator inset; on wider screens the tab bar is hidden and the height is 0.
+  useEffect(() => {
+    const nav = mobileNav.current;
+    if (!nav) return;
+    const root = document.documentElement;
+    const sync = () => root.style.setProperty('--mu-bottom-nav-h', `${nav.offsetHeight}px`);
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(nav);
+    window.addEventListener('resize', sync);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', sync);
+      root.style.removeProperty('--mu-bottom-nav-h');
+    };
+  }, []);
   useEffect(() => {
     if (!menuOpen) return;
     const escape = (event: KeyboardEvent) => {
@@ -149,7 +167,7 @@ export default function StoreHeader() {
           </nav>
         )}
       </header>
-      <nav className="mu-mobile-nav" aria-label={t('menu')}>
+      <nav ref={mobileNav} className="mu-mobile-nav" aria-label={t('menu')}>
         <Link href="/" aria-current={pathname === '/' ? 'page' : undefined}>
           <AdminIcon name="dashboard" size={20} />
           {t('home')}
