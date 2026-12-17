@@ -14,3 +14,20 @@
     white-space: nowrap;
   }
 }
+
+/* Stock page KPI tiles at 360px: the values (stock value in VND, unit counts) were kept on one line at 17px, so a
+   large amount ran out of its tile. Scale the type with the screen and let the "₫" drop to the next line if needed. */
+@media (max-width: 640px) {
+  .catalog-workspace .inventory-kpi-value {
+    font-size: min(17px, 4.4vw);
+    white-space: normal;
+  }
+}
+
+/* Stock page tables: each column wanted at least 300px, wider than a 360px phone's content area, so the page scrolled
+   sideways. Never ask for more than the available width. */
+@media (max-width: 640px) {
+  .inventory-tables {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
