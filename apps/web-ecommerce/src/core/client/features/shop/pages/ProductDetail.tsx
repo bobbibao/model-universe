@@ -363,8 +363,9 @@ const ProductDetail = ({ initialProduct }: { initialProduct?: ProductDetailType 
                 </div>
               )}
               {inStock ? (
-                <button type="button" onClick={addToCart} className="product-add-button">
-                  {t('addToCart')}
+                <button type="button" onClick={addToCart} className="product-add-button" aria-label={t('addToCart')}>
+                  <span className="product-add-label-long">{t('addToCart')}</span>
+                  <span className="product-add-label-short">{ux('addToCartShort')}</span>
                 </button>
               ) : (
                 <RestockAlert key={unit.id} productId={unit.id} className="product-detail-alert-btn" />
@@ -595,6 +596,7 @@ const ProductDetail = ({ initialProduct }: { initialProduct?: ProductDetailType 
           <button
             type="button"
             className="mu-button"
+            aria-label={inStock ? undefined : restockText('startAlert')}
             onClick={() => {
               document.getElementById('product-purchase')?.scrollIntoView({
                 behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',

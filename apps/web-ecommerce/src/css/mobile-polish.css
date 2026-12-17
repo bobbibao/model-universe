@@ -875,3 +875,21 @@
     display: inline;
   }
 }
+
+/* Product page purchase row on phones: quantity, "Thêm vào giỏ hàng" and the save heart share about 300px at 360px.
+   The full label (about 145px, kept on one line) left no room, so the quantity −/+ buttons had been squeezed to 32px.
+   Phones show the short label "Thêm vào giỏ" and get 40px −/+ buttons back; larger screens are unchanged. */
+.product-add-label-short {
+  display: none;
+}
+@media (max-width: 640px) {
+  .product-add-label-long {
+    display: none;
+  }
+  .product-add-label-short {
+    display: inline;
+  }
+  .product-purchase-actions .product-quantity button {
+    width: 40px;
+  }
+}
