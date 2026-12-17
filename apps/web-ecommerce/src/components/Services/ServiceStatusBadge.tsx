@@ -185,7 +185,7 @@ export default function ServiceStatusBadge({
 
   return (
     <span
-      className={`inline-flex items-center font-semibold rounded-full border shadow-2xs whitespace-nowrap transition-colors ${style.bg} ${style.text} ${style.border} ${sizeClasses} ${className}`}
+      className={`inline-flex items-center font-semibold rounded-full border shadow-2xs whitespace-nowrap transition-colors max-[640px]:max-w-full max-[640px]:whitespace-normal max-[640px]:text-left max-[640px]:leading-snug ${style.bg} ${style.text} ${style.border} ${sizeClasses} ${className}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${style.dot}`} aria-hidden="true" />
       <span>{displayText}</span>
