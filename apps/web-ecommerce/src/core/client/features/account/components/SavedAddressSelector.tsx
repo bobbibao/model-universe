@@ -22,6 +22,6 @@ export default function SavedAddressSelector({ onSelect }: { onSelect: (shipping
       if (row) onSelect(Object.fromEntries(Object.entries(row.shipping).map(([key, value]) => [key, value || ''])) as unknown as ShippingInfo);
       event.target.value = '';
     }}><option value="" disabled>{t('chooseAddress')}</option>{rows.map(row => <option key={row.id} value={row.id}>{row.label}</option>)}</select></label>}
-    <Link className="underline" href="/account/addresses">{t('manageAddresses')}</Link>
+    <Link className="underline max-[640px]:inline-flex max-[640px]:min-h-11 max-[640px]:items-center" href="/account/addresses">{t('manageAddresses')}</Link>
   </div>;
 }

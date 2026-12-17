@@ -189,7 +189,11 @@ export default function AddressBook({ embedded = false }: { embedded?: boolean }
       {failed && (
         <div role="alert" className="address-book-notice">
           <span>{t('addressLoadFailed')}</span>
-          <button className="underline" onClick={() => void load()} disabled={busy}>
+          <button
+            className="underline max-[640px]:inline-flex max-[640px]:min-h-11 max-[640px]:items-center"
+            onClick={() => void load()}
+            disabled={busy}
+          >
             {common('retry')}
           </button>
         </div>
