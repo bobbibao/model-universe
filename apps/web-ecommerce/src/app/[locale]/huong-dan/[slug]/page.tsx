@@ -48,11 +48,11 @@ export default async function GuidePage({ params }: Props) {
       />
       <article className="mx-auto max-w-3xl px-4 py-10 text-slate-800">
         <nav aria-label="Breadcrumb" className="mb-4 text-sm text-slate-500">
-          <Link href="/" className="hover:underline">
+          <Link href="/" className="hover:underline max-[640px]:-my-3 max-[640px]:inline-block max-[640px]:py-3">
             Trang chủ
           </Link>
           {' / '}
-          <Link href="/huong-dan" className="hover:underline">
+          <Link href="/huong-dan" className="hover:underline max-[640px]:-my-3 max-[640px]:inline-block max-[640px]:py-3">
             Hướng dẫn
           </Link>
         </nav>
