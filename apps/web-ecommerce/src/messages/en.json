@@ -1852,7 +1852,15 @@
     "changesSaved": "Changes saved. Status: {status}.",
     "actionSaved": "Updated. Status: {status}.",
     "seller": "Partner",
-    "sellerValueLimit": "up to {value} per listing"
+    "sellerValueLimit": "up to {value} per listing",
+    "limitsUsed": "Your limits: {used} of {count} listings in use. Each listing (price × quantity) can be up to {value}.",
+    "limits": "Your limits: up to {count} listings. Each listing (price × quantity) can be up to {value}.",
+    "valueLimit": "Price × quantity must not be more than {value}.",
+    "display": {
+      "includedAccessories": "Included accessories",
+      "defects": "Missing, damaged or repaired parts"
+    },
+    "shopNote": "The shop asks you to change"
   },
   "partnerGuarantee": {
     "title": "Seller guarantee",
@@ -1896,7 +1904,8 @@
     "accepted": "Terms accepted. Send the guarantee as shown below.",
     "saved": "Guarantee transaction saved.",
     "refundAfterHide": "Guarantee received. It can be refunded only once the listing is hidden.",
-    "withdrawn": "Unpaid guarantee terms withdrawn."
+    "withdrawn": "Unpaid guarantee terms withdrawn.",
+    "introAdmin": "The partner's deposit is kept apart from sales revenue and commission. Approving content and receiving the money do not put the item on sale by themselves."
   },
   "partnerBank": {
     "title": "Payout account and account closure",

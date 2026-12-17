@@ -26,7 +26,7 @@
   "PARTNER_PHOTOS_INVALID": "Use owned merchandise photos. A preowned collectible needs three distinct actual views and quantity one.",
   "PARTNER_CONDITION_REQUIRED": "Confirm the exact identity and complete condition disclosure.",
   "PARTNER_LISTING_INVALID": "Check model identity, price, quantity, category, condition and dispatch time.",
-  "PARTNER_LIMIT_EXCEEDED": "The reviewed seller listing or total-value limit has been exceeded.",
+  "PARTNER_LIMIT_EXCEEDED": "Over your seller limits: the listing count is used up, or one listing (price × quantity) is above the allowed value.",
   "PARTNER_VERIFICATION_REQUIRED": "An active verified seller account is required.",
   "PARTNER_STATE_CHANGED": "The listing changed. Refresh inventory and review its current version.",
   "PARTNER_REVIEW_REQUIRED": "Verify actual photos and the complete condition disclosure separately.",

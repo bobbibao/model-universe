@@ -228,6 +228,18 @@ export default function PartnerInventory({ admin = false }: { admin?: boolean })
             </p>
           )}
           {loaded && !admin && !eligible && <p className="mu-note mt-5">{t('verificationRequired')}</p>}
+          {/* The seller's reviewed limits, so a draft over them is caught before saving. */}
+          {loaded && eligible && profile.maxListings !== null && (
+            <p className="mu-note mt-5" role="note">
+              {count <= rows.length
+                ? t('limitsUsed', {
+                    used: rows.filter((row) => row.listingStatus !== 'hidden').length,
+                    count: profile.maxListings,
+                    value: money(profile.maxListingValueVnd || 0),
+                  })
+                : t('limits', { count: profile.maxListings, value: money(profile.maxListingValueVnd || 0) })}
+            </p>
+          )}
           <div className="partner-inventory-layout">
             <aside className="partner-inventory-queue" aria-label={t('inventory')}>
               <div className="partner-queue-heading">
@@ -322,6 +334,21 @@ export default function PartnerInventory({ admin = false }: { admin?: boolean })
                     {t('dispatch', { days: selected.dispatchDays })}
                   </p>
                   <p className="mu-note whitespace-pre-wrap">{selected.description}</p>
+                  {/* Put the shop's latest request where the seller looks first, not only in the history. */}
+                  {!admin &&
+                    ['rejected', 'hidden'].includes(selected.listingStatus) &&
+                    (() => {
+                      const reason = [...selected.events]
+                        .reverse()
+                        .find((event) => ['reject', 'hide'].includes(event.action) && typeof event.details.reason === 'string')
+                        ?.details.reason as string | undefined;
+                      return reason ? (
+                        <div className="rounded border border-amber-400/60 bg-amber-50 p-3 text-amber-900" role="note">
+                          <p className="text-sm font-semibold">{t('shopNote')}</p>
+                          <p className="mt-1 break-words">{reason}</p>
+                        </div>
+                      ) : null;
+                    })()}
                   <p className="mu-note">{t('reviewGate')}</p>
                   <dl className="mt-4 grid gap-3 sm:grid-cols-2">
                     {(['modelCode', 'scale', 'boxCondition'] as const).map((key) => (
@@ -340,7 +367,7 @@ export default function PartnerInventory({ admin = false }: { admin?: boolean })
                     </div>
                     {(['includedAccessories', 'defects'] as const).map((key) => (
                       <div key={key}>
-                        <dt className="text-sm font-semibold">{t(`fields.${key}`)}</dt>
+                        <dt className="text-sm font-semibold">{t(`display.${key}`)}</dt>
                         <dd className="mu-note whitespace-pre-wrap">{selected[key].join('\n') || t('noneDeclared')}</dd>
                       </div>
                     ))}
@@ -450,6 +477,9 @@ export default function PartnerInventory({ admin = false }: { admin?: boolean })
                       </label>
                     ))}
                   </div>
+                  {profile?.maxListingValueVnd ? (
+                    <p className="mu-note">{t('valueLimit', { value: money(profile.maxListingValueVnd) })}</p>
+                  ) : null}
                   {(['description', 'includedAccessories', 'defects'] as const).map((key) => (
                     <label key={key} className="mu-field">
                       {t(`fields.${key}`)}

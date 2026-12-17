@@ -98,7 +98,7 @@ export default function PartnerGuarantee({
           {common('refresh')}
         </button>
       </div>
-      <p className="mu-note">{t('intro')}</p>
+      <p className="mu-note">{t(admin ? 'introAdmin' : 'intro')}</p>
       {failed ? (
         <button className="mu-button-secondary" onClick={() => void load()}>
           {common('refresh')}

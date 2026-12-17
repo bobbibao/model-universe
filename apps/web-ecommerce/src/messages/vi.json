@@ -1787,7 +1787,7 @@
     "queueCount": "{count} sản phẩm của đối tác",
     "quantity": "{count} sản phẩm",
     "dispatch": "Gửi hàng trong {days} ngày",
-    "reviewGate": "Duyệt nội dung là bước riêng với công khai bán hàng. Cần xác nhận khoản bảo đảm và duyệt điều khoản thanh toán trước khi sản phẩm được bán.",
+    "reviewGate": "Duyệt nội dung chưa phải là mở bán. Sản phẩm chỉ được bán sau khi ký quỹ được xác nhận và điều khoản thanh toán được duyệt.",
     "noneDeclared": "Người bán khai báo không có",
     "listingForm": "Biểu mẫu hàng của đối tác",
     "reviewForm": "Biểu mẫu kiểm duyệt sản phẩm",
@@ -1852,7 +1852,15 @@
     "changesSaved": "Đã lưu thay đổi. Trạng thái: {status}.",
     "actionSaved": "Đã cập nhật. Trạng thái: {status}.",
     "seller": "Đối tác",
-    "sellerValueLimit": "giá tối đa {value}/tin"
+    "sellerValueLimit": "giá tối đa {value}/tin",
+    "limitsUsed": "Hạn mức của bạn: đang dùng {used}/{count} tin đăng. Mỗi tin (đơn giá × số lượng) tối đa {value}.",
+    "limits": "Hạn mức của bạn: tối đa {count} tin đăng. Mỗi tin (đơn giá × số lượng) tối đa {value}.",
+    "valueLimit": "Đơn giá × số lượng không được vượt {value}.",
+    "display": {
+      "includedAccessories": "Phụ kiện kèm theo",
+      "defects": "Phần thiếu, hư hỏng hoặc sửa chữa"
+    },
+    "shopNote": "Shop cần bạn chỉnh sửa"
   },
   "partnerGuarantee": {
     "title": "Ký quỹ đối tác",
@@ -1896,7 +1904,8 @@
     "accepted": "Đã chấp nhận điều khoản. Chuyển khoản ký quỹ theo hướng dẫn bên dưới.",
     "saved": "Đã lưu giao dịch ký quỹ.",
     "refundAfterHide": "Đã nhận ký quỹ. Chỉ hoàn ký quỹ sau khi sản phẩm đã được ẩn.",
-    "withdrawn": "Đã rút điều khoản ký quỹ chưa thanh toán."
+    "withdrawn": "Đã rút điều khoản ký quỹ chưa thanh toán.",
+    "introAdmin": "Tiền ký quỹ của đối tác được giữ riêng với doanh thu bán hàng và phí hoa hồng. Duyệt nội dung và nhận tiền không tự mở bán sản phẩm."
   },
   "partnerBank": {
     "title": "Tài khoản nhận tiền và đóng tài khoản",

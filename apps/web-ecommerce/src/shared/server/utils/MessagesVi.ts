@@ -465,7 +465,7 @@ const PAIRS: [string, string][] = [
   ['Complete the collectible identity and condition disclosure.', 'Khai báo đầy đủ thông tin mẫu và tình trạng.'],
   [
     'The entire listing value exceeds the reviewed seller limit.',
-    'Tổng giá trị tin đăng vượt hạn mức đã duyệt của người bán.',
+    'Giá trị tin đăng (đơn giá × số lượng) vượt hạn mức đã duyệt của người bán.',
   ],
   ['The reviewed active-listing limit has been reached.', 'Đã đạt giới hạn số tin đăng đang bán.'],
   ['A stable listing request identity is required.', 'Thiếu mã yêu cầu của tin đăng. Hãy thử lại.'],

@@ -320,3 +320,13 @@ Chạy trọn: khách gửi hồ sơ → shop yêu cầu bổ sung → khách s�
 - Khách: số tài khoản nhận tiền (cả tài khoản mới đang chờ duyệt) chỉ hiện 4 số cuối; admin vẫn thấy đủ để xác minh.
 - Đổi tài khoản nhận tiền: báo đã gửi, nhắc cần ảnh trước khi nút Gửi bật, nhãn lý do đúng khi đóng tài khoản, trạng thái báo việc đăng bán tạm dừng trong lúc chờ.
 - Test DB partners: migration giờ tạo sẵn chính sách tích điểm, nên kiểm "không tạo điều khoản marketplace" chỉ đếm chính sách marketplace (ý của test giữ nguyên).
+
+## Vòng 2q (17/12, đăng bán của đối tác, cả hai phía)
+Chạy: người bán tạo tin vượt hạn mức (bị chặn đúng) → tạo tin 2.500.000đ → gửi kiểm duyệt → shop duyệt nội dung; tin thứ hai → shop yêu cầu sửa → người bán thấy lý do.
+Đã sửa:
+- Người bán: trang kho hàng hiện hạn mức (số tin đang dùng / tối đa, giá trị mỗi tin = đơn giá × số lượng), và nhắc ngay dưới ô giá. Trước đây chỉ biết khi bị từ chối lúc lưu.
+- Thông báo lỗi vượt hạn mức nói đúng luật (giá trị một tin, không phải "tổng giá trị").
+- Người bán: lời shop yêu cầu chỉnh sửa / lý do ẩn tin hiện ngay đầu tin, không chỉ trong lịch sử.
+- Nhãn khi xem tin bỏ phần hướng dẫn nhập "(mỗi dòng một mục)"; câu giải thích dùng thống nhất "ký quỹ" thay cho "khoản bảo đảm".
+- Admin: phần ký quỹ không còn nói "tiền ký quỹ của bạn" với nhân viên.
+Chưa chạy được: bước ký quỹ và mở bán, vì dữ liệu demo chưa có chính sách đối tác bán hàng được phê duyệt (đây là quyết định về phí, tôi không tự phê duyệt). Test DB của luồng này vẫn qua.

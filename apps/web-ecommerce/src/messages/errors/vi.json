@@ -26,7 +26,7 @@
   "PARTNER_PHOTOS_INVALID": "Dùng ảnh sản phẩm của bạn. Mô hình đã qua sử dụng cần ba góc chụp thực tế khác nhau và số lượng một.",
   "PARTNER_CONDITION_REQUIRED": "Xác nhận đúng mẫu và khai báo đầy đủ tình trạng.",
   "PARTNER_LISTING_INVALID": "Kiểm tra mẫu, giá, số lượng, danh mục, tình trạng và thời gian gửi hàng.",
-  "PARTNER_LIMIT_EXCEEDED": "Đã vượt hạn mức số sản phẩm đăng bán hoặc tổng giá trị được duyệt.",
+  "PARTNER_LIMIT_EXCEEDED": "Vượt hạn mức đăng bán: đã đủ số tin được duyệt, hoặc giá trị một tin (đơn giá × số lượng) cao hơn mức cho phép.",
   "PARTNER_VERIFICATION_REQUIRED": "Cần tài khoản đối tác đã xác minh và đang hoạt động.",
   "PARTNER_STATE_CHANGED": "Thông tin đăng bán đã thay đổi. Làm mới kho hàng và kiểm tra phiên bản hiện tại.",
   "PARTNER_REVIEW_REQUIRED": "Xác nhận riêng ảnh thực tế và đầy đủ thông tin tình trạng.",
