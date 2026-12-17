@@ -99,7 +99,12 @@
   .mu-shell .ch-fab {
     bottom: calc(var(--mu-bottom-nav-h, calc(72px + env(safe-area-inset-bottom))) + 12px);
   }
+  /* Raised over the product buy bar only while that bar is on screen; otherwise it sat mid-screen over the page
+     (the offers row's count on the live product page). */
   .mu-shell .ch-fab.is-raised {
+    bottom: calc(var(--mu-bottom-nav-h, calc(72px + env(safe-area-inset-bottom))) + 12px);
+  }
+  .mu-shell:has(.product-dock) .ch-fab.is-raised {
     bottom: calc(var(--mu-bottom-nav-h, calc(72px + env(safe-area-inset-bottom))) + 96px);
   }
 }
