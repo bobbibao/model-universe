@@ -742,3 +742,22 @@
     content: '';
   }
 }
+
+/* Points-earned toast: its close "×" was a 28px button and the "See points" link one 12.5px line. Both get a hit area
+   of about 44px on phones without changing the toast's size. */
+@media (max-width: 640px) {
+  .points-reward-actions button,
+  .points-reward-actions a {
+    position: relative;
+  }
+  .points-reward-actions button::after {
+    position: absolute;
+    inset: -8px;
+    content: '';
+  }
+  .points-reward-actions a::after {
+    position: absolute;
+    inset: -14px -6px;
+    content: '';
+  }
+}
