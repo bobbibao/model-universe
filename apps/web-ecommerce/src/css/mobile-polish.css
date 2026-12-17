@@ -321,3 +321,12 @@
     box-shadow: 1px 0 0 var(--mu-line);
   }
 }
+
+/* Services page (seen live at 500px): the column that holds a service's steps aligns its children to the start, so
+   the action row shrinks to the width of its text and "Định giá thu mua" / "Hỏi qua Zalo" stop short of the card's
+   right edge, while the showroom buttons just below span the card. Let the action row span the column on phones. */
+@media (max-width: 640px) {
+  .mu-shell .svc-main .svc-actions {
+    align-self: stretch;
+  }
+}
