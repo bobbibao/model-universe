@@ -510,13 +510,8 @@
     content: '';
   }
   .mu-shell .cart-issues button,
-  .mu-shell .service-switcher a,
   .mu-shell .wishlist-card .wishlist-move {
     min-height: 44px;
-  }
-  .mu-shell .service-switcher a {
-    display: inline-flex;
-    align-items: center;
   }
 }
 
@@ -716,14 +711,12 @@
 @media (max-width: 640px) {
   .mu-shell .cc-status button,
   .mu-shell .service-condition-panel-heading button,
-  .mu-shell .service-condition-notice button,
-  .mu-shell .sb-link {
+  .mu-shell .service-condition-notice button {
     position: relative;
   }
   .mu-shell .cc-status button::after,
   .mu-shell .service-condition-panel-heading button::after,
-  .mu-shell .service-condition-notice button::after,
-  .mu-shell .sb-link::after {
+  .mu-shell .service-condition-notice button::after {
     position: absolute;
     inset: -14px -6px;
     content: '';
@@ -737,25 +730,6 @@
     position: relative;
   }
   .voucher-terms-link::after {
-    position: absolute;
-    inset: -14px -6px;
-    content: '';
-  }
-}
-
-/* Points-earned toast: its close "×" was a 28px button and the "See points" link one 12.5px line. Both get a hit area
-   of about 44px on phones without changing the toast's size. */
-@media (max-width: 640px) {
-  .points-reward-actions button,
-  .points-reward-actions a {
-    position: relative;
-  }
-  .points-reward-actions button::after {
-    position: absolute;
-    inset: -8px;
-    content: '';
-  }
-  .points-reward-actions a::after {
     position: absolute;
     inset: -14px -6px;
     content: '';
@@ -973,15 +947,6 @@
    chọn" buttons of the multi-select 36px and the search field's arrow button 34px. Bring them to 44px with 12–13px
    text; the two-column filter grid keeps its widths. */
 @media (max-width: 640px) {
-  .catalog-sidebar .catalog-grade-pills.catalog-grade-pills span {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    font-size: 12px;
-  }
-  .catalog-sidebar .catalog-filter-grid.catalog-filter-grid .mu-input {
-    min-height: 44px;
-  }
   .catalog-sidebar .catalog-price-inputs.catalog-price-inputs input {
     min-height: 44px;
     font-size: 13px;
@@ -1051,19 +1016,16 @@
   .voucher-action.voucher-action button,
   .product-rail-more.product-rail-more,
   .home-vouchers.home-vouchers > header a,
-  .cart-promotion-panel.cart-promotion-panel form button,
   .mu-shell .store-workspace .mu-button-secondary.mu-button-secondary,
   .product-description-toggle.product-description-toggle,
   .filter-multi.is-inline.is-inline .filter-multi-options > button,
-  .hold-apply-btn.hold-apply-btn,
   .tier-pass-bottom.tier-pass-bottom a,
   .review-sheet-back.review-sheet-back,
   .review-sheet-close.review-sheet-close {
     min-height: 44px;
   }
   .agent-panel-header.agent-panel-header > button,
-  .agent-panel-header.agent-panel-header > a,
-  .studio-showcase-info.studio-showcase-info a {
+  .agent-panel-header.agent-panel-header > a {
     width: 44px;
     height: 44px;
   }
