@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import Api from '@/core/client/api/Api';
 import { showToast } from '@/shared/client/utils/toast';
 import type { PartnerProfile } from '@/shared/types/partner';
+import { masked } from './maskAccount';
 
 export default function PartnerBankReview({ profile, admin, onChange }: {
   profile: PartnerProfile; admin: boolean; onChange: (profile: PartnerProfile) => void;
@@ -48,7 +49,7 @@ export default function PartnerBankReview({ profile, admin, onChange }: {
     <p className="mu-note">{t('intro')}</p>
     {pending && <div className="space-y-3 rounded-lg border border-store-muted/30 p-4" role="status">
       <strong>{t('pending')}</strong>
-      <p className="mu-note break-words">{pending.bank.bankName} · {admin || pending.bank.bankAccount.length <= 4 ? pending.bank.bankAccount : `•••• ${pending.bank.bankAccount.slice(-4)}`} · {pending.bank.accountHolder}</p>
+      <p className="mu-note break-words">{pending.bank.bankName} · {admin ? pending.bank.bankAccount : masked(pending.bank.bankAccount)} · {pending.bank.accountHolder}</p>
       <p className="mu-note break-words">{pending.reason}</p>
       {profile.bankEvidence?.map(file => <a key={file.id} className="block break-words underline" target="_blank" rel="noreferrer" href={`/api/evidence/${file.id}`}>{file.originalName}</a>)}
     </div>}

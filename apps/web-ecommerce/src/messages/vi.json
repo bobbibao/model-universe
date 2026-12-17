@@ -1800,7 +1800,9 @@
     "shopReasonChanges": "Shop cần bạn bổ sung",
     "shopReasonRejected": "Lý do shop chưa duyệt",
     "editWhilePending": "Sửa hồ sơ",
-    "editWhilePendingNote": "Cần sửa thông tin trước khi shop duyệt? Bạn có thể gửi lại hồ sơ đã sửa."
+    "editWhilePendingNote": "Cần sửa thông tin trước khi shop duyệt? Bạn có thể gửi lại hồ sơ đã sửa.",
+    "statusBankPending": "Đã xác minh danh tính · đang xác minh tài khoản nhận tiền mới",
+    "bankChangeCheck": "Tôi đã xác minh tài khoản nhận tiền mới thuộc người bán này."
   },
   "partnerListings": {
     "selectListing": "Chọn sản phẩm để kiểm duyệt",
@@ -2038,7 +2040,8 @@
       "voucher_expiring": "Voucher của bạn sắp hết hạn!",
       "order_shipment_exception": "Đơn hàng gặp sự cố vận chuyển",
       "order_cancel_rejected": "Yêu cầu huỷ đơn chưa được chấp nhận",
-      "order_cancelled": "Đơn hàng đã được huỷ"
+      "order_cancelled": "Đơn hàng đã được huỷ",
+      "partner_update": "Cập nhật hồ sơ đối tác"
     },
     "amounts": {
       "amountVnd": "Số tiền: {amount}",
@@ -2059,7 +2062,8 @@
         "reservation": "Giữ mô hình",
         "order": "Đơn hàng",
         "restock": "Tồn kho",
-        "other": "Thông báo"
+        "other": "Thông báo",
+        "partner": "Đối tác"
       },
       "signInNote": "Vui lòng đăng nhập để xem thông báo cá nhân của bạn.",
       "unreadCount": "{count} chưa đọc",
@@ -2077,7 +2081,18 @@
       "voucherExpires": "Hạn chót sử dụng: {time}",
       "heldUntil": "Giữ đến: {time}",
       "payBy": "Hạn thanh toán: {time}",
-      "restockNote": "Thông báo khi sản phẩm có hàng lại"
+      "restockNote": "Thông báo khi sản phẩm có hàng lại",
+      "partnerActions": {
+        "verify": "Hồ sơ đã được duyệt. Bạn có thể đăng bán.",
+        "request_changes": "Shop cần bạn bổ sung hồ sơ.",
+        "reject": "Hồ sơ chưa được duyệt.",
+        "restrict": "Hạn mức bán của gian hàng đã thay đổi.",
+        "suspend": "Gian hàng tạm ngừng bán.",
+        "restore": "Gian hàng đã được bán lại bình thường.",
+        "close": "Hồ sơ đã đóng.",
+        "verify_bank_change": "Shop đã xác minh tài khoản nhận tiền mới. Bạn có thể đăng bán lại.",
+        "reject_bank_change": "Shop chưa đổi tài khoản nhận tiền. Tài khoản cũ vẫn được dùng."
+      }
     }
   },
   "accountHub": {

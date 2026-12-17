@@ -13,6 +13,8 @@ import { Op, col, fn, literal, where as sequelizeWhere, type WhereOptions } from
 import EvidenceService from './EvidenceService';
 import HttpError from '../../../shared/server/utils/HttpError';
 import NotificationDispatchService from './NotificationDispatchService';
+import { renderServiceNoticeEmail } from './mail/EmailTemplate';
+import { shopPublicUrl } from './marketing/platforms';
 import { adminPageUrl } from './delivery/Messages';
 import type { PartnerApplication, PartnerStatus } from '../../../shared/types/partner';
 
@@ -61,6 +63,22 @@ const positive = (value: unknown, max: number) => {
   if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > max)
     throw HttpError.badRequest('Enter a positive whole-number limit within the supported range.');
   return Number(value);
+};
+
+// Staff write the reason as plain text; the email is HTML.
+const escapeHtml = (value: string) =>
+  value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+const PARTNER_DECISION_TITLES: Record<string, string> = {
+  verify: 'Hồ sơ đối tác đã được duyệt',
+  request_changes: 'Shop cần bạn bổ sung hồ sơ đối tác',
+  reject: 'Hồ sơ đối tác chưa được duyệt',
+  restrict: 'Hạn mức bán của gian hàng đã thay đổi',
+  suspend: 'Gian hàng tạm ngừng bán',
+  restore: 'Gian hàng đã được bán lại bình thường',
+  close: 'Hồ sơ đối tác đã đóng',
+  verify_bank_change: 'Đã xác minh tài khoản nhận tiền mới',
+  reject_bank_change: 'Chưa đổi được tài khoản nhận tiền',
 };
 
 export default class PartnerService {
@@ -275,6 +293,7 @@ export default class PartnerService {
           pendingBankChange: null, version: row.version + 1,
         }, { transaction });
         await this.event(row, actorUserId, String(body.action), { reason, bank: pending.bank, evidenceIds: pending.evidenceIds }, transaction);
+        await this.notifySeller(row, String(body.action), reason, transaction);
         return;
       }
       if (!admin) {
@@ -365,8 +384,36 @@ export default class PartnerService {
         },
         transaction,
       );
+      await this.notifySeller(row, action, reason, transaction);
     });
     return this.detail(id, actorUserId, admin);
+  }
+
+  // Every staff decision reaches the seller's inbox and mail, so nobody has to keep reopening the partner page.
+  private async notifySeller(row: PartnerProfileModel, action: string, reason: string, transaction: Transaction) {
+    const title = PARTNER_DECISION_TITLES[action];
+    if (!title) return;
+    await new NotificationDispatchService().notifyCustomer(
+      {
+        userId: row.userId,
+        kind: 'partner_update',
+        entityId: row.id,
+        dedupeKey: `partner:${row.id}:${row.version}:${action}`,
+        details: { action, status: row.status, reason, partnerId: row.id },
+        email: {
+          subject: `${title} · #${row.id}`,
+          body: renderServiceNoticeEmail({
+            badge: 'Đối tác bán hàng',
+            title: `${title} · #${row.id}`,
+            subtitle: `Cập nhật hồ sơ đối tác #${row.id}.`,
+            message: `${title}. Lý do từ shop: ${escapeHtml(reason)}`,
+            details: [{ label: 'Mã hồ sơ', value: `#${row.id}`, isHighlight: true }],
+            actionButton: { text: 'Xem hồ sơ đối tác', url: `${shopPublicUrl()}/vi/services/partner` },
+          }),
+        },
+      },
+      transaction,
+    );
   }
 
   // Lock the profile first (the caller already holds it), then its merchandise in stable order.

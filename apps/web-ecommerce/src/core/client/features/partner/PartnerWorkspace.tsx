@@ -9,6 +9,7 @@ import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import { showToast } from '@/shared/client/utils/toast';
 import type { PartnerApplication, PartnerProfile } from '@/shared/types/partner';
 import PartnerBankReview from './PartnerBankReview';
+import { masked } from './maskAccount';
 
 const FIELDS: (keyof PartnerApplication)[] = [
   'legalName',
@@ -26,8 +27,6 @@ const AUTOCOMPLETE: Partial<Record<keyof PartnerApplication, string>> = {
   pickupAddress: 'street-address',
   accountHolder: 'cc-name',
 };
-// Show only the last four digits of the payout account in the read-only summary.
-const masked = (value: string) => (value.length > 4 ? `•••• ${value.slice(-4)}` : value);
 // The seller's own application. Staff review lives in AdminPartnerDirectory.
 export default function PartnerWorkspace() {
   const t = useTranslations('partner'),
@@ -151,7 +150,7 @@ export default function PartnerWorkspace() {
           {selected && (
             <article className="mu-panel p-6">
               <p className="mu-eyebrow">
-                #{selected.id} · {t(`statuses.${selected.status}`)}
+                #{selected.id} · {selected.pendingBankChange && selected.status === 'verified' ? t('statusBankPending') : t(`statuses.${selected.status}`)}
               </p>
               <h2 className="mu-heading mt-2 text-2xl">{selected.application.displayName}</h2>
               <p className="mt-3 font-semibold">{selected.pendingBankChange ? t('nextStep.bankPending') : t(`nextStep.${selected.status}`)}</p>

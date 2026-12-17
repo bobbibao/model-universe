@@ -41,6 +41,7 @@ const KNOWN_KINDS = [
   'refund_update',
   'reservation_update',
   'pawn_update',
+  'partner_update',
   'buyback_condition_case',
   'pawn_condition_case',
 ];
@@ -100,7 +101,8 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
         return (
           row.kind.startsWith('buyback_') ||
           row.kind.startsWith('pawn_') ||
-          row.kind.startsWith('reservation_')
+          row.kind.startsWith('reservation_') ||
+          row.kind === 'partner_update'
         );
       }
       if (activeCategory === 'orders') {
@@ -136,6 +138,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
     if (kind.startsWith('reservation_')) return t('inboxUi.categories.reservation');
     if (kind.startsWith('order_')) return t('inboxUi.categories.order');
     if (kind === 'restock') return t('inboxUi.categories.restock');
+    if (kind === 'partner_update') return t('inboxUi.categories.partner');
     return t('inboxUi.categories.other');
   };
 
@@ -286,7 +289,9 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
                         ? '/services/sell'
                         : row.kind === 'voucher_expiring'
                           ? '/cart'
-                          : null;
+                          : row.kind === 'partner_update'
+                            ? '/services/partner'
+                            : null;
 
             // The refund's state in the reader's language; a payout the bank refused is not a rejected request.
             const refundStatus =
@@ -364,6 +369,10 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
                   ))}
 
                   {refundStatus && <p className="text-slate-500 dark:text-slate-400">{refundStatus}</p>}
+
+                  {row.kind === 'partner_update' && t.has(`inboxUi.partnerActions.${String(row.details.action)}`) && (
+                    <p className="text-slate-800 dark:text-slate-200">{t(`inboxUi.partnerActions.${String(row.details.action)}`)}</p>
+                  )}
 
                   {['reason', 'request', 'address', 'description'].map((key) =>
                     typeof row.details[key] === 'string' &&

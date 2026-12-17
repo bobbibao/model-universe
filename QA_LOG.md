@@ -436,3 +436,16 @@ Cần Bobby quyết: không có mới.
 Rà /en/services/sell (390px, tài khoản khách): không còn chữ Việt cứng ngoài dữ liệu đã lưu (tên sản phẩm, ghi chú kiểm hàng, nhãn lưu trong yêu cầu cũ). Không tràn ngang.
 
 Cần Bobby quyết: không có mới.
+
+## Vòng 3a · Đối tác: đổi tài khoản nhận tiền (khách và admin), 17/12
+
+Luồng đã chạy trên demo 6050 ở 390px: người bán gửi yêu cầu đổi sang Techcombank kèm ảnh → admin xác minh → người bán gửi yêu cầu đổi tiếp sang MB Bank → admin từ chối. Không tràn ngang ở cả hai phía.
+
+Đã sửa:
+- Trong lúc chờ xác minh tài khoản mới, trang đối tác của người bán và khung hồ sơ bên admin vẫn ghi "Đã xác minh danh tính và ngân hàng" → nay ghi "Đã xác minh danh tính · đang xác minh tài khoản nhận tiền mới".
+- Ô xác nhận của admin khi duyệt tài khoản mới ghi "tài khoản ngân hàng hiện tại" → nay ghi "tài khoản nhận tiền mới".
+- Sau khi admin lưu quyết định, ô xác nhận cũ vẫn hiện dù đã hết thao tác đó → quyết định được xoá sau mỗi lần lưu.
+- Người bán không nhận được thông báo nào khi shop duyệt, yêu cầu bổ sung, từ chối, giới hạn, tạm ngừng hay xử lý đổi tài khoản → nay có thông báo "Cập nhật hồ sơ đối tác" trong hộp thư (vi/en, nhóm "Đối tác", dẫn về trang đối tác, kèm lý do của shop) và một email. Lý do được thoát HTML trong email. Có thêm kiểm thử DB.
+- Số tài khoản gõ có dấu cách ("0333 222 111") bị che thành "•••• 111" → nay che theo 4 số cuối ("•••• 2111").
+
+Cần Bobby quyết: không có mới.

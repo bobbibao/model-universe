@@ -6,6 +6,7 @@ import UserModel from '../../src/core/server/database/internal/models/User.Model
 import EvidenceModel from '../../src/core/server/database/client/models/Evidence.Model';
 import PartnerProfileModel from '../../src/core/server/database/client/models/PartnerProfile.Model';
 import PartnerEventModel from '../../src/core/server/database/client/models/PartnerEvent.Model';
+import CommerceNotificationModel from '../../src/core/server/database/client/models/CommerceNotification.Model';
 import CommercePolicyModel from '../../src/core/server/database/client/models/CommercePolicy.Model';
 import ProductModel from '../../src/core/server/database/client/models/Product.Model';
 import CouponModel from '../../src/core/server/database/client/models/Coupon.Model';
@@ -281,6 +282,12 @@ describe('private partner onboarding and staff verification', () => {
     expect(row.pendingBankChange).toBeNull();
     expect(row.bankEvidence).toEqual([]);
     expect(await EvidenceModel.count({ where: { id: proof.id, entityId: row.id } })).toBe(1);
+    // The seller hears about the decision in their own inbox, once, with the staff reason.
+    const notices = await CommerceNotificationModel.findAll({ where: { userId: row.userId, kind: 'partner_update', entityId: row.id } });
+    expect(notices.map((notice) => notice.details.action)).toContain('verify_bank_change');
+    expect(notices.find((notice) => notice.details.action === 'verify_bank_change')?.details.reason).toBe(
+      'Fixture-only new account and matching holder verified',
+    );
   });
 
   it('blocks closure and bank revision while accepted guarantees remain unresolved, then hides inventory without erasing it', async () => {

@@ -1800,7 +1800,9 @@
     "shopReasonChanges": "The shop needs",
     "shopReasonRejected": "Why the shop did not approve it",
     "editWhilePending": "Edit application",
-    "editWhilePendingNote": "Need to change something before the shop reviews it? You can send an updated application."
+    "editWhilePendingNote": "Need to change something before the shop reviews it? You can send an updated application.",
+    "statusBankPending": "Identity verified · new payout account being checked",
+    "bankChangeCheck": "I have verified that the new payout account belongs to this seller."
   },
   "partnerListings": {
     "selectListing": "Select a listing to review",
@@ -2038,7 +2040,8 @@
       "voucher_expiring": "Your voucher expires soon!",
       "order_shipment_exception": "Delivery incident",
       "order_cancel_rejected": "Cancellation request declined",
-      "order_cancelled": "Order cancelled"
+      "order_cancelled": "Order cancelled",
+      "partner_update": "Seller profile update"
     },
     "amounts": {
       "amountVnd": "Amount: {amount}",
@@ -2059,7 +2062,8 @@
         "reservation": "Holds",
         "order": "Orders",
         "restock": "Restock",
-        "other": "Notice"
+        "other": "Notice",
+        "partner": "Seller"
       },
       "signInNote": "Please sign in to see your personal notifications.",
       "unreadCount": "{count} unread",
@@ -2077,7 +2081,18 @@
       "voucherExpires": "Use by: {time}",
       "heldUntil": "Held until: {time}",
       "payBy": "Pay by: {time}",
-      "restockNote": "Alerts when a model is back in stock"
+      "restockNote": "Alerts when a model is back in stock",
+      "partnerActions": {
+        "verify": "Your profile is approved. You can list models for sale.",
+        "request_changes": "The shop needs more details on your profile.",
+        "reject": "Your profile was not approved.",
+        "restrict": "Your shop selling limits have changed.",
+        "suspend": "Your shop is paused from selling.",
+        "restore": "Your shop can sell again as normal.",
+        "close": "Your profile is closed.",
+        "verify_bank_change": "The shop verified your new payout account. You can list again.",
+        "reject_bank_change": "The shop did not change your payout account. Your old account is still used."
+      }
     }
   },
   "accountHub": {

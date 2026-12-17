@@ -344,7 +344,7 @@ function PartnerReviewDrawer({
     new Intl.NumberFormat(locale, { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(value);
   const dateTime = (value: string | null) => (value ? new Date(value).toLocaleString(locale) : p('unverified'));
 
-  useEffect(() => setAction(''), [profile.id, profile.status]);
+  useEffect(() => setAction(''), [profile.id, profile.status, profile.version]);
   useEffect(() => {
     panel.current?.focus();
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
@@ -436,7 +436,7 @@ function PartnerReviewDrawer({
         <div className="partner-admin-drawer-body">
           <div className="partner-admin-status-line">
             <PartnerStatusBadge status={profile.status} />
-            <span>{p(`statuses.${profile.status}`)}</span>
+            <span>{profile.pendingBankChange && profile.status === 'verified' ? p('statusBankPending') : p(`statuses.${profile.status}`)}</span>
           </div>
           <p className="partner-admin-note">{p('verificationNote')}</p>
 
@@ -555,7 +555,7 @@ function PartnerReviewDrawer({
                     )}
                     <label className="flex items-start gap-3">
                       <input type="checkbox" name="bankVerified" required className="mt-1" />
-                      {p('bankCheck')}
+                      {p(action === 'verify_bank_change' ? 'bankChangeCheck' : 'bankCheck')}
                     </label>
                   </div>
                 )}
