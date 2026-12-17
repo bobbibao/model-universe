@@ -835,3 +835,13 @@
     min-height: 44px;
   }
 }
+
+/* Hold dialog on phones: the "retry" button in the red error line was one text line tall. hold-dialog.css is
+   imported by the component and may load later, so the doubled class keeps this rule ahead. */
+@media (max-width: 640px) {
+  .hold-alert.hold-alert button {
+    min-height: 44px;
+    padding-inline: 4px;
+    flex-shrink: 0;
+  }
+}
