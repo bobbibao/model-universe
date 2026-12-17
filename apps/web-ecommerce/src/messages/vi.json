@@ -1294,6 +1294,13 @@
     "backToValuation": "Quay lại định giá nhanh",
     "tradeTitle": "Trade (đổi mô hình)",
     "tradeEmpty": "Các yêu cầu đổi hàng của bạn sẽ xuất hiện tại đây.",
+    "yourRequests": "Yêu cầu của bạn",
+    "newTradeTab": "Tạo yêu cầu Trade",
+    "newBuybackTab": "Gửi yêu cầu Thu mua",
+    "sendAnother": "+ Gửi yêu cầu mới",
+    "seeSent": "← Xem lại yêu cầu đã gửi ({count})",
+    "emptyHint": "Bạn chưa có bản ghi nào trong hệ thống. Hãy gửi yêu cầu đầu tiên để shop định giá ngay.",
+    "sendFirst": "+ Gửi yêu cầu ngay",
     "requestTitle": "Thông tin mô hình gửi shop",
     "requestClose": "Đóng",
     "next": {

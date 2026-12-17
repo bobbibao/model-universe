@@ -1294,6 +1294,13 @@
     "backToValuation": "Back to the quick valuation",
     "tradeTitle": "Trade a model kit",
     "tradeEmpty": "Your trade requests will appear here.",
+    "yourRequests": "Your requests",
+    "newTradeTab": "New trade request",
+    "newBuybackTab": "New buyback request",
+    "sendAnother": "+ New request",
+    "seeSent": "← See sent requests ({count})",
+    "emptyHint": "Nothing here yet. Send your first request and the shop will price it.",
+    "sendFirst": "+ Send a request",
     "requestTitle": "Your model for the shop",
     "requestClose": "Close",
     "next": {

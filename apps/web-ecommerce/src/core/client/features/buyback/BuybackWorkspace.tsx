@@ -239,7 +239,7 @@ export default function BuybackWorkspace({
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
-                  <span>Yêu cầu của bạn</span>
+                  <span>{t('yourRequests')}</span>
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
                       activeViewTab === 'requests'
@@ -260,7 +260,7 @@ export default function BuybackWorkspace({
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
-                  <span>{mode === 'trade' ? 'Tạo yêu cầu Trade' : 'Gửi yêu cầu Thu mua'}</span>
+                  <span>{t(mode === 'trade' ? 'newTradeTab' : 'newBuybackTab')}</span>
                 </button>
               </div>
 
@@ -270,7 +270,7 @@ export default function BuybackWorkspace({
                   onClick={() => setActiveViewTab('new_request')}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-slate-900 transition-colors"
                 >
-                  <span>+ Gửi yêu cầu mới</span>
+                  <span>{t('sendAnother')}</span>
                 </button>
               ) : rows.length > 0 ? (
                 <button
@@ -278,7 +278,7 @@ export default function BuybackWorkspace({
                   onClick={() => setActiveViewTab('requests')}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 hover:underline dark:text-slate-400"
                 >
-                  <span>← Xem lại yêu cầu đã gửi ({rows.length})</span>
+                  <span>{t('seeSent', { count: rows.length })}</span>
                 </button>
               ) : null}
             </div>
@@ -329,16 +329,16 @@ export default function BuybackWorkspace({
                   <h3 className="text-base font-bold text-slate-800 dark:text-white">
                     {t(mode === 'trade' && !admin ? 'tradeEmpty' : 'empty')}
                   </h3>
-                  <p className="mx-auto mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">
-                    Bạn chưa có bản ghi nào trong hệ thống. Hãy gửi yêu cầu đầu tiên để shop định giá ngay.
-                  </p>
+                  {!admin && (
+                    <p className="mx-auto mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">{t('emptyHint')}</p>
+                  )}
                   {!admin && (
                     <button
                       type="button"
                       onClick={() => setActiveViewTab('new_request')}
                       className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-slate-900"
                     >
-                      <span>+ Gửi yêu cầu ngay</span>
+                      <span>{t('sendFirst')}</span>
                     </button>
                   )}
                 </div>
