@@ -845,3 +845,18 @@
     flex-shrink: 0;
   }
 }
+
+/* Contact page topic links on phones ("Chat on Zalo →", "Track my order →", the support email): each was one 14px
+   text line tall, and "break-all" could split a word mid-letter when the line wrapped. Give them a 44px row and only
+   break inside a word when it cannot fit (the long email). contact.css is imported by the page, hence .mu-shell. */
+@media (max-width: 640px) {
+  .mu-shell .ch-topic-link {
+    align-items: center;
+    min-height: 44px;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+  .mu-shell .ch-topic .ch-topic-link {
+    margin-top: 2px;
+  }
+}
