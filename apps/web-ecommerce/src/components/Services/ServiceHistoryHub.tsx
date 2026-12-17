@@ -196,7 +196,7 @@ export default function ServiceHistoryHub() {
             type="button"
             onClick={() => void loadData()}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 dark:border-strokedark dark:bg-meta-4 dark:text-slate-200"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs max-[640px]:min-h-11 hover:bg-slate-50 dark:border-strokedark dark:bg-meta-4 dark:text-slate-200"
           >
             <AdminIcon name="refresh" size={14} />
             <span>{loading ? t('refreshing') : t('refresh')}</span>
@@ -274,7 +274,7 @@ export default function ServiceHistoryHub() {
               </div>
 
               {/* Service Type Switcher */}
-              <div className="flex gap-1 rounded-xl bg-slate-100 p-1 dark:bg-meta-4">
+              <div className="flex gap-1 rounded-xl bg-slate-100 p-1 dark:bg-meta-4 max-[640px]:w-full">
                 {[
                   { key: 'all', label: t('services.all') },
                   { key: 'sell', label: t('services.sell') },
@@ -285,7 +285,7 @@ export default function ServiceHistoryHub() {
                     key={s.key}
                     type="button"
                     onClick={() => setServiceFilter(s.key as any)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all max-[640px]:min-h-10 max-[640px]:flex-1 ${
                       serviceFilter === s.key
                         ? 'bg-white text-slate-900 shadow-2xs dark:bg-boxdark dark:text-white'
                         : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
@@ -298,7 +298,7 @@ export default function ServiceHistoryHub() {
             </div>
 
             {/* Status Pills */}
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs max-[640px]:flex-nowrap max-[640px]:gap-2 max-[640px]:overflow-x-auto max-[640px]:[scrollbar-width:none]">
               {[
                 { key: 'all', label: t('statuses.all') },
                 { key: 'active', label: t('statuses.active') },
@@ -310,7 +310,7 @@ export default function ServiceHistoryHub() {
                   key={st.key}
                   type="button"
                   onClick={() => setStatusFilter(st.key as any)}
-                  className={`rounded-lg px-3 py-1.5 font-semibold whitespace-nowrap transition-all ${
+                  className={`shrink-0 rounded-lg px-3 py-1.5 font-semibold whitespace-nowrap transition-all max-[640px]:min-h-11 ${
                     statusFilter === st.key
                       ? 'bg-slate-800 text-white shadow-xs ring-1 ring-slate-800'
                       : 'border border-slate-200/80 bg-slate-100 text-slate-700 hover:bg-slate-200/90 dark:border-strokedark dark:bg-meta-4/40 dark:text-slate-300 dark:hover:bg-meta-4'
@@ -478,22 +478,22 @@ export default function ServiceHistoryHub() {
 
                 {/* Hub Pagination */}
                 {totalHubPages > 1 && (
-                  <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 text-xs dark:border-strokedark">
+                  <div className="mt-6 flex items-center justify-between max-[640px]:gap-3 max-[640px]:[&>button]:flex-1 border-t border-slate-100 pt-4 text-xs dark:border-strokedark">
                     <button
                       type="button"
                       onClick={() => setHubPage((p) => Math.max(1, p - 1))}
                       disabled={hubPage === 1}
-                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none dark:border-strokedark dark:bg-boxdark dark:text-slate-300 dark:hover:bg-meta-4"
+                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 max-[640px]:min-h-11 disabled:opacity-30 disabled:pointer-events-none dark:border-strokedark dark:bg-boxdark dark:text-slate-300 dark:hover:bg-meta-4"
                     >
                       {t('prev')}
                     </button>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 max-[640px]:hidden">
                       {Array.from({ length: totalHubPages }, (_, i) => i + 1).map((page) => (
                         <button
                           key={page}
                           type="button"
                           onClick={() => setHubPage(page)}
-                          className={`min-w-[32px] rounded-lg px-2.5 py-1 font-bold transition-all ${
+                          className={`min-w-[32px] rounded-lg px-2.5 py-1 font-bold transition-all max-[640px]:min-h-11 max-[640px]:min-w-11 ${
                             hubPage === page
                               ? 'bg-slate-800 text-white shadow-2xs'
                               : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-strokedark dark:bg-boxdark dark:text-slate-300 dark:hover:bg-meta-4'
@@ -507,7 +507,7 @@ export default function ServiceHistoryHub() {
                       type="button"
                       onClick={() => setHubPage((p) => Math.min(totalHubPages, p + 1))}
                       disabled={hubPage === totalHubPages}
-                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none dark:border-strokedark dark:bg-boxdark dark:text-slate-300 dark:hover:bg-meta-4"
+                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 max-[640px]:min-h-11 disabled:opacity-30 disabled:pointer-events-none dark:border-strokedark dark:bg-boxdark dark:text-slate-300 dark:hover:bg-meta-4"
                     >
                       {t('next')}
                     </button>
