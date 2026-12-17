@@ -1078,3 +1078,13 @@
     inset: -12px;
   }
 }
+
+/* Sale and reward pop-ups on phones (read in code at 360/390px): the "×" that closes each pop-up was a 36px circle in a
+   corner of the card. Make it 44px; it stays in the same corner. */
+@media (max-width: 640px) {
+  .sale-fx-close.sale-fx-close,
+  .reward-fx-close.reward-fx-close {
+    width: 44px;
+    height: 44px;
+  }
+}
