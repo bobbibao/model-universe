@@ -12,3 +12,26 @@
     font-size: 16px !important;
   }
 }
+
+/* Home offer shortcuts: the phone rule (2 columns) lost to the later 1024px rule (3 columns), so at 360px each cell
+   was about 108px with the icon beside the label and "Hạng thành viên" / "Membership" spilled or wrapped. On phones
+   keep 3 columns but stack the icon over a short centred label, like an app's quick links: two compact rows. */
+@media (max-width: 640px) {
+  .home-doors {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .home-door {
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    min-height: 72px;
+    padding: 10px 4px;
+    font-size: 13px;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .home-door svg {
+    width: 20px;
+    height: 20px;
+  }
+}
