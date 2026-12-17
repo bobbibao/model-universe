@@ -1748,7 +1748,34 @@
     },
     "addressLabelHint": "e.g. Home, Office (optional)",
     "addressIncomplete": "Choose the province/city, district, ward and enter the street.",
-    "alertFailed": "Could not save your request. Please try again."
+    "alertFailed": "Could not save your request. Please try again.",
+    "inboxGroups": {
+      "voucher": "Offers & vouchers",
+      "buyback": "Buyback & appraisal",
+      "pawn": "Pawn & storage",
+      "reservation": "Model holds",
+      "order": "Orders",
+      "restock": "Stock",
+      "other": "Notification"
+    },
+    "inboxSignIn": "Please sign in to see your notifications.",
+    "inboxUnreadCount": "{count} unread",
+    "inboxMarkAll": "Mark all as read",
+    "inboxFilters": {
+      "all": "All",
+      "unread": "Unread ({count})",
+      "services": "Services & appraisal",
+      "orders": "Orders",
+      "promos": "Offers & stock"
+    },
+    "inboxLoadError": "Notifications can't be loaded right now.",
+    "inboxNoUnread": "No unread notifications",
+    "inboxSeeAll": "See all",
+    "inboxCode": "Code:",
+    "inboxUseBy": "Use by: {date}",
+    "inboxHeldUntil": "Held until: {date}",
+    "inboxPayBy": "Pay by: {date}",
+    "inboxRestockNote": "Alerts when an item is back in stock"
   },
   "accountHub": {
     "eyebrow": "COLLECTOR SPACE",

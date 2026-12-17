@@ -1748,7 +1748,34 @@
     },
     "addressLabelHint": "Ví dụ: Nhà, Công ty (không bắt buộc)",
     "addressIncomplete": "Chọn tỉnh/thành, quận/huyện, phường/xã và nhập số nhà, tên đường.",
-    "alertFailed": "Chưa lưu được yêu cầu. Vui lòng thử lại."
+    "alertFailed": "Chưa lưu được yêu cầu. Vui lòng thử lại.",
+    "inboxGroups": {
+      "voucher": "Ưu đãi & Voucher",
+      "buyback": "Thu mua & Thẩm định",
+      "pawn": "Cầm đồ & Bảo quản",
+      "reservation": "Giữ mô hình",
+      "order": "Đơn hàng",
+      "restock": "Tồn kho",
+      "other": "Thông báo"
+    },
+    "inboxSignIn": "Vui lòng đăng nhập để xem thông báo cá nhân của bạn.",
+    "inboxUnreadCount": "{count} chưa đọc",
+    "inboxMarkAll": "Đánh dấu tất cả đã đọc",
+    "inboxFilters": {
+      "all": "Tất cả",
+      "unread": "Chưa đọc ({count})",
+      "services": "Dịch vụ & Thẩm định",
+      "orders": "Đơn hàng",
+      "promos": "Ưu đãi & Tồn kho"
+    },
+    "inboxLoadError": "Không thể tải thông báo lúc này.",
+    "inboxNoUnread": "Không có thông báo chưa đọc",
+    "inboxSeeAll": "Xem tất cả",
+    "inboxCode": "Mã:",
+    "inboxUseBy": "Hạn chót sử dụng: {date}",
+    "inboxHeldUntil": "Giữ đến: {date}",
+    "inboxPayBy": "Hạn thanh toán: {date}",
+    "inboxRestockNote": "Thông báo khi sản phẩm có hàng lại"
   },
   "accountHub": {
     "eyebrow": "KHÔNG GIAN SƯU TẦM",
