@@ -5194,5 +5194,14 @@
     "errorTitle": "Đã có lỗi xảy ra",
     "errorBody": "Vui lòng thử lại. Nếu lỗi vẫn tiếp diễn, hãy quay lại sau.",
     "retry": "Thử lại"
+  },
+  "historyToolbar": {
+    "all": "Tất cả",
+    "active": "Đang xử lý",
+    "action": "Cần bạn duyệt",
+    "completed": "Hoàn tất",
+    "closed": "Đã đóng",
+    "search": "Tìm theo mã TM, tên mô hình, phiên bản...",
+    "clear": "Xóa tìm kiếm"
   }
 }
