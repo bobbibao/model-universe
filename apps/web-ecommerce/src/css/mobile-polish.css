@@ -330,3 +330,11 @@
     align-self: stretch;
   }
 }
+
+/* Service pages (seen live at 500px): the tabs that switch between buy-back, trade, pawn, partner and hold are 39px
+   tall, under the 44px tap target; at 360px they also scroll sideways, so give them room to be hit with a thumb. */
+@media (max-width: 640px) {
+  .mu-shell .sv-switcher a {
+    padding-block: 12px;
+  }
+}
