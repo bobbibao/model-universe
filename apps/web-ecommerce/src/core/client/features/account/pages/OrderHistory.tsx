@@ -421,9 +421,11 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
         <ReviewRewardsSheet
           items={pendingReviews}
           initialProductId={reviewSheet.productId}
-          onReviewed={(productId) =>
-            setPendingReviews((current) => current.filter((row) => row.productId !== productId))
-          }
+          onReviewed={(productId) => {
+            setPendingReviews((current) => current.filter((row) => row.productId !== productId));
+            // Fetch "my reviews" too, or the row behind the sheet reads "Hết hạn đánh giá" until it closes.
+            void loadPendingReviews();
+          }}
           onClose={() => {
             setReviewSheet(null);
             // A review moves the order out of "Chờ đánh giá" and into "Đã đánh giá".
