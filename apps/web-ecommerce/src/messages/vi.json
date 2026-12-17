@@ -438,7 +438,8 @@
     "cancelPending": "Shop đang xét yêu cầu huỷ. Khoản cọc {amount} sẽ được hoàn hoặc giữ lại theo điều khoản bạn đã chấp nhận; shop sẽ báo kết quả tại đây.",
     "adminCancelRequested": "Khách yêu cầu huỷ (đã cọc {amount}). Lý do của khách: {reason}. Chọn \"Hủy giữ hàng\" để huỷ và trả hàng về tồn; tiền cọc chuyển sang đối soát để hoàn hoặc xử lý.",
     "customerLabel": "Khách:",
-    "bankEvidence": "Căn cứ đối chiếu ngân hàng"
+    "bankEvidence": "Căn cứ đối chiếu ngân hàng",
+    "customerPendingReconcile": "Tiền cọc shop đang xử lý"
   },
   "policy": {
     "title": "Phê duyệt chính sách thương mại",
@@ -5233,11 +5234,14 @@
     "autoApproved": "tự động trong hạn mức",
     "status": {
       "requested": "Chờ duyệt",
-      "approved": "Đã duyệt · chờ ngân hàng",
+      "approved": "Đã duyệt · shop đang chuyển khoản",
       "completed": "Ngân hàng đã xác nhận",
       "rejected": "Từ chối",
       "reconciliation": "Cần đối soát"
-    }
+    },
+    "customerNotice": "Shop sẽ duyệt yêu cầu rồi chuyển khoản về tài khoản bạn nhập. Yêu cầu chỉ hoàn tất khi ngân hàng xác nhận đã chuyển đúng tài khoản.",
+    "customerReasonLabel": "Ghi chú cho shop (lý do hoàn tiền)",
+    "requestSent": "Yêu cầu #{id} · gửi lúc {time}"
   },
   "serviceProgress": {
     "title": "Tiến trình xử lý",

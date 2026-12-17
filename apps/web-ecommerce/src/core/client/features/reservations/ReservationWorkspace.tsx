@@ -242,7 +242,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                       {['cancelled', 'expired'].includes(selected.status) && !(selected.unresolvedDepositVnd || 0)
                         ? t('holdTotal')
                         : ['cancelled', 'expired'].includes(selected.status)
-                          ? t('pendingReconcile')
+                          ? t(admin ? 'pendingReconcile' : 'customerPendingReconcile')
                           : selected.status === 'cancel_requested'
                             ? t('confirmedMoney')
                             : selected.orderId

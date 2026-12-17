@@ -34,7 +34,10 @@ export function RefundHistory({ operations = [] }: { operations?: RefundRow[] })
             </span>
           </div>
           <p className="mu-note">
-            #{row.id} · {new Date(row.createdAt).toLocaleString(locale)}
+            {t('requestSent', {
+              id: row.id,
+              time: new Date(row.createdAt).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' }),
+            })}
           </p>
           {row.details?.source && (
             <p>
@@ -66,6 +69,8 @@ export default function RefundRequest({
   fixedAmount?: boolean;
 }) {
   const t = useTranslations('refundRequest');
+  // The same form serves staff (an /admin endpoint) and customers, who get plainer wording.
+  const staff = endpoint.startsWith('/admin');
   const key = useRef<string | null>(null),
     [busy, setBusy] = useState(false),
     [done, setDone] = useState(false);
@@ -73,7 +78,7 @@ export default function RefundRequest({
   return (
     <details className="rounded-xl border border-slate-200 p-4">
       <summary className="cursor-pointer font-semibold">{t('title')}</summary>
-      <p className="mu-note mt-2">{t('notice')}</p>
+      <p className="mu-note mt-2">{t(staff ? 'notice' : 'customerNotice')}</p>
       {done ? (
         <p role="status" className="mt-3 text-sm">
           {t('sent')}
@@ -142,7 +147,7 @@ export default function RefundRequest({
             <input name="accountHolder" required maxLength={150} />
           </label>
           <label className="mu-field sm:col-span-2">
-            {t('reasonLabel')}
+            {t(staff ? 'reasonLabel' : 'customerReasonLabel')}
             <textarea name="reason" required maxLength={1000} rows={2} />
           </label>
           <button className="mu-button sm:col-span-2" disabled={busy}>

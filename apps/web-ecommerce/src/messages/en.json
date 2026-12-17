@@ -438,7 +438,8 @@
     "cancelPending": "The shop is reviewing your cancellation. Your {amount} deposit will be refunded or kept under the terms you accepted; the result will show here.",
     "adminCancelRequested": "The customer asked to cancel ({amount} deposit). Their reason: {reason}. Choose \"Cancel hold\" to cancel and return the item to stock; the deposit then goes to reconciliation.",
     "customerLabel": "Customer:",
-    "bankEvidence": "Bank statement evidence"
+    "bankEvidence": "Bank statement evidence",
+    "customerPendingReconcile": "Deposit the shop is settling"
   },
   "policy": {
     "title": "Commerce policy approvals",
@@ -5233,11 +5234,14 @@
     "autoApproved": "approved automatically within the limit",
     "status": {
       "requested": "Awaiting approval",
-      "approved": "Approved · waiting for the bank",
+      "approved": "Approved · the shop is transferring the money",
       "completed": "Confirmed by the bank",
       "rejected": "Rejected",
       "reconciliation": "Needs reconciliation"
-    }
+    },
+    "customerNotice": "The shop reviews your request, then transfers the money to the account you enter. It is complete only when the bank confirms the transfer to that account.",
+    "customerReasonLabel": "Note for the shop (why you want a refund)",
+    "requestSent": "Request #{id} · sent {time}"
   },
   "serviceProgress": {
     "title": "Progress",

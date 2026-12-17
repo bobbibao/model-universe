@@ -1368,6 +1368,8 @@
 }
 .refund-queue {
   display: grid;
+  /* One column that may shrink, so a long account number or filter row cannot widen the page on a phone. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 .refund-queue-head {

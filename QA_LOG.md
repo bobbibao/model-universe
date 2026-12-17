@@ -388,3 +388,20 @@ Ghi nhận, chưa sửa:
 - Trade đã chấp nhận hiện "Đã chấp nhận, chờ chi trả" dù khách là người phải trả → ghi theo bên nợ chênh lệch: "Đã đồng ý, chờ bạn chuyển chênh lệch" / admin "Khách đã đồng ý, chờ nhận chênh lệch" (cả ở trang lịch sử dịch vụ).
 
 Ghi nhận, chưa sửa: món đổi trong báo giá của khách vẫn hiện mã SKU nội bộ (DEMO-COND-02-4); API không trả tình trạng của món đổi nên chưa thay bằng "2hand · Thiếu súng".
+
+## Vòng 2w — Giữ hàng đã cọc bị hủy → khách xin hoàn cọc → admin duyệt (17/12 tối)
+
+Luồng chạy trên 6050, giữ hàng #6 (cọc 580.000 ₫): admin ghi cọc → gia hạn 3 ngày → khách xin hủy → admin hủy → khách gửi yêu cầu hoàn (BIDV, số tài khoản, chủ tài khoản, ghi chú) → admin (Tài chính) duyệt hồ sơ #2. Mọi gọi API 200; khách thấy trạng thái cập nhật ngay.
+
+Đã sửa:
+- Khách thấy chữ kế toán ("Tiền chờ đối soát", "Yêu cầu được duyệt độc lập…", "Lý do / hồ sơ đối soát") → khách nay thấy "Tiền cọc shop đang xử lý", "Shop sẽ duyệt yêu cầu rồi chuyển khoản về tài khoản bạn nhập…", "Ghi chú cho shop (lý do hoàn tiền)". Màn admin (đường /admin) giữ chữ nghiệp vụ.
+- Lịch sử hoàn của khách ghi "#2 · 20:26:08 17/12/2026" → "Yêu cầu #2 · gửi lúc 20:26 17/12/26"; trạng thái đã duyệt "Đã duyệt · chờ ngân hàng" → "Đã duyệt · shop đang chuyển khoản".
+- Thẻ hồ sơ hoàn ở Tài chính chỉ ghi "Tài khoản #29" → "Yêu cầu bởi QA Khách (qa.customer@example.com)", để người duyệt biết đang hoàn cho ai.
+- Trang Tài chính > Duyệt hoàn tiền tràn ngang 14px trên điện thoại 390px (lưới một cột giãn theo nội dung) → cột được co lại, hết tràn.
+
+Câu hỏi cũ "khách hủy giữ hàng đã cọc không có chỗ nhập tài khoản nhận hoàn": nay đã có — sau khi admin hủy, khách tự gửi yêu cầu hoàn kèm tài khoản.
+
+Ghi nhận, chưa sửa: sau khi duyệt, nút duy nhất là "Chuyển tiền thật qua payOS" (tắt khi chưa có khóa payOS); không có nút "ghi nhận đã chuyển khoản tay". Hồ sơ chỉ hoàn tất khi có xác nhận ngân hàng có chữ ký. Nếu shop định chuyển khoản tay thì cần thêm bước ghi nhận — để Bobby quyết.
+
+Cần Bobby quyết (ghi thêm):
+- Hoàn tiền đã duyệt khi chưa bật payOS chi hộ: có cần nút để nhân viên ghi nhận đã chuyển khoản tay (kèm mã giao dịch) không?

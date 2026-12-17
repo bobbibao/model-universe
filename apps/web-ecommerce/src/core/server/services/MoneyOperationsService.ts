@@ -503,12 +503,25 @@ export default class MoneyOperationsService {
   }
   async list(actorId: number) {
     await CommerceAccessService.require(actorId, 'finance');
+    const operations = await MoneyOperationModel.findAll({ order: [['id', 'DESC']], limit: 100 });
     return {
       payosPayoutConfigured: payoutConfigured(),
       bankConfirmationConfigured: Number(process.env.BANK_EVENT_SIGNING_SECRET?.length || 0) >= 32,
       // Whether refunds to source within the owner's limits are sent without a reviewer (REFUND_TO_SOURCE_AUTO).
       automaticRefunds: automaticRefundsOn(),
-      operations: await MoneyOperationModel.findAll({ order: [['id', 'DESC']], limit: 100 }),
+      operations,
+      // Names of the accounts that asked, so the reviewer sees who is owed rather than a bare account number.
+      requesters: Object.fromEntries(
+        (
+          await UserModel.findAll({
+            where: { id: [...new Set(operations.map((row) => row.requestedBy).filter(Boolean))] },
+            attributes: ['id', 'email', 'firstName', 'lastName'],
+          })
+        ).map((user) => [
+          user.id,
+          { name: [user.lastName, user.firstName].filter(Boolean).join(' ').trim(), email: user.email },
+        ]),
+      ),
     };
   }
   async decide(id: number, actorId: number, data: Record<string, unknown>) {
