@@ -30,6 +30,9 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
     policyLabels = useTranslations('policy'),
     locale = useLocale();
   const { user } = useCurrentUser();
+  // Dates and times to the minute: seconds on a due date only add noise.
+  const when = (value: ConstructorParameters<typeof Date>[0]) =>
+    new Date(value).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' });
   const [rows, setRows] = useState<PawnContract[]>([]),
     [selected, setSelected] = useState<PawnContract | null>(null);
   const [notifications, setNotifications] = useState<
@@ -192,7 +195,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
   };
   const detailsField = (
     <label className="mu-field">
-      {t('details')}
+      {t(admin ? 'details' : 'customerDetails')}
       <textarea name="details" maxLength={1500} required />
     </label>
   );
@@ -240,7 +243,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                 {t(notification.kind === 'pawn_overdue' ? 'overdueReminder' : 'dueReminder', {
                   id: notification.entityId,
                   days: notification.details.days,
-                  date: new Date(notification.details.dueAt).toLocaleString(locale),
+                  date: when(notification.details.dueAt),
                 })}
               </button>
             ))}
@@ -392,7 +395,8 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                     {selected.asset.name}
                   </h2>
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    {assetLabels('version', { version: selected.version })}
+                    {/* The record's revision number is for staff; the customer sees which version of the model it is. */}
+                    {admin ? assetLabels('version', { version: selected.version }) : selected.asset.version}
                   </p>
                 </div>
                 <PawnGovernancePanel
@@ -446,19 +450,19 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                     <h3 className="text-xl font-bold">{t('terms')}</h3>
                     <dl className="grid gap-3 sm:grid-cols-2">
                       <div>
-                        <dt className="mu-note">{t('appraisal')}</dt>
+                        <dt className="mu-note">{t(admin ? 'appraisal' : 'customerAppraisal')}</dt>
                         <dd>{formatVND(terms.appraisalVnd, locale)}</dd>
                       </div>
                       <div>
-                        <dt className="mu-note">{t('principal')}</dt>
+                        <dt className="mu-note">{t(admin ? 'principal' : 'customerPrincipal')}</dt>
                         <dd className="text-xl font-bold">{formatVND(terms.principalVnd, locale)}</dd>
                       </div>
                       <div>
                         <dt className="mu-note">{t('dailyRate')}</dt>
-                        <dd>{terms.policy.dailyRateBasisPoints / 100}%</dd>
+                        <dd>{(terms.policy.dailyRateBasisPoints / 100).toLocaleString(locale)}%</dd>
                       </div>
                       <div>
-                        <dt className="mu-note">{t('termDays')}</dt>
+                        <dt className="mu-note">{t(admin ? 'termDays' : 'customerTermDays')}</dt>
                         <dd>{terms.termDays}</dd>
                       </div>
                       <div>
@@ -487,7 +491,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                 )}
                 {selected.custodyReference && (
                   <p className="mu-note">
-                    {t('custodyReference')}: {selected.custodyReference}
+                    {t(admin ? 'custodyReference' : 'customerCustodyReference')}: {selected.custodyReference}
                   </p>
                 )}
                 {selected.disbursedAt && (
@@ -501,11 +505,9 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                     <p className="mu-note">
                       {t('collected')}: {formatVND(selected.estimate.collectedVnd, locale)}
                     </p>
+                    <p className="mu-note">{t('asOf', { date: when(selected.estimate.asOf) })}</p>
                     <p className="mu-note">
-                      {t('asOf', { date: new Date(selected.estimate.asOf).toLocaleString(locale) })}
-                    </p>
-                    <p className="mu-note">
-                      {t('dueAt')}: {selected.dueAt ? new Date(selected.dueAt).toLocaleString(locale) : '—'}
+                      {t('dueAt')}: {selected.dueAt ? when(selected.dueAt) : '—'}
                     </p>
                     {selected.overdue && (
                       <p className="mt-2 font-semibold text-red-700">{t(admin ? 'overdue' : 'overdueCustomer')}</p>
@@ -623,14 +625,13 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                   <div>
                     <h3 className="font-bold">{t('pendingExtension')}</h3>
                     <p className="mu-note">
-                      {new Date(selected.extensionRequest.proposedDueAt).toLocaleString(locale)} ·{' '}
-                      {selected.extensionRequest.reason}
+                      {when(selected.extensionRequest.proposedDueAt)} · {selected.extensionRequest.reason}
                     </p>
                   </div>
                 )}
                 {selected.webQuote && (
                   <div className="rounded-lg border border-slate-200 p-4 text-sm">
-                    <h3 className="font-bold">{t('webQuote')}</h3>
+                    <h3 className="font-bold">{t(admin ? 'webQuote' : 'customerWebQuote')}</h3>
                     {selected.webQuote.amountVnd !== null ? (
                       <p className="mt-1 text-xl font-bold">{formatVND(selected.webQuote.amountVnd, locale)}</p>
                     ) : (
@@ -970,8 +971,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                               : payment.kind === 'extension_credit'
                                 ? 'Credit gia hạn đã nhận'
                                 : 'Hoàn credit dư'}{' '}
-                          · {formatVND(payment.amountVnd, locale)} ·{' '}
-                          {new Date(payment.createdAt).toLocaleString(locale)}
+                          · {formatVND(payment.amountVnd, locale)} · {when(payment.createdAt)}
                           <p className="break-all">{payment.externalReference}</p>
                         </li>
                       ))}
@@ -998,8 +998,9 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                           <span className="font-semibold">
                             {t.has('events.' + event.action) ? t('events.' + event.action) : event.action}
                           </span>{' '}
-                          · {new Date(event.createdAt).toLocaleString(locale)}
-                          {Number.isFinite(Number(event.details.version)) &&
+                          · {when(event.createdAt)}
+                          {admin &&
+                            Number.isFinite(Number(event.details.version)) &&
                             event.details.version !== undefined &&
                             ' · ' + assetLabels('version', { version: Number(event.details.version) })}
                           {Boolean(
@@ -1011,9 +1012,10 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                                 {historicalTerms && (
                                   <>
                                     <p>
-                                      {t('principal')}: {formatVND(historicalTerms.principalVnd, locale)} ·{' '}
-                                      {t('dailyRate')}: {historicalTerms.policy.dailyRateBasisPoints / 100}% ·{' '}
-                                      {t('termDays')}: {historicalTerms.termDays}
+                                      {t(admin ? 'principal' : 'customerPrincipal')}:{' '}
+                                      {formatVND(historicalTerms.principalVnd, locale)} · {t('dailyRate')}:{' '}
+                                      {(historicalTerms.policy.dailyRateBasisPoints / 100).toLocaleString(locale)}% ·{' '}
+                                      {t(admin ? 'termDays' : 'customerTermDays')}: {historicalTerms.termDays}
                                     </p>
                                     <p>
                                       {policyLabels('values.' + historicalTerms.policy.dayCount)} ·{' '}
@@ -1042,8 +1044,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                                 {typeof event.details.oldDueAt === 'string' &&
                                   typeof event.details.newDueAt === 'string' && (
                                     <p>
-                                      {new Date(event.details.oldDueAt).toLocaleString(locale)} →{' '}
-                                      {new Date(event.details.newDueAt).toLocaleString(locale)}
+                                      {when(event.details.oldDueAt)} → {when(event.details.newDueAt)}
                                     </p>
                                   )}
                               </div>

@@ -1665,10 +1665,12 @@
       "creditReceived": "Shop đã nhận {amount} tiền lãi gia hạn trả trước. Yêu cầu đang chờ shop duyệt.",
       "adminCreditReceived": "Đã ghi credit {received} / cần {due}.",
       "customerCreditLeft": "Tiền lãi bạn đã trả trước",
-      "customerSurplus": "Tiền trả dư shop sẽ hoàn"
+      "customerSurplus": "Tiền trả dư shop sẽ hoàn",
+      "awaitingTerms": "Shop đang thẩm định, chưa có điều khoản cầm",
+      "awaitingTermsBody": "Shop sẽ gửi số tiền cầm, lãi và kỳ hạn sau khi thẩm định. Bạn chỉ bị ràng buộc khi chấp nhận điều khoản đó."
     },
     "extensionOffline": "Hợp đồng này không gia hạn trực tuyến được. Liên hệ shop nếu bạn cần thêm thời gian chuộc.",
-    "limit": "Hạn mức:",
+    "limit": "Tiền cầm:",
     "extensionSent": "Đã gửi yêu cầu gia hạn. Shop sẽ báo lại sau khi kiểm tra.",
     "extensionCreditFirst": "Ghi credit gia hạn đã nhận đủ trước khi chấp nhận.",
     "overdueCustomer": "Hợp đồng đã quá hạn. Bạn vẫn có thể chuộc lại mô hình; shop sẽ liên hệ để thống nhất bước tiếp theo.",
@@ -1678,7 +1680,13 @@
     "disposalStepNotice": "Đã ghi thông báo hợp lệ và hết thời gian chờ",
     "disposalStepCompliance": "Pháp chế đã duyệt",
     "disposalStepFinance": "Tài chính đã duyệt (người khác Pháp chế)",
-    "disposalStepNoExtension": "Không còn yêu cầu gia hạn đang chờ"
+    "disposalStepNoExtension": "Không còn yêu cầu gia hạn đang chờ",
+    "customerDetails": "Ghi chú cho shop",
+    "customerAppraisal": "Giá trị shop thẩm định",
+    "customerPrincipal": "Tiền cầm bạn nhận",
+    "customerTermDays": "Thời hạn cầm (ngày)",
+    "customerWebQuote": "Giá cầm dự kiến trên web (50% giá bán của mẫu này)",
+    "customerCustodyReference": "Mã biên nhận lưu giữ"
   },
   "partner": {
     "title": "Bán mô hình trên Model Universe",

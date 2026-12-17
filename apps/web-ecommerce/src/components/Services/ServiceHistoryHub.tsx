@@ -119,6 +119,11 @@ export default function ServiceHistoryHub() {
 
   // Which side each request waits on, matching the tabs on the service pages: a request the customer must act on
   // (send evidence, decide on a quote, pay a trade difference, collect a returned model) counts as theirs.
+  // Same wording as the trade page: a finished trade is settled both ways, so "paid, ownership transferred" would misread who paid.
+  const buybackStatus = (item: UnifiedServiceItem) =>
+    item.serviceType === 'trade' && item.status === 'completed'
+      ? tBuyback('tradeCompleted')
+      : tBuyback(`status.${item.status}`);
   const groupOf = useCallback((item: UnifiedServiceItem): 'active' | 'action_needed' | 'completed' | 'closed' => {
     if (item.serviceType === 'pawn') {
       if (['quoted', 'accepted', 'DUE_GRACE', 'OVERDUE_REVIEW'].includes(item.status)) return 'action_needed';
@@ -412,7 +417,7 @@ export default function ServiceHistoryHub() {
                               label={
                                 item.serviceType === 'pawn'
                                   ? tPawn(`status.${item.status}`)
-                                  : tBuyback(`status.${item.status}`)
+                                  : buybackStatus(item)
                               }
                             />
                           </div>
@@ -526,7 +531,7 @@ export default function ServiceHistoryHub() {
               </span>
               <ServiceStatusBadge
                 status={previewItem.status}
-                label={tBuyback(`status.${previewItem.status}`)}
+                label={buybackStatus(previewItem)}
                 size="md"
               />
             </div>

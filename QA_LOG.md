@@ -340,3 +340,17 @@ Chưa chạy được: bước ký quỹ và mở bán, vì dữ liệu demo ch�
 - Nhỏ: thẻ không lặp lại tên mô hình khi mã mô hình trùng tên.
 - Kiểm tra: type-check 0, unit 91/1155, build OK, /vi và /en ở 390px không tràn ngang.
 - Ghi chú để xem tiếp: trang cầm cố hiện "Phiên bản yêu cầu 0" (số nội bộ) và "Shop chưa thể giải ngân hồ sơ này" cho hồ sơ mới gửi.
+
+## Vòng 2s — Cầm cố, cả hai phía (bản demo tình trạng, hồ sơ #6)
+- Đã chạy trọn vòng: khách gửi → shop duyệt tổ hợp và báo điều khoản → khách chấp nhận → khách gửi ảnh thỏa thuận ký → shop xác minh thỏa thuận, giấy tờ → lưu giữ → giải ngân → khách chuộc → shop trả hàng. Mọi bước đều có thông báo và đúng trạng thái trong DB.
+- Lỗi: khách thấy "Phiên bản yêu cầu N" (số phiên bản nội bộ để chống ghi đè) ở đầu hồ sơ và trong lịch sử. Nay chỉ nhân viên thấy; khách thấy phiên bản của mô hình.
+- Lỗi: hồ sơ mới gửi (chưa có điều khoản) hiện tiêu đề "Shop chưa thể giải ngân hồ sơ này" và "Lãi và kỳ hạn áp dụng đúng điều khoản đã chấp thuận". Nay ghi "Shop đang thẩm định, chưa có điều khoản cầm" và nói rõ khách chỉ bị ràng buộc khi chấp nhận.
+- Lỗi: khách thấy nhãn dành cho nhân viên ("Tiền gốc (VND, mặc định 50% giá bán thực S)", "C50", "Chi tiết thỏa thuận, kiểm tra hoặc quyết định" ở ô hủy/gia hạn). Nay có nhãn riêng cho khách: "Tiền cầm bạn nhận", "Giá trị shop thẩm định", "Thời hạn cầm (ngày)", "Ghi chú cho shop", "Mã biên nhận lưu giữ".
+- Lỗi: thẻ cầm cố ghi "Hạn mức:" cho số tiền cầm (bản tiếng Anh ghi đúng "Loan amount"). Nay ghi "Tiền cầm:".
+- Nhỏ: lãi suất hiện "0.3%" ở trang tiếng Việt → "0,3%"; ngày đáo hạn và lịch sử không còn hiện giây.
+- Lịch sử dịch vụ: trade đã xong ghi "Đã tất toán, hoàn tất đổi hàng" như trang trade, không còn "Đã trả tiền, chuyển quyền sở hữu".
+- Kiểm tra: type-check 0, unit 91/1155, build OK, 390px không tràn ngang.
+
+Cần Bobby quyết (ghi thêm):
+- Hợp đồng cầm cố mới (lãi kép 0,3%/ngày) tính lãi theo thời gian thực, từng phút: chuộc sau 3 phút đã phát sinh 4 ₫, nên khách chuyển đúng số "ước tính" thì hợp đồng vẫn còn nợ lẻ. Trong khi đó điều khoản hiển thị cho khách lại ghi "Tính số ngày đã hoàn tất". Cần chọn: tính theo ngày (đúng chữ đang hiện) hay sửa chữ cho khớp cách tính, và có cho phép bỏ qua phần lẻ vài đồng khi chuộc không.
+- Cầm cố từ xa: khách chưa có chỗ khai tài khoản nhận tiền giải ngân (giống câu hỏi thu mua từ xa).

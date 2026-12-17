@@ -1665,7 +1665,9 @@
       "creditReceived": "The shop has received {amount} of prepaid extension interest. Your request is waiting for approval.",
       "adminCreditReceived": "Credit recorded {received} / needed {due}.",
       "customerCreditLeft": "Interest you prepaid",
-      "customerSurplus": "Overpayment the shop will refund"
+      "customerSurplus": "Overpayment the shop will refund",
+      "awaitingTerms": "The shop is appraising your model; no pawn terms yet",
+      "awaitingTermsBody": "The shop will send the loan amount, interest and term after the appraisal. Nothing binds you until you accept those terms."
     },
     "extensionOffline": "This contract can't be extended online. Contact the shop if you need more time to redeem.",
     "limit": "Loan amount:",
@@ -1678,7 +1680,13 @@
     "disposalStepNotice": "A valid notice is recorded and its waiting period has passed",
     "disposalStepCompliance": "Compliance has approved",
     "disposalStepFinance": "Finance has approved (a different person from Compliance)",
-    "disposalStepNoExtension": "No extension request is pending"
+    "disposalStepNoExtension": "No extension request is pending",
+    "customerDetails": "Note for the shop",
+    "customerAppraisal": "Value appraised by the shop",
+    "customerPrincipal": "Loan amount you receive",
+    "customerTermDays": "Loan term (days)",
+    "customerWebQuote": "Estimated pawn amount on the web (50% of this model's selling price)",
+    "customerCustodyReference": "Storage receipt number"
   },
   "partner": {
     "title": "Sell on Model Universe",

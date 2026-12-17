@@ -74,9 +74,11 @@ export default function PawnGovernancePanel({
       >
         <strong>
           {!admin
-            ? legal || row.disbursedAt
-              ? g('termsTitle')
-              : g('notDisbursable')
+            ? !row.terms
+              ? g('awaitingTerms')
+              : legal || row.disbursedAt
+                ? g('termsTitle')
+                : g('notDisbursable')
             : legal
               ? row.terms?.policy.approvalType?.startsWith('owner_')
                 ? 'Cầm cố thực tế · chính sách vận hành chủ shop đã duyệt'
@@ -87,11 +89,13 @@ export default function PawnGovernancePanel({
         </strong>
         <p className="mt-1">
           {admin && 'C50 = 50% giá S đúng SKU đã duyệt. '}
-          {row.terms?.policy.dailyRateBasisPoints === 0
-            ? g('zeroRate')
-            : row.terms?.policy.calculation === 'compound_0_3_v2'
-              ? g('compound')
-              : g('asAccepted')}
+          {!admin && !row.terms
+            ? g('awaitingTermsBody')
+            : row.terms?.policy.dailyRateBasisPoints === 0
+              ? g('zeroRate')
+              : row.terms?.policy.calculation === 'compound_0_3_v2'
+                ? g('compound')
+                : g('asAccepted')}
           {admin && ' Kiểm giấy tờ và quyền sở hữu trước khi quyết định.'}
         </p>
         {row.governance?.disputed && <p className="mt-2 font-bold text-red-700">{g('disputed')}</p>}
