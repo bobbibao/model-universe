@@ -1009,3 +1009,31 @@
     inset: -6px;
   }
 }
+
+/* Buyback and pawn forms on phones (read in code at 360/390px): the item-condition chips were 32px tall, the condition
+   tool buttons ("Tình trạng", "Mô tả thêm") 36px, the "Bỏ chọn tất cả" link one line of 11px text and the "×" that
+   removes an uploaded photo a 22px dot. Give the chips, buttons and link a 44px row; the "×" becomes 32px with a 44px
+   hit area that stays inside the 76px photo tile, because the tile clips anything outside it. Doubled classes beat the
+   buyback stylesheets that load after this file. */
+@media (max-width: 640px) {
+  .item-condition-chip.item-condition-chip span,
+  .service-condition-tools.service-condition-tools > button {
+    min-height: 44px;
+  }
+  .service-condition-panel-heading.service-condition-panel-heading button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 13px;
+  }
+  .evidence-grid.evidence-grid li > button {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+  .evidence-grid.evidence-grid li > button::after {
+    content: '';
+    position: absolute;
+    inset: -4px -4px -8px -8px;
+  }
+}
