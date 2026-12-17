@@ -44,3 +44,29 @@
     flex: 0 0 100%;
   }
 }
+
+/* Home "Mua theo hãng": 11+ brand chips wrapped into 6-8 rows on a phone, a long block to scroll past. On phones they
+   sit in two rows that swipe sideways (the cut-off chip at the edge shows there are more). */
+@media (max-width: 640px) {
+  .home-grades nav {
+    display: grid;
+    grid-template-rows: repeat(2, auto);
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    gap: 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scroll-padding-inline: 16px;
+  }
+  .home-grades nav::-webkit-scrollbar {
+    display: none;
+  }
+  .home-grade {
+    scroll-snap-align: start;
+    white-space: nowrap;
+  }
+}
