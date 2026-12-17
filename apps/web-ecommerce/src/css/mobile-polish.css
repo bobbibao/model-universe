@@ -1088,3 +1088,20 @@
     height: 44px;
   }
 }
+
+/* Shopping assistant: the note under the message box ("The assistant suggests; you decide. Prices and stock are
+   checked when you act.") was 10px grey, and the action card's label, the product cards' brand line and the "Shop
+   sources only" badge were 9-10px. On phones that is below comfortable reading size; lift the note to 12px and the
+   small labels to 11px. Layout and colours stay the same. */
+@media (max-width: 640px) {
+  .agent-composer-note.agent-composer-note {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .agent-action-heading.agent-action-heading span,
+  .agent-product-link.agent-product-link small,
+  .agent-store-badge.agent-store-badge,
+  .agent-eyebrow.agent-eyebrow {
+    font-size: 11px;
+  }
+}
