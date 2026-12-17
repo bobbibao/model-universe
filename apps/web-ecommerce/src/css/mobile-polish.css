@@ -761,3 +761,28 @@
     content: '';
   }
 }
+
+/* Promotion / membership segmented controls: on phones the segment bar
+   fills the width, each option shares it and keeps a ~44px tap target;
+   labels stay on one line and the bar swipes if a locale runs long. */
+@media (max-width: 640px) {
+  .promo-segments {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .promo-segments::-webkit-scrollbar {
+    display: none;
+  }
+  .promo-segments button {
+    flex: 1 0 auto;
+    min-height: 44px;
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+  .membership-link {
+    min-height: 44px;
+  }
+}
