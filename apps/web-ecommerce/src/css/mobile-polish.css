@@ -377,3 +377,15 @@
     justify-self: stretch;
   }
 }
+
+/* Order list cards: each line's 64px picture plus a 12px gap and the price column leave little room for the
+   two-line product name at 360px. A 56px picture is still easy to recognise and gives the name 8px more. */
+@media (max-width: 640px) {
+  .mu-shell .order-card-items li {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+  }
+  .mu-shell .order-card-thumb {
+    width: 56px;
+    height: 56px;
+  }
+}
