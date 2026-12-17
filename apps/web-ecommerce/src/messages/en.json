@@ -49,7 +49,7 @@
     "account": "Account",
     "cart": "Bag",
     "home": "Home",
-    "bagCount": "{count} items",
+    "bagCount": "{count, plural, one {# item} other {# items}}",
     "subtotal": "Subtotal",
     "viewBag": "View bag",
     "compare": "Compare kits",
@@ -130,7 +130,7 @@
     "refineHint": "Condition, scale & budget",
     "instantFilterHint": "Results update automatically as you change filters.",
     "loadFailed": "The collection could not load. Please try again.",
-    "results": "{count} models",
+    "results": "{count, plural, one {# model} other {# models}}",
     "details": "Model dossier",
     "assembly": "Assembly",
     "box": "Box condition",
@@ -154,7 +154,7 @@
     "descriptionVi": "Vietnamese description",
     "notFound": "Model not found.",
     "backToShop": "Back to the collection",
-    "reviewCount": "{count} reviews",
+    "reviewCount": "{count, plural, one {# review} other {# reviews}}",
     "noReviews": "No reviews yet",
     "offerUntil": "Offer ends",
     "assistantPrompt": "Explain model #{id} ({name}): verified specifications, condition, pros and cons, and store reviews. Respond in English.",
@@ -809,7 +809,7 @@
       "upfront": "To transfer first"
     },
     "savedLine": "You save {amount}",
-    "pointsLine": "earns {points} points",
+    "pointsLine": "earns {points, plural, one {# point} other {# points}}",
     "memberPrice": "Member price",
     "listPrice": "List price",
     "goods": "Goods",
@@ -820,7 +820,7 @@
       "guest": "Sign in for the member price: save {amount}",
       "other": "Choose your member code to save {amount}"
     },
-    "mobileTotal": "Total ({count} items)",
+    "mobileTotal": "Total ({count, plural, one {# item} other {# items}})",
     "savedShort": "Saved {percent}%"
   },
   "loyalty": {
@@ -4293,7 +4293,7 @@
     "notePlaceholder": "e.g. left finger broken, one shield missing…",
     "sameModel": "The shop's model",
     "photos": "Real photos",
-    "photoCount": "{count} photos · at least 3",
+    "photoCount": "{count, plural, one {# photo} other {# photos}} · at least 3",
     "photosHint": "Front, back, sides, box, accessories and close-ups of any defect.",
     "photosHintVideo": "Front, back, sides, box, accessories, close-ups of any defect and one video of everything.",
     "add": "Add photos",
@@ -4354,7 +4354,7 @@
     "even": "Even",
     "youPay": "you pay the shop",
     "shopPays": "the shop pays you",
-    "count": "{count} models",
+    "count": "{count, plural, one {# model} other {# models}}",
     "quotedCount": "{count} quoted by the shop",
     "chooseItem": "Choose the item you want to continue.",
     "help": "Need advice before sending?",
@@ -4363,7 +4363,7 @@
     "agree": "I confirm the information is true and agree to the shop inspecting the units and sending the official price.",
     "terms": "Read the terms",
     "sending": "Sending…",
-    "send": "Send {count} models"
+    "send": "Send {count, plural, one {# model} other {# models}}"
   },
   "smartRecs": {
     "tabLabels": {
