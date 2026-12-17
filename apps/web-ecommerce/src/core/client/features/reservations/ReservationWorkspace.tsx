@@ -450,7 +450,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                 />
                 {selected.acceptedTerms && (
                   <details>
-                    <summary className="cursor-pointer text-sm font-semibold">{t('acceptedTerms')}</summary>
+                    <summary className="cursor-pointer text-sm font-semibold max-[640px]:py-2.5">{t('acceptedTerms')}</summary>
                     <p className="mu-note mt-2">
                       {selected.acceptedTerms.text} ·{' '}
                       {new Date(selected.acceptedTerms.acceptedAt).toLocaleString(locale)}
@@ -472,7 +472,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                   </form>
                 )}
                 <details>
-                  <summary className="cursor-pointer font-bold">{t('history')}</summary>
+                  <summary className="cursor-pointer font-bold max-[640px]:py-2.5">{t('history')}</summary>
                   <ul className="mt-3 space-y-3">
                     {selected.payments?.map((payment) => (
                       <li key={`p-${payment.id}`} className="mu-note">
