@@ -264,11 +264,12 @@ function AccountWorkspace({ user }: { user: User }) {
                         {fullName || user.email}
                       </h2>
                       <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
-                        {user.role === 'ADMIN' ? 'Quản trị viên' : user.role === 'STAFF' ? 'Nhân viên' : 'Thành viên chính thức'}
+                        {t(`profileCard.${user.role === 'ADMIN' ? 'roleAdmin' : user.role === 'STAFF' ? 'roleStaff' : 'roleMember'}`)}
                       </span>
                     </div>
                     <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                      Mã thành viên: <span className="font-mono font-semibold text-slate-700 dark:text-slate-200">#CLT-{String(user.id).padStart(5, '0')}</span> · {user.email}
+                      {t('profileCard.memberCode')}{' '}
+                      <span className="font-mono font-semibold text-slate-700 dark:text-slate-200">#CLT-{String(user.id).padStart(5, '0')}</span> · {user.email}
                     </p>
                   </div>
                 </div>
@@ -294,9 +295,9 @@ function AccountWorkspace({ user }: { user: User }) {
                     <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-strokedark">
                       <div className="flex items-center gap-2">
                         <AdminIcon name="users" size={18} />
-                        <h3 className="text-base font-bold text-slate-900 dark:text-white">Thông tin cá nhân</h3>
+                        <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('profileCard.personalTitle')}</h3>
                       </div>
-                      <span className="text-[11px] font-medium text-slate-400">Hồ sơ người dùng</span>
+                      <span className="text-[11px] font-medium text-slate-400">{t('profileCard.personalNote')}</span>
                     </div>
 
                     <div className="space-y-3">
@@ -337,7 +338,7 @@ function AccountWorkspace({ user }: { user: User }) {
                           </strong>
                         </div>
                         <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:bg-meta-4 dark:text-slate-400">
-                          Mặc định
+                          {t('profileCard.defaultBadge')}
                         </span>
                       </div>
                     </div>
@@ -350,21 +351,21 @@ function AccountWorkspace({ user }: { user: User }) {
                     <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-strokedark">
                       <div className="flex items-center gap-2">
                         <AdminIcon name="truck" size={18} />
-                        <h3 className="text-base font-bold text-slate-900 dark:text-white">Liên hệ & Giao nhận</h3>
+                        <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('profileCard.contactTitle')}</h3>
                       </div>
-                      <span className="text-[11px] font-medium text-slate-400">Thông tin xác thực</span>
+                      <span className="text-[11px] font-medium text-slate-400">{t('profileCard.contactNote')}</span>
                     </div>
 
                     <div className="space-y-3">
                       {/* Email */}
                       <div className="flex items-center justify-between rounded-xl p-2.5">
                         <div className="min-w-0 pr-2">
-                          <span className="text-xs font-semibold text-slate-400">Email tài khoản</span>
+                          <span className="text-xs font-semibold text-slate-400">{t('profileCard.accountEmail')}</span>
                           <strong className="block truncate text-sm font-bold text-slate-800 dark:text-white">{user.email}</strong>
                           <span className="text-[11px] text-slate-400">{t('emailNote')}</span>
                         </div>
                         <span className="flex-shrink-0 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
-                          ✓ Đã xác thực
+                          {t('profileCard.verified')}
                         </span>
                       </div>
 
@@ -412,7 +413,7 @@ function AccountWorkspace({ user }: { user: User }) {
                       <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('securityTitle')}</h3>
                       <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('securityIntro')}</p>
                       <p className="mt-2 text-xs font-mono font-medium text-slate-600 dark:text-slate-300">
-                        Mật khẩu: ••••••••••••
+                        {t('profileCard.passwordMasked')}
                       </p>
                     </div>
                   </div>
@@ -440,7 +441,7 @@ function AccountWorkspace({ user }: { user: User }) {
                       <h3 className="text-base font-bold text-slate-900 dark:text-white">{t('sessionTitle')}</h3>
                       <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('signoutNote')}</p>
                       <p className="mt-2 text-[11px] text-slate-400">
-                        Đang đăng nhập an toàn với JWT và cookie bảo mật HttpOnly.
+                        {t('profileCard.secureSession')}
                       </p>
                     </div>
                   </div>
