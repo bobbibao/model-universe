@@ -950,3 +950,20 @@
     min-height: 44px;
   }
 }
+
+/* Store dialogs and contact controls on phones (read in code at 360/390px): the dialog close "×" was 36px, the contact
+   form's topic chips 38px and the cart's "Gọi"/"Zalo" pills 40px. Give each 44px; the close button's negative margin
+   grows so the "×" stays in the same corner. Doubled classes beat the component stylesheets that load after this file. */
+@media (max-width: 640px) {
+  .store-dialog-close.store-dialog-close {
+    width: 44px;
+    height: 44px;
+    margin: -8px -12px 0 0;
+  }
+  .ch-topic-picker.ch-topic-picker button {
+    min-height: 44px;
+  }
+  .ch-pill.ch-pill {
+    height: 44px;
+  }
+}
