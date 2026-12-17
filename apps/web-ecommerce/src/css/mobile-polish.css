@@ -1,0 +1,14 @@
+/* Phone-only fixes from the mobile UI pass (Dec 2026). Desktop is untouched: every rule here sits inside a phone or
+   touch media query. Loaded last from app/layout.tsx so it wins over the feature stylesheets. */
+
+/* iOS Safari zooms the whole page when a focused field's text is under 16px, and the user then has to pinch back out.
+   Many shop and admin fields are 11-15px (cart delivery, address, voucher code, catalog sort and price, service forms,
+   every admin form and dialog). On touch screens give every typing field and select 16px; checkboxes, radios, ranges
+   and file pickers keep their size. */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
