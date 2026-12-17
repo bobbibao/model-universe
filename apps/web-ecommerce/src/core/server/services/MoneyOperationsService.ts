@@ -92,6 +92,7 @@ export default class MoneyOperationsService {
         details: {
           status: row.status,
           description: status,
+          ...(payoutFailed ? { payoutFailed: true } : {}),
           amountVnd: Number(row.amountVnd),
           purpose: row.purpose,
           targetId: row.entityId,

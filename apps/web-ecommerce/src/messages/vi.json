@@ -871,7 +871,8 @@
       "other": "Chọn mã thành viên để tiết kiệm {amount}"
     },
     "mobileTotal": "Tổng ({count} món)",
-    "savedShort": "Tiết kiệm {percent}%"
+    "savedShort": "Tiết kiệm {percent}%",
+    "refundNeedsAccount": "chờ bạn gửi tài khoản nhận hoàn"
   },
   "loyalty": {
     "title": "Thành viên và điểm thưởng",
@@ -2038,7 +2039,37 @@
     },
     "addressLabelHint": "Ví dụ: Nhà, Công ty (không bắt buộc)",
     "addressIncomplete": "Chọn tỉnh/thành, quận/huyện, phường/xã và nhập số nhà, tên đường.",
-    "alertFailed": "Chưa lưu được yêu cầu. Vui lòng thử lại."
+    "alertFailed": "Chưa lưu được yêu cầu. Vui lòng thử lại.",
+    "codeLabel": "Mã:",
+    "holdRef": "Giữ hàng #{id}",
+    "inboxUi": {
+      "categories": {
+        "voucher": "Ưu đãi & Voucher",
+        "buyback": "Thu mua & Thẩm định",
+        "pawn": "Cầm đồ & Bảo quản",
+        "reservation": "Giữ mô hình",
+        "order": "Đơn hàng",
+        "restock": "Tồn kho",
+        "other": "Thông báo"
+      },
+      "signInNote": "Vui lòng đăng nhập để xem thông báo cá nhân của bạn.",
+      "unreadCount": "{count} chưa đọc",
+      "markAllRead": "Đánh dấu tất cả đã đọc",
+      "filters": {
+        "all": "Tất cả",
+        "unread": "Chưa đọc ({count})",
+        "services": "Dịch vụ & Thẩm định",
+        "orders": "Đơn hàng",
+        "promos": "Ưu đãi & Tồn kho"
+      },
+      "loadFailed": "Không thể tải thông báo lúc này.",
+      "noUnread": "Không có thông báo chưa đọc",
+      "showAll": "Xem tất cả",
+      "voucherExpires": "Hạn chót sử dụng: {time}",
+      "heldUntil": "Giữ đến: {time}",
+      "payBy": "Hạn thanh toán: {time}",
+      "restockNote": "Thông báo khi sản phẩm có hàng lại"
+    }
   },
   "accountHub": {
     "eyebrow": "KHÔNG GIAN SƯU TẦM",
@@ -3721,7 +3752,8 @@
       "feeNote": "Hủy và tiền đã trả được xem xét, đối soát và duyệt hoàn; không tự tịch thu cọc."
     },
     "feeNotice": "Hủy và tiền đã trả được xem xét, đối soát và duyệt hoàn; không tự tịch thu cọc.",
-    "feeKept": "Hủy và tiền đã trả được xem xét, đối soát và duyệt hoàn; không tự tịch thu cọc."
+    "feeKept": "Hủy và tiền đã trả được xem xét, đối soát và duyệt hoàn; không tự tịch thu cọc.",
+    "requestAccepted": "Shop đã chấp nhận yêu cầu huỷ của bạn"
   },
   "printCenter": {
     "title": "In phiếu giao hàng",
@@ -5241,7 +5273,8 @@
     },
     "customerNotice": "Shop sẽ duyệt yêu cầu rồi chuyển khoản về tài khoản bạn nhập. Yêu cầu chỉ hoàn tất khi ngân hàng xác nhận đã chuyển đúng tài khoản.",
     "customerReasonLabel": "Ghi chú cho shop (lý do hoàn tiền)",
-    "requestSent": "Yêu cầu #{id} · gửi lúc {time}"
+    "requestSent": "Yêu cầu #{id} · gửi lúc {time}",
+    "toSourceAuto": "Shop tự hoàn {amount} về đúng tài khoản đã thanh toán đơn này; bạn không cần gửi thông tin tài khoản."
   },
   "serviceProgress": {
     "title": "Tiến trình xử lý",

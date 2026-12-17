@@ -50,6 +50,7 @@ type InboxCategory = 'all' | 'unread' | 'services' | 'orders' | 'promos';
 export default function CustomerInbox({ embedded = false }: { embedded?: boolean } = {}) {
   const Heading = embedded ? 'h2' : 'h1';
   const cancellation = useTranslations('cancellation');
+  const refunds = useTranslations('refundRequest');
   const t = useTranslations('customerTools'),
     common = useTranslations('common'),
     locale = useLocale(),
@@ -126,21 +127,23 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
     }
   };
 
+  const shortTime = (value: string) =>
+    new Date(value).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' });
   const getCategoryLabel = (kind: string) => {
-    if (kind === 'voucher_expiring') return 'Ưu đãi & Voucher';
-    if (kind.startsWith('buyback_')) return 'Thu mua & Thẩm định';
-    if (kind.startsWith('pawn_')) return 'Cầm đồ & Bảo quản';
-    if (kind.startsWith('reservation_')) return 'Giữ mô hình';
-    if (kind.startsWith('order_')) return 'Đơn hàng';
-    if (kind === 'restock') return 'Tồn kho';
-    return 'Thông báo';
+    if (kind === 'voucher_expiring') return t('inboxUi.categories.voucher');
+    if (kind.startsWith('buyback_')) return t('inboxUi.categories.buyback');
+    if (kind.startsWith('pawn_')) return t('inboxUi.categories.pawn');
+    if (kind.startsWith('reservation_')) return t('inboxUi.categories.reservation');
+    if (kind.startsWith('order_')) return t('inboxUi.categories.order');
+    if (kind === 'restock') return t('inboxUi.categories.restock');
+    return t('inboxUi.categories.other');
   };
 
   if (!user) {
     return (
       <section className={embedded ? 'p-6' : 'mu-wrap mu-section'}>
         <Heading className="mu-heading">{t('inbox')}</Heading>
-        <p className="mt-2 text-sm text-slate-500">Vui lòng đăng nhập để xem thông báo cá nhân của bạn.</p>
+        <p className="mt-2 text-sm text-slate-500">{t('inboxUi.signInNote')}</p>
         <Link className="mu-button mt-6 inline-block" href="/auth/signin?redirect=%2Faccount%2Fnotifications">
           {common('signIn')}
         </Link>
@@ -159,7 +162,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
             </Heading>
             {unreadCount > 0 && (
               <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 dark:bg-meta-4 dark:text-slate-300">
-                {unreadCount} chưa đọc
+                {t('inboxUi.unreadCount', { count: unreadCount })}
               </span>
             )}
           </div>
@@ -175,7 +178,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
             onClick={markAllAsRead}
             className="self-start rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-strokedark dark:bg-meta-4 dark:text-slate-300 dark:hover:bg-slate-700"
           >
-            Đánh dấu tất cả đã đọc
+            {t('inboxUi.markAllRead')}
           </button>
         )}
       </div>
@@ -184,11 +187,11 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
       <div className="my-4 flex flex-wrap items-center gap-1.5">
         {(
           [
-            ['all', 'Tất cả'],
-            ['unread', `Chưa đọc (${unreadCount})`],
-            ['services', 'Dịch vụ & Thẩm định'],
-            ['orders', 'Đơn hàng'],
-            ['promos', 'Ưu đãi & Tồn kho'],
+            ['all', t('inboxUi.filters.all')],
+            ['unread', t('inboxUi.filters.unread', { count: unreadCount })],
+            ['services', t('inboxUi.filters.services')],
+            ['orders', t('inboxUi.filters.orders')],
+            ['promos', t('inboxUi.filters.promos')],
           ] as const
         ).map(([key, label]) => {
           const isActive = activeCategory === key;
@@ -215,7 +218,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
         <div className="min-w-0 space-y-3">
           {failed && (
             <div className="rounded-xl border border-rose-200 bg-rose-50/40 p-4 text-center dark:border-rose-900 dark:bg-rose-950/20">
-              <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">Không thể tải thông báo lúc này.</p>
+              <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">{t('inboxUi.loadFailed')}</p>
               <button
                 type="button"
                 className="mt-2 text-xs font-bold text-slate-900 underline dark:text-white"
@@ -237,7 +240,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
           {loaded && filteredRows.length === 0 && (
             <div className="rounded-xl border border-dashed border-slate-200 bg-white py-10 text-center dark:border-strokedark dark:bg-boxdark">
               <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                {activeCategory === 'unread' ? 'Không có thông báo chưa đọc' : t('noNotifications')}
+                {activeCategory === 'unread' ? t('inboxUi.noUnread') : t('noNotifications')}
               </p>
               {activeCategory !== 'all' && (
                 <button
@@ -245,7 +248,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
                   onClick={() => setActiveCategory('all')}
                   className="mt-2 text-xs font-bold text-slate-800 underline dark:text-slate-200"
                 >
-                  Xem tất cả
+                  {t('inboxUi.showAll')}
                 </button>
               )}
             </div>
@@ -285,9 +288,25 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
                           ? '/cart'
                           : null;
 
-            const facts = [row.details.orderCode, row.details.code, row.details.trackingNumber].filter(
-              (value): value is string => typeof value === 'string',
-            );
+            // The refund's state in the reader's language; a payout the bank refused is not a rejected request.
+            const refundStatus =
+              row.kind !== 'refund_update'
+                ? null
+                : row.details.payoutFailed ||
+                    String(row.details.description || '').startsWith('Chuyển tiền hoàn chưa thành công')
+                  ? refunds('payoutFailed')
+                  : typeof row.details.status === 'string' && cancellation.has(`refundStatus.${row.details.status}`)
+                    ? cancellation(`refundStatus.${row.details.status}`)
+                    : null;
+            const facts = [
+              row.details.orderCode,
+              row.details.code,
+              row.details.trackingNumber,
+              // A hold refund carries no order code; name the hold so the customer knows which deposit it is.
+              row.kind === 'refund_update' && row.details.purpose === 'hold_refund' && refundTarget
+                ? t('holdRef', { id: refundTarget })
+                : null,
+            ].filter((value): value is string => typeof value === 'string');
             const amounts = (['amountVnd', 'confirmedPaidVnd', 'remainingVnd', 'codAmountVnd'] as const).filter(
               (key) => typeof row.details[key] === 'number',
             );
@@ -315,7 +334,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
                   </div>
 
                   <span className="text-[11px] text-slate-400 flex-shrink-0">
-                    {new Date(row.createdAt).toLocaleString(locale)}
+                    {shortTime(row.createdAt)}
                   </span>
                 </div>
 
@@ -329,7 +348,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
 
                   {facts.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[11px] text-slate-400">Mã:</span>
+                      <span className="text-[11px] text-slate-400">{t('codeLabel')}</span>
                       {facts.map((code) => (
                         <span key={code} className="font-mono text-xs font-semibold text-slate-800 dark:text-white">
                           {code}
@@ -344,17 +363,13 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
                     </div>
                   ))}
 
-                  {row.kind === 'refund_update' &&
-                    typeof row.details.status === 'string' &&
-                    typeof row.details.description !== 'string' &&
-                    cancellation.has(`refundStatus.${row.details.status}`) && (
-                      <p className="text-slate-500 dark:text-slate-400">
-                        {cancellation(`refundStatus.${row.details.status}`)}
-                      </p>
-                    )}
+                  {refundStatus && <p className="text-slate-500 dark:text-slate-400">{refundStatus}</p>}
 
                   {['reason', 'request', 'address', 'description'].map((key) =>
-                    typeof row.details[key] === 'string' && row.details[key] ? (
+                    typeof row.details[key] === 'string' &&
+                    row.details[key] &&
+                    // A refund's stored description is Vietnamese; its status line above says the same in the reader's language.
+                    !(key === 'description' && refundStatus) ? (
                       <p key={key} className="whitespace-pre-line text-slate-500 dark:text-slate-400">
                         {key === 'reason' && row.kind === 'order_cancelled'
                           ? cancellation.has(`reasons.${row.details.reason}`)
@@ -367,19 +382,19 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
 
                   {typeof row.details.expiresAt === 'string' && row.kind === 'voucher_expiring' && (
                     <p className="text-slate-500">
-                      Hạn chót sử dụng: {new Date(row.details.expiresAt).toLocaleString(locale)}
+                      {t('inboxUi.voucherExpires', { time: shortTime(row.details.expiresAt) })}
                     </p>
                   )}
 
                   {typeof row.details.expiresAt === 'string' && row.kind.startsWith('reservation_') && (
                     <p className="text-slate-500">
-                      Giữ đến: {new Date(row.details.expiresAt).toLocaleString(locale)}
+                      {t('inboxUi.heldUntil', { time: shortTime(row.details.expiresAt) })}
                     </p>
                   )}
 
                   {typeof row.details.dueAt === 'string' && (
                     <p className="text-slate-500">
-                      Hạn thanh toán: {new Date(row.details.dueAt).toLocaleString(locale)}
+                      {t('inboxUi.payBy', { time: shortTime(row.details.dueAt) })}
                     </p>
                   )}
                 </div>
@@ -456,7 +471,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
             <h2 className="text-sm font-bold text-slate-900 dark:text-white">
               {t('restockPreferences')}
             </h2>
-            <p className="text-[11px] text-slate-400">Thông báo khi sản phẩm có hàng lại</p>
+            <p className="text-[11px] text-slate-400">{t('inboxUi.restockNote')}</p>
           </div>
 
           <div className="mt-3 space-y-2.5">

@@ -871,7 +871,8 @@
       "other": "Choose your member code to save {amount}"
     },
     "mobileTotal": "Total ({count} items)",
-    "savedShort": "Saved {percent}%"
+    "savedShort": "Saved {percent}%",
+    "refundNeedsAccount": "waiting for the account to refund to"
   },
   "loyalty": {
     "title": "Membership and points",
@@ -2038,7 +2039,37 @@
     },
     "addressLabelHint": "e.g. Home, Office (optional)",
     "addressIncomplete": "Choose the province/city, district, ward and enter the street.",
-    "alertFailed": "Could not save your request. Please try again."
+    "alertFailed": "Could not save your request. Please try again.",
+    "codeLabel": "Code:",
+    "holdRef": "Hold #{id}",
+    "inboxUi": {
+      "categories": {
+        "voucher": "Offers & vouchers",
+        "buyback": "Buyback & appraisal",
+        "pawn": "Pawn & storage",
+        "reservation": "Holds",
+        "order": "Orders",
+        "restock": "Restock",
+        "other": "Notice"
+      },
+      "signInNote": "Please sign in to see your personal notifications.",
+      "unreadCount": "{count} unread",
+      "markAllRead": "Mark all as read",
+      "filters": {
+        "all": "All",
+        "unread": "Unread ({count})",
+        "services": "Services & appraisal",
+        "orders": "Orders",
+        "promos": "Offers & restock"
+      },
+      "loadFailed": "Notifications could not be loaded right now.",
+      "noUnread": "No unread notifications",
+      "showAll": "Show all",
+      "voucherExpires": "Use by: {time}",
+      "heldUntil": "Held until: {time}",
+      "payBy": "Pay by: {time}",
+      "restockNote": "Alerts when a model is back in stock"
+    }
   },
   "accountHub": {
     "eyebrow": "COLLECTOR SPACE",
@@ -3721,7 +3752,8 @@
       "feeNote": "Cancellation and paid funds require review, reconciliation and approved refund; no automatic forfeiture."
     },
     "feeNotice": "Cancellation and paid funds require review, reconciliation and approved refund; no automatic forfeiture.",
-    "feeKept": "Cancellation and paid funds require review, reconciliation and approved refund; no automatic forfeiture."
+    "feeKept": "Cancellation and paid funds require review, reconciliation and approved refund; no automatic forfeiture.",
+    "requestAccepted": "The shop accepted your cancellation request"
   },
   "printCenter": {
     "title": "Print shipping labels",
@@ -5241,7 +5273,8 @@
     },
     "customerNotice": "The shop reviews your request, then transfers the money to the account you enter. It is complete only when the bank confirms the transfer to that account.",
     "customerReasonLabel": "Note for the shop (why you want a refund)",
-    "requestSent": "Request #{id} · sent {time}"
+    "requestSent": "Request #{id} · sent {time}",
+    "toSourceAuto": "The shop refunds {amount} to the account that paid for this order by itself; you do not need to send account details."
   },
   "serviceProgress": {
     "title": "Progress",

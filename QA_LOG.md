@@ -405,3 +405,15 @@ Ghi nhận, chưa sửa: sau khi duyệt, nút duy nhất là "Chuyển tiền t
 
 Cần Bobby quyết (ghi thêm):
 - Hoàn tiền đã duyệt khi chưa bật payOS chi hộ: có cần nút để nhân viên ghi nhận đã chuyển khoản tay (kèm mã giao dịch) không?
+
+## Vòng 2x — Khách hủy đơn đã cọc → admin chấp nhận → khách xin hoàn → admin duyệt; hộp thư khách (17/12 tối)
+
+Luồng chạy trên 6050, đơn MU918 (đơn từ giữ hàng #1, đã cọc 60.000 ₫): khách bấm "Yêu cầu huỷ đơn" (đổi ý + ghi chú) → admin "Chấp nhận và huỷ đơn" → khách gửi tài khoản nhận hoàn → admin Tài chính duyệt hồ sơ #3. Thử thêm: admin tự duyệt hồ sơ chính mình lập → bị chặn đúng ("Người lập yêu cầu không được tự duyệt…"). Mọi gọi API 200 (riêng tự duyệt 403 đúng thiết kế). Không tràn ngang ở 390px.
+
+Đã sửa:
+- Khách xin hủy, shop chấp nhận, nhưng khách đọc "Đơn đã bị huỷ bởi cửa hàng. Lý do: Khách hàng yêu cầu huỷ" → "Shop đã chấp nhận yêu cầu huỷ của bạn".
+- Dòng "Hoàn tiền 60.000 ₫ · shop đang hoàn lại" hiện cả khi shop còn chờ khách gửi tài khoản → nay ghi "chờ bạn gửi tài khoản nhận hoàn" cho tới khi có yêu cầu (hoặc shop tự hoàn về tài khoản đã trả).
+- Câu "Shop tự hoàn … về đúng tài khoản đã thanh toán" chỉ có tiếng Việt → có vi/en.
+- Hộp thư khách: thông báo hoàn cọc giữ hàng không ghi giữ hàng nào → nay có "Giữ hàng #6". Cả trang hộp thư (bộ lọc, nhãn mục, "Mã:", hạn, đánh dấu đã đọc…) chỉ có tiếng Việt → có vi/en; trạng thái hoàn tiền hiện theo ngôn ngữ người đọc (thông báo chuyển tiền thất bại vẫn ghi đúng là chuyển chưa thành công). Ngày giờ gọn hơn (bỏ giây).
+
+Cần Bobby quyết: không có mới.
