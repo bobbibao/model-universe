@@ -500,3 +500,22 @@
     padding-inline: 4px;
   }
 }
+
+/* Wishlist remove button (32px circle on phones), cart "fix issues" link (32px) and the service switcher tabs (36px):
+   all under 44px. Keep the wishlist circle small over the photo and grow only its hit area. */
+@media (max-width: 640px) {
+  .mu-shell .wishlist-remove::after {
+    position: absolute;
+    inset: -6px;
+    content: '';
+  }
+  .mu-shell .cart-issues button,
+  .mu-shell .service-switcher a,
+  .mu-shell .wishlist-card .wishlist-move {
+    min-height: 44px;
+  }
+  .mu-shell .service-switcher a {
+    display: inline-flex;
+    align-items: center;
+  }
+}
