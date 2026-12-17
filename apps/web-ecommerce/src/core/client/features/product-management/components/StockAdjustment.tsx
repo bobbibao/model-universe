@@ -60,7 +60,11 @@ export default function StockAdjustment({
     if (attempt.current?.signature !== signature) attempt.current = { signature, key: crypto.randomUUID() };
     setBusy(true);
     try {
-      await Api.post(`/admin/products/${product.id}/stock-adjustment`, { ...data, requestKey: attempt.current.key });
+      await Api.post(
+        `/admin/products/${product.id}/stock-adjustment`,
+        { ...data, requestKey: attempt.current.key },
+        { quiet: true },
+      );
       showToast.success(`Đã điều chỉnh tồn kho: ${product.stock} → ${next}.`);
       attempt.current = undefined;
       setOpen(false);
