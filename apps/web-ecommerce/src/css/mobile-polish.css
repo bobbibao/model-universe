@@ -1116,3 +1116,13 @@
     inset: -5px;
   }
 }
+
+/* Model picker in the buyback and quick-valuation forms on phones (read in code at 360/390px): the arrow that opens the
+   model list was a 32px button inside the 44px field. Give it an invisible 44px hit area. */
+@media (max-width: 640px) {
+  .cc-caret.cc-caret::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+}
