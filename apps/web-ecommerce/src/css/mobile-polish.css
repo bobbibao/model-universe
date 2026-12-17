@@ -1106,3 +1106,13 @@
     padding-inline: 14px;
   }
 }
+
+/* Heart "save" button on product tiles on phones (read in code at 360/390px): the phone rule shrank it to 34px so it
+   sits neatly on the photo. Keep that size and give it an invisible 44px hit area. */
+@media (max-width: 640px) {
+  .product-tile-save.product-tile-save::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+  }
+}
