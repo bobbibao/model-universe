@@ -1190,11 +1190,13 @@
     "adminTitle": "Buyback appraisal and custody",
     "intro": "Choose the same model the shop sells to see the buyback price, the pawn amount and a trade difference for a new unit without defects. Used, incomplete or faulty units, and other models: send real photos and the shop will quote them. The price is final only after the shop inspects the unit and you accept.",
     "process": "Buyback process",
+    "tradeProcess": "Trade process",
     "steps": {
       "submit": "Share your model",
       "inspect": "Physical inspection",
       "agree": "Accept final terms",
-      "getPaid": "Verified payout"
+      "getPaid": "Verified payout",
+      "tradeDone": "Settle the difference, receive your pick"
     },
     "ownershipNote": "Your model remains yours until the final inspected quote is accepted and the shop has paid you.",
     "codNote": "Inbound COD requires a confirmed inspection and courier policy. Do not send a COD parcel before staff confirm the arrangement.",

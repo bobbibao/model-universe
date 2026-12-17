@@ -1190,11 +1190,13 @@
     "adminTitle": "Thẩm định và tiếp nhận thu mua",
     "intro": "Chọn đúng mẫu shop đang bán để xem ngay giá thu, giá cầm và chênh lệch đổi hàng cho hàng mới, không lỗi. Hàng đã qua sử dụng, thiếu phụ kiện, có lỗi hoặc mẫu khác: gửi ảnh thật để shop báo giá. Giá chỉ chốt sau khi shop kiểm tra hiện vật và bạn đồng ý.",
     "process": "Quy trình thu mua",
+    "tradeProcess": "Quy trình trade",
     "steps": {
       "submit": "Gửi mô hình",
       "inspect": "Kiểm tra hiện vật",
       "agree": "Chấp nhận giá cuối",
-      "getPaid": "Xác nhận chi trả"
+      "getPaid": "Xác nhận chi trả",
+      "tradeDone": "Thanh toán chênh lệch, nhận món đổi"
     },
     "ownershipNote": "Mô hình vẫn thuộc về bạn cho đến khi bạn chấp nhận giá sau kiểm tra và cửa hàng đã chi trả.",
     "codNote": "SHIP COD đầu vào cần chính sách kiểm tra và vận chuyển được xác nhận. Không gửi kiện COD trước khi nhân viên xác nhận phương án.",

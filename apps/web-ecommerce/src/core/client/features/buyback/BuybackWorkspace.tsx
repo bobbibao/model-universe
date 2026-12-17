@@ -287,8 +287,11 @@ export default function BuybackWorkspace({
           {/* View Tab 1: New Request Intake Form & Guidelines */}
           {!admin && activeViewTab === 'new_request' && (
             <div className="space-y-6">
-              <ol className="my-6 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label={t('process')}>
-                {['submit', 'inspect', 'agree', 'getPaid'].map((step, index) => (
+              <ol
+                className="my-6 grid grid-cols-2 gap-3 sm:grid-cols-4"
+                aria-label={t(mode === 'trade' ? 'tradeProcess' : 'process')}
+              >
+                {['submit', 'inspect', 'agree', mode === 'trade' ? 'tradeDone' : 'getPaid'].map((step, index) => (
                   <li className="mu-panel p-4 rounded-xl border border-slate-200/80 shadow-2xs dark:border-strokedark" key={step}>
                     <span className="mu-eyebrow">0{index + 1}</span>
                     <p className="mt-2 font-bold text-slate-900 dark:text-white">{t(`steps.${step}`)}</p>
