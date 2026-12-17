@@ -297,3 +297,16 @@ Xem /en/services/sell ở 390px: phần lớn trang (tab, bộ lọc, số trang
 Kiểm thử: type-check 0 lỗi; 91 bộ / 1155 test đạt; build OK; xem lại /vi và /en phía khách, /vi phía admin.
 
 Cần Bobby quyết: không có.
+
+## Round 2o · Trade chạy trọn vòng hai phía (17/12/2026)
+
+Luồng đã chạy trên bản build cục bộ (6051): khách gửi trade CD-01 lấy CD-01B (TM14) → gửi thêm video → admin duyệt tổ hợp, báo giá sơ bộ → khách xác nhận giao trực tiếp → admin nhận hàng, báo giá cuối (chênh lệch 1.704.000 ₫) → khách chấp nhận → admin ghi nhận đã nhận chênh lệch và bàn giao. Kho CD-01B giảm 2 → 1.
+
+Đã sửa:
+- Khách chấp nhận đổi thì được bảo "chuyển chênh lệch theo hướng dẫn của nhân viên" nhưng trang không có hướng dẫn nào. Nay mục Đổi hàng hiện "Chuyển 1.704.000 ₫ chênh lệch cho shop", nội dung chuyển khoản TM14 và tài khoản của shop (khi shop đã cấu hình tài khoản thật; nếu chưa thì ghi shop sẽ gửi số tài khoản, có thể trả tại quầy). Admin thấy mã TM14 để đối chiếu sao kê.
+- Báo giá trade hiện mã nội bộ "Chưa đủ (INCOMPLETE)" và "Chênh lệch D". Nay ghi "Chưa tính được" và "Chênh lệch".
+- Phía khách, dòng chênh lệch ghi "Khách trả thêm…" như nói về người khác. Nay ghi "Bạn trả thêm…" / "Shop trả lại bạn…"; admin giữ nguyên.
+
+Kiểm thử: type-check 0 lỗi; 91 bộ / 1155 test đạt; test DB thu mua 7 đạt (thêm kiểm tra hướng dẫn chuyển chênh lệch); build OK.
+
+Cần Bobby quyết: không có mới.

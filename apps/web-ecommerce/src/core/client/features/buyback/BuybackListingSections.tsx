@@ -48,9 +48,9 @@ export function TradeQuotePanel({
           {difference === null
             ? t('incomplete')
             : difference > 0
-              ? t('customerPays', { amount: money(difference) })
+              ? t(admin ? 'customerPays' : 'customerPaysYou', { amount: money(difference) })
               : difference < 0
-                ? t('shopPays', { amount: money(-difference) })
+                ? t(admin ? 'shopPays' : 'shopPaysYou', { amount: money(-difference) })
                 : t('even')}
         </dd>
       </dl>
@@ -59,6 +59,26 @@ export function TradeQuotePanel({
         <p className="mu-note">{quote.refundApprovedByUserId ? t('refundApproved') : t('refundPending')}</p>
       )}
       <p className="mu-note">{t('noPoints')}</p>
+      {admin && selected.differenceTransfer && (
+        <p className="mu-note mt-2">{t('transferMemoAdmin', { memo: selected.differenceTransfer.memo })}</p>
+      )}
+      {!admin && selected.differenceTransfer && (
+        <div className="mt-3 rounded-lg border border-cyan-200 bg-white p-3 text-sm dark:border-cyan-900 dark:bg-boxdark">
+          <p className="font-semibold">{t('transferTitle', { amount: money(selected.differenceTransfer.amountVnd) })}</p>
+          <p>
+            {t('transferMemo')}: <b>{selected.differenceTransfer.memo}</b>
+          </p>
+          {selected.differenceTransfer.account ? (
+            <p>
+              {selected.differenceTransfer.account.bankName} · {selected.differenceTransfer.account.accountNumber} ·{' '}
+              {selected.differenceTransfer.account.accountHolder}
+            </p>
+          ) : (
+            <p className="mu-note">{t('transferAccountPending')}</p>
+          )}
+          <p className="mu-note">{t('transferNote')}</p>
+        </div>
+      )}
       {admin &&
         selected.status === 'awaiting_acceptance' &&
         quote.status === 'ready' &&

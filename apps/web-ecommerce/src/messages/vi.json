@@ -1442,7 +1442,7 @@
       },
       "customer": {
         "awaiting_acceptance": "Đã có giá chốt sau kiểm tra. Đồng ý để đổi lấy món của shop theo phần chênh lệch bên dưới, hoặc từ chối để nhận lại mô hình.",
-        "customerPays": "Bạn đã đồng ý đổi. Chuyển {amount} chênh lệch cho shop theo hướng dẫn của nhân viên; shop giao món đổi sau khi nhận đủ tiền.",
+        "customerPays": "Bạn đã đồng ý đổi. Chuyển {amount} chênh lệch cho shop theo hướng dẫn trong mục Đổi hàng bên dưới; shop giao món đổi sau khi nhận đủ tiền.",
         "shopPays": "Bạn đã đồng ý đổi. Shop sẽ chuyển {amount} chênh lệch cho bạn và giao món đổi.",
         "even": "Bạn đã đồng ý đổi ngang giá. Shop sẽ giao món đổi cho bạn."
       }
@@ -4363,8 +4363,8 @@
     "itemPrice": "Giá món shop",
     "buyback": "Giá thu được duyệt",
     "pending": "Chờ giá thu cuối",
-    "difference": "Chênh lệch D",
-    "incomplete": "Chưa đủ (INCOMPLETE)",
+    "difference": "Chênh lệch",
+    "incomplete": "Chưa tính được",
     "customerPays": "Khách trả thêm {amount}",
     "shopPays": "Shop trả lại {amount}",
     "even": "Ngang giá",
@@ -4377,7 +4377,14 @@
     "refundApproved": "Admin đã duyệt khoản shop trả lại.",
     "refundPending": "Khoản shop trả lại cần Admin duyệt trước khi khách chấp nhận.",
     "noPoints": "Giá trị đổi hàng không phải voucher và không tích điểm.",
-    "approveRefund": "Duyệt khoản shop trả lại {amount}"
+    "approveRefund": "Duyệt khoản shop trả lại {amount}",
+    "transferTitle": "Chuyển {amount} chênh lệch cho shop",
+    "transferMemo": "Nội dung chuyển khoản",
+    "transferAccountPending": "Shop sẽ gửi số tài khoản nhận tiền cho bạn; bạn cũng có thể trả tại quầy.",
+    "transferNote": "Shop giao món đổi sau khi xác minh đã nhận đủ tiền.",
+    "customerPaysYou": "Bạn trả thêm {amount}",
+    "shopPaysYou": "Shop trả lại bạn {amount}",
+    "transferMemoAdmin": "Khách được hướng dẫn ghi nội dung chuyển khoản {memo}; đối chiếu sao kê theo mã này."
   },
   "listingQc": {
     "title": "Kiểm duyệt trước đăng bán (QC)",

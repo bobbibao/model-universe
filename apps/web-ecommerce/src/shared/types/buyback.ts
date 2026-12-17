@@ -95,6 +95,13 @@ export interface BuybackRequest {
   qcReview?: ListingQcReview | null;
   listing?: { id: number; sku: string; isArchived: boolean; stock: number } | null;
   createdAt: string;
+  // Set while the customer owes a trade's difference: the amount, the transfer memo and the shop's account (null when
+  // the shop sends it, and always for staff).
+  differenceTransfer?: {
+    amountVnd: number;
+    memo: string;
+    account: { bankName: string; accountNumber: string; accountHolder: string } | null;
+  } | null;
   payout: {
     amountVnd: number;
     externalReference: string;

@@ -1442,7 +1442,7 @@
       },
       "customer": {
         "awaiting_acceptance": "The final price after inspection is ready. Accept to trade for the shop's kit with the difference below, or decline to get your kit back.",
-        "customerPays": "You accepted the trade. Pay the shop the {amount} difference as the staff explain; the shop hands over your new kit once it has the full amount.",
+        "customerPays": "You accepted the trade. Pay the shop the {amount} difference using the transfer details in the trade section below; the shop hands over your new kit once it has the full amount.",
         "shopPays": "You accepted the trade. The shop will pay you the {amount} difference and hand over your new kit.",
         "even": "You accepted an even trade. The shop will hand over your new kit."
       }
@@ -4363,8 +4363,8 @@
     "itemPrice": "Item price",
     "buyback": "Approved buy-back price",
     "pending": "Awaiting the final buy-back price",
-    "difference": "Difference D",
-    "incomplete": "Not complete (INCOMPLETE)",
+    "difference": "Difference",
+    "incomplete": "Not known yet",
     "customerPays": "Customer pays {amount}",
     "shopPays": "Shop pays back {amount}",
     "even": "Even",
@@ -4377,7 +4377,14 @@
     "refundApproved": "An admin approved the amount the shop pays back.",
     "refundPending": "The amount the shop pays back needs an admin approval before the customer can accept.",
     "noPoints": "Trade value is not a voucher and earns no points.",
-    "approveRefund": "Approve paying back {amount}"
+    "approveRefund": "Approve paying back {amount}",
+    "transferTitle": "Send the {amount} difference to the shop",
+    "transferMemo": "Transfer memo",
+    "transferAccountPending": "The shop will send you the receiving account; you can also pay at the counter.",
+    "transferNote": "The shop hands over your new item once it verifies the full payment.",
+    "customerPaysYou": "You pay {amount}",
+    "shopPaysYou": "The shop pays you back {amount}",
+    "transferMemoAdmin": "The customer is told to use the transfer memo {memo}; match the bank statement by it."
   },
   "listingQc": {
     "title": "Pre-listing review (QC)",
