@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Api from '@/core/client/api/Api';
 import Link from '@/i18n/navigation';
 import ProductImage from '@/components/ProductImage';
+import { showToast } from '@/shared/client/utils/toast';
 import PartnerGuarantee from './PartnerGuarantee';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import { ASSEMBLY_STATES } from '@/shared/gunpla';
@@ -18,6 +19,7 @@ export default function PartnerInventory({ admin = false }: { admin?: boolean })
   const t = useTranslations('partnerListings'),
     common = useTranslations('common'),
     shop = useTranslations('catalog'),
+    partnerStatus = useTranslations('partnerAdmin.statuses'),
     locale = useLocale();
   const { user } = useCurrentUser();
   const [rows, setRows] = useState<PartnerListingSummary[]>([]),
@@ -127,6 +129,7 @@ export default function PartnerInventory({ admin = false }: { admin?: boolean })
             : { ...body, requestKey: pending.current.key },
         )
       ).data as PartnerListing;
+      showToast.success(t(selected ? 'changesSaved' : 'draftSaved', { status: t(`statuses.${row.listingStatus}`) }));
       setSelected(row);
       setPhotos(row.photos);
       setCreating(false);
@@ -150,6 +153,7 @@ export default function PartnerInventory({ admin = false }: { admin?: boolean })
           descriptionVerified: data?.get('descriptionVerified') === 'on',
         })
       ).data as PartnerListing;
+      showToast.success(t('actionSaved', { status: t(`statuses.${row.listingStatus}`) }));
       setSelected(row);
       setPhotos(row.photos);
       await load();
@@ -297,6 +301,22 @@ export default function PartnerInventory({ admin = false }: { admin?: boolean })
                   </p>
                   <h2 className="mu-heading mt-3 break-words text-2xl">{selected.name}</h2>
                   <p className="mu-note">{selected.sku}</p>
+                  {admin && selected.seller && (
+                    <p className="mu-note">
+                      {t('seller')}:{' '}
+                      {selected.seller.account ? (
+                        <Link href={`/admin/customers/${selected.seller.account.id}`} className="underline">
+                          {selected.seller.account.name}
+                        </Link>
+                      ) : (
+                        `#${selected.seller.partnerId}`
+                      )}{' '}
+                      · {partnerStatus(selected.seller.status)}
+                      {selected.seller.maxListingValueVnd
+                        ? ` · ${t('sellerValueLimit', { value: money(selected.seller.maxListingValueVnd) })}`
+                        : ''}
+                    </p>
+                  )}
                   <p className="mu-note">
                     {money(selected.price)} · {t('quantity', { count: selected.stock })} ·{' '}
                     {t('dispatch', { days: selected.dispatchDays })}

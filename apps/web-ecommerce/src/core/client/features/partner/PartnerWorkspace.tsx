@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from '@/i18n/navigation';
 import Api from '@/core/client/api/Api';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
+import { showToast } from '@/shared/client/utils/toast';
 import type { PartnerApplication, PartnerProfile } from '@/shared/types/partner';
 import PartnerBankReview from './PartnerBankReview';
 
@@ -19,6 +20,12 @@ const FIELDS: (keyof PartnerApplication)[] = [
   'bankAccount',
   'accountHolder',
 ];
+const AUTOCOMPLETE: Partial<Record<keyof PartnerApplication, string>> = {
+  legalName: 'name',
+  phone: 'tel',
+  pickupAddress: 'street-address',
+  accountHolder: 'cc-name',
+};
 // The seller's own application. Staff review lives in AdminPartnerDirectory.
 export default function PartnerWorkspace() {
   const t = useTranslations('partner'),
@@ -86,6 +93,7 @@ export default function PartnerWorkspace() {
       ).data as PartnerProfile;
       setSelected(row);
       setPhotos(row.evidence || []);
+      showToast.success(t(selected ? 'revisionSent' : 'applicationSent'));
     } catch {
       // Preserve the exact request identity after an uncertain submission response.
     } finally {
@@ -104,6 +112,10 @@ export default function PartnerWorkspace() {
         />
       </section>
     );
+  // A first application starts from the account's own name and phone.
+  const fullName = `${user.lastName ?? ''} ${user.firstName ?? ''}`.trim();
+  const accountDefault = (key: keyof PartnerApplication) =>
+    selected ? '' : key === 'legalName' || key === 'accountHolder' ? fullName : key === 'phone' ? user.phone || '' : '';
   const canRevise = (!selected || ['submitted', 'changes_requested', 'rejected'].includes(selected.status));
   return (
     <section className="mu-wrap mu-section service-workspace">
@@ -195,7 +207,9 @@ export default function PartnerWorkspace() {
                         name={key}
                         maxLength={key === 'phone' ? 20 : key === 'bankAccount' ? 50 : 500}
                         required
-                        defaultValue={selected?.application[key] || ''}
+                        autoComplete={AUTOCOMPLETE[key] ?? 'off'}
+                        inputMode={key === 'phone' ? 'tel' : key === 'bankAccount' ? 'numeric' : undefined}
+                        defaultValue={selected?.application[key] || accountDefault(key)}
                       />
                     )}
                   </label>
@@ -231,6 +245,8 @@ export default function PartnerWorkspace() {
                 <input type="checkbox" name="termsAccepted" required />
                 {t('consent')}
               </label>
+              {/* Sending stays off until an identity photo is attached; say so instead of leaving a dead button. */}
+              {!photos.length && <p className="mu-note">{t('photosNeeded')}</p>}
               <button className="mu-button" disabled={busy || !photos.length}>
                 {common('submit')}
               </button>

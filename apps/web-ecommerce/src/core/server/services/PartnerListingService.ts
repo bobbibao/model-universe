@@ -13,6 +13,7 @@ import HttpError from '../../../shared/server/utils/HttpError';
 import NotificationDispatchService from './NotificationDispatchService';
 import { adminPageUrl } from './delivery/Messages';
 import { formatVND } from '../../../shared/server/utils/utils';
+import { customerOf } from './CustomerSummary';
 
 const INPUT_FIELDS = [
   'name',
@@ -109,6 +110,20 @@ export default class PartnerListingService {
         .map((url) => byUrl.get(url))
         .filter((photo): photo is PartnerMediaModel => !!photo),
       events: await PartnerListingEventModel.findAll({ where: { productId: id }, order: [['id', 'ASC']] }),
+      ...(admin ? { seller: await this.seller(row.partnerId!) } : {}),
+    };
+  }
+  // Who listed it, for the moderator: the partner's standing and limits plus their account, never the application.
+  private async seller(partnerId: number) {
+    const profile = await PartnerProfileModel.findByPk(partnerId);
+    if (!profile) return null;
+    const user = await UserModel.findByPk(profile.userId);
+    return {
+      partnerId: profile.id,
+      status: profile.status,
+      maxListings: profile.maxListings,
+      maxListingValueVnd: profile.maxListingValueVnd,
+      account: user ? customerOf(user) : null,
     };
   }
   private async event(

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from '@/i18n/navigation';
 import Api from '@/core/client/api/Api';
+import { showToast } from '@/shared/client/utils/toast';
 import Breadcrumb from '@/components/Breadcrumbs/Breadcrumb';
 import DataTable, { type DataTableColumn } from '@/components/Tables/DataTable';
 import { inputClassName } from '@/components/FormElements/TextField';
@@ -367,19 +368,19 @@ function PartnerReviewDrawer({
       data = new FormData(form);
     setBusy(true);
     try {
-      onChange(
-        (
-          await Api.post(`/admin/partners/${profile.id}/actions`, {
+      const next: PartnerProfile = (
+        await Api.post(`/admin/partners/${profile.id}/actions`, {
             action,
             expectedVersion: profile.version,
             reason: data.get('reason'),
             maxListings: Number(data.get('maxListings')),
             maxListingValueVnd: Number(data.get('maxListingValueVnd')),
             identityVerified: data.get('identityVerified') === 'on',
-            bankVerified: data.get('bankVerified') === 'on',
-          })
-        ).data,
-      );
+          bankVerified: data.get('bankVerified') === 'on',
+        })
+      ).data;
+      onChange(next);
+      showToast.success(t('decisionSaved', { status: p(`statuses.${next.status}`) }));
       form.reset();
     } catch {
       // The shared API reports validation and stale-version conflicts.
@@ -409,6 +410,15 @@ function PartnerReviewDrawer({
               <span>
                 #{profile.id} · {t('version', { version: profile.version })}
               </span>
+              {profile.account && (
+                <span className="block truncate">
+                  {t('account')}:{' '}
+                  <Link className="underline" href={`/admin/customers/${profile.account.id}`}>
+                    {profile.account.name}
+                  </Link>{' '}
+                  · {profile.account.email}
+                </span>
+              )}
             </div>
           </div>
           <button type="button" className="partner-admin-icon-button" aria-label={t('close')} onClick={onClose}>

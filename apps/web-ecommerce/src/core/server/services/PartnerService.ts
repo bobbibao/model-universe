@@ -2,6 +2,7 @@ import { createHash } from 'crypto';
 import type { Transaction } from 'sequelize';
 import DatabaseProvider from '../database/Database.Provider';
 import UserModel from '../database/internal/models/User.Model';
+import { customerOf } from './CustomerSummary';
 import PartnerProfileModel from '../database/client/models/PartnerProfile.Model';
 import PartnerEventModel from '../database/client/models/PartnerEvent.Model';
 import PartnerListingEventModel from '../database/client/models/PartnerListingEvent.Model';
@@ -141,8 +142,11 @@ export default class PartnerService {
     if (!row) throw HttpError.notFound('Seller application not found.');
     const events = await PartnerEventModel.findAll({ where: { partnerId: id }, order: [['id', 'ASC']] });
     const { currentEvidenceIds, ...profile } = row.toJSON();
+    // Staff see which customer account applied (name, email, phone), next to the seller's declared details.
+    const account = admin ? await UserModel.findByPk(row.userId) : null;
     return {
       ...profile,
+      ...(admin ? { account: account ? customerOf(account) : null } : {}),
       events,
       evidence: (await this.evidence.list(row.userId, 'partner_verification', id)).filter((file) =>
         currentEvidenceIds.includes(file.id),

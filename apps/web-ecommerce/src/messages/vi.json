@@ -877,7 +877,10 @@
     "customerNotFound": "Không tìm thấy khách có email này. Kiểm tra lại email hoặc nhập ID tài khoản.",
     "saved": "Đã lưu.",
     "reviewTitle": "Duyệt giao dịch cũ #{id}",
-    "decisionOption": { "approved": "Duyệt và cộng điểm", "rejected": "Từ chối" },
+    "decisionOption": {
+      "approved": "Duyệt và cộng điểm",
+      "rejected": "Từ chối"
+    },
     "pointsDelta": "Số điểm tăng / giảm",
     "emptyQueue": "Không có hồ sơ chờ xử lý.",
     "status": {
@@ -1502,6 +1505,9 @@
     "revise": "Cập nhật hồ sơ",
     "identityPhotos": "Ảnh giấy tờ định danh riêng tư",
     "privateNote": "Đính kèm 1–3 ảnh JPG, PNG hoặc WebP, tối đa 10 MB mỗi ảnh. Chỉ bạn và nhân viên được phân quyền có thể xem.",
+    "applicationSent": "Đã gửi hồ sơ. Shop sẽ xác minh và báo kết quả cho bạn.",
+    "revisionSent": "Đã gửi hồ sơ cập nhật.",
+    "photosNeeded": "Tải lên ít nhất một ảnh giấy tờ định danh để gửi.",
     "consent": "Tôi đồng ý xác minh danh tính, chủ tài khoản và xác nhận thông tin chính xác. Hồ sơ được duyệt không tự động kích hoạt các điều khoản tài chính marketplace.",
     "verificationNote": "Thông tin định danh và ngân hàng được giữ riêng tư. Trạng thái đã xác minh ghi nhận kiểm tra của nhân viên, không xác nhận đã nộp bảo đảm hay đã duyệt phí hoa hồng.",
     "verifiedIdentity": "Xác minh danh tính: {date}",
@@ -1641,12 +1647,17 @@
       "guarantee_cancelled": "Đã rút điều khoản ký quỹ chưa thanh toán",
       "bank_review_requested": "Đã ẩn để xác minh ngân hàng",
       "seller_closed": "Đã ẩn khi đóng tài khoản người bán"
-    }
+    },
+    "draftSaved": "Đã lưu bản nháp. Gửi kiểm duyệt khi bạn sẵn sàng.",
+    "changesSaved": "Đã lưu thay đổi. Trạng thái: {status}.",
+    "actionSaved": "Đã cập nhật. Trạng thái: {status}.",
+    "seller": "Đối tác",
+    "sellerValueLimit": "giá tối đa {value}/tin"
   },
   "partnerGuarantee": {
     "title": "Ký quỹ đối tác",
     "intro": "Tiền ký quỹ của bạn được giữ riêng với doanh thu bán hàng và phí hoa hồng. Duyệt nội dung và chuyển tiền không tự công khai sản phẩm.",
-    "policyPending": "Giao dịch ký quỹ đang chờ duyệt rõ điều khoản marketplace và cách làm tròn VND.",
+    "policyPending": "Shop chưa chốt điều khoản ký quỹ nên chưa nhận ký quỹ cho sản phẩm này. Bạn chưa cần làm gì thêm.",
     "value": "Giá trị hàng đã duyệt",
     "required": "Ký quỹ 10%",
     "held": "Tiền hiện đang giữ",
@@ -1674,7 +1685,18 @@
       "nearest": "Làm tròn đến VND nguyên gần nhất"
     },
     "confirmReceipt": "Xác nhận đã nhận ký quỹ",
-    "confirmRefund": "Xác nhận đã hoàn ký quỹ"
+    "confirmRefund": "Xác nhận đã hoàn ký quỹ",
+    "policyPendingAdmin": "Chính sách Đối tác bán hàng chưa được phê duyệt nên đối tác chưa thể nhận điều khoản ký quỹ.",
+    "openPolicies": "Mở trang phê duyệt chính sách",
+    "awaitingTransfer": "Chờ bạn chuyển khoản ký quỹ",
+    "awaitingTransferAdmin": "Chờ đối tác chuyển ký quỹ",
+    "transferAmount": "Số tiền",
+    "transferMemo": "Nội dung chuyển khoản",
+    "accountPending": "Shop sẽ gửi số tài khoản nhận ký quỹ. Khi chuyển, ghi đúng nội dung chuyển khoản để shop đối chiếu.",
+    "accepted": "Đã chấp nhận điều khoản. Chuyển khoản ký quỹ theo hướng dẫn bên dưới.",
+    "saved": "Đã lưu giao dịch ký quỹ.",
+    "refundAfterHide": "Đã nhận ký quỹ. Chỉ hoàn ký quỹ sau khi sản phẩm đã được ẩn.",
+    "withdrawn": "Đã rút điều khoản ký quỹ chưa thanh toán."
   },
   "partnerBank": {
     "title": "Tài khoản nhận tiền và đóng tài khoản",
@@ -2611,6 +2633,8 @@
     "openLabel": "Xem hồ sơ #{id} – {name}",
     "close": "Đóng",
     "version": "phiên bản {version}",
+    "decisionSaved": "Đã lưu quyết định. Trạng thái: {status}.",
+    "account": "Tài khoản",
     "sections": {
       "shop": "Thông tin gian hàng",
       "identity": "Danh tính & tài khoản nhận tiền",

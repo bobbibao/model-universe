@@ -877,7 +877,10 @@
     "customerNotFound": "No customer has this email. Check it or enter the account ID.",
     "saved": "Saved.",
     "reviewTitle": "Review past purchase #{id}",
-    "decisionOption": { "approved": "Approve and add points", "rejected": "Reject" },
+    "decisionOption": {
+      "approved": "Approve and add points",
+      "rejected": "Reject"
+    },
     "pointsDelta": "Signed points change",
     "emptyQueue": "No pending records.",
     "status": {
@@ -1502,6 +1505,9 @@
     "revise": "Revise your application",
     "identityPhotos": "Private identity photographs",
     "privateNote": "Attach 1–3 JPG, PNG or WebP photographs, at most 10 MB each. Only you and authorized staff can read these files.",
+    "applicationSent": "Application sent. The shop will verify it and let you know.",
+    "revisionSent": "Updated application sent.",
+    "photosNeeded": "Upload at least one identity photo to send.",
     "consent": "I consent to identity and account-holder verification and confirm that these details are accurate. Application approval alone does not activate financial marketplace terms.",
     "verificationNote": "These identity and bank details are private. Verified status records staff checks; it does not represent a paid guarantee or an approved commission.",
     "verifiedIdentity": "Identity verification: {date}",
@@ -1641,12 +1647,17 @@
       "guarantee_cancelled": "Unpaid guarantee terms withdrawn",
       "bank_review_requested": "Hidden for bank verification",
       "seller_closed": "Hidden after seller account closure"
-    }
+    },
+    "draftSaved": "Draft saved. Send it for review when you're ready.",
+    "changesSaved": "Changes saved. Status: {status}.",
+    "actionSaved": "Updated. Status: {status}.",
+    "seller": "Partner",
+    "sellerValueLimit": "up to {value} per listing"
   },
   "partnerGuarantee": {
     "title": "Seller guarantee",
     "intro": "A guarantee holds your own funds separately from sales revenue and commission. Content approval and a transfer do not publish the listing.",
-    "policyPending": "Guarantee transactions await explicit approval of marketplace terms and VND rounding.",
+    "policyPending": "The shop hasn't set its guarantee terms yet, so this listing can't take a guarantee for now. Nothing is needed from you.",
     "value": "Reviewed merchandise value",
     "required": "10% guarantee",
     "held": "Funds currently held",
@@ -1674,7 +1685,18 @@
       "nearest": "Round to nearest whole VND"
     },
     "confirmReceipt": "Verify received guarantee",
-    "confirmRefund": "Verify guarantee returned"
+    "confirmRefund": "Verify guarantee returned",
+    "policyPendingAdmin": "The partner selling policy isn't approved yet, so partners can't accept guarantee terms.",
+    "openPolicies": "Open policy approvals",
+    "awaitingTransfer": "Waiting for your guarantee transfer",
+    "awaitingTransferAdmin": "Waiting for the partner's guarantee transfer",
+    "transferAmount": "Amount",
+    "transferMemo": "Transfer note",
+    "accountPending": "The shop will send the account to pay into. Use this exact transfer note so the shop can match it.",
+    "accepted": "Terms accepted. Send the guarantee as shown below.",
+    "saved": "Guarantee transaction saved.",
+    "refundAfterHide": "Guarantee received. It can be refunded only once the listing is hidden.",
+    "withdrawn": "Unpaid guarantee terms withdrawn."
   },
   "partnerBank": {
     "title": "Payout account and account closure",
@@ -2611,6 +2633,8 @@
     "openLabel": "Open application #{id} – {name}",
     "close": "Close",
     "version": "version {version}",
+    "decisionSaved": "Decision saved. Status: {status}.",
+    "account": "Account",
     "sections": {
       "shop": "Shop details",
       "identity": "Identity & payout account",

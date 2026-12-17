@@ -71,6 +71,7 @@ import { siteUrl } from '../../../shared/server/utils/SiteUrl';
 import { formatVND } from '../../../shared/server/utils/utils';
 import { adminOrderUrl } from './delivery/Messages';
 import { shownOrderPrices } from '../../../shared/order-line-prices';
+import { shopBankAccount } from './ShopBankAccount';
 
 // A waybill in one of these states has left the shop: the order can no longer be cancelled.
 const PICKED_UP_STATUSES = [
@@ -952,17 +953,10 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
   private transferInstructions(order: OrderModel) {
     if (paymentsEnabled()) return null;
     if (!order.paymentPlan || order.status !== 'PROCESSING' || order.prepaidVnd >= order.upfrontDueVnd) return null;
-    const bankName = process.env.SHOP_BANK_NAME?.trim(),
-      accountNumber = process.env.SHOP_BANK_ACCOUNT?.trim(),
-      accountHolder = process.env.SHOP_BANK_HOLDER?.trim();
     return {
       amountVnd: order.upfrontDueVnd - order.prepaidVnd,
       memo: transferMemo(order.id),
-      // A placeholder account (the development "(demo)" one) is never shown to a customer as somewhere to pay.
-      account:
-        bankName && accountNumber && accountHolder && !/demo/i.test(`${bankName} ${accountHolder}`)
-          ? { bankName, accountNumber, accountHolder }
-          : null,
+      account: shopBankAccount(),
     };
   }
 

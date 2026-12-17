@@ -10,6 +10,7 @@ import PartnerListingEventModel from '../database/client/models/PartnerListingEv
 import CommercePolicyService from './CommercePolicyService';
 import MoneyReferenceService from './MoneyReferenceService';
 import HttpError from '../../../shared/server/utils/HttpError';
+import { shopBankAccount } from './ShopBankAccount';
 
 export default class PartnerGuaranteeService {
   private async listing(productId: number, userId: number, admin: boolean, transaction: Transaction) {
@@ -86,7 +87,12 @@ export default class PartnerGuaranteeService {
         if ((error as { code?: string }).code === 'POLICY_APPROVAL_REQUIRED') policyRequired = true;
         else throw error;
       }
-      return { productId, listingVersion: product.listingVersion, quote, policyRequired, guarantees };
+      // Where the partner sends an accepted guarantee that is not paid yet; staff match the memo to the transfer.
+      const due = guarantees.find((row) => !row.cancelled && row.payments.length === 0);
+      const transfer = due
+        ? { guaranteeId: due.id, amountVnd: due.requiredVnd, memo: `KQ${due.id}`, account: shopBankAccount() }
+        : null;
+      return { productId, listingVersion: product.listingVersion, quote, policyRequired, guarantees, transfer };
     });
   }
   async accept(productId: number, userId: number, body: Record<string, unknown>) {

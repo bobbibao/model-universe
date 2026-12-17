@@ -157,3 +157,21 @@ Fixed:
 - Form giao quà để trống hết. Giờ điền sẵn tên và số điện thoại tài khoản, có autocomplete; quà đã đăng ký thì nút ghi "Sửa thông tin giao".
 - Địa chỉ giao quà phía admin in theo thứ tự lưu trữ (thành phố, điện thoại, địa chỉ, tên). Giờ in như nhãn gửi hàng: tên · điện thoại · địa chỉ, thành phố · ghi chú.
 - Điều chỉnh điểm bắt admin nhập ID tài khoản (số nội bộ). Giờ nhập email khách hoặc ID; email không khớp ai thì báo rõ, không gửi.
+
+## Round 2g — 2026-12-17 (đối tác bán hàng, hai phía)
+
+Tested on the local demo (port 6050): khách QA đăng ký làm đối tác → admin xác minh, đặt hạn mức → đối tác tạo tin 2hand (3 ảnh thật), lưu nháp, gửi kiểm duyệt → admin duyệt nội dung → admin phê duyệt chính sách "Đối tác bán hàng" (chỉ trên DB demo) → đối tác chấp nhận điều khoản ký quỹ 10% (65.000 ₫) → admin ghi nhận đã nhận ký quỹ → admin ẩn tin → admin hoàn ký quỹ. Đối tác thấy đúng lịch sử nhận / hoàn.
+
+Fixed:
+- Form đăng ký đối tác để trống tên, số điện thoại, chủ tài khoản. Giờ điền sẵn từ tài khoản, có autocomplete và bàn phím số; nút gửi bị tắt khi chưa có ảnh thì có dòng giải thích; gửi xong có thông báo.
+- Admin duyệt hồ sơ đối tác không có phản hồi, và không biết hồ sơ thuộc tài khoản nào. Giờ có thông báo kèm trạng thái mới, đầu hồ sơ ghi tên + email tài khoản, có link hồ sơ khách.
+- Đối tác lưu nháp, sửa tin, gửi kiểm duyệt; admin duyệt / ẩn tin: không có phản hồi nào. Giờ có thông báo kèm trạng thái.
+- Trang kiểm duyệt tin không cho biết ai đăng. Giờ có dòng "Đối tác: tên (link) · trạng thái · giá tối đa mỗi tin".
+- Chưa duyệt chính sách thì phần ký quỹ vừa báo "chờ duyệt rõ điều khoản marketplace và cách làm tròn VND" vừa báo "Cần duyệt nội dung trước…" dù nội dung đã duyệt. Giờ chỉ một câu: đối tác được biết chưa cần làm gì; admin được link tới trang phê duyệt chính sách.
+- Chấp nhận điều khoản ký quỹ xong, đối tác không được biết chuyển bao nhiêu, ghi nội dung gì, chuyển vào đâu. Giờ có khối "Chờ bạn chuyển khoản ký quỹ": số tiền, nội dung KQ<số>, tài khoản shop (từ SHOP_BANK_*, dùng chung với đơn hàng qua ShopBankAccount) hoặc câu "Shop sẽ gửi số tài khoản…" khi chưa cấu hình. Admin thấy cùng nội dung để đối chiếu.
+- Sau khi nhận ký quỹ, admin luôn thấy form "Xác nhận đã hoàn ký quỹ" với nút bị tắt. Giờ chỉ hiện form khi tin đã ẩn; trước đó là một dòng giải thích.
+
+Cần Bobby quyết (ghi thêm):
+- Tin đối tác đã duyệt nội dung và đã nhận ký quỹ vẫn không có cách nào công khai bán: phần công khai, giao hàng nhiều người bán, khiếu nại và đối soát cho đối tác chưa được xây (implementation-handoff ghi "still outstanding"). Cần Bobby chốt phí bán hàng và cách đối soát trước khi làm.
+- Danh mục trong form đăng tin hiện tên tiếng Anh trên trang tiếng Việt (Gunpla kits, Tools and supplies…) vì tên danh mục là dữ liệu admin nhập. Có thể đổi tên danh mục trong trang Danh mục, hoặc thêm tên song ngữ cho danh mục.
+- tests/db/partners.test.ts có 1 ca lỗi trên code hiện tại (cùng gốc với loyalty.test.ts): test cho rằng bảng commerce_policy trống, nhưng chính sách tích điểm mặc định được tự tạo.
