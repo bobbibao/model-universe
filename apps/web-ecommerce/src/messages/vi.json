@@ -4192,6 +4192,7 @@
     "searchError": "Không tải được hàng. Vui lòng thử tải lại.",
     "noProducts": "Không có hàng phù hợp còn tồn kho.",
     "stock": "Tồn {count}",
+    "overStock": "Vượt tồn kho: chỉ còn {count}.",
     "add": "Thêm",
     "addProduct": "Thêm {name}, {sku}",
     "selected": "Đơn bán · {count} mặt hàng",

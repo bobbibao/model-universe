@@ -4192,6 +4192,7 @@
     "searchError": "Could not load merchandise. Please refresh.",
     "noProducts": "No matching merchandise in stock.",
     "stock": "{count} in stock",
+    "overStock": "More than in stock: only {count} left.",
     "add": "Add",
     "addProduct": "Add {name}, {sku}",
     "selected": "Sale · {count} items",
