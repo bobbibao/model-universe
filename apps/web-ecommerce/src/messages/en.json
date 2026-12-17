@@ -860,6 +860,7 @@
     "handoverVerified": "I verified this gift was handed over or dispatched.",
     "fulfillmentReference": "Handover / dispatch reference",
     "fulfill": "Record gift fulfillment",
+    "done": "Saved.",
     "refund": "Record a verified sales refund",
     "orderId": "Order ID",
     "merchandiseVnd": "Merchandise refund (VND)",

@@ -860,6 +860,7 @@
     "handoverVerified": "Tôi đã xác nhận quà được bàn giao hoặc gửi đi.",
     "fulfillmentReference": "Mã bàn giao / gửi hàng",
     "fulfill": "Ghi nhận giao quà",
+    "done": "Đã ghi nhận.",
     "refund": "Ghi nhận hoàn tiền đã chi",
     "orderId": "ID đơn hàng",
     "merchandiseVnd": "Hoàn tiền mô hình (VND)",

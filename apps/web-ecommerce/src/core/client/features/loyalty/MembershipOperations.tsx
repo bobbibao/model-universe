@@ -7,6 +7,7 @@ import Api from '@/core/client/api/Api';
 import type { HistoricalClaim, Redemption } from '@/shared/types/loyalty';
 import { formatVND } from '@/shared/server/utils/utils';
 import Link from '@/i18n/navigation';
+import { showToast } from '@/shared/client/utils/toast';
 
 export default function MembershipOperations() {
   const t = useTranslations('loyalty'), common = useTranslations('common'), locale = useLocale();
@@ -23,7 +24,7 @@ export default function MembershipOperations() {
     event.preventDefault(); const formElement = event.currentTarget, form = new FormData(formElement), values:Record<string,unknown> = Object.fromEntries(form);
     numericKeys.forEach(key => {values[key] = Number(form.get(key));}); flags.forEach(key => {values[key] = form.get(key) === 'on';});
     setBusy(true);
-    try { await Api.post(endpoint,values); formElement.reset(); setSelected(null); await load(); }
+    try { await Api.post(endpoint,values); showToast.success(t('done')); formElement.reset(); setSelected(null); await load(); }
     catch { /* Preserve entered fields for correction; the shared API reports the failure. */ }
     finally { setBusy(false); }
   };
