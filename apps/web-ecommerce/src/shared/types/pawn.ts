@@ -53,6 +53,11 @@ export interface PawnGovernance {
   financeApproval?: PawnGovernanceRecord | null;
 }
 export interface PawnContract {
+  redeemTransfer?: {
+    amountVnd: number;
+    memo: string;
+    account: { bankName: string; accountNumber: string; accountHolder: string } | null;
+  } | null;
   operations?: import('./money-operation').MoneyOperation[];
   governance?: PawnGovernance;
   conditionCase?: ConditionCaseSnapshot | null;

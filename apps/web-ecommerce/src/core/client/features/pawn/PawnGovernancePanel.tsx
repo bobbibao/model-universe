@@ -2,6 +2,7 @@
 import DateTimeInput from '@/components/DateTimeInput';
 import { useState } from 'react';
 import Api from '@/core/client/api/Api';
+import { showToast } from '@/shared/client/utils/toast';
 import type { PawnContract } from '@/shared/types/pawn';
 import EvidenceUploader, { type UploadedEvidence } from '../buyback/EvidenceUploader';
 import RefundRequest, { RefundHistory } from '../finance/RefundRequest';
@@ -42,6 +43,7 @@ export default function PawnGovernancePanel({
     setBusy(true);
     try {
       await Api.post(`${root}/${row.id}/${endpoint}`, { ...data, expectedVersion: row.version });
+      showToast.success('Đã lưu.');
       setFiles([]);
       onUpdated();
     } catch {
@@ -67,20 +69,24 @@ export default function PawnGovernancePanel({
         className={`rounded-xl border p-4 text-sm ${legal ? 'border-slate-200 bg-slate-50 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100' : 'border-amber-200 bg-amber-50 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100'}`}
       >
         <strong>
-          {legal
-            ? row.terms?.policy.approvalType?.startsWith('owner_')
-              ? 'Cầm cố thực tế · chính sách vận hành chủ shop đã duyệt'
-              : 'Hồ sơ áp dụng chính sách đã ghi nhận phê duyệt'
-            : 'Hồ sơ chưa đủ điều kiện giải ngân'}
+          {!admin
+            ? legal
+              ? 'Điều khoản cầm cố'
+              : 'Shop chưa thể giải ngân hồ sơ này'
+            : legal
+              ? row.terms?.policy.approvalType?.startsWith('owner_')
+                ? 'Cầm cố thực tế · chính sách vận hành chủ shop đã duyệt'
+                : 'Hồ sơ áp dụng chính sách đã ghi nhận phê duyệt'
+              : 'Hồ sơ chưa đủ điều kiện giải ngân'}
         </strong>
         <p className="mt-1">
-          C50 = 50% giá S đúng SKU đã duyệt.{' '}
+          {admin && 'C50 = 50% giá S đúng SKU đã duyệt. '}
           {row.terms?.policy.dailyRateBasisPoints === 0
             ? 'Lãi suất 0%, không phí ẩn theo chính sách hiện tại.'
             : row.terms?.policy.calculation === 'compound_0_3_v2'
               ? 'Lãi kép 0,3%/ngày; tổng lãi tối đa bằng gốc ban đầu.'
-              : 'Lãi và kỳ hạn áp dụng đúng điều khoản đã chấp thuận trong hồ sơ.'}{' '}
-          Kiểm giấy tờ và quyền sở hữu trước khi quyết định.
+              : 'Lãi và kỳ hạn áp dụng đúng điều khoản đã chấp thuận trong hồ sơ.'}
+          {admin && ' Kiểm giấy tờ và quyền sở hữu trước khi quyết định.'}
         </p>
         {row.governance?.disputed && (
           <p className="mt-2 font-bold text-red-700">Đang tranh chấp · khóa xử lý tài sản, nhập kho và đăng bán.</p>

@@ -17,6 +17,7 @@ import EvidenceModel from '../database/client/models/Evidence.Model';
 import ProductModel from '../database/client/models/Product.Model';
 import UserModel from '../database/internal/models/User.Model';
 import HttpError from '../../../shared/server/utils/HttpError';
+import { shopBankAccount } from './ShopBankAccount';
 import { ASSEMBLY_STATES } from '../../../shared/gunpla';
 import type { BuybackAsset } from '../../../shared/types/buyback';
 import type { PawnTerms } from '../../../shared/types/pawn';
@@ -186,6 +187,11 @@ export default class PawnService {
       events,
       evidence,
       estimate,
+      // How to pay the redemption by bank transfer: the memo ties the payment to this contract for staff matching.
+      redeemTransfer:
+        ['active', 'DUE_GRACE', 'OVERDUE_REVIEW'].includes(row.status) && estimate.remainingVnd > 0
+          ? { amountVnd: estimate.remainingVnd, memo: `CC${row.id}`, account: shopBankAccount() }
+          : null,
       disposal: await new PawnDisposalService().summary(row),
       payments: payments.map((payment) => ({
         ...payment.get({ plain: true }),

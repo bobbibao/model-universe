@@ -175,3 +175,23 @@ Cần Bobby quyết (ghi thêm):
 - Tin đối tác đã duyệt nội dung và đã nhận ký quỹ vẫn không có cách nào công khai bán: phần công khai, giao hàng nhiều người bán, khiếu nại và đối soát cho đối tác chưa được xây (implementation-handoff ghi "still outstanding"). Cần Bobby chốt phí bán hàng và cách đối soát trước khi làm.
 - Danh mục trong form đăng tin hiện tên tiếng Anh trên trang tiếng Việt (Gunpla kits, Tools and supplies…) vì tên danh mục là dữ liệu admin nhập. Có thể đổi tên danh mục trong trang Danh mục, hoặc thêm tên song ngữ cho danh mục.
 - tests/db/partners.test.ts có 1 ca lỗi trên code hiện tại (cùng gốc với loyalty.test.ts): test cho rằng bảng commerce_policy trống, nhưng chính sách tích điểm mặc định được tự tạo.
+
+## Round 2h — Cầm cố (pawn), khách và admin (local demo mu_condition_demo, không dùng dữ liệu thật)
+
+Luồng đã chạy hết: khách gửi #1 → shop duyệt tổ hợp tình trạng (giá S 700.000) → đề xuất điều khoản (gốc 350.000, 0,3%/ngày, 30 ngày) → khách chấp nhận → khách gửi ảnh thỏa thuận ký → shop xác minh thỏa thuận, giấy tờ, nhận giữ → giải ngân (cần quyền Finance) → khách chuyển chuộc nội dung CC1 → shop xác nhận tiền chuộc → trả mô hình → hoàn tất.
+
+Đã sửa:
+- Duyệt giá S: nút duyệt bị khóa mà không nói vì sao → thêm dòng gợi ý (chưa thuộc dòng mô hình / chưa chọn mẫu / chưa nhập S / cần lý do); dịch các nhãn tiếng Anh còn sót (Listed selling price (S), View model, Review note).
+- Mọi thao tác cầm cố có thông báo kết quả (trạng thái mới); gửi ảnh thỏa thuận có thông báo riêng và dòng "shop đang kiểm tra chữ ký".
+- Khách không còn thấy ghi chú nội bộ của shop (C50, "kiểm giấy tờ trước khi quyết định", "chính sách vận hành chủ shop"); khách thấy "Điều khoản cầm cố" và câu lãi.
+- Lịch sử: không còn mã thô (condition_case_resolved, verify_documents, demo_fixture…) và không còn "Phiên bản yêu cầu NaN".
+- Ảnh thỏa thuận đã ký hiển thị riêng, không lẫn vào "Ảnh chụp thực tế tài sản cầm cố".
+- Nhận giữ tài sản: nút khóa kèm hướng dẫn khi chưa kiểm giấy tờ (trước đây bấm mới báo lỗi 409).
+- Khách đang cầm có khối "Chuộc lại mô hình bằng chuyển khoản": số tiền, nội dung CCx, số tài khoản shop (khi SHOP_BANK_* thật) hoặc "shop sẽ gửi số tài khoản"; admin thấy nội dung để đối chiếu.
+- Giao dịch phía khách đọc tự nhiên ("Shop đã chuyển tiền cầm cho bạn", "Shop đã nhận tiền chuộc") thay vì nhãn nút của nhân viên.
+- Trang Tài chính: thông báo thiếu quyền Finance không còn chỉ tới mục "bên dưới" mà tài khoản không phải chủ shop không thấy.
+
+Cần Bobby quyết:
+- Lãi kép 0,3%/ngày tính liên tục theo thời gian thực (sau vài phút đã có 2 ₫) trong khi điều khoản ghi "Tính số ngày đã hoàn tất" và màn hình ghi "0 ngày tính lãi". Chọn một: tính theo ngày đã hoàn tất (sửa công thức) hay theo thời gian thực (sửa câu điều khoản).
+- Sau khi đã xác minh thỏa thuận ký, admin vẫn thấy form "Đề xuất hoặc điều chỉnh thẩm định" (đổi điều khoản sẽ bắt khách chấp nhận và ký lại). Có muốn ẩn form này sau khi đã ký?
+- Hồ sơ mẫu #2–#4 hiển thị "Shop chưa thể giải ngân hồ sơ này" vì dữ liệu mẫu không có chính sách đã duyệt (chỉ dữ liệu demo).

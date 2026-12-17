@@ -6,6 +6,7 @@ import { ServiceGuestPanel, ServiceHeader, ServiceTerms, ServiceEmpty } from '@/
 
 import React, { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { showToast } from '@/shared/client/utils/toast';
 import Api from '@/core/client/api/Api';
 import Link from '@/i18n/navigation';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
@@ -117,8 +118,12 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
     if (!selected) return;
     setBusy(true);
     try {
-      setSelected(
-        (await Api.post(`${root}/${selected.id}/${endpoint}`, { ...data, expectedVersion: selected.version })).data,
+      const next = (
+        await Api.post(`${root}/${selected.id}/${endpoint}`, { ...data, expectedVersion: selected.version })
+      ).data;
+      setSelected(next);
+      showToast.success(
+        data.action === 'attach_contract' ? t('contractSent') : t('updated', { status: statusLabel(next.status) }),
       );
       setContractUploads([]);
       await load();
@@ -406,12 +411,21 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                   ))}
                 </dl>
                 <ServiceMediaGallery
-                  files={selected.evidence || []}
+                  files={(selected.evidence || []).filter((file) => !selected.contractEvidenceIds.includes(file.id))}
                   title={assetLabels('photos')}
-                  subtitle="Ảnh chụp thực tế tài sản cầm cố từ khách hàng"
-                  badge="Tài sản cầm cố"
-                  emptyMessage="Chưa có ảnh bằng chứng nào được tải lên."
+                  subtitle={t('assetPhotosSubtitle')}
+                  badge={t('assetPhotosBadge')}
+                  emptyMessage={t('noPhotos')}
                 />
+                {selected.contractEvidenceIds.length > 0 && (
+                  <ServiceMediaGallery
+                    files={(selected.evidence || []).filter((file) => selected.contractEvidenceIds.includes(file.id))}
+                    title={t('contractPhotos')}
+                    subtitle={t('contractPhotosSubtitle')}
+                    badge={t('signedContract')}
+                    emptyMessage={t('noPhotos')}
+                  />
+                )}
                 {terms && (
                   <div className="space-y-4 rounded-lg border border-slate-200 p-4">
                     <h3 className="text-xl font-bold">{t('terms')}</h3>
@@ -479,6 +493,25 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                       {t('dueAt')}: {selected.dueAt ? new Date(selected.dueAt).toLocaleString(locale) : '—'}
                     </p>
                     {selected.overdue && <p className="mt-2 font-semibold text-red-700">{t('overdue')}</p>}
+                    {selected.redeemTransfer && (
+                      <div className="mt-3 rounded-lg border border-cyan-200 bg-white p-3 text-sm">
+                        <p className="font-semibold">{t(admin ? 'redeemTransferAdmin' : 'redeemTransfer')}</p>
+                        <p>
+                          {t('redeemTransferMemo')}: <b>{selected.redeemTransfer.memo}</b>
+                        </p>
+                        {!admin &&
+                          (selected.redeemTransfer.account ? (
+                            <p>
+                              {selected.redeemTransfer.account.bankName} ·{' '}
+                              {selected.redeemTransfer.account.accountNumber} ·{' '}
+                              {selected.redeemTransfer.account.accountHolder}
+                            </p>
+                          ) : (
+                            <p className="mu-note">{t('redeemAccountPending')}</p>
+                          ))}
+                        {!admin && <p className="mu-note">{t('redeemTransferNote')}</p>}
+                      </div>
+                    )}
                     <button className="mt-3 underline" disabled={busy} onClick={() => void open(selected.id)}>
                       {t('refreshEstimate')}
                     </button>
@@ -498,6 +531,9 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                     )}
                     {button('accept')}
                   </form>
+                )}
+                {!admin && selected.status === 'accepted' && !!selected.contractEvidenceIds.length && (
+                  <p className="mu-note">{t('contractUnderReview')}</p>
                 )}
                 {!admin && selected.status === 'accepted' && !selected.contractEvidenceIds.length && (
                   <div className="space-y-4">
@@ -675,7 +711,17 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                       <input name="conditionMatchesAgreement" type="checkbox" required />
                       {t('conditionMatches')}
                     </label>
-                    {button('receiveAsset')}
+                    {!(selected.governance?.identityVerified && selected.governance?.ownershipVerified) && (
+                      <p className="mu-note text-amber-700">{t('documentsFirst')}</p>
+                    )}
+                    <button
+                      className="mu-button"
+                      disabled={
+                        busy || !(selected.governance?.identityVerified && selected.governance?.ownershipVerified)
+                      }
+                    >
+                      {t('receiveAsset')}
+                    </button>
                   </form>
                 )}
                 {admin &&
@@ -848,11 +894,13 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                     <ol className="mt-3 space-y-3">
                       {selected.payments.map((payment) => (
                         <li className="mu-note" key={payment.id}>
-                          {t.has(payment.kind)
-                            ? t(payment.kind)
-                            : payment.kind === 'extension_credit'
-                              ? 'Credit gia hạn đã nhận'
-                              : 'Hoàn credit dư'}{' '}
+                          {!admin && t.has(`paymentKinds.${payment.kind}`)
+                            ? t(`paymentKinds.${payment.kind}`)
+                            : t.has(payment.kind)
+                              ? t(payment.kind)
+                              : payment.kind === 'extension_credit'
+                                ? 'Credit gia hạn đã nhận'
+                                : 'Hoàn credit dư'}{' '}
                           · {formatVND(payment.amountVnd, locale)} ·{' '}
                           {new Date(payment.createdAt).toLocaleString(locale)}
                           <p className="break-all">{payment.externalReference}</p>
@@ -881,8 +929,10 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                           <span className="font-semibold">
                             {t.has('events.' + event.action) ? t('events.' + event.action) : event.action}
                           </span>{' '}
-                          · {new Date(event.createdAt).toLocaleString(locale)} ·{' '}
-                          {assetLabels('version', { version: Number(event.details.version) })}
+                          · {new Date(event.createdAt).toLocaleString(locale)}
+                          {Number.isFinite(Number(event.details.version)) &&
+                            event.details.version !== undefined &&
+                            ' · ' + assetLabels('version', { version: Number(event.details.version) })}
                           {Boolean(
                             historicalTerms || notes.length > 0 || references.length > 0 || event.details.oldDueAt,
                           ) && (

@@ -153,7 +153,7 @@ export default function MoneyOperationsWorkspace({ onChange }: { onChange?: () =
 
       {error && (
         <p role="alert" className="finance-notice">
-          Không tải được hàng đợi hoàn tiền. Cần quyền Finance; nhờ chủ shop cấp quyền ở mục Phân quyền bên dưới.
+          Không tải được hàng đợi hoàn tiền. Tài khoản này cần quyền Finance; chủ shop cấp quyền ở mục Phân quyền Finance / Compliance trên trang này.
         </p>
       )}
 
