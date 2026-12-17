@@ -823,3 +823,15 @@
     inset: -4px;
   }
 }
+
+/* Sale splash on phones: the round close button was 36px; give it a 44px hit area and the "later" link 44px too. */
+@media (max-width: 640px) {
+  .sale-fx-close::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+  .sale-fx-secondary {
+    min-height: 44px;
+  }
+}
