@@ -111,3 +111,24 @@
     top: var(--mu-header-h, var(--mu-header-fallback, 64px));
   }
 }
+
+/* Cart total bar on phones: the action button never shrank (flex: none), so a long label such as "Sign in to place
+   your order" or "Tiếp tục thanh toán" squeezed the total until the amount wrapped or was cut at 360px. Let the button
+   give way and wrap to two short lines; the amount stays on one line. */
+@media (max-width: 767px) {
+  .cart-mobile-bar > div {
+    flex: 1 1 auto;
+  }
+  .cart-mobile-bar strong {
+    white-space: nowrap;
+  }
+  .mu-shell .cart-mobile-bar-button {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 58%;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+    padding-block: 6px;
+  }
+}
