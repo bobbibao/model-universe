@@ -286,3 +286,12 @@
     letter-spacing: -0.02em;
   }
 }
+
+/* Voucher tickets on phones (seen on the live offers page at 500px): the "Sao chép mã" button moves under the text,
+   but the coloured stub ("30K Freeship") stayed in the first row only, so it ended halfway down the ticket and left a
+   white gap under it. Let the stub run the full height of the ticket. */
+@media (max-width: 760px) {
+  .voucher-ticket .voucher-stub {
+    grid-row: 1 / span 2;
+  }
+}
