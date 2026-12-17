@@ -138,3 +138,15 @@
 .mu-shell .sale-products .has-planned .product-tile-badges {
   top: 36px;
 }
+
+/* Sale event hero on phones: the two links stayed on one row and the second ran off the screen at 360px; let them
+   wrap. The small "kicker" line above the title was 9px, too small to read; 11px. */
+@media (max-width: 640px) {
+  .mu-shell .sale-hero-links {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  .mu-shell .sale-kicker {
+    font-size: 11px;
+  }
+}
