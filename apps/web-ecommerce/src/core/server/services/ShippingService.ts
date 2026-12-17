@@ -61,7 +61,7 @@ export interface Showroom {
 const whole = (value: unknown, field: string, min: number, max: number) => {
   const number = typeof value === 'string' && value.trim() ? Number(value) : value;
   if (typeof number !== 'number' || !Number.isSafeInteger(number) || number < min || number > max)
-    throw HttpError.badRequest(`Provide ${field} (${min}–${max}).`);
+    throw HttpError.badRequest(`Provide ${field}, from ${min} to ${max}.`);
   return number;
 };
 const coordinate = (value: unknown, min: number, max: number) => {
