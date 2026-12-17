@@ -487,3 +487,16 @@
     content: '';
   }
 }
+
+/* Cart line controls: the quantity steps are 34x36px and the remove button 36px tall. Bring both to 44px on phones;
+   the line already wraps them onto their own row there. */
+@media (max-width: 640px) {
+  .mu-shell .cart-quantity-button {
+    width: 44px;
+    min-height: 44px;
+  }
+  .mu-shell .cart-line-remove {
+    min-height: 44px;
+    padding-inline: 4px;
+  }
+}
