@@ -338,3 +338,17 @@
     padding-block: 12px;
   }
 }
+
+/* About page (seen live at 500px): the "BUILD · COLLECT · CONNECT" stamp is pinned 24px from the bottom of the photo
+   card, which on a phone lands on top of the lower edge of the photo. Give the card a strip below the photo and seat
+   the stamp in it. */
+@media (max-width: 640px) {
+  .mu-shell .studio-about-stage {
+    padding: 16px 16px 44px;
+    border-radius: 24px;
+  }
+  .mu-shell .studio-about-stamp {
+    bottom: 16px;
+    left: 24px;
+  }
+}
