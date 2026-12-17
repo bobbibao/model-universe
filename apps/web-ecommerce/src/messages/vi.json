@@ -2219,7 +2219,7 @@
     "voucherRulesNote": "Một đơn chỉ dùng một mã giảm tiền. Mã có trần phải công bố cả % và mức tối đa. Mã thiếu giá vốn sẽ bị chặn tự động.",
     "promo": {
       "title": "Loại ưu đãi & săn mã",
-      "benefitType": "Loại mã",
+      "benefitType": "Loại ưu đãi",
       "discount": "Giảm giá tiền hàng",
       "freeship": "Miễn phí vận chuyển",
       "maxShipping": "Giảm phí ship tối đa (VND)",

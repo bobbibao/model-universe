@@ -2219,7 +2219,7 @@
     "voucherRulesNote": "One money-off code per order. Capped codes must publish both the percentage and the cap. Products without a cost block the code automatically.",
     "promo": {
       "title": "Benefit type & voucher drops",
-      "benefitType": "Code type",
+      "benefitType": "Benefit type",
       "discount": "Discount on goods",
       "freeship": "Free shipping",
       "maxShipping": "Max shipping discount (VND)",
