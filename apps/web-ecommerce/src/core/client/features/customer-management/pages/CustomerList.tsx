@@ -109,7 +109,7 @@ export default function CustomerList() {
       onClick={(event) => event.stopPropagation()}
     >
       <SelectField
-        label={`Vai trò của ${user.firstName} ${user.lastName}`}
+        label={`Vai trò của ${[user.lastName, user.firstName].filter(Boolean).join(' ')}`}
         name={`role-${mobile ? 'mobile' : 'desktop'}-${user.id}`}
         value={user.role}
         disabled={user.id === actor?.id || mutating !== undefined}
