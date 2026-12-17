@@ -311,6 +311,7 @@
     "verified": "I verified the completed bank transaction.",
     "days": "Additional approved days",
     "reason": "Recorded reason",
+    "cancelReason": "Why you want to cancel",
     "record": "Record operation",
     "confirmDelivery": "Confirm fulfillment and create order",
     "delivery": "Arrange fulfillment",
@@ -322,10 +323,10 @@
     "address": "Contact / delivery address",
     "city": "City",
     "note": "Delivery instructions",
-    "deliveryNotice": "Staff confirmation stops expiry. Cash on delivery covers only the remaining balance. Pickup location and time must be arranged with staff.",
+    "deliveryNotice": "The hold keeps counting down until the shop confirms your pickup or delivery request. With cash on delivery, you pay only the remaining balance. For pickup, staff will arrange the time and place with you.",
     "requestDelivery": "Request fulfillment",
     "cancelDelivery": "Cancel unconfirmed fulfillment request",
-    "cancelNotice": "Request cancellation for staff review and deposit reconciliation. No automatic forfeiture.",
+    "cancelNotice": "Send a cancellation request and the shop will review it and handle your deposit. The shop never keeps a deposit automatically.",
     "history": "Payments and activity",
     "status": {
       "awaiting_payment": "Awaiting verified payment",
@@ -367,7 +368,7 @@
     "acknowledgeForfeiture": "I understand the deposit forfeiture policy for this cancellation.",
     "holdPayment": {
       "title": "Pay the hold deposit",
-      "minimum": "At least {amount} to start the hold. A transfer screenshot or a redirect page does not confirm money; if the item sells out, the payment goes to reconciliation.",
+      "minimum": "At least {amount} to start the hold. A transfer screenshot or a redirect page does not confirm that the shop received the money; if the item sells out, the shop will check and handle the payment you sent.",
       "qrTitle": "Hold deposit QR",
       "memo": "Memo: {memo}",
       "qrExpires": "The QR is valid until {date}. Keep the amount and memo unchanged.",
@@ -435,7 +436,9 @@
     "listMovedToOrder": "Deposit {deposit} · the rest is paid on order #{order}",
     "holdTotal": "Hold value",
     "cancelPending": "The shop is reviewing your cancellation. Your {amount} deposit will be refunded or kept under the terms you accepted; the result will show here.",
-    "adminCancelRequested": "The customer asked to cancel ({amount} deposit). Their reason: {reason}. Choose \"Cancel hold\" to cancel and return the item to stock; the deposit then goes to reconciliation."
+    "adminCancelRequested": "The customer asked to cancel ({amount} deposit). Their reason: {reason}. Choose \"Cancel hold\" to cancel and return the item to stock; the deposit then goes to reconciliation.",
+    "customerLabel": "Customer:",
+    "bankEvidence": "Bank statement evidence"
   },
   "policy": {
     "title": "Commerce policy approvals",

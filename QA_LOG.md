@@ -359,3 +359,18 @@ Cần Bobby quyết (ghi thêm):
 - Lỗi: thanh "Tiến trình xử lý" (6 bước) có chiều rộng tối thiểu 560px, nên trên điện thoại và ở trang thu mua của shop (1280px, cột chi tiết hẹp) bước cuối "Chi trả & Hoàn tất" bị cắt, phải kéo ngang mới thấy. Nay 6 cột chia đều theo chiều rộng thật, đường nối chạy đúng từ tâm vòng đầu tới tâm vòng cuối. Đã xem ảnh ở 390px.
 - Nhỏ: khối "Thông tin khai báo" — nhãn dài không còn đẩy giá trị ra ngoài khung.
 - Kiểm tra: build OK; trang thu mua và cầm cố của shop ở 1280px không còn phần tử nào vượt khung.
+
+## Vòng 2u (17/12, giữ hàng hai phía trên bản demo chính)
+
+Đã thử trọn vòng: khách tạo yêu cầu giữ CD-02 (mã thành viên MEMBER-29 được trừ 322.222 ₫, tổng 2.900.000 ₫) → tải chứng từ → admin ghi nhận cọc 580.000 ₫ (giữ 10 ngày) → khách gửi yêu cầu nhận trực tiếp → admin xác nhận xuất hàng, tạo đơn #920 với cọc chuyển sang đơn và còn thu 2.320.000 ₫. Mọi bước trả 200/201, không tràn ngang ở 390 và 1280.
+
+Đã sửa:
+- Ô lý do khi khách hủy giữ hàng ghi "Lý do ghi nhận" (chữ dành cho nhân viên) → "Lý do bạn muốn hủy".
+- Câu lưu ý khi hủy và khi chuyển cọc dùng chữ "đối soát", "tịch thu"; viết lại cho khách dễ hiểu (vi và en).
+- Câu "Xác nhận của cửa hàng mới dừng hết hạn..." khó hiểu → nói rõ hạn giữ chỉ dừng khi shop xác nhận yêu cầu nhận hàng.
+- Ngày giờ ở trang giữ hàng bỏ giây, dạng ngắn theo ngôn ngữ.
+- Ba nhãn tiếng Việt viết cứng ("Khách:", "Căn cứ đối chiếu ngân hàng") chuyển vào file ngôn ngữ.
+- Ghi chú đơn hàng (của khách và dòng "Từ giữ hàng #…") bị dính vào một dòng ở trang đơn của khách và admin → giữ xuống dòng.
+
+Ghi nhận, chưa sửa:
+- Đơn tạo từ giữ hàng không có phương thức nhận hàng (fulfillmentMethod rỗng), kể cả khi khách chọn nhận trực tiếp. Theo ghi chú trong OrderService đây là lối cũ "nhân viên tự giao tay", nên không tạo được vận đơn SuperAI cho đơn từ giữ hàng. Muốn nối vào luồng vận chuyển tự động thì cần địa chỉ chuẩn (mã tỉnh/xã) ngay ở form nhận hàng của giữ hàng; đây là thay đổi lớn, để Bobby quyết.

@@ -84,7 +84,9 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
       setSelected(updated);
       // A hold with no money in it is cancelled at once; one with a deposit waits for the shop to settle it.
       showToast.success(
-        t(`done.${endpoint === 'cancel' && !admin && updated?.status === 'cancel_requested' ? 'cancelRequest' : endpoint}`),
+        t(
+          `done.${endpoint === 'cancel' && !admin && updated?.status === 'cancel_requested' ? 'cancelRequest' : endpoint}`,
+        ),
       );
       await load();
     } catch {
@@ -201,7 +203,11 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                         ? t('listMovedToOrder', { deposit: money(row.paidVnd), order: row.orderId })
                         : `${t('paid')}: ${money(row.paidVnd)} / ${money(row.totalVnd)}`}
                     </p>
-                    {admin && row.customer && <p className="mu-note">Khách: {row.customer.name}</p>}
+                    {admin && row.customer && (
+                      <p className="mu-note">
+                        {t('customerLabel')} {row.customer.name}
+                      </p>
+                    )}
                   </div>
                 </button>
               ))}
@@ -215,7 +221,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                   <h2 className="text-2xl font-bold">{selected.productName}</h2>
                   {admin && selected.customer && (
                     <p className="mt-1 flex flex-wrap gap-x-2 text-sm text-slate-600 dark:text-slate-300">
-                      <span>Khách:</span>
+                      <span>{t('customerLabel')}</span>
                       <Link className="font-semibold underline" href={`/admin/customers/${selected.customer.id}`}>
                         {selected.customer.name}
                       </Link>
@@ -237,11 +243,11 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                         ? t('holdTotal')
                         : ['cancelled', 'expired'].includes(selected.status)
                           ? t('pendingReconcile')
-                        : selected.status === 'cancel_requested'
-                          ? t('confirmedMoney')
-                          : selected.orderId
-                            ? t('paidAtHold')
-                            : t('remaining')}
+                          : selected.status === 'cancel_requested'
+                            ? t('confirmedMoney')
+                            : selected.orderId
+                              ? t('paidAtHold')
+                              : t('remaining')}
                     </dt>
                     <dd className="text-xl font-bold">
                       {money(
@@ -249,9 +255,9 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                           ? selected.totalVnd
                           : ['cancelled', 'expired'].includes(selected.status)
                             ? selected.unresolvedDepositVnd || 0
-                          : selected.status === 'cancel_requested' || selected.orderId
-                            ? selected.paidVnd
-                            : selected.remainingVnd,
+                            : selected.status === 'cancel_requested' || selected.orderId
+                              ? selected.paidVnd
+                              : selected.remainingVnd,
                       )}
                     </dd>
                   </div>
@@ -265,7 +271,10 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                           : ['fulfilling', 'completed'].includes(selected.status)
                             ? t('movedToOrder')
                             : selected.expiresAt
-                              ? new Date(selected.expiresAt).toLocaleString(locale)
+                              ? new Date(selected.expiresAt).toLocaleString(locale, {
+                                  dateStyle: 'short',
+                                  timeStyle: 'short',
+                                })
                               : t('notStarted')}
                     </dd>
                   </div>
@@ -350,57 +359,57 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                 {admin ? (
                   <>
                     {!['fulfilling', 'completed', 'cancelled'].includes(selected.status) && (
-                    <>
-                    <label className="mu-field">
-                      {t('action')}
-                      <select value={action} onChange={(event) => setAction(event.target.value)}>
-                        {['payment', 'extend', 'cancel'].map((value) => (
-                          <option key={value} value={value}>
-                            {t(value)}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <form
-                      key={`${selected.id}-${action}`}
-                      onSubmit={(event) => void submit(event, action)}
-                      className="space-y-3"
-                    >
-                      {action === 'payment' && (
-                        <>
-                          <label className="mu-field">
-                            Căn cứ đối chiếu ngân hàng
-                            <input name="bankEvidenceReference" minLength={8} maxLength={1000} required />
-                          </label>
-                          <label className="mu-field">
-                            {t('amount')}
-                            <input name="amountVnd" type="number" min="1" step="1" required />
-                          </label>
-                          <label className="mu-field">
-                            {t('reference')}
-                            <input name="externalReference" minLength={8} maxLength={128} required />
-                          </label>
-                          <label className="flex gap-2">
-                            <input name="moneyVerified" type="checkbox" required />
-                            {t('verified')}
-                          </label>
-                        </>
-                      )}
-                      {action === 'extend' && (
+                      <>
                         <label className="mu-field">
-                          {t('days')}
-                          <input name="days" type="number" min="1" max="365" required />
+                          {t('action')}
+                          <select value={action} onChange={(event) => setAction(event.target.value)}>
+                            {['payment', 'extend', 'cancel'].map((value) => (
+                              <option key={value} value={value}>
+                                {t(value)}
+                              </option>
+                            ))}
+                          </select>
                         </label>
-                      )}
-                      <label className="mu-field">
-                        {t('reason')}
-                        <textarea name="reason" required maxLength={1000} />
-                      </label>
-                      <button className="mu-button" disabled={busy}>
-                        {t('record')}
-                      </button>
-                    </form>
-                    </>
+                        <form
+                          key={`${selected.id}-${action}`}
+                          onSubmit={(event) => void submit(event, action)}
+                          className="space-y-3"
+                        >
+                          {action === 'payment' && (
+                            <>
+                              <label className="mu-field">
+                                {t('bankEvidence')}
+                                <input name="bankEvidenceReference" minLength={8} maxLength={1000} required />
+                              </label>
+                              <label className="mu-field">
+                                {t('amount')}
+                                <input name="amountVnd" type="number" min="1" step="1" required />
+                              </label>
+                              <label className="mu-field">
+                                {t('reference')}
+                                <input name="externalReference" minLength={8} maxLength={128} required />
+                              </label>
+                              <label className="flex gap-2">
+                                <input name="moneyVerified" type="checkbox" required />
+                                {t('verified')}
+                              </label>
+                            </>
+                          )}
+                          {action === 'extend' && (
+                            <label className="mu-field">
+                              {t('days')}
+                              <input name="days" type="number" min="1" max="365" required />
+                            </label>
+                          )}
+                          <label className="mu-field">
+                            {t('reason')}
+                            <textarea name="reason" required maxLength={1000} />
+                          </label>
+                          <button className="mu-button" disabled={busy}>
+                            {t('record')}
+                          </button>
+                        </form>
+                      </>
                     )}
                     {selected.status === 'delivery_requested' && (
                       <button
@@ -440,7 +449,13 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                                     : undefined
                               }
                               autoComplete={
-                                key === 'phone' ? 'tel' : key === 'recipientName' ? 'name' : key === 'address' ? 'street-address' : undefined
+                                key === 'phone'
+                                  ? 'tel'
+                                  : key === 'recipientName'
+                                    ? 'name'
+                                    : key === 'address'
+                                      ? 'street-address'
+                                      : undefined
                               }
                             />
                           </label>
@@ -464,7 +479,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                       <form onSubmit={(event) => void submit(event, 'cancel')} className="space-y-3">
                         <p className="mu-note">{t('cancelNotice')}</p>
                         <label className="mu-field">
-                          {t('reason')}
+                          {t('cancelReason')}
                           <input name="reason" required maxLength={1000} />
                         </label>
                         <button className="mu-button" disabled={busy}>
@@ -509,7 +524,10 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     <summary className="cursor-pointer text-sm font-semibold">{t('acceptedTerms')}</summary>
                     <p className="mu-note mt-2">
                       {selected.acceptedTerms.text} ·{' '}
-                      {new Date(selected.acceptedTerms.acceptedAt).toLocaleString(locale)}
+                      {new Date(selected.acceptedTerms.acceptedAt).toLocaleString(locale, {
+                        dateStyle: 'short',
+                        timeStyle: 'short',
+                      })}
                     </p>
                   </details>
                 )}
@@ -532,13 +550,15 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                   <ul className="mt-3 space-y-3">
                     {selected.payments?.map((payment) => (
                       <li key={`p-${payment.id}`} className="mu-note">
-                        {t(`paymentKinds.${payment.kind === 'forfeit' ? 'forfeit' : payment.kind === 'refund' ? 'refund' : 'payment'}`)} ·{' '}
-                        {money(payment.amountVnd)} · {payment.externalReference}
+                        {t(
+                          `paymentKinds.${payment.kind === 'forfeit' ? 'forfeit' : payment.kind === 'refund' ? 'refund' : 'payment'}`,
+                        )}{' '}
+                        · {money(payment.amountVnd)} · {payment.externalReference}
                       </li>
                     ))}
                     {selected.events?.map((event) => (
                       <li key={`e-${event.id}`} className="mu-note">
-                        {new Date(event.createdAt).toLocaleString(locale)} ·{' '}
+                        {new Date(event.createdAt).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' })} ·{' '}
                         {t.has(`events.${event.action}`) ? t(`events.${event.action}`) : event.action}
                         {/* Staff and system notes stay internal; customers see their own words only. */}
                         {(admin || ['customer_dispute', 'cancel_requested'].includes(event.action)) &&

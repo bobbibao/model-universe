@@ -82,7 +82,7 @@ export default function OrderDetails({
             {formatOrderAddress(order)}
           </p>
           {order.note && (
-            <p className="mu-note">
+            <p className="mu-note whitespace-pre-line">
               {t('note')}: {order.note}
             </p>
           )}

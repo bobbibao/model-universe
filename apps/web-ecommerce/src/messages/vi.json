@@ -311,6 +311,7 @@
     "verified": "Tôi đã kiểm tra giao dịch ngân hàng hoàn tất.",
     "days": "Số ngày gia hạn được duyệt",
     "reason": "Lý do ghi nhận",
+    "cancelReason": "Lý do bạn muốn hủy",
     "record": "Ghi nhận nghiệp vụ",
     "confirmDelivery": "Xác nhận xuất hàng và tạo đơn",
     "delivery": "Yêu cầu nhận hàng",
@@ -322,10 +323,10 @@
     "address": "Địa chỉ liên hệ / giao hàng",
     "city": "Tỉnh / thành phố",
     "note": "Ghi chú nhận hàng",
-    "deliveryNotice": "Xác nhận của cửa hàng mới dừng hết hạn. COD chỉ thu số tiền còn thiếu. Địa điểm và thời gian nhận trực tiếp cần được hẹn với nhân viên.",
+    "deliveryNotice": "Hạn giữ hàng chỉ dừng lại khi shop xác nhận yêu cầu nhận hàng. Khi giao COD, bạn chỉ trả số tiền còn thiếu. Nếu nhận trực tiếp, nhân viên sẽ hẹn giờ và địa điểm với bạn.",
     "requestDelivery": "Gửi yêu cầu nhận hàng",
     "cancelDelivery": "Hủy yêu cầu nhận chưa xác nhận",
-    "cancelNotice": "Gửi yêu cầu hủy để shop kiểm tra và xử lý tiền cọc. Không tự tịch thu cọc.",
+    "cancelNotice": "Gửi yêu cầu hủy để shop kiểm tra và xử lý tiền cọc. Shop không tự giữ lại tiền cọc của bạn.",
     "history": "Thanh toán và hoạt động",
     "status": {
       "awaiting_payment": "Chờ xác nhận tiền",
@@ -367,7 +368,7 @@
     "acknowledgeForfeiture": "Tôi hiểu chính sách mất cọc khi hủy giữ hàng này.",
     "holdPayment": {
       "title": "Chuyển cọc giữ hàng",
-      "minimum": "Tối thiểu {amount} để kích hoạt. Ảnh giao dịch và trang chuyển hướng không xác nhận tiền; nếu hết hàng, khoản nhận vào đối soát.",
+      "minimum": "Tối thiểu {amount} để bắt đầu giữ hàng. Ảnh chụp giao dịch hay trang chuyển hướng chưa xác nhận shop đã nhận tiền; nếu mô hình đã hết, shop sẽ kiểm tra lại và xử lý khoản bạn đã chuyển.",
       "qrTitle": "QR cọc giữ hàng",
       "memo": "Nội dung: {memo}",
       "qrExpires": "QR có hạn đến {date}. Giữ nguyên số tiền và nội dung.",
@@ -435,7 +436,9 @@
     "listMovedToOrder": "Đã cọc {deposit} · phần còn lại thanh toán theo đơn #{order}",
     "holdTotal": "Giá trị giữ hàng",
     "cancelPending": "Shop đang xét yêu cầu huỷ. Khoản cọc {amount} sẽ được hoàn hoặc giữ lại theo điều khoản bạn đã chấp nhận; shop sẽ báo kết quả tại đây.",
-    "adminCancelRequested": "Khách yêu cầu huỷ (đã cọc {amount}). Lý do của khách: {reason}. Chọn \"Hủy giữ hàng\" để huỷ và trả hàng về tồn; tiền cọc chuyển sang đối soát để hoàn hoặc xử lý."
+    "adminCancelRequested": "Khách yêu cầu huỷ (đã cọc {amount}). Lý do của khách: {reason}. Chọn \"Hủy giữ hàng\" để huỷ và trả hàng về tồn; tiền cọc chuyển sang đối soát để hoàn hoặc xử lý.",
+    "customerLabel": "Khách:",
+    "bankEvidence": "Căn cứ đối chiếu ngân hàng"
   },
   "policy": {
     "title": "Phê duyệt chính sách thương mại",
