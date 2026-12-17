@@ -729,3 +729,16 @@
     content: '';
   }
 }
+
+/* Offers page voucher tickets: the underlined "Terms" link in the ticket's small footer line was ~16px tall. A 44px
+   hit area on phones. */
+@media (max-width: 640px) {
+  .voucher-terms-link {
+    position: relative;
+  }
+  .voucher-terms-link::after {
+    position: absolute;
+    inset: -14px -6px;
+    content: '';
+  }
+}
