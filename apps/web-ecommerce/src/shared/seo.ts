@@ -112,6 +112,14 @@ export const searchDescription = (text: string, max = SEARCH_DESCRIPTION_CHARS) 
 // Pages no search engine should list: the account, the cart, sign-in, the admin console.
 export const privatePageMetadata = (title: string): Metadata => ({ title, robots: { index: false, follow: false } });
 
+// The same for a customer page shown in both languages: the tab title follows the page's locale.
+export const localizedPrivateMetadata =
+  (vi: string, en: string, extra: Metadata = {}) =>
+  async ({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> => ({
+    ...privatePageMetadata(isEnglish((await params).locale) ? en : vi),
+    ...extra,
+  });
+
 // Metadata of an indexable storefront page: self canonical in its locale, vi/en alternates with vi as x-default.
 // The brand suffix is dropped from a title that would not fit a search result with it; social cards keep it.
 export function pageMetadata(base: string, page: PageSeo): Metadata {
