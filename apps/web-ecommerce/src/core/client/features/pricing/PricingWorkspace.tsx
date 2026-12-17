@@ -137,28 +137,30 @@ export default function PricingWorkspace() {
               <p>
                 {t('maxDiscount', { amount: money(result.limits.maximumSafeDiscountVnd), percent: percentOf(result.limits.maximumSafeBasisPoints) })}
               </p>
-              <table className="w-full text-left">
-                <thead>
-                  <tr>
-                    <th>%</th>
-                    <th>{t('discount')}</th>
-                    <th>{t('profit')}</th>
-                    <th />
-                    <th>{t('stacksWith')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {result.limits.percents.map((row) => (
-                    <tr key={row.percent}>
-                      <td>{row.percent}%</td>
-                      <td>{money(row.discountVnd)}</td>
-                      <td>{money(row.profitVnd)}</td>
-                      <td>{t(row.allowed ? 'allowed' : 'notAllowed')}</td>
-                      <td>{row.stacksWith?.length ? row.stacksWith.map((tier) => tierNames(tier)).join(', ') : '—'}</td>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead>
+                    <tr>
+                      <th>%</th>
+                      <th>{t('discount')}</th>
+                      <th>{t('profit')}</th>
+                      <th />
+                      <th>{t('stacksWith')}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {result.limits.percents.map((row) => (
+                      <tr key={row.percent}>
+                        <td>{row.percent}%</td>
+                        <td>{money(row.discountVnd)}</td>
+                        <td>{money(row.profitVnd)}</td>
+                        <td>{t(row.allowed ? 'allowed' : 'notAllowed')}</td>
+                        <td>{row.stacksWith?.length ? row.stacksWith.map((tier) => tierNames(tier)).join(', ') : '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </form>
