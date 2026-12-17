@@ -145,6 +145,7 @@ export default function StockAdjustment({
             inputMode="numeric"
             value={stock}
             hint={valid && delta !== 0 ? `Thay đổi: ${delta > 0 ? `+${delta}` : delta}` : undefined}
+            error={stock.trim() !== '' && !valid ? 'Nhập số nguyên từ 0 đến 100.000.' : undefined}
             onChange={(event) => setStock(event.target.value)}
           />
           <SelectField
@@ -161,6 +162,7 @@ export default function StockAdjustment({
             rows={2}
             maxLength={500}
             value={note}
+            hint={reason === 'other' ? 'Ghi rõ lý do, ít nhất 5 ký tự.' : undefined}
             onChange={(event) => setNote(event.target.value)}
           />
         </fieldset>
