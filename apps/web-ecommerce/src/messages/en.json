@@ -167,6 +167,7 @@
     "availableCount": "Available ({count})",
     "receivedDate": "Received date",
     "inspectionRequired": "Requires inspection",
+    "noDefects": "No issues recorded",
     "unboxing": "Record a continuous unboxing video to help us review any missing items or damage.",
     "imageCredits": "Image credits",
     "photo": "Photo {number}",

@@ -167,6 +167,7 @@
     "availableCount": "Còn hàng ({count})",
     "receivedDate": "Ngày nhập",
     "inspectionRequired": "Cần kiểm tra",
+    "noDefects": "Không ghi nhận lỗi",
     "unboxing": "Nên quay video mở hộp liên tục để hỗ trợ kiểm tra thiếu phụ kiện hoặc hư hỏng.",
     "imageCredits": "Nguồn ảnh",
     "photo": "Ảnh {number}",

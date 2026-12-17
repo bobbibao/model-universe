@@ -548,13 +548,16 @@ const ProductDetail = ({ initialProduct }: { initialProduct?: ProductDetailType 
                 </span>
               </li>
             )}
-            <li className={unit.defects.length ? 'is-warning' : 'is-pending'}>
+            <li className={unit.defects.length ? 'is-warning' : unit.condition === 'new' ? '' : 'is-pending'}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
                 <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4" strokeLinecap="round" />
               </svg>
               <span>
                 <small>{t('defects')}</small>
-                <strong>{listOrInspect(unit.defects)}</strong>
+                {/* A new unit with no recorded defect says so, as its condition card above does. */}
+                <strong>
+                  {unit.defects.length || unit.condition !== 'new' ? listOrInspect(unit.defects) : t('noDefects')}
+                </strong>
               </span>
             </li>
             <li className="is-tip">
