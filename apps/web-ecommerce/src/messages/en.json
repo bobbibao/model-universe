@@ -5007,5 +5007,68 @@
     "close": "Close (Escape)",
     "previous": "Previous (Left arrow)",
     "next": "Next (Right arrow)"
+  },
+  "serviceHub": {
+    "model": "Model",
+    "pawnModel": "Pawned model",
+    "offer": {
+      "final": "Final price",
+      "preliminary": "Preliminary quote",
+      "difference": "Difference",
+      "limit": "Loan amount",
+      "agreed": "Agreed price"
+    },
+    "eyebrow": "PROGRESS & HISTORY",
+    "title": "Track your service requests",
+    "intro": "See unboxing photos, inspection records and valuation progress, and get your quote here",
+    "refreshing": "Updating…",
+    "refresh": "Refresh",
+    "guestTitle": "Sent us a buyback or trade request?",
+    "guestBody": "Sign in to follow the appraisal step by step, watch the inspection videos and manage your requests.",
+    "guestCta": "Sign in to see your history",
+    "metrics": {
+      "total": "All requests",
+      "active": "In progress",
+      "action": "Needs your approval",
+      "done": "Completed"
+    },
+    "search": "Search by TM code, model name or version…",
+    "services": {
+      "all": "All",
+      "sell": "Buyback",
+      "trade": "Trade",
+      "pawn": "Pawn"
+    },
+    "statuses": {
+      "all": "All statuses",
+      "active": "In progress",
+      "action_needed": "Needs approval",
+      "completed": "Completed",
+      "closed": "Closed"
+    },
+    "emptyNone": "You have no service requests yet",
+    "emptyFiltered": "No requests match these filters",
+    "emptyNoneHint": "Send us your model details and we will appraise it and quote online.",
+    "emptyFilteredHint": "Try other words or clear the filters.",
+    "startSell": "Sell a model",
+    "startTrade": "Trade a model",
+    "resetFilters": "Clear all filters",
+    "showing": "Showing {from}–{to} of {total} requests",
+    "page": "Page {page}/{pages}",
+    "serviceLabel": {
+      "sell": "Buyback",
+      "trade": "Trade-in",
+      "pawn": "Pawn"
+    },
+    "prev": "← Previous",
+    "next": "Next →",
+    "modalTitle": "Request TM{id} · {name}",
+    "customerMedia": "Your photos & videos",
+    "customerMediaNote": "The angles you sent of your model",
+    "customerBadge": "From you",
+    "shopMedia": "Our unboxing & inspection photos and videos",
+    "shopMediaNote": "The technician's unboxing and inspection record",
+    "shopBadge": "Shop record",
+    "openWorkspace": "Open the full request →"
   }
 }

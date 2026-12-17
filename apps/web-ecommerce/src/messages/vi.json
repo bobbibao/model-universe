@@ -5007,5 +5007,68 @@
     "close": "Đóng (Escape)",
     "previous": "Ảnh trước (Mũi tên trái)",
     "next": "Ảnh tiếp theo (Mũi tên phải)"
+  },
+  "serviceHub": {
+    "model": "Mô hình",
+    "pawnModel": "Mô hình cầm cố",
+    "offer": {
+      "final": "Giá chốt",
+      "preliminary": "Báo giá sơ bộ",
+      "difference": "Chênh lệch",
+      "limit": "Hạn mức",
+      "agreed": "Giá thỏa thuận"
+    },
+    "eyebrow": "THEO DÕI TIẾN ĐỘ & LỊCH SỬ",
+    "title": "Tra cứu yêu cầu dịch vụ của bạn",
+    "intro": "Xem ảnh unboxing, biên bản kiểm hàng, tiến trình định giá và nhận báo giá trực tiếp",
+    "refreshing": "Đang cập nhật...",
+    "refresh": "Làm mới",
+    "guestTitle": "Bạn đã gửi yêu cầu thu mua hoặc trade mô hình?",
+    "guestBody": "Đăng nhập tài khoản để tra cứu chi tiết tiến trình thẩm định thực tế, xem video kiểm tra hiện vật và quản lý các giao dịch của bạn.",
+    "guestCta": "Đăng nhập để xem lịch sử",
+    "metrics": {
+      "total": "Tổng số yêu cầu",
+      "active": "Đang xử lý",
+      "action": "Cần bạn duyệt",
+      "done": "Hoàn tất"
+    },
+    "search": "Tìm theo mã TM, tên mô hình hoặc phiên bản...",
+    "services": {
+      "all": "Tất cả",
+      "sell": "Thu mua",
+      "trade": "Trade",
+      "pawn": "Cầm cố"
+    },
+    "statuses": {
+      "all": "Tất cả trạng thái",
+      "active": "Đang xử lý",
+      "action_needed": "Cần duyệt",
+      "completed": "Đã hoàn tất",
+      "closed": "Đã đóng"
+    },
+    "emptyNone": "Bạn chưa có yêu cầu dịch vụ nào",
+    "emptyFiltered": "Không có yêu cầu phù hợp với bộ lọc",
+    "emptyNoneHint": "Bắt đầu gửi thông tin mô hình để shop thẩm định và báo giá ngay trên web.",
+    "emptyFilteredHint": "Thử tìm kiếm với từ khóa khác hoặc xóa bộ lọc.",
+    "startSell": "Bán mô hình (Thu mua)",
+    "startTrade": "Đổi mô hình (Trade)",
+    "resetFilters": "Đặt lại tất cả bộ lọc",
+    "showing": "Hiển thị {from} - {to} / {total} yêu cầu",
+    "page": "Trang {page}/{pages}",
+    "serviceLabel": {
+      "sell": "Thu mua",
+      "trade": "Trade đổi hàng",
+      "pawn": "Cầm cố"
+    },
+    "prev": "← Trang trước",
+    "next": "Trang sau →",
+    "modalTitle": "Chi tiết yêu cầu TM{id} · {name}",
+    "customerMedia": "Ảnh & Video thực tế khách cung cấp",
+    "customerMediaNote": "Ảnh chụp các góc mô hình do bạn gửi",
+    "customerBadge": "Khách cung cấp",
+    "shopMedia": "Video & Ảnh mở kiện, kiểm hàng của shop",
+    "shopMediaNote": "Biên bản unboxing và kiểm tra chi tiết của kỹ thuật viên",
+    "shopBadge": "Biên bản shop",
+    "openWorkspace": "Mở không gian xử lý đầy đủ →"
   }
 }
