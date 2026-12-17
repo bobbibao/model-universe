@@ -173,7 +173,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
             type="button"
             disabled={busy}
             onClick={markAllAsRead}
-            className="self-start rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-strokedark dark:bg-meta-4 dark:text-slate-300 dark:hover:bg-slate-700"
+            className="self-start rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs max-[640px]:min-h-11 font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-strokedark dark:bg-meta-4 dark:text-slate-300 dark:hover:bg-slate-700"
           >
             Đánh dấu tất cả đã đọc
           </button>
@@ -181,7 +181,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
       </div>
 
       {/* Filter Tabs */}
-      <div className="my-4 flex flex-wrap items-center gap-1.5">
+      <div className="my-4 flex flex-wrap items-center gap-1.5 max-[640px]:flex-nowrap max-[640px]:gap-2 max-[640px]:overflow-x-auto max-[640px]:[scrollbar-width:none]">
         {(
           [
             ['all', 'Tất cả'],
@@ -197,7 +197,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
               key={key}
               type="button"
               onClick={() => setActiveCategory(key)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+              className={`shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all max-[640px]:min-h-11 ${
                 isActive
                   ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
                   : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-meta-4'
