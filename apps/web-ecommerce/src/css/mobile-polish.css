@@ -103,3 +103,11 @@
     bottom: calc(var(--mu-bottom-nav-h, calc(72px + env(safe-area-inset-bottom))) + 96px);
   }
 }
+
+/* Order history ("Đơn mua"): the status tabs stuck at top: 0, which is under the store's sticky header (z-index 60),
+   so once the list scrolled they slid out of sight behind it. Stick them just below the header instead. */
+@media (max-width: 767px) {
+  .mu-shell .purchases-tabs {
+    top: var(--mu-header-h, var(--mu-header-fallback, 64px));
+  }
+}
