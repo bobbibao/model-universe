@@ -3436,7 +3436,9 @@
     "returnState": {
       "REQUESTED": "Trả hàng: chờ shop kiểm tra",
       "RECEIVED": "Trả hàng: shop đã nhận",
-      "REJECTED": "Trả hàng: bị từ chối"
+      "REJECTED": "Trả hàng: bị từ chối",
+      "offered": "Trả hàng: chờ bạn đồng ý phương án",
+      "resolved": "Trả hàng: đã xử lý xong"
     },
     "state": {
       "toPay": "Chờ thanh toán",

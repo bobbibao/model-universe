@@ -3436,7 +3436,9 @@
     "returnState": {
       "REQUESTED": "Return: awaiting inspection",
       "RECEIVED": "Return: received by the shop",
-      "REJECTED": "Return: rejected"
+      "REJECTED": "Return: rejected",
+      "offered": "Return: your answer to the offer is needed",
+      "resolved": "Return: resolved"
     },
     "state": {
       "toPay": "To pay",

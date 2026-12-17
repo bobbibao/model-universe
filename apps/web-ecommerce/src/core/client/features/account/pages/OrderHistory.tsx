@@ -232,7 +232,14 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
                     <small>{new Date(order.createdAt).toLocaleString(locale)}</small>
                   </span>
                   <span className={`order-state is-${order.returnStatus ? 'return' : state}`}>
-                    {order.returnStatus ? t(`returnState.${order.returnStatus}`) : t(`state.${state}`)}
+                    {order.returnStatus
+                      ? t(
+                          order.returnStatus !== 'REJECTED' &&
+                            (order.returnResolution === 'offered' || order.returnResolution === 'resolved')
+                            ? `returnState.${order.returnResolution}`
+                            : `returnState.${order.returnStatus}`,
+                        )
+                      : t(`state.${state}`)}
                   </span>
                 </header>
                 {(shipment || state === 'toPay' || (order.meeting && state !== 'cancelled')) && (
