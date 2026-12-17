@@ -636,3 +636,11 @@
     padding-block: 6px;
   }
 }
+
+/* Address book: the "Edit" and "Remove" text buttons under each address were 36px. 44px on phones. */
+@media (max-width: 640px) {
+  .address-book-actions button {
+    min-height: 44px;
+    padding-inline: 2px;
+  }
+}
