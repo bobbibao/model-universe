@@ -3704,6 +3704,9 @@
     "spunToday": "Đã quay hôm nay",
     "wheelWon": "Bạn nhận được: {prize}",
     "wheelWonCode": "Bạn nhận được {prize}. Mã {code} đã vào ví.",
+    "wheelPrizePoints": "+{points} điểm",
+    "wheelPrizePercent": "Giảm {percent}%",
+    "wheelPrizeNone": "Chúc may mắn",
     "dropsTitle": "Mã giảm giá",
     "dropsText": "Chọn và lưu mã ưu đãi phù hợp với đơn hàng của bạn.",
     "filter": {
