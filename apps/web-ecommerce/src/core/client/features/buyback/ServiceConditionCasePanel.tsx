@@ -148,12 +148,12 @@ export default function ServiceConditionCasePanel({
       {snapshot.productId && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/50 p-2.5 text-xs dark:border-slate-950 dark:bg-slate-950/20">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-slate-950 dark:text-slate-200">Mẫu định giá:</span>
+            <span className="font-bold text-slate-950 dark:text-slate-200">{en ? 'Price reference:' : 'Mẫu định giá:'}</span>
             <span className="font-mono font-bold text-slate-900 dark:text-slate-300">SKU #{snapshot.productId}</span>
           </div>
           {snapshot.salePriceVnd && (
             <span className="font-mono font-extrabold text-slate-950 dark:text-slate-200">
-              Giá bán niêm yết (S): {formatVND(snapshot.salePriceVnd, locale)}
+              {en ? 'Listed price (S)' : 'Giá bán niêm yết (S)'}: {formatVND(snapshot.salePriceVnd, locale)}
             </span>
           )}
           <Link
@@ -161,14 +161,14 @@ export default function ServiceConditionCasePanel({
             className="font-bold text-slate-800 hover:underline dark:text-slate-400"
             target="_blank"
           >
-            Xem mô hình ↗
+            {en ? 'View model' : 'Xem mô hình'} ↗
           </Link>
         </div>
       )}
 
       {reviewNote && (
         <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
-          <span className="font-bold">Ghi chú đối chiếu: </span>
+          <span className="font-bold">{en ? 'Review note: ' : 'Ghi chú đối chiếu: '}</span>
           <span>{reviewNote}</span>
         </div>
       )}
