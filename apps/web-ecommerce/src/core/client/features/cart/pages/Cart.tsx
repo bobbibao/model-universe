@@ -165,6 +165,7 @@ const Cart = () => {
     setDeliveryAddress,
   } = useCheckoutDraft();
   const fulfillment = useTranslations('fulfillment');
+  const meetingText = useTranslations('meeting');
   const tierNames = useTranslations('tiers');
   const vouchers = useTranslations('voucherPicker');
   const courier = fulfillmentMethod === 'COURIER_COD';
@@ -407,6 +408,12 @@ const Cart = () => {
           missing?.focus();
           missing?.scrollIntoView({ block: 'center', behavior: 'smooth' });
         });
+      return;
+    }
+    // Seeing the model at the shop needs the shop's address: without it the order has no address to validate and the
+    // button would only scroll, so say why and leave home delivery as the way on.
+    if (!courier && !showroom?.address) {
+      showToast.error(meetingText('noShowroom'));
       return;
     }
     const errors = validateShipping(orderShipping);

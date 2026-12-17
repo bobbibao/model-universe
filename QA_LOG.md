@@ -52,5 +52,21 @@ Ghi nhận, chưa sửa:
 - Browser test (e2e) phần lớn đã cũ so với giao diện hiện tại (catalog-multi-filters, collector-studio, commerce-experience
   đỏ vì selector/chữ cũ). Chạy tới bài 36/274 thì dừng.
 
+## Vòng 1c — 2026-12-17
+Luồng khách: đăng nhập bằng tài khoản khách thử (tạo trong database demo), xem cửa hàng, mở sản phẩm, thêm vào giỏ,
+vào giỏ, chọn "Xem tại shop", bấm "Kiểm tra đơn hàng"; xem hồ sơ, lịch sử đơn, yêu thích, địa chỉ, thông báo (390px).
+
+Đã sửa:
+5. Chọn "Xem tại shop" khi cửa hàng chưa nhập địa chỉ xem hàng: bấm "Kiểm tra đơn hàng" không có phản hồi gì (form thiếu
+   địa chỉ nhưng không có ô nào báo lỗi, trang chỉ cuộn). Giờ hiện thông báo "Cửa hàng chưa cập nhật địa chỉ xem hàng..."
+   và dừng lại. Đã kiểm lại trên trình duyệt.
+
+Không test được ở máy cloud (do môi trường, không phải lỗi web):
+- Đăng ký tài khoản: cần SMTP để gửi mã (máy cloud không có), API trả 503 kèm thông báo cho khách.
+- Giao tận nơi: danh mục tỉnh/thành và phí ship lấy từ SuperAI (bị chặn), nên chưa đặt được đơn tới bước cuối.
+
+Việc tiếp theo: nhập địa chỉ showroom trong admin (database demo) để đi hết luồng "Xem tại shop" tới trang cảm ơn;
+test tìm kiếm và bộ lọc cửa hàng; test các form dịch vụ (thu mua, cầm cố, giữ hàng, trade).
+
 ## Cần Bobby quyết
 - (chưa có)
