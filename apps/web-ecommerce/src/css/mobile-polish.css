@@ -995,3 +995,17 @@
     inset: -5px;
   }
 }
+
+/* FAQ help card and service guide search on phones (read in code at 360/390px): the FAQ card's underlined text link was
+   a 36px row and the guide search's clear "×" a 32px circle. Give the link a 44px row and the "×" a 44px hit area
+   without changing how it looks. Doubled classes beat faq.css and service-guide.css, which load after this file. */
+@media (max-width: 640px) {
+  .faq-help-actions.faq-help-actions a.is-link {
+    min-height: 44px;
+  }
+  .sg-faq-search.sg-faq-search button::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+}
