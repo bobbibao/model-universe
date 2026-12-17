@@ -1647,6 +1647,35 @@
     "consent": "I request this change and understand that open obligations must be reconciled and publication requires a new review."
   },
   "customerTools": {
+    "inboxView": {
+      "categories": {
+        "voucher": "Offers & vouchers",
+        "buyback": "Buyback & appraisal",
+        "pawn": "Pawn & custody",
+        "reservation": "Reservations",
+        "order": "Orders",
+        "restock": "Stock",
+        "other": "Notification"
+      },
+      "signInNote": "Please sign in to see your notifications.",
+      "unread": "{count} unread",
+      "markAll": "Mark all as read",
+      "filters": {
+        "all": "All",
+        "unread": "Unread ({count})",
+        "services": "Services & appraisal",
+        "orders": "Orders",
+        "promos": "Offers & stock"
+      },
+      "loadFailed": "Notifications could not be loaded right now.",
+      "noUnread": "No unread notifications",
+      "seeAll": "See all",
+      "codes": "Code:",
+      "voucherExpires": "Use by: {date}",
+      "holdUntil": "Held until: {date}",
+      "payBy": "Pay by: {date}",
+      "restockNote": "Get told when a product is back in stock"
+    },
     "addresses": "Delivery address book",
     "addressNote": "Save up to 20 delivery addresses. Editing or deleting a saved address never changes existing orders or reservations.",
     "addressForm": "Delivery address form",
