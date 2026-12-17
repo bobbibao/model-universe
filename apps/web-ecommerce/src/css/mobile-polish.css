@@ -433,3 +433,16 @@
     white-space: nowrap;
   }
 }
+
+/* Thank-you page: the "Copy" pill beside the order code is about 20px tall. Keep its look and grow the area that
+   takes the tap. */
+@media (max-width: 640px) {
+  .mu-shell .thanks-facts button {
+    position: relative;
+  }
+  .mu-shell .thanks-facts button::after {
+    position: absolute;
+    inset: -12px -6px;
+    content: '';
+  }
+}
