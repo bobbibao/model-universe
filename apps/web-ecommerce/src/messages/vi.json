@@ -5221,6 +5221,8 @@
     "deductionDiff": "Chênh lệch khấu trừ:",
     "reviewRequest": "Khách yêu cầu kiểm tra lại:",
     "inspectionNote": "Ghi chú kiểm hàng:",
-    "declaredHeading": "Khách khai báo · {count} lỗi"
+    "declaredHeading": "Khách khai báo · {count} lỗi",
+    "showFormula": "Xem công thức định giá",
+    "hideFormula": "Ẩn công thức"
   }
 }

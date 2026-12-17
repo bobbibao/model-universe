@@ -485,6 +485,7 @@ export default function BuybackPricingSections({
 // shows the 17% of S it is bought at, and one quoted under the former tier table keeps its deduction lines.
 export function EstimateCard({ estimate }: { estimate: BuybackEstimate }) {
   const v2 = useTranslations('buybackV2'),
+    cmp = useTranslations('buybackCompare'),
     locale = useLocale();
   const money = (amount: number) => formatVND(amount, locale);
   const [showFormula, setShowFormula] = useState(false);
@@ -552,9 +553,10 @@ export function EstimateCard({ estimate }: { estimate: BuybackEstimate }) {
         <button
           type="button"
           onClick={() => setShowFormula(!showFormula)}
-          className="font-semibold text-slate-800 hover:underline dark:text-slate-400"
+          aria-expanded={showFormula}
+          className="font-semibold text-slate-800 hover:underline max-[640px]:min-h-11 dark:text-slate-400"
         >
-          {showFormula ? 'Ẩn công thức' : 'Xem công thức định giá'}
+          {cmp(showFormula ? 'hideFormula' : 'showFormula')}
         </button>
         {showFormula && (
           <p className="mt-1 leading-relaxed text-slate-500 dark:text-slate-400">

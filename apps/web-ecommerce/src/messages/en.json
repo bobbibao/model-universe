@@ -5221,6 +5221,8 @@
     "deductionDiff": "Deduction difference:",
     "reviewRequest": "Customer asked for a re-check:",
     "inspectionNote": "Inspection notes:",
-    "declaredHeading": "Customer declared · {count} issues"
+    "declaredHeading": "Customer declared · {count} issues",
+    "showFormula": "See the pricing formula",
+    "hideFormula": "Hide the formula"
   }
 }
