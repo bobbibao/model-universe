@@ -82,3 +82,11 @@
     top: calc(50% - 2.5px);
   }
 }
+
+/* Dashboard hero shortcuts on phones: the phone rule shrank them to 11px text with 9px padding, about 32px tall.
+   Keep the compact text but give each shortcut a 40px row so the wrapped pills are easy to tap. */
+@media (max-width: 640px) {
+  .admin-dashboard-shortcuts a {
+    min-height: 40px;
+  }
+}
