@@ -42,7 +42,8 @@ const ThankYou = () => {
     done = useTranslations('checkout.thanks'),
     benefitText = useTranslations('checkout.orderBenefits'),
     tierNames = useTranslations('tiers'),
-    fulfillment = useTranslations('fulfillment');
+    fulfillment = useTranslations('fulfillment'),
+    orderState = useTranslations('purchases.state');
   const money = (amount: number) => formatVND(amount, locale);
   const { user } = useCurrentUser();
   const [showroom, setShowroom] = useState<Showroom | null>(null);
@@ -213,7 +214,15 @@ const ThankYou = () => {
               <div>
                 <dt>{done('status')}</dt>
                 <dd>
-                  <OrderStatusBadge status={order.status} />
+                  {/* An order still waiting for its upfront transfer is not being prepared yet (order history says
+                      the same). */}
+                  {order.status === 'PROCESSING' && order.paymentPlan && (order.prepaidVnd || 0) === 0 ? (
+                    <span className="inline-block whitespace-nowrap rounded-full bg-warning/10 px-3 py-1 text-xs font-semibold text-warning">
+                      {orderState('toPay')}
+                    </span>
+                  ) : (
+                    <OrderStatusBadge status={order.status} />
+                  )}
                 </dd>
               </div>
             </dl>
