@@ -44,3 +44,25 @@
     min-height: 44px;
   }
 }
+
+/* Header and sidebar icon buttons on phones: the menu and close buttons were 36px and the theme toggle 30x34px.
+   The 68px header has room above and below, so an invisible hit area grows each to about 44px tall without
+   moving anything or widening the crowded header row. */
+@media (max-width: 640px) {
+  .admin-menu-trigger,
+  .admin-sidebar-close,
+  .admin-header .admin-theme-toggle {
+    position: relative;
+  }
+  .admin-menu-trigger::after,
+  .admin-sidebar-close::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+  .admin-header .admin-theme-toggle::after {
+    content: '';
+    position: absolute;
+    inset: -5px -2px;
+  }
+}
