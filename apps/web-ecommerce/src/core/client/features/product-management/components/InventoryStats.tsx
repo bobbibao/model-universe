@@ -141,52 +141,56 @@ const InventoryStats = ({
         {totals.missingCost > 0 && <Kpi label={t('missingCost')} value={count(totals.missingCost)} tone="warn" />}
       </div>
       <div className="inventory-tables">
-        <table>
-          <caption>{t('byBrand')}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{t('brand')}</th>
-              <th scope="col">Mẫu</th>
-              <th scope="col">{t('rowsInStock')}</th>
-              <th scope="col">{t('stockUnits')}</th>
-              <th scope="col">{t('value')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {stats.brands.map((row) => (
-              <tr key={row.brand}>
-                <th scope="row">{row.brand}</th>
-                <td>{count(row.listings)}</td>
-                <td>{count(row.unitsInStock)}</td>
-                <td>{count(row.stock)}</td>
-                <td>{formatVND(row.costValue, 'vi')}</td>
+        <div className="inventory-table-scroll">
+          <table>
+            <caption>{t('byBrand')}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t('brand')}</th>
+                <th scope="col">Mẫu</th>
+                <th scope="col">{t('rowsInStock')}</th>
+                <th scope="col">{t('stockUnits')}</th>
+                <th scope="col">{t('value')}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-        <table>
-          <caption>{t('byCondition')}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{t('condition')}</th>
-              <th scope="col">Sản phẩm</th>
-              <th scope="col">{t('rowsInStock')}</th>
-              <th scope="col">{t('stockUnits')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {stats.conditions.map((row) => (
-              <tr key={row.condition}>
-                <th scope="row">
-                  <span className={`condition-chip is-${row.condition}`}>{conditionTypes.label(row.condition)}</span>
-                </th>
-                <td>{count(row.units)}</td>
-                <td>{count(row.unitsInStock)}</td>
-                <td>{count(row.stock)}</td>
+            </thead>
+            <tbody>
+              {stats.brands.map((row) => (
+                <tr key={row.brand}>
+                  <th scope="row">{row.brand}</th>
+                  <td>{count(row.listings)}</td>
+                  <td>{count(row.unitsInStock)}</td>
+                  <td>{count(row.stock)}</td>
+                  <td>{formatVND(row.costValue, 'vi')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="inventory-table-scroll">
+          <table>
+            <caption>{t('byCondition')}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t('condition')}</th>
+                <th scope="col">Sản phẩm</th>
+                <th scope="col">{t('rowsInStock')}</th>
+                <th scope="col">{t('stockUnits')}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {stats.conditions.map((row) => (
+                <tr key={row.condition}>
+                  <th scope="row">
+                    <span className={`condition-chip is-${row.condition}`}>{conditionTypes.label(row.condition)}</span>
+                  </th>
+                  <td>{count(row.units)}</td>
+                  <td>{count(row.unitsInStock)}</td>
+                  <td>{count(row.stock)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </details>
   );

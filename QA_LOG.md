@@ -35,5 +35,22 @@ Browser test còn đỏ, có vẻ do test cũ không theo kịp giao diện mớ
 
 Việc tiếp theo: chạy tiếp browser test từ `catalog-multi-filters.spec.ts`; xem từng test đỏ ở trên là lỗi web hay test cũ.
 
+## Vòng 1b — 2026-12-17
+Quét tự động 37 trang cửa hàng và 49 trang admin, mỗi trang ở màn 390px và 1440px (lỗi JavaScript, request lỗi,
+tràn ngang, chữ chưa dịch). Trang cửa hàng không có lỗi.
+
+Đã sửa (trang admin tràn ngang trên điện thoại):
+3. Duyệt giá (`/admin/pricing/approvals`, trang rộng 1006px) và Đối soát khuyến mãi (`/admin/pricing/reconciliation`,
+   652px): lưới `.pa-page` không có cột co lại được, nên bảng kéo giãn cả trang. Sửa: `grid-template-columns: minmax(0, 1fr)`.
+4. Phân tích tồn kho (`/admin/products/report`, 392px): bảng "Theo hãng" rộng hơn ô lưới. Sửa: mỗi bảng có khung cuộn riêng,
+   cột lưới tối thiểu `min(300px, 100%)`.
+Đã kiểm lại cả 5 trang admin có bảng (giá, đối soát, tồn kho, chính sách, tài chính): không còn tràn.
+
+Ghi nhận, chưa sửa:
+- Khi Agent Server chưa cấu hình, `/api/admin/agent/server/threads/search` và `/store/items/search` trả 500 trên mọi
+  trang admin (chuông/hộp thư agent). Ở máy cloud không có Agent Server nên chưa rõ đây là lỗi hay chỉ do môi trường.
+- Browser test (e2e) phần lớn đã cũ so với giao diện hiện tại (catalog-multi-filters, collector-studio, commerce-experience
+  đỏ vì selector/chữ cũ). Chạy tới bài 36/274 thì dừng.
+
 ## Cần Bobby quyết
 - (chưa có)
