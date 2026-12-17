@@ -4899,5 +4899,43 @@
     "decline": "Decline",
     "customize": "Customize",
     "acceptAll": "Accept all"
+  },
+  "reviewForm": {
+    "ratings": {
+      "1": "Very dissatisfied",
+      "2": "Dissatisfied",
+      "3": "Okay",
+      "4": "Satisfied",
+      "5": "Very satisfied / Excellent"
+    },
+    "fileTooLarge": "\"{name}\" is over the 50MB limit.",
+    "fileType": "\"{name}\" is not a supported photo or video.",
+    "tooManyFiles": "You can attach up to {max} photos or videos.",
+    "uploadFailed": "The upload failed. Please try again.",
+    "titleRequired": "Enter a title for your review.",
+    "thanks": "Thanks for your review",
+    "posted": "Your review is posted.",
+    "postFailed": "Your review could not be posted. Please check it and try again.",
+    "heading": "Write your review",
+    "points": "+{points} points",
+    "withPhoto": " · with a photo +{points}",
+    "pointsNote": "Points go to your member wallet as soon as you post the review.",
+    "overall": "Overall",
+    "stars": "{count, plural, one {# star} other {# stars}}",
+    "highlights": "Highlights",
+    "media": "Real photos and videos ({count}/{max})",
+    "mediaBonus": "+{points} points with at least 1 photo or video",
+    "mediaAlt": "Review photo",
+    "removeFile": "Remove this file",
+    "uploading": "Uploading...",
+    "addMedia": "Add photo / video",
+    "formats": "JPG, PNG and WEBP photos and MP4 and WEBM videos (up to 50MB each).",
+    "titleLabel": "Review title",
+    "titlePlaceholder": "Sum up your experience (for example: Beautiful model, well packed)",
+    "contentLabel": "Tell us more (optional)",
+    "contentPlaceholder": "How did you find the detail, the joints, the accessories, the delivery time and the shop's help?",
+    "eligibility": "Only customers who received the model can review it, once per model.",
+    "submitting": "Posting review...",
+    "submit": "Post review"
   }
 }

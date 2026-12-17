@@ -11,6 +11,7 @@ import Link from '@/i18n/navigation';
 import type { Pagination } from '@/shared/types/pagination';
 import type { RatingDistribution, Review, ReviewMediaItem } from '@/shared/types/product';
 import { REVIEW_POINTS } from '@/shared/review-rewards';
+import { reviewTagLabel } from '@/shared/review-tags';
 import RatingStars from './RatingStars';
 import ReviewForm from './ReviewForm';
 
@@ -191,7 +192,7 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
                 {review.tags && review.tags.length > 0 && (
                   <ul className="product-review-tags">
                     {review.tags.map((tag, tagIdx) => (
-                      <li key={`${tag}-${tagIdx}`}>{tag}</li>
+                      <li key={`${tag}-${tagIdx}`}>{reviewTagLabel(tag, locale === 'en')}</li>
                     ))}
                   </ul>
                 )}

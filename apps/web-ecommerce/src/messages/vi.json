@@ -4899,5 +4899,43 @@
     "decline": "Từ chối",
     "customize": "Tuỳ chỉnh",
     "acceptAll": "Chấp nhận tất cả"
+  },
+  "reviewForm": {
+    "ratings": {
+      "1": "Rất không hài lòng",
+      "2": "Không hài lòng",
+      "3": "Bình thường",
+      "4": "Hài lòng",
+      "5": "Rất hài lòng / Tuyệt vời"
+    },
+    "fileTooLarge": "File \"{name}\" vượt quá giới hạn 50MB.",
+    "fileType": "File \"{name}\" không phải định dạng ảnh hoặc video hợp lệ.",
+    "tooManyFiles": "Bạn chỉ có thể đính kèm tối đa {max} hình ảnh hoặc video.",
+    "uploadFailed": "Tải lên phương tiện thất bại. Vui lòng thử lại.",
+    "titleRequired": "Vui lòng nhập tiêu đề đánh giá.",
+    "thanks": "Cảm ơn bạn đã đánh giá",
+    "posted": "Đánh giá của bạn đã được đăng.",
+    "postFailed": "Không thể đăng đánh giá. Vui lòng kiểm tra lại thông tin.",
+    "heading": "Viết đánh giá của bạn",
+    "points": "+{points} điểm",
+    "withPhoto": " · kèm ảnh +{points}",
+    "pointsNote": "Điểm được cộng vào ví thành viên ngay khi bạn gửi đánh giá.",
+    "overall": "Chất lượng chung",
+    "stars": "{count} sao",
+    "highlights": "Điểm nổi bật",
+    "media": "Ảnh và video thật ({count}/{max})",
+    "mediaBonus": "+{points} điểm khi có ít nhất 1 ảnh hoặc video",
+    "mediaAlt": "Ảnh đánh giá",
+    "removeFile": "Xóa tệp này",
+    "uploading": "Đang tải...",
+    "addMedia": "Thêm ảnh / video",
+    "formats": "Hỗ trợ ảnh JPG, PNG, WEBP và video MP4, WEBM (tối đa 50MB/tệp).",
+    "titleLabel": "Tiêu đề đánh giá",
+    "titlePlaceholder": "Tóm tắt ngắn gọn trải nghiệm của bạn (ví dụ: Mô hình rất đẹp, đóng gói kỹ lưỡng)",
+    "contentLabel": "Chia sẻ chi tiết đánh giá (không bắt buộc)",
+    "contentPlaceholder": "Bạn cảm thấy thế nào về độ chi tiết mô hình, chất lượng khớp, phụ kiện, thời gian giao hàng và sự hỗ trợ của shop?",
+    "eligibility": "Chỉ khách đã nhận hàng mới đánh giá được, mỗi mô hình một lần.",
+    "submitting": "Đang gửi đánh giá...",
+    "submit": "Gửi đánh giá"
   }
 }

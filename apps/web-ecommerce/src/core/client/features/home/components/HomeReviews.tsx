@@ -2,6 +2,7 @@ import Link from '@/i18n/navigation';
 import PromoIcon from '@/components/PromoIcon';
 import { productPath } from '@/shared/slug';
 import type { PublicReview } from '@/shared/public-reviews';
+import { reviewTagLabel } from '@/shared/review-tags';
 
 const Star = ({ on }: { on: boolean }) => (
   <svg viewBox="0 0 20 20" aria-hidden="true" className={on ? 'is-on' : ''}>
@@ -52,7 +53,7 @@ const HomeReviews = ({ reviews, en }: { reviews: PublicReview[]; en: boolean }) 
               {/* Always present (empty without tags): on desktop the cards share rows, so tags line up. */}
               <p className="home-review-tags">
                 {review.tags.slice(0, 2).map((tag) => (
-                  <span key={tag}>{tag}</span>
+                  <span key={tag}>{reviewTagLabel(tag, en)}</span>
                 ))}
               </p>
               <Link href={href} className="home-review-product">
