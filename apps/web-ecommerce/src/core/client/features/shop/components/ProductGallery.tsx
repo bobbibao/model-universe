@@ -14,7 +14,9 @@ const ProductGallery = ({ images, alt, isSoldOut }: { images: string[]; alt: str
   const ux = useTranslations('commerceUX');
   const experience = useTranslations('experience');
   const photos = [...new Set(images.filter(Boolean))];
-  if (!photos.length) photos.push('');
+  // With no photo yet the stage shows a placeholder: no "real photos" badge and nothing to enlarge.
+  const hasPhoto = photos.length > 0;
+  if (!hasPhoto) photos.push('');
 
   const imageKey = photos.join('|');
   useEffect(() => setCurrent(0), [imageKey]);
@@ -34,16 +36,19 @@ const ProductGallery = ({ images, alt, isSoldOut }: { images: string[]; alt: str
 
   return (
     <div className="studio-gallery flex flex-col gap-4">
-      <div className="studio-gallery-toolbar">
-        <span>
-          <AdminIcon name="box" size={16} />
-          {experience('actualPhotos')}
-        </span>
-      </div>
+      {hasPhoto && (
+        <div className="studio-gallery-toolbar">
+          <span>
+            <AdminIcon name="box" size={16} />
+            {experience('actualPhotos')}
+          </span>
+        </div>
+      )}
       <button
         type="button"
         className={`product-gallery-expand ${isSoldOut ? 'is-soldout' : ''}`}
-        aria-label={ux('enlargePhoto')}
+        aria-label={hasPhoto ? ux('enlargePhoto') : alt}
+        disabled={!hasPhoto}
         onClick={() => setZoomed(true)}
       >
         <ProductStage
@@ -58,10 +63,12 @@ const ProductGallery = ({ images, alt, isSoldOut }: { images: string[]; alt: str
             <span className="detail-stage-soldout-badge">{t('soldOut')}</span>
           </div>
         )}
-        <span className="product-gallery-expand-label">
-          <AdminIcon name="search" size={16} />
-          {ux('enlargePhoto')}
-        </span>
+        {hasPhoto && (
+          <span className="product-gallery-expand-label">
+            <AdminIcon name="search" size={16} />
+            {ux('enlargePhoto')}
+          </span>
+        )}
       </button>
       {/* One photo needs no "1 / 1" counter and no arrows. */}
       {photos.length > 1 && (
