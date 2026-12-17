@@ -20,6 +20,7 @@ import MoneyReferenceService from './MoneyReferenceService';
 import { Op, QueryTypes, Transaction } from 'sequelize';
 import DatabaseProvider from '../database/Database.Provider';
 import UserModel from '../database/internal/models/User.Model';
+import { customerOf, customersById } from './CustomerSummary';
 import OrderModel from '../database/client/models/Order.Model';
 import OrderRefundModel from '../database/client/models/OrderRefund.Model';
 import OrderItemModel from '../database/client/models/OrderItem.Model';
@@ -639,9 +640,11 @@ export default class LoyaltyService {
     if (!claim) throw HttpError.notFound();
     if (isAdmin)
       await DatabaseProvider.getInstance().transaction((transaction) => this.admin(actorUserId, transaction));
+    const customer = isAdmin ? await UserModel.findByPk(claim.userId) : null;
     return {
       ...claim.get({ plain: true }),
       evidence: await new EvidenceService().list(claim.userId, 'loyalty_claim', claim.id),
+      ...(isAdmin ? { customer: customer ? customerOf(customer) : null } : {}),
     };
   }
   async reviewClaim(id: number, actorUserId: number, data: Record<string, unknown>) {
@@ -925,13 +928,18 @@ export default class LoyaltyService {
   }
   async queues(actorUserId: number, now = new Date()) {
     await DatabaseProvider.getInstance().transaction((transaction) => this.admin(actorUserId, transaction));
-    return {
-      holds: await this.holds(now),
-      claims: await LoyaltyClaimModel.findAll({ where: { status: 'submitted' }, order: [['id', 'ASC']] }),
-      gifts: await LoyaltyRedemptionModel.findAll({
-        where: { giftProductId: { [Op.ne]: null }, status: { [Op.ne]: 'fulfilled' } },
-        order: [['id', 'ASC']],
-      }),
-    };
+    const holds = await this.holds(now);
+    const claims = await LoyaltyClaimModel.findAll({ where: { status: 'submitted' }, order: [['id', 'ASC']] });
+    const gifts = await LoyaltyRedemptionModel.findAll({
+      where: { giftProductId: { [Op.ne]: null }, status: { [Op.ne]: 'fulfilled' } },
+      order: [['id', 'ASC']],
+    });
+    // Staff recognise customers by name and contact, not by account id.
+    const customers = await customersById([
+      ...claims.map((claim) => claim.userId),
+      ...gifts.map((gift) => gift.userId),
+      ...holds.orders.map((order) => order.userId),
+    ]);
+    return { holds, claims, gifts, customers };
   }
 }

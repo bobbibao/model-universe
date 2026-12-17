@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link, { useRouter } from '@/i18n/navigation';
 import Api from '@/core/client/api/Api';
+import { showToast } from '@/shared/client/utils/toast';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import { formatVND } from '@/shared/server/utils/utils';
 import type { LoyaltyOverview, Redemption } from '@/shared/types/loyalty';
@@ -125,6 +126,7 @@ export default function Membership({
       });
       setEvidence([]);
       element.reset();
+      showToast.success(t('claimSent'));
       await load();
     } catch {
       /* The shared API reports the failure. */
@@ -464,17 +466,27 @@ export default function Membership({
                 />
               </label>
               {evidence.map((file) => (
-                <p key={file.id} className="mu-note">
-                  {file.name}
+                <p key={file.id} className="mu-note flex items-center justify-between gap-3">
+                  <span className="min-w-0 break-all">{file.name}</span>
+                  <button
+                    type="button"
+                    className="underline"
+                    onClick={() => setEvidence((current) => current.filter((item) => item.id !== file.id))}
+                  >
+                    {common('remove')}
+                  </button>
                 </p>
               ))}
+              {/* The button stays off until a proof is attached; say so instead of leaving a dead button. */}
+              {evidence.length === 0 && <p className="mu-note">{t('evidenceNeeded')}</p>}
               <button className="mu-button" disabled={busy || evidence.length === 0}>
                 {t('submitClaim')}
               </button>
             </form>
             {overview.claims.map((claim) => (
               <p key={claim.id} className="mu-note mt-4">
-                #{claim.id} · {claim.transactionReference} · {t(`status.${claim.status}`)}
+                #{claim.id} · {claim.transactionReference} · {formatVND(claim.claimedVnd, locale)} ·{' '}
+                {t(`status.${claim.status}`)}
                 {claim.reviewReason && ` · ${claim.reviewReason}`}
               </p>
             ))}

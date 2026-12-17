@@ -133,3 +133,17 @@ Cần Bobby quyết (ghi thêm):
 - Khách chưa có cách trả phần chênh lệch đổi hàng trong web (chỉ theo hướng dẫn của nhân viên). Có nên thêm hướng dẫn chuyển khoản / mã QR như phần giữ hàng không?
 - Đổi hàng ngang giá (chênh lệch 0) vẫn bắt nhập mã giao dịch tối thiểu 8 ký tự.
 - Trang của khách vẫn hiện "Tiền lời của shop (B) 20% × S" trong phần định giá.
+
+## Round 2e — 2026-12-17 (thành viên / tích điểm, hai phía)
+
+Tested on the local demo (port 6050): khách gửi "Bổ sung giao dịch cũ" kèm ảnh chứng từ → admin mở hàng chờ, xem chứng từ, duyệt 1.250.000 ₫ → khách được +31 điểm (1 điểm / 40.000 ₫), hạng còn 119 điểm. Từ chối một giao dịch khác hiện đúng lý do ở phía khách. Dùng lại mã giao dịch đã tích điểm bị chặn đúng ("Giao dịch đã xác minh này đã được tích điểm.").
+
+Fixed:
+- Hàng chờ thành viên của admin (giao dịch cũ, giao quà, điểm chờ cộng) chỉ ghi "ID tài khoản thành viên 29". Giờ ghi tên khách; trang duyệt có tên, điện thoại, email và link hồ sơ. Phần lấy tên/liên hệ khách dùng chung với giữ hàng (CustomerSummary).
+- Ô "Giá trị hợp lệ đã xác minh" để trống, nhân viên phải gõ lại số khách đã khai. Giờ điền sẵn số khách khai, vẫn sửa được.
+- Trang duyệt có tiêu đề "Xem bằng chứng #1", ô chọn quyết định ghi "Đã duyệt", nhãn "Mã giao dịch kinh tế đã xác minh". Giờ là "Duyệt giao dịch cũ #1", "Duyệt và cộng điểm / Từ chối", "Mã giao dịch đã đối chiếu".
+- Duyệt hoặc giao quà xong không có phản hồi nào. Giờ hiện "Đã lưu.".
+- Phía khách: nút "Gửi xác minh" bị tắt mà không nói vì sao; gửi xong không báo gì; ảnh đã tải không xóa được; danh sách giao dịch đã gửi không ghi số tiền. Giờ có dòng "Tải lên ít nhất một ảnh bằng chứng để gửi.", thông báo đã gửi, nút Xóa từng ảnh, và số tiền trên từng dòng.
+
+Cần Bobby quyết (ghi thêm):
+- tests/db/loyalty.test.ts có 5 ca lỗi ngay trên code hiện tại (không do vòng này): test cho rằng chưa duyệt chính sách thành viên thì không cộng điểm, nhưng LoyaltyService đang dùng "Chính sách mặc định" khi chưa có chính sách, nên đơn giao xong vẫn được cộng điểm. Cần chọn: giữ chính sách mặc định (thì sửa test theo ý mới) hay bỏ nó (thì code phải chờ chính sách được duyệt). Vòng QA không tự đổi test.

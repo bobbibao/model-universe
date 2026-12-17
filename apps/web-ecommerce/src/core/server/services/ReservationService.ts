@@ -18,6 +18,7 @@ import OrderModel from '../database/client/models/Order.Model';
 import OrderItemModel from '../database/client/models/OrderItem.Model';
 import OrderPrepaymentModel from '../database/client/models/OrderPrepayment.Model';
 import UserModel from '../database/internal/models/User.Model';
+import { customerOf } from './CustomerSummary';
 import DatabaseProvider from '../database/Database.Provider';
 import CartService from './CartService';
 import OrderService from './OrderService';
@@ -56,13 +57,6 @@ const expired = (row: ReservationModel, now = new Date()): boolean =>
   ['holding', 'delivery_requested', 'expired', 'cancel_requested'].includes(row.status);
 
 // Who a hold belongs to, for staff: name (or email when the profile has none), email and phone.
-const customerOf = (user: UserModel) => ({
-  id: user.id,
-  name: `${user.lastName ?? ''} ${user.firstName ?? ''}`.trim() || user.email,
-  email: user.email,
-  phone: user.phone || null,
-});
-
 export default class ReservationService {
   private policies = new CommercePolicyService();
   private orders = new OrderService();
