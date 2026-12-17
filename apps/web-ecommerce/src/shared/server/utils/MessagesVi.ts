@@ -836,6 +836,11 @@ const PAIRS: [string, string][] = [
   ['Extension exceeds one year.', 'Gia hạn vượt quá một năm.'],
   ['Only unpaid allocated holds can be extended.', 'Chỉ gia hạn được lượt giữ hàng chưa thanh toán đủ.'],
   [
+    'The hold has not started yet. Confirm the deposit first.',
+    'Lượt giữ hàng chưa bắt đầu. Hãy xác nhận tiền cọc trước.',
+  ],
+  ['This hold is fully paid, so it needs no extension.', 'Lượt giữ hàng đã thanh toán đủ nên không cần gia hạn.'],
+  [
     'Manage the linked order before cancelling its reservation.',
     'Xử lý đơn hàng liên kết trước khi huỷ lượt giữ hàng.',
   ],

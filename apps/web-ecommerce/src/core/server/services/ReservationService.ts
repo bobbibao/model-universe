@@ -651,6 +651,9 @@ export default class ReservationService {
     await DatabaseProvider.getInstance().transaction(async (transaction) => {
       await this.admin(actorUserId, transaction);
       const row = await this.locked(id, transaction);
+      if (row.status === 'awaiting_payment')
+        throw HttpError.conflict('The hold has not started yet. Confirm the deposit first.');
+      if (row.paidVnd === row.totalVnd) throw HttpError.conflict('This hold is fully paid, so it needs no extension.');
       if (
         row.ruleVersion !== HOLD_RULE_VERSION ||
         expired(row) ||
