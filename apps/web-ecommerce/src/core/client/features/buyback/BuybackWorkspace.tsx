@@ -32,6 +32,7 @@ export default function BuybackWorkspace({
   const t = useTranslations('buyback'),
     common = useTranslations('common'),
     catalog = useTranslations('catalog'),
+    th = useTranslations('buybackHub'),
     locale = useLocale();
   const { user } = useCurrentUser();
   const [rows, setRows] = useState<BuybackRequest[]>([]),
@@ -239,7 +240,7 @@ export default function BuybackWorkspace({
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
-                  <span>Yêu cầu của bạn</span>
+                  <span>{th('yourRequests')}</span>
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
                       activeViewTab === 'requests'
@@ -260,7 +261,7 @@ export default function BuybackWorkspace({
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
-                  <span>{mode === 'trade' ? 'Tạo yêu cầu Trade' : 'Gửi yêu cầu Thu mua'}</span>
+                  <span>{mode === 'trade' ? th('newTrade') : th('newSell')}</span>
                 </button>
               </div>
 
@@ -270,7 +271,7 @@ export default function BuybackWorkspace({
                   onClick={() => setActiveViewTab('new_request')}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-slate-900 transition-colors"
                 >
-                  <span>+ Gửi yêu cầu mới</span>
+                  <span>{th('newRequest')}</span>
                 </button>
               ) : rows.length > 0 ? (
                 <button
@@ -278,7 +279,7 @@ export default function BuybackWorkspace({
                   onClick={() => setActiveViewTab('requests')}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 hover:underline dark:text-slate-400"
                 >
-                  <span>← Xem lại yêu cầu đã gửi ({rows.length})</span>
+                  <span>{th('backToRequests', { count: rows.length })}</span>
                 </button>
               ) : null}
             </div>
@@ -326,7 +327,7 @@ export default function BuybackWorkspace({
                     {t(mode === 'trade' && !admin ? 'tradeEmpty' : 'empty')}
                   </h3>
                   <p className="mx-auto mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">
-                    Bạn chưa có bản ghi nào trong hệ thống. Hãy gửi yêu cầu đầu tiên để shop định giá ngay.
+                    {th('emptyBody')}
                   </p>
                   {!admin && (
                     <button
@@ -334,7 +335,7 @@ export default function BuybackWorkspace({
                       onClick={() => setActiveViewTab('new_request')}
                       className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-slate-900"
                     >
-                      <span>+ Gửi yêu cầu ngay</span>
+                      <span>{th('startNow')}</span>
                     </button>
                   )}
                 </div>
@@ -350,7 +351,7 @@ export default function BuybackWorkspace({
                       selectedTab={selectedTab}
                       onSelectTab={setSelectedTab}
                       counts={counts}
-                      actionLabel={admin ? 'Cần shop xử lý' : 'Cần bạn xử lý'}
+                      actionLabel={admin ? th('shopAction') : th('yourAction')}
                     />
 
                     {filteredRows.length === 0 ? (
@@ -358,15 +359,15 @@ export default function BuybackWorkspace({
                         <div className="flex justify-center text-slate-300 dark:text-slate-600 mb-2">
                           <AdminIcon name="search" size={28} />
                         </div>
-                        <p className="font-semibold text-slate-700 dark:text-slate-300">Không tìm thấy yêu cầu nào</p>
-                        <p className="mt-1 text-slate-400">Thử tìm kiếm bằng từ khóa hoặc bộ lọc khác.</p>
+                        <p className="font-semibold text-slate-700 dark:text-slate-300">{th('noMatch')}</p>
+                        <p className="mt-1 text-slate-400">{th('noMatchHint')}</p>
                         {searchQuery && (
                           <button
                             type="button"
                             onClick={() => setSearchQuery('')}
                             className="mt-3 inline-block rounded-md bg-slate-100 px-3 py-1 font-semibold text-slate-800 hover:bg-slate-200 dark:bg-meta-4 dark:text-slate-300"
                           >
-                            Xóa bộ lọc tìm kiếm
+                            {th('clearSearch')}
                           </button>
                         )}
                       </div>
@@ -375,12 +376,15 @@ export default function BuybackWorkspace({
                         {/* Summary & Page Info */}
                         <div className="flex items-center justify-between px-1 text-[11px] font-semibold text-slate-400">
                           <span>
-                            Hiển thị {(currentPage - 1) * PAGE_SIZE + 1} -{' '}
-                            {Math.min(currentPage * PAGE_SIZE, filteredRows.length)} / {filteredRows.length} yêu cầu
+                            {th('showing', {
+                              from: (currentPage - 1) * PAGE_SIZE + 1,
+                              to: Math.min(currentPage * PAGE_SIZE, filteredRows.length),
+                              total: filteredRows.length,
+                            })}
                           </span>
                           {totalPages > 1 && (
                             <span>
-                              Trang {currentPage}/{totalPages}
+                              {th('page', { page: currentPage, pages: totalPages })}
                             </span>
                           )}
                         </div>
@@ -434,14 +438,14 @@ export default function BuybackWorkspace({
                                   {offer ? (
                                     <div className="flex items-baseline gap-1 shrink-0 ml-2">
                                       <span className="text-[9px] font-medium text-slate-400">
-                                        {row.finalOffer ? 'Chốt:' : 'Báo:'}
+                                        {row.finalOffer ? th('finalShort') : th('quoteShort')}
                                       </span>
                                       <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono text-xs">
                                         {formatVND(offer.amountVnd, locale)}
                                       </span>
                                     </div>
                                   ) : (
-                                    <span className="italic text-[10px] text-slate-400 shrink-0">Chờ định giá</span>
+                                    <span className="italic text-[10px] text-slate-400 shrink-0">{th('awaitingQuote')}</span>
                                   )}
                                 </div>
                               </button>
@@ -458,7 +462,7 @@ export default function BuybackWorkspace({
                               disabled={currentPage === 1}
                               className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none dark:border-strokedark dark:bg-boxdark dark:text-slate-300 dark:hover:bg-meta-4"
                             >
-                              ← Trước
+                              {th('prev')}
                             </button>
                             <div className="flex items-center gap-1">
                               {Array.from({ length: totalPages }, (_, i) => i + 1)
@@ -489,7 +493,7 @@ export default function BuybackWorkspace({
                               disabled={currentPage === totalPages}
                               className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none dark:border-strokedark dark:bg-boxdark dark:text-slate-300 dark:hover:bg-meta-4"
                             >
-                              Sau →
+                              {th('next')}
                             </button>
                           </div>
                         )}
@@ -521,7 +525,7 @@ export default function BuybackWorkspace({
                         {[
                           selected.asset.modelCode,
                           selected.asset.version,
-                          selected.inboundReference ? `Vận đơn ${selected.inboundReference}` : null,
+                          selected.inboundReference ? th('tracking', { code: selected.inboundReference }) : null,
                         ]
                           .filter(Boolean)
                           .join(' · ')}
@@ -533,7 +537,7 @@ export default function BuybackWorkspace({
                       return (
                         <div className="text-right">
                           <span className="block text-xs text-slate-500 dark:text-slate-400">
-                            {selected.finalOffer ? 'Giá chốt' : 'Giá sơ bộ'}
+                            {selected.finalOffer ? th('finalOffer') : th('preliminaryOffer')}
                           </span>
                           <span className="font-mono text-xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
                             {formatVND(offer.amountVnd, locale)}
@@ -774,7 +778,7 @@ export default function BuybackWorkspace({
                                 {t(selected.returnTerms.accepted ? 'returnAccepted' : 'returnPending')}
                               </p>
                               {selected.returnTerms.tracking && (
-                                <p className="mt-0.5 font-mono text-slate-500">Vận đơn {selected.returnTerms.tracking}</p>
+                                <p className="mt-0.5 font-mono text-slate-500">{th('tracking', { code: selected.returnTerms.tracking })}</p>
                               )}
                             </div>
                           </div>
@@ -789,29 +793,29 @@ export default function BuybackWorkspace({
                     <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white [&::-webkit-details-marker]:hidden">
                       <span>{t('media')}</span>
                       <span className="ml-auto text-xs font-normal text-slate-500">
-                        {(selected.evidence?.length || 0) + (selected.inspectionEvidence?.length || 0)} tệp
+                        {th('files', { count: (selected.evidence?.length || 0) + (selected.inspectionEvidence?.length || 0) })}
                       </span>
                       <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" className="shrink-0 text-slate-400 transition-transform group-open:rotate-180"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
                     </summary>
                     <div className="space-y-4 border-t border-slate-100 p-4 dark:border-strokedark">
                       <ServiceMediaGallery
                         files={selected.evidence || []}
-                        title="Ảnh và video của khách"
-                        subtitle="Các góc, chi tiết, phụ kiện và tình trạng hộp"
-                        badge="Khách gửi"
-                        emptyMessage="Chưa có ảnh nào."
+                        title={th('customerMedia')}
+                        subtitle={th('customerMediaNote')}
+                        badge={th('customerBadge')}
+                        emptyMessage={th('noPhotos')}
                       />
                       {selected.inspectionEvidence && selected.inspectionEvidence.length > 0 ? (
                         <ServiceMediaGallery
                           files={selected.inspectionEvidence}
-                          title="Video mở hộp và ảnh kiểm hàng"
-                          subtitle="Do shop quay khi nhận và kiểm tra mô hình"
-                          badge="Shop kiểm"
-                          emptyMessage="Shop chưa tải lên ảnh/video kiểm tra."
+                          title={th('shopMedia')}
+                          subtitle={th('shopMediaNote')}
+                          badge={th('shopBadge')}
+                          emptyMessage={th('shopNoMedia')}
                         />
                       ) : (
                         <p className="text-xs text-slate-500">
-                          Video mở hộp và ảnh kiểm tra sẽ có sau khi shop nhận được mô hình.
+                          {th('shopMediaLater')}
                         </p>
                       )}
                     </div>
@@ -849,10 +853,10 @@ export default function BuybackWorkspace({
                     <AdminIcon name="orders" size={24} />
                   </div>
                   <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300">
-                    Chọn một yêu cầu để xem chi tiết
+                    {th('pickTitle')}
                   </h3>
                   <p className="mt-1 text-xs text-slate-400 max-w-xs">
-                    Theo dõi đầy đủ tiến trình, ảnh kiểm hàng, thẩm định và lịch sử quyết định bên tay phải.
+                    {th('pickBody')}
                   </p>
                 </div>
               )}
