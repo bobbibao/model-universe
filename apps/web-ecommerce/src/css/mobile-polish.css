@@ -678,3 +678,18 @@
     overflow-wrap: normal;
   }
 }
+
+/* Product page: the "Shop" breadcrumb link and the star rating link that jumps to the reviews were ~20px tall lines
+   of text. On phones each gets a 44px hit area around it, without moving anything. */
+@media (max-width: 640px) {
+  .mu-shell .product-breadcrumb > a,
+  .mu-shell .product-rating-link {
+    position: relative;
+  }
+  .mu-shell .product-breadcrumb > a::after,
+  .mu-shell .product-rating-link::after {
+    position: absolute;
+    inset: -12px -6px;
+    content: '';
+  }
+}
