@@ -5207,5 +5207,20 @@
     "closed": "Closed",
     "search": "Search by TM code, model name, version...",
     "clear": "Clear search"
+  },
+  "buybackCompare": {
+    "title": "Declaration vs. inspection",
+    "subtitle": "What the customer declared compared with what the shop found on the item",
+    "matches": "Matches the declaration",
+    "differs": "Differs · {count} new issues",
+    "declared": "Customer declared",
+    "inspected": "Shop inspection",
+    "issueCount": "{count} issues",
+    "newIssues": "New issues:",
+    "resolvedIssues": "Declared but not found:",
+    "deductionDiff": "Deduction difference:",
+    "reviewRequest": "Customer asked for a re-check:",
+    "inspectionNote": "Inspection notes:",
+    "declaredHeading": "Customer declared · {count} issues"
   }
 }

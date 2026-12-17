@@ -103,6 +103,7 @@ export default function BuybackPricingSections({
   const v2 = useTranslations('buybackV2'),
     condition = useTranslations('itemCondition'),
     t = useTranslations('buyback'),
+    cmp = useTranslations('buybackCompare'),
     locale = useLocale();
   const money = (amount: number) => formatVND(amount, locale);
   const [inspected, setInspected] = useState<BuybackIssue[]>(selected.inspectedIssues ?? selected.declaredIssues ?? []);
@@ -144,8 +145,8 @@ export default function BuybackPricingSections({
           {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-strokedark">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Đối chiếu khai báo và kiểm tra</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Khách tự khai so với kết quả shop kiểm hiện vật</p>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{cmp('title')}</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{cmp('subtitle')}</p>
             </div>
 
             <span
@@ -163,8 +164,8 @@ export default function BuybackPricingSections({
                 }`}
               />
               {comparison.inspectedIssueCount === 0 && comparison.newIssueCount === 0
-                ? 'Khớp khai báo'
-                : `Chênh lệch · ${comparison.newIssueCount} lỗi mới`}
+                ? cmp('matches')
+                : cmp('differs', { count: comparison.newIssueCount })}
             </span>
           </div>
 
@@ -174,10 +175,10 @@ export default function BuybackPricingSections({
             <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-strokedark dark:bg-meta-4/20">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                  Khách khai báo
+                  {cmp('declared')}
                 </span>
                 <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-meta-4 dark:text-slate-300">
-                  {comparison.declaredIssueCount} lỗi
+                  {cmp('issueCount', { count: comparison.declaredIssueCount })}
                 </span>
               </div>
               <IssueList issues={selected.declaredIssues || []} />
@@ -193,7 +194,7 @@ export default function BuybackPricingSections({
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                  Shop kiểm tra
+                  {cmp('inspected')}
                 </span>
                 <span
                   className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
@@ -202,7 +203,7 @@ export default function BuybackPricingSections({
                       : 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300'
                   }`}
                 >
-                  {comparison.inspectedIssueCount} lỗi
+                  {cmp('issueCount', { count: comparison.inspectedIssueCount })}
                 </span>
               </div>
               <IssueList issues={selected.inspectedIssues || []} />
@@ -213,15 +214,15 @@ export default function BuybackPricingSections({
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-100/80 px-3.5 py-2 text-xs dark:bg-meta-4/40">
             <div className="flex flex-wrap items-center gap-3 text-slate-600 dark:text-slate-400">
               <span>
-                Phát sinh thêm: <strong className="text-slate-800 dark:text-slate-200">{comparison.newIssueCount}</strong>
+                {cmp('newIssues')} <strong className="text-slate-800 dark:text-slate-200">{comparison.newIssueCount}</strong>
               </span>
               <span>•</span>
               <span>
-                Khai thừa bỏ qua: <strong className="text-slate-800 dark:text-slate-200">{comparison.resolvedIssueCount}</strong>
+                {cmp('resolvedIssues')} <strong className="text-slate-800 dark:text-slate-200">{comparison.resolvedIssueCount}</strong>
               </span>
             </div>
             <div className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
-              <span>Chênh lệch khấu trừ:</span>
+              <span>{cmp('deductionDiff')}</span>
               <span className="font-mono font-bold text-slate-900 dark:text-white">
                 {money(comparison.deductionDifferenceVnd)}
               </span>
@@ -231,7 +232,7 @@ export default function BuybackPricingSections({
           {/* Customer Review Request Note if any */}
           {selected.reviewRequest && (
             <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
-              <span className="font-bold">Khách yêu cầu kiểm tra lại:</span>{' '}
+              <span className="font-bold">{cmp('reviewRequest')}</span>{' '}
               <span>{selected.reviewRequest}</span>
             </div>
           )}
@@ -239,7 +240,7 @@ export default function BuybackPricingSections({
           {/* Technician Inspection Notes if any */}
           {selected.inspection && (
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 dark:border-strokedark dark:bg-meta-4/30 dark:text-slate-300">
-              <span className="font-bold text-slate-800 dark:text-white">Ghi chú kiểm hàng:</span>{' '}
+              <span className="font-bold text-slate-800 dark:text-white">{cmp('inspectionNote')}</span>{' '}
               <span className="whitespace-pre-line">{selected.inspection}</span>
             </div>
           )}
@@ -249,7 +250,7 @@ export default function BuybackPricingSections({
         <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-2xs dark:border-strokedark dark:bg-boxdark space-y-2.5">
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-bold text-slate-600 dark:text-slate-400">
-              Khách khai báo · {selected.declaredIssues?.length || 0} lỗi
+              {cmp('declaredHeading', { count: selected.declaredIssues?.length || 0 })}
             </h4>
           </div>
           <IssueList issues={selected.declaredIssues || []} />
@@ -259,7 +260,7 @@ export default function BuybackPricingSections({
       {/* Customer review request (when comparison doesn't exist yet) */}
       {!comparison && selected.reviewRequest && (
         <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
-          <span className="font-bold">Khách yêu cầu kiểm tra lại:</span> {selected.reviewRequest}
+          <span className="font-bold">{cmp('reviewRequest')}</span> {selected.reviewRequest}
         </div>
       )}
     </div>

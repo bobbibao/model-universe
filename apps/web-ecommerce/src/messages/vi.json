@@ -5207,5 +5207,20 @@
     "closed": "Đã đóng",
     "search": "Tìm theo mã TM, tên mô hình, phiên bản...",
     "clear": "Xóa tìm kiếm"
+  },
+  "buybackCompare": {
+    "title": "Đối chiếu khai báo và kiểm tra",
+    "subtitle": "Khách tự khai so với kết quả shop kiểm hiện vật",
+    "matches": "Khớp khai báo",
+    "differs": "Chênh lệch · {count} lỗi mới",
+    "declared": "Khách khai báo",
+    "inspected": "Shop kiểm tra",
+    "issueCount": "{count} lỗi",
+    "newIssues": "Phát sinh thêm:",
+    "resolvedIssues": "Khai thừa bỏ qua:",
+    "deductionDiff": "Chênh lệch khấu trừ:",
+    "reviewRequest": "Khách yêu cầu kiểm tra lại:",
+    "inspectionNote": "Ghi chú kiểm hàng:",
+    "declaredHeading": "Khách khai báo · {count} lỗi"
   }
 }
