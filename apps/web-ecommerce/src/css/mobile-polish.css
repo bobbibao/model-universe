@@ -70,3 +70,19 @@
     white-space: nowrap;
   }
 }
+
+/* Page end on phones: the footer kept only 90px under its last row, the height of the bottom navigation, so the
+   round quick-contact button (84-138px from the bottom) sat on "Lên đầu trang" and the copyright, and on product pages
+   the sticky buy bar hid the whole last part of the footer. Reserve room for what floats there, and lift the buy bar
+   clear of the navigation (it overlapped its top edge by a few pixels). */
+@media (max-width: 640px) {
+  .mu-shell .mu-footer {
+    padding-bottom: calc(150px + env(safe-area-inset-bottom));
+  }
+  .mu-shell:has(.product-dock) .mu-footer {
+    padding-bottom: calc(240px + env(safe-area-inset-bottom));
+  }
+  .product-dock {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
