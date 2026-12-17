@@ -132,3 +132,9 @@
     padding-block: 6px;
   }
 }
+
+/* Sale event page: an upcoming sale's "−N%" badge was drawn at the card's top-left corner, right on top of the
+   condition badge ("Mới" / "Đã qua sử dụng"), so neither could be read. Move the card's own badges below it. */
+.mu-shell .sale-products .has-planned .product-tile-badges {
+  top: 36px;
+}
