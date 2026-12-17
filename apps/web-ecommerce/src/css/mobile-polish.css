@@ -1105,3 +1105,20 @@
     font-size: 11px;
   }
 }
+
+/* Buyback / trade / pawn request summary: the floating summary bar over the bottom menu ("2 mô hình · 1 chờ báo giá",
+   "Đã có giá: …", "Xem tóm tắt") was 10-11px, and each model's condition line and "Chỉnh sửa" in the summary list were
+   10px. On phones lift them to 11-12px so the running total can be read at a glance. */
+@media (max-width: 640px) {
+  .qv-mobile-track.qv-mobile-track strong {
+    font-size: 13px;
+  }
+  .qv-mobile-track.qv-mobile-track small,
+  .qv-mobile-track.qv-mobile-track b {
+    font-size: 12px;
+  }
+  .qv-summary-copy.qv-summary-copy small,
+  .qv-summary-price.qv-summary-price small {
+    font-size: 11px;
+  }
+}
