@@ -354,3 +354,8 @@ Chưa chạy được: bước ký quỹ và mở bán, vì dữ liệu demo ch�
 Cần Bobby quyết (ghi thêm):
 - Hợp đồng cầm cố mới (lãi kép 0,3%/ngày) tính lãi theo thời gian thực, từng phút: chuộc sau 3 phút đã phát sinh 4 ₫, nên khách chuyển đúng số "ước tính" thì hợp đồng vẫn còn nợ lẻ. Trong khi đó điều khoản hiển thị cho khách lại ghi "Tính số ngày đã hoàn tất". Cần chọn: tính theo ngày (đúng chữ đang hiện) hay sửa chữ cho khớp cách tính, và có cho phép bỏ qua phần lẻ vài đồng khi chuộc không.
 - Cầm cố từ xa: khách chưa có chỗ khai tài khoản nhận tiền giải ngân (giống câu hỏi thu mua từ xa).
+
+## Vòng 2t — Thanh tiến trình dịch vụ bị cắt
+- Lỗi: thanh "Tiến trình xử lý" (6 bước) có chiều rộng tối thiểu 560px, nên trên điện thoại và ở trang thu mua của shop (1280px, cột chi tiết hẹp) bước cuối "Chi trả & Hoàn tất" bị cắt, phải kéo ngang mới thấy. Nay 6 cột chia đều theo chiều rộng thật, đường nối chạy đúng từ tâm vòng đầu tới tâm vòng cuối. Đã xem ảnh ở 390px.
+- Nhỏ: khối "Thông tin khai báo" — nhãn dài không còn đẩy giá trị ra ngoài khung.
+- Kiểm tra: build OK; trang thu mua và cầm cố của shop ở 1280px không còn phần tử nào vượt khung.

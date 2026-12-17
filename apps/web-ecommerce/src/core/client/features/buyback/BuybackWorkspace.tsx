@@ -913,8 +913,8 @@ export default function BuybackWorkspace({
                     <dl className="grid gap-x-6 gap-y-2 border-t border-slate-100 p-4 text-sm sm:grid-cols-2 dark:border-strokedark">
                       {ASSET_FIELDS.filter((key) => key !== 'name').map((key) => (
                         <div key={key} className="flex items-start justify-between gap-3">
-                          <dt className="shrink-0 text-slate-500 dark:text-slate-400">{t(`asset.${key}`)}</dt>
-                          <dd className="break-words text-right text-slate-800 dark:text-slate-200">
+                          <dt className="max-w-[55%] text-slate-500 dark:text-slate-400">{t(`asset.${key}`)}</dt>
+                          <dd className="min-w-0 break-words text-right text-slate-800 dark:text-slate-200">
                             {key === 'assemblyState' ? catalog(selected.asset[key]) : selected.asset[key] || '—'}
                           </dd>
                         </div>

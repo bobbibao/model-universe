@@ -84,16 +84,21 @@ export default function ServiceTimeline({
       </div>
 
       {/* Visual Stepper Bar */}
-      <div className="py-2.5 overflow-x-auto">
-        <div className="min-w-[560px] flex items-center justify-between relative px-2">
-          {/* Connector Line Background */}
-          <div className="absolute left-5 right-5 top-3.5 h-0.5 bg-slate-200 dark:bg-slate-700 -z-0" />
+      {/* Six equal columns that fit any width, so no step is cut off on a phone or beside the admin list. */}
+      <div className="py-2.5">
+        <div className="relative flex items-start">
+          {/* Connector Line Background: from the first circle's centre to the last one's */}
+          <div
+            className="absolute top-3.5 h-0.5 bg-slate-200 dark:bg-slate-700 -z-0"
+            style={{ left: `${50 / BUYBACK_STEPS.length}%`, right: `${50 / BUYBACK_STEPS.length}%` }}
+          />
 
           {/* Active Connector Line Fill */}
           <div
-            className="absolute left-5 top-3.5 h-0.5 bg-emerald-500 transition-all duration-500 -z-0"
+            className="absolute top-3.5 h-0.5 bg-emerald-500 transition-all duration-500 -z-0"
             style={{
-              width: `${Math.min(100, Math.max(0, (currentStep / (BUYBACK_STEPS.length - 1)) * 96))}%`,
+              left: `${50 / BUYBACK_STEPS.length}%`,
+              width: `${(Math.min(1, Math.max(0, currentStep / (BUYBACK_STEPS.length - 1))) * (100 * (BUYBACK_STEPS.length - 1))) / BUYBACK_STEPS.length}%`,
             }}
           />
 
@@ -104,7 +109,7 @@ export default function ServiceTimeline({
             return (
               <div
                 key={step.key}
-                className="flex flex-col items-center text-center relative z-10 max-w-[88px]"
+                className="relative z-10 flex min-w-0 flex-1 flex-col items-center px-0.5 text-center"
               >
                 {/* Node Circle */}
                 <div
@@ -121,7 +126,7 @@ export default function ServiceTimeline({
 
                 {/* Step Labels */}
                 <span
-                  className={`mt-1.5 text-[11px] font-semibold leading-tight ${
+                  className={`mt-1.5 break-words text-[11px] font-semibold leading-tight ${
                     isCurrent
                       ? 'text-slate-900 dark:text-white font-bold'
                       : isCompleted
