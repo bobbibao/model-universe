@@ -187,6 +187,19 @@ export default class PawnService {
       events,
       evidence,
       estimate,
+      // A pending extension with the prepaid interest already verified for it (approval needs it to cover creditDueVnd).
+      extensionRequest: row.extensionRequest
+        ? {
+            ...row.extensionRequest,
+            creditReceivedVnd: payments
+              .filter(
+                (payment) =>
+                  payment.kind === 'extension_credit' &&
+                  payment.metadata?.extensionRequestId === row.extensionRequest!.id,
+              )
+              .reduce((sum, payment) => sum + Number(payment.amountVnd), 0),
+          }
+        : null,
       // How to pay the redemption by bank transfer: the memo ties the payment to this contract for staff matching.
       redeemTransfer:
         ['active', 'DUE_GRACE', 'OVERDUE_REVIEW'].includes(row.status) && estimate.remainingVnd > 0
@@ -478,14 +491,12 @@ export default class PawnService {
             break;
           }
           case 'request_extension': {
-            if (
-              !['active', 'DUE_GRACE'].includes(row.status) ||
-              !row.dueAt ||
-              row.extensionRequest ||
-              row.terms?.policy.calculation !== 'compound_0_3_v2' ||
-              !row.disbursedAt
-            )
+            if (!['active', 'DUE_GRACE'].includes(row.status) || !row.dueAt || !row.disbursedAt)
+              throw HttpError.conflict('Only an active contract that has been paid out can be extended.');
+            if (row.extensionRequest)
               throw HttpError.conflict('An active contract can have one pending extension request.');
+            if (row.terms?.policy.calculation !== 'compound_0_3_v2')
+              throw HttpError.conflict('These contract terms cannot be extended online; please contact the shop.');
             const due = new Date(text(data.proposedDueAt, 'proposed due date', 50));
             if (
               !Number.isFinite(due.getTime()) ||

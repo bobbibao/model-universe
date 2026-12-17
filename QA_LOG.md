@@ -214,3 +214,21 @@ Kiểm thử: type-check 0 lỗi; 91 bộ / 1155 test đạt; test DB giữ hàn
 Cần Bobby quyết:
 - Trên dữ liệu demo 0/99 mẫu đã xác minh quyền sở hữu, nên không mẫu nào mở nhận cọc giữ hàng cho tới khi nhân viên bấm xác minh từng mẫu. Có cần thao tác xác minh hàng loạt cho hàng shop tự nhập?
 - Khi khách đã yêu cầu giao hàng với COD phần còn lại, khối chuyển khoản vẫn gợi ý "Số tiền nên chuyển lần này". Giữ (cho khách trả thêm trước) hay ẩn khi đã chọn COD?
+
+## Round 2j · Gia hạn cầm cố chạy trọn vòng hai phía (17/12/2026)
+
+Luồng đã chạy trên bản build cục bộ (6051): khách gửi cầm CD-01 → admin báo giá 600.000 ₫ / 30 ngày → khách chấp nhận và tải thỏa thuận đã ký → admin xác nhận hợp đồng, kiểm giấy tờ, nhận giữ tài sản, giải ngân → khách xin gia hạn tới 15/02/2027 → khách thấy số tiền lãi gia hạn cần trả trước 61.031 ₫ và nội dung CK "CC5 GIA HAN" → admin ghi nhận tiền → admin duyệt → hạn mới 15/02/2027 hiện ở cả hai phía. Kiểm tra cả /vi và /en, màn hình điện thoại 390px.
+
+Đã sửa:
+- Hợp đồng mẫu không cho gia hạn online nhưng khách vẫn thấy form; bấm gửi thì báo nhầm "đã có một yêu cầu gia hạn đang chờ". Nay form ẩn, khách thấy câu "liên hệ shop", và server báo đúng lý do.
+- Sau khi giải ngân, khách vẫn thấy tiêu đề "Shop chưa thể giải ngân hồ sơ này". Nay ghi "Điều khoản cầm cố".
+- Khối điều khoản, gia hạn, hỗ trợ của cầm cố còn chữ tiếng Việt cứng trên /en: đã đưa vào vi/en.
+- Khách xin gia hạn không biết phải trả gì: nay thấy số tiền, nội dung chuyển khoản và tài khoản shop (hoặc "shop sẽ gửi"). Gửi yêu cầu gia hạn có thông báo thành công.
+- Admin chọn "Chấp nhận ngày đề nghị" khi chưa ghi tiền gia hạn thì bị lỗi 409. Nay lựa chọn đó khóa kèm hướng dẫn cho tới khi đã ghi đủ; admin thấy "Đã ghi x / cần y" và form ghi tiền ẩn khi đã đủ; khách thấy "Shop đã nhận ... đang chờ duyệt".
+- Khách thấy "Credit dư cần đối soát" (nhãn nội bộ) ngay sau khi trả trước tiền gia hạn. Nay khách thấy "Tiền lãi bạn đã trả trước"; dòng tiền dư chỉ hiện khi đã tất toán và còn tiền hoàn.
+
+Kiểm thử: type-check 0 lỗi; 91 bộ / 1155 test đạt; test DB cầm cố 3 bộ / 44 đạt; build OK.
+
+Cần Bobby quyết:
+- Khối gia hạn của admin vẫn dùng chữ "credit", "Gốc + lãi trước credit / trần". Đổi sang lời thường ("tiền lãi trả trước", "tổng nợ dự kiến / mức tối đa 80%") cho nhân viên mới?
+- Ô chọn ngày giờ hiện mẫu dạng 2027-02-15T10:00 khi gõ tay. Đổi sang dd/mm/yyyy hh:mm cho quen mắt?

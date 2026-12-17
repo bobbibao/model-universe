@@ -672,6 +672,14 @@ const PAIRS: [string, string][] = [
   ],
   ['Request a later due date, at most one additional year.', 'Chọn ngày đáo hạn muộn hơn, tối đa thêm một năm.'],
   [
+    'Only an active contract that has been paid out can be extended.',
+    'Chỉ hợp đồng đang hiệu lực và đã giải ngân mới gia hạn được.',
+  ],
+  [
+    'These contract terms cannot be extended online; please contact the shop.',
+    'Điều khoản của hợp đồng này không cho gia hạn trực tuyến; vui lòng liên hệ shop.',
+  ],
+  [
     'P outstanding + projected interest exceeds 80% of V before any credit.',
     'Gốc còn nợ cộng lãi dự kiến vượt 80% giá định giá trước khi tính khoản trả trước.',
   ],

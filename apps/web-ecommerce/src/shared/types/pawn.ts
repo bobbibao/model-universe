@@ -90,6 +90,8 @@ export interface PawnContract {
     proposedDueAt: string;
     reason: string;
     creditDueVnd?: number;
+    // Prepaid extension interest staff already verified for this request.
+    creditReceivedVnd?: number;
     projectedDebtVnd?: number;
     ceilingVnd?: number;
   } | null;

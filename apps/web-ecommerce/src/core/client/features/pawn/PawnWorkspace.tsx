@@ -123,7 +123,11 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
       ).data;
       setSelected(next);
       showToast.success(
-        data.action === 'attach_contract' ? t('contractSent') : t('updated', { status: statusLabel(next.status) }),
+        data.action === 'attach_contract'
+          ? t('contractSent')
+          : data.action === 'request_extension'
+            ? t('extensionSent')
+            : t('updated', { status: statusLabel(next.status) }),
       );
       setContractUploads([]);
       await load();
@@ -292,7 +296,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                       </span>
                       {row.terms?.principalVnd ? (
                         <div className="flex items-baseline gap-1 shrink-0 ml-2">
-                          <span className="text-[9px] font-medium text-slate-400">Hạn mức:</span>
+                          <span className="text-[9px] font-medium text-slate-400">{t('limit')}</span>
                           <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono text-xs">
                             {formatVND(row.terms.principalVnd, locale)}
                           </span>
@@ -369,7 +373,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                     </div>
                     {selected.terms?.principalVnd && (
                       <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                        Hạn mức: {formatVND(selected.terms.principalVnd, locale)}
+                        {t('limit')} {formatVND(selected.terms.principalVnd, locale)}
                       </span>
                     )}
                   </div>
@@ -567,22 +571,31 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                     </button>
                   </div>
                 )}
-                {!admin && ['active', 'DUE_GRACE'].includes(selected.status) && !selected.extensionRequest && (
-                  <form
-                    aria-label={t('requestExtension')}
-                    className="space-y-4"
-                    onSubmit={(event) => submit(event, 'request_extension')}
-                  >
-                    <h3 className="font-bold">{t('requestExtension')}</h3>
-                    <label className="mu-field">
-                      {t('proposedDueAt')}
-                      <DateTimeInput name="proposedDueAt" type="datetime-local" required />
-                    </label>
-                    {detailsField}
-                    <p className="mu-note">{t('extensionNote')}</p>
-                    {button('requestExtension')}
-                  </form>
-                )}
+                {!admin &&
+                  ['active', 'DUE_GRACE'].includes(selected.status) &&
+                  !selected.extensionRequest &&
+                  selected.terms?.policy.calculation !== 'compound_0_3_v2' && (
+                    <p className="mu-note">{t('extensionOffline')}</p>
+                  )}
+                {!admin &&
+                  ['active', 'DUE_GRACE'].includes(selected.status) &&
+                  !selected.extensionRequest &&
+                  selected.terms?.policy.calculation === 'compound_0_3_v2' && (
+                    <form
+                      aria-label={t('requestExtension')}
+                      className="space-y-4"
+                      onSubmit={(event) => submit(event, 'request_extension')}
+                    >
+                      <h3 className="font-bold">{t('requestExtension')}</h3>
+                      <label className="mu-field">
+                        {t('proposedDueAt')}
+                        <DateTimeInput name="proposedDueAt" type="datetime-local" required />
+                      </label>
+                      {detailsField}
+                      <p className="mu-note">{t('extensionNote')}</p>
+                      {button('requestExtension')}
+                    </form>
+                  )}
                 {!admin && !selected.disbursedAt && !selected.custodyAt && selected.status !== 'cancelled' && (
                   <form
                     aria-label={t('cancelRequest')}
@@ -784,12 +797,23 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                           <option value="" disabled>
                             {common('select')}
                           </option>
-                          <option value="yes" disabled={selected.status === 'OVERDUE_REVIEW'}>
+                          <option
+                            value="yes"
+                            disabled={
+                              selected.status === 'OVERDUE_REVIEW' ||
+                              (selected.extensionRequest.creditReceivedVnd || 0) <
+                                (selected.extensionRequest.creditDueVnd || 0)
+                            }
+                          >
                             {t('approveExtension')}
                           </option>
                           <option value="no">{t('rejectExtension')}</option>
                         </select>
                       </label>
+                      {(selected.extensionRequest.creditReceivedVnd || 0) <
+                        (selected.extensionRequest.creditDueVnd || 0) && (
+                        <p className="mu-note">{t('extensionCreditFirst')}</p>
+                      )}
                       {detailsField}
                       {button('extensionDecision')}
                     </form>
