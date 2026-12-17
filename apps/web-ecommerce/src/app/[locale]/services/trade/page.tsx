@@ -37,7 +37,7 @@ export default async function TradeModelsPage({ params }: Props) {
   const { locale } = await params;
   const en = isEnglish(locale);
   const base = siteUrl();
-  const questions = faqForService('trade');
+  const questions = faqForService('trade', en);
 
   return (
     <StoreLayout>
