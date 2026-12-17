@@ -1,5 +1,5 @@
 import { createHash } from 'crypto';
-import { Op, type Transaction } from 'sequelize';
+import { Op, literal, type Transaction } from 'sequelize';
 import DatabaseProvider from '../database/Database.Provider';
 import UserModel from '../database/internal/models/User.Model';
 import PartnerProfileModel from '../database/client/models/PartnerProfile.Model';
@@ -14,6 +14,8 @@ import NotificationDispatchService from './NotificationDispatchService';
 import { adminPageUrl } from './delivery/Messages';
 import { formatVND } from '../../../shared/server/utils/utils';
 import { customerOf } from './CustomerSummary';
+import { escapeHtml, renderServiceNoticeEmail } from './mail/EmailTemplate';
+import { shopPublicUrl } from './marketing/platforms';
 
 const INPUT_FIELDS = [
   'name',
@@ -37,6 +39,12 @@ const INPUT_FIELDS = [
 const pageOffset = (offset: number) => {
   if (!Number.isSafeInteger(offset) || offset < 0) throw HttpError.badRequest('Invalid page offset.');
   return offset;
+};
+
+const LISTING_DECISION_TITLES: Record<string, string> = {
+  approve: 'Tin đăng bán đã được duyệt nội dung',
+  reject: 'Shop cần bạn chỉnh sửa tin đăng bán',
+  hide: 'Shop đã ẩn tin đăng bán',
 };
 
 export default class PartnerListingService {
@@ -65,7 +73,7 @@ export default class PartnerListingService {
     await this.actor(userId, admin);
     const partner = admin ? null : await PartnerProfileModel.findOne({ where: { userId } });
     if (!admin && !partner) return { rows: [], count: 0 };
-    return ProductModel.findAndCountAll({
+    const result = await ProductModel.findAndCountAll({
       attributes: [
         'id',
         'partnerId',
@@ -83,10 +91,20 @@ export default class PartnerListingService {
       offset: pageOffset(offset),
       limit: 30,
       order: [
+        // Staff see what waits on them first; sellers see their latest changes first.
+        ...(admin ? [[literal(`CASE WHEN "listingStatus" = 'review' THEN 0 ELSE 1 END`), 'ASC'] as [ReturnType<typeof literal>, string]] : []),
         ['updatedAt', 'DESC'],
         ['id', 'DESC'],
       ],
     });
+    if (!admin) return result;
+    // Staff moderate many sellers at once, so each row names its shop.
+    const sellers = await PartnerProfileModel.findAll({
+      where: { id: [...new Set(result.rows.map((row) => row.partnerId).filter((id): id is number => id !== null))] },
+      attributes: ['id', 'application'],
+    });
+    const names = new Map(sellers.map((seller) => [seller.id, String(seller.application?.displayName || '')]));
+    return { count: result.count, rows: result.rows.map((row) => ({ ...row.toJSON(), partnerName: names.get(row.partnerId!) || null })) };
   }
   async detail(id: number, userId: number, admin = false) {
     await this.actor(userId, admin);
@@ -403,6 +421,32 @@ export default class PartnerListingService {
         },
         transaction,
       );
+      if (admin && LISTING_DECISION_TITLES[action]) {
+        // The seller learns the outcome without reopening the inventory page.
+        const title = `${LISTING_DECISION_TITLES[action]} · #${row.id}`;
+        const reason = String(body.reason).trim();
+        await new NotificationDispatchService().notifyCustomer(
+          {
+            userId: partner.userId,
+            kind: 'partner_listing_update',
+            entityId: row.id,
+            dedupeKey: `partner-listing:${row.id}:${row.listingVersion}:${action}`,
+            details: { action, listingId: row.id, productName: row.name, reason },
+            email: {
+              subject: title,
+              body: renderServiceNoticeEmail({
+                badge: 'Đối tác bán hàng',
+                title,
+                subtitle: escapeHtml(row.name),
+                message: `Lý do từ shop: ${escapeHtml(reason)}`,
+                details: [{ label: 'Mã tin', value: `#${row.id}`, isHighlight: true }],
+                actionButton: { text: 'Xem kho hàng đối tác', url: `${shopPublicUrl()}/vi/partner/inventory` },
+              }),
+            },
+          },
+          transaction,
+        );
+      }
       if (!admin && action === 'submit')
         await new NotificationDispatchService().alertAdmins(
           {

@@ -207,6 +207,10 @@ export function detailRowsHtml(rows: ServiceDetailRow[], highlight = NAVY): stri
     </table>`;
 }
 
+// For text people typed (a staff reason, a product name) that goes inside an email's HTML.
+export const escapeHtml = (value: string) =>
+  value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
 const paragraph = (html: string) => `<p style="font-size: 15px; line-height: 1.65; color: ${INK}; margin: 0 0 16px 0;">${html}</p>`;
 const sectionLabel = (text: string) =>
   `<div style="margin: 20px 0 8px 0; font-size: 13px; font-weight: 600; color: ${MUTED};">${text}</div>`;

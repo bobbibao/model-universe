@@ -2041,7 +2041,8 @@
       "order_shipment_exception": "Delivery incident",
       "order_cancel_rejected": "Cancellation request declined",
       "order_cancelled": "Order cancelled",
-      "partner_update": "Seller profile update"
+      "partner_update": "Seller profile update",
+      "partner_listing_update": "Listing update"
     },
     "amounts": {
       "amountVnd": "Amount: {amount}",
@@ -2092,6 +2093,11 @@
         "close": "Your profile is closed.",
         "verify_bank_change": "The shop verified your new payout account. You can list again.",
         "reject_bank_change": "The shop did not change your payout account. Your old account is still used."
+      },
+      "listingActions": {
+        "approve": "Listing #{id} passed content review.",
+        "reject": "The shop asks you to edit listing #{id}.",
+        "hide": "The shop hid listing #{id}."
       }
     }
   },

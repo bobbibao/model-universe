@@ -13,7 +13,7 @@ import { Op, col, fn, literal, where as sequelizeWhere, type WhereOptions } from
 import EvidenceService from './EvidenceService';
 import HttpError from '../../../shared/server/utils/HttpError';
 import NotificationDispatchService from './NotificationDispatchService';
-import { renderServiceNoticeEmail } from './mail/EmailTemplate';
+import { escapeHtml, renderServiceNoticeEmail } from './mail/EmailTemplate';
 import { shopPublicUrl } from './marketing/platforms';
 import { adminPageUrl } from './delivery/Messages';
 import type { PartnerApplication, PartnerStatus } from '../../../shared/types/partner';
@@ -64,10 +64,6 @@ const positive = (value: unknown, max: number) => {
     throw HttpError.badRequest('Enter a positive whole-number limit within the supported range.');
   return Number(value);
 };
-
-// Staff write the reason as plain text; the email is HTML.
-const escapeHtml = (value: string) =>
-  value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 const PARTNER_DECISION_TITLES: Record<string, string> = {
   verify: 'Hồ sơ đối tác đã được duyệt',

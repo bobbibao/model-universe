@@ -313,6 +313,11 @@
   background: #fce8e8;
   color: #a43c3c;
 }
+.partner-listing-seller {
+  color: var(--admin-muted, #6d7991);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
 .partner-listing-price {
   font-size: 12px;
   font-weight: 600;

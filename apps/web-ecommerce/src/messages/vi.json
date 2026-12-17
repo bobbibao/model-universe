@@ -2041,7 +2041,8 @@
       "order_shipment_exception": "Đơn hàng gặp sự cố vận chuyển",
       "order_cancel_rejected": "Yêu cầu huỷ đơn chưa được chấp nhận",
       "order_cancelled": "Đơn hàng đã được huỷ",
-      "partner_update": "Cập nhật hồ sơ đối tác"
+      "partner_update": "Cập nhật hồ sơ đối tác",
+      "partner_listing_update": "Cập nhật tin đăng bán"
     },
     "amounts": {
       "amountVnd": "Số tiền: {amount}",
@@ -2092,6 +2093,11 @@
         "close": "Hồ sơ đã đóng.",
         "verify_bank_change": "Shop đã xác minh tài khoản nhận tiền mới. Bạn có thể đăng bán lại.",
         "reject_bank_change": "Shop chưa đổi tài khoản nhận tiền. Tài khoản cũ vẫn được dùng."
+      },
+      "listingActions": {
+        "approve": "Tin #{id} đã được duyệt nội dung.",
+        "reject": "Shop cần bạn chỉnh sửa tin #{id}.",
+        "hide": "Shop đã ẩn tin #{id}."
       }
     }
   },

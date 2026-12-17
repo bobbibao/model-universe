@@ -80,7 +80,7 @@ export type PartnerListingSummary = Pick<
   | 'dispatchDays'
   | 'listingStatus'
   | 'listingVersion'
->;
+> & { partnerName?: string | null };
 
 // One row of the staff seller queue (`GET /api/admin/partners`): never the private application.
 export type PartnerQueueRow = Pick<

@@ -18,6 +18,7 @@ import EvidenceModel from '../../src/core/server/database/client/models/Evidence
 import PartnerProfileModel from '../../src/core/server/database/client/models/PartnerProfile.Model';
 import PartnerMediaModel from '../../src/core/server/database/client/models/PartnerMedia.Model';
 import PartnerListingEventModel from '../../src/core/server/database/client/models/PartnerListingEvent.Model';
+import CommerceNotificationModel from '../../src/core/server/database/client/models/CommerceNotification.Model';
 import ProductModel from '../../src/core/server/database/client/models/Product.Model';
 import CategoryModel from '../../src/core/server/database/client/models/Category.Model';
 import SupplierModel from '../../src/core/server/database/client/models/Supplier.Model';
@@ -252,6 +253,13 @@ describe('owned partner inventory and content moderation', () => {
     );
     expect(row.listingStatus).toBe('approved');
     expect(row.isArchived).toBe(true);
+    // The seller is told, with the staff findings, in their own inbox.
+    const notices = await CommerceNotificationModel.findAll({ where: { userId, kind: 'partner_listing_update', entityId: row.id } });
+    expect(notices.map((notice) => notice.details.action)).toEqual(expect.arrayContaining(['reject', 'approve']));
+    expect(notices.find((notice) => notice.details.action === 'approve')?.details).toMatchObject({
+      listingId: row.id,
+      reason: 'Fixture photos and condition actually reviewed',
+    });
     const catalog = new ProductService();
     await expect(catalog.getPublicById(row.id)).rejects.toMatchObject({ statusCode: 404 });
     expect((await catalog.listPublic({ q: 'Fixture Gundam listing', limit: 30, offset: 0 })).count).toBe(0);

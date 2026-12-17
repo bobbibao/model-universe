@@ -449,3 +449,15 @@ Luồng đã chạy trên demo 6050 ở 390px: người bán gửi yêu cầu đ
 - Số tài khoản gõ có dấu cách ("0333 222 111") bị che thành "•••• 111" → nay che theo 4 số cuối ("•••• 2111").
 
 Cần Bobby quyết: không có mới.
+
+## Vòng 3b · Đối tác: tin đăng bán (khách và admin), 17/12
+
+Luồng đã chạy trên 6050 ở 390px: người bán sửa giá tin #117 đang ẩn → lưu nháp → gửi kiểm duyệt → admin duyệt → người bán sửa giá lần nữa, gửi lại → admin yêu cầu sửa. Không tràn ngang.
+
+Đã sửa:
+- Hàng chờ kiểm duyệt của admin xếp theo lần sửa gần nhất, tin chờ duyệt bị lẫn giữa tin đã duyệt và không ghi tên gian hàng → tin chờ kiểm duyệt lên đầu, mỗi dòng ghi tên gian hàng.
+- Người bán không được báo khi tin được duyệt, bị yêu cầu sửa hay bị ẩn → có thông báo "Cập nhật tin đăng bán" (vi/en, nhóm "Đối tác", dẫn về kho hàng đối tác, kèm lý do của shop) và email. Lý do trong email được thoát HTML (đã thử với "<rõ hơn>"). Có thêm kiểm thử DB.
+
+Ghi nhận, chưa sửa: tên danh mục sản phẩm ("Gunpla kits", "Tools and supplies"…) là dữ liệu tiếng Anh trong bảng category, hiện cả trên trang tiếng Việt.
+
+Cần Bobby quyết: tên danh mục nên để tiếng Anh hay đổi sang tiếng Việt (đây là dữ liệu cửa hàng, tôi không tự đổi).

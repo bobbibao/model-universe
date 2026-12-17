@@ -267,6 +267,7 @@ export default function PartnerInventory({ admin = false }: { admin?: boolean })
                         </span>
                       </span>
                       <strong>{row.name}</strong>
+                      {admin && row.partnerName && <span className="partner-listing-seller">{row.partnerName}</span>}
                       <span className="partner-listing-price">
                         {money(row.price)} <span>· {t('quantity', { count: row.stock })}</span>
                       </span>

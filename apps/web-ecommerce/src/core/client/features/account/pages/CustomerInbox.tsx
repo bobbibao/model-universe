@@ -42,6 +42,7 @@ const KNOWN_KINDS = [
   'reservation_update',
   'pawn_update',
   'partner_update',
+  'partner_listing_update',
   'buyback_condition_case',
   'pawn_condition_case',
 ];
@@ -102,7 +103,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
           row.kind.startsWith('buyback_') ||
           row.kind.startsWith('pawn_') ||
           row.kind.startsWith('reservation_') ||
-          row.kind === 'partner_update'
+          row.kind.startsWith('partner_')
         );
       }
       if (activeCategory === 'orders') {
@@ -138,7 +139,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
     if (kind.startsWith('reservation_')) return t('inboxUi.categories.reservation');
     if (kind.startsWith('order_')) return t('inboxUi.categories.order');
     if (kind === 'restock') return t('inboxUi.categories.restock');
-    if (kind === 'partner_update') return t('inboxUi.categories.partner');
+    if (kind.startsWith('partner_')) return t('inboxUi.categories.partner');
     return t('inboxUi.categories.other');
   };
 
@@ -291,7 +292,9 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
                           ? '/cart'
                           : row.kind === 'partner_update'
                             ? '/services/partner'
-                            : null;
+                            : row.kind === 'partner_listing_update'
+                              ? '/partner/inventory'
+                              : null;
 
             // The refund's state in the reader's language; a payout the bank refused is not a rejected request.
             const refundStatus =
@@ -372,6 +375,13 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
 
                   {row.kind === 'partner_update' && t.has(`inboxUi.partnerActions.${String(row.details.action)}`) && (
                     <p className="text-slate-800 dark:text-slate-200">{t(`inboxUi.partnerActions.${String(row.details.action)}`)}</p>
+                  )}
+
+                  {row.kind === 'partner_listing_update' && t.has(`inboxUi.listingActions.${String(row.details.action)}`) && (
+                    <p className="text-slate-800 dark:text-slate-200">
+                      {t(`inboxUi.listingActions.${String(row.details.action)}`, { id: Number(row.details.listingId) })}
+                      {typeof row.details.productName === 'string' && <> <strong>{row.details.productName}</strong></>}
+                    </p>
                   )}
 
                   {['reason', 'request', 'address', 'description'].map((key) =>
