@@ -89,7 +89,7 @@ const ReturnRequestModal = ({ open, order, info, onClose, onCreated }: ReturnReq
   };
 
   return (
-    <Modal open={open} title={t('requestTitle', { id: order.id })} onClose={onClose} size="lg">
+    <Modal open={open} title={t('requestTitle', { id: `MU${order.id}` })} onClose={onClose} size="lg">
       <form onSubmit={submit} className="flex flex-col gap-4">
         <p className="text-sm text-body">{t('intro')}</p>
         {(order.items || []).map((item) => {

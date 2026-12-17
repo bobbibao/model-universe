@@ -896,7 +896,7 @@
     },
     "pendingTitle": "Pending points",
     "pendingText": "Points are added once an order is delivered and paid (cash on delivery: after the shop confirms the payment) and the return-control period has passed.",
-    "pendingRow": "Order #{id}",
+    "pendingRow": "Order {id}",
     "orderStatus": {
       "PROCESSING": "Processing",
       "SHIPPED": "On the way",
@@ -946,7 +946,7 @@
     "toastRejected": "Support request rejected with a recorded reason.",
     "toastRestocked": "Received model restocked.",
     "request": "Open a support case",
-    "requestTitle": "Support case · Order #{id}",
+    "requestTitle": "Support case · Order {id}",
     "intro": "Select the model and explain what differs from the agreed condition. A continuous video from opening the parcel until the problem is clear is required; photos can be added.",
     "deadline": "Requests are available until {date} under the current 30-day return window.",
     "notDelivered": "Support requests become available after delivery.",

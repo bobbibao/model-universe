@@ -896,7 +896,7 @@
     },
     "pendingTitle": "Điểm đang chờ",
     "pendingText": "Điểm được cộng khi đơn đã giao thành công, đã thanh toán (đơn COD: sau khi shop xác nhận đã nhận tiền) và hết thời gian kiểm soát đổi trả.",
-    "pendingRow": "Đơn #{id}",
+    "pendingRow": "Đơn {id}",
     "orderStatus": {
       "PROCESSING": "Đang xử lý",
       "SHIPPED": "Đang giao",
@@ -946,7 +946,7 @@
     "toastRejected": "Đã từ chối yêu cầu hỗ trợ với lý do được ghi nhận.",
     "toastRestocked": "Đã nhập lại mô hình vào kho.",
     "request": "Gửi yêu cầu hỗ trợ",
-    "requestTitle": "Hỗ trợ · Đơn #{id}",
+    "requestTitle": "Hỗ trợ · Đơn {id}",
     "intro": "Chọn mô hình và mô tả điểm khác với tình trạng đã thoả thuận. Cần một video quay liên tục từ lúc mở kiện tới khi thấy rõ lỗi; có thể thêm ảnh.",
     "deadline": "Có thể gửi yêu cầu đến {date} theo thời hạn trả hàng hiện tại là 30 ngày.",
     "notDelivered": "Có thể gửi yêu cầu hỗ trợ sau khi giao hàng.",
