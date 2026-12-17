@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { showToast } from '@/shared/client/utils/toast';
 import { useParams } from 'next/navigation';
 import Link from '@/i18n/navigation';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
@@ -82,7 +83,10 @@ export default function OrderDetail() {
         reason: String(form.get('reason')),
         moneyVerified: form.has('moneyVerified'),
       });
-      if (result) setOrder(result);
+      if (result) {
+        setOrder(result);
+        showToast.success(t('collectionSaved'));
+      }
     } finally {
       setBusy(false);
     }

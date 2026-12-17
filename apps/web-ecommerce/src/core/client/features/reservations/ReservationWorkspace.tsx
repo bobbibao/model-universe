@@ -225,16 +225,18 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                   <div>
                     <dt className="mu-note">
                       {['cancelled', 'expired'].includes(selected.status)
-                        ? 'Tiền chờ đối soát'
+                        ? t('pendingReconcile')
                         : selected.status === 'cancel_requested'
-                          ? 'Tiền đã xác nhận'
-                          : t('remaining')}
+                          ? t('confirmedMoney')
+                          : selected.orderId
+                            ? t('paidAtHold')
+                            : t('remaining')}
                     </dt>
                     <dd className="text-xl font-bold">
                       {money(
                         ['cancelled', 'expired'].includes(selected.status)
                           ? selected.unresolvedDepositVnd || 0
-                          : selected.status === 'cancel_requested'
+                          : selected.status === 'cancel_requested' || selected.orderId
                             ? selected.paidVnd
                             : selected.remainingVnd,
                       )}
@@ -244,11 +246,11 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     <dt className="mu-note">{t('deadline')}</dt>
                     <dd>
                       {selected.status === 'cancelled'
-                        ? 'Giữ hàng đã kết thúc'
+                        ? t('holdEnded')
                         : ['fully_paid', 'PAID_IN_FULL'].includes(selected.status)
                           ? t('status.PAID_IN_FULL')
                           : ['fulfilling', 'completed'].includes(selected.status)
-                            ? 'Đã chuyển vào đơn mua'
+                            ? t('movedToOrder')
                             : selected.expiresAt
                               ? new Date(selected.expiresAt).toLocaleString(locale)
                               : t('notStarted')}
@@ -279,6 +281,9 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     ))}
                   </div>
                 )}
+                {admin && selected.transfer && !['cancelled', 'completed', 'fulfilling'].includes(selected.status) && (
+                  <p className="mu-note">{t('holdPayment.adminMemo', { memo: selected.transfer.memo })}</p>
+                )}
                 {!admin && (
                   <HoldPayment
                     key={selected.id}
@@ -289,7 +294,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     }}
                   />
                 )}
-                {!admin && !['cancelled', 'completed'].includes(selected.status) && (
+                {!admin && !['cancelled', 'completed', 'fulfilling'].includes(selected.status) && (
                   <label className="mu-field">
                     {t('uploadEvidence')}
                     <input
@@ -446,7 +451,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     role="status"
                     className="rounded-lg bg-amber-50 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100 p-3 text-sm"
                   >
-                    Hồ sơ đang chờ đối soát hoặc xử lý tranh chấp. Thanh toán không tự kích hoạt lại giữ hàng.
+                    {t('reviewPending')}
                   </p>
                 )}
                 {admin && <HoldReview id={selected.id} onUpdated={() => void open(selected.id)} />}
@@ -473,7 +478,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                 />
                 {selected.acceptedTerms && (
                   <details>
-                    <summary className="cursor-pointer text-sm font-semibold">Điều khoản đã chấp thuận</summary>
+                    <summary className="cursor-pointer text-sm font-semibold">{t('acceptedTerms')}</summary>
                     <p className="mu-note mt-2">
                       {selected.acceptedTerms.text} ·{' '}
                       {new Date(selected.acceptedTerms.acceptedAt).toLocaleString(locale)}
@@ -486,11 +491,11 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     onSubmit={(e) => void submit(e, 'dispute')}
                   >
                     <label className="mu-field">
-                      Cần hỗ trợ / tranh chấp
+                      {t('supportLabel')}
                       <textarea name="reason" required maxLength={1000} rows={2} />
                     </label>
                     <button className="mu-button" disabled={busy}>
-                      Gửi yêu cầu kiểm tra
+                      {t('supportSubmit')}
                     </button>
                   </form>
                 )}
@@ -499,13 +504,18 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                   <ul className="mt-3 space-y-3">
                     {selected.payments?.map((payment) => (
                       <li key={`p-${payment.id}`} className="mu-note">
-                        {t(payment.kind === 'forfeit' ? 'forfeit' : payment.kind === 'refund' ? 'refund' : 'payment')} ·{' '}
+                        {t(`paymentKinds.${payment.kind === 'forfeit' ? 'forfeit' : payment.kind === 'refund' ? 'refund' : 'payment'}`)} ·{' '}
                         {money(payment.amountVnd)} · {payment.externalReference}
                       </li>
                     ))}
                     {selected.events?.map((event) => (
                       <li key={`e-${event.id}`} className="mu-note">
-                        {new Date(event.createdAt).toLocaleString(locale)} · {event.action} · {event.reason}
+                        {new Date(event.createdAt).toLocaleString(locale)} ·{' '}
+                        {t.has(`events.${event.action}`) ? t(`events.${event.action}`) : event.action}
+                        {/* Staff and system notes stay internal; customers see their own words only. */}
+                        {(admin || ['customer_dispute', 'cancel_requested'].includes(event.action)) &&
+                          event.reason &&
+                          ` · ${event.reason}`}
                       </li>
                     ))}
                   </ul>

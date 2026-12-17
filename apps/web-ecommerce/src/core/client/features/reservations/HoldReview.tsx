@@ -1,17 +1,21 @@
 'use client';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import Api from '@/core/client/api/Api';
+import { showToast } from '@/shared/client/utils/toast';
 export default function HoldReview({ id, onUpdated }: { id: number; onUpdated: () => void }) {
+  const t = useTranslations('reservation.review');
   const [action, setAction] = useState('dispute'),
     [busy, setBusy] = useState(false);
   return (
     <details className="rounded-xl border border-slate-200 p-4">
-      <summary className="cursor-pointer font-semibold">Đối soát / tranh chấp thanh toán</summary>
+      <summary className="cursor-pointer font-semibold">{t('title')}</summary>
       <form
         className="mt-3 space-y-3"
         onSubmit={async (e) => {
           e.preventDefault();
-          const f = new FormData(e.currentTarget);
+          const form = e.currentTarget;
+          const f = new FormData(form);
           setBusy(true);
           try {
             await Api.post(`/admin/reservations/${id}/review`, {
@@ -20,6 +24,8 @@ export default function HoldReview({ id, onUpdated }: { id: number; onUpdated: (
               amountVnd: Number(f.get('amountVnd')),
               moneyVerified: f.has('moneyVerified'),
             });
+            form.reset();
+            showToast.success(t('saved'));
             onUpdated();
           } catch {
             /* The shared API displays the verified server error. */
@@ -29,41 +35,41 @@ export default function HoldReview({ id, onUpdated }: { id: number; onUpdated: (
         }}
       >
         <label className="mu-field">
-          Thao tác
+          {t('action')}
           <select value={action} onChange={(e) => setAction(e.target.value)}>
-            <option value="dispute">Finance · đánh dấu tranh chấp</option>
-            <option value="resolve_dispute">Compliance · ghi quyết định xử lý</option>
-            <option value="reverse_payment">Finance · tiền bị đảo ngược</option>
+            <option value="dispute">{t('dispute')}</option>
+            <option value="resolve_dispute">{t('resolve')}</option>
+            <option value="reverse_payment">{t('reverse')}</option>
           </select>
         </label>
         {action === 'resolve_dispute' && (
           <label className="mu-field">
-            Căn cứ giải quyết
+            {t('legalReference')}
             <input name="legalReference" minLength={8} maxLength={1000} required />
           </label>
         )}
         {action === 'reverse_payment' && (
           <>
             <label className="mu-field">
-              Số tiền bị đảo (VND)
+              {t('amount')}
               <input name="amountVnd" type="number" min="1" step="1" required />
             </label>
             <label className="mu-field">
-              Mã giao dịch đảo
+              {t('externalReference')}
               <input name="externalReference" minLength={8} maxLength={128} required />
             </label>
             <label className="flex gap-2 text-sm">
               <input name="moneyVerified" type="checkbox" required />
-              Đã đối chiếu sự kiện ngân hàng thực tế
+              {t('verified')}
             </label>
           </>
         )}
         <label className="mu-field">
-          Lý do / hồ sơ
+          {t('reason')}
           <textarea name="reason" required maxLength={1000} rows={2} />
         </label>
         <button className="mu-button" disabled={busy}>
-          Lưu kiểm tra
+          {t('save')}
         </button>
       </form>
     </details>

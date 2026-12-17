@@ -359,11 +359,79 @@
       "delivery": "Đã gửi yêu cầu nhận hàng. Shop sẽ liên hệ xác nhận.",
       "confirm-delivery": "Đã xác nhận xuất hàng và tạo đơn.",
       "cancel-delivery": "Đã huỷ yêu cầu nhận hàng.",
-      "evidence": "Đã tải chứng từ lên. Shop sẽ đối chiếu với ngân hàng."
+      "evidence": "Đã tải chứng từ lên. Shop sẽ đối chiếu với ngân hàng.",
+      "dispute": "Đã gửi yêu cầu. Shop sẽ kiểm tra và trả lời bạn."
     },
     "requested": "Đã yêu cầu nhận hàng",
     "codBalance": "Thu khi nhận hàng (COD): {amount}",
-    "acknowledgeForfeiture": "Tôi hiểu chính sách mất cọc khi hủy giữ hàng này."
+    "acknowledgeForfeiture": "Tôi hiểu chính sách mất cọc khi hủy giữ hàng này.",
+    "holdPayment": {
+      "title": "Chuyển cọc giữ hàng",
+      "minimum": "Tối thiểu {amount} để kích hoạt. Ảnh giao dịch và trang chuyển hướng không xác nhận tiền; nếu hết hàng, khoản nhận vào đối soát.",
+      "qrTitle": "QR cọc giữ hàng",
+      "memo": "Nội dung: {memo}",
+      "qrExpires": "QR có hạn đến {date}. Giữ nguyên số tiền và nội dung.",
+      "openCheckout": "Mở trang thanh toán",
+      "amount": "Số tiền chuyển (VND)",
+      "createQr": "Tạo QR thanh toán",
+      "sync": "Kiểm tra tiền đã nhận",
+      "manualTitle": "Chuyển khoản cho shop",
+      "manualAmount": "Số tiền nên chuyển lần này: {amount}",
+      "manualMemo": "Nội dung chuyển khoản",
+      "manualAccountPending": "Shop sẽ gửi số tài khoản nhận cọc cho bạn.",
+      "manualNote": "Sau khi chuyển, tải ảnh chứng từ ở bên dưới. Shop bắt đầu giữ hàng khi thấy tiền vào tài khoản.",
+      "adminMemo": "Khách chuyển khoản với nội dung {memo}; đối chiếu nội dung này khi xác nhận nhận tiền.",
+      "topUp": "Trả thêm để giữ lâu hơn theo các mức cọc, hoặc trả đủ trước khi nhận hàng.",
+      "manualNoteHolding": "Sau khi chuyển, tải ảnh chứng từ ở bên dưới. Shop ghi nhận khoản trả thêm khi thấy tiền vào tài khoản."
+    },
+    "review": {
+      "title": "Đối soát / tranh chấp thanh toán",
+      "action": "Thao tác",
+      "dispute": "Finance · đánh dấu tranh chấp",
+      "resolve": "Compliance · ghi quyết định xử lý",
+      "reverse": "Finance · tiền bị đảo ngược",
+      "legalReference": "Căn cứ giải quyết",
+      "amount": "Số tiền bị đảo (VND)",
+      "externalReference": "Mã giao dịch đảo",
+      "verified": "Đã đối chiếu sự kiện ngân hàng thực tế",
+      "reason": "Lý do / hồ sơ",
+      "save": "Lưu kiểm tra",
+      "saved": "Đã lưu kết quả đối soát."
+    },
+    "pendingReconcile": "Tiền chờ đối soát",
+    "confirmedMoney": "Tiền đã xác nhận",
+    "holdEnded": "Giữ hàng đã kết thúc",
+    "movedToOrder": "Đã chuyển vào đơn mua",
+    "paidAtHold": "Đã cọc khi giữ hàng",
+    "reviewPending": "Hồ sơ đang chờ đối soát hoặc xử lý tranh chấp. Thanh toán không tự kích hoạt lại giữ hàng.",
+    "acceptedTerms": "Điều khoản đã chấp thuận",
+    "supportLabel": "Cần hỗ trợ / tranh chấp",
+    "supportSubmit": "Gửi yêu cầu kiểm tra",
+    "events": {
+      "requested": "Tạo yêu cầu giữ hàng",
+      "evidence_submitted": "Khách tải chứng từ thanh toán",
+      "unallocated_payment": "Tiền vào cần đối soát",
+      "payment_confirmed": "Shop xác nhận nhận tiền",
+      "delivery_requested": "Khách yêu cầu nhận hàng",
+      "delivery_request_cancelled": "Huỷ yêu cầu nhận hàng",
+      "fulfillment_confirmed": "Shop xác nhận xuất hàng, tạo đơn",
+      "extended": "Gia hạn giữ hàng",
+      "cancel_requested": "Yêu cầu huỷ giữ hàng",
+      "cancelled": "Đã huỷ giữ hàng",
+      "customer_dispute": "Khách gửi yêu cầu kiểm tra",
+      "dispute": "Shop đánh dấu cần đối soát",
+      "resolve_dispute": "Shop ghi quyết định xử lý",
+      "reverse_payment": "Khoản tiền bị đảo ngược",
+      "hold_expired": "Hết hạn giữ hàng",
+      "completed": "Hoàn tất",
+      "order_cancelled": "Đơn mua đã huỷ",
+      "refund_provider_confirmed": "Đã hoàn tiền"
+    },
+    "paymentKinds": {
+      "payment": "Đã nhận tiền",
+      "refund": "Đã hoàn tiền",
+      "forfeit": "Mất cọc"
+    }
   },
   "policy": {
     "title": "Phê duyệt chính sách thương mại",
@@ -1183,7 +1251,8 @@
     "reason": "Thông tin xác minh",
     "verified": "Tôi đã xác minh cửa hàng thực nhận đúng số tiền này.",
     "confirmStatus": "Xác nhận trạng thái giao nhận",
-    "statusMessage": "Chuyển đơn #{id} sang {status}?"
+    "statusMessage": "Chuyển đơn #{id} sang {status}?",
+    "collectionSaved": "Đã ghi nhận tiền COD."
   },
   "assistantCheckout": {
     "invalidBag": "Giỏ đã thay đổi hoặc có mô hình không còn hợp lệ. Kiểm tra số lượng và lựa chọn.",
@@ -2258,6 +2327,17 @@
       "money": "Nhập số nguyên VND, không dấu phân cách hoặc ký hiệu tiền.",
       "conditionLocked": "Hàng 2hand đã có định danh riêng; không đổi tình trạng tại đây.",
       "referenceFirst": "Nhập giá tham chiếu để áp dụng số lỗi vào công thức."
+    },
+    "ownership": {
+      "title": "Nhận cọc giữ hàng",
+      "open": "đang mở",
+      "closed": "chưa mở",
+      "note": "Khách chỉ đặt cọc giữ được mẫu đã kiểm tra nguồn hàng và quyền bán. Hàng còn cầm cố hoặc đang tranh chấp không được mở giữ hàng.",
+      "verified": "Đã xác minh lúc {date}. Khách có thể đặt cọc giữ mẫu này.",
+      "reference": "Căn cứ nguồn hàng / hồ sơ quyền sở hữu",
+      "checked": "Đã kiểm tra quyền sở hữu hợp lệ để bán và giữ hàng",
+      "save": "Lưu xác minh quyền sở hữu",
+      "saved": "Đã mở nhận cọc giữ hàng cho mẫu này."
     }
   },
   "adminCoupons": {

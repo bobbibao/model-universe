@@ -1,3 +1,5 @@
+import { paymentsEnabled } from './PaymentConfig';
+import { shopBankAccount } from './ShopBankAccount';
 import CustomerProfileService from './CustomerProfileService';
 import NotificationDispatchService from './NotificationDispatchService';
 import { adminPageUrl } from './delivery/Messages';
@@ -155,6 +157,9 @@ export default class ReservationService {
       unallocatedVnd,
       refundedVnd,
       forfeitedVnd,
+      // Without online payment (payOS) the customer pays by bank transfer; the memo ties it to this hold for staff.
+      onlinePayment: paymentsEnabled(),
+      transfer: { memo: `GH${row.id}`, account: userId === undefined ? null : shopBankAccount() },
       unresolvedDepositVnd: ['cancelled', 'expired'].includes(row.status)
         ? Math.max(0, row.paidVnd + unallocatedVnd - row.depositTransferredVnd - refundedVnd - forfeitedVnd)
         : unallocatedVnd,

@@ -2,6 +2,11 @@ import type { ReservationStatus } from '../reservation';
 
 export interface Reservation {
   id: number;
+  onlinePayment?: boolean;
+  transfer?: {
+    memo: string;
+    account: { bankName: string; accountNumber: string; accountHolder: string } | null;
+  };
   productId: number;
   productName: string;
   imageUrl: string;

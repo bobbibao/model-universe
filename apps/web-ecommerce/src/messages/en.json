@@ -359,11 +359,79 @@
       "delivery": "Collection request sent. The shop will contact you to confirm.",
       "confirm-delivery": "Release confirmed and order created.",
       "cancel-delivery": "Collection request cancelled.",
-      "evidence": "Proof uploaded. The shop will check it against the bank."
+      "evidence": "Proof uploaded. The shop will check it against the bank.",
+      "dispute": "Request sent. The shop will check and get back to you."
     },
     "requested": "Requested",
     "codBalance": "Collected on delivery (COD): {amount}",
-    "acknowledgeForfeiture": "I understand the deposit forfeiture policy for this cancellation."
+    "acknowledgeForfeiture": "I understand the deposit forfeiture policy for this cancellation.",
+    "holdPayment": {
+      "title": "Pay the hold deposit",
+      "minimum": "At least {amount} to start the hold. A transfer screenshot or a redirect page does not confirm money; if the item sells out, the payment goes to reconciliation.",
+      "qrTitle": "Hold deposit QR",
+      "memo": "Memo: {memo}",
+      "qrExpires": "The QR is valid until {date}. Keep the amount and memo unchanged.",
+      "openCheckout": "Open the payment page",
+      "amount": "Amount to transfer (VND)",
+      "createQr": "Create payment QR",
+      "sync": "Check received payment",
+      "manualTitle": "Pay by bank transfer",
+      "manualAmount": "Suggested amount for this transfer: {amount}",
+      "manualMemo": "Transfer memo",
+      "manualAccountPending": "The shop will send you the account for the deposit.",
+      "manualNote": "After transferring, upload the receipt below. The shop starts the hold once the money reaches its account.",
+      "adminMemo": "The customer transfers with memo {memo}; match it when confirming the payment.",
+      "topUp": "Pay more to keep the hold longer at the deposit levels, or pay in full before you collect.",
+      "manualNoteHolding": "After transferring, upload the receipt below. The shop records the extra payment once the money reaches its account."
+    },
+    "review": {
+      "title": "Payment reconciliation / dispute",
+      "action": "Action",
+      "dispute": "Finance · mark as disputed",
+      "resolve": "Compliance · record the decision",
+      "reverse": "Finance · payment reversed",
+      "legalReference": "Basis for the decision",
+      "amount": "Reversed amount (VND)",
+      "externalReference": "Reversal transaction reference",
+      "verified": "I checked the actual bank event",
+      "reason": "Reason / records",
+      "save": "Save review",
+      "saved": "Review saved."
+    },
+    "pendingReconcile": "Money awaiting reconciliation",
+    "confirmedMoney": "Confirmed payments",
+    "holdEnded": "The hold has ended",
+    "movedToOrder": "Moved into a purchase order",
+    "paidAtHold": "Deposit paid during the hold",
+    "reviewPending": "This hold is waiting for reconciliation or a dispute decision. A payment will not restart the hold by itself.",
+    "acceptedTerms": "Accepted terms",
+    "supportLabel": "Need help / dispute",
+    "supportSubmit": "Ask the shop to check",
+    "events": {
+      "requested": "Hold requested",
+      "evidence_submitted": "Customer uploaded payment proof",
+      "unallocated_payment": "Incoming money needs reconciliation",
+      "payment_confirmed": "Shop confirmed the payment",
+      "delivery_requested": "Customer asked to receive the item",
+      "delivery_request_cancelled": "Collection request cancelled",
+      "fulfillment_confirmed": "Shop released the item and created an order",
+      "extended": "Hold extended",
+      "cancel_requested": "Cancellation requested",
+      "cancelled": "Hold cancelled",
+      "customer_dispute": "Customer asked the shop to check",
+      "dispute": "Shop flagged it for reconciliation",
+      "resolve_dispute": "Shop recorded a decision",
+      "reverse_payment": "Payment reversed",
+      "hold_expired": "Hold expired",
+      "completed": "Completed",
+      "order_cancelled": "Purchase order cancelled",
+      "refund_provider_confirmed": "Refund sent"
+    },
+    "paymentKinds": {
+      "payment": "Payment received",
+      "refund": "Refunded",
+      "forfeit": "Deposit forfeited"
+    }
   },
   "policy": {
     "title": "Commerce policy approvals",
@@ -1183,7 +1251,8 @@
     "reason": "Verification details",
     "verified": "I verified that the shop received this exact amount.",
     "confirmStatus": "Confirm fulfillment status",
-    "statusMessage": "Mark order #{id} as {status}?"
+    "statusMessage": "Mark order #{id} as {status}?",
+    "collectionSaved": "COD payment recorded."
   },
   "assistantCheckout": {
     "invalidBag": "Your bag changed or has unavailable items. Review quantities and model options.",
@@ -2258,6 +2327,17 @@
       "money": "Enter whole VND without separators or currency symbols.",
       "conditionLocked": "This pre-owned item has its own identity; its condition cannot be changed here.",
       "referenceFirst": "Enter a reference price to apply an issue count to the formula."
+    },
+    "ownership": {
+      "title": "Hold deposits",
+      "open": "open",
+      "closed": "not open",
+      "note": "Customers can only place a hold deposit on stock whose source and right to sell were checked. Items still pawned or in dispute cannot be held.",
+      "verified": "Verified at {date}. Customers can place a hold deposit on this item.",
+      "reference": "Source of stock / ownership record",
+      "checked": "Ownership checked and valid for selling and holding",
+      "save": "Save ownership check",
+      "saved": "Hold deposits are now open for this item."
     }
   },
   "adminCoupons": {

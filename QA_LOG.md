@@ -195,3 +195,22 @@ Cần Bobby quyết:
 - Lãi kép 0,3%/ngày tính liên tục theo thời gian thực (sau vài phút đã có 2 ₫) trong khi điều khoản ghi "Tính số ngày đã hoàn tất" và màn hình ghi "0 ngày tính lãi". Chọn một: tính theo ngày đã hoàn tất (sửa công thức) hay theo thời gian thực (sửa câu điều khoản).
 - Sau khi đã xác minh thỏa thuận ký, admin vẫn thấy form "Đề xuất hoặc điều chỉnh thẩm định" (đổi điều khoản sẽ bắt khách chấp nhận và ký lại). Có muốn ẩn form này sau khi đã ký?
 - Hồ sơ mẫu #2–#4 hiển thị "Shop chưa thể giải ngân hồ sơ này" vì dữ liệu mẫu không có chính sách đã duyệt (chỉ dữ liệu demo).
+
+## Round 2i · Giữ hàng chạy trọn vòng hai phía (17/12/2026)
+
+Luồng đã chạy trên bản build cục bộ (6050): admin xác minh quyền sở hữu CD-02 → khách tạo giữ hàng #2 (2.900.000 ₫, tối thiểu 580.000 ₫) → khách tải chứng từ → admin xác nhận 580.000 ₫ → khách yêu cầu giao hàng, COD 2.320.000 ₫ → admin xác nhận xuất hàng, tạo đơn #919 → Đang giao → Đã giao → admin ghi nhận COD → giữ hàng HOÀN TẤT, đơn PAID. Kiểm tra màn hình khách ở từng bước, cả /vi và /en.
+
+Đã sửa:
+- Khi chưa cấu hình cổng thanh toán, nút tạo QR trả lỗi chung. Nay khách thấy hướng dẫn chuyển khoản tay: số tiền, nội dung GH<mã>, tài khoản shop (hoặc thông báo shop sẽ gửi), và admin thấy nội dung CK cần đối chiếu.
+- Sau khi đã đủ cọc tối thiểu, khối thanh toán vẫn ghi "Tối thiểu ... để kích hoạt" và "Shop bắt đầu giữ hàng khi thấy tiền vào". Nay ghi đúng là cọc thêm/đang giữ.
+- Khối thanh toán, xác minh quyền sở hữu (admin sản phẩm), đối soát/tranh chấp (admin) và vài nhãn giữ hàng còn chữ tiếng Việt cứng trên /en: đã đưa vào vi/en.
+- Xác minh quyền sở hữu và ghi nhận tiền COD không có thông báo thành công: đã thêm.
+- Khách gửi "Cần hỗ trợ / tranh chấp" thì thông báo hiện mã thô `reservation.done.dispute`: đã thêm câu.
+- Giữ hàng đã chuyển thành đơn vẫn ghi "Số tiền còn lại 2.320.000 ₫" (dù đơn đã thu đủ) và vẫn mời khách tải chứng từ: nay ghi "Đã cọc khi giữ hàng" và ẩn ô tải chứng từ.
+- Lịch sử giữ hàng của khách hiện tên kỹ thuật (`payment_confirmed`...) và ghi chú nội bộ tiếng Anh của hệ thống/nhân viên; dòng tiền ghi "Xác nhận nhận tiền" như nút bấm. Nay hiện nhãn dễ đọc, khách chỉ thấy lời của chính mình, dòng tiền ghi "Đã nhận tiền".
+
+Kiểm thử: type-check 0 lỗi; 91 bộ / 1155 test đạt; test DB giữ hàng 2 bộ / 36 đạt; build OK.
+
+Cần Bobby quyết:
+- Trên dữ liệu demo 0/99 mẫu đã xác minh quyền sở hữu, nên không mẫu nào mở nhận cọc giữ hàng cho tới khi nhân viên bấm xác minh từng mẫu. Có cần thao tác xác minh hàng loạt cho hàng shop tự nhập?
+- Khi khách đã yêu cầu giao hàng với COD phần còn lại, khối chuyển khoản vẫn gợi ý "Số tiền nên chuyển lần này". Giữ (cho khách trả thêm trước) hay ẩn khi đã chọn COD?
