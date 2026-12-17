@@ -1281,12 +1281,12 @@
       "getPaid": "Xác nhận chi trả"
     },
     "ownershipNote": "Mô hình vẫn thuộc về bạn cho đến khi bạn chấp nhận giá sau kiểm tra và cửa hàng đã chi trả.",
-    "codNote": "SHIP COD đầu vào cần chính sách kiểm tra và vận chuyển được xác nhận. Không gửi kiện COD trước khi nhân viên xác nhận phương án.",
+    "codNote": "Gửi mô hình không thu hộ (không COD) hoặc mang trực tiếp đến shop. Nếu cần gửi COD, hãy nhắn shop xác nhận trước.",
     "signIn": "Đăng nhập để gửi hoặc theo dõi mô hình",
     "newRequest": "Gửi yêu cầu thu mua",
     "empty": "Các yêu cầu thu mua của bạn sẽ xuất hiện tại đây.",
     "details": "Chi tiết tình trạng, thỏa thuận và quyết định",
-    "tracking": "Mã vận chuyển / bàn giao",
+    "tracking": "Mã vận đơn (hoặc ghi \"giao trực tiếp\")",
     "amount": "Giá thẩm định / chi trả (VND)",
     "handoverVerified": "Tôi đã xác minh mô hình thực tế được tiếp nhận hoặc bàn giao lại.",
     "photos": "Ảnh riêng tư của mô hình thực tế",
@@ -1330,7 +1330,7 @@
     "returnTerms": "Thỏa thuận trả lại và chi phí vận chuyển",
     "returnAccepted": "Khách đã chấp nhận điều kiện trả lại.",
     "returnPending": "Chờ khách chấp nhận điều kiện trả lại.",
-    "sendItem": "Ghi nhận phương án giao không COD",
+    "sendItem": "Xác nhận đã gửi mô hình",
     "acceptNote": "Kiểm tra giá cuối và toàn bộ tình trạng được điều chỉnh. Chấp nhận phiên bản này ghi nhận thỏa thuận; quyền sở hữu chỉ chuyển sau khi xác minh chi trả.",
     "accept": "Chấp nhận báo giá cuối này",
     "reject": "Từ chối giá và sắp xếp trả lại",
@@ -3394,7 +3394,8 @@
     "noIssues": "Không có lỗi được ghi nhận.",
     "referenceProduct": "Mẫu tham chiếu: {name} ({sku}) – giá bán thực S {price}",
     "declaredIssues": "Lỗi khách khai báo",
-    "evidenceRequested": "Shop cần bổ sung",
+    "evidenceRequested": "Shop cần bạn gửi thêm",
+    "evidenceRequestedAdmin": "Đã yêu cầu khách gửi thêm",
     "addEvidence": "Tải thêm ảnh/video",
     "sendEvidence": "Gửi bổ sung",
     "requestEvidence": "Yêu cầu khách bổ sung ảnh/video",
@@ -3411,7 +3412,7 @@
     "requestReview": "Yêu cầu kiểm tra lại (ghi rõ lỗi bạn không đồng ý)",
     "requestReviewButton": "Gửi yêu cầu kiểm tra lại",
     "manualAmount": "Giá thủ công (để trống để dùng công thức)",
-    "formulaNote": "Để trống: dùng giá thu theo 3 mức (30% / 20% / 17% giá bán thực S, tối thiểu 100.000đ), chỉ khi S đã duyệt và hàng mới không lỗi. Nhập số tiền khác là báo giá thủ công, phải ghi lý do.",
+    "formulaNote": "Để trống: giá thu = giá bán thực S trừ tiền lời của shop (30% / 20% / 17% của S tùy mức giá, tối thiểu 100.000đ), chỉ khi S đã duyệt và hàng mới không lỗi. Nhập số tiền khác là báo giá thủ công, phải ghi lý do.",
     "casePendingNote": "Yêu cầu này có tổ hợp tình trạng chưa duyệt. Duyệt tổ hợp và giá S ở mục “Đối chiếu tình trạng và duyệt S” trước khi báo giá.",
     "inspectionUpload": "Video mở kiện và ảnh kiểm hàng",
     "inspectionUploaded": "Đã có {count} tệp kiểm hàng (bắt buộc trước giá chính thức).",
@@ -4540,7 +4541,8 @@
     "agree": "Tôi xác nhận thông tin trung thực và đồng ý để shop kiểm hàng, báo giá chính thức.",
     "terms": "Xem điều khoản",
     "sending": "Đang gửi…",
-    "send": "Gửi {count} mô hình"
+    "send": "Gửi {count} mô hình",
+    "sent": "Đã gửi {count} yêu cầu. Shop sẽ báo giá cho bạn sớm."
   },
   "smartRecs": {
     "tabLabels": {

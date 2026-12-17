@@ -1281,12 +1281,12 @@
       "getPaid": "Verified payout"
     },
     "ownershipNote": "Your model remains yours until the final inspected quote is accepted and the shop has paid you.",
-    "codNote": "Inbound COD requires a confirmed inspection and courier policy. Do not send a COD parcel before staff confirm the arrangement.",
+    "codNote": "Send the model without cash on delivery (COD), or bring it to the shop. If you need COD, message the shop to confirm first.",
     "signIn": "Sign in to submit or track a model",
     "newRequest": "Submit a model",
     "empty": "Your model submissions will appear here.",
     "details": "Condition, agreement and decision details",
-    "tracking": "Shipment / handover reference",
+    "tracking": "Tracking number (or \"in person\")",
     "amount": "Quote / payout amount (VND)",
     "handoverVerified": "I verified the physical model was received or handed back.",
     "photos": "Private actual-item photographs",
@@ -1330,7 +1330,7 @@
     "returnTerms": "Return delivery and cost agreement",
     "returnAccepted": "Customer accepted these return terms.",
     "returnPending": "Awaiting customer acceptance of return terms.",
-    "sendItem": "Record non-COD delivery arrangement",
+    "sendItem": "Confirm I sent the model",
     "acceptNote": "Review the final amount and all revised condition details. Accepting this version records your agreement; ownership transfers only after verified payout.",
     "accept": "Accept this final quote",
     "reject": "Reject quote and arrange return",
@@ -3394,7 +3394,8 @@
     "noIssues": "No issues recorded.",
     "referenceProduct": "Reference model: {name} ({sku}) – real selling price S {price}",
     "declaredIssues": "Issues the customer declared",
-    "evidenceRequested": "The shop needs",
+    "evidenceRequested": "The shop needs from you",
+    "evidenceRequestedAdmin": "Asked the customer for",
     "addEvidence": "Upload more photos/videos",
     "sendEvidence": "Send",
     "requestEvidence": "Ask the customer for more photos/videos",
@@ -3411,7 +3412,7 @@
     "requestReview": "Ask for a re-inspection (which issues you dispute)",
     "requestReviewButton": "Send the re-inspection request",
     "manualAmount": "Manual price (empty: use the formula)",
-    "formulaNote": "Empty: the three-rate buyback price is used (30% / 20% / 17% of the real selling price S, at least 100,000 VND), only with an approved S and a new unit without defects. Any other amount is a manual price and needs its reason.",
+    "formulaNote": "Empty: the buyback price is the real selling price S minus the shop's margin (30% / 20% / 17% of S by price band, at least 100,000 VND), only with an approved S and a new unit without defects. Any other amount is a manual price and needs its reason.",
     "casePendingNote": "This request has a condition combination that is not approved yet. Approve it and its price S under “Review / map conditions and approve S” before quoting.",
     "inspectionUpload": "Unboxing video and inspection photos",
     "inspectionUploaded": "{count} inspection files (required before the official price).",
@@ -4540,7 +4541,8 @@
     "agree": "I confirm the information is true and agree to the shop inspecting the units and sending the official price.",
     "terms": "Read the terms",
     "sending": "Sending…",
-    "send": "Send {count} models"
+    "send": "Send {count} models",
+    "sent": "Sent {count, plural, one {# request} other {# requests}}. The shop will send you a quote soon."
   },
   "smartRecs": {
     "tabLabels": {

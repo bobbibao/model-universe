@@ -135,9 +135,10 @@ export default function BuybackPricingSections({
         </p>
       )}
 
-      {selected.evidenceRequest && ['need_more_evidence', 'submitted'].includes(selected.status) && (
+      {/* Once the customer has sent it the ask is done for them; staff still see what was asked. */}
+      {selected.evidenceRequest && (admin ? ['need_more_evidence', 'submitted'] : ['need_more_evidence']).includes(selected.status) && (
         <div className="rounded-xl border border-dashed border-amber-300 bg-amber-50/60 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
-          <span className="font-bold">{v2('evidenceRequested')}:</span> {selected.evidenceRequest}
+          <span className="font-bold">{v2(admin ? 'evidenceRequestedAdmin' : 'evidenceRequested')}:</span> {selected.evidenceRequest}
         </div>
       )}
       {/* Unified Side-by-Side Comparison Matrix */}
@@ -268,7 +269,9 @@ export default function BuybackPricingSections({
   );
   return (
     <div className="space-y-5">
-      {!admin && !selected.conditionCase && selected.status === 'need_more_evidence' && (
+      {/* The condition panel has its own uploader only while the combination itself waits for evidence; otherwise
+          the customer sends what the request asks for here (a catalog request can be approved and still need a video). */}
+      {!admin && selected.status === 'need_more_evidence' && selected.conditionCaseStatus !== 'needs_evidence' && (
         <form
           className="space-y-3"
           onSubmit={async (event) => {

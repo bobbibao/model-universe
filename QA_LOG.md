@@ -267,3 +267,21 @@ Kiểm thử: type-check 0 lỗi; 91 bộ / 1155 test đạt; test DB giữ hàn
 
 Cần Bobby quyết:
 - Khi khách huỷ giữ hàng đã cọc, nhân viên phải tự nhập số tài khoản nhận hoàn của khách (khách không có chỗ nhập trước). Muốn cho khách nhập tài khoản nhận hoàn ngay lúc xin huỷ?
+
+## Round 2m · Thu mua chạy trọn vòng hai phía (17/12/2026)
+
+Luồng đã chạy trên bản build cục bộ (6051): khách gửi yêu cầu thu mua CD-01 từ danh mục (TM13) → hệ thống yêu cầu thêm video → khách gửi video → admin duyệt tổ hợp tình trạng → báo giá sơ bộ 996.000 ₫ → khách xác nhận đã gửi hàng (vận đơn) → admin nhận hàng, tải video mở kiện, báo giá cuối → khách chấp nhận → admin ghi nhận chi trả → bước QC nhập kho. Xem /vi và /en, khách 390px và admin 1280px.
+
+Đã sửa:
+- Khách gửi yêu cầu xong không thấy thông báo gì. Nay báo "Đã gửi N yêu cầu. Shop sẽ báo giá cho bạn sớm."
+- Yêu cầu chọn từ danh mục bị chuyển ngay sang "Cần bổ sung ảnh/video", khách được bảo "gửi bổ sung" nhưng không có ô tải lên (ô chỉ hiện với yêu cầu không có tổ hợp tình trạng). Khách bị kẹt. Nay ô "Tải thêm ảnh/video" hiện cho mọi yêu cầu đang chờ bổ sung; đã thử gửi video và yêu cầu chuyển sang "Đã gửi để kiểm tra".
+- Nhãn "Shop cần bổ sung" (nghe như shop thiếu) đổi thành "Shop cần bạn gửi thêm" phía khách và "Đã yêu cầu khách gửi thêm" phía admin; khách gửi rồi thì khung này ẩn.
+- Ghi chú công thức phía admin viết "giá thu theo 3 mức (30%/20%/17% giá bán thực S)", đọc như giá thu bằng 30% S. Nay ghi đúng: giá thu = S trừ tiền lời của shop (30%/20%/17% của S tùy mức giá, tối thiểu 100.000đ).
+- Bước gửi hàng của khách dùng chữ nội bộ ("SHIP COD đầu vào…", "Ghi nhận phương án giao không COD"). Nay ghi "Gửi mô hình không thu hộ (không COD) hoặc mang trực tiếp đến shop…", nút "Xác nhận đã gửi mô hình", ô "Mã vận đơn (hoặc ghi "giao trực tiếp")".
+
+Kiểm thử: type-check 0 lỗi; 91 bộ / 1155 test đạt; test DB thu mua 7 đạt; build OK.
+
+Cần Bobby quyết:
+- Thu mua từ xa: khách chấp nhận giá thì được báo "Shop đang chuyển tiền cho bạn", nhưng hệ thống không hỏi số tài khoản nhận tiền của khách và admin không thấy tài khoản nào để chuyển. Muốn cho khách nhập tài khoản nhận tiền khi chấp nhận giá, hay shop tự liên hệ qua Zalo/điện thoại?
+- Khách gửi thêm video cho yêu cầu đã duyệt tổ hợp tình trạng thì tổ hợp quay về "Chờ thẩm định", admin phải duyệt lại trước khi báo giá. Giữ vậy (an toàn) hay chỉ cần duyệt lại khi tổ hợp đang chờ bằng chứng?
+- Trang thu mua bản tiếng Anh còn nhiều chữ tiếng Việt cứng (tab, bộ lọc, tiến trình, "Vận đơn", "Giá chốt"…). Sẽ dịch ở vòng sau.

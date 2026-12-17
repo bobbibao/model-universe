@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from '@/i18n/navigation';
 import Api from '@/core/client/api/Api';
+import { showToast } from '@/shared/client/utils/toast';
 import ProductImage from '@/components/ProductImage';
 import { formatVND } from '@/shared/server/utils/utils';
 import { memberPrice } from '@/shared/pricing';
@@ -186,6 +187,8 @@ export default function ServiceBasket({
     setItems((current) => current.filter((_, index) => kept[index]));
     setRows((current) => current.filter((row) => failed.includes(row.key)));
     for (const row of rows) if (row.product && !failed.includes(row.key)) chosen.current.delete(row.product.id);
+    // Say how many went through; a failed row already shows its own error and stays in the basket.
+    if (rows.length > failed.length) showToast.success(t('sent', { count: rows.length - failed.length }));
     if (!failed.length) {
       setRequesting(0);
       setAgreed(false);
