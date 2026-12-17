@@ -333,7 +333,12 @@ export default function MarketingWorkspace() {
         const draft = selected && !dirty ? selected : await save();
         if (!draft) return;
         const sent = await AdminMarketingApi.publish(draft.id);
-        if (!sent) return;
+        if (!sent) {
+          // The draft was saved even though it could not be sent, so show it in the list.
+          const rows = await AdminMarketingApi.list();
+          if (rows) setDrafts(rows);
+          return;
+        }
         setSelected(sent);
       } else if (!selected || !(await AdminMarketingApi.control(selected.id, confirm))) return;
       const rows = await AdminMarketingApi.list();
