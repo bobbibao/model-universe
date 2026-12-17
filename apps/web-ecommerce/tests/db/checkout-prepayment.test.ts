@@ -47,7 +47,7 @@ describe('checkout deposit or full payment on disposable PostgreSQL', () => {
     });
   // A refund is never just recorded: staff request it with the receiving account (the admin prepayment form), a second
   // Finance reviewer approves it and it completes only when the payout provider confirms the transfer.
-  const account = { bankName: 'MBBank', accountNumber: '0123456789', accountHolder: 'FIXTURE COLLECTOR' };
+  const account = { bankName: '970422', accountNumber: '0123456789', accountHolder: 'FIXTURE COLLECTOR' };
   const requestRefund = async (orderId: number, amountVnd: number) => {
     const requestKey = `prepayment-refund-${++key}-${Date.now()}`;
     await orders.recordPrepayment(orderId, adminId, {
@@ -156,6 +156,12 @@ describe('checkout deposit or full payment on disposable PostgreSQL', () => {
     const order = await place({ paymentPlan: 'full' });
     const paid = await transfer(order.id, 'receipt', 1280000, `FULL-OK-${order.id}`);
     expect(paid).toMatchObject({ prepaidVnd: 1280000, paymentStatus: 'PAID', requiresCollectionConfirmation: false });
+    // A cancel request waiting for staff holds the order where it is until it is answered.
+    await orders.cancelForUser(userId, order.id, { reason: 'changed_mind' });
+    await expect(orders.updateStatus(order.id, 'SHIPPED', adminId)).rejects.toMatchObject({
+      code: 'CANCEL_REQUEST_PENDING',
+    });
+    await orders.rejectCancelRequest(order.id, adminId, { note: 'Đơn đã đóng gói, sắp giao.' });
     await orders.updateStatus(order.id, 'SHIPPED', adminId);
     const delivered = await orders.updateStatus(order.id, 'DELIVERED', adminId);
     expect(delivered.paymentStatus).toBe('PAID');

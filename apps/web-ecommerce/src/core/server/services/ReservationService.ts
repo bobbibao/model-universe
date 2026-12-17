@@ -1,3 +1,5 @@
+import { paymentsEnabled } from './PaymentConfig';
+import { shopBankAccount } from './ShopBankAccount';
 import CustomerProfileService from './CustomerProfileService';
 import NotificationDispatchService from './NotificationDispatchService';
 import { adminPageUrl } from './delivery/Messages';
@@ -18,6 +20,7 @@ import OrderModel from '../database/client/models/Order.Model';
 import OrderItemModel from '../database/client/models/OrderItem.Model';
 import OrderPrepaymentModel from '../database/client/models/OrderPrepayment.Model';
 import UserModel from '../database/internal/models/User.Model';
+import { customerOf } from './CustomerSummary';
 import DatabaseProvider from '../database/Database.Provider';
 import CartService from './CartService';
 import OrderService from './OrderService';
@@ -105,7 +108,17 @@ export default class ReservationService {
       order: [['id', 'DESC']],
       limit: 100,
     });
-    return rows.map((row) => this.view(row));
+    if (userId !== undefined) return rows.map((row) => this.view(row));
+    // Staff see whose hold each row is.
+    const users = await UserModel.findAll({
+      where: { id: [...new Set(rows.map((row) => row.userId))] },
+      attributes: ['id', 'firstName', 'lastName', 'email', 'phone'],
+    });
+    const byId = new Map(users.map((user) => [user.id, user]));
+    return rows.map((row) => {
+      const user = byId.get(row.userId);
+      return { ...this.view(row), customer: user ? customerOf(user) : null };
+    });
   }
   async detail(id: number, userId?: number) {
     integer(id, 'reservation');
@@ -129,20 +142,13 @@ export default class ReservationService {
     const forfeitedVnd = payments
       .filter((payment) => payment.kind === 'forfeit')
       .reduce((sum, payment) => sum + payment.amountVnd, 0);
-    // Staff see whose hold it is, to match a bank transfer and to reach the customer.
-    const owner =
+    const customer =
       userId === undefined
-        ? await UserModel.findByPk(row.userId, { attributes: ['firstName', 'lastName', 'email', 'phone'] })
+        ? await UserModel.findByPk(row.userId, { attributes: ['id', 'firstName', 'lastName', 'email', 'phone'] })
         : null;
     return {
       ...this.view(row),
-      customer: owner
-        ? {
-            name: [owner.lastName, owner.firstName].filter(Boolean).join(' '),
-            email: owner.email,
-            phone: owner.phone || null,
-          }
-        : null,
+      ...(userId === undefined ? { customer: customer ? customerOf(customer) : null } : {}),
       payments,
       events,
       evidence,
@@ -150,6 +156,9 @@ export default class ReservationService {
       unallocatedVnd,
       refundedVnd,
       forfeitedVnd,
+      // Without online payment (payOS) the customer pays by bank transfer; the memo ties it to this hold for staff.
+      onlinePayment: paymentsEnabled(),
+      transfer: { memo: `GH${row.id}`, account: userId === undefined ? null : shopBankAccount() },
       unresolvedDepositVnd: ['cancelled', 'expired'].includes(row.status)
         ? Math.max(0, row.paidVnd + unallocatedVnd - row.depositTransferredVnd - refundedVnd - forfeitedVnd)
         : unallocatedVnd,

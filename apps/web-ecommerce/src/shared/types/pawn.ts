@@ -53,6 +53,11 @@ export interface PawnGovernance {
   financeApproval?: PawnGovernanceRecord | null;
 }
 export interface PawnContract {
+  redeemTransfer?: {
+    amountVnd: number;
+    memo: string;
+    account: { bankName: string; accountNumber: string; accountHolder: string } | null;
+  } | null;
   operations?: import('./money-operation').MoneyOperation[];
   governance?: PawnGovernance;
   conditionCase?: ConditionCaseSnapshot | null;
@@ -85,6 +90,8 @@ export interface PawnContract {
     proposedDueAt: string;
     reason: string;
     creditDueVnd?: number;
+    // Prepaid extension interest staff already verified for this request.
+    creditReceivedVnd?: number;
     projectedDebtVnd?: number;
     ceilingVnd?: number;
   } | null;

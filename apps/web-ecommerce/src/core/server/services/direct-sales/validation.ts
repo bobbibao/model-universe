@@ -2,14 +2,25 @@ import type { DirectSaleInput } from '../../../../shared/direct-sales';
 import HttpError from '../../../../shared/server/utils/HttpError';
 import { asTrimmedString, isValidPhone } from '../../../../shared/server/utils/ValidationUtils';
 
+// Field names as staff see them on the direct-sale form.
+const LABELS = {
+  requestKey: 'Mã yêu cầu',
+  recipientName: 'Tên người nhận',
+  phone: 'Số điện thoại',
+  address: 'Địa chỉ',
+  city: 'Tỉnh/thành phố',
+  note: 'Ghi chú',
+  externalReference: 'Mã phiếu thu hoặc mã giao dịch',
+} as const;
+
 // Do not use cart normalization here: malformed or oversized sales must be refused, never silently truncated.
 export function validateDirectSale(data: Record<string, unknown>): DirectSaleInput {
   const fail = (message: string): never => {
     throw HttpError.badRequest(message);
   };
-  const text = (key: string, max: number) => {
+  const text = (key: keyof typeof LABELS, max: number) => {
     const value = asTrimmedString(data[key]);
-    if (value.length > max) fail(`${key}: tối đa ${max} ký tự.`);
+    if (value.length > max) fail(`${LABELS[key]}: tối đa ${max} ký tự.`);
     return value;
   };
   const requestKey = text('requestKey', 128);

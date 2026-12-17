@@ -304,7 +304,7 @@ describe('refund to source: back to the account that paid, automatic within the 
     expect(view).toMatchObject({ refunds: [], refundToSource: false });
     const body = {
       amountVnd: 200_000,
-      bankName: 'MBBank',
+      bankName: '970422',
       accountNumber: '0123456789',
       accountHolder: 'NGUYEN VAN KHACH',
       reason: 'Hoàn cọc đơn đã huỷ',
@@ -321,6 +321,8 @@ describe('refund to source: back to the account that paid, automatic within the 
     ).rejects.toThrow('Refund exceeds the unallocated liability after pending requests.');
     const request = await money.request('purchase_refund', order.id, customer, body);
     expect(request).toMatchObject({ status: 'requested', requestedBy: customer });
+    // Staff are told the customer's account arrived and the request waits for approval.
+    expect(await AdminAlertModel.count({ where: { kind: 'refund_due', dedupeKey: `money:${request.id}:requested` } })).toBe(1);
     // The customer cannot approve their own request; a Finance reviewer who did not request it can.
     await expect(
       money.decide(request.id, customer, { expectedVersion: request.version, approved: true, reason: 'Tự duyệt' }),
@@ -477,7 +479,7 @@ describe('refund to source: back to the account that paid, automatic within the 
     amountVnd,
     requestKey,
     reason: 'Customer asked for the refund',
-    bankName: 'Vietcombank',
+    bankName: '970436',
     accountNumber: '0071000123456',
     accountHolder: 'NGUYEN VAN A',
   });

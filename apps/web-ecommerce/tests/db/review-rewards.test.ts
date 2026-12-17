@@ -1,3 +1,6 @@
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import type { Sequelize } from 'sequelize-typescript';
 import { Op } from 'sequelize';
 import { seedTestDatabase, withVerifiedListPrices } from './support/testDb';
@@ -15,7 +18,14 @@ describe('review rewards on disposable PostgreSQL', () => {
   let db: Sequelize, product: ProductModel, userId: number;
   const reviews = new ReviewService();
 
+  const uploadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'review-media-'));
+  const previousUploadDir = process.env.UPLOAD_DIR;
+
   beforeAll(async () => {
+    // The photo the review below points at, stored where the review upload puts it.
+    process.env.UPLOAD_DIR = uploadDir;
+    fs.mkdirSync(path.join(uploadDir, 'reviews'), { recursive: true });
+    fs.writeFileSync(path.join(uploadDir, 'reviews', 'fixture.jpg'), 'jpg');
     jest.spyOn(ConversionService.prototype, 'recordPurchase').mockResolvedValue(undefined as never);
     db = await seedTestDatabase();
     await withVerifiedListPrices(db);
@@ -31,6 +41,9 @@ describe('review rewards on disposable PostgreSQL', () => {
     await product.update({ stock: 10 });
   }, 600000);
   afterAll(async () => {
+    if (previousUploadDir === undefined) delete process.env.UPLOAD_DIR;
+    else process.env.UPLOAD_DIR = previousUploadDir;
+    fs.rmSync(uploadDir, { recursive: true, force: true });
     jest.restoreAllMocks();
     await db?.close();
   });

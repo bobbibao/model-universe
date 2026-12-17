@@ -2,6 +2,7 @@ import { createHash } from 'crypto';
 import type { Transaction } from 'sequelize';
 import DatabaseProvider from '../database/Database.Provider';
 import UserModel from '../database/internal/models/User.Model';
+import { customerOf } from './CustomerSummary';
 import PartnerProfileModel from '../database/client/models/PartnerProfile.Model';
 import PartnerEventModel from '../database/client/models/PartnerEvent.Model';
 import PartnerListingEventModel from '../database/client/models/PartnerListingEvent.Model';
@@ -12,6 +13,8 @@ import { Op, col, fn, literal, where as sequelizeWhere, type WhereOptions } from
 import EvidenceService from './EvidenceService';
 import HttpError from '../../../shared/server/utils/HttpError';
 import NotificationDispatchService from './NotificationDispatchService';
+import { escapeHtml, renderServiceNoticeEmail } from './mail/EmailTemplate';
+import { shopPublicUrl } from './marketing/platforms';
 import { adminPageUrl } from './delivery/Messages';
 import type { PartnerApplication, PartnerStatus } from '../../../shared/types/partner';
 
@@ -60,6 +63,18 @@ const positive = (value: unknown, max: number) => {
   if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > max)
     throw HttpError.badRequest('Enter a positive whole-number limit within the supported range.');
   return Number(value);
+};
+
+const PARTNER_DECISION_TITLES: Record<string, string> = {
+  verify: 'Hồ sơ đối tác đã được duyệt',
+  request_changes: 'Shop cần bạn bổ sung hồ sơ đối tác',
+  reject: 'Hồ sơ đối tác chưa được duyệt',
+  restrict: 'Hạn mức bán của gian hàng đã thay đổi',
+  suspend: 'Gian hàng tạm ngừng bán',
+  restore: 'Gian hàng đã được bán lại bình thường',
+  close: 'Hồ sơ đối tác đã đóng',
+  verify_bank_change: 'Đã xác minh tài khoản nhận tiền mới',
+  reject_bank_change: 'Chưa đổi được tài khoản nhận tiền',
 };
 
 export default class PartnerService {
@@ -141,8 +156,11 @@ export default class PartnerService {
     if (!row) throw HttpError.notFound('Seller application not found.');
     const events = await PartnerEventModel.findAll({ where: { partnerId: id }, order: [['id', 'ASC']] });
     const { currentEvidenceIds, ...profile } = row.toJSON();
+    // Staff see which customer account applied (name, email, phone), next to the seller's declared details.
+    const account = admin ? await UserModel.findByPk(row.userId) : null;
     return {
       ...profile,
+      ...(admin ? { account: account ? customerOf(account) : null } : {}),
       events,
       evidence: (await this.evidence.list(row.userId, 'partner_verification', id)).filter((file) =>
         currentEvidenceIds.includes(file.id),
@@ -254,6 +272,18 @@ export default class PartnerService {
         await this.hideListings(row, actorUserId, reason, 'bank_review_requested', transaction);
         await row.update({ pendingBankChange, bankVerifiedAt: null, version: row.version + 1 }, { transaction });
         await this.event(row, actorUserId, 'bank_review_requested', { reason, bank, evidenceIds: body.evidenceIds }, transaction);
+        // Selling stays paused until staff look, so tell them a review is waiting.
+        await new NotificationDispatchService().alertAdmins(
+          {
+            kind: 'partner_listing_submitted',
+            orderId: null,
+            dedupeKey: `partner:${row.id}:bank-change:${row.version}`,
+            title: `Người bán #${row.id} xin đổi tài khoản nhận tiền`,
+            content: `${String(row.application?.displayName || '')}: kiểm tra ảnh bằng chứng rồi xác minh hoặc từ chối tài khoản mới.`,
+            link: { text: 'Mở hồ sơ người bán', url: adminPageUrl('partners') },
+          },
+          transaction,
+        );
         return;
       }
       if (admin && ['verify_bank_change', 'reject_bank_change'].includes(String(body.action))) {
@@ -271,6 +301,7 @@ export default class PartnerService {
           pendingBankChange: null, version: row.version + 1,
         }, { transaction });
         await this.event(row, actorUserId, String(body.action), { reason, bank: pending.bank, evidenceIds: pending.evidenceIds }, transaction);
+        await this.notifySeller(row, String(body.action), reason, transaction);
         return;
       }
       if (!admin) {
@@ -361,8 +392,36 @@ export default class PartnerService {
         },
         transaction,
       );
+      await this.notifySeller(row, action, reason, transaction);
     });
     return this.detail(id, actorUserId, admin);
+  }
+
+  // Every staff decision reaches the seller's inbox and mail, so nobody has to keep reopening the partner page.
+  private async notifySeller(row: PartnerProfileModel, action: string, reason: string, transaction: Transaction) {
+    const title = PARTNER_DECISION_TITLES[action];
+    if (!title) return;
+    await new NotificationDispatchService().notifyCustomer(
+      {
+        userId: row.userId,
+        kind: 'partner_update',
+        entityId: row.id,
+        dedupeKey: `partner:${row.id}:${row.version}:${action}`,
+        details: { action, status: row.status, reason, partnerId: row.id },
+        email: {
+          subject: `${title} · #${row.id}`,
+          body: renderServiceNoticeEmail({
+            badge: 'Đối tác bán hàng',
+            title: `${title} · #${row.id}`,
+            subtitle: `Cập nhật hồ sơ đối tác #${row.id}.`,
+            message: `${title}. Lý do từ shop: ${escapeHtml(reason)}`,
+            details: [{ label: 'Mã hồ sơ', value: `#${row.id}`, isHighlight: true }],
+            actionButton: { text: 'Xem hồ sơ đối tác', url: `${shopPublicUrl()}/vi/services/partner` },
+          }),
+        },
+      },
+      transaction,
+    );
   }
 
   // Lock the profile first (the caller already holds it), then its merchandise in stable order.

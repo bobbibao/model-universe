@@ -163,7 +163,7 @@ describe('reservation transactions on a disposable database', () => {
       amountVnd: 500000,
       requestKey: 'bank-refund-requested',
       reason: 'Approved cancellation refund request',
-      bankName: 'Test',
+      bankName: '970422',
       accountNumber: '12345',
       accountHolder: 'Fixture',
     };

@@ -207,6 +207,10 @@ export function detailRowsHtml(rows: ServiceDetailRow[], highlight = NAVY): stri
     </table>`;
 }
 
+// For text people typed (a staff reason, a product name) that goes inside an email's HTML.
+export const escapeHtml = (value: string) =>
+  value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
 const paragraph = (html: string) => `<p style="font-size: 15px; line-height: 1.65; color: ${INK}; margin: 0 0 16px 0;">${html}</p>`;
 const sectionLabel = (text: string) =>
   `<div style="margin: 20px 0 8px 0; font-size: 13px; font-weight: 600; color: ${MUTED};">${text}</div>`;
@@ -221,15 +225,20 @@ export function renderRestockAlertEmail(data: {
   priceVnd?: number;
   imageUrl?: string;
 }): string {
+  // Staff type the product name and image address, so both are escaped before they go into the HTML.
+  const productName = escapeHtml(data.productName);
+  // An uploaded image is stored as a path on the shop's site; an email needs the full address.
+  const imageAddress = data.imageUrl?.startsWith('/') && !data.imageUrl.startsWith('//') ? `${baseUrl()}${data.imageUrl}` : data.imageUrl;
+  const imageUrl = imageAddress && /^https?:\/\//i.test(imageAddress) ? escapeHtml(imageAddress) : '';
   const contentHtml = `
     <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="margin: 0 0 16px 0; background-color: ${PANEL}; border-radius: 12px;">
       <tr>
-        ${data.imageUrl ? `
+        ${imageUrl ? `
         <td width="96" valign="top" style="padding: 16px 0 16px 16px;">
-          <img src="${data.imageUrl}" alt="" width="96" style="display: block; width: 96px; border-radius: 8px;">
+          <img src="${imageUrl}" alt="" width="96" style="display: block; width: 96px; border-radius: 8px;">
         </td>` : ''}
         <td valign="top" style="padding: 16px 18px;">
-          <div style="font-size: 16px; font-weight: 600; line-height: 1.4; color: ${NAVY};">${data.productName}</div>
+          <div style="font-size: 16px; font-weight: 600; line-height: 1.4; color: ${NAVY};">${productName}</div>
           ${data.priceVnd ? `<div style="margin-top: 6px; font-size: 15px; font-weight: 700; color: ${INK};">${vndText(data.priceVnd)}</div>` : ''}
           <div style="margin-top: 10px;"><span style="display: inline-block; padding: 3px 10px; font-size: 12px; font-weight: 600; color: ${TONES.success.ink}; background-color: ${TONES.success.soft}; border-radius: 999px;">Còn ${data.stock} sản phẩm</span></div>
         </td>
@@ -239,7 +248,7 @@ export function renderRestockAlertEmail(data: {
   `;
 
   return wrapMasterEmailTemplate({
-    preheader: `${data.productName} đã có hàng trở lại tại Model Universe`,
+    preheader: `${productName} đã có hàng trở lại tại Model Universe`,
     badge: 'Hàng mới về',
     title: 'Mẫu bạn theo dõi đã có hàng',
     contentHtml,
@@ -922,13 +931,29 @@ export function renderAdminAlertEmail(opts: {
   const details: ServiceDetailRow[] = [];
   let buttonUrl = opts.actionUrl || `${baseUrl()}/vi/admin`;
   let buttonText = 'Mở trang quản trị Model Universe';
+  // Alert text can carry what customers typed (a contact name, a model's name, a condition note): it is escaped,
+  // and only a link to this shop's own site can become the button.
+  const shopOrigin = (() => {
+    try {
+      return new URL(baseUrl()).origin;
+    } catch {
+      return null;
+    }
+  })();
+  const ownLink = (url: string) => {
+    try {
+      return shopOrigin !== null && new URL(url).origin === shopOrigin;
+    } catch {
+      return false;
+    }
+  };
 
   for (const line of lines) {
     const urlMatch = line.match(/https?:\/\/[^\s]+/);
-    if (urlMatch) {
+    if (urlMatch && ownLink(urlMatch[0])) {
       buttonUrl = urlMatch[0];
       const txt = line.replace(urlMatch[0], '').replace(/^[-•\s:–]+|[-•\s:–]+$/g, '').trim();
-      if (txt && txt.length < 50) buttonText = txt;
+      if (txt && txt.length < 50) buttonText = escapeHtml(txt);
       continue;
     }
     const colonIdx = line.indexOf(':');
@@ -937,21 +962,21 @@ export function renderAdminAlertEmail(opts: {
       const val = line.substring(colonIdx + 1).trim();
       if (key && val) {
         details.push({
-          label: key,
-          value: val,
+          label: escapeHtml(key),
+          value: escapeHtml(val),
           isHighlight: key.toLowerCase().includes('mã') || key.toLowerCase().includes('giá') || key.toLowerCase().includes('lỗi') || key.toLowerCase().includes('còn lại'),
         });
         continue;
       }
     }
-    narrative.push(line);
+    narrative.push(escapeHtml(line));
   }
 
   return renderServiceNoticeEmail({
     badge: opts.severity || 'Cảnh báo Quản trị',
-    title: opts.title,
+    title: escapeHtml(opts.title),
     subtitle: 'Hệ thống ghi nhận sự kiện nghiệp vụ cần ban quản trị theo dõi.',
-    preheader: opts.title,
+    preheader: escapeHtml(opts.title),
     message: narrative.length > 0 ? narrative.join('<br>') : undefined,
     details,
     actionButton: {

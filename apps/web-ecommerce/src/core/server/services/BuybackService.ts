@@ -20,6 +20,7 @@ import MoneyReferenceService from './MoneyReferenceService';
 import ProductModel from '../database/client/models/Product.Model';
 import EvidenceModel from '../database/client/models/Evidence.Model';
 import { isVideo } from './EvidenceService';
+import { shopBankAccount } from './ShopBankAccount';
 import NotificationDispatchService from './NotificationDispatchService';
 import { adminPageUrl } from './delivery/Messages';
 import {
@@ -194,7 +195,24 @@ export default class BuybackService {
       payout,
       referenceProduct,
       tradeProduct,
-      ...(admin ? await this.listingState(row) : {}),
+      // A trade where the customer owes the difference: how to pay it by bank transfer, the memo tying it to this
+      // request for staff matching (the account itself only to the customer).
+      differenceTransfer:
+        row.status === 'awaiting_payout' && row.tradeQuote?.status === 'accepted' && (row.tradeQuote.differenceVnd ?? 0) > 0
+          ? { amountVnd: row.tradeQuote.differenceVnd!, memo: buybackCode(row.id), account: admin ? null : shopBankAccount() }
+          : null,
+      ...(admin ? { ...(await this.listingState(row)), customer: await this.customer(row.userId) } : {}),
+    };
+  }
+  // Staff are asked to contact and pay the customer, so the admin detail names them with their contact details.
+  private async customer(userId: number) {
+    const user = await UserModel.findByPk(userId, { attributes: ['id', 'firstName', 'lastName', 'email', 'phone'] });
+    if (!user) return null;
+    return {
+      id: user.id,
+      name: `${user.lastName ?? ''} ${user.firstName ?? ''}`.trim() || user.email,
+      email: user.email,
+      phone: user.phone || null,
     };
   }
   // The pre-listing QC review and the linked listing, for staff. A passed review of a listing changed since is shown

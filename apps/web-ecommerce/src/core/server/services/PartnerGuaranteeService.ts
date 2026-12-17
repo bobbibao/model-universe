@@ -10,6 +10,12 @@ import PartnerListingEventModel from '../database/client/models/PartnerListingEv
 import CommercePolicyService from './CommercePolicyService';
 import MoneyReferenceService from './MoneyReferenceService';
 import HttpError from '../../../shared/server/utils/HttpError';
+import { shopBankAccount } from './ShopBankAccount';
+import NotificationDispatchService from './NotificationDispatchService';
+import { adminPageUrl } from './delivery/Messages';
+import { formatVND } from '../../../shared/server/utils/utils';
+import { escapeHtml, renderServiceNoticeEmail } from './mail/EmailTemplate';
+import { shopPublicUrl } from './marketing/platforms';
 
 export default class PartnerGuaranteeService {
   private async listing(productId: number, userId: number, admin: boolean, transaction: Transaction) {
@@ -86,7 +92,12 @@ export default class PartnerGuaranteeService {
         if ((error as { code?: string }).code === 'POLICY_APPROVAL_REQUIRED') policyRequired = true;
         else throw error;
       }
-      return { productId, listingVersion: product.listingVersion, quote, policyRequired, guarantees };
+      // Where the partner sends an accepted guarantee that is not paid yet; staff match the memo to the transfer.
+      const due = guarantees.find((row) => !row.cancelled && row.payments.length === 0);
+      const transfer = due
+        ? { guaranteeId: due.id, amountVnd: due.requiredVnd, memo: `KQ${due.id}`, account: shopBankAccount() }
+        : null;
+      return { productId, listingVersion: product.listingVersion, quote, policyRequired, guarantees, transfer };
     });
   }
   async accept(productId: number, userId: number, body: Record<string, unknown>) {
@@ -128,7 +139,7 @@ export default class PartnerGuaranteeService {
       const quote = await this.quote(product, transaction);
       if (quote.policyVersion !== body.policyVersion || quote.requiredVnd !== body.requiredVnd)
         throw HttpError.conflict('The guarantee quote changed.', 'PARTNER_STATE_CHANGED');
-      await PartnerGuaranteeModel.create(
+      const guarantee = await PartnerGuaranteeModel.create(
         {
           productId,
           partnerId: partner.id,
@@ -146,6 +157,18 @@ export default class PartnerGuaranteeService {
           },
         },
         { transaction },
+      );
+      // Staff watch the bank for this transfer, so tell them the terms were accepted and the memo to look for.
+      await new NotificationDispatchService().alertAdmins(
+        {
+          kind: 'partner_listing_submitted',
+          orderId: null,
+          dedupeKey: `partner-guarantee:${guarantee.id}:accepted`,
+          title: `Người bán chấp nhận ký quỹ · tin #${productId}`,
+          content: [`${product.name} · ${formatVND(quote.requiredVnd, 'vi')}`, `Nội dung chuyển khoản: KQ${guarantee.id}`].join('\n'),
+          link: { text: 'Mở tin ký gửi', url: adminPageUrl('partner-listings') },
+        },
+        transaction,
       );
     });
     return this.detail(productId, userId);
@@ -290,6 +313,35 @@ export default class PartnerGuaranteeService {
           bankSnapshot: this.bank(partner),
         },
         { transaction },
+      );
+      const action = kind === 'receipt' ? 'guarantee_received' : 'guarantee_refunded';
+      const title = `${kind === 'receipt' ? 'Shop đã nhận ký quỹ' : 'Shop đã hoàn ký quỹ'} · tin #${productId}`;
+      await new NotificationDispatchService().notifyCustomer(
+        {
+          userId: partner.userId,
+          kind: 'partner_listing_update',
+          entityId: productId,
+          dedupeKey: `partner-guarantee:${guarantee.id}:${kind}`,
+          details: { action, listingId: productId, productName: product.name, amountVnd: Number(body.amountVnd) },
+          email: {
+            subject: title,
+            body: renderServiceNoticeEmail({
+              badge: 'Đối tác bán hàng',
+              title,
+              subtitle: escapeHtml(product.name),
+              message:
+                kind === 'receipt'
+                  ? 'Shop đã đối chiếu và ghi nhận khoản ký quỹ của bạn.'
+                  : 'Shop đã chuyển trả khoản ký quỹ về tài khoản nhận tiền đã xác minh của bạn.',
+              details: [
+                { label: 'Mã tin', value: `#${productId}`, isHighlight: true },
+                { label: 'Số tiền', value: formatVND(Number(body.amountVnd), 'vi'), isHighlight: true },
+              ],
+              actionButton: { text: 'Xem kho hàng đối tác', url: `${shopPublicUrl()}/vi/partner/inventory` },
+            }),
+          },
+        },
+        transaction,
       );
     });
     return this.detail(productId, userId, true);

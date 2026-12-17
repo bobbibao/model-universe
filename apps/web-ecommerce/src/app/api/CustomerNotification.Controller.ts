@@ -18,8 +18,10 @@ export default class CustomerNotificationController extends ApiBaseController {
   @Get('/restocks') async subscriptions(req: Request, res: Response) {
     try { return res.json(await this.service.subscriptions(this.user(req))); } catch (error) { return this.handleError(res, error, 'Restock preferences'); }
   }
-  @Post('/restocks/run') async triggerRestocks(_req: Request, res: Response) {
+  // Scans every subscription in the shop, so only an admin may start it early; the background job runs it anyway.
+  @Post('/restocks/run') async triggerRestocks(req: Request, res: Response) {
     try {
+      if (req.user?.role !== 'ADMIN') throw HttpError.forbidden();
       const notified = await this.service.runRestocks();
       return this.sendSuccess(res, { notified }, 'Đã quét và gửi thông báo hàng về.');
     } catch (error) {

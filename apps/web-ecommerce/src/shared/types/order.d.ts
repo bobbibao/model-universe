@@ -74,9 +74,7 @@ export type Order = {
   // The shop refunds a cancelled order to the account that paid it by itself (payOS knows that account).
   refundToSource?: boolean;
   // The newest return request's status, shown on the card in the returns tab.
-  returnStatus?: 'REQUESTED' | 'RECEIVED' | 'REJECTED' | null;
-  // Where the agreed fix stands: "offered" waits on the customer's answer.
-  returnResolution?: 'pending' | 'offered' | 'accepted' | 'rejected' | 'resolved' | null;
+  returnStatus?: 'REQUESTED' | 'RECEIVED' | 'REJECTED' | 'OFFERED' | 'AGREED' | 'RESOLVED' | null;
   fulfillmentMethod?: FulfillmentMethod | null;
   shippingFeePayer?: ShippingFeePayer | null;
   estimatedShippingFeeVnd?: number;

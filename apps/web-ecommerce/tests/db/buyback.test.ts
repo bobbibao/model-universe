@@ -586,6 +586,12 @@ describe('buyback inspection, agreement, payout and source intake', () => {
       status: 'ready',
     });
     row = await service.act(row.id, userId, { expectedVersion: row.version, action: 'accept' });
+    // The customer is shown how to pay the difference, with the memo staff match it by.
+    expect((await service.detail(row.id, userId)).differenceTransfer).toMatchObject({
+      amountVnd: 150_000,
+      memo: `TM${row.id}`,
+    });
+    expect((await service.detail(row.id, adminId, true)).differenceTransfer).toMatchObject({ account: null });
     const settle = {
       expectedVersion: row.version,
       externalReference: 'TRADE-DIFFERENCE-IN',
@@ -597,6 +603,7 @@ describe('buyback inspection, agreement, payout and source intake', () => {
     });
     row = await service.payout(row.id, adminId, { ...settle, amountVnd: 150_000 });
     expect(row).toMatchObject({ status: 'completed', tradeQuote: { status: 'settled' } });
+    expect((await service.detail(row.id, userId)).differenceTransfer).toBeNull();
     expect(row.payout).toMatchObject({ amountVnd: 150_000, direction: 'customer_pays' });
     expect((await item.reload()).stock).toBe(1);
     // D < 0: the shop pays back 150,000 only after an admin approves it.
@@ -613,6 +620,8 @@ describe('buyback inspection, agreement, payout and source intake', () => {
     ).rejects.toMatchObject({ statusCode: 403 });
     row = await service.act(row.id, adminId, { expectedVersion: row.version, action: 'approve_trade_refund' }, true);
     row = await service.act(row.id, userId, { expectedVersion: row.version, action: 'accept' });
+    // The shop pays this one back: nothing for the customer to transfer.
+    expect((await service.detail(row.id, userId)).differenceTransfer).toBeNull();
     row = await service.payout(row.id, adminId, {
       expectedVersion: row.version,
       amountVnd: 150_000,

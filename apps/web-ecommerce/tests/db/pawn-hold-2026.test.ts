@@ -242,7 +242,7 @@ describe('2026 pawn and hold money/stock invariants on disposable Postgres', () 
       amountVnd: paid,
       requestKey: key(),
       reason: 'Refund cancelled deposit',
-      bankName: 'Test bank',
+      bankName: '970422',
       accountNumber: '123456',
       accountHolder: 'Test customer',
     };
@@ -477,7 +477,7 @@ describe('2026 pawn and hold money/stock invariants on disposable Postgres', () 
       amountVnd: row.estimate.surplusCreditVnd,
       requestKey: key(),
       reason: 'Early redemption excess credit',
-      bankName: 'Test',
+      bankName: '970422',
       accountNumber: '12345',
       accountHolder: 'Fixture',
     });

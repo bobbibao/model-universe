@@ -12,6 +12,8 @@ export interface PartnerApplication {
 }
 export interface PartnerProfile {
   id: number;
+  /** Admin detail only: the customer account behind the application. */
+  account?: { id: number; name: string; email: string; phone: string | null } | null;
   userId: number;
   status: PartnerStatus;
   version: number;
@@ -56,6 +58,14 @@ export interface PartnerListing {
   listingVersion: number;
   photos: { id: number; url: string; sha256: string; originalName: string }[];
   events: { id: number; action: string; version: number; createdAt: string; details: Record<string, unknown> }[];
+  // Staff detail only.
+  seller?: {
+    partnerId: number;
+    status: PartnerStatus;
+    maxListings: number | null;
+    maxListingValueVnd: number | null;
+    account: { id: number; name: string; email: string; phone: string | null } | null;
+  } | null;
 }
 export type PartnerListingSummary = Pick<
   PartnerListing,
@@ -70,7 +80,7 @@ export type PartnerListingSummary = Pick<
   | 'dispatchDays'
   | 'listingStatus'
   | 'listingVersion'
->;
+> & { partnerName?: string | null };
 
 // One row of the staff seller queue (`GET /api/admin/partners`): never the private application.
 export type PartnerQueueRow = Pick<

@@ -8,7 +8,8 @@ import LoyaltyService from './LoyaltyService';
 import Logger from '../../../shared/server/utils/logger';
 import MoneyReferenceService from './MoneyReferenceService';
 import { validateShipping } from '../../../shared/server/utils/ShippingValidation';
-import { Op, Transaction, WhereOptions, literal } from 'sequelize';
+import { Op, Transaction, WhereOptions, col, literal } from 'sequelize';
+import { containsPattern, foldedContains } from '../../../shared/server/utils/FoldedSearch';
 import { createHash, randomInt } from 'crypto';
 import OrderModel, { OrderStatus } from '../database/client/models/Order.Model';
 import OrderItemModel from '../database/client/models/OrderItem.Model';
@@ -71,6 +72,7 @@ import { siteUrl } from '../../../shared/server/utils/SiteUrl';
 import { formatVND } from '../../../shared/server/utils/utils';
 import { adminOrderUrl } from './delivery/Messages';
 import { shownOrderPrices } from '../../../shared/order-line-prices';
+import { shopBankAccount } from './ShopBankAccount';
 
 // A waybill in one of these states has left the shop: the order can no longer be cancelled.
 const PICKED_UP_STATUSES = [
@@ -657,13 +659,25 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
     });
     const { default: ReturnRequestModel } =
       require('../database/client/models/ReturnRequest.Model') as typeof import('../database/client/models/ReturnRequest.Model');
-    const returnRows = await ReturnRequestModel.findAll({
-      where: { orderId: page.rows.map((order) => order.id) },
-      attributes: ['orderId', 'status', 'resolutionStatus'],
-      order: [['id', 'ASC']],
-    });
-    const returnStatus = new Map(returnRows.map((row) => [row.orderId, row.status]));
-    const returnResolution = new Map(returnRows.map((row) => [row.orderId, row.resolutionStatus ?? null]));
+    const returnStatus = new Map(
+      (
+        await ReturnRequestModel.findAll({
+          where: { orderId: page.rows.map((order) => order.id) },
+          attributes: ['orderId', 'status', 'resolutionStatus'],
+          order: [['id', 'ASC']],
+        })
+      ).map((row) => [
+        row.orderId,
+        // Once the shop has offered a resolution, the badge says whose move it is rather than "awaiting inspection".
+        row.status !== 'REJECTED' && row.resolutionStatus === 'offered'
+          ? ('OFFERED' as const)
+          : row.status !== 'REJECTED' && row.resolutionStatus === 'accepted'
+            ? ('AGREED' as const)
+            : row.status !== 'REJECTED' && row.resolutionStatus === 'resolved'
+              ? ('RESOLVED' as const)
+              : row.status,
+      ]),
+    );
     for (const order of page.rows) {
       order.setDataValue('benefitSnapshot', publicBenefitSnapshot(order.benefitSnapshot));
       order.setDataValue('paymentPurpose', order.paymentPlan === 'deposit' ? 'PURCHASE_DEPOSIT' : 'PURCHASE_PAYMENT');
@@ -673,7 +687,6 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
       order.setDataValue('refunds', refunds);
       order.setDataValue('refundToSource', refundToSource);
       order.setDataValue('returnStatus', returnStatus.get(order.id) ?? null);
-      order.setDataValue('returnResolution', returnResolution.get(order.id) ?? null);
       // A cancelled order has no handover: its pickup code is not shown anywhere.
       if (order.status === 'CANCELLED') order.setDataValue('handoverCode', null);
       order.setDataValue(
@@ -951,17 +964,10 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
   private transferInstructions(order: OrderModel) {
     if (paymentsEnabled()) return null;
     if (!order.paymentPlan || order.status !== 'PROCESSING' || order.prepaidVnd >= order.upfrontDueVnd) return null;
-    const bankName = process.env.SHOP_BANK_NAME?.trim(),
-      accountNumber = process.env.SHOP_BANK_ACCOUNT?.trim(),
-      accountHolder = process.env.SHOP_BANK_HOLDER?.trim();
     return {
       amountVnd: order.upfrontDueVnd - order.prepaidVnd,
       memo: transferMemo(order.id),
-      // A placeholder account (the development "(demo)" one) is never shown to a customer as somewhere to pay.
-      account:
-        bankName && accountNumber && accountHolder && !/demo/i.test(`${bankName} ${accountHolder}`)
-          ? { bankName, accountNumber, accountHolder }
-          : null,
+      account: shopBankAccount(),
     };
   }
 
@@ -1546,9 +1552,9 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
       conditions.push({
         [Op.or]: [
           ...(id ? [{ id }] : []),
-          { recipientName: { [Op.iLike]: `%${search}%` } },
-          { phone: { [Op.iLike]: `%${search}%` } },
-          { '$user.email$': { [Op.iLike]: `%${search}%` } },
+          foldedContains(col('OrderModel.recipientName'), search),
+          { phone: { [Op.iLike]: containsPattern(search.replace(/[\s.-]/g, '')) } },
+          { '$user.email$': { [Op.iLike]: containsPattern(search) } },
         ],
       });
     }
@@ -1630,7 +1636,9 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
       if (!order.requiresCollectionConfirmation || order.status !== 'DELIVERED' || order.paymentStatus === 'PAID')
         throw HttpError.conflict('Only an unpaid delivered order can receive a COD collection.');
       if (amountVnd !== order.total - order.prepaidVnd)
-        throw HttpError.conflict('The verified amount must equal the remaining COD balance.');
+        throw HttpError.conflict(
+          `Verify receipt of exactly the remaining ${(order.total - order.prepaidVnd).toLocaleString('vi-VN')} VND.`,
+        );
       await OrderReceiptModel.create(
         { orderId, confirmedByUserId: actorUserId, amountVnd, externalReference, reason },
         { transaction },
@@ -1695,6 +1703,9 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
       // (FulfillmentService); nobody sets "shipped" or "delivered" on them by hand.
       if (order.fulfillmentMethod && (nextStatus === 'SHIPPED' || nextStatus === 'DELIVERED'))
         throw HttpError.conflict('This order moves on by itself with its waybill or handover.', 'STATUS_AUTOMATIC');
+      // A customer's cancel request is answered first: accepting it cancels, refusing it lets the order go on.
+      if (!cancel && order.cancelRequest?.status === 'PENDING' && order.status !== nextStatus)
+        throw HttpError.conflict('Khách đang yêu cầu huỷ đơn: hãy xử lý yêu cầu huỷ trước.', 'CANCEL_REQUEST_PENDING');
       await this.changeStatus(order, nextStatus, transaction, actorUserId);
       if (cancel)
         await order.update(

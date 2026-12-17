@@ -12,7 +12,8 @@ import ReturnRequestModal from './ReturnRequestModal';
 import SupportResolution from './SupportResolution';
 
 // Returns of a delivered order: the request button while the return window is open, and existing requests.
-const OrderReturns = ({ order }: { order: Order }) => {
+// `onChanged` lets the order list refresh its return badge after a request or a decision.
+const OrderReturns = ({ order, onChanged }: { order: Order; onChanged?: () => void }) => {
   const t = useTranslations('returns'),
     support = useTranslations('supportResolution'),
     common = useTranslations('common'),
@@ -58,7 +59,8 @@ const OrderReturns = ({ order }: { order: Order }) => {
             <span>
               {t('case', { id: request.id })} · {new Date(request.createdAt).toLocaleDateString(locale)}
             </span>
-            {request.resolutionStatus ? <span className="rounded-full bg-cyan-50 px-3 py-1 text-xs font-semibold text-cyan-900">{support(`state.${request.resolutionStatus}`)}</span> : <ReturnStatusBadge status={request.status} />}
+            {/* While no offer exists yet, the request's own state (waiting, received, rejected) says more than "pending". */}
+            {request.resolutionStatus && request.resolutionStatus !== 'pending' ? <span className="rounded-full bg-cyan-50 px-3 py-1 text-xs font-semibold text-cyan-900">{support(`state.${request.resolutionStatus}`)}</span> : <ReturnStatusBadge status={request.status} />}
           </div>
           <ul className="flex flex-col gap-1">
             {request.items.map((item) => (
@@ -83,7 +85,15 @@ const OrderReturns = ({ order }: { order: Order }) => {
           >
             {common('details')}
           </button>
-          {openCase === request.id && <SupportResolution id={request.id} onChanged={() => void load()} />}
+          {openCase === request.id && (
+            <SupportResolution
+              id={request.id}
+              onChanged={() => {
+                void load();
+                onChanged?.();
+              }}
+            />
+          )}
         </div>
       ))}
 
@@ -95,6 +105,7 @@ const OrderReturns = ({ order }: { order: Order }) => {
         onCreated={() => {
           setModalOpen(false);
           load();
+          onChanged?.();
         }}
       />
     </div>

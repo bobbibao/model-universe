@@ -16,8 +16,63 @@ import {
   renderAdminAlertEmail,
   renderVoucherNoticeEmail,
   renderRestockAlertEmail,
+  escapeHtml,
+  vndText,
   type ServiceDetailRow,
 } from './mail/EmailTemplate';
+import viMessages from '../../../messages/vi.json';
+
+// The website inbox already names every notice kind in Vietnamese; the email uses the same title.
+const inboxTitles: Record<string, string> = viMessages.customerTools.kinds;
+
+// Detail keys a customer can read in the generic email, in display order. Other keys (internal ids, status codes,
+// counters) stay in the website inbox, which knows how to show them.
+const DETAIL_LABELS: Array<[string, string]> = [
+  ['orderCode', 'Mã đơn hàng'],
+  ['code', 'Mã hồ sơ'],
+  ['productName', 'Mô hình'],
+  ['carrierName', 'Đơn vị vận chuyển'],
+  ['trackingNumber', 'Mã vận đơn'],
+  ['amountVnd', 'Số tiền'],
+  ['proposedRefundVnd', 'Shop đề xuất hoàn'],
+  ['confirmedPaidVnd', 'Đã thanh toán'],
+  ['remainingVnd', 'Còn phải trả'],
+  ['codAmountVnd', 'Thu khi nhận hàng'],
+  ['estimateVnd', 'Giá tạm tính'],
+  ['points', 'Điểm'],
+  ['expiresAt', 'Hạn chót'],
+  ['reason', 'Lý do'],
+  ['message', 'Nội dung'],
+];
+
+const detailValue = (key: string, value: unknown): string | null => {
+  if (value === null || value === undefined || typeof value === 'object' || value === '') return null;
+  if (key.endsWith('Vnd')) {
+    const amount = Number(value);
+    return Number.isFinite(amount) ? vndText(amount) : null;
+  }
+  if (key.endsWith('At')) {
+    const date = new Date(String(value));
+    return Number.isNaN(date.getTime())
+      ? null
+      : escapeHtml(date.toLocaleString('vi-VN', {
+            timeZone: 'Asia/Ho_Chi_Minh',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          }));
+  }
+  const text = String(value);
+  return escapeHtml(text.length > 300 ? `${text.slice(0, 300)}…` : text);
+};
+
+const knownDetailRows = (details?: Record<string, unknown>): ServiceDetailRow[] =>
+  DETAIL_LABELS.flatMap(([key, label]) => {
+    const value = detailValue(key, details?.[key]);
+    return value === null ? [] : [{ label, value, isHighlight: key === 'orderCode' || key === 'code' }];
+  });
 
 const titles: Record<string, string> = {
   reservation_deadline: 'Sắp đến hạn nhận mô hình đang giữ',
@@ -38,7 +93,7 @@ export const commerceEmail = (
   details?: Record<string, unknown>,
   user?: { firstName?: string; lastName?: string; email?: string } | null,
 ) => {
-  const customerName = user ? `${user.lastName || ''} ${user.firstName || ''}`.trim() : 'Quý khách';
+  const customerName = escapeHtml(user ? `${user.lastName || ''} ${user.firstName || ''}`.trim() || 'Quý khách' : 'Quý khách');
 
   // 1. Pawn contracts
   if (kind.startsWith('pawn')) {
@@ -51,7 +106,6 @@ export const commerceEmail = (
         title: subject,
         subtitle: `Hợp đồng cầm cố #${entityId} sắp đến hạn đối chiếu (${days}).`,
         details: [
-          { label: 'Mã hợp đồng', value: `#${entityId}`, isHighlight: true },
           { label: 'Thời hạn còn lại', value: days, isHighlight: true },
           { label: 'Ngày đến hạn', value: dueAtStr },
         ],
@@ -62,31 +116,25 @@ export const commerceEmail = (
       return { subject, body };
     }
     if (kind === 'pawn_overdue') {
-      const stage = details?.stage === 'DUE_GRACE' ? 'Thời gian ân hạn (DUE_GRACE)' : 'Đối soát quá hạn (OVERDUE_REVIEW)';
+      const stage = details?.stage === 'DUE_GRACE' ? 'Đang trong thời gian ân hạn' : 'Đang đối chiếu quá hạn';
       const subject = `Thông báo đối chiếu hợp đồng cầm cố #${entityId}`;
       const body = renderPawnNoticeEmail({
         contractId: entityId,
         title: subject,
         subtitle: `Hợp đồng cầm cố #${entityId} chuyển sang giai đoạn đối chiếu.`,
         statusText: stage,
-        details: [
-          { label: 'Mã hợp đồng', value: `#${entityId}`, isHighlight: true },
-          { label: 'Giai đoạn xử lý', value: stage, isHighlight: true },
-        ],
         message: 'Hợp đồng cầm cố của bạn đã đến hạn thanh toán và đang ở bước đối soát hỗ trợ. Đội ngũ quản lý hợp đồng của Model Universe sẽ phối hợp giải quyết cùng bạn. Shop cam kết tuyệt đối không tự động thanh lý tài sản.',
         actionUrl: `${shopPublicUrl()}/vi/user-profile?section=inbox`,
       });
       return { subject, body };
     }
-    const subject = `Hồ sơ cầm cố #${entityId} có cập nhật`;
+    const subject = inboxTitles[kind] || `Hồ sơ cầm cố #${entityId} có cập nhật`;
     const body = renderPawnNoticeEmail({
       contractId: entityId,
       title: subject,
       message: 'Hồ sơ cầm cố của bạn vừa có cập nhật mới từ Model Universe. Bạn vui lòng đăng nhập vào tài khoản để xem chi tiết thông tin và thực hiện các bước tiếp theo.',
       details: [
-        { label: 'Mã hợp đồng', value: `#${entityId}`, isHighlight: true },
-        ...(details?.status ? [{ label: 'Trạng thái', value: String(details.status) }] : []),
-        ...(details?.stage ? [{ label: 'Tiến trình', value: String(details.stage) }] : []),
+        ...knownDetailRows(details).filter((row) => !row.isHighlight),
       ],
       actionUrl: `${shopPublicUrl()}/vi/user-profile?section=inbox`,
       note: 'Hồ sơ cầm cố tuân thủ chính sách bảo mật tài sản tuyệt đối theo quy chuẩn Model Universe. Cần hỗ trợ khẩn cấp, vui lòng liên hệ hotline 0373725104.',
@@ -104,7 +152,6 @@ export const commerceEmail = (
         title: subject,
         subtitle: `Thời gian bảo lưu mô hình #${entityId} còn lại ${hours}.`,
         details: [
-          { label: 'Mã đơn giữ hàng', value: `#${entityId}`, isHighlight: true },
           { label: 'Thời gian còn lại', value: hours, isHighlight: true },
         ],
         message: 'Suất giữ hàng mô hình của bạn sắp kết thúc thời hạn bảo lưu cọc. Vui lòng hoàn tất thanh toán phần còn lại để showroom tiến hành bàn giao hoặc giao hàng cho bạn.',
@@ -112,14 +159,13 @@ export const commerceEmail = (
       });
       return { subject, body };
     }
-    const subject = `Đơn giữ hàng #${entityId} có cập nhật`;
+    const subject = inboxTitles[kind] || `Đơn giữ hàng #${entityId} có cập nhật`;
     const body = renderReservationNoticeEmail({
       reservationId: entityId,
       title: subject,
       message: 'Đơn giữ hàng của bạn vừa có cập nhật mới từ Model Universe. Vui lòng kiểm tra thông tin và thời hạn hoàn tất.',
       details: [
-        { label: 'Mã đơn giữ hàng', value: `#${entityId}`, isHighlight: true },
-        ...(details?.status ? [{ label: 'Trạng thái', value: String(details.status) }] : []),
+        ...knownDetailRows(details).filter((row) => !row.isHighlight),
       ],
       actionUrl: `${shopPublicUrl()}/vi/reservations`,
     });
@@ -129,7 +175,7 @@ export const commerceEmail = (
   // 3. Loyalty points & rewards
   if (kind === 'loyalty_earned' || kind === 'loyalty_points') {
     const points = Number(details?.points) || 0;
-    const reason = String(details?.reason || `Tích luỹ điểm từ giao dịch đơn hàng #${entityId}`);
+    const reason = escapeHtml(String(details?.reason || `Tích luỹ điểm từ giao dịch đơn hàng #${entityId}`));
     const subject = `Bạn vừa nhận được +${points.toLocaleString('vi-VN')} điểm tích luỹ Model Universe!`;
     const body = renderLoyaltyRewardEmail({
       customerName,
@@ -167,8 +213,8 @@ export const commerceEmail = (
 
   // 4. Voucher expiry
   if (kind === 'voucher_expiry' || kind === 'voucher_expiring') {
-    const code = String(details?.code || `#${entityId}`);
-    const desc = String(details?.description || 'Ưu đãi dành riêng cho thành viên');
+    const code = escapeHtml(String(details?.code || `#${entityId}`));
+    const desc = escapeHtml(String(details?.description || 'Ưu đãi dành riêng cho thành viên'));
     const expireAt = details?.expiresAt ? new Date(String(details.expiresAt)).toLocaleString('vi-VN') : 'Sắp đến hạn';
     const subject = `Mã ưu đãi ${code} của bạn sắp hết hạn!`;
     const body = renderVoucherNoticeEmail({
@@ -195,20 +241,10 @@ export const commerceEmail = (
   }
 
   // 6. Generic service notice with clean detail rows
-  const subject = titles[kind] || 'Tài khoản của bạn có cập nhật mới';
-  const detailRows: ServiceDetailRow[] = [
-    { label: 'Mã hồ sơ', value: `#${entityId}`, isHighlight: true },
-  ];
-  if (details) {
-    for (const [k, v] of Object.entries(details)) {
-      if (k !== 'eventId' && typeof v !== 'object' && v !== null && v !== undefined && String(v).length < 100) {
-        detailRows.push({
-          label: k.replace(/([A-Z])/g, ' $1').trim(),
-          value: String(v),
-        });
-      }
-    }
-  }
+  const subject = titles[kind] || inboxTitles[kind] || 'Tài khoản của bạn có cập nhật mới';
+  const detailRows = knownDetailRows(details);
+  if (!detailRows.some((row) => row.isHighlight))
+    detailRows.unshift({ label: 'Mã hồ sơ', value: `#${entityId}`, isHighlight: true });
 
   const body = renderServiceNoticeEmail({
     badge: 'Thông báo',

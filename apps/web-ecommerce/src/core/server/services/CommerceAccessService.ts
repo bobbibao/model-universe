@@ -11,7 +11,13 @@ export default class CommerceAccessService {
   static async require(userId: number, scope: 'finance' | 'compliance', transaction?: Transaction) {
     const user = await UserModel.findByPk(userId, { transaction });
     if (!user?.isActive || user.role !== 'ADMIN' || (!this.owner(user) && !(user.commerceScopes || []).includes(scope)))
-      throw HttpError.forbidden(`Requires ${scope} authorization.`);
+      // Its own code, so the person sees which permission the step needs and who can grant it, not a bare "no access".
+      throw new HttpError(
+        403,
+        `Requires ${scope} authorization.`,
+        undefined,
+        scope === 'finance' ? 'FINANCE_SCOPE_REQUIRED' : 'COMPLIANCE_SCOPE_REQUIRED',
+      );
     return user;
   }
   static async list(actorId: number) {

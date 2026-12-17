@@ -53,7 +53,10 @@
     "subtotal": "Tạm tính",
     "viewBag": "Xem giỏ hàng",
     "compare": "So sánh kit",
-    "finder": "Tìm mô hình"
+    "finder": "Tìm mô hình",
+    "mainNav": "Điều hướng chính",
+    "menuNav": "Menu",
+    "quickNav": "Điều hướng nhanh"
   },
   "home": {
     "heroTitle": "Mô hình lắp ráp Gunpla, mecha và kit Trung Quốc, new và 2hand",
@@ -201,7 +204,12 @@
       "preowned": "Hàng đã qua sử dụng, mỗi sản phẩm là một chiếc riêng có ảnh thật.",
       "incomplete": "Còn đủ mô hình nhưng thiếu các phụ kiện được liệt kê.",
       "defective": "Có lỗi riêng được công bố bên dưới; giá đã tính theo lỗi."
-    }
+    },
+    "reviewsSource": "Từ khách đã mua và nhận mô hình tại Model Universe",
+    "reviewVerified": "Đã mua hàng",
+    "closePreview": "Đóng xem trước",
+    "reviewMedia": "Ảnh chi tiết",
+    "ratingOutOfFive": "{rating} trên 5 sao"
   },
   "wishlist": {
     "title": "Mô hình yêu thích",
@@ -245,7 +253,8 @@
     "remove": "Xóa",
     "previous": "Trước",
     "next": "Tiếp",
-    "refresh": "Làm mới"
+    "refresh": "Làm mới",
+    "copyFailed": "Không sao chép được. Hãy chọn và sao chép thủ công."
   },
   "footer": {
     "description": "Vũ trụ dành cho người build Gundam và sưu tầm. Khám phá, đặt giữ, bán và sưu tầm với thông tin minh bạch.",
@@ -324,10 +333,10 @@
     "address": "Địa chỉ liên hệ / giao hàng",
     "city": "Tỉnh / thành phố",
     "note": "Ghi chú nhận hàng",
-    "deliveryNotice": "Xác nhận của cửa hàng mới dừng hết hạn. COD chỉ thu số tiền còn thiếu. Địa điểm và thời gian nhận trực tiếp cần được hẹn với nhân viên.",
+    "deliveryNotice": "Hạn giữ hàng chỉ dừng lại khi shop xác nhận yêu cầu nhận hàng. Khi giao COD, bạn chỉ trả số tiền còn thiếu. Nếu nhận trực tiếp, nhân viên sẽ hẹn giờ và địa điểm với bạn.",
     "requestDelivery": "Gửi yêu cầu nhận hàng",
     "cancelDelivery": "Hủy yêu cầu nhận chưa xác nhận",
-    "cancelNotice": "Gửi yêu cầu hủy để shop kiểm tra và xử lý tiền cọc. Không tự tịch thu cọc.",
+    "cancelNotice": "Gửi yêu cầu hủy để shop kiểm tra và xử lý tiền cọc. Shop không tự giữ lại tiền cọc của bạn.",
     "history": "Thanh toán và hoạt động",
     "status": {
       "awaiting_payment": "Chờ xác nhận tiền",
@@ -361,11 +370,102 @@
       "delivery": "Đã gửi yêu cầu nhận hàng. Shop sẽ liên hệ xác nhận.",
       "confirm-delivery": "Đã xác nhận xuất hàng và tạo đơn.",
       "cancel-delivery": "Đã huỷ yêu cầu nhận hàng.",
-      "evidence": "Đã tải chứng từ lên. Shop sẽ đối chiếu với ngân hàng."
+      "evidence": "Đã tải chứng từ lên. Shop sẽ đối chiếu với ngân hàng.",
+      "dispute": "Đã gửi yêu cầu. Shop sẽ kiểm tra và trả lời bạn."
     },
     "requested": "Đã yêu cầu nhận hàng",
     "codBalance": "Thu khi nhận hàng (COD): {amount}",
-    "acknowledgeForfeiture": "Tôi hiểu chính sách mất cọc khi hủy giữ hàng này."
+    "acknowledgeForfeiture": "Tôi hiểu chính sách mất cọc khi hủy giữ hàng này.",
+    "moneyInReview": "Tiền chờ đối soát",
+    "moneyConfirmed": "Tiền đã xác nhận",
+    "holdEnded": "Giữ hàng đã kết thúc",
+    "movedToOrder": "Đã chuyển vào đơn mua",
+    "inReview": "Hồ sơ đang chờ đối soát hoặc xử lý tranh chấp. Thanh toán không tự kích hoạt lại giữ hàng.",
+    "acceptedTerms": "Điều khoản đã chấp thuận",
+    "helpLabel": "Cần hỗ trợ / tranh chấp",
+    "helpSubmit": "Gửi yêu cầu kiểm tra",
+    "payTitle": "Chuyển cọc giữ hàng",
+    "payMinimum": "Tối thiểu {amount} để kích hoạt. Ảnh giao dịch và trang chuyển hướng không xác nhận tiền; nếu hết hàng, khoản nhận vào đối soát.",
+    "payQrTitle": "QR cọc giữ hàng",
+    "payContent": "Nội dung: {text}",
+    "payExpires": "QR có hạn đến {time}. Giữ nguyên số tiền và nội dung.",
+    "payOpen": "Mở trang thanh toán",
+    "payAmount": "Số tiền chuyển (VND)",
+    "payCreate": "Tạo QR thanh toán",
+    "payCheck": "Kiểm tra tiền đã nhận",
+    "refundToSource": "Shop tự hoàn {amount} về đúng tài khoản đã thanh toán đơn này; bạn không cần gửi thông tin tài khoản.",
+    "cancelReason": "Lý do bạn muốn hủy",
+    "holdPayment": {
+      "title": "Chuyển cọc giữ hàng",
+      "minimum": "Tối thiểu {amount} để bắt đầu giữ hàng. Ảnh chụp giao dịch hay trang chuyển hướng chưa xác nhận shop đã nhận tiền; nếu mô hình đã hết, shop sẽ kiểm tra lại và xử lý khoản bạn đã chuyển.",
+      "qrTitle": "QR cọc giữ hàng",
+      "memo": "Nội dung: {memo}",
+      "qrExpires": "QR có hạn đến {date}. Giữ nguyên số tiền và nội dung.",
+      "openCheckout": "Mở trang thanh toán",
+      "amount": "Số tiền chuyển (VND)",
+      "createQr": "Tạo QR thanh toán",
+      "sync": "Kiểm tra tiền đã nhận",
+      "manualTitle": "Chuyển khoản cho shop",
+      "manualAmount": "Số tiền nên chuyển lần này: {amount}",
+      "manualMemo": "Nội dung chuyển khoản",
+      "manualAccountPending": "Shop sẽ gửi số tài khoản nhận cọc cho bạn.",
+      "manualNote": "Sau khi chuyển, tải ảnh chứng từ ở bên dưới. Shop bắt đầu giữ hàng khi thấy tiền vào tài khoản.",
+      "adminMemo": "Khách chuyển khoản với nội dung {memo}; đối chiếu nội dung này khi xác nhận nhận tiền.",
+      "topUp": "Trả thêm để giữ lâu hơn theo các mức cọc, hoặc trả đủ trước khi nhận hàng.",
+      "manualNoteHolding": "Sau khi chuyển, tải ảnh chứng từ ở bên dưới. Shop ghi nhận khoản trả thêm khi thấy tiền vào tài khoản."
+    },
+    "review": {
+      "title": "Đối soát / tranh chấp thanh toán",
+      "action": "Thao tác",
+      "dispute": "Finance · đánh dấu tranh chấp",
+      "resolve": "Compliance · ghi quyết định xử lý",
+      "reverse": "Finance · tiền bị đảo ngược",
+      "legalReference": "Căn cứ giải quyết",
+      "amount": "Số tiền bị đảo (VND)",
+      "externalReference": "Mã giao dịch đảo",
+      "verified": "Đã đối chiếu sự kiện ngân hàng thực tế",
+      "reason": "Lý do / hồ sơ",
+      "save": "Lưu kiểm tra",
+      "saved": "Đã lưu kết quả đối soát."
+    },
+    "pendingReconcile": "Tiền chờ đối soát",
+    "confirmedMoney": "Tiền đã xác nhận",
+    "paidAtHold": "Đã cọc khi giữ hàng",
+    "reviewPending": "Hồ sơ đang chờ đối soát hoặc xử lý tranh chấp. Thanh toán không tự kích hoạt lại giữ hàng.",
+    "supportLabel": "Cần hỗ trợ / tranh chấp",
+    "supportSubmit": "Gửi yêu cầu kiểm tra",
+    "events": {
+      "requested": "Tạo yêu cầu giữ hàng",
+      "evidence_submitted": "Khách tải chứng từ thanh toán",
+      "unallocated_payment": "Tiền vào cần đối soát",
+      "payment_confirmed": "Shop xác nhận nhận tiền",
+      "delivery_requested": "Khách yêu cầu nhận hàng",
+      "delivery_request_cancelled": "Huỷ yêu cầu nhận hàng",
+      "fulfillment_confirmed": "Shop xác nhận xuất hàng, tạo đơn",
+      "extended": "Gia hạn giữ hàng",
+      "cancel_requested": "Yêu cầu huỷ giữ hàng",
+      "cancelled": "Đã huỷ giữ hàng",
+      "customer_dispute": "Khách gửi yêu cầu kiểm tra",
+      "dispute": "Shop đánh dấu cần đối soát",
+      "resolve_dispute": "Shop ghi quyết định xử lý",
+      "reverse_payment": "Khoản tiền bị đảo ngược",
+      "hold_expired": "Hết hạn giữ hàng",
+      "completed": "Hoàn tất",
+      "order_cancelled": "Đơn mua đã huỷ",
+      "refund_provider_confirmed": "Đã hoàn tiền"
+    },
+    "paymentKinds": {
+      "payment": "Đã nhận tiền",
+      "refund": "Đã hoàn tiền",
+      "forfeit": "Mất cọc"
+    },
+    "listMovedToOrder": "Đã cọc {deposit} · phần còn lại thanh toán theo đơn #{order}",
+    "holdTotal": "Giá trị giữ hàng",
+    "cancelPending": "Shop đang xét yêu cầu huỷ. Khoản cọc {amount} sẽ được hoàn hoặc giữ lại theo điều khoản bạn đã chấp nhận; shop sẽ báo kết quả tại đây.",
+    "adminCancelRequested": "Khách yêu cầu huỷ (đã cọc {amount}). Lý do của khách: {reason}. Chọn \"Hủy giữ hàng\" để huỷ và trả hàng về tồn; tiền cọc chuyển sang đối soát để hoàn hoặc xử lý.",
+    "customerLabel": "Khách:",
+    "bankEvidence": "Căn cứ đối chiếu ngân hàng",
+    "customerPendingReconcile": "Tiền cọc shop đang xử lý"
   },
   "policy": {
     "title": "Phê duyệt chính sách thương mại",
@@ -587,7 +687,9 @@
       "fullHintInPerson": "Thanh toán toàn bộ trước, tới shop chỉ cần xem và nhận hàng.",
       "payAtShop": "Trả tại shop",
       "noteInPerson": "Tiền cọc chỉ để giữ hàng: shop giữ mô hình cho bạn ngay khi nhận được cọc. Đến xem mà không ưng, bạn được hoàn lại 100% tiền cọc.",
-      "locked": "Phương án thanh toán đã được khóa cho phiên này."
+      "locked": "Phương án thanh toán đã được khóa cho phiên này.",
+      "copied": "Đã sao chép {label}.",
+      "copyFailed": "Không sao chép được {label}. Hãy chọn và sao chép thủ công."
     },
     "emptyTitle": "Sẵn sàng cho bộ kit tiếp theo?",
     "bagHint": "Kiểm tra mô hình và thông tin giao hàng trước khi đặt đơn.",
@@ -797,7 +899,12 @@
       "other": "Chọn mã thành viên để tiết kiệm {amount}"
     },
     "mobileTotal": "Tổng ({count} món)",
-    "savedShort": "Tiết kiệm {percent}%"
+    "savedShort": "Tiết kiệm {percent}%",
+    "refundNeedsAccount": "chờ bạn gửi tài khoản nhận hoàn",
+    "decreaseItem": "Giảm số lượng {name}",
+    "increaseItem": "Tăng số lượng {name}",
+    "quantityOf": "Số lượng {name}",
+    "removeItem": "Xóa {name} khỏi giỏ"
   },
   "loyalty": {
     "title": "Thành viên và điểm thưởng",
@@ -849,7 +956,7 @@
     "review": "Xem bằng chứng",
     "decision": "Quyết định",
     "recognizedAmount": "Giá trị hợp lệ đã xác minh (VND)",
-    "verifiedReference": "Mã giao dịch kinh tế đã xác minh",
+    "verifiedReference": "Mã giao dịch đã đối chiếu",
     "transactionVerified": "Tôi đã xác minh giao dịch gốc và kiểm tra trùng điểm.",
     "reason": "Lý do quyết định",
     "createGift": "Cấu hình quà từ kho thực",
@@ -938,6 +1045,20 @@
       "forOrder": "Đơn #{order}",
       "openOrder": "Mở đơn",
       "notTier": "không tính vào điểm xét hạng"
+    },
+    "redeemedVoucher": "Đã đổi điểm. Voucher nằm trong ví ưu đãi bên dưới.",
+    "redeemedGift": "Đã đổi điểm lấy quà. Đăng ký thông tin giao quà ở ví ưu đãi bên dưới.",
+    "giftDeliverySent": "Đã gửi thông tin giao quà. Shop sẽ chuẩn bị và gửi quà cho bạn.",
+    "editGiftDelivery": "Sửa thông tin giao",
+    "claimSent": "Đã gửi giao dịch để shop xác minh. Điểm được cộng sau khi nhân viên duyệt.",
+    "evidenceNeeded": "Tải lên ít nhất một ảnh bằng chứng để gửi.",
+    "customerLookup": "Email hoặc ID tài khoản khách",
+    "customerNotFound": "Không tìm thấy khách có email này. Kiểm tra lại email hoặc nhập ID tài khoản.",
+    "saved": "Đã lưu.",
+    "reviewTitle": "Duyệt giao dịch cũ #{id}",
+    "decisionOption": {
+      "approved": "Duyệt và cộng điểm",
+      "rejected": "Từ chối"
     }
   },
   "returns": {
@@ -1013,7 +1134,8 @@
     },
     "proposedRefundHeader": "Khoản hoàn dự kiến",
     "videoRequired": "Vui lòng tải lên video mở hàng cho thấy lỗi.",
-    "ownerNote": "Chủ cửa hàng sẽ xem video và liên hệ trực tiếp với bạn để thống nhất việc trả hàng và hoàn tiền."
+    "ownerNote": "Chủ cửa hàng sẽ xem video và liên hệ trực tiếp với bạn để thống nhất việc trả hàng và hoàn tiền.",
+    "removeEvidence": "Bỏ tệp {name} khỏi yêu cầu"
   },
   "supportResolution": {
     "title": "Phương án xử lý đã thỏa thuận",
@@ -1040,8 +1162,9 @@
       "offered": "Chờ bạn phản hồi",
       "offeredAdmin": "Chờ khách đồng ý",
       "accepted": "Đã đồng ý, chờ thực hiện",
-      "rejected": "Đang yêu cầu phương án mới",
-      "resolved": "Đã hoàn tất"
+      "rejected": "Chờ cửa hàng gửi phương án mới",
+      "resolved": "Đã hoàn tất",
+      "rejectedAdmin": "Khách yêu cầu phương án mới"
     },
     "outcomes": {
       "parts": "Bổ sung phụ kiện",
@@ -1056,7 +1179,12 @@
       "accepted": "Khách đồng ý",
       "rejected": "Khách yêu cầu sửa",
       "resolved": "Xác minh đã hoàn tất"
-    }
+    },
+    "refundMax": "Tối đa {amount}, là số khách đã trả cho hàng hoá của đơn.",
+    "refundProposed": "Khi nhận hàng, shop đã đề xuất hoàn {amount}.",
+    "reviseNote": "Bạn muốn shop sửa gì? (không bắt buộc, chỉ gửi khi bạn yêu cầu sửa)",
+    "reviseNoteShown": "Khách muốn sửa: {note}",
+    "acceptNoteTerms": "Đọc kỹ nội dung và phiên bản đề xuất trước khi đồng ý."
   },
   "adminNavigation": {
     "finance": "Chi phí & đối soát",
@@ -1173,7 +1301,8 @@
     "reason": "Thông tin xác minh",
     "verified": "Tôi đã xác minh cửa hàng thực nhận đúng số tiền này.",
     "confirmStatus": "Xác nhận trạng thái giao nhận",
-    "statusMessage": "Chuyển đơn #{id} sang {status}?"
+    "statusMessage": "Chuyển đơn #{id} sang {status}?",
+    "collectionSaved": "Đã ghi nhận tiền COD."
   },
   "assistantCheckout": {
     "invalidBag": "Giỏ đã thay đổi hoặc có mô hình không còn hợp lệ. Kiểm tra số lượng và lựa chọn.",
@@ -1200,12 +1329,12 @@
       "tradeDone": "Thanh toán chênh lệch, nhận món đổi"
     },
     "ownershipNote": "Mô hình vẫn thuộc về bạn cho đến khi bạn chấp nhận giá sau kiểm tra và cửa hàng đã chi trả.",
-    "codNote": "SHIP COD đầu vào cần chính sách kiểm tra và vận chuyển được xác nhận. Không gửi kiện COD trước khi nhân viên xác nhận phương án.",
+    "codNote": "Gửi mô hình không thu hộ (không COD) hoặc mang trực tiếp đến shop. Nếu cần gửi COD, hãy nhắn shop xác nhận trước.",
     "signIn": "Đăng nhập để gửi hoặc theo dõi mô hình",
     "newRequest": "Gửi yêu cầu thu mua",
     "empty": "Các yêu cầu thu mua của bạn sẽ xuất hiện tại đây.",
     "details": "Chi tiết tình trạng, thỏa thuận và quyết định",
-    "tracking": "Mã vận chuyển / bàn giao",
+    "tracking": "Mã vận đơn (hoặc ghi \"giao trực tiếp\")",
     "amount": "Giá thẩm định / chi trả (VND)",
     "handoverVerified": "Tôi đã xác minh mô hình thực tế được tiếp nhận hoặc bàn giao lại.",
     "photos": "Ảnh riêng tư của mô hình thực tế",
@@ -1225,7 +1354,7 @@
     "status": {
       "submitted": "Đã gửi để kiểm tra",
       "quoted": "Có báo giá sơ bộ",
-      "awaiting_item": "Chờ mô hình của bạn",
+      "awaiting_item": "Shop đang chờ nhận hàng",
       "inspecting": "Đang kiểm tra hiện vật",
       "awaiting_acceptance": "Chờ bạn quyết định giá cuối",
       "awaiting_payout": "Đã chấp nhận, chờ chi trả",
@@ -1245,7 +1374,7 @@
     "returnTerms": "Thỏa thuận trả lại và chi phí vận chuyển",
     "returnAccepted": "Khách đã chấp nhận điều kiện trả lại.",
     "returnPending": "Chờ khách chấp nhận điều kiện trả lại.",
-    "sendItem": "Ghi nhận phương án giao không COD",
+    "sendItem": "Xác nhận đã gửi mô hình",
     "acceptNote": "Kiểm tra giá cuối và toàn bộ tình trạng được điều chỉnh. Chấp nhận phiên bản này ghi nhận thỏa thuận; quyền sở hữu chỉ chuyển sau khi xác minh chi trả.",
     "accept": "Chấp nhận báo giá cuối này",
     "reject": "Từ chối giá và sắp xếp trả lại",
@@ -1337,14 +1466,105 @@
     "offers": "Báo giá và thanh toán",
     "media": "Ảnh và video",
     "declared": "Thông tin khách khai báo",
-    "cancelSection": "Huỷ yêu cầu"
+    "cancelSection": "Huỷ yêu cầu",
+    "statusAdmin": {
+      "awaiting_item": "Khách đã gửi, chờ nhận hàng",
+      "awaiting_acceptance": "Chờ khách quyết định giá cuối"
+    },
+    "rejectReason": "Lý do bạn không đồng ý giá cuối",
+    "tradeCompleted": "Đã tất toán, hoàn tất đổi hàng",
+    "paidByYou": "Shop đã nhận chênh lệch bạn trả",
+    "tradeSettle": {
+      "customerPays": {
+        "amount": "Khoản chênh lệch khách trả thêm (VND)",
+        "reference": "Mã giao dịch nhận tiền từ khách",
+        "moneyVerified": "Tôi đã xác minh shop nhận đủ đúng số tiền này từ khách.",
+        "pay": "Xác nhận đã nhận chênh lệch và bàn giao"
+      },
+      "shopPays": {
+        "amount": "Khoản chênh lệch shop trả khách (VND)",
+        "reference": "Mã giao dịch chuyển tiền cho khách",
+        "moneyVerified": "Tôi đã xác minh đúng số tiền này đã chuyển cho khách.",
+        "pay": "Xác nhận đã trả chênh lệch và bàn giao"
+      },
+      "even": {
+        "amount": "Chênh lệch (VND, ngang giá là 0)",
+        "reference": "Mã biên nhận bàn giao",
+        "moneyVerified": "Tôi xác nhận hai bên ngang giá, không có khoản tiền nào cần chuyển.",
+        "pay": "Xác nhận bàn giao đổi hàng"
+      }
+    },
+    "nextTrade": {
+      "shop": {
+        "awaiting_acceptance": "Đã gửi giá chốt và phần chênh lệch, đang chờ khách đồng ý đổi. Có thể sửa giá chốt nếu cần.",
+        "customerPays": "Khách đã đồng ý đổi. Nhận {amount} chênh lệch từ khách, ghi lại mã giao dịch rồi bàn giao món đổi.",
+        "shopPays": "Khách đã đồng ý đổi. Chuyển {amount} chênh lệch cho khách, ghi lại mã giao dịch rồi bàn giao món đổi.",
+        "even": "Khách đã đồng ý đổi ngang giá. Bàn giao món đổi rồi ghi nhận."
+      },
+      "customer": {
+        "awaiting_acceptance": "Đã có giá chốt sau kiểm tra. Đồng ý để đổi lấy món của shop theo phần chênh lệch bên dưới, hoặc từ chối để nhận lại mô hình.",
+        "customerPays": "Bạn đã đồng ý đổi. Chuyển {amount} chênh lệch cho shop theo hướng dẫn trong mục Đổi hàng bên dưới; shop giao món đổi sau khi nhận đủ tiền.",
+        "shopPays": "Bạn đã đồng ý đổi. Shop sẽ chuyển {amount} chênh lệch cho bạn và giao món đổi.",
+        "even": "Bạn đã đồng ý đổi ngang giá. Shop sẽ giao món đổi cho bạn."
+      }
+    },
+    "updated": "Đã cập nhật. Trạng thái: {status}.",
+    "list": {
+      "yourRequests": "Yêu cầu của bạn",
+      "newTrade": "Tạo yêu cầu Trade",
+      "newBuyback": "Gửi yêu cầu Thu mua",
+      "newShort": "+ Gửi yêu cầu mới",
+      "backToRequests": "← Xem lại yêu cầu đã gửi ({count})",
+      "emptyHint": "Bạn chưa có yêu cầu nào. Hãy gửi yêu cầu đầu tiên để shop định giá.",
+      "sendFirst": "+ Gửi yêu cầu ngay",
+      "actionShop": "Cần shop xử lý",
+      "actionYou": "Cần bạn xử lý",
+      "noMatch": "Không tìm thấy yêu cầu nào",
+      "noMatchHint": "Thử tìm kiếm bằng từ khóa hoặc bộ lọc khác.",
+      "clearFilter": "Xóa bộ lọc tìm kiếm",
+      "showing": "Hiển thị {from} - {to} / {total} yêu cầu",
+      "page": "Trang {page}/{pages}",
+      "prev": "← Trước",
+      "next": "Sau →",
+      "finalShort": "Chốt:",
+      "quoteShort": "Báo:",
+      "awaitingQuote": "Chờ định giá",
+      "kindTrade": "Trade",
+      "kindBuyback": "Thu mua",
+      "tracking": "Vận đơn {ref}",
+      "finalPrice": "Giá chốt",
+      "firstPrice": "Giá sơ bộ",
+      "files": "{count} tệp",
+      "customerMedia": "Ảnh và video của khách",
+      "customerMediaSub": "Các góc, chi tiết, phụ kiện và tình trạng hộp",
+      "customerMediaBadge": "Khách gửi",
+      "customerMediaEmpty": "Chưa có ảnh nào.",
+      "shopMedia": "Video mở hộp và ảnh kiểm hàng",
+      "shopMediaSub": "Do shop quay khi nhận và kiểm tra mô hình",
+      "shopMediaBadge": "Shop kiểm",
+      "shopMediaEmpty": "Shop chưa tải lên ảnh/video kiểm tra.",
+      "shopMediaLater": "Video mở hộp và ảnh kiểm tra sẽ có sau khi shop nhận được mô hình.",
+      "pickTitle": "Chọn một yêu cầu để xem chi tiết",
+      "pickHint": "Theo dõi đầy đủ tiến trình, ảnh kiểm hàng, thẩm định và lịch sử quyết định bên tay phải."
+    },
+    "customerDeclared": "Thông tin bạn đã khai báo",
+    "tradeAwaiting": {
+      "customerPays": "Đã đồng ý, chờ bạn chuyển chênh lệch",
+      "shopPays": "Đã đồng ý, chờ shop trả chênh lệch",
+      "even": "Đã đồng ý, chờ bàn giao món đổi"
+    },
+    "tradeAwaitingAdmin": {
+      "customerPays": "Khách đã đồng ý, chờ nhận chênh lệch",
+      "shopPays": "Khách đã đồng ý, chờ shop trả chênh lệch",
+      "even": "Khách đã đồng ý, chờ bàn giao món đổi"
+    }
   },
   "pawn": {
     "title": "Cầm cố mô hình",
     "adminTitle": "Hợp đồng cầm cố và lưu giữ tài sản",
     "intro": "Chọn mẫu và tình trạng để xem giá cầm dự kiến bằng 50% giá bán thực được duyệt. Shop kiểm tra hiện vật, giấy tờ và xác nhận khoản cầm trước khi giải ngân. Lãi kép 0,3%/ngày; tổng lãi không vượt gốc ban đầu.",
     "custodyNote": "Mô hình cầm cố được lưu giữ riêng và không thuộc tồn kho có thể bán.",
-    "capNote": "Lãi đơn không vượt quá tiền gốc. Chạm trần lãi không tự chuyển quyền sở hữu hoặc cho phép xử lý tài sản; cần đúng hợp đồng đã chấp nhận và quyết định có thẩm quyền được xác minh.",
+    "capNote": "Tổng lãi không vượt quá tiền gốc ban đầu. Chạm trần lãi không tự chuyển quyền sở hữu hoặc cho phép xử lý tài sản; cần đúng hợp đồng đã chấp nhận và quyết định có thẩm quyền được xác minh.",
     "signIn": "Đăng nhập để yêu cầu hoặc theo dõi cầm cố",
     "newRequest": "Yêu cầu thẩm định cầm cố",
     "empty": "Yêu cầu và hợp đồng cầm cố của bạn sẽ xuất hiện tại đây.",
@@ -1437,17 +1657,113 @@
       "disposal_withdrawn": "Đã rút phụ lục",
       "disposal_applied": "Đã đối soát tiền bán xác nhận",
       "disposal_repaid": "Đã trả dư nợ thanh lý",
-      "disposal_surplus_paid": "Đã trả tiền dư cho khách"
+      "disposal_surplus_paid": "Đã trả tiền dư cho khách",
+      "condition_case_resolved": "Đã duyệt tổ hợp tình trạng",
+      "condition_case_needs_evidence": "Yêu cầu bổ sung ảnh tình trạng",
+      "condition_case_rejected": "Từ chối đề xuất tình trạng",
+      "deadline_state": "Đã cập nhật mốc hạn trả",
+      "demo_fixture": "Dữ liệu mẫu để thử",
+      "verify_documents": "Đã kiểm tra giấy tờ và quyền sở hữu",
+      "record_notice": "Đã ghi nhận thông báo hợp lệ",
+      "compliance_disposal": "Pháp lý đã duyệt xử lý tài sản",
+      "finance_disposal": "Tài chính đã duyệt đối soát",
+      "title_transfer": "Đã xác nhận chuyển quyền sở hữu",
+      "mark_dispute": "Đã ghi nhận tranh chấp",
+      "raise_dispute": "Khách gửi yêu cầu kiểm tra",
+      "resolve_dispute": "Đã giải quyết tranh chấp",
+      "extension_credit": "Đã ghi nhận tiền gia hạn"
     },
     "dueReminder": "Hợp đồng #{id}: nhắc trước {days} ngày, hạn {date}.",
-    "overdueReminder": "Hợp đồng #{id} đã quá hạn {date}. Xem khoản chuộc hoặc gửi yêu cầu gia hạn.",
+    "overdueReminder": "Hợp đồng #{id} đã quá hạn {date}. Mở hợp đồng để xem khoản cần trả để chuộc lại.",
     "historyDetails": "Xem thỏa thuận và quyết định đã lưu",
     "disposalAccountingNote": "Xử lý tài sản không tự tất toán khoản vay. Nhân viên phải đối soát nợ, tiền bán và số dư của khách theo thỏa thuận đã được duyệt.",
     "webQuote": "Giá cầm dự kiến trên web (C50 = 50% giá bán thực)",
     "webQuoteManual": "Mẫu này cần shop định giá trực tiếp.",
     "webQuoteNote": "Khoản cầm chính thức được xác nhận sau kiểm hàng; chỉ ghi nhận giải ngân khi tiền thực tế đã chuyển.",
     "adminEmptyTitle": "Chưa có hồ sơ cầm cố",
-    "adminEmpty": "Yêu cầu cầm cố khách gửi sẽ hiện tại đây."
+    "adminEmpty": "Yêu cầu cầm cố khách gửi sẽ hiện tại đây.",
+    "casePendingNote": "Hồ sơ này có tổ hợp tình trạng chưa duyệt. Duyệt tổ hợp và giá S ở mục “Đối chiếu tình trạng và duyệt S” trước khi đề xuất thẩm định.",
+    "statusAdmin": {
+      "quoted": "Chờ khách quyết định điều khoản"
+    },
+    "updated": "Đã cập nhật. Trạng thái: {status}.",
+    "contractSent": "Đã gửi ảnh thỏa thuận. Shop sẽ kiểm tra chữ ký hai bên.",
+    "contractUnderReview": "Bạn đã gửi ảnh thỏa thuận đã ký. Shop đang kiểm tra chữ ký hai bên trước khi nhận giữ mô hình.",
+    "assetPhotosSubtitle": "Ảnh chụp thực tế tài sản cầm cố từ khách hàng",
+    "assetPhotosBadge": "Tài sản cầm cố",
+    "noPhotos": "Chưa có ảnh bằng chứng nào được tải lên.",
+    "contractPhotos": "Ảnh thỏa thuận đã ký",
+    "contractPhotosSubtitle": "Ảnh thỏa thuận hai bên đã ký, riêng tư",
+    "documentsFirst": "Trước khi nhận giữ, kiểm tra giấy tờ và quyền sở hữu ở mục “Kiểm soát giấy tờ, tranh chấp & tài sản” phía trên.",
+    "redeemTransfer": "Chuộc lại mô hình bằng chuyển khoản",
+    "redeemTransferAdmin": "Khách chuyển tiền chuộc với nội dung",
+    "redeemTransferMemo": "Nội dung chuyển khoản",
+    "redeemAccountPending": "Shop sẽ gửi số tài khoản nhận tiền; bạn cũng có thể trả tại quầy.",
+    "redeemTransferNote": "Chuyển đúng số tiền ước tính tại thời điểm trả. Lãi chỉ dừng khi shop xác minh đã nhận đủ, sau đó shop hẹn ngày trả mô hình.",
+    "paymentKinds": {
+      "disbursement": "Shop đã chuyển tiền cầm cho bạn",
+      "redemption": "Shop đã nhận tiền chuộc",
+      "extension_credit": "Shop đã nhận tiền gia hạn",
+      "credit_refund": "Shop đã hoàn tiền dư"
+    },
+    "governance": {
+      "termsTitle": "Điều khoản cầm cố",
+      "notDisbursable": "Shop chưa thể giải ngân hồ sơ này",
+      "zeroRate": "Lãi suất 0%, không phí ẩn theo chính sách hiện tại.",
+      "compound": "Lãi kép 0,3%/ngày; tổng lãi tối đa bằng gốc ban đầu.",
+      "asAccepted": "Lãi và kỳ hạn áp dụng đúng điều khoản đã chấp thuận trong hồ sơ.",
+      "disputed": "Đang tranh chấp · khóa xử lý tài sản, nhập kho và đăng bán.",
+      "principalLeft": "Gốc còn lại",
+      "interestLeft": "Lãi còn lại",
+      "creditLeft": "Credit trả trước còn lại",
+      "surplusCredit": "Credit dư cần đối soát",
+      "extensionTitle": "Dự kiến gia hạn",
+      "creditDue": "Credit cần xác nhận:",
+      "projected": "Gốc + lãi trước credit:",
+      "ceiling": "trần",
+      "creditNote": "Credit không nhập vào gốc; chỉ dùng để khấu trừ khi xác nhận thanh toán chuộc.",
+      "supportTitle": "Yêu cầu hỗ trợ / tranh chấp",
+      "supportDetails": "Nội dung",
+      "supportSubmit": "Gửi yêu cầu kiểm tra",
+      "saved": "Đã lưu.",
+      "customerCreditDue": "Lãi của thời gian gia hạn, trả trước:",
+      "customerPay": "Để shop duyệt gia hạn, chuyển trước {amount} với nội dung {memo}. Khoản này được trừ vào tiền chuộc sau này, không cộng vào gốc.",
+      "customerAccountPending": "Shop sẽ gửi số tài khoản nhận tiền; bạn cũng có thể trả tại quầy.",
+      "adminMemo": "Khách chuyển khoản với nội dung {memo}; đối chiếu nội dung này khi ghi credit.",
+      "creditReceived": "Shop đã nhận {amount} tiền lãi gia hạn trả trước. Yêu cầu đang chờ shop duyệt.",
+      "adminCreditReceived": "Đã ghi credit {received} / cần {due}.",
+      "customerCreditLeft": "Tiền lãi bạn đã trả trước",
+      "customerSurplus": "Tiền trả dư shop sẽ hoàn",
+      "awaitingTerms": "Shop đang thẩm định, chưa có điều khoản cầm",
+      "awaitingTermsBody": "Shop sẽ gửi số tiền cầm, lãi và kỳ hạn sau khi thẩm định. Bạn chỉ bị ràng buộc khi chấp nhận điều khoản đó."
+    },
+    "extensionOffline": "Hợp đồng này không gia hạn trực tuyến được. Liên hệ shop nếu bạn cần thêm thời gian chuộc.",
+    "limit": "Tiền cầm:",
+    "extensionSent": "Đã gửi yêu cầu gia hạn. Shop sẽ báo lại sau khi kiểm tra.",
+    "extensionCreditFirst": "Ghi credit gia hạn đã nhận đủ trước khi chấp nhận.",
+    "overdueCustomer": "Hợp đồng đã quá hạn. Bạn vẫn có thể chuộc lại mô hình; shop sẽ liên hệ để thống nhất bước tiếp theo.",
+    "overdueCustomerShort": "Đã quá hạn",
+    "awaitingQuote": "Chờ định giá",
+    "disposalStepGrace": "Đã qua 2 ngày ân hạn sau ngày đáo hạn",
+    "disposalStepNotice": "Đã ghi thông báo hợp lệ và hết thời gian chờ",
+    "disposalStepCompliance": "Pháp chế đã duyệt",
+    "disposalStepFinance": "Tài chính đã duyệt (người khác Pháp chế)",
+    "disposalStepNoExtension": "Không còn yêu cầu gia hạn đang chờ",
+    "customerDetails": "Ghi chú cho shop",
+    "customerAppraisal": "Giá trị shop thẩm định",
+    "customerPrincipal": "Tiền cầm bạn nhận",
+    "customerTermDays": "Thời hạn cầm (ngày)",
+    "customerWebQuote": "Giá cầm dự kiến trên web (50% giá bán của mẫu này)",
+    "customerCustodyReference": "Mã biên nhận lưu giữ",
+    "listShowing": "Hiển thị {from} - {to} / {total} hồ sơ",
+    "listPage": "Trang {page}/{total}",
+    "listPrev": "← Trước",
+    "listNext": "Sau →",
+    "kindBadge": "Cầm cố",
+    "staffPaymentKinds": {
+      "extension_credit": "Credit gia hạn đã nhận",
+      "other": "Hoàn credit dư"
+    }
   },
   "partner": {
     "title": "Bán mô hình trên Model Universe",
@@ -1519,7 +1835,26 @@
       "reject_bank_change": "Đã từ chối đổi tài khoản nhận tiền",
       "seller_closed": "Đã đóng tài khoản người bán"
     },
-    "inventory": "Quản lý hàng đăng bán"
+    "inventory": "Quản lý hàng đăng bán",
+    "applicationSent": "Đã gửi hồ sơ. Shop sẽ xác minh và báo kết quả cho bạn.",
+    "revisionSent": "Đã gửi hồ sơ cập nhật.",
+    "photosNeeded": "Tải lên ít nhất một ảnh giấy tờ định danh để gửi.",
+    "nextStep": {
+      "submitted": "Shop đang xác minh hồ sơ. Bạn sẽ nhận thông báo khi có kết quả.",
+      "changes_requested": "Shop cần bạn bổ sung hồ sơ. Sửa thông tin hoặc ảnh bên dưới rồi gửi lại.",
+      "verified": "Hồ sơ đã được duyệt. Bạn có thể đăng bán mô hình trong mục quản lý hàng.",
+      "rejected": "Hồ sơ chưa được duyệt. Bạn có thể sửa và gửi lại.",
+      "restricted": "Bạn vẫn bán được nhưng trong hạn mức shop đặt ra.",
+      "suspended": "Gian hàng đang tạm ngừng bán. Hãy liên hệ shop để biết thêm.",
+      "closed": "Hồ sơ đã đóng.",
+      "bankPending": "Shop đang xác minh tài khoản nhận tiền mới. Việc đăng bán mới tạm dừng đến khi xác minh xong."
+    },
+    "shopReasonChanges": "Shop cần bạn bổ sung",
+    "shopReasonRejected": "Lý do shop chưa duyệt",
+    "editWhilePending": "Sửa hồ sơ",
+    "editWhilePendingNote": "Cần sửa thông tin trước khi shop duyệt? Bạn có thể gửi lại hồ sơ đã sửa.",
+    "statusBankPending": "Đã xác minh danh tính · đang xác minh tài khoản nhận tiền mới",
+    "bankChangeCheck": "Tôi đã xác minh tài khoản nhận tiền mới thuộc người bán này."
   },
   "partnerListings": {
     "selectListing": "Chọn sản phẩm để kiểm duyệt",
@@ -1539,7 +1874,7 @@
     "queueCount": "{count} sản phẩm của đối tác",
     "quantity": "{count} sản phẩm",
     "dispatch": "Gửi hàng trong {days} ngày",
-    "reviewGate": "Duyệt nội dung là bước riêng với công khai bán hàng. Cần xác nhận khoản bảo đảm và duyệt điều khoản thanh toán trước khi sản phẩm được bán.",
+    "reviewGate": "Duyệt nội dung chưa phải là mở bán. Sản phẩm chỉ được bán sau khi ký quỹ được xác nhận và điều khoản thanh toán được duyệt.",
     "noneDeclared": "Người bán khai báo không có",
     "listingForm": "Biểu mẫu hàng của đối tác",
     "reviewForm": "Biểu mẫu kiểm duyệt sản phẩm",
@@ -1599,12 +1934,26 @@
       "guarantee_cancelled": "Đã rút điều khoản ký quỹ chưa thanh toán",
       "bank_review_requested": "Đã ẩn để xác minh ngân hàng",
       "seller_closed": "Đã ẩn khi đóng tài khoản người bán"
-    }
+    },
+    "draftSaved": "Đã lưu bản nháp. Gửi kiểm duyệt khi bạn sẵn sàng.",
+    "changesSaved": "Đã lưu thay đổi. Trạng thái: {status}.",
+    "actionSaved": "Đã cập nhật. Trạng thái: {status}.",
+    "seller": "Đối tác",
+    "sellerValueLimit": "giá tối đa {value}/tin",
+    "limitsUsed": "Hạn mức của bạn: đang dùng {used}/{count} tin đăng. Mỗi tin (đơn giá × số lượng) tối đa {value}.",
+    "limits": "Hạn mức của bạn: tối đa {count} tin đăng. Mỗi tin (đơn giá × số lượng) tối đa {value}.",
+    "valueLimit": "Đơn giá × số lượng không được vượt {value}.",
+    "display": {
+      "includedAccessories": "Phụ kiện kèm theo",
+      "defects": "Phần thiếu, hư hỏng hoặc sửa chữa"
+    },
+    "shopNote": "Shop cần bạn chỉnh sửa",
+    "shopHideNote": "Lý do shop ẩn tin"
   },
   "partnerGuarantee": {
     "title": "Ký quỹ đối tác",
     "intro": "Tiền ký quỹ của bạn được giữ riêng với doanh thu bán hàng và phí hoa hồng. Duyệt nội dung và chuyển tiền không tự công khai sản phẩm.",
-    "policyPending": "Giao dịch ký quỹ đang chờ duyệt rõ điều khoản marketplace và cách làm tròn VND.",
+    "policyPending": "Shop chưa chốt điều khoản ký quỹ nên chưa nhận ký quỹ cho sản phẩm này. Bạn chưa cần làm gì thêm.",
     "value": "Giá trị hàng đã duyệt",
     "required": "Ký quỹ 10%",
     "held": "Tiền hiện đang giữ",
@@ -1632,7 +1981,19 @@
       "nearest": "Làm tròn đến VND nguyên gần nhất"
     },
     "confirmReceipt": "Xác nhận đã nhận ký quỹ",
-    "confirmRefund": "Xác nhận đã hoàn ký quỹ"
+    "confirmRefund": "Xác nhận đã hoàn ký quỹ",
+    "policyPendingAdmin": "Chính sách Đối tác bán hàng chưa được phê duyệt nên đối tác chưa thể nhận điều khoản ký quỹ.",
+    "openPolicies": "Mở trang phê duyệt chính sách",
+    "awaitingTransfer": "Chờ bạn chuyển khoản ký quỹ",
+    "awaitingTransferAdmin": "Chờ đối tác chuyển ký quỹ",
+    "transferAmount": "Số tiền",
+    "transferMemo": "Nội dung chuyển khoản",
+    "accountPending": "Shop sẽ gửi số tài khoản nhận ký quỹ. Khi chuyển, ghi đúng nội dung chuyển khoản để shop đối chiếu.",
+    "accepted": "Đã chấp nhận điều khoản. Chuyển khoản ký quỹ theo hướng dẫn bên dưới.",
+    "saved": "Đã lưu giao dịch ký quỹ.",
+    "refundAfterHide": "Đã nhận ký quỹ. Chỉ hoàn ký quỹ sau khi sản phẩm đã được ẩn.",
+    "withdrawn": "Đã rút điều khoản ký quỹ chưa thanh toán.",
+    "introAdmin": "Tiền ký quỹ của đối tác được giữ riêng với doanh thu bán hàng và phí hoa hồng. Duyệt nội dung và nhận tiền không tự mở bán sản phẩm."
   },
   "partnerBank": {
     "title": "Tài khoản nhận tiền và đóng tài khoản",
@@ -1647,38 +2008,13 @@
     "accountHolder": "Chủ tài khoản mới",
     "photos": "Ảnh xác minh ngân hàng riêng tư",
     "reason": "Lý do yêu cầu thay đổi tài khoản",
-    "consent": "Tôi yêu cầu thay đổi này và hiểu rằng cần đối soát nghĩa vụ còn mở; việc đăng bán phải được duyệt lại."
+    "consent": "Tôi yêu cầu thay đổi này và hiểu rằng cần đối soát nghĩa vụ còn mở; việc đăng bán phải được duyệt lại.",
+    "changeSent": "Đã gửi yêu cầu đổi tài khoản nhận tiền. Shop sẽ xác minh và báo cho bạn.",
+    "closeSent": "Đã gửi yêu cầu đóng tài khoản người bán.",
+    "reasonClose": "Lý do đóng tài khoản",
+    "photosNeeded": "Tải lên ít nhất một ảnh xác minh tài khoản mới để gửi."
   },
   "customerTools": {
-    "inboxView": {
-      "categories": {
-        "voucher": "Ưu đãi & Voucher",
-        "buyback": "Thu mua & Thẩm định",
-        "pawn": "Cầm đồ & Bảo quản",
-        "reservation": "Giữ mô hình",
-        "order": "Đơn hàng",
-        "restock": "Tồn kho",
-        "other": "Thông báo"
-      },
-      "signInNote": "Vui lòng đăng nhập để xem thông báo cá nhân của bạn.",
-      "unread": "{count} chưa đọc",
-      "markAll": "Đánh dấu tất cả đã đọc",
-      "filters": {
-        "all": "Tất cả",
-        "unread": "Chưa đọc ({count})",
-        "services": "Dịch vụ & Thẩm định",
-        "orders": "Đơn hàng",
-        "promos": "Ưu đãi & Tồn kho"
-      },
-      "loadFailed": "Không thể tải thông báo lúc này.",
-      "noUnread": "Không có thông báo chưa đọc",
-      "seeAll": "Xem tất cả",
-      "codes": "Mã:",
-      "voucherExpires": "Hạn chót sử dụng: {date}",
-      "holdUntil": "Giữ đến: {date}",
-      "payBy": "Hạn thanh toán: {date}",
-      "restockNote": "Thông báo khi sản phẩm có hàng lại"
-    },
     "addresses": "Sổ địa chỉ giao hàng",
     "addressNote": "Lưu tối đa 20 địa chỉ. Sửa hoặc xóa địa chỉ đã lưu không thay đổi đơn hàng hay yêu cầu giữ hàng trước đó.",
     "addressForm": "Biểu mẫu địa chỉ giao hàng",
@@ -1757,17 +2093,76 @@
       "voucher_expiring": "Voucher của bạn sắp hết hạn!",
       "order_shipment_exception": "Đơn hàng gặp sự cố vận chuyển",
       "order_cancel_rejected": "Yêu cầu huỷ đơn chưa được chấp nhận",
-      "order_cancelled": "Đơn hàng đã được huỷ"
+      "order_cancelled": "Đơn hàng đã được huỷ",
+      "partner_update": "Cập nhật hồ sơ đối tác",
+      "partner_listing_update": "Cập nhật tin đăng bán",
+      "order_return_received": "Shop đã nhận hàng trả lại",
+      "order_return_rejected": "Yêu cầu trả hàng chưa được chấp nhận",
+      "order_support_offered": "Shop đề xuất phương án hỗ trợ, chờ bạn đồng ý",
+      "order_support_resolved": "Phương án hỗ trợ đã hoàn tất"
     },
     "amounts": {
       "amountVnd": "Số tiền: {amount}",
       "confirmedPaidVnd": "Đã thanh toán: {amount}",
       "remainingVnd": "Còn lại: {amount}",
-      "codAmountVnd": "COD: {amount}"
+      "codAmountVnd": "COD: {amount}",
+      "proposedRefundVnd": "Shop đề xuất hoàn: {amount}"
     },
     "addressLabelHint": "Ví dụ: Nhà, Công ty (không bắt buộc)",
     "addressIncomplete": "Chọn tỉnh/thành, quận/huyện, phường/xã và nhập số nhà, tên đường.",
-    "alertFailed": "Chưa lưu được yêu cầu. Vui lòng thử lại."
+    "alertFailed": "Chưa lưu được yêu cầu. Vui lòng thử lại.",
+    "startAlertShort": "Báo khi có hàng",
+    "stopAlertShort": "Tắt báo",
+    "codeLabel": "Mã:",
+    "holdRef": "Giữ hàng #{id}",
+    "inboxUi": {
+      "categories": {
+        "voucher": "Ưu đãi & Voucher",
+        "buyback": "Thu mua & Thẩm định",
+        "pawn": "Cầm đồ & Bảo quản",
+        "reservation": "Giữ mô hình",
+        "order": "Đơn hàng",
+        "restock": "Tồn kho",
+        "other": "Thông báo",
+        "partner": "Đối tác",
+        "refund": "Hoàn tiền"
+      },
+      "signInNote": "Vui lòng đăng nhập để xem thông báo cá nhân của bạn.",
+      "unreadCount": "{count} chưa đọc",
+      "markAllRead": "Đánh dấu tất cả đã đọc",
+      "filters": {
+        "all": "Tất cả",
+        "unread": "Chưa đọc ({count})",
+        "services": "Dịch vụ & Thẩm định",
+        "orders": "Đơn hàng",
+        "promos": "Ưu đãi & Tồn kho"
+      },
+      "loadFailed": "Không thể tải thông báo lúc này.",
+      "noUnread": "Không có thông báo chưa đọc",
+      "showAll": "Xem tất cả",
+      "voucherExpires": "Hạn chót sử dụng: {time}",
+      "heldUntil": "Giữ đến: {time}",
+      "payBy": "Hạn thanh toán: {time}",
+      "restockNote": "Thông báo khi sản phẩm có hàng lại",
+      "partnerActions": {
+        "verify": "Hồ sơ đã được duyệt. Bạn có thể đăng bán.",
+        "request_changes": "Shop cần bạn bổ sung hồ sơ.",
+        "reject": "Hồ sơ chưa được duyệt.",
+        "restrict": "Hạn mức bán của gian hàng đã thay đổi.",
+        "suspend": "Gian hàng tạm ngừng bán.",
+        "restore": "Gian hàng đã được bán lại bình thường.",
+        "close": "Hồ sơ đã đóng.",
+        "verify_bank_change": "Shop đã xác minh tài khoản nhận tiền mới. Bạn có thể đăng bán lại.",
+        "reject_bank_change": "Shop chưa đổi tài khoản nhận tiền. Tài khoản cũ vẫn được dùng."
+      },
+      "listingActions": {
+        "approve": "Tin #{id} đã được duyệt nội dung.",
+        "reject": "Shop cần bạn chỉnh sửa tin #{id}.",
+        "hide": "Shop đã ẩn tin #{id}.",
+        "guarantee_received": "Shop đã nhận ký quỹ cho tin #{id}.",
+        "guarantee_refunded": "Shop đã hoàn ký quỹ cho tin #{id}."
+      }
+    }
   },
   "accountHub": {
     "eyebrow": "KHÔNG GIAN SƯU TẦM",
@@ -1894,7 +2289,20 @@
     "changePassword": "Đổi mật khẩu",
     "oldPassword": "Mật khẩu hiện tại",
     "newPassword": "Mật khẩu mới",
-    "confirmPassword": "Nhập lại mật khẩu mới"
+    "confirmPassword": "Nhập lại mật khẩu mới",
+    "roleAdmin": "Quản trị viên",
+    "roleStaff": "Nhân viên",
+    "roleMember": "Thành viên chính thức",
+    "memberCode": "Mã thành viên:",
+    "personalTitle": "Thông tin cá nhân",
+    "personalTag": "Hồ sơ người dùng",
+    "defaultTag": "Mặc định",
+    "contactTitle": "Liên hệ & Giao nhận",
+    "contactTag": "Thông tin xác thực",
+    "accountEmail": "Email tài khoản",
+    "verified": "✓ Đã xác thực",
+    "passwordMasked": "Mật khẩu: ••••••••••••",
+    "secureSession": "Đang đăng nhập an toàn với JWT và cookie bảo mật HttpOnly."
   },
   "sellerStore": {
     "title": "Gian hàng đối tác",
@@ -2204,6 +2612,17 @@
       "money": "Nhập số nguyên VND, không dấu phân cách hoặc ký hiệu tiền.",
       "conditionLocked": "Hàng 2hand đã có định danh riêng; không đổi tình trạng tại đây.",
       "referenceFirst": "Nhập giá tham chiếu để áp dụng số lỗi vào công thức."
+    },
+    "ownership": {
+      "title": "Nhận cọc giữ hàng",
+      "open": "đang mở",
+      "closed": "chưa mở",
+      "note": "Khách chỉ đặt cọc giữ được mẫu đã kiểm tra nguồn hàng và quyền bán. Hàng còn cầm cố hoặc đang tranh chấp không được mở giữ hàng.",
+      "verified": "Đã xác minh lúc {date}. Khách có thể đặt cọc giữ mẫu này.",
+      "reference": "Căn cứ nguồn hàng / hồ sơ quyền sở hữu",
+      "checked": "Đã kiểm tra quyền sở hữu hợp lệ để bán và giữ hàng",
+      "save": "Lưu xác minh quyền sở hữu",
+      "saved": "Đã mở nhận cọc giữ hàng cho mẫu này."
     }
   },
   "adminCoupons": {
@@ -2513,9 +2932,14 @@
     "hubBadge": "MỘT BỘ SƯU TẬP. NHIỀU KHẢ NĂNG.",
     "formTools": "Chọn thao tác",
     "photoOnly": "Chiều sâu là hiệu ứng trên ảnh, không phải mô hình 3D có thể xoay tự do.",
-    "showingRecords": "Hiển thị {from} - {to} / {total} hồ sơ",
-    "showingRequests": "Hiển thị {from} - {to} / {total} yêu cầu",
-    "pageOf": "Trang {page}/{pages}"
+    "serviceSummaryAdmin": {
+      "reserve": "Xác nhận tiền cọc, giữ tồn kho cho khách, gia hạn hoặc hủy và xử lý tiền cọc.",
+      "sell": "Báo giá sơ bộ, nhận và kiểm định mô hình khách gửi, chốt giá cuối và chi trả.",
+      "pawn": "Báo điều khoản cầm cố, giải ngân, niêm phong lưu kho và xử lý chuộc hoặc quá hạn.",
+      "loyalty": "Theo dõi điểm, hạng thành viên và voucher đổi điểm của khách.",
+      "partner": "Xác minh hồ sơ đối tác, duyệt hàng đăng bán và theo dõi hạn mức.",
+      "trade": "Định giá mô hình khách đổi, chốt chênh lệch và giao nhận hai chiều."
+    }
   },
   "studioContent": {
     "aboutEyebrow": "Dành cho người sưu tầm",
@@ -2616,7 +3040,9 @@
     },
     "noEvidence": "Không có ảnh cho phiên bản hồ sơ này.",
     "noActions": "Không có thao tác xét duyệt cho trạng thái hiện tại.",
-    "viewListings": "Xem hàng của đối tác"
+    "viewListings": "Xem hàng của đối tác",
+    "decisionSaved": "Đã lưu quyết định. Trạng thái: {status}.",
+    "account": "Tài khoản"
   },
   "marketingStudio": {
     "selection": {
@@ -3208,7 +3634,7 @@
     "noIssues": "Không có lỗi được ghi nhận.",
     "referenceProduct": "Mẫu tham chiếu: {name} ({sku}) – giá bán thực S {price}",
     "declaredIssues": "Lỗi khách khai báo",
-    "evidenceRequested": "Shop cần bổ sung",
+    "evidenceRequested": "Shop cần bạn gửi thêm",
     "addEvidence": "Tải thêm ảnh/video",
     "sendEvidence": "Gửi bổ sung",
     "requestEvidence": "Yêu cầu khách bổ sung ảnh/video",
@@ -3225,7 +3651,7 @@
     "requestReview": "Yêu cầu kiểm tra lại (ghi rõ lỗi bạn không đồng ý)",
     "requestReviewButton": "Gửi yêu cầu kiểm tra lại",
     "manualAmount": "Giá thủ công (để trống để dùng công thức)",
-    "formulaNote": "Để trống: dùng giá thu theo 3 mức (30% / 20% / 17% giá bán thực S, tối thiểu 100.000đ), chỉ khi S đã duyệt và hàng mới không lỗi. Nhập số tiền khác là báo giá thủ công, phải ghi lý do.",
+    "formulaNote": "Để trống: giá thu = giá bán thực S trừ tiền lời của shop (30% / 20% / 17% của S tùy mức giá, tối thiểu 100.000đ), chỉ khi S đã duyệt và hàng mới không lỗi. Nhập số tiền khác là báo giá thủ công, phải ghi lý do.",
     "inspectionUpload": "Video mở kiện và ảnh kiểm hàng",
     "inspectionUploaded": "Đã có {count} tệp kiểm hàng (bắt buộc trước giá chính thức).",
     "trade": {
@@ -3236,7 +3662,28 @@
       "note": "Chênh lệch D = giá món shop − giá thu được duyệt. D > 0 bạn trả thêm; D < 0 shop trả lại sau khi Admin duyệt. Giá trị đổi hàng không tích điểm."
     },
     "revisePreliminary": "Sửa giá sơ bộ",
-    "reviseFinal": "Sửa giá chốt"
+    "reviseFinal": "Sửa giá chốt",
+    "evidenceRequestedAdmin": "Đã yêu cầu khách gửi thêm",
+    "casePendingNote": "Yêu cầu này có tổ hợp tình trạng chưa duyệt. Duyệt tổ hợp và giá S ở mục “Đối chiếu tình trạng và duyệt S” trước khi báo giá.",
+    "compare": {
+      "title": "Đối chiếu khai báo và kiểm tra",
+      "sub": "Khách tự khai so với kết quả shop kiểm hiện vật",
+      "match": "Khớp khai báo",
+      "differs": "Chênh lệch · {count} lỗi mới",
+      "declared": "Khách khai báo",
+      "inspected": "Shop kiểm tra",
+      "issues": "{count} lỗi",
+      "newIssues": "Phát sinh thêm:",
+      "dropped": "Khai thừa bỏ qua:",
+      "deductionDiff": "Chênh lệch khấu trừ:",
+      "reviewRequest": "Khách yêu cầu kiểm tra lại:",
+      "inspectionNote": "Ghi chú kiểm hàng:",
+      "declaredCount": "Khách khai báo · {count} lỗi",
+      "showFormula": "Xem công thức định giá",
+      "hideFormula": "Ẩn công thức",
+      "customerDeclared": "Bạn khai báo",
+      "customerDeclaredCount": "Bạn khai báo · {count} lỗi"
+    }
   },
   "address": {
     "masterDataUnavailable": "Không tải được danh mục địa chỉ. Vui lòng thử lại sau.",
@@ -3258,7 +3705,13 @@
     "hideMap": "Ẩn bản đồ",
     "modeLabel": "Kiểu địa chỉ",
     "modeNew": "Địa chỉ mới",
-    "modeOld": "Địa chỉ cũ"
+    "modeOld": "Địa chỉ cũ",
+    "mapTitle": "Bản đồ vị trí giao hàng",
+    "mapPin": "Vị trí giao hàng, kéo để chỉnh",
+    "mapZoomIn": "Phóng to",
+    "mapZoomOut": "Thu nhỏ",
+    "mapResetBearing": "Xoay bản đồ về hướng bắc",
+    "mapAttribution": "Hiện hoặc ẩn nguồn bản đồ"
   },
   "shippingSettings": {
     "title": "Giao hàng SuperAI",
@@ -3370,7 +3823,8 @@
     "orderOverdue": "Đơn đã quá hạn thanh toán nên không thể thanh toán nữa; đơn sẽ được huỷ tự động. Hãy đặt lại từ giỏ hàng để có giá và tồn kho mới nhất.",
     "orderDeadline": "Hạn thanh toán: {time}",
     "planLocked": "Đã khóa phương án thanh toán và số tiền cần chuyển cho mã QR này.",
-    "restartExpired": "Đóng cửa sổ và quay lại giỏ hàng để tạo phiên thanh toán mới."
+    "restartExpired": "Đóng cửa sổ và quay lại giỏ hàng để tạo phiên thanh toán mới.",
+    "copyFailed": "Không sao chép được {label}. Hãy chọn và sao chép thủ công."
   },
   "cancellation": {
     "cancelledReason": "Lý do huỷ: {reason}",
@@ -3424,10 +3878,17 @@
       "approveTitle": "Huỷ đơn #{id} theo yêu cầu của khách",
       "cancelTitle": "Huỷ đơn #{id}",
       "cancelNotice": "Vận đơn đang chờ lấy hàng sẽ được huỷ với đơn vị vận chuyển. Đơn đã được lấy hàng thì không thể huỷ.",
-      "feeNote": "Hủy và tiền đã trả được xem xét, đối soát và duyệt hoàn; không tự tịch thu cọc."
+      "feeNote": "Tiền khách đã trả (nếu có) được đối soát rồi hoàn qua bước duyệt hoàn tiền; tiền cọc không bị tự động giữ lại.",
+      "noteVisible": "Khách hàng sẽ thấy ghi chú này trong đơn của họ."
     },
     "feeNotice": "Hủy và tiền đã trả được xem xét, đối soát và duyệt hoàn; không tự tịch thu cọc.",
-    "feeKept": "Hủy và tiền đã trả được xem xét, đối soát và duyệt hoàn; không tự tịch thu cọc."
+    "feeKept": "Hủy và tiền đã trả được xem xét, đối soát và duyệt hoàn; không tự tịch thu cọc.",
+    "byForStaff": {
+      "customer": "khách hàng",
+      "staff": "cửa hàng",
+      "system": "hệ thống"
+    },
+    "requestAccepted": "Shop đã chấp nhận yêu cầu huỷ của bạn"
   },
   "printCenter": {
     "title": "In phiếu giao hàng",
@@ -3496,8 +3957,9 @@
       "REQUESTED": "Trả hàng: chờ shop kiểm tra",
       "RECEIVED": "Trả hàng: shop đã nhận",
       "REJECTED": "Trả hàng: bị từ chối",
-      "offered": "Trả hàng: chờ bạn đồng ý phương án",
-      "resolved": "Trả hàng: đã xử lý xong"
+      "OFFERED": "Trả hàng: chờ bạn phản hồi phương án",
+      "AGREED": "Trả hàng: đã thống nhất phương án",
+      "RESOLVED": "Trả hàng: đã xử lý xong"
     },
     "state": {
       "toPay": "Chờ thanh toán",
@@ -3819,7 +4281,10 @@
     "rules": "Mỗi đơn dùng 1 mã giảm giá và có thể được giảm thêm theo hạng trên cùng giá niêm yết, cùng 1 mã freeship. Điểm không trừ như tiền: đổi điểm lấy voucher trong ví thành viên. Ưu đãi áp dụng cho hàng của shop; nếu mã hoặc ưu đãi hạng không dùng được cho giỏ, giỏ hàng sẽ ghi rõ.",
     "rowRank": "Giảm thêm cùng một mã",
     "rankCell": "{percent}% · tối đa {cap}",
-    "terms": "Chi tiết"
+    "terms": "Chi tiết",
+    "wheelPrizePoints": "+{points} điểm",
+    "wheelPrizePercent": "Giảm {percent}%",
+    "wheelPrizeNone": "Chúc may mắn"
   },
   "homePromotions": {
     "bannerLabel": "Chương trình nổi bật",
@@ -4115,7 +4580,9 @@
     "descriptionTab": "Mô tả",
     "offersTab": "Ưu đãi",
     "catalogWorkspace": "Không gian danh mục mô hình",
-    "savedPrice": "Giá đang lưu"
+    "savedPrice": "Giá đang lưu",
+    "dockAlertShort": "Báo khi có hàng",
+    "addToCartShort": "Thêm vào giỏ"
   },
   "buybackTrade": {
     "title": "Đổi hàng · báo giá lần {revision}",
@@ -4123,8 +4590,8 @@
     "itemPrice": "Giá món shop",
     "buyback": "Giá thu được duyệt",
     "pending": "Chờ giá thu cuối",
-    "difference": "Chênh lệch D",
-    "incomplete": "Chưa đủ (INCOMPLETE)",
+    "difference": "Chênh lệch",
+    "incomplete": "Chưa tính được",
     "customerPays": "Khách trả thêm {amount}",
     "shopPays": "Shop trả lại {amount}",
     "even": "Ngang giá",
@@ -4137,7 +4604,23 @@
     "refundApproved": "Admin đã duyệt khoản shop trả lại.",
     "refundPending": "Khoản shop trả lại cần Admin duyệt trước khi khách chấp nhận.",
     "noPoints": "Giá trị đổi hàng không phải voucher và không tích điểm.",
-    "approveRefund": "Duyệt khoản shop trả lại {amount}"
+    "approveRefund": "Duyệt khoản shop trả lại {amount}",
+    "transferTitle": "Chuyển {amount} chênh lệch cho shop",
+    "transferMemo": "Nội dung chuyển khoản",
+    "transferAccountPending": "Shop sẽ gửi số tài khoản nhận tiền cho bạn; bạn cũng có thể trả tại quầy.",
+    "transferNote": "Shop giao món đổi sau khi xác minh đã nhận đủ tiền.",
+    "customerPaysYou": "Bạn trả thêm {amount}",
+    "shopPaysYou": "Shop trả lại bạn {amount}",
+    "transferMemoAdmin": "Khách được hướng dẫn ghi nội dung chuyển khoản {memo}; đối chiếu sao kê theo mã này.",
+    "customerStatus": {
+      "incomplete": "Shop sẽ chốt chênh lệch sau khi kiểm tra mô hình bạn gửi.",
+      "ready": "Báo giá đã đủ, chờ bạn chấp nhận.",
+      "accepted": "Bạn đã chấp nhận báo giá này.",
+      "settled": "Đã thanh toán chênh lệch và bàn giao món đổi."
+    },
+    "estimateYouPay": "Dự kiến theo giá sơ bộ: bạn trả thêm {amount}",
+    "estimateShopPays": "Dự kiến theo giá sơ bộ: shop trả lại bạn {amount}",
+    "estimateEven": "Dự kiến theo giá sơ bộ: ngang giá"
   },
   "listingQc": {
     "title": "Kiểm duyệt trước đăng bán (QC)",
@@ -4239,7 +4722,8 @@
     "allChannels": "Tất cả nguồn đơn",
     "createdBy": "Nhân viên lập đơn #{id}",
     "created": "Đã tạo đơn #{id}.",
-    "cashPaid": "Tiền mặt đã xác nhận"
+    "cashPaid": "Tiền mặt đã xác nhận",
+    "UNPAID_COLLECTED": "Thu khi giao · đã thu tiền"
   },
   "itemCondition": {
     "conditionTitle": "Tình trạng mô hình",
@@ -4356,7 +4840,10 @@
     "agree": "Tôi xác nhận thông tin trung thực và đồng ý để shop kiểm hàng, báo giá chính thức.",
     "terms": "Xem điều khoản",
     "sending": "Đang gửi…",
-    "send": "Gửi {count} mô hình"
+    "send": "Gửi {count} mô hình",
+    "noVideo": "Chưa có video quay toàn bộ mô hình. Bạn vẫn gửi được, nhưng shop sẽ cần thêm video trước khi định giá.",
+    "sent": "Đã gửi {count} yêu cầu. Shop sẽ báo giá cho bạn sớm.",
+    "sentNeedsMore": "Đã gửi {count} yêu cầu. Shop cần thêm video trước khi báo giá: bạn mở yêu cầu trong mục Yêu cầu của bạn để gửi bổ sung."
   },
   "smartRecs": {
     "tabLabels": {
@@ -4644,7 +5131,10 @@
     "paymentTransfer": "Chuyển khoản",
     "paymentCod": "COD",
     "footerAddress": "Showroom: {address}",
-    "backToTop": "Lên đầu trang"
+    "backToTop": "Lên đầu trang",
+    "quickShortCall": "Gọi ngay",
+    "quickShortZalo": "Zalo",
+    "quickShortMessenger": "Messenger"
   },
   "serviceGuide": {
     "visitTitle": "Mang mô hình tới showroom",
@@ -4748,7 +5238,8 @@
     "submit": "Tạo yêu cầu giữ hàng",
     "submitting": "Đang tạo yêu cầu…",
     "failed": "Chưa lấy được báo giá giữ hàng.",
-    "retry": "Thử lại"
+    "retry": "Thử lại",
+    "couponApplied": "Đang dùng mã {code} · Đổi mã"
   },
   "saleSplash": {
     "kicker": "Đang sale",
@@ -4901,13 +5392,10 @@
     "windowNote": "Bạn có {days} ngày sau khi nhận hàng để đánh giá.",
     "noneYet": "Bạn chưa đánh giá sản phẩm nào.",
     "earned": "+{points} điểm",
-    "reviewedOn": "Đánh giá ngày {date}"
-  },
-  "notFoundPage": {
-    "title": "Không tìm thấy trang",
-    "body": "Trang bạn tìm không tồn tại hoặc đã được di chuyển.",
-    "home": "Về trang chủ",
-    "shop": "Xem sản phẩm"
+    "reviewedOn": "Đánh giá ngày {date}",
+    "buyerVideo": "Video của người mua",
+    "openBuyerMedia": "Xem {kind} {index}",
+    "previewTitle": "Xem ảnh, video của người mua"
   },
   "errorPage": {
     "badge": "Lỗi",
@@ -4923,15 +5411,6 @@
       "3": "Bình thường",
       "4": "Hài lòng",
       "5": "Rất hài lòng / Tuyệt vời"
-    },
-    "tags": {
-      "quality": "Chất lượng tuyệt vời",
-      "packing": "Đóng gói rất cẩn thận",
-      "genuine": "Mô hình sắc nét chính hãng",
-      "fast": "Giao hàng siêu nhanh",
-      "service": "Phục vụ chu đáo",
-      "asDescribed": "Đúng như mô tả",
-      "value": "Rất đáng tiền"
     },
     "tooLarge": "Tệp \"{name}\" vượt quá giới hạn 50MB.",
     "wrongType": "Tệp \"{name}\" không phải ảnh hoặc video hợp lệ.",
@@ -4965,5 +5444,211 @@
     "starsOutOf": "{rating} trên 5 sao",
     "fromBuyers": "Từ khách đã mua và nhận mô hình tại Model Universe",
     "verified": "Đã mua hàng"
+  },
+  "signUp": {
+    "title": "Đăng ký tài khoản",
+    "stepEmail": "Email",
+    "stepOtp": "Xác thực OTP",
+    "stepProfile": "Thông tin cá nhân",
+    "emailPlaceholder": "Nhập email của bạn",
+    "sendCode": "Gửi mã OTP",
+    "sendingCode": "Đang gửi mã...",
+    "codeSentTo": "Mã xác thực đã được gửi tới <email>{email}</email>.",
+    "otpLabel": "Mã OTP",
+    "otpPlaceholder": "Nhập mã gồm 6 chữ số",
+    "verify": "Xác thực",
+    "verifying": "Đang xác thực...",
+    "changeEmail": "Đổi email",
+    "resendIn": "Gửi lại mã sau {seconds}s",
+    "resend": "Gửi lại mã",
+    "firstName": "Tên",
+    "lastName": "Họ",
+    "gender": "Giới tính",
+    "genderPlaceholder": "Chọn giới tính",
+    "male": "Nam",
+    "female": "Nữ",
+    "phone": "Số điện thoại",
+    "address": "Địa chỉ",
+    "password": "Mật khẩu",
+    "confirmPassword": "Nhập lại mật khẩu",
+    "submit": "Hoàn tất đăng ký",
+    "submitting": "Đang tạo tài khoản...",
+    "back": "Quay lại",
+    "haveAccount": "Đã có tài khoản?",
+    "signIn": "Đăng nhập",
+    "errors": {
+      "email": "Email không hợp lệ.",
+      "otp": "Mã OTP gồm 6 chữ số.",
+      "firstName": "Vui lòng nhập tên.",
+      "lastName": "Vui lòng nhập họ.",
+      "gender": "Vui lòng chọn giới tính.",
+      "phone": "Số điện thoại không hợp lệ.",
+      "address": "Địa chỉ phải có ít nhất 4 ký tự.",
+      "password": "Mật khẩu phải có ít nhất {min} ký tự.",
+      "confirmPassword": "Mật khẩu nhập lại không khớp."
+    }
+  },
+  "cookieConsent": {
+    "label": "Cài đặt cookie",
+    "body": "Chúng tôi dùng cookie cần thiết để cửa hàng hoạt động. Nếu bạn đồng ý, chúng tôi dùng thêm cookie phân tích và quảng cáo (Meta, Google, TikTok) để đo hiệu quả quảng cáo. Bạn có thể đổi lựa chọn bất cứ lúc nào ở cuối trang.",
+    "analytics": "Phân tích",
+    "marketing": "Quảng cáo",
+    "save": "Lưu lựa chọn",
+    "decline": "Từ chối",
+    "customize": "Tuỳ chỉnh",
+    "acceptAll": "Chấp nhận tất cả"
+  },
+  "mediaGallery": {
+    "empty": "Chưa có ảnh hoặc video nào được tải lên.",
+    "files": "{count} tệp",
+    "zoom": "Xem lớn",
+    "openTab": "Mở tab mới",
+    "close": "Đóng (Escape)",
+    "previous": "Ảnh trước (Mũi tên trái)",
+    "next": "Ảnh tiếp theo (Mũi tên phải)"
+  },
+  "serviceHub": {
+    "offer": {
+      "final": "Giá chốt",
+      "preliminary": "Báo giá sơ bộ",
+      "difference": "Chênh lệch",
+      "limit": "Hạn mức",
+      "agreed": "Giá thỏa thuận",
+      "tradeYouPay": "Bạn trả thêm",
+      "tradeShopPays": "Shop trả lại bạn",
+      "pawnPrincipal": "Tiền cầm"
+    },
+    "eyebrow": "Theo dõi tiến độ & lịch sử",
+    "title": "Tra cứu yêu cầu dịch vụ của bạn",
+    "refreshing": "Đang cập nhật…",
+    "refresh": "Làm mới",
+    "guestTitle": "Bạn đã gửi yêu cầu thu mua, trade hoặc cầm cố?",
+    "guestBody": "Đăng nhập để xem tiến trình kiểm định, video kiểm tra hiện vật và các giao dịch của bạn.",
+    "search": "Tìm theo mã (TM…), tên mô hình hoặc phiên bản",
+    "services": {
+      "all": "Tất cả",
+      "sell": "Thu mua",
+      "trade": "Trade",
+      "pawn": "Cầm cố"
+    },
+    "startSell": "Bán mô hình (thu mua)",
+    "startTrade": "Đổi mô hình (trade)",
+    "resetFilters": "Đặt lại tất cả bộ lọc",
+    "showing": "Hiển thị {from}–{to} / {total} yêu cầu",
+    "page": "Trang {page}/{pages}",
+    "prev": "Trang trước",
+    "next": "Trang sau",
+    "modalTitle": "Yêu cầu {code} · {name}",
+    "customerMedia": {
+      "title": "Ảnh & video bạn đã gửi",
+      "subtitle": "Ảnh chụp các góc mô hình do bạn gửi",
+      "badge": "Bạn gửi"
+    },
+    "shopMedia": {
+      "title": "Ảnh & video shop mở hộp, kiểm hàng",
+      "subtitle": "Biên bản mở hộp và kiểm tra chi tiết của shop",
+      "badge": "Biên bản shop"
+    },
+    "quickView": "Xem nhanh",
+    "subtitle": "Xem ảnh mở hộp, biên bản kiểm hàng, tiến trình định giá và báo giá của shop.",
+    "guestSignIn": "Đăng nhập để xem lịch sử",
+    "total": "Tổng số yêu cầu",
+    "clearSearch": "Xóa tìm kiếm",
+    "filters": {
+      "all": "Tất cả trạng thái",
+      "active": "Shop đang xử lý",
+      "action_needed": "Cần bạn xử lý",
+      "completed": "Đã hoàn tất",
+      "closed": "Đã đóng"
+    },
+    "emptyTitle": "Bạn chưa có yêu cầu dịch vụ nào",
+    "emptyHint": "Gửi thông tin mô hình để shop kiểm định và báo giá ngay trên web.",
+    "noMatchTitle": "Không có yêu cầu phù hợp với bộ lọc",
+    "noMatchHint": "Thử từ khóa khác hoặc xóa bộ lọc.",
+    "assetFallback": "Mô hình",
+    "open": "Xem chi tiết",
+    "openFull": "Mở trang xử lý đầy đủ"
+  },
+  "refundRequest": {
+    "title": "Yêu cầu hoàn tiền",
+    "notice": "Yêu cầu được duyệt độc lập. Chỉ hoàn tất khi ngân hàng xác nhận chuyển đúng tài khoản; không tự khấu trừ hay tịch thu.",
+    "sent": "Đã gửi yêu cầu. Theo dõi trạng thái trong sổ giao dịch.",
+    "toast": "Đã gửi yêu cầu hoàn tiền. Shop sẽ duyệt rồi chuyển khoản về tài khoản đã nhập.",
+    "amountLabel": "Số tiền (VND)",
+    "bankLabel": "Ngân hàng nhận",
+    "bankPlaceholder": "Chọn ngân hàng nhận tiền",
+    "accountLabel": "Số tài khoản",
+    "accountHint": "Chỉ gồm chữ số (4–34 số)",
+    "holderLabel": "Tên chủ tài khoản",
+    "reasonLabel": "Lý do / hồ sơ đối soát",
+    "submit": "Gửi yêu cầu hoàn tiền",
+    "amount": "Hoàn {amount}",
+    "payoutFailed": "Chuyển tiền chưa thành công · shop xử lý lại",
+    "toSource": "Về tài khoản đã thanh toán: {bank} {account}",
+    "bank": "Ngân hàng",
+    "autoApproved": "tự động trong hạn mức",
+    "status": {
+      "requested": "Chờ duyệt",
+      "approved": "Đã duyệt · shop đang chuyển khoản",
+      "completed": "Ngân hàng đã xác nhận",
+      "rejected": "Từ chối",
+      "reconciliation": "Cần đối soát"
+    },
+    "customerNotice": "Shop sẽ duyệt yêu cầu rồi chuyển khoản về tài khoản bạn nhập. Yêu cầu chỉ hoàn tất khi ngân hàng xác nhận đã chuyển đúng tài khoản.",
+    "customerReasonLabel": "Ghi chú cho shop (lý do hoàn tiền)",
+    "requestSent": "Yêu cầu #{id} · gửi lúc {time}",
+    "toSourceAuto": "Shop tự hoàn {amount} về đúng tài khoản đã thanh toán đơn này; bạn không cần gửi thông tin tài khoản."
+  },
+  "serviceProgress": {
+    "title": "Tiến trình xử lý",
+    "ended": "Đã kết thúc",
+    "returning": "Đang hoàn trả",
+    "showLog": "Xem nhật ký",
+    "hideLog": "Ẩn nhật ký",
+    "lastUpdate": "Cập nhật gần nhất: {time}",
+    "agreedPrice": "Giá thỏa thuận: {amount}",
+    "amount": "Số tiền: {amount}",
+    "reference": "Mã vận đơn / tham chiếu: {ref}",
+    "steps": {
+      "submitted": {
+        "title": "Gửi yêu cầu",
+        "desc": "Khách gửi mô tả & ảnh"
+      },
+      "quoted": {
+        "title": "Báo giá sơ bộ",
+        "desc": "Shop thẩm định từ xa"
+      },
+      "awaiting_item": {
+        "title": "Gửi hàng về shop",
+        "desc": "Khách gửi hiện vật"
+      },
+      "inspecting": {
+        "title": "Shop kiểm định",
+        "desc": "Mở hộp & kiểm tra QC"
+      },
+      "awaiting_acceptance": {
+        "title": "Chốt giá cuối",
+        "desc": "Hai bên duyệt giá"
+      },
+      "completed": {
+        "title": "Chi trả & Hoàn tất",
+        "desc": "Tất toán giao dịch"
+      }
+    }
+  },
+  "serviceHistory": {
+    "all": "Tất cả",
+    "active": "Đang xử lý",
+    "actionNeeded": "Cần bạn duyệt",
+    "completed": "Hoàn tất",
+    "closed": "Đã đóng",
+    "search": "Tìm theo mã TM, tên mô hình, phiên bản...",
+    "clearSearch": "Xóa tìm kiếm"
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang",
+    "text": "Trang bạn tìm không tồn tại hoặc đã được di chuyển.",
+    "home": "Về trang chủ",
+    "shop": "Xem sản phẩm"
   }
 }

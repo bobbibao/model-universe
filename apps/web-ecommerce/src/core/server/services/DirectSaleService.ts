@@ -17,6 +17,7 @@ import MoneyReferenceService from './MoneyReferenceService';
 import PricingApprovalService from './PricingApprovalService';
 import HttpError from '../../../shared/server/utils/HttpError';
 import { asTrimmedString } from '../../../shared/server/utils/ValidationUtils';
+import { containsPattern, foldedContains } from '../../../shared/server/utils/FoldedSearch';
 import { isBackOffice } from '../../../shared/staff-access';
 import { validateDirectSale } from './direct-sales/validation';
 
@@ -34,7 +35,7 @@ export default class DirectSaleService {
         stock: { [Op.gt]: 0 },
         ...(ids.length ? { id: { [Op.in]: ids } } : {}),
         ...(search
-          ? { [Op.or]: [{ name: { [Op.iLike]: `%${search}%` } }, { sku: { [Op.iLike]: `%${search}%` } }] }
+          ? { [Op.or]: [foldedContains(col('name'), search), { sku: { [Op.iLike]: containsPattern(search) } }] }
           : {}),
       },
       order: [
@@ -66,9 +67,13 @@ export default class DirectSaleService {
       where: {
         isActive: true,
         role: 'USER',
-        [Op.or]: ['email', 'phone', 'firstName', 'lastName'].map((field) => ({
-          [field]: { [Op.iLike]: `%${search}%` },
-        })),
+        // A name is found as shown ("Tăng Thảo Trang"), in either order and without marks ("thao trang").
+        [Op.or]: [
+          { email: { [Op.iLike]: containsPattern(search) } },
+          { phone: { [Op.iLike]: containsPattern(search.replace(/[\s.-]/g, '')) } },
+          foldedContains(fn('concat_ws', ' ', col('lastName'), col('firstName')), search),
+          foldedContains(fn('concat_ws', ' ', col('firstName'), col('lastName')), search),
+        ],
       },
       attributes: ['id', 'firstName', 'lastName', 'email', 'phone'],
       order: [['id', 'ASC']],

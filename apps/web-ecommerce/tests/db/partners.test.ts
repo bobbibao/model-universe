@@ -6,6 +6,8 @@ import UserModel from '../../src/core/server/database/internal/models/User.Model
 import EvidenceModel from '../../src/core/server/database/client/models/Evidence.Model';
 import PartnerProfileModel from '../../src/core/server/database/client/models/PartnerProfile.Model';
 import PartnerEventModel from '../../src/core/server/database/client/models/PartnerEvent.Model';
+import CommerceNotificationModel from '../../src/core/server/database/client/models/CommerceNotification.Model';
+import AdminAlertModel from '../../src/core/server/database/client/models/AdminAlert.Model';
 import CommercePolicyModel from '../../src/core/server/database/client/models/CommercePolicy.Model';
 import ProductModel from '../../src/core/server/database/client/models/Product.Model';
 import CouponModel from '../../src/core/server/database/client/models/Coupon.Model';
@@ -143,7 +145,8 @@ describe('private partner onboarding and staff verification', () => {
         termsAccepted: true,
       }),
     ).rejects.toMatchObject({ statusCode: 409 });
-    expect(await CommercePolicyModel.count()).toBe(0);
+    // A migration seeds the default loyalty policy; verifying a seller must still not create marketplace terms.
+    expect(await CommercePolicyModel.count({ where: { name: 'marketplace' } })).toBe(0);
   });
 
   it('audits reviewed restrictions and suspension without erasing the application', async () => {
@@ -264,6 +267,8 @@ describe('private partner onboarding and staff verification', () => {
     expect(row.bankVerifiedAt).toBeNull();
     expect(row.identityVerifiedAt).toEqual(oldIdentity);
     expect(row.bankEvidence.map((file: EvidenceModel) => file.id)).toEqual([proof.id]);
+    // Staff are told a payout account change waits for them.
+    expect(await AdminAlertModel.count({ where: { dedupeKey: `partner:${row.id}:bank-change:${row.version}` } })).toBe(1);
     expect((await ProductModel.findOne({ where: { sku: 'PARTNER-SCOPE-FIXTURE' } }))!.listingStatus).toBe('hidden');
     await expect(new PartnerListingService().eligiblePartner(otherId)).rejects.toMatchObject({ code: 'PARTNER_VERIFICATION_REQUIRED' });
     await expect(service.detail(row.id, userId)).rejects.toMatchObject({ statusCode: 404 });
@@ -280,6 +285,12 @@ describe('private partner onboarding and staff verification', () => {
     expect(row.pendingBankChange).toBeNull();
     expect(row.bankEvidence).toEqual([]);
     expect(await EvidenceModel.count({ where: { id: proof.id, entityId: row.id } })).toBe(1);
+    // The seller hears about the decision in their own inbox, once, with the staff reason.
+    const notices = await CommerceNotificationModel.findAll({ where: { userId: row.userId, kind: 'partner_update', entityId: row.id } });
+    expect(notices.map((notice) => notice.details.action)).toContain('verify_bank_change');
+    expect(notices.find((notice) => notice.details.action === 'verify_bank_change')?.details.reason).toBe(
+      'Fixture-only new account and matching holder verified',
+    );
   });
 
   it('blocks closure and bank revision while accepted guarantees remain unresolved, then hides inventory without erasing it', async () => {

@@ -233,12 +233,7 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
                   </span>
                   <span className={`order-state is-${order.returnStatus ? 'return' : state}`}>
                     {order.returnStatus
-                      ? t(
-                          order.returnStatus !== 'REJECTED' &&
-                            (order.returnResolution === 'offered' || order.returnResolution === 'resolved')
-                            ? `returnState.${order.returnResolution}`
-                            : `returnState.${order.returnStatus}`,
-                        )
+                      ? t(`returnState.${order.returnStatus}`)
                       : t(`state.${state}`)}
                   </span>
                 </header>
@@ -379,10 +374,13 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
                     <OrderProgress order={order} />
                     {order.status === 'CANCELLED' && order.cancelReason && (
                       <p className="order-card-notice">
-                        {cancellation('cancelledBecause', {
-                          by: cancellation(`by.${order.cancelledBy || 'staff'}`),
-                          reason: cancellation(`reasons.${order.cancelReason}`),
-                        })}
+                        {/* Staff cancelling for the reason "customer request" is the shop agreeing to what the customer asked. */}
+                        {order.cancelReason === 'customer_request' && order.cancelledBy !== 'customer'
+                          ? cancellation('requestAccepted')
+                          : cancellation('cancelledBecause', {
+                              by: cancellation(`by.${order.cancelledBy || 'staff'}`),
+                              reason: cancellation(`reasons.${order.cancelReason}`),
+                            })}
                         {order.cancelNote ? ` – ${order.cancelNote}` : ''}
                         {(order.cancellationFeeVnd || 0) > 0 &&
                           ` ${cancellation('feeKept', {
@@ -405,7 +403,7 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
                     {order.status === 'CANCELLED' && (order.prepaidVnd || 0) > 0 && (
                       <OrderRefunds order={order} onUpdated={() => void reload(order.id)} />
                     )}
-                    {order.status === 'DELIVERED' && <OrderReturns order={order} />}
+                    {order.status === 'DELIVERED' && <OrderReturns order={order} onChanged={() => void loadOrders()} />}
                   </div>
                 )}
               </article>

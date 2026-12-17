@@ -13,6 +13,8 @@ export type ReturnItem = {
   condition: ReturnCondition | null;
   refundAmount: number | null;
   restockedAt: string | null;
+  // Admin detail only: the most that can be proposed as refund (paid share of the line, after discount).
+  maxRefund?: number;
   orderItem: {
     id: number;
     productId: number;

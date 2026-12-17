@@ -1,4 +1,5 @@
 import NotificationDispatchService from './NotificationDispatchService';
+import { adminPageUrl } from './delivery/Messages';
 import { renderServiceNoticeEmail } from './mail/EmailTemplate';
 import { shopPublicUrl } from './marketing/platforms';
 /* eslint-disable @typescript-eslint/no-var-requires -- Resolve mutually dependent workflow services only when an operation runs. */
@@ -43,6 +44,12 @@ const integer = (value: unknown) => {
   return Number(value);
 };
 type Purpose = 'hold_refund' | 'pawn_credit_refund' | 'purchase_refund' | 'pawn_disposal_surplus';
+const PURPOSE_LABELS: Record<Purpose, string> = {
+  purchase_refund: 'đơn hàng',
+  hold_refund: 'giữ hàng',
+  pawn_credit_refund: 'cầm cố',
+  pawn_disposal_surplus: 'tiền dư thanh lý cầm cố',
+};
 // Kill switch: REFUND_TO_SOURCE_AUTO=off sends nothing automatically; every refund to source then waits for review.
 export const automaticRefundsOn = () => process.env.REFUND_TO_SOURCE_AUTO?.trim().toLowerCase() !== 'off';
 export const payoutConfigured = () =>
@@ -92,6 +99,7 @@ export default class MoneyOperationsService {
         details: {
           status: row.status,
           description: status,
+          ...(payoutFailed ? { payoutFailed: true } : {}),
           amountVnd: Number(row.amountVnd),
           purpose: row.purpose,
           targetId: row.entityId,
@@ -207,6 +215,16 @@ export default class MoneyOperationsService {
     )
       throw HttpError.badRequest('Invalid refund request key or entity.');
     const account = { bank: text(data.bankName), number: text(data.accountNumber), holder: text(data.accountHolder) };
+    // Refunds are paid by bank BIN and account number (payOS refuses anything else), so a malformed account is refused
+    // when it is typed, not days later when Finance tries to pay it. A pawn surplus goes to the account in the signed
+    // statement, which is checked against that statement below.
+    if (purpose !== 'pawn_disposal_surplus') {
+      if (!/^\d{6}$/.test(account.bank)) throw HttpError.badRequest('Choose the receiving bank from the list.');
+      if (!/^\d{4,34}$/.test(account.number))
+        throw HttpError.badRequest('The receiving account number must be 4 to 34 digits.');
+      if (account.holder.length > 150)
+        throw HttpError.badRequest('The account holder name can be at most 150 characters.');
+    }
     const accountHash = crypto.createHash('sha256').update(JSON.stringify(account)).digest('hex');
     const digest = crypto
       .createHash('sha256')
@@ -269,6 +287,19 @@ export default class MoneyOperationsService {
         { transaction },
       );
       await this.notify(created, transaction);
+      // A customer who names the account to refund is waiting on staff: tell them it is ready to approve.
+      if (actorId === owner)
+        await new NotificationDispatchService().alertAdmins(
+          {
+            kind: 'refund_due',
+            orderId: purpose === 'purchase_refund' ? entityId : null,
+            dedupeKey: `money:${created.id}:requested`,
+            title: 'Khách đã gửi tài khoản nhận hoàn',
+            content: `Yêu cầu hoàn #${created.id}: ${amountVnd.toLocaleString('vi-VN')} ₫ (${PURPOSE_LABELS[purpose]} #${entityId}).\nVào Tài chính → Hoàn tiền để duyệt; người duyệt khác người lập yêu cầu.`,
+            ...(purpose === 'purchase_refund' ? {} : { link: { text: 'Mở Tài chính', url: adminPageUrl('finance') } }),
+          },
+          transaction,
+        );
       return created;
     });
   }
@@ -503,12 +534,25 @@ export default class MoneyOperationsService {
   }
   async list(actorId: number) {
     await CommerceAccessService.require(actorId, 'finance');
+    const operations = await MoneyOperationModel.findAll({ order: [['id', 'DESC']], limit: 100 });
     return {
       payosPayoutConfigured: payoutConfigured(),
       bankConfirmationConfigured: Number(process.env.BANK_EVENT_SIGNING_SECRET?.length || 0) >= 32,
       // Whether refunds to source within the owner's limits are sent without a reviewer (REFUND_TO_SOURCE_AUTO).
       automaticRefunds: automaticRefundsOn(),
-      operations: await MoneyOperationModel.findAll({ order: [['id', 'DESC']], limit: 100 }),
+      operations,
+      // Names of the accounts that asked, so the reviewer sees who is owed rather than a bare account number.
+      requesters: Object.fromEntries(
+        (
+          await UserModel.findAll({
+            where: { id: [...new Set(operations.map((row) => row.requestedBy).filter(Boolean))] },
+            attributes: ['id', 'email', 'firstName', 'lastName'],
+          })
+        ).map((user) => [
+          user.id,
+          { name: [user.lastName, user.firstName].filter(Boolean).join(' ').trim(), email: user.email },
+        ]),
+      ),
     };
   }
   async decide(id: number, actorId: number, data: Record<string, unknown>) {

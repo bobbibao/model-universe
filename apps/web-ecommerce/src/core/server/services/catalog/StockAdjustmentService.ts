@@ -32,9 +32,15 @@ const parseRequestKey = (data: Record<string, unknown>) => {
   if (!/^[a-f0-9-]{36}$/i.test(requestKey)) throw HttpError.badRequest('Invalid request key.');
   return requestKey;
 };
-const assertStock = (value: unknown, label = 'the counted quantity') => {
+const assertStock = (value: unknown, which: 'counted' | 'new' = 'counted') => {
   if (!Number.isSafeInteger(value) || (value as number) < 0 || (value as number) > MAX_STOCK)
-    throw HttpError.badRequest(`Enter ${label} as a whole number from 0 to ${MAX_STOCK}.`, undefined, 'STOCK_RANGE');
+    throw HttpError.badRequest(
+      which === 'new'
+        ? `Enter the new quantity as a whole number from 0 to ${MAX_STOCK}.`
+        : `Enter the counted quantity as a whole number from 0 to ${MAX_STOCK}.`,
+      undefined,
+      'STOCK_RANGE',
+    );
   return value as number;
 };
 
@@ -77,7 +83,7 @@ export default class StockAdjustmentService {
     const mode = data.mode as BulkStockMode;
     if (mode !== 'set' && mode !== 'add') throw HttpError.badRequest('Choose how the stock changes.');
     const value = data.value;
-    if (mode === 'set') assertStock(value, 'the new quantity');
+    if (mode === 'set') assertStock(value, 'new');
     else if (!Number.isSafeInteger(value) || value === 0 || Math.abs(value as number) > MAX_STOCK)
       throw HttpError.badRequest('Enter the change as a non-zero whole number.', undefined, 'STOCK_RANGE');
     const why = parseReason(data);
