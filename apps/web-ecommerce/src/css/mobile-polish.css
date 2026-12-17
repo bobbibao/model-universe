@@ -710,3 +710,22 @@
     content: '';
   }
 }
+
+/* Service basket text buttons ("Clear", "Choose again", "Enter it yourself", the link under each model): one line of
+   11-13px text, ~16px tall. A 44px hit area on phones, the text stays where it is. */
+@media (max-width: 640px) {
+  .mu-shell .cc-status button,
+  .mu-shell .service-condition-panel-heading button,
+  .mu-shell .service-condition-notice button,
+  .mu-shell .sb-link {
+    position: relative;
+  }
+  .mu-shell .cc-status button::after,
+  .mu-shell .service-condition-panel-heading button::after,
+  .mu-shell .service-condition-notice button::after,
+  .mu-shell .sb-link::after {
+    position: absolute;
+    inset: -14px -6px;
+    content: '';
+  }
+}
