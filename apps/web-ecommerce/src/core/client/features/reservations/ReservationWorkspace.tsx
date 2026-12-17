@@ -207,9 +207,9 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                   <div>
                     <dt className="mu-note">
                       {['cancelled', 'expired'].includes(selected.status)
-                        ? 'Tiền chờ đối soát'
+                        ? t('moneyInReview')
                         : selected.status === 'cancel_requested'
-                          ? 'Tiền đã xác nhận'
+                          ? t('moneyConfirmed')
                           : t('remaining')}
                     </dt>
                     <dd className="text-xl font-bold">
@@ -226,11 +226,11 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     <dt className="mu-note">{t('deadline')}</dt>
                     <dd>
                       {selected.status === 'cancelled'
-                        ? 'Giữ hàng đã kết thúc'
+                        ? t('holdEnded')
                         : ['fully_paid', 'PAID_IN_FULL'].includes(selected.status)
                           ? t('status.PAID_IN_FULL')
                           : ['fulfilling', 'completed'].includes(selected.status)
-                            ? 'Đã chuyển vào đơn mua'
+                            ? t('movedToOrder')
                             : selected.expiresAt
                               ? new Date(selected.expiresAt).toLocaleString(locale)
                               : t('notStarted')}
@@ -418,7 +418,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     role="status"
                     className="rounded-lg bg-amber-50 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100 p-3 text-sm"
                   >
-                    Hồ sơ đang chờ đối soát hoặc xử lý tranh chấp. Thanh toán không tự kích hoạt lại giữ hàng.
+                    {t('inReview')}
                   </p>
                 )}
                 {admin && <HoldReview id={selected.id} onUpdated={() => void open(selected.id)} />}
@@ -445,7 +445,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                 />
                 {selected.acceptedTerms && (
                   <details>
-                    <summary className="cursor-pointer text-sm font-semibold">Điều khoản đã chấp thuận</summary>
+                    <summary className="cursor-pointer text-sm font-semibold">{t('acceptedTerms')}</summary>
                     <p className="mu-note mt-2">
                       {selected.acceptedTerms.text} ·{' '}
                       {new Date(selected.acceptedTerms.acceptedAt).toLocaleString(locale)}
@@ -458,11 +458,11 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     onSubmit={(e) => void submit(e, 'dispute')}
                   >
                     <label className="mu-field">
-                      Cần hỗ trợ / tranh chấp
+                      {t('helpLabel')}
                       <textarea name="reason" required maxLength={1000} rows={2} />
                     </label>
                     <button className="mu-button" disabled={busy}>
-                      Gửi yêu cầu kiểm tra
+                      {t('helpSubmit')}
                     </button>
                   </form>
                 )}

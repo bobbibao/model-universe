@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { QRCodeSVG } from 'qrcode.react';
 import Api from '@/core/client/api/Api';
 import type { Reservation } from '@/shared/types/reservation';
@@ -14,6 +15,8 @@ interface Link {
   expiresAt: string;
 }
 export default function HoldPayment({ row, onUpdated }: { row: Reservation; onUpdated: () => void }) {
+  const t = useTranslations('reservation'),
+    locale = useLocale();
   const [link, setLink] = useState<Link | null>(null),
     [busy, setBusy] = useState(false);
   const remaining = row.totalVnd - row.paidVnd;
@@ -29,25 +32,22 @@ export default function HoldPayment({ row, onUpdated }: { row: Reservation; onUp
     return null;
   return (
     <section className="space-y-3 rounded-xl border border-slate-200 p-4">
-      <h3 className="font-bold">Chuyển cọc giữ hàng</h3>
-      <p className="mu-note">
-        Tối thiểu {formatVND(row.minimumInitialVnd, 'vi')} để kích hoạt. Ảnh giao dịch và trang chuyển hướng không xác
-        nhận tiền; nếu hết hàng, khoản nhận vào đối soát.
-      </p>
+      <h3 className="font-bold">{t('payTitle')}</h3>
+      <p className="mu-note">{t('payMinimum', { amount: formatVND(row.minimumInitialVnd, locale) })}</p>
       {link ? (
         <div className="space-y-3">
-          <strong>{formatVND(link.amountVnd, 'vi')}</strong>
-          {link.qrCode && <QRCodeSVG value={link.qrCode} size={176} title="QR cọc giữ hàng" />}
+          <strong>{formatVND(link.amountVnd, locale)}</strong>
+          {link.qrCode && <QRCodeSVG value={link.qrCode} size={176} title={t('payQrTitle')} />}
           <p className="text-sm">
             {link.accountName} · {link.accountNumber}
             <br />
-            Nội dung: {link.description}
+            {t('payContent', { text: link.description })}
           </p>
           <p className="mu-note">
-            QR có hạn đến {new Date(link.expiresAt).toLocaleString('vi-VN')}. Giữ nguyên số tiền và nội dung.
+            {t('payExpires', { time: new Date(link.expiresAt).toLocaleString(locale === 'en' ? 'en-GB' : 'vi-VN') })}
           </p>
           <a href={link.checkoutUrl} target="_blank" rel="noreferrer" className="underline">
-            Mở trang thanh toán
+            {t('payOpen')}
           </a>
         </div>
       ) : (
@@ -74,7 +74,7 @@ export default function HoldPayment({ row, onUpdated }: { row: Reservation; onUp
           }}
         >
           <label className="mu-field flex-1">
-            Số tiền chuyển (VND)
+            {t('payAmount')}
             <input
               name="amountVnd"
               type="number"
@@ -86,7 +86,7 @@ export default function HoldPayment({ row, onUpdated }: { row: Reservation; onUp
             />
           </label>
           <button className="mu-button" disabled={busy}>
-            Tạo QR thanh toán
+            {t('payCreate')}
           </button>
         </form>
       )}
@@ -105,7 +105,7 @@ export default function HoldPayment({ row, onUpdated }: { row: Reservation; onUp
           }
         }}
       >
-        Kiểm tra tiền đã nhận
+        {t('payCheck')}
       </button>
     </section>
   );
