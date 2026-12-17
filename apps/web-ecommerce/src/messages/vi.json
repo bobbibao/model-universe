@@ -3106,7 +3106,7 @@
     "notAllowed": "Không đạt",
     "simulateTitle": "Tính thử voucher trên danh mục",
     "simulateNote": "Áp mã lên từng sản phẩm còn hàng như một đơn một sản phẩm, với bảo vệ lợi nhuận.",
-    "couponId": "ID mã khuyến mãi",
+    "couponId": "Mã khuyến mãi hoặc ID",
     "simulate": "Tính thử",
     "eligibleCount": "Đủ điều kiện: {eligible}/{total} sản phẩm",
     "refusals": {

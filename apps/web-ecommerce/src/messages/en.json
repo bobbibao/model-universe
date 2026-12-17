@@ -3106,7 +3106,7 @@
     "notAllowed": "Not allowed",
     "simulateTitle": "Simulate a voucher on the catalog",
     "simulateNote": "Applies the code to every in-stock product as a single-product order, with the profit guard.",
-    "couponId": "Coupon ID",
+    "couponId": "Coupon code or ID",
     "simulate": "Simulate",
     "eligibleCount": "Eligible: {eligible}/{total} products",
     "refusals": {

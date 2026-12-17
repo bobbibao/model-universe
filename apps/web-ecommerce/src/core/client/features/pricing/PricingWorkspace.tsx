@@ -73,7 +73,7 @@ export default function PricingWorkspace() {
     const code = String(new FormData(event.currentTarget).get('couponId'));
     setBusy(true);
     try {
-      setSimulation((await Api.get(`/admin/pricing/coupons/${Number(code)}/simulate`)).data);
+      setSimulation((await Api.get(`/admin/pricing/coupons/${encodeURIComponent(code.trim())}/simulate`)).data);
     } catch {
       /* The toast explains it. */
     } finally {
@@ -167,7 +167,7 @@ export default function PricingWorkspace() {
           <p className="mu-note">{t('simulateNote')}</p>
           <label className="mu-field">
             {t('couponId')}
-            <input name="couponId" type="number" min={1} step={1} required />
+            <input name="couponId" type="text" placeholder="SALE10" required />
           </label>
           <button className="mu-button" disabled={busy}>
             {t('simulate')}

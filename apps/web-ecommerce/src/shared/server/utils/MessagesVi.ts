@@ -30,6 +30,7 @@ const PAIRS: [string, string][] = [
     'Mã yêu cầu này đã dùng cho ảnh hoặc tình trạng khác.',
   ],
   ['Catalog model not found.', 'Không tìm thấy mẫu trong danh mục.'],
+  ['No promo code has this code or ID.', 'Không có mã khuyến mãi nào có mã hoặc ID này.'],
   ['No active member account has this ID.', 'Không có tài khoản thành viên đang hoạt động với ID này.'],
   [
     'Upload at least three distinct photographs of the actual model.',
