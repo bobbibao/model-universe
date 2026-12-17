@@ -3212,6 +3212,7 @@
     "warehouse": "Kho lấy hàng (SuperAI)",
     "chooseWarehouse": "Chọn kho",
     "noWarehouses": "Chưa có kho nào trên SuperAI. Thêm kho tại trang quản lý SuperAI rồi tải lại trang này.",
+    "notSavedYet": "Chưa lưu: khách chưa xem được phí giao hàng và chưa đặt hàng giao tận nơi được cho đến khi bạn bấm “Lưu cài đặt giao hàng”.",
     "viewConfig": "Khi nhận hàng",
     "viewConfigs": {
       "1": "Cho xem hàng, không cho thử",

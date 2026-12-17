@@ -3212,6 +3212,7 @@
     "warehouse": "Pickup warehouse (SuperAI)",
     "chooseWarehouse": "Choose a warehouse",
     "noWarehouses": "No warehouse on SuperAI yet. Add one in the SuperAI portal and reload this page.",
+    "notSavedYet": "Not saved yet: customers cannot see delivery fees or order delivery until you press “Save delivery settings”.",
     "viewConfig": "On delivery",
     "viewConfigs": {
       "1": "May inspect, not try",
