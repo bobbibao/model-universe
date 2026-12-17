@@ -547,6 +547,14 @@
   .ch-quick-short {
     display: inline;
   }
+  /* Topic chips (38px) and the copy-email buttons (40px) reach the 44px tap target. */
+  .ch-topic-picker button {
+    min-height: 44px;
+  }
+  .ch-copy {
+    width: 44px;
+    height: 44px;
+  }
   .ch-quick-text small,
   .ch-quick-item > svg {
     display: none;
