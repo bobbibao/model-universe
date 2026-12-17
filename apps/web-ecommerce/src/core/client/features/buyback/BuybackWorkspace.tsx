@@ -229,11 +229,11 @@ export default function BuybackWorkspace({
           {/* User Service Navigation Tabs to eliminate vertical scrolling */}
           {!admin && (
             <div className="my-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 dark:border-strokedark">
-              <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-meta-4">
+              <div className="inline-flex rounded-xl bg-slate-100 p-1 max-[640px]:flex max-[640px]:w-full dark:bg-meta-4">
                 <button
                   type="button"
                   onClick={() => setActiveViewTab('requests')}
-                  className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${
+                  className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all max-[640px]:min-h-11 max-[640px]:flex-1 max-[640px]:justify-center ${
                     activeViewTab === 'requests'
                       ? 'bg-white text-slate-900 shadow-xs dark:bg-boxdark dark:text-white'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
@@ -254,7 +254,7 @@ export default function BuybackWorkspace({
                 <button
                   type="button"
                   onClick={() => setActiveViewTab('new_request')}
-                  className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${
+                  className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all max-[640px]:min-h-11 max-[640px]:flex-1 max-[640px]:justify-center ${
                     activeViewTab === 'new_request'
                       ? 'bg-white text-slate-900 shadow-xs dark:bg-boxdark dark:text-white'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
