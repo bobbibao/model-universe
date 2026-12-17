@@ -5169,5 +5169,20 @@
     "shopMediaLater": "Unboxing video and inspection photos will appear once the shop receives the model.",
     "pickTitle": "Choose a request to see details",
     "pickBody": "Follow its progress, inspection photos, appraisal and decision history on the right."
+  },
+  "pawnHub": {
+    "showing": "Showing {from} - {to} of {total} cases",
+    "page": "Page {page}/{pages}",
+    "pawnTag": "Pawn",
+    "limitShort": "Limit:",
+    "limit": "Limit: {amount}",
+    "awaitingQuote": "Awaiting quote",
+    "prev": "← Previous",
+    "next": "Next →",
+    "photosNote": "Real photos of the pawned item from the customer",
+    "photosBadge": "Pawned item",
+    "noPhotos": "No photos uploaded yet.",
+    "extensionCredit": "Extension credit received",
+    "creditRefund": "Credit refund"
   }
 }

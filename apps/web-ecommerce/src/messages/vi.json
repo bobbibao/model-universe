@@ -5169,5 +5169,20 @@
     "shopMediaLater": "Video mở hộp và ảnh kiểm tra sẽ có sau khi shop nhận được mô hình.",
     "pickTitle": "Chọn một yêu cầu để xem chi tiết",
     "pickBody": "Theo dõi đầy đủ tiến trình, ảnh kiểm hàng, thẩm định và lịch sử quyết định bên tay phải."
+  },
+  "pawnHub": {
+    "showing": "Hiển thị {from} - {to} / {total} hồ sơ",
+    "page": "Trang {page}/{pages}",
+    "pawnTag": "Cầm cố",
+    "limitShort": "Hạn mức:",
+    "limit": "Hạn mức: {amount}",
+    "awaitingQuote": "Chờ định giá",
+    "prev": "← Trước",
+    "next": "Sau →",
+    "photosNote": "Ảnh chụp thực tế tài sản cầm cố từ khách hàng",
+    "photosBadge": "Tài sản cầm cố",
+    "noPhotos": "Chưa có ảnh bằng chứng nào được tải lên.",
+    "extensionCredit": "Credit gia hạn đã nhận",
+    "creditRefund": "Hoàn credit dư"
   }
 }
