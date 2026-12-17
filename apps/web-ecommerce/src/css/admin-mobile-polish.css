@@ -137,3 +137,19 @@
     min-height: 44px;
   }
 }
+
+/* Marketing post composer, chosen photos on phones (read in code at 360/390px): each 98px photo's remove "×" was a
+   25px circle and the "←" / "→" order buttons under it 28×26px. Give the "×" an invisible 44px hit area that grows
+   down and to the left, inside the photo (the photo clips anything outside it), and make the order buttons 40×44px so
+   both still fit in the 98px column with the position number between them. */
+@media (max-width: 640px) {
+  .mk-selected-photo.mk-selected-photo > button::after {
+    content: '';
+    position: absolute;
+    inset: -4px -4px -15px -15px;
+  }
+  .mk-image-reorder.mk-image-reorder button {
+    min-width: 40px;
+    min-height: 44px;
+  }
+}
