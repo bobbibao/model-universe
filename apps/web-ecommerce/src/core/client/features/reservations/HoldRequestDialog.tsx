@@ -245,6 +245,11 @@ export default function HoldRequestDialog({
                     placeholder={t('couponPlaceholder')}
                     aria-label={t('couponPlaceholder')}
                     maxLength={100}
+                    autoCapitalize="characters"
+                    autoComplete="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    enterKeyHint="go"
                     autoFocus
                     onChange={(event) => setCoupon(event.target.value)}
                     onKeyDown={(event) => {
