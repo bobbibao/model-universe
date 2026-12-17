@@ -558,3 +558,23 @@
     min-height: 44px;
   }
 }
+
+/* Voucher picker sheet and cart voucher rows: the "apply code" and "claim monthly voucher" buttons were ~30px, the
+   "Terms" toggle on each ticket ~20px, and the cart rows 42px. Phones get 44px targets. */
+@media (max-width: 640px) {
+  .voucher-row {
+    min-height: 48px;
+  }
+  .picker-code button,
+  .picker-monthly button {
+    min-height: 40px;
+  }
+  .picker-monthly button {
+    min-height: 44px;
+  }
+  .pick-terms-toggle::after {
+    position: absolute;
+    inset: -10px -4px;
+    content: '';
+  }
+}
