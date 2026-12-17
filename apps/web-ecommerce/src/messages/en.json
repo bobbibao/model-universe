@@ -301,6 +301,7 @@
     "remaining": "Remaining balance",
     "deadline": "Hold deadline",
     "notStarted": "Starts after payment confirmation",
+    "customer": "Customer",
     "order": "View order",
     "action": "Record an operation",
     "payment": "Confirm payment",

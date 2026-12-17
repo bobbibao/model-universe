@@ -202,6 +202,12 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     #{selected.id} · {t(`status.${selected.status}`)}
                   </p>
                   <h2 className="text-2xl font-bold">{selected.productName}</h2>
+                  {admin && selected.customer && (
+                    <p className="mu-note">
+                      {t('customer')}: {selected.customer.name} · {selected.customer.email}
+                      {selected.customer.phone ? ` · ${selected.customer.phone}` : ''}
+                    </p>
+                  )}
                 </div>
                 <dl className="grid grid-cols-2 gap-3">
                   <div>
