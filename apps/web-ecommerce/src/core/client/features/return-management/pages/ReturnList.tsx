@@ -84,6 +84,7 @@ const ReturnList = () => {
         actions={
           <select
             className={`${inputClassName} !py-2 sm:w-44`}
+            aria-label={common('status')}
             value={status}
             onChange={(event) => {
               setStatus(event.target.value as ReturnListParams['status']);

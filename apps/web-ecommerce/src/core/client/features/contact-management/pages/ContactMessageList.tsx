@@ -106,6 +106,7 @@ const ContactMessageList = () => {
             />
             <select
               className={`${inputClassName} !py-2 sm:w-40`}
+              aria-label="Trạng thái"
               value={status}
               onChange={(event) => {
                 setStatus(event.target.value as ContactMessageStatus | '');

@@ -131,6 +131,7 @@ const SupplierList = () => {
             />
             <select
               className={`${inputClassName} !py-2 sm:w-44`}
+              aria-label="Trạng thái"
               value={status}
               onChange={(event) => {
                 setStatus(event.target.value as SupplierListParams['status']);
