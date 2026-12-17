@@ -919,3 +919,26 @@
     min-height: 44px;
   }
 }
+
+/* Date and time picker on phones (read in code at 360/390px): the day cells were 32px tall, the time slots 32px, the
+   month arrows 30×34px, the footer buttons 38px and the calendar icon in the field 34px. Bring each to 44px. The month
+   arrows and day cells stay inside the 336px popover at 360px; the day grid grows by about 70px and the popover already
+   scrolls. Doubled classes beat calendar.css, which loads after this file. */
+@media (max-width: 640px) {
+  .dt-calendar .dt-calendar-days.dt-calendar-days button {
+    min-height: 44px;
+  }
+  .dt-calendar .dt-calendar-slots.dt-calendar-slots button,
+  .dt-calendar .dt-calendar-footer.dt-calendar-footer button {
+    min-height: 44px;
+  }
+  .dt-calendar .dt-calendar-head.dt-calendar-head > button {
+    width: 44px;
+    height: 44px;
+  }
+  .dt-input-control > .dt-open.dt-open::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+  }
+}
