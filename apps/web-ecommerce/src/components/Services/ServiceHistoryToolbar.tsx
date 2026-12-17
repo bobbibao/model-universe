@@ -55,13 +55,13 @@ export default function ServiceHistoryToolbar({
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={placeholder ?? t('search')}
-          className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-8 text-xs font-medium text-slate-800 placeholder-slate-400 shadow-2xs transition-all focus:border-slate-800 focus:bg-white focus:ring-2 focus:ring-slate-800/20 focus:outline-none dark:border-strokedark dark:bg-boxdark dark:text-white"
+          className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-8 max-[640px]:pr-11 text-xs font-medium text-slate-800 placeholder-slate-400 shadow-2xs transition-all focus:border-slate-800 focus:bg-white focus:ring-2 focus:ring-slate-800/20 focus:outline-none dark:border-strokedark dark:bg-boxdark dark:text-white"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => onSearchChange('')}
-            className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+            className="absolute inset-y-0 right-0 flex items-center pr-3 max-[640px]:w-11 max-[640px]:justify-center max-[640px]:pr-0 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
             aria-label={t('clear')}
           >
             ✕
@@ -70,7 +70,7 @@ export default function ServiceHistoryToolbar({
       </div>
 
       {/* Filter Tabs / Pills with Solid High Contrast & Bulletproof Inline Styles */}
-      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+      <div className="flex flex-wrap items-center gap-1.5 text-xs max-[640px]:flex-nowrap max-[640px]:overflow-x-auto max-[640px]:pb-1 max-[640px]:[scrollbar-width:none]">
         {tabs.map((tab) => {
           const isSelected = selectedTab === tab.key;
 
@@ -113,7 +113,7 @@ export default function ServiceHistoryToolbar({
               type="button"
               onClick={() => onSelectTab(tab.key)}
               style={pillStyle}
-              className={`toolbar-tab inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold shadow-2xs transition-all duration-150 hover:opacity-95 ${
+              className={`toolbar-tab inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1.5 max-[640px]:min-h-11 text-xs font-semibold shadow-2xs transition-all duration-150 hover:opacity-95 ${
                 isSelected ? 'is-active ring-1 ring-slate-900/10' : tab.alert ? 'is-alert' : ''
               }`}
             >
