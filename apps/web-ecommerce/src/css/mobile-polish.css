@@ -967,3 +967,31 @@
     height: 44px;
   }
 }
+
+/* Shop filter panel on phones (read in code at 360/390px; the panel was opened on the live shop page at 500px): the
+   grade chips were 36px tall in 11px text, the filter fields 40px, the price fields 11px text, the "Chọn tất cả / Bỏ
+   chọn" buttons of the multi-select 36px and the search field's clear button 34px. Bring them to 44px with 12–13px
+   text; the two-column filter grid keeps its widths. */
+@media (max-width: 640px) {
+  .catalog-sidebar .catalog-grade-pills.catalog-grade-pills span {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 12px;
+  }
+  .catalog-sidebar .catalog-filter-grid.catalog-filter-grid .mu-input {
+    min-height: 44px;
+  }
+  .catalog-sidebar .catalog-price-inputs.catalog-price-inputs input {
+    min-height: 44px;
+    font-size: 13px;
+  }
+  .filter-multi-footer.filter-multi-footer button {
+    min-height: 44px;
+  }
+  .catalog-toolbar .catalog-search-input button::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+  }
+}
