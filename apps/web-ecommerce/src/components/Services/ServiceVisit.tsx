@@ -1,14 +1,15 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import AdminIcon from '@/components/Admin/AdminIcon';
 import ContactIcon from '@/components/Contact/ContactIcon';
-import { CONTACT } from '@/shared/contact-channels';
+import { addressLine, CONTACT } from '@/shared/contact-channels';
 
 // Where to bring a kit, on one card: the showroom's address (a link to the map), its hours and phone, and the three
 // ways there (directions, a message on Zalo, a call).
 export default function ServiceVisit() {
   const g = useTranslations('serviceGuide');
+  const locale = useLocale();
   return (
     <section className="svc-visit" aria-labelledby="svc-visit-title">
       <span className="svc-visit-icon" aria-hidden="true">
@@ -17,7 +18,7 @@ export default function ServiceVisit() {
       <div className="svc-visit-copy">
         <h2 id="svc-visit-title">{g('visitTitle')}</h2>
         <a className="svc-visit-address" href={CONTACT.mapsUrl} target="_blank" rel="noopener noreferrer">
-          {CONTACT.addressLine}
+          {addressLine(locale)}
         </a>
         <dl className="svc-visit-facts">
           <div>

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { FormEvent, useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from '@/i18n/navigation';
 import TextField, { inputClassName } from '@/components/FormElements/TextField';
 import SuccessSignal from '@/components/SuccessSignal';
@@ -11,7 +11,7 @@ import { isShopOpen } from '@/components/Contact/openingHours';
 import ContactApi from '@/core/client/api/Contact';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import { showToast } from '@/shared/client/utils/toast';
-import { CONTACT } from '@/shared/contact-channels';
+import { addressLine, CONTACT } from '@/shared/contact-channels';
 import type { ContactMessageInput } from '@/shared/types/contact';
 import '@/components/Contact/contact.css';
 
@@ -28,6 +28,7 @@ const external = { target: '_blank', rel: 'noopener noreferrer' } as const;
 
 const Contact = () => {
   const t = useTranslations('studioContent');
+  const locale = useLocale();
   const c = useTranslations('contactHub');
   const { user } = useCurrentUser();
   const [form, setForm] = useState<ContactMessageInput>(emptyForm);
@@ -242,7 +243,7 @@ const Contact = () => {
           <section className="ch-visit" aria-labelledby="contact-showroom">
             <h2 id="contact-showroom">{c('showroomTitle')}</h2>
             <a className="ch-visit-address" href={CONTACT.mapsUrl} {...external}>
-              {CONTACT.addressLine}
+              {addressLine(locale)}
             </a>
             <p className="ch-visit-hours">
               <ContactIcon name="clock" size={16} />

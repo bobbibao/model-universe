@@ -19,9 +19,14 @@ export const CONTACT = {
   locality: 'An Hội Đông, Gò Vấp',
   region: 'Thành phố Hồ Chí Minh',
   addressLine: '730/126 Lê Đức Thọ, An Hội Đông (Gò Vấp), TP. Hồ Chí Minh',
+  // The same address for /en: the street keeps its Vietnamese name, the city reads as it does in English.
+  addressLineEn: '730/126 Lê Đức Thọ, An Hội Đông (Gò Vấp), Ho Chi Minh City',
   mapsUrl: 'https://maps.google.com/?q=730/126+Le+Duc+Tho+An+Hoi+Dong+Go+Vap+Ho+Chi+Minh',
   hours: '08:00 – 22:00',
 } as const;
 
 // Messenger opens the conversation with this text typed in (m.me supports ?text=).
 export const messengerWithText = (text: string) => `${CONTACT.messenger}?text=${encodeURIComponent(text)}`;
+
+// The showroom address in the page's language.
+export const addressLine = (locale: string) => (locale === 'en' ? CONTACT.addressLineEn : CONTACT.addressLine);
