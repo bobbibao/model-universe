@@ -49,7 +49,7 @@
     "account": "Account",
     "cart": "Bag",
     "home": "Home",
-    "bagCount": "{count} items",
+    "bagCount": "{count, plural, one {# item} other {# items}}",
     "subtotal": "Subtotal",
     "viewBag": "View bag",
     "compare": "Compare kits",
@@ -127,7 +127,7 @@
     "refineHint": "Condition, scale & budget",
     "instantFilterHint": "Results update automatically as you change filters.",
     "loadFailed": "The collection could not load. Please try again.",
-    "results": "{count} models",
+    "results": "{count, plural, one {# model} other {# models}}",
     "details": "Model dossier",
     "assembly": "Assembly",
     "box": "Box condition",
@@ -796,7 +796,7 @@
       "guest": "Sign in for the member price: save {amount}",
       "other": "Choose your member code to save {amount}"
     },
-    "mobileTotal": "Total ({count} items)",
+    "mobileTotal": "Total ({count, plural, one {# item} other {# items}})",
     "savedShort": "Saved {percent}%"
   },
   "loyalty": {
@@ -3740,7 +3740,7 @@
     "todayTitle": "To do today",
     "checkedInStreak": "Checked in · {streak}-day streak",
     "wheelReady": "You have 1 spin left today",
-    "openVouchers": "{count} vouchers waiting to be saved",
+    "openVouchers": "{count, plural, one {# voucher} other {# vouchers}} waiting to be saved",
     "points": "points",
     "joinTitle": "Sign in for offers",
     "joinText": "Save vouchers, check in, spin and earn points on every order.",
@@ -4346,7 +4346,7 @@
     "even": "Even",
     "youPay": "you pay the shop",
     "shopPays": "the shop pays you",
-    "count": "{count} models",
+    "count": "{count, plural, one {# model} other {# models}}",
     "quotedCount": "{count} quoted by the shop",
     "chooseItem": "Choose the item you want to continue.",
     "help": "Need advice before sending?",
@@ -4355,7 +4355,7 @@
     "agree": "I confirm the information is true and agree to the shop inspecting the units and sending the official price.",
     "terms": "Read the terms",
     "sending": "Sending…",
-    "send": "Send {count} models"
+    "send": "Send {count, plural, one {# model} other {# models}}"
   },
   "smartRecs": {
     "tabLabels": {
@@ -4729,13 +4729,13 @@
     "subtitle": "Pay a deposit and the shop keeps this kit for you.",
     "quantity": "Quantity {count}",
     "minimum": "Minimum deposit",
-    "holdFor": "Held {days} days",
+    "holdFor": "Held {days, plural, one {# day} other {# days}}",
     "merchandise": "Merchandise",
     "discount": "Discount",
     "total": "Deposit basis",
     "bandsTitle": "A larger deposit holds it longer",
     "bandFrom": "From {percent}%",
-    "days": "{days} days",
+    "days": "{days, plural, one {# day} other {# days}}",
     "paidInFull": "Paid in full, awaiting delivery",
     "note": "The deposit counts toward the order when you collect the kit. The kit is set aside for you as soon as the deposit is confirmed.",
     "couponToggle": "Have a discount code?",

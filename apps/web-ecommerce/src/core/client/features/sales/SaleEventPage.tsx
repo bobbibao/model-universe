@@ -108,7 +108,7 @@ export default function SaleEventPage({ id }: { id: number }) {
               : 'Tất cả mô hình trong sự kiện'}
         </h2>
         <span>
-          {event.products.length} {en ? 'models' : 'mô hình'}
+          {event.products.length} {en ? (event.products.length === 1 ? 'model' : 'models') : 'mô hình'}
         </span>
       </div>
       {event.products.length ? (
