@@ -197,3 +197,15 @@
 .product-review-text {
   overflow-wrap: anywhere;
 }
+
+/* Dialogs on phones: the rule that trims their 24px side padding to 18px was written as ".admin-workspace
+   .admin-modal", but dialogs are rendered at the page root (outside .admin-workspace), so it never applied and phone
+   dialogs kept 24px on each side. Match the dialog where it actually lives. */
+@media (max-width: 640px) {
+  .admin-modal-overlay .admin-modal > div {
+    padding-inline: 18px;
+  }
+  .admin-modal-overlay {
+    padding-inline: 12px;
+  }
+}
