@@ -153,3 +153,17 @@
     min-height: 44px;
   }
 }
+
+/* Customer analytics directory and partner directory on phones (read in code at 360/390px): the directory's filter
+   chips kept their own 32px height (their rule outranked the chip fix above) and its search field was 36px; the
+   partner details dialog's "×" was 38px. Bring them to 44px. */
+@media (max-width: 640px) {
+  .ana-directory-tools .ana-chips.ana-chips button,
+  .ana-search.ana-search {
+    height: 44px;
+  }
+  .partner-admin-icon-button.partner-admin-icon-button {
+    width: 44px;
+    height: 44px;
+  }
+}
