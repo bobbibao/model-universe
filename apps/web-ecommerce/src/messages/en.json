@@ -4646,7 +4646,10 @@
     "paymentTransfer": "Bank transfer",
     "paymentCod": "Cash on delivery",
     "footerAddress": "Showroom: {address}",
-    "backToTop": "Back to top"
+    "backToTop": "Back to top",
+    "quickShortCall": "Call",
+    "quickShortZalo": "Zalo",
+    "quickShortMessenger": "Messenger"
   },
   "serviceGuide": {
     "visitTitle": "Bring your kit to the showroom",

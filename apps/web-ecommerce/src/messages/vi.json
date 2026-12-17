@@ -4646,7 +4646,10 @@
     "paymentTransfer": "Chuyển khoản",
     "paymentCod": "COD",
     "footerAddress": "Showroom: {address}",
-    "backToTop": "Lên đầu trang"
+    "backToTop": "Lên đầu trang",
+    "quickShortCall": "Gọi ngay",
+    "quickShortZalo": "Zalo",
+    "quickShortMessenger": "Messenger"
   },
   "serviceGuide": {
     "visitTitle": "Mang mô hình tới showroom",

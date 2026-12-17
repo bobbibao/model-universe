@@ -142,6 +142,10 @@
   transform: translateX(3px);
 }
 
+.ch-quick-short {
+  display: none;
+}
+
 /* "What do you need help with?" */
 .ch-topics {
   margin-top: 80px;
@@ -535,6 +539,13 @@
   }
   .ch-quick-text strong {
     font-size: 14px;
+  }
+  /* Under the icon a short name is enough ("Call", "Zalo", "Messenger"), so each stays on one line at 360px. */
+  .ch-quick-long {
+    display: none;
+  }
+  .ch-quick-short {
+    display: inline;
   }
   .ch-quick-text small,
   .ch-quick-item > svg {

@@ -96,6 +96,7 @@ const Contact = () => {
       href: CONTACT.tel,
       icon: <ContactIcon name="phone" size={20} />,
       title: c('callHotline'),
+      short: c('quickShortCall'),
       note: CONTACT.phoneDisplay,
     },
     {
@@ -103,6 +104,7 @@ const Contact = () => {
       href: CONTACT.zalo,
       icon: <ContactIcon name="zalo" size={44} />,
       title: c('chatZalo'),
+      short: c('quickShortZalo'),
       note: c('fastestReply'),
       external: true,
     },
@@ -111,6 +113,7 @@ const Contact = () => {
       href: CONTACT.messenger,
       icon: <ContactIcon name="messenger" size={44} />,
       title: c('chatMessenger'),
+      short: c('quickShortMessenger'),
       note: 'Model Universe',
       external: true,
     },
@@ -167,7 +170,10 @@ const Contact = () => {
                   {item.icon}
                 </span>
                 <span className="ch-quick-text">
-                  <strong>{item.title}</strong>
+                  <strong>
+                    <span className="ch-quick-long">{item.title}</span>
+                    <span className="ch-quick-short">{item.short}</span>
+                  </strong>
                   <small>{item.note}</small>
                 </span>
                 <AdminIcon name="arrow" size={18} />
