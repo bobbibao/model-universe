@@ -389,3 +389,12 @@
     height: 56px;
   }
 }
+
+/* Store pagination (seen live on /en/cua-hang at 500px): the page buttons are 38 by 40px, below the 44px tap
+   target, and on phones only the pages next to the current one are shown, so the dock has room for bigger ones. */
+@media (max-width: 640px) {
+  .mu-shell .store-pagination-dock button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
