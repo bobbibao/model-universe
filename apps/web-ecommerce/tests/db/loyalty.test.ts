@@ -415,4 +415,9 @@ describe('member transactions on disposable PostgreSQL', () => {
     expect((await loyalty.pending(userId, after)).some((pending) => pending.orderId === order.id)).toBe(false);
     expect(await loyalty.creditMatured(after)).toEqual({ orders: 0, points: 0 });
   }, 300000);
+  it('tells the admin when a points adjustment names no member account', async () => {
+    await expect(
+      loyalty.adjust(adminId, { userId: 2147483647, pointsDelta: 5, reason: 'Typo check', requestKey: 'adjust-typo-check' }),
+    ).rejects.toMatchObject({ statusCode: 400, message: 'No active member account has this ID.' });
+  });
 });

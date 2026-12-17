@@ -862,6 +862,9 @@ export default class LoyaltyService {
     return DatabaseProvider.getInstance().transaction(async (transaction) => {
       await this.admin(actorUserId, transaction);
       const policy = await this.policies.approved('loyalty', transaction);
+      // A mistyped ID is the admin's typo, not a missing permission: say so.
+      if (!(await UserModel.findByPk(userId, { transaction }))?.isActive)
+        throw HttpError.badRequest('No active member account has this ID.');
       await this.member(userId, transaction);
       const existing = await LoyaltyLedgerModel.findOne({ where: { sourceReference }, transaction });
       if (existing) {
