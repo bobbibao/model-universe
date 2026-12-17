@@ -98,3 +98,38 @@
     padding: 16px;
   }
 }
+
+/* More admin controls under 44px on phones (found by a scan of the admin stylesheets and read in code at 360/390px):
+   the product list's paging buttons stayed 30px because its own rule outranked the paging fix above, the finance
+   dialog's "×" was 32px, the dashboard's attention shortcuts, the analytics chips and range buttons and the product
+   bulk-action buttons 36px, the lists' create buttons 36px, the marketing filter chips 32px and the marketing suggestion
+   popover's "×" 30px. Bring each to 44px; the popover "×" keeps its look and gets a 44px hit area. */
+@media (max-width: 640px) {
+  .catalog-workspace .admin-table-pagination.admin-table-pagination button,
+  .product-bulk-toolbar.product-bulk-toolbar button,
+  .product-bulk-primary.product-bulk-primary,
+  .catalog-create-button.catalog-create-button,
+  .mk-filter-chips.mk-filter-chips button {
+    min-height: 44px;
+  }
+  .finance-dialog > header > button.finance-dialog-close-btn,
+  .finance-dialog-close-btn.finance-dialog-close-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .attention-actions.attention-actions a,
+  .ana-ghost.ana-ghost,
+  .ana-chips.ana-chips button,
+  .ana-custom.ana-custom button,
+  .ana-segment.ana-segment button {
+    height: 44px;
+  }
+  .mk-icon-button.mk-icon-button {
+    position: relative;
+  }
+  .mk-icon-button.mk-icon-button::after {
+    content: '';
+    position: absolute;
+    inset: -7px;
+  }
+}
