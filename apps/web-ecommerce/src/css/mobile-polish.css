@@ -657,3 +657,24 @@
     padding-inline: 14px;
   }
 }
+
+/* Shop: the applied filter chips (36px) wrapped onto two or three rows above the products when several filters were
+   on. On phones they become one swipeable row of 40px chips, with "Clear filters" at its end. */
+@media (max-width: 640px) {
+  .catalog-applied {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .catalog-applied::-webkit-scrollbar {
+    display: none;
+  }
+  .catalog-applied button {
+    flex: none;
+    min-height: 40px;
+    white-space: nowrap;
+    max-width: none;
+    overflow-wrap: normal;
+  }
+}
