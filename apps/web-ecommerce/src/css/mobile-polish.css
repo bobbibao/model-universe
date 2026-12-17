@@ -942,3 +942,11 @@
     inset: -5px;
   }
 }
+
+/* Product tile buttons on phones (read in code at 360/390px): "Thêm vào giỏ", "Báo khi có hàng" and "Chọn mẫu" were
+   40px tall in the store shell (36–38px outside it). Give them a 44px row; the two-column grid keeps its widths. */
+@media (max-width: 640px) {
+  .mu-shell .product-tile .product-tile-footer :is(.product-tile-cart-btn, .product-tile-action, .product-tile-alert-btn) {
+    min-height: 44px;
+  }
+}
