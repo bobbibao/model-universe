@@ -81,9 +81,31 @@ export default function HoldRequestDialog({
     [productId, quantity],
   );
 
+  // Start from the best discount code the customer already holds (usually their member code), as the cart does, so the
+  // deposit is worked out on the price the product page shows. Without one, or if the lookup fails, quote the plain price.
   useEffect(() => {
-    void preview('');
-  }, [preview]);
+    let live = true;
+    (async () => {
+      let best = '';
+      try {
+        const evaluation = await Api.post(
+          '/vouchers/evaluate',
+          { items: [{ productId, quantity }], shippingFeeVnd: 0, codes: [] },
+          { silent: true },
+        );
+        const option = evaluation.data?.best as { code?: string; benefitType?: string; eligible?: boolean } | null;
+        if (option?.code && option.benefitType === 'discount' && option.eligible) best = option.code;
+      } catch {
+        /* Optional: the plain price is quoted instead. */
+      }
+      if (!live) return;
+      setCoupon(best);
+      await preview(best);
+    })();
+    return () => {
+      live = false;
+    };
+  }, [preview, productId, quantity]);
 
   const applyCoupon = () => {
     key.current = null;
@@ -260,7 +282,7 @@ export default function HoldRequestDialog({
                 </div>
               ) : (
                 <button type="button" className="hold-link" onClick={() => setCouponOpen(true)}>
-                  {t('couponToggle')}
+                  {coupon && quote.discountVnd > 0 ? t('couponApplied', { code: coupon }) : t('couponToggle')}
                 </button>
               )}
             </div>

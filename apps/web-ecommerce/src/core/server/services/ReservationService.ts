@@ -55,6 +55,14 @@ const expired = (row: ReservationModel, now = new Date()): boolean =>
   now >= row.expiresAt &&
   ['holding', 'delivery_requested', 'expired', 'cancel_requested'].includes(row.status);
 
+// Who a hold belongs to, for staff: name (or email when the profile has none), email and phone.
+const customerOf = (user: UserModel) => ({
+  id: user.id,
+  name: `${user.lastName ?? ''} ${user.firstName ?? ''}`.trim() || user.email,
+  email: user.email,
+  phone: user.phone || null,
+});
+
 export default class ReservationService {
   private policies = new CommercePolicyService();
   private orders = new OrderService();
@@ -105,7 +113,17 @@ export default class ReservationService {
       order: [['id', 'DESC']],
       limit: 100,
     });
-    return rows.map((row) => this.view(row));
+    if (userId !== undefined) return rows.map((row) => this.view(row));
+    // Staff see whose hold each row is.
+    const users = await UserModel.findAll({
+      where: { id: [...new Set(rows.map((row) => row.userId))] },
+      attributes: ['id', 'firstName', 'lastName', 'email', 'phone'],
+    });
+    const byId = new Map(users.map((user) => [user.id, user]));
+    return rows.map((row) => {
+      const user = byId.get(row.userId);
+      return { ...this.view(row), customer: user ? customerOf(user) : null };
+    });
   }
   async detail(id: number, userId?: number) {
     integer(id, 'reservation');
@@ -129,8 +147,13 @@ export default class ReservationService {
     const forfeitedVnd = payments
       .filter((payment) => payment.kind === 'forfeit')
       .reduce((sum, payment) => sum + payment.amountVnd, 0);
+    const customer =
+      userId === undefined
+        ? await UserModel.findByPk(row.userId, { attributes: ['id', 'firstName', 'lastName', 'email', 'phone'] })
+        : null;
     return {
       ...this.view(row),
+      ...(userId === undefined ? { customer: customer ? customerOf(customer) : null } : {}),
       payments,
       events,
       evidence,

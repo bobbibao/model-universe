@@ -2439,6 +2439,14 @@
       "partner": "List your own kits on Model Universe once the shop verifies your profile.",
       "trade": "Swap a kit you own for one the shop sells and settle the difference either way."
     },
+    "serviceSummaryAdmin": {
+      "reserve": "Confirm deposits, set stock aside for the customer, extend or cancel holds and settle deposits.",
+      "sell": "Send preliminary offers, receive and inspect customers' kits, agree the final price and pay out.",
+      "pawn": "Quote pawn terms, disburse, seal and store kits, and handle redemption or overdue loans.",
+      "loyalty": "Follow customers' points, member tiers and point vouchers.",
+      "partner": "Verify partner profiles, review listings and watch their limits.",
+      "trade": "Value the kits customers trade in, settle the difference and exchange both kits."
+    },
     "serviceTerms": "Terms and conditions",
     "emptyTitle": "Ready for your next chapter?",
     "actualPhotos": "Actual product photographs",
@@ -4685,6 +4693,7 @@
     "paidInFull": "Paid in full, awaiting delivery",
     "note": "The deposit counts toward the order when you collect the kit. The kit is set aside for you as soon as the deposit is confirmed.",
     "couponToggle": "Have a discount code?",
+    "couponApplied": "Using code {code} · Change",
     "couponPlaceholder": "Enter a discount code",
     "couponApply": "Apply",
     "couponApplying": "Checking",

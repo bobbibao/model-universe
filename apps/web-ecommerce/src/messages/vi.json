@@ -2439,6 +2439,14 @@
       "partner": "Đăng bán mô hình của bạn trên Model Universe sau khi shop xác minh hồ sơ.",
       "trade": "Đổi mô hình bạn có lấy mẫu shop đang bán, bù hoặc nhận lại phần chênh lệch."
     },
+    "serviceSummaryAdmin": {
+      "reserve": "Xác nhận tiền cọc, giữ tồn kho cho khách, gia hạn hoặc hủy và xử lý tiền cọc.",
+      "sell": "Báo giá sơ bộ, nhận và kiểm định mô hình khách gửi, chốt giá cuối và chi trả.",
+      "pawn": "Báo điều khoản cầm cố, giải ngân, niêm phong lưu kho và xử lý chuộc hoặc quá hạn.",
+      "loyalty": "Theo dõi điểm, hạng thành viên và voucher đổi điểm của khách.",
+      "partner": "Xác minh hồ sơ đối tác, duyệt hàng đăng bán và theo dõi hạn mức.",
+      "trade": "Định giá mô hình khách đổi, chốt chênh lệch và giao nhận hai chiều."
+    },
     "serviceTerms": "Điều kiện và lưu ý",
     "emptyTitle": "Sẵn sàng cho hành trình mới?",
     "actualPhotos": "Ảnh chụp sản phẩm thực tế",
@@ -4685,6 +4693,7 @@
     "paidInFull": "Trả đủ, chờ giao",
     "note": "Cọc được trừ vào tổng đơn khi nhận hàng. Mẫu được giữ riêng cho bạn ngay khi tiền cọc được xác nhận.",
     "couponToggle": "Có mã ưu đãi?",
+    "couponApplied": "Đang dùng mã {code} · Đổi mã",
     "couponPlaceholder": "Nhập mã ưu đãi",
     "couponApply": "Áp dụng",
     "couponApplying": "Đang tính",

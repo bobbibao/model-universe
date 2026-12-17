@@ -181,7 +181,8 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                   className={`mu-panel flex w-full gap-4 p-4 text-left ${selected?.id === row.id ? 'ring-2 ring-cyan-500' : ''}`}
                 >
                   <div className="relative h-20 w-20 shrink-0">
-                    <ProductImage src={row.imageUrl} alt={row.productName} sizes="80px" className="object-contain" />
+                    {/* The name is the heading next to it; the photo adds nothing to the button's name. */}
+                    <ProductImage src={row.imageUrl} alt="" sizes="80px" className="object-contain" />
                   </div>
                   <div>
                     <span className="mu-eyebrow">
@@ -191,6 +192,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     <p className="mu-note">
                       {t('paid')}: {money(row.paidVnd)} / {money(row.totalVnd)}
                     </p>
+                    {admin && row.customer && <p className="mu-note">Khách: {row.customer.name}</p>}
                   </div>
                 </button>
               ))}
@@ -202,6 +204,22 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     #{selected.id} · {t(`status.${selected.status}`)}
                   </p>
                   <h2 className="text-2xl font-bold">{selected.productName}</h2>
+                  {admin && selected.customer && (
+                    <p className="mt-1 flex flex-wrap gap-x-2 text-sm text-slate-600 dark:text-slate-300">
+                      <span>Khách:</span>
+                      <Link className="font-semibold underline" href={`/admin/customers/${selected.customer.id}`}>
+                        {selected.customer.name}
+                      </Link>
+                      {selected.customer.phone && (
+                        <a className="underline" href={`tel:${selected.customer.phone}`}>
+                          {selected.customer.phone}
+                        </a>
+                      )}
+                      <a className="break-all underline" href={`mailto:${selected.customer.email}`}>
+                        {selected.customer.email}
+                      </a>
+                    </p>
+                  )}
                 </div>
                 <dl className="grid grid-cols-2 gap-3">
                   <div>
@@ -380,7 +398,17 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                               name={key}
                               required={key !== 'note'}
                               maxLength={key === 'note' ? 500 : 255}
-                              autoComplete={key === 'phone' ? 'tel' : undefined}
+                              // The account's own name and phone to start from; the customer can change them.
+                              defaultValue={
+                                key === 'recipientName'
+                                  ? [user?.lastName, user?.firstName].filter(Boolean).join(' ')
+                                  : key === 'phone'
+                                    ? (user?.phone ?? '')
+                                    : undefined
+                              }
+                              autoComplete={
+                                key === 'phone' ? 'tel' : key === 'recipientName' ? 'name' : key === 'address' ? 'street-address' : undefined
+                              }
                             />
                           </label>
                         ))}

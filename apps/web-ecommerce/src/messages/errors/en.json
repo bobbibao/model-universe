@@ -5,6 +5,8 @@
   "BULK_PRODUCT_CONDITION_INVALID": "Some SKUs do not meet the selected condition requirements. No products were changed; review the listed items.",
   "BULK_PRODUCT_CHANGED": "Products or related records changed or are not eligible. This batch was not updated; reload and select again.",
   "FORBIDDEN": "You do not have permission to perform this action.",
+  "FINANCE_SCOPE_REQUIRED": "This step needs the Finance permission. The shop owner grants it under Finance → Refund approvals → Finance / Compliance access.",
+  "COMPLIANCE_SCOPE_REQUIRED": "This step needs the Compliance permission. The shop owner grants it under Finance → Refund approvals → Finance / Compliance access.",
   "CORRECTION_REASON": "A live waybill follows the carrier; a manual correction must say why.",
   "ORDER_NOT_IN_PROGRESS": "The order is cancelled or completed: it has no appointment or handover any more.",
   "STATUS_AUTOMATIC": "This order's status updates by itself: courier orders follow the carrier, showroom orders the recorded handover.",

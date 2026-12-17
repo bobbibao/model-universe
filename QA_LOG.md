@@ -100,3 +100,20 @@ Cần Bobby quyết (ghi thêm):
 - Shop chuyển tiền thu mua cho khách nhưng web không có chỗ để khách nhập tài khoản nhận tiền; nhân viên phải hỏi riêng. Có muốn thêm ô "tài khoản nhận tiền" không?
 - Trang khách thu mua hiện "Tiền lời của shop (B) 17% × S". Code ghi rõ là cố ý, nhưng nên xác nhận có muốn khách thấy lời của shop không.
 - Khi chính sách thu mua chưa được duyệt, admin vẫn báo giá được, nhưng khách bị chặn ở bước gửi hàng. Có thể chặn hoặc cảnh báo sớm từ phía admin.
+
+## Round 2c — 2026-12-17 (giữ hàng / đặt cọc, hai phía)
+
+Tested end to end on the local demo (port 6050): admin xác minh quyền sở hữu mẫu → khách mở trang sản phẩm, bấm "Đặt cọc giữ hàng", đồng ý điều khoản, tạo yêu cầu → admin ghi nhận tiền cọc 20% → hàng chuyển "Đang giữ" 10 ngày → khách gửi yêu cầu nhận hàng → admin xác nhận xuất hàng → đơn mua tạo đúng 300.000 ₫, đã cọc 60.000 ₫, COD 240.000 ₫, có mã thành viên. Approved the hold policy through /admin/commerce/policies (local data only).
+
+Fixed:
+- Cọc giữ hàng tính trên giá gốc trong khi trang sản phẩm và giỏ hàng hiện giá thành viên (−10%). Ví dụ mẫu 333.333 ₫: giỏ hàng tính 300.000 ₫ nhưng hộp giữ hàng tính 333.333 ₫. Giờ hộp giữ hàng tự dùng mã giảm tốt nhất khách đang có (thường là mã thành viên), hiện "Đang dùng mã … · Đổi mã".
+- Nhân viên thiếu quyền Finance/Compliance chỉ thấy "Bạn không có quyền thực hiện thao tác này". Giờ thông báo nói rõ cần quyền nào và chủ shop cấp ở Tài chính → Duyệt hoàn tiền → Phân quyền.
+- Trang admin giữ hàng không cho biết khách là ai. Giờ danh sách ghi tên khách, chi tiết có tên, điện thoại, email và link hồ sơ.
+- Các trang admin dịch vụ (giữ hàng, cầm cố, thành viên) dùng câu mô tả viết cho khách ("mẫu bạn chọn"). Giờ có câu mô tả cho nhân viên.
+- Ô "Số tiền chuyển (VND)" của khách bị bóp còn vài chữ số trên điện thoại. Giờ nút xuống dòng, ô đủ rộng.
+- Form nhận hàng của khách tự điền sẵn tên và số điện thoại tài khoản.
+- Ảnh trong mỗi dòng danh sách giữ hàng làm trình đọc màn hình đọc tên mẫu hai lần; ảnh giờ là trang trí.
+
+Notes:
+- Mẫu chỉ nhận giữ hàng sau khi nhân viên có quyền Compliance xác minh quyền sở hữu; dữ liệu demo chưa mẫu nào được xác minh, nên nút "Đặt cọc giữ hàng" không hiện cho đến bước đó.
+- "Nhận trực tiếp" vẫn bắt nhập địa chỉ và tỉnh/thành; server cố ý lưu liên hệ của người nhận.

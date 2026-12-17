@@ -73,7 +73,8 @@ export default function HoldPayment({ row, onUpdated }: { row: Reservation; onUp
             }
           }}
         >
-          <label className="mu-field flex-1">
+          {/* Grows from 12rem, so on a phone the button wraps below instead of squeezing the amount to a few digits. */}
+          <label className="mu-field min-w-0 flex-[1_1_12rem]">
             Số tiền chuyển (VND)
             <input
               name="amountVnd"

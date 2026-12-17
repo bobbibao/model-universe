@@ -5,6 +5,8 @@
   "BULK_PRODUCT_CONDITION_INVALID": "Một số SKU chưa đáp ứng điều kiện của tình trạng đã chọn. Toàn bộ lô chưa thay đổi; xem danh sách cần bổ sung.",
   "BULK_PRODUCT_CHANGED": "Sản phẩm hoặc thông tin liên quan đã thay đổi hay không đủ điều kiện. Toàn bộ lô chưa được cập nhật; hãy tải lại và chọn lại.",
   "FORBIDDEN": "Bạn không có quyền thực hiện thao tác này.",
+  "FINANCE_SCOPE_REQUIRED": "Thao tác này cần quyền Finance. Chủ shop cấp quyền ở Tài chính → Duyệt hoàn tiền → Phân quyền Finance / Compliance.",
+  "COMPLIANCE_SCOPE_REQUIRED": "Thao tác này cần quyền Compliance. Chủ shop cấp quyền ở Tài chính → Duyệt hoàn tiền → Phân quyền Finance / Compliance.",
   "CORRECTION_REASON": "Vận đơn thật cập nhật theo hãng vận chuyển; sửa tay phải ghi rõ lý do.",
   "ORDER_NOT_IN_PROGRESS": "Đơn đã huỷ hoặc đã hoàn tất: không còn lịch hẹn hay bàn giao.",
   "STATUS_AUTOMATIC": "Trạng thái đơn này tự cập nhật: đơn giao tận nơi theo hãng vận chuyển, đơn nhận tại showroom khi ghi nhận bàn giao.",

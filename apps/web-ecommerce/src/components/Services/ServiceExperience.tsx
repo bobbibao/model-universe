@@ -42,7 +42,7 @@ export function ServiceHeader({
             </span>
             {title}
           </h1>
-          <p>{t(`serviceSummary.${service}`)}</p>
+          <p>{t(`serviceSummaryAdmin.${service}`)}</p>
         </div>
       </header>
     );

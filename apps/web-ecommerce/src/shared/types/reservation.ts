@@ -6,6 +6,8 @@ export interface Reservation {
   productName: string;
   imageUrl: string;
   quantity: number;
+  // Staff views only: whose hold it is.
+  customer?: { id: number; name: string; email: string; phone: string | null } | null;
   totalVnd: number;
   paidVnd: number;
   remainingVnd: number;
