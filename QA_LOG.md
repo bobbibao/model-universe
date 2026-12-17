@@ -310,3 +310,13 @@ Luồng đã chạy trên bản build cục bộ (6051): khách gửi trade CD-0
 Kiểm thử: type-check 0 lỗi; 91 bộ / 1155 test đạt; test DB thu mua 7 đạt (thêm kiểm tra hướng dẫn chuyển chênh lệch); build OK.
 
 Cần Bobby quyết: không có mới.
+
+## Vòng 2p (17/12, đối tác, cả hai phía)
+Chạy trọn: khách gửi hồ sơ → shop yêu cầu bổ sung → khách sửa ảnh và gửi lại → shop xác minh, cấp hạn mức 5 tin / 3.000.000đ → khách xin đổi tài khoản nhận tiền → shop xác minh tài khoản mới.
+Đã sửa:
+- Admin: thẻ "Chờ người bán bổ sung" luôn hiện 0 vì API đổi khóa `changes_requested` thành `changesRequested`.
+- Khách: dòng "bước tiếp theo" theo từng trạng thái; lời shop yêu cầu bổ sung / lý do từ chối hiện ngay đầu trang (trước đây chỉ nằm cuối lịch sử); lịch sử mới nhất lên đầu như phía admin.
+- Khách: khi hồ sơ đang chờ duyệt, form sửa ẩn sau nút "Sửa hồ sơ" (trước đây cả bản tóm tắt và form đầy đủ hiện cùng lúc).
+- Khách: số tài khoản nhận tiền (cả tài khoản mới đang chờ duyệt) chỉ hiện 4 số cuối; admin vẫn thấy đủ để xác minh.
+- Đổi tài khoản nhận tiền: báo đã gửi, nhắc cần ảnh trước khi nút Gửi bật, nhãn lý do đúng khi đóng tài khoản, trạng thái báo việc đăng bán tạm dừng trong lúc chờ.
+- Test DB partners: migration giờ tạo sẵn chính sách tích điểm, nên kiểm "không tạo điều khoản marketplace" chỉ đếm chính sách marketplace (ý của test giữ nguyên).

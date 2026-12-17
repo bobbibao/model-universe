@@ -143,7 +143,8 @@ describe('private partner onboarding and staff verification', () => {
         termsAccepted: true,
       }),
     ).rejects.toMatchObject({ statusCode: 409 });
-    expect(await CommercePolicyModel.count()).toBe(0);
+    // A migration seeds the default loyalty policy; verifying a seller must still not create marketplace terms.
+    expect(await CommercePolicyModel.count({ where: { name: 'marketplace' } })).toBe(0);
   });
 
   it('audits reviewed restrictions and suspension without erasing the application', async () => {

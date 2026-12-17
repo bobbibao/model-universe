@@ -26,6 +26,8 @@ const AUTOCOMPLETE: Partial<Record<keyof PartnerApplication, string>> = {
   pickupAddress: 'street-address',
   accountHolder: 'cc-name',
 };
+// Show only the last four digits of the payout account in the read-only summary.
+const masked = (value: string) => (value.length > 4 ? `•••• ${value.slice(-4)}` : value);
 // The seller's own application. Staff review lives in AdminPartnerDirectory.
 export default function PartnerWorkspace() {
   const t = useTranslations('partner'),
@@ -36,6 +38,7 @@ export default function PartnerWorkspace() {
   const [busy, setBusy] = useState(false),
     [failed, setFailed] = useState(false),
     [loaded, setLoaded] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [photos, setPhotos] = useState<{ id: number; originalName: string }[]>([]);
   const pending = useRef<{ digest: string; key: string } | undefined>(undefined);
   const load = useCallback(async () => {
@@ -93,6 +96,7 @@ export default function PartnerWorkspace() {
       ).data as PartnerProfile;
       setSelected(row);
       setPhotos(row.evidence || []);
+      setEditing(false);
       showToast.success(t(selected ? 'revisionSent' : 'applicationSent'));
     } catch {
       // Preserve the exact request identity after an uncertain submission response.
@@ -117,6 +121,17 @@ export default function PartnerWorkspace() {
   const accountDefault = (key: keyof PartnerApplication) =>
     selected ? '' : key === 'legalName' || key === 'accountHolder' ? fullName : key === 'phone' ? user.phone || '' : '';
   const canRevise = (!selected || ['submitted', 'changes_requested', 'rejected'].includes(selected.status));
+  // The shop's latest request or refusal, shown at the top so the seller does not have to find it in the history.
+  const shopNote =
+    selected && ['changes_requested', 'rejected'].includes(selected.status)
+      ? [...(selected.events || [])]
+          .reverse()
+          .find((event) => ['request_changes', 'reject'].includes(event.action) && typeof event.details.reason === 'string')
+          ?.details.reason as string | undefined
+      : undefined;
+  const history = [...(selected?.events || [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  // While the application waits for review, editing is tucked away; after a request it opens straight away.
+  const formOpen = !selected || selected.status !== 'submitted';
   return (
     <section className="mu-wrap mu-section service-workspace">
       <ServiceHeader service="partner" title={t('title')} />
@@ -139,13 +154,24 @@ export default function PartnerWorkspace() {
                 #{selected.id} · {t(`statuses.${selected.status}`)}
               </p>
               <h2 className="mu-heading mt-2 text-2xl">{selected.application.displayName}</h2>
+              <p className="mt-3 font-semibold">{selected.pendingBankChange ? t('nextStep.bankPending') : t(`nextStep.${selected.status}`)}</p>
+              {shopNote && (
+                <div className="mt-3 rounded border border-amber-400/60 bg-amber-50 p-3 text-amber-900" role="note">
+                  <p className="text-sm font-semibold">
+                    {t(selected.status === 'rejected' ? 'shopReasonRejected' : 'shopReasonChanges')}
+                  </p>
+                  <p className="mt-1 break-words">{shopNote}</p>
+                </div>
+              )}
               <p className="mu-note mt-3">{t('verificationNote')}</p>
               {['verified','restricted'].includes(selected.status) && <Link className="mu-button mt-4" href="/partner/inventory">{t('inventory')}</Link>}
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {FIELDS.map((key) => (
                   <div key={key}>
                     <p className="text-sm font-semibold">{t(`fields.${key}`)}</p>
-                    <p className="mu-note break-words">{selected.application[key]}</p>
+                    <p className="mu-note break-words">
+                      {key === 'bankAccount' ? masked(selected.application[key] || '') : selected.application[key]}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -188,7 +214,15 @@ export default function PartnerWorkspace() {
               )}
             </article>
           )}
-          {canRevise && loaded && (
+          {canRevise && loaded && !formOpen && !editing && (
+            <div className="mu-panel p-6">
+              <p className="mu-note">{t('editWhilePendingNote')}</p>
+              <button type="button" className="mu-button mt-3" onClick={() => setEditing(true)}>
+                {t('editWhilePending')}
+              </button>
+            </div>
+          )}
+          {canRevise && loaded && (formOpen || editing) && (
             <form
               key={selected?.version || 'new'}
               onSubmit={(event) => void submit(event)}
@@ -256,7 +290,7 @@ export default function PartnerWorkspace() {
           {selected && (
             <article className="mu-panel p-6">
               <h2 className="mu-heading text-2xl">{t('history')}</h2>
-              {selected.events?.map((event) => (
+              {history.map((event) => (
                 <div key={event.id} className="mt-5 border-l border-store-muted/30 pl-4">
                   <strong>{t(`events.${event.action}`)}</strong>
                   <p className="mu-note">{new Date(event.createdAt).toLocaleString(locale)}</p>

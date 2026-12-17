@@ -1753,7 +1753,21 @@
       "reject_bank_change": "Đã từ chối đổi tài khoản nhận tiền",
       "seller_closed": "Đã đóng tài khoản người bán"
     },
-    "inventory": "Quản lý hàng đăng bán"
+    "inventory": "Quản lý hàng đăng bán",
+    "nextStep": {
+      "submitted": "Shop đang xác minh hồ sơ. Bạn sẽ nhận thông báo khi có kết quả.",
+      "changes_requested": "Shop cần bạn bổ sung hồ sơ. Sửa thông tin hoặc ảnh bên dưới rồi gửi lại.",
+      "verified": "Hồ sơ đã được duyệt. Bạn có thể đăng bán mô hình trong mục quản lý hàng.",
+      "rejected": "Hồ sơ chưa được duyệt. Bạn có thể sửa và gửi lại.",
+      "restricted": "Bạn vẫn bán được nhưng trong hạn mức shop đặt ra.",
+      "suspended": "Gian hàng đang tạm ngừng bán. Hãy liên hệ shop để biết thêm.",
+      "closed": "Hồ sơ đã đóng.",
+      "bankPending": "Shop đang xác minh tài khoản nhận tiền mới. Việc đăng bán mới tạm dừng đến khi xác minh xong."
+    },
+    "shopReasonChanges": "Shop cần bạn bổ sung",
+    "shopReasonRejected": "Lý do shop chưa duyệt",
+    "editWhilePending": "Sửa hồ sơ",
+    "editWhilePendingNote": "Cần sửa thông tin trước khi shop duyệt? Bạn có thể gửi lại hồ sơ đã sửa."
   },
   "partnerListings": {
     "selectListing": "Chọn sản phẩm để kiểm duyệt",
@@ -1897,7 +1911,11 @@
     "accountHolder": "Chủ tài khoản mới",
     "photos": "Ảnh xác minh ngân hàng riêng tư",
     "reason": "Lý do yêu cầu thay đổi tài khoản",
-    "consent": "Tôi yêu cầu thay đổi này và hiểu rằng cần đối soát nghĩa vụ còn mở; việc đăng bán phải được duyệt lại."
+    "consent": "Tôi yêu cầu thay đổi này và hiểu rằng cần đối soát nghĩa vụ còn mở; việc đăng bán phải được duyệt lại.",
+    "changeSent": "Đã gửi yêu cầu đổi tài khoản nhận tiền. Shop sẽ xác minh và báo cho bạn.",
+    "closeSent": "Đã gửi yêu cầu đóng tài khoản người bán.",
+    "reasonClose": "Lý do đóng tài khoản",
+    "photosNeeded": "Tải lên ít nhất một ảnh xác minh tài khoản mới để gửi."
   },
   "customerTools": {
     "addresses": "Sổ địa chỉ giao hàng",

@@ -1753,7 +1753,21 @@
       "reject_bank_change": "Payout account change rejected",
       "seller_closed": "Seller account closed"
     },
-    "inventory": "Manage merchandise"
+    "inventory": "Manage merchandise",
+    "nextStep": {
+      "submitted": "The shop is checking your application. You will be notified of the result.",
+      "changes_requested": "The shop needs more from you. Update the details or photos below and send again.",
+      "verified": "Your application is approved. You can list models from the inventory page.",
+      "rejected": "Your application was not approved. You can edit it and send it again.",
+      "restricted": "You can still sell, within the limits the shop has set.",
+      "suspended": "Your store is paused. Contact the shop to find out more.",
+      "closed": "This application is closed.",
+      "bankPending": "The shop is checking your new payout account. New listings are paused until it is verified."
+    },
+    "shopReasonChanges": "The shop needs",
+    "shopReasonRejected": "Why the shop did not approve it",
+    "editWhilePending": "Edit application",
+    "editWhilePendingNote": "Need to change something before the shop reviews it? You can send an updated application."
   },
   "partnerListings": {
     "selectListing": "Select a listing to review",
@@ -1897,7 +1911,11 @@
     "accountHolder": "New account holder",
     "photos": "Private bank verification photographs",
     "reason": "Reason for this account request",
-    "consent": "I request this change and understand that open obligations must be reconciled and publication requires a new review."
+    "consent": "I request this change and understand that open obligations must be reconciled and publication requires a new review.",
+    "changeSent": "Payout account change sent. The shop will check it and let you know.",
+    "closeSent": "Request to close your seller account sent.",
+    "reasonClose": "Why you are closing the account",
+    "photosNeeded": "Upload at least one photo that shows the new account to send."
   },
   "customerTools": {
     "addresses": "Delivery address book",

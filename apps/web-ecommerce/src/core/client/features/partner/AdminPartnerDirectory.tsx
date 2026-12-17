@@ -219,7 +219,15 @@ export default function AdminPartnerDirectory() {
       <Breadcrumb pageName={t('title')} />
       <div className="partner-admin-kpis">
         {KPIS.map((kpi) => {
-          const value = kpi.statuses.reduce((sum, key) => sum + (queue.summary[key] || 0), 0);
+          // The API client camel-cases response keys, so changes_requested arrives as changesRequested.
+          const value = kpi.statuses.reduce(
+            (sum, key) =>
+              sum +
+              ((queue.summary as Record<string, number>)[key.replace(/_(\w)/g, (_, c: string) => c.toUpperCase())] ??
+                queue.summary[key] ??
+                0),
+            0,
+          );
           const active = kpi.statuses.length === 1 && status === kpi.statuses[0];
           return (
             <button
