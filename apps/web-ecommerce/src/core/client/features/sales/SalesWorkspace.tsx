@@ -349,7 +349,7 @@ export default function SalesWorkspace() {
             <div>
               <input
                 id="sale-percent"
-                type="number"
+                type="number" inputMode="numeric"
                 min={1}
                 max={25}
                 step={1}

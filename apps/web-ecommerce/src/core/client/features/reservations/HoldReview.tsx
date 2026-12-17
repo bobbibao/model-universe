@@ -46,7 +46,7 @@ export default function HoldReview({ id, onUpdated }: { id: number; onUpdated: (
           <>
             <label className="mu-field">
               Số tiền bị đảo (VND)
-              <input name="amountVnd" type="number" min="1" step="1" required />
+              <input name="amountVnd" type="number" inputMode="numeric" min="1" step="1" required />
             </label>
             <label className="mu-field">
               Mã giao dịch đảo

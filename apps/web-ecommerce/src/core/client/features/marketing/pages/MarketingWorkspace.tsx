@@ -672,7 +672,7 @@ export default function MarketingWorkspace() {
                     </label>
                     <input
                       id={ids.days}
-                      type="number"
+                      type="number" inputMode="numeric"
                       className="mk-input"
                       min={1}
                       max={30}

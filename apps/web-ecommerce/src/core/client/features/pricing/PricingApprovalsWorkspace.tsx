@@ -400,7 +400,7 @@ function ProductRecords({
               {t(`fields.${field}`)}
               <input
                 className={inputClassName}
-                type="number"
+                type="number" inputMode="numeric"
                 min={field === 'buyInVnd' ? 1 : 0}
                 step={1}
                 required={field === 'buyInVnd'}

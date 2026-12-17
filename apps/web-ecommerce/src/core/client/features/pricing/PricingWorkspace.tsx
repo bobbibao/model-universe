@@ -91,15 +91,15 @@ export default function PricingWorkspace() {
           <h2 className="text-xl font-bold">{t('calculator')}</h2>
           <label className="mu-field">
             {t('buyback')}
-            <input name="buybackVnd" type="number" min={1} step={1} />
+            <input name="buybackVnd" type="number" inputMode="numeric" min={1} step={1} />
           </label>
           <label className="mu-field">
             {t('targetMember')}
-            <input name="targetMemberVnd" type="number" min={1} step={1} />
+            <input name="targetMemberVnd" type="number" inputMode="numeric" min={1} step={1} />
           </label>
           <label className="mu-field">
             {t('cost')}
-            <input name="costVnd" type="number" min={0} step={1} />
+            <input name="costVnd" type="number" inputMode="numeric" min={0} step={1} />
           </label>
           <label className="flex items-start gap-2 text-sm">
             <input className="mt-1" name="basket" type="checkbox" />
@@ -169,7 +169,7 @@ export default function PricingWorkspace() {
           <p className="mu-note">{t('simulateNote')}</p>
           <label className="mu-field">
             {t('couponId')}
-            <input name="couponId" type="number" min={1} step={1} required />
+            <input name="couponId" type="number" inputMode="numeric" min={1} step={1} required />
           </label>
           <button className="mu-button" disabled={busy}>
             {t('simulate')}

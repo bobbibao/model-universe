@@ -260,7 +260,7 @@ export default function OrderDetail() {
                   {t('amount')}
                   <input
                     name="amountVnd"
-                    type="number"
+                    type="number" inputMode="numeric"
                     step="1"
                     min="1"
                     required

@@ -105,7 +105,7 @@ export default function PawnDisposalPanel({
     <>
       <label className="mu-field">
         {t('amount')}
-        <input name="amountVnd" type="number" min="1" step="1" required />
+        <input name="amountVnd" type="number" inputMode="numeric" min="1" step="1" required />
       </label>
       <label className="mu-field">
         {t('bankReference')}
@@ -197,7 +197,7 @@ export default function PawnDisposalPanel({
               <label className="mu-field">
                 {t('costAmount')}
                 <input
-                  type="number"
+                  type="number" inputMode="numeric"
                   min="1"
                   step="1"
                   required

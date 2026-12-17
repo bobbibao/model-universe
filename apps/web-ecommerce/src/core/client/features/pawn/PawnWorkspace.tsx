@@ -584,7 +584,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                         {t('appraisal')}
                         <input
                           name="appraisalVnd"
-                          type="number"
+                          type="number" inputMode="numeric"
                           min="1"
                           step="1"
                           required
@@ -595,7 +595,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                         {t('principal')}
                         <input
                           name="principalVnd"
-                          type="number"
+                          type="number" inputMode="numeric"
                           min="1"
                           step="1"
                           required
@@ -606,7 +606,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                         {t('termDays')}
                         <input
                           name="termDays"
-                          type="number"
+                          type="number" inputMode="numeric"
                           min="1"
                           max="365"
                           step="1"
@@ -693,7 +693,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                         {t('amount')}
                         <input
                           name="amountVnd"
-                          type="number"
+                          type="number" inputMode="numeric"
                           min="1"
                           step="1"
                           required

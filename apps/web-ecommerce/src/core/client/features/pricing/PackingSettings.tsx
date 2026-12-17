@@ -70,7 +70,7 @@ const NumberInput = ({
   min?: number;
 }) => (
   <input
-    type="number"
+    type="number" inputMode="numeric"
     min={min}
     step={1}
     required

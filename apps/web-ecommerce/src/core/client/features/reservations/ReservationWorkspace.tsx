@@ -328,7 +328,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                           </label>
                           <label className="mu-field">
                             {t('amount')}
-                            <input name="amountVnd" type="number" min="1" step="1" required />
+                            <input name="amountVnd" type="number" inputMode="numeric" min="1" step="1" required />
                           </label>
                           <label className="mu-field">
                             {t('reference')}
@@ -343,7 +343,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                       {action === 'extend' && (
                         <label className="mu-field">
                           {t('days')}
-                          <input name="days" type="number" min="1" max="365" required />
+                          <input name="days" type="number" inputMode="numeric" min="1" max="365" required />
                         </label>
                       )}
                       <label className="mu-field">

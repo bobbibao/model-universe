@@ -343,7 +343,7 @@ export default function BuybackPricingSections({
             {v2('manualAmount')}
             <input
               name="amountVnd"
-              type="number"
+              type="number" inputMode="numeric"
               min={1}
               step={1}
               placeholder={selected.estimate?.estimateVnd ? String(selected.estimate.estimateVnd) : ''}
@@ -419,7 +419,7 @@ export default function BuybackPricingSections({
                 ))}
               </select>
               <input
-                type="number"
+                type="number" inputMode="numeric"
                 min={1}
                 max={MAX_ISSUE_QUANTITY}
                 value={issue.quantity}
@@ -464,7 +464,7 @@ export default function BuybackPricingSections({
           </label>
           <label className="mu-field">
             {v2('manualAmount')}
-            <input name="amountVnd" type="number" min={1} step={1} />
+            <input name="amountVnd" type="number" inputMode="numeric" min={1} step={1} />
           </label>
           <p className="mu-note">{v2('formulaNote')}</p>
           <label className="mu-field">

@@ -625,7 +625,7 @@ export default function BuybackWorkspace({
                               {t('amount')}
                               <input
                                 name="amountVnd"
-                                type="number"
+                                type="number" inputMode="numeric"
                                 step="1"
                                 min={selected.tradeQuote ? 0 : 1}
                                 required
