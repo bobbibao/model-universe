@@ -806,3 +806,20 @@
     flex-wrap: wrap;
   }
 }
+
+/* Points celebration dialog on phones: the "see my points" link under the gold button was about 34px tall and the
+   close button 36px. Give both a 44px target without changing how they look. */
+@media (max-width: 640px) {
+  .reward-fx-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding-block: 6px;
+  }
+  .reward-fx-close::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+}
