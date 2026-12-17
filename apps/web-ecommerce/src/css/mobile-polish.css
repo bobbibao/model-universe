@@ -860,3 +860,18 @@
     margin-top: 2px;
   }
 }
+
+/* Product buy bar on phones, sold-out models: the button read "Nhận thông báo khi có hàng ↑" ("Notify me when
+   available ↑") on one line, about 210px of a 312px bar at 360px, so the model's name was cut to a few letters.
+   Phones show the short label "Báo khi có hàng" / "Notify me"; the full label stays on larger screens. */
+.product-dock-label-short {
+  display: none;
+}
+@media (max-width: 640px) {
+  .product-dock-label-long {
+    display: none;
+  }
+  .product-dock-label-short {
+    display: inline;
+  }
+}

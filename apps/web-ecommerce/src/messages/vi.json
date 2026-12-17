@@ -4118,7 +4118,8 @@
     "descriptionTab": "Mô tả",
     "offersTab": "Ưu đãi",
     "catalogWorkspace": "Không gian danh mục mô hình",
-    "savedPrice": "Giá đang lưu"
+    "savedPrice": "Giá đang lưu",
+    "dockAlertShort": "Báo khi có hàng"
   },
   "buybackTrade": {
     "title": "Đổi hàng · báo giá lần {revision}",

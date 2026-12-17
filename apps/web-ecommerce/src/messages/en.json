@@ -4118,7 +4118,8 @@
     "descriptionTab": "Description",
     "offersTab": "Offers",
     "catalogWorkspace": "Model catalog workspace",
-    "savedPrice": "Saved price"
+    "savedPrice": "Saved price",
+    "dockAlertShort": "Notify me"
   },
   "buybackTrade": {
     "title": "Trade · quote revision {revision}",

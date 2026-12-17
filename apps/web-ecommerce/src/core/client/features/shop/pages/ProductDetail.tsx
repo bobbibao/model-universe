@@ -606,7 +606,15 @@ const ProductDetail = ({ initialProduct }: { initialProduct?: ProductDetailType 
               (target && !target.matches(':disabled') ? target : purchaseRef.current)?.focus({ preventScroll: true });
             }}
           >
-            {inStock ? ux('chooseAndBuy') : restockText('startAlert')} <span aria-hidden="true">↑</span>
+            {inStock ? (
+              ux('chooseAndBuy')
+            ) : (
+              <>
+                <span className="product-dock-label-long">{restockText('startAlert')}</span>
+                <span className="product-dock-label-short">{ux('dockAlertShort')}</span>
+              </>
+            )}{' '}
+            <span aria-hidden="true">↑</span>
           </button>
         </div>
       )}
