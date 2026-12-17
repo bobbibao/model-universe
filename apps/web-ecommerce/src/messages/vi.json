@@ -1456,7 +1456,7 @@
     "adminTitle": "Hợp đồng cầm cố và lưu giữ tài sản",
     "intro": "Chọn mẫu và tình trạng để xem giá cầm dự kiến bằng 50% giá bán thực được duyệt. Shop kiểm tra hiện vật, giấy tờ và xác nhận khoản cầm trước khi giải ngân. Lãi kép 0,3%/ngày; tổng lãi không vượt gốc ban đầu.",
     "custodyNote": "Mô hình cầm cố được lưu giữ riêng và không thuộc tồn kho có thể bán.",
-    "capNote": "Lãi đơn không vượt quá tiền gốc. Chạm trần lãi không tự chuyển quyền sở hữu hoặc cho phép xử lý tài sản; cần đúng hợp đồng đã chấp nhận và quyết định có thẩm quyền được xác minh.",
+    "capNote": "Tổng lãi không vượt quá tiền gốc ban đầu. Chạm trần lãi không tự chuyển quyền sở hữu hoặc cho phép xử lý tài sản; cần đúng hợp đồng đã chấp nhận và quyết định có thẩm quyền được xác minh.",
     "signIn": "Đăng nhập để yêu cầu hoặc theo dõi cầm cố",
     "newRequest": "Yêu cầu thẩm định cầm cố",
     "empty": "Yêu cầu và hợp đồng cầm cố của bạn sẽ xuất hiện tại đây.",
@@ -1570,7 +1570,7 @@
       "extension_credit": "Đã ghi nhận tiền gia hạn"
     },
     "dueReminder": "Hợp đồng #{id}: nhắc trước {days} ngày, hạn {date}.",
-    "overdueReminder": "Hợp đồng #{id} đã quá hạn {date}. Xem khoản chuộc hoặc gửi yêu cầu gia hạn.",
+    "overdueReminder": "Hợp đồng #{id} đã quá hạn {date}. Mở hợp đồng để xem khoản cần trả để chuộc lại.",
     "historyDetails": "Xem thỏa thuận và quyết định đã lưu",
     "disposalAccountingNote": "Xử lý tài sản không tự tất toán khoản vay. Nhân viên phải đối soát nợ, tiền bán và số dư của khách theo thỏa thuận đã được duyệt.",
     "webQuote": "Giá cầm dự kiến trên web (C50 = 50% giá bán thực)",
@@ -1628,7 +1628,15 @@
     "extensionOffline": "Hợp đồng này không gia hạn trực tuyến được. Liên hệ shop nếu bạn cần thêm thời gian chuộc.",
     "limit": "Hạn mức:",
     "extensionSent": "Đã gửi yêu cầu gia hạn. Shop sẽ báo lại sau khi kiểm tra.",
-    "extensionCreditFirst": "Ghi credit gia hạn đã nhận đủ trước khi chấp nhận."
+    "extensionCreditFirst": "Ghi credit gia hạn đã nhận đủ trước khi chấp nhận.",
+    "overdueCustomer": "Hợp đồng đã quá hạn. Bạn vẫn có thể chuộc lại mô hình; shop sẽ liên hệ để thống nhất bước tiếp theo.",
+    "overdueCustomerShort": "Đã quá hạn",
+    "awaitingQuote": "Chờ định giá",
+    "disposalStepGrace": "Đã qua 2 ngày ân hạn sau ngày đáo hạn",
+    "disposalStepNotice": "Đã ghi thông báo hợp lệ và hết thời gian chờ",
+    "disposalStepCompliance": "Pháp chế đã duyệt",
+    "disposalStepFinance": "Tài chính đã duyệt (người khác Pháp chế)",
+    "disposalStepNoExtension": "Không còn yêu cầu gia hạn đang chờ"
   },
   "partner": {
     "title": "Bán mô hình trên Model Universe",

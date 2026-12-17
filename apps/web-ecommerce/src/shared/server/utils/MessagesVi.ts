@@ -958,6 +958,7 @@ const PAIRS: [string, string][] = [
   ['SuperAI is not configured (SUPERAI_TOKEN).', 'Chưa cấu hình SuperAI.'],
   ['SuperAI is temporarily unreachable. Please try again.', 'Tạm thời không kết nối được SuperAI. Vui lòng thử lại.'],
   ['Something went wrong. Please try again.', 'Đã có lỗi xảy ra. Vui lòng thử lại.'],
+  ['Reservation action not found.', 'Không tìm thấy thao tác giữ hàng này.'],
 ];
 
 const exact = new Map<string, string>();

@@ -232,3 +232,22 @@ Kiểm thử: type-check 0 lỗi; 91 bộ / 1155 test đạt; test DB cầm cố
 Cần Bobby quyết:
 - Khối gia hạn của admin vẫn dùng chữ "credit", "Gốc + lãi trước credit / trần". Đổi sang lời thường ("tiền lãi trả trước", "tổng nợ dự kiến / mức tối đa 80%") cho nhân viên mới?
 - Ô chọn ngày giờ hiện mẫu dạng 2027-02-15T10:00 khi gõ tay. Đổi sang dd/mm/yyyy hh:mm cho quen mắt?
+
+## Round 2k · Cầm cố quá hạn hai phía (17/12/2026)
+
+Luồng đã chạy trên bản build cục bộ (6051): dời hạn hợp đồng #2 về 10 ngày trước → chạy tác vụ quá hạn một lần → hợp đồng chuyển "Chờ xem xét quá hạn" → khách xem lời nhắc và chi tiết → admin ghi thông báo hợp lệ (kèm ảnh) → Pháp chế duyệt → thử Tài chính duyệt bằng cùng người (bị chặn đúng) → thử xử lý tài sản sớm.
+
+Đã sửa:
+- Khách quá hạn thấy "Quá hạn — cần nhân viên kiểm tra" (lời của nhân viên) và lời nhắc mời "gửi yêu cầu gia hạn" dù hợp đồng quá hạn không còn gia hạn online. Nay khách thấy "Hợp đồng đã quá hạn. Bạn vẫn có thể chuộc lại…" và lời nhắc mở hợp đồng để xem khoản cần trả.
+- Hợp đồng đã trả tài sản vẫn hiện "Gốc còn lại 350.000 ₫". Nay hợp đồng đã đóng không còn dòng gốc/lãi còn lại.
+- Admin xem hợp đồng mẫu đã giải ngân thấy tiêu đề "Hồ sơ chưa đủ điều kiện giải ngân". Nay ghi "Đã giải ngân theo điều khoản khách đã chấp nhận".
+- Nút "Cho phép xử lý tài sản" bấm được khi chưa đủ điều kiện rồi mới báo 409. Nay có danh sách điều kiện (ân hạn, thông báo, Pháp chế, Tài chính, không còn yêu cầu gia hạn) đánh dấu cái nào đã đủ; nút khóa tới khi đủ.
+- Mọi lỗi 403/404 có lý do riêng ("Tài chính và Pháp chế phải là hai người duyệt độc lập", "Tài khoản của bạn đã bị khoá", "Không tìm thấy đơn hàng"…) bị trình duyệt thay bằng câu chung "Bạn không có quyền thực hiện thao tác này". Nay trang tiếng Việt hiện đúng lý do; trang tiếng Anh giữ câu chung.
+- Ghi chú trần lãi ghi "Lãi đơn" trong khi điều khoản là lãi kép: đổi thành "Tổng lãi không vượt quá tiền gốc ban đầu".
+- "Chờ định giá" trong danh sách hồ sơ cầm cố nay có bản tiếng Anh.
+
+Kiểm thử: type-check 0 lỗi; 91 bộ / 1155 test đạt; test DB cầm cố + giữ hàng 4 bộ / 52 đạt; build OK.
+
+Cần Bobby quyết:
+- Dữ liệu demo chỉ có một tài khoản quản trị, nên không thể chạy hết bước xử lý tài sản (Tài chính phải khác người Pháp chế). Có muốn thêm một tài khoản nhân viên Tài chính vào dữ liệu demo?
+- Hợp đồng mẫu #2 ghi "Thời gian ân hạn 7 ngày" nhưng hệ thống chỉ cho chính sách 2 ngày và tác vụ quá hạn dùng 2 ngày. Chỉ là dữ liệu demo, nhưng khách sẽ đọc thấy 7.

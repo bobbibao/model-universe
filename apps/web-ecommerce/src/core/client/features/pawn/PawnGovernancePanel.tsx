@@ -41,7 +41,8 @@ export default function PawnGovernancePanel({
     [files, setFiles] = useState<UploadedEvidence[]>([]),
     [busy, setBusy] = useState(false);
   const root = admin ? '/admin/pawn' : '/pawn',
-    legal = row.terms?.policy.legalMode === 'approved';
+    legal = row.terms?.policy.legalMode === 'approved',
+    open = ['active', 'DUE_GRACE', 'OVERDUE_REVIEW'].includes(row.status);
   const post = async (endpoint: string, data: Record<string, unknown>) => {
     setBusy(true);
     try {
@@ -80,7 +81,9 @@ export default function PawnGovernancePanel({
               ? row.terms?.policy.approvalType?.startsWith('owner_')
                 ? 'Cầm cố thực tế · chính sách vận hành chủ shop đã duyệt'
                 : 'Hồ sơ áp dụng chính sách đã ghi nhận phê duyệt'
-              : 'Hồ sơ chưa đủ điều kiện giải ngân'}
+              : row.disbursedAt
+                ? 'Đã giải ngân theo điều khoản khách đã chấp nhận'
+                : 'Hồ sơ chưa đủ điều kiện giải ngân'}
         </strong>
         <p className="mt-1">
           {admin && 'C50 = 50% giá S đúng SKU đã duyệt. '}
@@ -94,6 +97,7 @@ export default function PawnGovernancePanel({
         {row.governance?.disputed && <p className="mt-2 font-bold text-red-700">{g('disputed')}</p>}
       </div>
       {row.disbursedAt && (
+        // A returned or disposed contract owes nothing, so its principal and interest lines are left out.
         <dl className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 p-4 text-sm">
           {[
             [g('principalLeft'), row.estimate.principalOutstandingVnd ?? row.terms?.principalVnd],
@@ -102,9 +106,8 @@ export default function PawnGovernancePanel({
             [g(admin ? 'surplusCredit' : 'customerSurplus'), row.estimate.surplusCreditVnd],
           ]
             // Customers see a prepaid line only when they have prepaid, and the surplus only once the contract is paid off.
-            .filter(
-              ([, value], index) =>
-                admin || index < 2 || (Number(value || 0) > 0 && (index === 2 || Boolean(row.paidAt))),
+            .filter(([, value], index) =>
+              index < 2 ? open : admin || (Number(value || 0) > 0 && (index === 2 || Boolean(row.paidAt))),
             )
             .map(([label, value]) => (
               <div key={String(label)}>

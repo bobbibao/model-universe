@@ -303,10 +303,10 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                         </div>
                       ) : row.overdue ? (
                         <span className="rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 shrink-0">
-                          {t('overdue')}
+                          {t(admin ? 'overdue' : 'overdueCustomerShort')}
                         </span>
                       ) : (
-                        <span className="text-[10px] text-slate-400 italic shrink-0">Chờ định giá</span>
+                        <span className="text-[10px] text-slate-400 italic shrink-0">{t('awaitingQuote')}</span>
                       )}
                     </div>
                   </button>
@@ -496,7 +496,9 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                     <p className="mu-note">
                       {t('dueAt')}: {selected.dueAt ? new Date(selected.dueAt).toLocaleString(locale) : '—'}
                     </p>
-                    {selected.overdue && <p className="mt-2 font-semibold text-red-700">{t('overdue')}</p>}
+                    {selected.overdue && (
+                      <p className="mt-2 font-semibold text-red-700">{t(admin ? 'overdue' : 'overdueCustomer')}</p>
+                    )}
                     {selected.redeemTransfer && (
                       <div className="mt-3 rounded-lg border border-cyan-200 bg-white p-3 text-sm">
                         <p className="font-semibold">{t(admin ? 'redeemTransferAdmin' : 'redeemTransfer')}</p>
@@ -851,7 +853,39 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                       {t('disposalAuthorized')}
                     </label>
                     <p className="mu-note">{t('capNote')}</p>
-                    {button('dispose')}
+                    {(() => {
+                      // The same conditions the server checks, so staff see what is still missing before they submit.
+                      const g = selected.governance || {},
+                        now = Date.now();
+                      const steps: [string, boolean][] = [
+                        [
+                          'disposalStepGrace',
+                          !!selected.dueAt && now >= new Date(selected.dueAt).getTime() + 2 * PAWN_DAY_MS,
+                        ],
+                        ['disposalStepNotice', !!g.notice && new Date(g.notice.eligibleAt).getTime() <= now],
+                        ['disposalStepCompliance', !!g.complianceApproval],
+                        [
+                          'disposalStepFinance',
+                          !!g.financeApproval && g.financeApproval.by !== g.complianceApproval?.by,
+                        ],
+                        ['disposalStepNoExtension', !selected.extensionRequest],
+                      ];
+                      const ready = steps.every(([, done]) => done);
+                      return (
+                        <>
+                          <ul className="space-y-1 text-sm">
+                            {steps.map(([key, done]) => (
+                              <li key={key} className={done ? 'text-emerald-700' : 'text-amber-700'}>
+                                {done ? '✓' : '○'} {t(key)}
+                              </li>
+                            ))}
+                          </ul>
+                          <button className="mu-button" disabled={busy || !ready}>
+                            {t('dispose')}
+                          </button>
+                        </>
+                      );
+                    })()}
                   </form>
                 )}
                 {admin && selected.status === 'disposed' && !selected.productId && (

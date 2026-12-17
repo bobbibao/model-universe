@@ -1456,7 +1456,7 @@
     "adminTitle": "Pawn contracts and asset custody",
     "intro": "Choose the model and condition for an estimate of 50% of its approved selling price. The shop inspects the item and documents before confirming and disbursing. Compound 0.3% daily; total interest is capped at original principal.",
     "custodyNote": "Pledged models stay in private custody and are excluded from sellable stock.",
-    "capNote": "Simple interest is capped at principal. Reaching the cap never transfers ownership or authorizes disposal; only the accepted contract and a verified authorized decision can do that.",
+    "capNote": "Total interest is capped at the original principal. Reaching the cap never transfers ownership or authorizes disposal; only the accepted contract and a verified authorized decision can do that.",
     "signIn": "Sign in to request or track a pawn contract",
     "newRequest": "Request a pawn appraisal",
     "empty": "Your pawn requests and contracts will appear here.",
@@ -1570,7 +1570,7 @@
       "extension_credit": "Extension payment recorded"
     },
     "dueReminder": "Contract #{id}: {days}-day reminder for {date}.",
-    "overdueReminder": "Contract #{id} passed its due date {date}. Review repayment or request an extension.",
+    "overdueReminder": "Contract #{id} has been past due since {date}. Open it to see what to pay to redeem your model.",
     "historyDetails": "View the recorded agreement and decision",
     "disposalAccountingNote": "Disposal does not settle the loan automatically. Staff must reconcile debt, sale proceeds and any customer balance under an approved agreement.",
     "webQuote": "Web pawn quote (C50 = 50% of the real selling price)",
@@ -1628,7 +1628,15 @@
     "extensionOffline": "This contract can't be extended online. Contact the shop if you need more time to redeem.",
     "limit": "Loan amount:",
     "extensionSent": "Extension request sent. The shop will get back to you after checking.",
-    "extensionCreditFirst": "Record the full extension credit before approving."
+    "extensionCreditFirst": "Record the full extension credit before approving.",
+    "overdueCustomer": "This contract is past due. You can still redeem your model; the shop will contact you to agree on the next step.",
+    "overdueCustomerShort": "Past due",
+    "awaitingQuote": "Awaiting quote",
+    "disposalStepGrace": "The 2-day grace period after the due date has passed",
+    "disposalStepNotice": "A valid notice is recorded and its waiting period has passed",
+    "disposalStepCompliance": "Compliance has approved",
+    "disposalStepFinance": "Finance has approved (a different person from Compliance)",
+    "disposalStepNoExtension": "No extension request is pending"
   },
   "partner": {
     "title": "Sell on Model Universe",
