@@ -1126,3 +1126,13 @@
     inset: -6px;
   }
 }
+
+/* Review sheet on phones (read in code at 360/390px): the sheet that slides up from the bottom capped its height at
+   "100vh - 48px". On iPhone Safari and Android Chrome 100vh is the height with the browser bars hidden, so with the
+   bars showing the sheet's bottom (its send button) could sit under the toolbar. Cap it by the visible height
+   instead (100dvh); browsers without dvh keep the old rule. */
+@media (max-width: 640px) {
+  .review-sheet.review-sheet {
+    max-height: calc(100dvh - 48px);
+  }
+}
