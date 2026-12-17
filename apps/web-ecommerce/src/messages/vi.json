@@ -4851,5 +4851,18 @@
     "noneYet": "Bạn chưa đánh giá sản phẩm nào.",
     "earned": "+{points} điểm",
     "reviewedOn": "Đánh giá ngày {date}"
+  },
+  "notFoundPage": {
+    "title": "Không tìm thấy trang",
+    "body": "Trang bạn tìm không tồn tại hoặc đã được di chuyển.",
+    "home": "Về trang chủ",
+    "shop": "Xem sản phẩm"
+  },
+  "errorPage": {
+    "badge": "Lỗi",
+    "title": "Đã có lỗi xảy ra",
+    "body": "Vui lòng thử lại. Nếu lỗi vẫn tiếp diễn, hãy quay lại sau.",
+    "retry": "Thử lại",
+    "home": "Về trang chủ"
   }
 }
