@@ -65,6 +65,16 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
     ReviewApi.getEligibility(productId).then((result) => setCanReview(!!result?.canReview));
   }, [user, productId]);
 
+  // The photo/video preview closes with Escape, like the other dialogs in the shop.
+  useEffect(() => {
+    if (!activeMedia) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setActiveMedia(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeMedia]);
+
   // A link to #reviews (order history, emails) lands here once the section exists, with the form open.
   useEffect(() => {
     if (window.location.hash !== '#reviews') return;
@@ -239,6 +249,9 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
       {activeMedia && (
         <div
           className="fixed inset-0 z-99999 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeMedia.name || t('reviewMedia')}
           onClick={() => setActiveMedia(null)}
         >
           <div
@@ -248,6 +261,8 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
             <button
               type="button"
               onClick={() => setActiveMedia(null)}
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the preview so Escape and Tab work at once
+              autoFocus
               className="absolute right-3 top-3 z-10 flex h-9 w-9 max-[640px]:h-11 max-[640px]:w-11 items-center justify-center rounded-full bg-black/60 text-white shadow-lg backdrop-blur hover:bg-black/90 focus:outline-none"
               aria-label={t('closePreview')}
             >
