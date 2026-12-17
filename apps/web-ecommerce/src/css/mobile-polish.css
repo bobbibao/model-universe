@@ -295,3 +295,29 @@
     grid-row: 1 / span 2;
   }
 }
+
+/* Member tier table on phones (seen on the live offers page at 500px): the table is 880px wide inside a card that
+   scrolls sideways, so on a phone only two of the seven tiers show and the row names ("Điểm xét hạng", …) scroll away
+   as soon as the reader swipes. Keep the row names pinned on the left (wrapping to two lines), and tighten the cells
+   so more tiers fit on screen. */
+@media (max-width: 640px) {
+  .tier-table {
+    min-width: 640px;
+    font-size: 14px;
+  }
+  .tier-table th,
+  .tier-table td {
+    padding: 12px 12px;
+  }
+  .tier-table thead th:first-child,
+  .tier-table th[scope='row'] {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    width: 112px;
+    padding-left: 14px;
+    white-space: normal;
+    background: var(--mu-surface);
+    box-shadow: 1px 0 0 var(--mu-line);
+  }
+}
