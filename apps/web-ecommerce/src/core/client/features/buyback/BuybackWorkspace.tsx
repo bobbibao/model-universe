@@ -306,9 +306,10 @@ export default function BuybackWorkspace({
                 key={user.id}
                 kind={mode}
                 initialProductId={chosenModel}
-                onSent={async () => {
+                onSent={async (allSent) => {
                   await load();
-                  setActiveViewTab('requests');
+                  // A request that failed stays in the form with its photos, so the form stays open.
+                  if (allSent) setActiveViewTab('requests');
                 }}
               />
             </div>
