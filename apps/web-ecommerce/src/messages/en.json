@@ -431,7 +431,11 @@
       "payment": "Payment received",
       "refund": "Refunded",
       "forfeit": "Deposit forfeited"
-    }
+    },
+    "listMovedToOrder": "Deposit {deposit} · the rest is paid on order #{order}",
+    "holdTotal": "Hold value",
+    "cancelPending": "The shop is reviewing your cancellation. Your {amount} deposit will be refunded or kept under the terms you accepted; the result will show here.",
+    "adminCancelRequested": "The customer asked to cancel ({amount} deposit). Their reason: {reason}. Choose \"Cancel hold\" to cancel and return the item to stock; the deposit then goes to reconciliation."
   },
   "policy": {
     "title": "Commerce policy approvals",
@@ -5083,5 +5087,31 @@
     "noneYet": "You have not reviewed anything yet.",
     "earned": "+{points} points",
     "reviewedOn": "Reviewed on {date}"
+  },
+  "refundRequest": {
+    "title": "Request a refund",
+    "notice": "Each request is approved separately. It is complete only when the bank confirms the transfer to the right account; nothing is deducted or kept automatically.",
+    "sent": "Request sent. Follow its status in the payment history.",
+    "toast": "Refund request sent. The shop will approve it and transfer the money to the account entered.",
+    "amountLabel": "Amount (VND)",
+    "bankLabel": "Receiving bank",
+    "bankPlaceholder": "Choose the receiving bank",
+    "accountLabel": "Account number",
+    "accountHint": "Digits only (4–34 digits)",
+    "holderLabel": "Account holder name",
+    "reasonLabel": "Reason / reconciliation notes",
+    "submit": "Send refund request",
+    "amount": "Refund {amount}",
+    "payoutFailed": "Transfer did not go through · the shop will retry",
+    "toSource": "To the paying account: {bank} {account}",
+    "bank": "Bank",
+    "autoApproved": "approved automatically within the limit",
+    "status": {
+      "requested": "Awaiting approval",
+      "approved": "Approved · waiting for the bank",
+      "completed": "Confirmed by the bank",
+      "rejected": "Rejected",
+      "reconciliation": "Needs reconciliation"
+    }
   }
 }

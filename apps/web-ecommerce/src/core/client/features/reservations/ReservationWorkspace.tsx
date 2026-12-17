@@ -51,7 +51,10 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
   const open = useCallback(
     async (id: number) => {
       try {
-        setSelected((await Api.get(`${root}/${id}`)).data);
+        const row = (await Api.get(`${root}/${id}`)).data;
+        setSelected(row);
+        // A customer's cancellation request is what staff need to answer first.
+        setAction(row?.status === 'cancel_requested' ? 'cancel' : 'payment');
       } catch {
         setFailed(true);
       }
@@ -77,8 +80,12 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
       );
     setBusy(true);
     try {
-      setSelected((await Api.post(`${root}/${selected.id}/${endpoint}`, data)).data);
-      showToast.success(t(`done.${endpoint === 'cancel' && !admin ? 'cancelRequest' : endpoint}`));
+      const updated = (await Api.post(`${root}/${selected.id}/${endpoint}`, data)).data;
+      setSelected(updated);
+      // A hold with no money in it is cancelled at once; one with a deposit waits for the shop to settle it.
+      showToast.success(
+        t(`done.${endpoint === 'cancel' && !admin && updated?.status === 'cancel_requested' ? 'cancelRequest' : endpoint}`),
+      );
       await load();
     } catch {
       /* The shared API displays the server's verified error. */
@@ -190,7 +197,9 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     </span>
                     <h2 className="font-bold">{row.productName}</h2>
                     <p className="mu-note">
-                      {t('paid')}: {money(row.paidVnd)} / {money(row.totalVnd)}
+                      {row.orderId
+                        ? t('listMovedToOrder', { deposit: money(row.paidVnd), order: row.orderId })
+                        : `${t('paid')}: ${money(row.paidVnd)} / ${money(row.totalVnd)}`}
                     </p>
                     {admin && row.customer && <p className="mu-note">Khách: {row.customer.name}</p>}
                   </div>
@@ -224,8 +233,10 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                 <dl className="grid grid-cols-2 gap-3">
                   <div>
                     <dt className="mu-note">
-                      {['cancelled', 'expired'].includes(selected.status)
-                        ? t('pendingReconcile')
+                      {['cancelled', 'expired'].includes(selected.status) && !(selected.unresolvedDepositVnd || 0)
+                        ? t('holdTotal')
+                        : ['cancelled', 'expired'].includes(selected.status)
+                          ? t('pendingReconcile')
                         : selected.status === 'cancel_requested'
                           ? t('confirmedMoney')
                           : selected.orderId
@@ -234,8 +245,10 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     </dt>
                     <dd className="text-xl font-bold">
                       {money(
-                        ['cancelled', 'expired'].includes(selected.status)
-                          ? selected.unresolvedDepositVnd || 0
+                        ['cancelled', 'expired'].includes(selected.status) && !(selected.unresolvedDepositVnd || 0)
+                          ? selected.totalVnd
+                          : ['cancelled', 'expired'].includes(selected.status)
+                            ? selected.unresolvedDepositVnd || 0
                           : selected.status === 'cancel_requested' || selected.orderId
                             ? selected.paidVnd
                             : selected.remainingVnd,
@@ -294,7 +307,12 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     }}
                   />
                 )}
-                {!admin && !['cancelled', 'completed', 'fulfilling'].includes(selected.status) && (
+                {!admin && selected.status === 'cancel_requested' && (
+                  <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">
+                    {t('cancelPending', { amount: money(selected.paidVnd) })}
+                  </p>
+                )}
+                {!admin && ['awaiting_payment', 'holding', 'delivery_requested'].includes(selected.status) && (
                   <label className="mu-field">
                     {t('uploadEvidence')}
                     <input
@@ -318,6 +336,16 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     {selected.shipping.note && <p className="mu-note">{selected.shipping.note}</p>}
                     <p className="mu-note">{t('codBalance', { amount: money(selected.remainingVnd) })}</p>
                   </div>
+                )}
+                {admin && selected.status === 'cancel_requested' && (
+                  <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">
+                    {t('adminCancelRequested', {
+                      amount: money(selected.paidVnd),
+                      reason:
+                        [...(selected.events || [])].reverse().find((event) => event.action === 'cancel_requested')
+                          ?.reason || '—',
+                    })}
+                  </p>
                 )}
                 {admin ? (
                   <>

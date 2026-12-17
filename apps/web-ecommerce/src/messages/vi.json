@@ -431,7 +431,11 @@
       "payment": "Đã nhận tiền",
       "refund": "Đã hoàn tiền",
       "forfeit": "Mất cọc"
-    }
+    },
+    "listMovedToOrder": "Đã cọc {deposit} · phần còn lại thanh toán theo đơn #{order}",
+    "holdTotal": "Giá trị giữ hàng",
+    "cancelPending": "Shop đang xét yêu cầu huỷ. Khoản cọc {amount} sẽ được hoàn hoặc giữ lại theo điều khoản bạn đã chấp nhận; shop sẽ báo kết quả tại đây.",
+    "adminCancelRequested": "Khách yêu cầu huỷ (đã cọc {amount}). Lý do của khách: {reason}. Chọn \"Hủy giữ hàng\" để huỷ và trả hàng về tồn; tiền cọc chuyển sang đối soát để hoàn hoặc xử lý."
   },
   "policy": {
     "title": "Phê duyệt chính sách thương mại",
@@ -5083,5 +5087,31 @@
     "noneYet": "Bạn chưa đánh giá sản phẩm nào.",
     "earned": "+{points} điểm",
     "reviewedOn": "Đánh giá ngày {date}"
+  },
+  "refundRequest": {
+    "title": "Yêu cầu hoàn tiền",
+    "notice": "Yêu cầu được duyệt độc lập. Chỉ hoàn tất khi ngân hàng xác nhận chuyển đúng tài khoản; không tự khấu trừ hay tịch thu.",
+    "sent": "Đã gửi yêu cầu. Theo dõi trạng thái trong sổ giao dịch.",
+    "toast": "Đã gửi yêu cầu hoàn tiền. Shop sẽ duyệt rồi chuyển khoản về tài khoản đã nhập.",
+    "amountLabel": "Số tiền (VND)",
+    "bankLabel": "Ngân hàng nhận",
+    "bankPlaceholder": "Chọn ngân hàng nhận tiền",
+    "accountLabel": "Số tài khoản",
+    "accountHint": "Chỉ gồm chữ số (4–34 số)",
+    "holderLabel": "Tên chủ tài khoản",
+    "reasonLabel": "Lý do / hồ sơ đối soát",
+    "submit": "Gửi yêu cầu hoàn tiền",
+    "amount": "Hoàn {amount}",
+    "payoutFailed": "Chuyển tiền chưa thành công · shop xử lý lại",
+    "toSource": "Về tài khoản đã thanh toán: {bank} {account}",
+    "bank": "Ngân hàng",
+    "autoApproved": "tự động trong hạn mức",
+    "status": {
+      "requested": "Chờ duyệt",
+      "approved": "Đã duyệt · chờ ngân hàng",
+      "completed": "Ngân hàng đã xác nhận",
+      "rejected": "Từ chối",
+      "reconciliation": "Cần đối soát"
+    }
   }
 }

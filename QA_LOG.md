@@ -251,3 +251,19 @@ Kiểm thử: type-check 0 lỗi; 91 bộ / 1155 test đạt; test DB cầm cố
 Cần Bobby quyết:
 - Dữ liệu demo chỉ có một tài khoản quản trị, nên không thể chạy hết bước xử lý tài sản (Tài chính phải khác người Pháp chế). Có muốn thêm một tài khoản nhân viên Tài chính vào dữ liệu demo?
 - Hợp đồng mẫu #2 ghi "Thời gian ân hạn 7 ngày" nhưng hệ thống chỉ cho chính sách 2 ngày và tác vụ quá hạn dùng 2 ngày. Chỉ là dữ liệu demo, nhưng khách sẽ đọc thấy 7.
+
+## Round 2l · Khách huỷ giữ hàng, shop xử lý tiền cọc (17/12/2026)
+
+Luồng đã chạy trên bản build cục bộ (6050): khách giữ CD-02 (#3) rồi huỷ khi chưa cọc → khách giữ lại (#4), tải chứng từ → admin xác nhận cọc 580.000 ₫ → khách huỷ → admin duyệt huỷ → admin gửi yêu cầu hoàn cọc. Xem cả /vi và /en, phía khách (390px) và phía admin.
+
+Đã sửa:
+- Khách huỷ giữ hàng chưa cọc thì bị báo "Đã gửi yêu cầu huỷ… shop sẽ xử lý tiền cọc" dù đã huỷ ngay và không có cọc. Nay báo "Đã huỷ giữ hàng"; chi tiết ghi "Giá trị giữ hàng" thay vì "Tiền chờ đối soát 0 ₫".
+- Danh sách giữ hàng đã thành đơn ghi "Tiền đã xác nhận: 580.000 ₫ / 2.900.000 ₫" như còn nợ. Nay ghi "Đã cọc 580.000 ₫ · phần còn lại thanh toán theo đơn #919".
+- Khi chờ shop duyệt huỷ, khách vẫn thấy ô tải chứng từ chuyển khoản và không biết cọc sẽ ra sao. Nay ô tải ẩn, khách thấy "Shop đang xét yêu cầu huỷ. Khoản cọc … sẽ được hoàn hoặc giữ lại theo điều khoản bạn đã chấp nhận".
+- Admin mở giữ hàng khách xin huỷ thì ô thao tác mặc định là "Xác nhận nhận tiền" và lý do huỷ của khách nằm dưới lịch sử. Nay thao tác mặc định là "Hủy giữ hàng" và có khung ghi yêu cầu, số cọc, lý do của khách.
+- Form "Yêu cầu hoàn tiền" (dùng ở giữ hàng, cầm cố, đơn hàng) và lịch sử hoàn tiền chỉ có tiếng Việt cứng; thông báo gửi ghi "tài khoản bạn đã nhập" cả khi nhân viên gửi. Nay có vi/en và lời trung tính.
+
+Kiểm thử: type-check 0 lỗi; 91 bộ / 1155 test đạt; test DB giữ hàng 2 bộ đạt; build OK.
+
+Cần Bobby quyết:
+- Khi khách huỷ giữ hàng đã cọc, nhân viên phải tự nhập số tài khoản nhận hoàn của khách (khách không có chỗ nhập trước). Muốn cho khách nhập tài khoản nhận hoàn ngay lúc xin huỷ?
