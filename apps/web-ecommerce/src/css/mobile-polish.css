@@ -368,3 +368,12 @@
     height: 44px;
   }
 }
+
+/* Home hero (seen live on /en at 500px): the hero text column places its children at the start, so the row holding
+   "Shop models" and "Today's offers" is only as wide as its longest label and both full-width buttons stop well short
+   of the card's edge. Stretch that row across the column on phones. */
+@media (max-width: 640px) {
+  .mu-shell .banner-copy .banner-actions {
+    justify-self: stretch;
+  }
+}
