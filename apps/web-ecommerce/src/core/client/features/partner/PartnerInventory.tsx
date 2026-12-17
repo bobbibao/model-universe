@@ -421,6 +421,7 @@ export default function PartnerInventory({ admin = false }: { admin?: boolean })
                         <input
                           name={key}
                           type="number"
+                          inputMode="numeric"
                           step="1"
                           min="1"
                           max={key === 'dispatchDays' ? 30 : key === 'stock' ? 100000 : 2147483647}

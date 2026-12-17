@@ -173,7 +173,7 @@ export default function SupportResolution({
           {monetary && (
             <label className="mu-field">
               {t('refund')}
-              <input name="refundVnd" type="number" min="1" step="1" required />
+              <input name="refundVnd" type="number" inputMode="numeric" min="1" step="1" required />
             </label>
           )}
           {['parts', 'exchange'].includes(outcome) && (
@@ -184,7 +184,16 @@ export default function SupportResolution({
               </div>
               <label className="mu-field">
                 {t('quantity')}
-                <input name="quantity" type="number" min="1" max="999" step="1" defaultValue={1} required />
+                <input
+                  name="quantity"
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  max="999"
+                  step="1"
+                  defaultValue={1}
+                  required
+                />
               </label>
             </>
           )}

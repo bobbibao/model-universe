@@ -448,7 +448,7 @@ export default function Membership({
               </label>
               <label className="mu-field">
                 {t('claimedAmount')}
-                <input type="number" step="1" min="1" name="claimedVnd" required />
+                <input type="number" inputMode="numeric" step="1" min="1" name="claimedVnd" required />
               </label>
               <label className="mu-field">
                 {t('note')}

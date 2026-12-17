@@ -111,6 +111,7 @@ export default function RefundRequest({
             <input
               name="amountVnd"
               type="number"
+              inputMode="numeric"
               min="1"
               max={maximum}
               step="1"
