@@ -42,7 +42,11 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
   const root = admin ? '/admin/pawn' : '/pawn';
   // "quoted" is worded to the customer ("Chờ bạn quyết định điều khoản"); staff see their own wording for it.
   const statusLabel = (status: string) => t(admin && status === 'quoted' ? 'statusAdmin.quoted' : `status.${status}`);
-  const chosenModel = Number(useSearchParams().get('mau')) || null;
+  const searchParams = useSearchParams();
+  const chosenModel = Number(searchParams.get('mau')) || null;
+  // "Xem chi tiết" in the service history links here with ?yeucau=<id>: open that request once it is in the list.
+  const linkedRequest = Number(searchParams.get('yeucau')) || null;
+  const [linkedOpened, setLinkedOpened] = useState(false);
   const load = useCallback(async () => {
     if (!user) return;
     try {
@@ -114,6 +118,13 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
       setBusy(false);
     }
   };
+  useEffect(() => {
+    if (linkedOpened || !linkedRequest || !rows.some((row) => row.id === linkedRequest)) return;
+    setLinkedOpened(true);
+    Api.get(`${root}/${linkedRequest}`)
+      .then((response) => setSelected(response.data))
+      .catch(() => setFailed(true));
+  }, [linkedOpened, linkedRequest, rows, root]);
   const post = async (endpoint: string, data: Record<string, unknown>) => {
     if (!selected) return;
     setBusy(true);

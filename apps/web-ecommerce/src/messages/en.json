@@ -5250,5 +5250,65 @@
     "closed": "Closed",
     "search": "Search by TM code, model name, version...",
     "clearSearch": "Clear search"
+  },
+  "serviceHub": {
+    "eyebrow": "Progress & history",
+    "title": "Look up your service requests",
+    "subtitle": "See unboxing photos, inspection records, appraisal progress and the shop's quotes.",
+    "refresh": "Refresh",
+    "refreshing": "Updating…",
+    "guestTitle": "Sent a buyback, trade or pawn request?",
+    "guestBody": "Sign in to follow the inspection, watch the inspection video and manage your requests.",
+    "guestSignIn": "Sign in to see your history",
+    "total": "All requests",
+    "search": "Search by code (TM…), model name or version",
+    "clearSearch": "Clear search",
+    "services": {
+      "all": "All",
+      "sell": "Buyback",
+      "trade": "Trade",
+      "pawn": "Pawn"
+    },
+    "filters": {
+      "all": "All statuses",
+      "active": "Shop is working on it",
+      "action_needed": "Needs you",
+      "completed": "Completed",
+      "closed": "Closed"
+    },
+    "emptyTitle": "You have no service requests yet",
+    "emptyHint": "Send your model details and the shop will inspect and quote it here.",
+    "noMatchTitle": "No requests match these filters",
+    "noMatchHint": "Try other words or clear the filters.",
+    "startSell": "Sell a model (buyback)",
+    "startTrade": "Trade a model",
+    "resetFilters": "Reset all filters",
+    "showing": "Showing {from}–{to} of {total} requests",
+    "page": "Page {page}/{pages}",
+    "assetFallback": "Model",
+    "offer": {
+      "final": "Final price",
+      "preliminary": "Preliminary quote",
+      "tradeYouPay": "You pay",
+      "tradeShopPays": "The shop pays you",
+      "pawnPrincipal": "Loan amount",
+      "agreed": "Agreed price"
+    },
+    "quickView": "Quick view",
+    "open": "View details",
+    "prev": "Previous",
+    "next": "Next",
+    "modalTitle": "Request {code} · {name}",
+    "customerMedia": {
+      "title": "Photos & video you sent",
+      "subtitle": "Photos of your model from each side",
+      "badge": "From you"
+    },
+    "shopMedia": {
+      "title": "Shop unboxing & inspection",
+      "subtitle": "The shop's unboxing and detailed inspection record",
+      "badge": "Shop record"
+    },
+    "openFull": "Open the full request page"
   }
 }

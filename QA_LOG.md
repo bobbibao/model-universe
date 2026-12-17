@@ -330,3 +330,13 @@ Chạy: người bán tạo tin vượt hạn mức (bị chặn đúng) → t�
 - Nhãn khi xem tin bỏ phần hướng dẫn nhập "(mỗi dòng một mục)"; câu giải thích dùng thống nhất "ký quỹ" thay cho "khoản bảo đảm".
 - Admin: phần ký quỹ không còn nói "tiền ký quỹ của bạn" với nhân viên.
 Chưa chạy được: bước ký quỹ và mở bán, vì dữ liệu demo chưa có chính sách đối tác bán hàng được phê duyệt (đây là quyết định về phí, tôi không tự phê duyệt). Test DB của luồng này vẫn qua.
+
+## Vòng 2r — Lịch sử dịch vụ của khách (/services → "Yêu cầu của tôi")
+- Lỗi: toàn bộ chữ trong trang lịch sử viết cứng tiếng Việt, trang /en vẫn hiện tiếng Việt. Đã chuyển sang namespace `serviceHub` (vi + en).
+- Lỗi: cách nhóm trạng thái sai so với trang xử lý — "awaiting_payout" bị tính là "Đã hoàn tất", "need_more_evidence" không được tính là "Cần bạn xử lý". Nay nhóm theo đúng các nhóm của BuybackWorkspace; trade đang chờ khách trả phần chênh lệch được tính là "Cần bạn xử lý".
+- Lỗi: thẻ trade ghi "Giá chốt" cho món khách đưa vào thay vì số tiền chênh lệch; nay ghi "Bạn trả thêm" / "Shop trả lại bạn". Thẻ cầm cố ghi "Tiền cầm" thay vì "Hạn mức".
+- Lỗi: hồ sơ cầm cố chưa nhận hàng hiện ngày "bây giờ" (new Date()); nay dùng ngày tạo.
+- Lỗi: "Xem chi tiết" chỉ mở trang dịch vụ, không mở đúng yêu cầu. Nay link kèm `?yeucau=<id>`; BuybackWorkspace và PawnWorkspace mở yêu cầu đó khi có trong danh sách. Đã kiểm tra TM2 (thu mua) và #1 (cầm cố) ở 390px.
+- Nhỏ: thẻ không lặp lại tên mô hình khi mã mô hình trùng tên.
+- Kiểm tra: type-check 0, unit 91/1155, build OK, /vi và /en ở 390px không tràn ngang.
+- Ghi chú để xem tiếp: trang cầm cố hiện "Phiên bản yêu cầu 0" (số nội bộ) và "Shop chưa thể giải ngân hồ sơ này" cho hồ sơ mới gửi.

@@ -50,7 +50,11 @@ export default function BuybackWorkspace({
     request?.tradeQuote && status === 'completed'
       ? t('tradeCompleted')
       : t(admin && ADMIN_STATUS_WORDING.has(status) ? `statusAdmin.${status}` : `status.${status}`);
-  const chosenModel = Number(useSearchParams().get('mau')) || null;
+  const searchParams = useSearchParams();
+  const chosenModel = Number(searchParams.get('mau')) || null;
+  // "Xem chi tiết" in the service history links here with ?yeucau=<id>: open that request once it is in the list.
+  const linkedRequest = Number(searchParams.get('yeucau')) || null;
+  const [linkedOpened, setLinkedOpened] = useState(false);
   const [activeViewTab, setActiveViewTab] = useState<'requests' | 'new_request'>(
     chosenModel ? 'new_request' : 'requests',
   );
@@ -87,6 +91,14 @@ export default function BuybackWorkspace({
       setBusy(false);
     }
   };
+  useEffect(() => {
+    if (linkedOpened || !linkedRequest || !rows.some((row) => row.id === linkedRequest)) return;
+    setLinkedOpened(true);
+    setActiveViewTab('requests');
+    Api.get(`${root}/${linkedRequest}`)
+      .then((response) => setSelected(response.data))
+      .catch(() => setFailed(true));
+  }, [linkedOpened, linkedRequest, rows, root]);
 
   const post = async (endpoint: string, data: Record<string, unknown>) => {
     if (!selected) return;

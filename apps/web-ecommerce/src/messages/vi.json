@@ -5250,5 +5250,65 @@
     "closed": "Đã đóng",
     "search": "Tìm theo mã TM, tên mô hình, phiên bản...",
     "clearSearch": "Xóa tìm kiếm"
+  },
+  "serviceHub": {
+    "eyebrow": "Theo dõi tiến độ & lịch sử",
+    "title": "Tra cứu yêu cầu dịch vụ của bạn",
+    "subtitle": "Xem ảnh mở hộp, biên bản kiểm hàng, tiến trình định giá và báo giá của shop.",
+    "refresh": "Làm mới",
+    "refreshing": "Đang cập nhật…",
+    "guestTitle": "Bạn đã gửi yêu cầu thu mua, trade hoặc cầm cố?",
+    "guestBody": "Đăng nhập để xem tiến trình kiểm định, video kiểm tra hiện vật và các giao dịch của bạn.",
+    "guestSignIn": "Đăng nhập để xem lịch sử",
+    "total": "Tổng số yêu cầu",
+    "search": "Tìm theo mã (TM…), tên mô hình hoặc phiên bản",
+    "clearSearch": "Xóa tìm kiếm",
+    "services": {
+      "all": "Tất cả",
+      "sell": "Thu mua",
+      "trade": "Trade",
+      "pawn": "Cầm cố"
+    },
+    "filters": {
+      "all": "Tất cả trạng thái",
+      "active": "Shop đang xử lý",
+      "action_needed": "Cần bạn xử lý",
+      "completed": "Đã hoàn tất",
+      "closed": "Đã đóng"
+    },
+    "emptyTitle": "Bạn chưa có yêu cầu dịch vụ nào",
+    "emptyHint": "Gửi thông tin mô hình để shop kiểm định và báo giá ngay trên web.",
+    "noMatchTitle": "Không có yêu cầu phù hợp với bộ lọc",
+    "noMatchHint": "Thử từ khóa khác hoặc xóa bộ lọc.",
+    "startSell": "Bán mô hình (thu mua)",
+    "startTrade": "Đổi mô hình (trade)",
+    "resetFilters": "Đặt lại tất cả bộ lọc",
+    "showing": "Hiển thị {from}–{to} / {total} yêu cầu",
+    "page": "Trang {page}/{pages}",
+    "assetFallback": "Mô hình",
+    "offer": {
+      "final": "Giá chốt",
+      "preliminary": "Báo giá sơ bộ",
+      "tradeYouPay": "Bạn trả thêm",
+      "tradeShopPays": "Shop trả lại bạn",
+      "pawnPrincipal": "Tiền cầm",
+      "agreed": "Giá thỏa thuận"
+    },
+    "quickView": "Xem nhanh",
+    "open": "Xem chi tiết",
+    "prev": "Trang trước",
+    "next": "Trang sau",
+    "modalTitle": "Yêu cầu {code} · {name}",
+    "customerMedia": {
+      "title": "Ảnh & video bạn đã gửi",
+      "subtitle": "Ảnh chụp các góc mô hình do bạn gửi",
+      "badge": "Bạn gửi"
+    },
+    "shopMedia": {
+      "title": "Ảnh & video shop mở hộp, kiểm hàng",
+      "subtitle": "Biên bản mở hộp và kiểm tra chi tiết của shop",
+      "badge": "Biên bản shop"
+    },
+    "openFull": "Mở trang xử lý đầy đủ"
   }
 }
