@@ -4995,5 +4995,14 @@
     "eligibility": "Only customers who received the model can review it, once per model.",
     "submitting": "Posting review...",
     "submit": "Post review"
+  },
+  "mediaGallery": {
+    "empty": "No photos or videos uploaded yet.",
+    "files": "{count, plural, one {# file} other {# files}}",
+    "zoom": "View larger",
+    "openTab": "Open in new tab",
+    "close": "Close (Escape)",
+    "previous": "Previous (Left arrow)",
+    "next": "Next (Right arrow)"
   }
 }

@@ -4995,5 +4995,14 @@
     "eligibility": "Chỉ khách đã nhận hàng mới đánh giá được, mỗi mô hình một lần.",
     "submitting": "Đang gửi đánh giá...",
     "submit": "Gửi đánh giá"
+  },
+  "mediaGallery": {
+    "empty": "Chưa có ảnh hoặc video nào được tải lên.",
+    "files": "{count} tệp",
+    "zoom": "Xem lớn",
+    "openTab": "Mở tab mới",
+    "close": "Đóng (Escape)",
+    "previous": "Ảnh trước (Mũi tên trái)",
+    "next": "Ảnh tiếp theo (Mũi tên phải)"
   }
 }
