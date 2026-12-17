@@ -1096,3 +1096,13 @@
     visibility: hidden;
   }
 }
+
+/* Points celebration voucher on phones (read in code at 360/390px): the "Sao chép / Copy" button on the voucher ticket
+   was about 35px tall. The ticket clips its contents, so a hit area outside the button would be cut off; make the
+   button itself 44px tall instead. Its look, gold border and text stay the same. */
+@media (max-width: 640px) {
+  .reward-fx-ticket.reward-fx-ticket button {
+    min-height: 44px;
+    padding-inline: 14px;
+  }
+}
