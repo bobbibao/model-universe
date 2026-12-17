@@ -100,7 +100,7 @@ const ApprovalCard = ({
                   />
                 </ul>
               ) : MEMORY_TOOLS.includes(action.name) ? (
-                <pre className="whitespace-pre-wrap rounded bg-gray-2 p-2 text-sm dark:bg-meta-4">
+                <pre className="whitespace-pre-wrap rounded bg-gray-2 p-2 text-sm [overflow-wrap:anywhere] dark:bg-meta-4">
                   {t('memoryTitle')} · {t('memoryFile')}: {String(action.args.file_path ?? action.args.path ?? '')}
                   {action.name === 'edit_file' && `${t('memoryBefore')}: ${String(action.args.old_string ?? '')}\n`}
                   {t('memoryAfter')}: {String(action.args.content ?? action.args.new_string ?? '')}
@@ -255,7 +255,7 @@ const Chat = ({
           return (
             <div key={message.id ?? i} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
               <div
-                className={`max-w-[80%] rounded-lg px-4 py-2 text-sm ${
+                className={`min-w-0 max-w-[80%] rounded-lg px-4 py-2 text-sm [overflow-wrap:anywhere] ${
                   mine ? 'bg-primary text-white' : 'bg-gray-2 text-black dark:bg-meta-4 dark:text-white'
                 }`}
               >
