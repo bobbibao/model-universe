@@ -693,3 +693,20 @@
     content: '';
   }
 }
+
+/* Buyback / trade / pawn basket: the "New / Pre-owned" switch on each model was 28-32px and the round "×" that
+   removes a model 28px. On phones the switch reaches 40px and the "×" gets a 44px hit area in the same column. */
+@media (max-width: 640px) {
+  .mu-shell .sb-segment button,
+  .mu-shell .service-condition-top .sb-segment button {
+    min-height: 40px;
+  }
+  .mu-shell .sb-remove {
+    position: relative;
+  }
+  .mu-shell .sb-remove::after {
+    position: absolute;
+    inset: -8px;
+    content: '';
+  }
+}
