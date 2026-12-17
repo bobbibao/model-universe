@@ -547,3 +547,14 @@
     gap: 14px 18px;
   }
 }
+
+/* Address picker (checkout, profile): the new/old address switch was ~32px tall and the
+   "use my location" / "pin on the map" buttons 36px. Both reach 44px on phones. */
+@media (max-width: 640px) {
+  .address-mode button {
+    min-height: 40px;
+  }
+  .address-quick-button {
+    min-height: 44px;
+  }
+}
