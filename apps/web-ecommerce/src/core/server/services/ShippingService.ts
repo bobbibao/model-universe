@@ -1,7 +1,7 @@
 import ConfigModel from '../database/internal/models/Config.Model';
 import UserModel from '../database/internal/models/User.Model';
 import HttpError from '../../../shared/server/utils/HttpError';
-import { asTrimmedString } from '../../../shared/server/utils/ValidationUtils';
+import { asTrimmedString, isValidPhone } from '../../../shared/server/utils/ValidationUtils';
 import {
   billableWeightGram,
   cheapestCarrier,
@@ -228,6 +228,9 @@ export default class ShippingService {
     };
     if (!showroom.name || showroom.address.length < 4 || !showroom.city)
       throw HttpError.badRequest('Enter the shop name, address and province where customers meet you.');
+    // Customers see and call this number at checkout and in their order, so it has to be a phone number.
+    if (showroom.phone && !isValidPhone(showroom.phone))
+      throw HttpError.badRequest('Enter the shop phone number with digits only, for example 0901234567.');
     const [row, created] = await ConfigModel.findOrCreate({
       where: { configKey: SHOWROOM_KEY },
       defaults: { configKey: SHOWROOM_KEY, configValue: JSON.stringify(showroom) },

@@ -694,6 +694,15 @@ describe('deposit delivery and smart vouchers on disposable PostgreSQL', () => {
 
   it('in-person handover: confirmed appointment, right code, verified balance; arrival alone completes nothing', async () => {
     const date = vnDate(new Date(Date.now() + 2 * 86_400_000));
+    // Customers call the shop's number, so a phone that is not digits is refused.
+    await expect(
+      new ShippingService().saveShowroom(adminId, {
+        name: 'MODEL universe',
+        address: '99 Fixture Showroom Street, Quận 3',
+        city: 'Thành phố Hồ Chí Minh',
+        phone: 'abc',
+      }),
+    ).rejects.toMatchObject({ statusCode: 400 });
     // The customer comes to the shop: the order's address is the shop's, whatever the client sent.
     await new ShippingService().saveShowroom(adminId, {
       name: 'MODEL universe',

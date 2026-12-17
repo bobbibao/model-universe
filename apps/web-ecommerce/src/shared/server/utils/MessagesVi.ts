@@ -881,6 +881,10 @@ const PAIRS: [string, string][] = [
     'Enter the shop name, address and province where customers meet you.',
     'Nhập tên shop, địa chỉ và tỉnh/thành nơi gặp khách.',
   ],
+  [
+    'Enter the shop phone number with digits only, for example 0901234567.',
+    'Nhập số điện thoại shop bằng chữ số, ví dụ 0901234567.',
+  ],
   ['Choose the SuperAI pickup warehouse.', 'Chọn kho lấy hàng SuperAI.'],
   [
     'This warehouse is not an active SuperAI warehouse of the shop.',
