@@ -52,6 +52,11 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
     async (id: number) => {
       try {
         setSelected((await Api.get(`${root}/${id}`)).data);
+        // Below the two-column layout the details sit under the whole list, so bring them into view.
+        if (window.matchMedia('(max-width: 1023px)').matches)
+          requestAnimationFrame(() =>
+            document.getElementById('hold-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+          );
       } catch {
         setFailed(true);
       }
@@ -196,7 +201,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
               ))}
             </div>
             {selected && (
-              <div className="mu-panel space-y-5 p-6">
+              <div id="hold-detail" className="mu-panel scroll-mt-24 space-y-5 p-6 max-[640px]:p-4">
                 <div>
                   <p className="mu-eyebrow">
                     #{selected.id} · {t(`status.${selected.status}`)}
