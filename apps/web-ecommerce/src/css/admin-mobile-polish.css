@@ -1,0 +1,16 @@
+/* Phone fixes for the admin console (vi only). Imported last in the admin layout so these rules come after the
+   console's own stylesheets; desktop is untouched, every rule sits in a phone breakpoint. */
+
+/* Header at 360px: the page name ("Kho hàng", "Trợ lý AI · Hộp thư") could not shrink, so with the assistant badge
+   and the tools beside it the header ran wider than the screen. Let the name shrink and end in an ellipsis. */
+@media (max-width: 640px) {
+  .admin-location {
+    min-width: 0;
+  }
+  .admin-location strong {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

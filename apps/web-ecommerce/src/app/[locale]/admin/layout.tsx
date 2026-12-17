@@ -7,6 +7,7 @@ import '@/css/compact-workspaces.css';
 import '@/css/product-forms.css';
 import '@/css/direct-sales.css';
 import '@/css/condition-tree.css';
+import '@/css/admin-mobile-polish.css';
 
 // Keep the navigation mounted across admin routes (scroll position, dropdowns and header).
 // Admin portal is strictly Vietnamese-only.
