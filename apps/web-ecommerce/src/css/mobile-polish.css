@@ -406,3 +406,18 @@
     min-height: 44px;
   }
 }
+
+/* Header EN/VI switch: on phones it is only 27px wide, the narrowest control in the bar. Widen it a little (the bar
+   still fits at 360px next to the brand) and let its hit area reach into the empty gap on its left. */
+@media (max-width: 640px) {
+  .mu-shell .store-language {
+    position: relative;
+    width: 34px;
+    border-radius: 10px;
+  }
+  .mu-shell .store-language::after {
+    position: absolute;
+    inset: 0 0 0 -6px;
+    content: '';
+  }
+}
