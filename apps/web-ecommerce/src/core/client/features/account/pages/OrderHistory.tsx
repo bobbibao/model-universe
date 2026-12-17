@@ -436,7 +436,7 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
       <CancelOrderModal
         open={!!cancelling}
         audience="customer"
-        title={checkout('cancelOrderConfirm', { id: cancelling?.id || 0 })}
+        title={checkout('cancelOrderConfirm', { id: `MU${cancelling?.id || 0}` })}
         request={!!cancelling && needsRequest(cancelling)}
         notice={
           cancelling && needsRequest(cancelling)

@@ -685,7 +685,7 @@
     "historyTitle": "Your orders",
     "historyEmpty": "No orders yet. Explore your next build.",
     "cancelOrder": "Cancel order",
-    "cancelOrderConfirm": "Cancel order #{id} before dispatch?",
+    "cancelOrderConfirm": "Cancel order {id} before dispatch?",
     "partnerItem": "Partner merchandise",
     "shopBenefitsOnly": "Vouchers and member benefits apply to Model Universe merchandise only. Eligible merchandise: {amount}.",
     "paidToast": "Payment received. Your order has been created.",

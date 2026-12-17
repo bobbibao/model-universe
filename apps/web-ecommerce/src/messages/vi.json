@@ -685,7 +685,7 @@
     "historyTitle": "Đơn hàng của bạn",
     "historyEmpty": "Bạn chưa có đơn hàng. Khám phá mô hình tiếp theo.",
     "cancelOrder": "Hủy đơn hàng",
-    "cancelOrderConfirm": "Hủy đơn hàng #{id} trước khi gửi hàng?",
+    "cancelOrderConfirm": "Hủy đơn hàng {id} trước khi gửi hàng?",
     "partnerItem": "Hàng của đối tác",
     "shopBenefitsOnly": "Voucher và ưu đãi thành viên chỉ áp dụng cho hàng của Model Universe. Tiền hàng đủ điều kiện: {amount}.",
     "paidToast": "Đã nhận thanh toán. Đơn hàng của bạn đã được tạo.",
