@@ -68,6 +68,11 @@ export default function PricingWorkspace() {
       setBusy(false);
     }
   };
+  // The API client camel-cases object keys, so INSUFFICIENT_PROFIT_80 arrives as insufficientProfit80.
+  const refusalLabel = (reason: string) => {
+    const code = reason.replace(/([a-z])([A-Z0-9])/g, '$1_$2').toUpperCase();
+    return t.has(`refusals.${code}`) ? t(`refusals.${code}`) : t.has(`refusals.${reason}`) ? t(`refusals.${reason}`) : reason;
+  };
   const simulate = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const code = String(new FormData(event.currentTarget).get('couponId'));
@@ -181,7 +186,7 @@ export default function PricingWorkspace() {
               <p>{t('eligibleCount', { eligible: simulation.eligible, total: simulation.evaluated })}</p>
               {Object.entries(simulation.refusals).map(([reason, count]) => (
                 <p key={reason} className="mu-note">
-                  {t(`refusals.${reason}`)}: {count}
+                  {refusalLabel(reason)}: {count}
                 </p>
               ))}
               <p>{t('avgDiscount', { amount: money(simulation.averageDiscountVnd) })}</p>
