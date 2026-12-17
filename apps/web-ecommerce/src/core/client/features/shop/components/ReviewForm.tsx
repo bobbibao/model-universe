@@ -6,24 +6,8 @@ import ReviewApi, { ReviewMediaItem } from '@/core/client/api/Review';
 import { toast } from 'react-toastify';
 import { celebratePoints } from '@/core/client/features/loyalty/celebratePoints';
 import { REVIEW_POINTS } from '@/shared/review-rewards';
-
-const RATING_LABELS = [
-  'Rất không hài lòng',
-  'Không hài lòng',
-  'Bình thường',
-  'Hài lòng',
-  'Rất hài lòng / Tuyệt vời',
-];
-
-const QUICK_TAGS = [
-  'Chất lượng tuyệt vời',
-  'Đóng gói rất cẩn thận',
-  'Mô hình sắc nét chính hãng',
-  'Giao hàng siêu nhanh',
-  'Phục vụ chu đáo',
-  'Đúng như mô tả',
-  'Rất đáng tiền',
-];
+import { useTranslations } from 'next-intl';
+import { QUICK_TAGS } from './reviewTags';
 
 const MAX_FILES = 6;
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
@@ -36,6 +20,7 @@ interface ReviewFormProps {
 }
 
 const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProps) => {
+  const t = useTranslations('reviewForm');
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState<number | null>(null);
   const [selectedTags, setSelectedTags] = useState<string[]>(['Chất lượng tuyệt vời', 'Đóng gói rất cẩn thận']);
@@ -59,7 +44,7 @@ const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProp
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
       if (file.size > MAX_FILE_SIZE) {
-        toast.error(`File "${file.name}" vượt quá giới hạn 50MB.`);
+        toast.error(t('tooLarge', { name: file.name }));
         continue;
       }
       if (
@@ -67,7 +52,7 @@ const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProp
         !file.type.startsWith('video/') &&
         !file.name.match(/\.(jpg|jpeg|png|webp|mp4|webm|mov)$/i)
       ) {
-        toast.error(`File "${file.name}" không phải định dạng ảnh hoặc video hợp lệ.`);
+        toast.error(t('wrongType', { name: file.name }));
         continue;
       }
       validFiles.push(file);
@@ -76,7 +61,7 @@ const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProp
     if (validFiles.length === 0) return;
 
     if (mediaList.length + validFiles.length > MAX_FILES) {
-      toast.warn(`Bạn chỉ có thể đính kèm tối đa ${MAX_FILES} hình ảnh hoặc video.`);
+      toast.warn(t('tooMany', { max: MAX_FILES }));
     }
 
     const availableSlots = Math.max(0, MAX_FILES - mediaList.length);
@@ -88,7 +73,7 @@ const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProp
       const uploaded = await ReviewApi.uploadMedia(filesToUpload);
       if (uploaded && uploaded.length > 0) setMediaList((current) => [...current, ...uploaded]);
     } catch {
-      toast.error('Tải lên phương tiện thất bại. Vui lòng thử lại.');
+      toast.error(t('uploadFailed'));
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -116,7 +101,7 @@ const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProp
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!title.trim()) {
-      setTitleError('Vui lòng nhập tiêu đề đánh giá.');
+      setTitleError(t('titleRequired'));
       return;
     }
     setTitleError(undefined);
@@ -132,13 +117,13 @@ const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProp
     setSubmitting(false);
     if (reward) {
       if (reward.points > 0) {
-        celebratePoints({ points: reward.points, balance: reward.balance, title: 'Cảm ơn bạn đã đánh giá' });
+        celebratePoints({ points: reward.points, balance: reward.balance, title: t('thanks') });
       } else {
-        toast.success('Đánh giá của bạn đã được đăng.');
+        toast.success(t('posted'));
       }
       onSubmitted();
     } else {
-      toast.error('Không thể đăng đánh giá. Vui lòng kiểm tra lại thông tin.');
+      toast.error(t('failed'));
     }
   };
 
@@ -154,20 +139,20 @@ const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProp
     >
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Viết đánh giá của bạn</h3>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{t('heading')}</h3>
           <span className="points-chip is-large" aria-live="polite">
-            +{hasPhotosOrVideos ? REVIEW_POINTS.withMedia : REVIEW_POINTS.plain} điểm
-            {!hasPhotosOrVideos && <small> · kèm ảnh +{REVIEW_POINTS.withMedia}</small>}
+            {t('points', { points: hasPhotosOrVideos ? REVIEW_POINTS.withMedia : REVIEW_POINTS.plain })}
+            {!hasPhotosOrVideos && <small> · {t('withMedia', { points: REVIEW_POINTS.withMedia })}</small>}
           </span>
         </div>
         <p className="text-sm text-body dark:text-store-muted">
-          Điểm được cộng vào ví thành viên ngay khi bạn gửi đánh giá.
+          {t('pointsNote')}
         </p>
       </div>
 
       {/* Star rating with hover effect */}
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-body dark:text-store-muted">Chất lượng chung</label>
+        <label className="text-sm font-medium text-body dark:text-store-muted">{t('overall')}</label>
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-1">
             {[1, 2, 3, 4, 5].map((star) => (
@@ -177,7 +162,7 @@ const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProp
                 onClick={() => setRating(star)}
                 onMouseEnter={() => setHoverRating(star)}
                 onMouseLeave={() => setHoverRating(null)}
-                aria-label={`${star} sao`}
+                aria-label={t('star', { count: star })}
                 className="review-form-star group relative p-1 transition-transform hover:scale-110"
               >
                 <svg
@@ -200,7 +185,7 @@ const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProp
             ))}
           </div>
           <span className="text-sm font-medium text-gray-900 dark:text-white">
-            {RATING_LABELS[effectiveRating - 1]}
+            {t(`ratingLabels.${effectiveRating}`)}
           </span>
         </div>
       </div>
@@ -208,10 +193,10 @@ const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProp
       {/* Google Maps style quick feedback tags */}
       <div className="flex flex-col gap-2">
         <label className="text-sm font-medium text-body dark:text-store-muted">
-          Điểm nổi bật
+          {t('highlights')}
         </label>
         <div className="flex flex-wrap gap-2">
-          {QUICK_TAGS.map((tag) => {
+          {QUICK_TAGS.map(({ id, value: tag }) => {
             const isSelected = selectedTags.includes(tag);
             return (
               <button
@@ -230,7 +215,7 @@ const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProp
                     />
                   </svg>
                 )}
-                {tag}
+                {t(`tags.${id}`)}
               </button>
             );
           })}
@@ -241,10 +226,10 @@ const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProp
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <label className="text-sm font-medium text-body dark:text-store-muted">
-            Ảnh và video thật ({mediaList.length}/{MAX_FILES})
+            {t('media', { count: mediaList.length, max: MAX_FILES })}
           </label>
           <span className="text-xs font-medium text-[var(--mu-gold-deep)]">
-            +{REVIEW_POINTS.withMedia - REVIEW_POINTS.plain} điểm khi có ít nhất 1 ảnh hoặc video
+            {t('mediaBonus', { points: REVIEW_POINTS.withMedia - REVIEW_POINTS.plain })}
           </span>
         </div>
 
@@ -270,13 +255,13 @@ const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProp
                   </span>
                 </div>
               ) : (
-                <img src={item.url} alt={item.name || 'Ảnh đánh giá'} className="h-full w-full object-cover" />
+                <img src={item.url} alt={item.name || t('mediaAlt')} className="h-full w-full object-cover" />
               )}
               <button
                 type="button"
                 onClick={() => removeMedia(index)}
                 className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white shadow-md transition-all hover:bg-red-600 focus:outline-none"
-                aria-label="Xóa tệp này"
+                aria-label={t('removeFile')}
               >
                 ×
               </button>
@@ -301,7 +286,7 @@ const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProp
               {uploading ? (
                 <div className="flex flex-col items-center gap-1">
                   <div className="h-5 w-5 animate-spin rounded-full border-2 border-brand border-t-transparent" />
-                  <span className="text-[11px] text-body dark:text-store-muted">Đang tải...</span>
+                  <span className="text-[11px] text-body dark:text-store-muted">{t('uploading')}</span>
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-1 text-gray-500 dark:text-gray-400">
@@ -319,7 +304,7 @@ const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProp
                       d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z"
                     />
                   </svg>
-                  <span className="text-[11px] font-medium leading-tight">Thêm ảnh / video</span>
+                  <span className="text-[11px] font-medium leading-tight">{t('addMedia')}</span>
                 </div>
               )}
             </div>
@@ -335,14 +320,14 @@ const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProp
           onChange={onFileInputChange}
         />
         <p className="text-[11px] text-body dark:text-store-muted">
-          Hỗ trợ ảnh JPG, PNG, WEBP và video MP4, WEBM (tối đa 50MB/tệp).
+          {t('formats')}
         </p>
       </div>
 
       <TextField
-        label="Tiêu đề đánh giá"
+        label={t('title')}
         name="reviewTitle"
-        placeholder="Tóm tắt ngắn gọn trải nghiệm của bạn (ví dụ: Mô hình rất đẹp, đóng gói kỹ lưỡng)"
+        placeholder={t('titlePlaceholder')}
         maxLength={120}
         value={title}
         onChange={(event) => setTitle(event.target.value)}
@@ -351,13 +336,13 @@ const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProp
 
       <div>
         <label htmlFor="reviewContent" className="mb-2 block text-sm font-medium text-black dark:text-white">
-          Chia sẻ chi tiết đánh giá (không bắt buộc)
+          {t('content')}
         </label>
         <textarea
           id="reviewContent"
           rows={4}
           maxLength={2000}
-          placeholder="Bạn cảm thấy thế nào về độ chi tiết mô hình, chất lượng khớp, phụ kiện, thời gian giao hàng và sự hỗ trợ của shop?"
+          placeholder={t('contentPlaceholder')}
           className={inputClassName}
           value={content}
           onChange={(event) => setContent(event.target.value)}
@@ -366,7 +351,7 @@ const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProp
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-2 border-t border-stroke dark:border-store-card">
         <div className="text-xs text-body dark:text-store-muted">
-          Chỉ khách đã nhận hàng mới đánh giá được, mỗi mô hình một lần.
+          {t('rule')}
         </div>
         <button
           type="submit"
@@ -376,11 +361,11 @@ const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProp
           {submitting ? (
             <>
               <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-              <span>Đang gửi đánh giá...</span>
+              <span>{t('sending')}</span>
             </>
           ) : (
             <>
-              <span>Gửi đánh giá</span>
+              <span>{t('send')}</span>
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
               </svg>
