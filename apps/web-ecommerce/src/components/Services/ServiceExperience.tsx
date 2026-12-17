@@ -110,7 +110,7 @@ export function ServiceTerms({ children, title }: { children: ReactNode; title?:
   );
 }
 
-export function ServiceEmpty({ children }: { children: ReactNode }) {
+export function ServiceEmpty({ children, title }: { children: ReactNode; title?: string }) {
   const t = useTranslations('experience');
   return (
     <div className="service-empty">
@@ -118,7 +118,7 @@ export function ServiceEmpty({ children }: { children: ReactNode }) {
         <AdminIcon name="box" size={34} />
       </div>
       <div>
-        <h2>{t('emptyTitle')}</h2>
+        <h2>{title ?? t('emptyTitle')}</h2>
         <p>{children}</p>
       </div>
     </div>

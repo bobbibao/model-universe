@@ -27,6 +27,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
     common = useTranslations('common'),
     catalog = useTranslations('catalog'),
     policyLabels = useTranslations('policy'),
+    experience = useTranslations('experience'),
     locale = useLocale();
   const { user } = useCurrentUser();
   const [rows, setRows] = useState<PawnContract[]>([]),
@@ -221,18 +222,25 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                 })}
               </button>
             ))}
-          {!failed && !rows.length && <ServiceEmpty>{t('empty')}</ServiceEmpty>}
+          {!failed && !rows.length && (
+            <ServiceEmpty title={admin ? t('adminEmptyTitle') : undefined}>{t(admin ? 'adminEmpty' : 'empty')}</ServiceEmpty>
+          )}
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(330px,380px)_minmax(0,1fr)]">
             <div className="space-y-3 lg:sticky lg:top-24">
               {/* Summary & Page Info */}
               <div className="flex items-center justify-between px-1 text-[11px] font-semibold text-slate-400">
-                <span>
-                  Hiển thị {(currentPage - 1) * PAGE_SIZE + 1} -{' '}
-                  {Math.min(currentPage * PAGE_SIZE, rows.length)} / {rows.length} hồ sơ
-                </span>
+                {rows.length > 0 && (
+                  <span>
+                    {experience('showingRecords', {
+                      from: (currentPage - 1) * PAGE_SIZE + 1,
+                      to: Math.min(currentPage * PAGE_SIZE, rows.length),
+                      total: rows.length,
+                    })}
+                  </span>
+                )}
                 {totalPages > 1 && (
                   <span>
-                    Trang {currentPage}/{totalPages}
+                    {experience('pageOf', { page: currentPage, pages: totalPages })}
                   </span>
                 )}
               </div>

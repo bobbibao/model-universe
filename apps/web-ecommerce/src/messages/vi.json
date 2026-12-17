@@ -1445,7 +1445,9 @@
     "disposalAccountingNote": "Xử lý tài sản không tự tất toán khoản vay. Nhân viên phải đối soát nợ, tiền bán và số dư của khách theo thỏa thuận đã được duyệt.",
     "webQuote": "Giá cầm dự kiến trên web (C50 = 50% giá bán thực)",
     "webQuoteManual": "Mẫu này cần shop định giá trực tiếp.",
-    "webQuoteNote": "Khoản cầm chính thức được xác nhận sau kiểm hàng; chỉ ghi nhận giải ngân khi tiền thực tế đã chuyển."
+    "webQuoteNote": "Khoản cầm chính thức được xác nhận sau kiểm hàng; chỉ ghi nhận giải ngân khi tiền thực tế đã chuyển.",
+    "adminEmptyTitle": "Chưa có hồ sơ cầm cố",
+    "adminEmpty": "Yêu cầu cầm cố khách gửi sẽ hiện tại đây."
   },
   "partner": {
     "title": "Bán mô hình trên Model Universe",
@@ -2510,7 +2512,10 @@
     "hubIntro": "Giá dự kiến hiện ngay trên trang của từng dịch vụ. Giá cuối chỉ chốt sau khi shop kiểm tra hiện vật và bạn đồng ý.",
     "hubBadge": "MỘT BỘ SƯU TẬP. NHIỀU KHẢ NĂNG.",
     "formTools": "Chọn thao tác",
-    "photoOnly": "Chiều sâu là hiệu ứng trên ảnh, không phải mô hình 3D có thể xoay tự do."
+    "photoOnly": "Chiều sâu là hiệu ứng trên ảnh, không phải mô hình 3D có thể xoay tự do.",
+    "showingRecords": "Hiển thị {from} - {to} / {total} hồ sơ",
+    "showingRequests": "Hiển thị {from} - {to} / {total} yêu cầu",
+    "pageOf": "Trang {page}/{pages}"
   },
   "studioContent": {
     "aboutEyebrow": "Dành cho người sưu tầm",

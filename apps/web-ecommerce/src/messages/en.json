@@ -1445,7 +1445,9 @@
     "disposalAccountingNote": "Disposal does not settle the loan automatically. Staff must reconcile debt, sale proceeds and any customer balance under an approved agreement.",
     "webQuote": "Web pawn quote (C50 = 50% of the real selling price)",
     "webQuoteManual": "This model needs the shop to value it.",
-    "webQuoteNote": "The final amount is confirmed after inspection; disbursement is recorded only after the actual transfer."
+    "webQuoteNote": "The final amount is confirmed after inspection; disbursement is recorded only after the actual transfer.",
+    "adminEmptyTitle": "No pawn records yet",
+    "adminEmpty": "Pawn requests that customers send will show here."
   },
   "partner": {
     "title": "Sell on Model Universe",
@@ -2510,7 +2512,10 @@
     "hubIntro": "Each service page shows the expected price right away. The final price is agreed only after the shop inspects the kit and you accept.",
     "hubBadge": "ONE COLLECTION. MANY POSSIBILITIES.",
     "formTools": "Choose an operation",
-    "photoOnly": "Depth is an effect applied to the photograph; this is not a rotatable 3D model."
+    "photoOnly": "Depth is an effect applied to the photograph; this is not a rotatable 3D model.",
+    "showingRecords": "Showing {from}–{to} of {total} records",
+    "showingRequests": "Showing {from}–{to} of {total} requests",
+    "pageOf": "Page {page}/{pages}"
   },
   "studioContent": {
     "aboutEyebrow": "For the collectors",

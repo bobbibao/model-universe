@@ -32,6 +32,7 @@ export default function BuybackWorkspace({
   const t = useTranslations('buyback'),
     common = useTranslations('common'),
     catalog = useTranslations('catalog'),
+    experience = useTranslations('experience'),
     locale = useLocale();
   const { user } = useCurrentUser();
   const [rows, setRows] = useState<BuybackRequest[]>([]),
@@ -379,12 +380,15 @@ export default function BuybackWorkspace({
                         {/* Summary & Page Info */}
                         <div className="flex items-center justify-between px-1 text-[11px] font-semibold text-slate-400">
                           <span>
-                            Hiển thị {(currentPage - 1) * PAGE_SIZE + 1} -{' '}
-                            {Math.min(currentPage * PAGE_SIZE, filteredRows.length)} / {filteredRows.length} yêu cầu
+                            {experience('showingRequests', {
+                              from: (currentPage - 1) * PAGE_SIZE + 1,
+                              to: Math.min(currentPage * PAGE_SIZE, filteredRows.length),
+                              total: filteredRows.length,
+                            })}
                           </span>
                           {totalPages > 1 && (
                             <span>
-                              Trang {currentPage}/{totalPages}
+                              {experience('pageOf', { page: currentPage, pages: totalPages })}
                             </span>
                           )}
                         </div>
