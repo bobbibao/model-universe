@@ -1842,7 +1842,20 @@
     "changePassword": "Change password",
     "oldPassword": "Current password",
     "newPassword": "New password",
-    "confirmPassword": "Confirm new password"
+    "confirmPassword": "Confirm new password",
+    "roleAdmin": "Administrator",
+    "roleStaff": "Staff",
+    "roleMember": "Member",
+    "memberCode": "Member ID:",
+    "personalTitle": "Personal details",
+    "personalTag": "Your profile",
+    "defaultTag": "Default",
+    "contactTitle": "Contact & delivery",
+    "contactTag": "Verified details",
+    "accountEmail": "Account email",
+    "verified": "✓ Verified",
+    "passwordMasked": "Password: ••••••••••••",
+    "secureSession": "You're signed in securely with an HttpOnly cookie."
   },
   "sellerStore": {
     "title": "Seller storefront",

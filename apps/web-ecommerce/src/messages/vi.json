@@ -1842,7 +1842,20 @@
     "changePassword": "Đổi mật khẩu",
     "oldPassword": "Mật khẩu hiện tại",
     "newPassword": "Mật khẩu mới",
-    "confirmPassword": "Nhập lại mật khẩu mới"
+    "confirmPassword": "Nhập lại mật khẩu mới",
+    "roleAdmin": "Quản trị viên",
+    "roleStaff": "Nhân viên",
+    "roleMember": "Thành viên chính thức",
+    "memberCode": "Mã thành viên:",
+    "personalTitle": "Thông tin cá nhân",
+    "personalTag": "Hồ sơ người dùng",
+    "defaultTag": "Mặc định",
+    "contactTitle": "Liên hệ & Giao nhận",
+    "contactTag": "Thông tin xác thực",
+    "accountEmail": "Email tài khoản",
+    "verified": "✓ Đã xác thực",
+    "passwordMasked": "Mật khẩu: ••••••••••••",
+    "secureSession": "Đang đăng nhập an toàn với JWT và cookie bảo mật HttpOnly."
   },
   "sellerStore": {
     "title": "Gian hàng đối tác",
