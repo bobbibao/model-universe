@@ -44,6 +44,12 @@ const sections = [
 type Section = (typeof sections)[number][0];
 type EditableField = 'lastName' | 'firstName' | 'phone' | 'address';
 const fields: EditableField[] = ['lastName', 'firstName', 'phone', 'address'];
+const fieldAutoComplete: Record<EditableField, string> = {
+  lastName: 'family-name',
+  firstName: 'given-name',
+  phone: 'tel',
+  address: 'street-address',
+};
 
 function AccountWorkspace({ user }: { user: User }) {
   const t = useTranslations('accountHub'),
@@ -511,6 +517,8 @@ function AccountWorkspace({ user }: { user: User }) {
         open={Boolean(editing)}
         label={editing ? profile(editing) : ''}
         initialValue={editing ? user[editing] || '' : ''}
+        type={editing === 'phone' ? 'tel' : 'text'}
+        autoComplete={editing ? fieldAutoComplete[editing] : undefined}
         onClose={() => setEditing(null)}
         onSave={saveField}
       />
