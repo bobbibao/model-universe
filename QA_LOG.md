@@ -428,3 +428,11 @@ Cần Bobby quyết: không có mới.
 Ghi nhận, chưa sửa: nhãn tình trạng (Hộp / Thiếu hộp, Khớp / Lỏng khớp…) và tên sản phẩm "(màu gốc)" là dữ liệu tiếng Việt nên vẫn hiện như vậy ở /en.
 
 Cần Bobby quyết: không có mới.
+
+## Vòng 2z — Khung ảnh/video của dịch vụ (17/12 tối)
+
+Đã sửa: khung xem ảnh/video ở thu mua, cầm cố, trade (đếm "3 tệp", "Xem lớn", "Mở tab mới", nút đóng/trước/sau cho trình đọc màn hình) chỉ có tiếng Việt → có vi/en.
+
+Rà /en/services/sell (390px, tài khoản khách): không còn chữ Việt cứng ngoài dữ liệu đã lưu (tên sản phẩm, ghi chú kiểm hàng, nhãn lưu trong yêu cầu cũ). Không tràn ngang.
+
+Cần Bobby quyết: không có mới.

@@ -5390,5 +5390,14 @@
       "badge": "Shop record"
     },
     "openFull": "Open the full request page"
+  },
+  "serviceMedia": {
+    "empty": "No photos or videos uploaded yet.",
+    "fileCount": "{count, plural, one {# file} other {# files}}",
+    "zoom": "Enlarge",
+    "openTab": "Open in new tab ↗",
+    "close": "Close (Escape)",
+    "previous": "Previous photo (left arrow)",
+    "next": "Next photo (right arrow)"
   }
 }

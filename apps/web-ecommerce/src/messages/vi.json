@@ -5390,5 +5390,14 @@
       "badge": "Biên bản shop"
     },
     "openFull": "Mở trang xử lý đầy đủ"
+  },
+  "serviceMedia": {
+    "empty": "Chưa có ảnh hoặc video nào được tải lên.",
+    "fileCount": "{count} tệp",
+    "zoom": "Xem lớn",
+    "openTab": "Mở tab mới ↗",
+    "close": "Đóng (Escape)",
+    "previous": "Ảnh trước (Mũi tên trái)",
+    "next": "Ảnh tiếp theo (Mũi tên phải)"
   }
 }
