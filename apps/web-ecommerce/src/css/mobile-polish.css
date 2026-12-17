@@ -1037,3 +1037,44 @@
     inset: -4px -4px -8px -8px;
   }
 }
+
+/* Remaining customer buttons under 44px on phones (found by a scan of the customer stylesheets and read in code at
+   360/390px): the guide's question topics and empty-state button (40px), the assistant panel's header buttons (36px),
+   the home voucher buttons and "see all" rail links (40px), the cart's voucher button (42px), the store pages'
+   secondary buttons (40px), the product description toggle (40px), the inline multi-select options (40px), the hold
+   dialog's apply button (42px), the studio showcase arrow (42px), the membership pass links (40px), the review sheet's
+   back and close (36px) and the toast's 20px "×". Bring each to 44px; the toast "×" keeps its look and gets a 44px hit
+   area. Doubled classes beat the stylesheets that load after this file. */
+@media (max-width: 640px) {
+  .sg-faq-topics.sg-faq-topics button,
+  .sg-faq-empty.sg-faq-empty button,
+  .voucher-action.voucher-action button,
+  .product-rail-more.product-rail-more,
+  .home-vouchers.home-vouchers > header a,
+  .cart-promotion-panel.cart-promotion-panel form button,
+  .mu-shell .store-workspace .mu-button-secondary.mu-button-secondary,
+  .product-description-toggle.product-description-toggle,
+  .filter-multi.is-inline.is-inline .filter-multi-options > button,
+  .hold-apply-btn.hold-apply-btn,
+  .tier-pass-bottom.tier-pass-bottom a,
+  .review-sheet-back.review-sheet-back,
+  .review-sheet-close.review-sheet-close {
+    min-height: 44px;
+  }
+  .agent-panel-header.agent-panel-header > button,
+  .agent-panel-header.agent-panel-header > a,
+  .studio-showcase-info.studio-showcase-info a {
+    width: 44px;
+    height: 44px;
+  }
+  .Toastify__close-button.Toastify__close-button,
+  .mu-toast-close.mu-toast-close {
+    position: relative;
+  }
+  .Toastify__close-button.Toastify__close-button::after,
+  .mu-toast-close.mu-toast-close::after {
+    content: '';
+    position: absolute;
+    inset: -12px;
+  }
+}
