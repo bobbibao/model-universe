@@ -71,7 +71,7 @@ export default class MailService {
     await transporter.sendMail({
       ...MailService.sender(),
       to: email,
-      subject: `[${SHOP_NAME}] ${subject}`,
+      subject,
       text,
       html,
     });
@@ -94,7 +94,7 @@ export default class MailService {
       attributes: ['email'],
       transaction,
     });
-    const subject = `[${SHOP_NAME}] ${notice.subject}`;
+    const subject = notice.subject;
     const html = wrapMasterEmailTemplate({
       preheader: notice.subject,
       badge: notice.severity || 'Admin Alert',
@@ -140,7 +140,7 @@ export default class MailService {
     const info = await transporter.sendMail({
       ...MailService.sender(category),
       to,
-      subject: `[${SHOP_NAME}] ${subject}`,
+      subject,
       text: isHtml ? subject : text,
       html: formattedHtml,
     });

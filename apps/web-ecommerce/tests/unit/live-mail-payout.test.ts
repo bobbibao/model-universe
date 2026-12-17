@@ -37,9 +37,7 @@ describe('real mail and payout transport boundaries', () => {
     expect(nodemailer.createTransport).toHaveBeenCalledWith(
       expect.objectContaining({ secure: true, host: 'smtp.gmail.com', port: 465, socketTimeout: 20000 }),
     );
-    expect(sendMail).toHaveBeenCalledWith(
-      expect.objectContaining({ to: 'recipient@example.test', subject: '[Model Universe] Update' }),
-    );
+    expect(sendMail).toHaveBeenCalledWith(expect.objectContaining({ to: 'recipient@example.test', subject: 'Update' }));
   });
   it('sends order emails from the orders mailbox, with its own login when it has one', async () => {
     Object.assign(process.env, {
