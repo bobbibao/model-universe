@@ -236,3 +236,20 @@
   height: 2.8em;
   margin-bottom: 0.2em;
 }
+
+/* Shop filters on phones (seen on the live shop page at 500px): once "Bộ lọc" was opened, the in-stock switch sat
+   alone at the right edge under an empty band, in 11px text with a 32px row. Put it first on the left, at a readable
+   13px with a 44px row, and close the empty band. */
+@media (max-width: 1023px) {
+  .mu-shell .catalog-sidebar .catalog-filters {
+    padding-top: 4px;
+  }
+  .catalog-sidebar .catalog-sidebar-heading {
+    justify-content: flex-start;
+  }
+  .catalog-sidebar .catalog-stock-toggle {
+    min-height: 44px;
+    font-size: 13px;
+    gap: 9px;
+  }
+}
