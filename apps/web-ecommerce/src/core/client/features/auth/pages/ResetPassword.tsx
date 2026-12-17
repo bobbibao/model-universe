@@ -111,7 +111,10 @@ export default function ResetPassword() {
       )}
       {!done && (
         <p className="mt-6 text-center text-sm">
-          <Link href="/auth/forgot-password" className="font-medium text-brand-hover hover:underline">
+          <Link
+            href="/auth/forgot-password"
+            className="-my-3 inline-block py-3 font-medium text-brand-hover hover:underline"
+          >
             {en ? 'Request a new link' : 'Yêu cầu liên kết mới'}
           </Link>
         </p>
