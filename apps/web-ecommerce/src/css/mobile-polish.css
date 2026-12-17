@@ -421,3 +421,15 @@
     content: '';
   }
 }
+
+/* Phone tab bar: labels were 10px, below the 11px floor that reads comfortably on a phone. Each of the five tabs is
+   still about 68px wide at 360px, so "Tài khoản" and "Assistant" fit on one line at 11px. */
+@media (max-width: 640px) {
+  .mu-shell .mu-mobile-nav > * {
+    min-height: 48px;
+    justify-content: center;
+    font-size: 11px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+}
