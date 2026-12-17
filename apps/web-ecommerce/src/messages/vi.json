@@ -5071,7 +5071,9 @@
     "shopMedia": "Video & Ảnh mở kiện, kiểm hàng của shop",
     "shopMediaNote": "Biên bản unboxing và kiểm tra chi tiết của kỹ thuật viên",
     "shopBadge": "Biên bản shop",
-    "openWorkspace": "Mở không gian xử lý đầy đủ →"
+    "openWorkspace": "Mở không gian xử lý đầy đủ →",
+    "quickView": "Xem nhanh",
+    "openPage": "Vào trang"
   },
   "serviceTimeline": {
     "title": "Tiến trình xử lý",

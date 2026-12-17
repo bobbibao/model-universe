@@ -5071,7 +5071,9 @@
     "shopMedia": "Our unboxing & inspection photos and videos",
     "shopMediaNote": "The technician's unboxing and inspection record",
     "shopBadge": "Shop record",
-    "openWorkspace": "Open the full request →"
+    "openWorkspace": "Open the full request →",
+    "quickView": "Quick view",
+    "openPage": "Open"
   },
   "serviceTimeline": {
     "title": "Progress",

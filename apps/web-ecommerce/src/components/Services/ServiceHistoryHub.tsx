@@ -457,16 +457,16 @@ export default function ServiceHistoryHub() {
                               <button
                                 type="button"
                                 onClick={() => setPreviewItem(item)}
-                                className="rounded-md bg-slate-100 px-2.5 py-1 text-[13px] font-medium text-slate-700 hover:bg-slate-200 dark:bg-meta-4 dark:text-slate-200"
+                                className="rounded-md bg-slate-100 px-2.5 py-1 text-[13px] font-medium text-slate-700 hover:bg-slate-200 max-[640px]:min-h-11 max-[640px]:px-3 dark:bg-meta-4 dark:text-slate-200"
                               >
-                                Xem nhanh
+                                {t('quickView')}
                               </button>
                             )}
                             <Link
                               href={detailRoute}
-                              className="inline-flex items-center gap-1 font-bold text-slate-800 hover:underline dark:text-slate-400"
+                              className="inline-flex items-center gap-1 font-bold text-slate-800 hover:underline max-[640px]:min-h-11 max-[640px]:px-1 dark:text-slate-400"
                             >
-                              <span>Vào trang</span>
+                              <span>{t('openPage')}</span>
                               <span>→</span>
                             </Link>
                           </div>
