@@ -5107,5 +5107,31 @@
         "desc": "Tất toán giao dịch"
       }
     }
+  },
+  "refundForm": {
+    "status": {
+      "requested": "Chờ duyệt",
+      "approved": "Đã duyệt · chờ ngân hàng",
+      "completed": "Ngân hàng đã xác nhận",
+      "rejected": "Từ chối",
+      "reconciliation": "Cần đối soát"
+    },
+    "payoutFailed": "Chuyển tiền chưa thành công · shop xử lý lại",
+    "refundAmount": "Hoàn {amount}",
+    "toSource": "Về tài khoản đã thanh toán: {bank} {account}",
+    "bankFallback": "Ngân hàng",
+    "autoApproved": " · tự động trong hạn mức",
+    "title": "Yêu cầu hoàn tiền",
+    "intro": "Yêu cầu được duyệt độc lập. Chỉ hoàn tất khi ngân hàng xác nhận chuyển đúng tài khoản; không tự khấu trừ hay tịch thu.",
+    "sent": "Đã gửi yêu cầu. Theo dõi trạng thái trong sổ giao dịch.",
+    "sentToast": "Đã gửi yêu cầu hoàn tiền. Shop sẽ duyệt và chuyển khoản về tài khoản bạn đã nhập.",
+    "amount": "Số tiền (VND)",
+    "bank": "Ngân hàng nhận",
+    "bankPlaceholder": "Chọn ngân hàng nhận tiền",
+    "accountNumber": "Số tài khoản",
+    "accountNumberHint": "Chỉ gồm chữ số (4–34 số)",
+    "accountHolder": "Tên chủ tài khoản",
+    "reason": "Lý do / hồ sơ đối soát",
+    "submit": "Gửi yêu cầu hoàn tiền"
   }
 }

@@ -5107,5 +5107,31 @@
         "desc": "Deal settled"
       }
     }
+  },
+  "refundForm": {
+    "status": {
+      "requested": "Awaiting approval",
+      "approved": "Approved · waiting for the bank",
+      "completed": "Bank confirmed",
+      "rejected": "Declined",
+      "reconciliation": "Needs reconciliation"
+    },
+    "payoutFailed": "Transfer did not go through · the shop will retry",
+    "refundAmount": "Refund {amount}",
+    "toSource": "To the paying account: {bank} {account}",
+    "bankFallback": "Bank",
+    "autoApproved": " · auto-approved within limit",
+    "title": "Request a refund",
+    "intro": "Each request is reviewed on its own. It completes only when the bank confirms the transfer to the right account; nothing is deducted or withheld.",
+    "sent": "Request sent. Follow its status in the transaction log.",
+    "sentToast": "Refund request sent. The shop will review it and transfer to the account you entered.",
+    "amount": "Amount (VND)",
+    "bank": "Receiving bank",
+    "bankPlaceholder": "Choose the receiving bank",
+    "accountNumber": "Account number",
+    "accountNumberHint": "Digits only (4–34 digits)",
+    "accountHolder": "Account holder name",
+    "reason": "Reason / reconciliation notes",
+    "submit": "Send refund request"
   }
 }
