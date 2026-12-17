@@ -228,3 +228,11 @@
     row-gap: 4px;
   }
 }
+
+/* Product tile names (seen on the live shop page): the name box is 3em tall but two lines at line-height 1.4 take
+   2.8em, so the top of a clipped third line showed under the name, clearly with Chinese titles such as "玄龙驰墨".
+   Make the box exactly two lines and keep the same space below it. */
+.mu-shell .product-tile .product-tile-name {
+  height: 2.8em;
+  margin-bottom: 0.2em;
+}
