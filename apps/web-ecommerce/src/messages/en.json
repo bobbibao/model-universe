@@ -53,7 +53,10 @@
     "subtotal": "Subtotal",
     "viewBag": "View bag",
     "compare": "Compare kits",
-    "finder": "Model finder"
+    "finder": "Model finder",
+    "mainNav": "Main navigation",
+    "menuNav": "Menu",
+    "quickNav": "Quick navigation"
   },
   "home": {
     "heroTitle": "Model kits: Gunpla, mecha and Chinese kits, new and pre-owned",

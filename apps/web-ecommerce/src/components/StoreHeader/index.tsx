@@ -84,7 +84,7 @@ export default function StoreHeader() {
       >
         <div className="mu-wrap store-header-inner">
           <BrandLogo className="store-brand" />
-          <nav className="store-primary-nav" aria-label={t('menu')}>
+          <nav className="store-primary-nav" aria-label={t('mainNav')}>
             {links.map((link) => (
               <Link
                 key={link.key}
@@ -142,7 +142,7 @@ export default function StoreHeader() {
           </div>
         </div>
         {menuOpen && (
-          <nav id="store-mobile-menu" className="store-mobile-menu" aria-label={t('menu')}>
+          <nav id="store-mobile-menu" className="store-mobile-menu" aria-label={t('menuNav')}>
             {links.map((link) => (
               <Link
                 key={link.key}
@@ -167,7 +167,7 @@ export default function StoreHeader() {
           </nav>
         )}
       </header>
-      <nav ref={mobileNav} className="mu-mobile-nav" aria-label={t('menu')}>
+      <nav ref={mobileNav} className="mu-mobile-nav" aria-label={t('quickNav')}>
         <Link href="/" aria-current={pathname === '/' ? 'page' : undefined}>
           <AdminIcon name="dashboard" size={20} />
           {t('home')}
