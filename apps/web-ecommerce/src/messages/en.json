@@ -5070,5 +5070,42 @@
     "shopMediaNote": "The technician's unboxing and inspection record",
     "shopBadge": "Shop record",
     "openWorkspace": "Open the full request →"
+  },
+  "serviceTimeline": {
+    "title": "Progress",
+    "ended": "Ended",
+    "returning": "Being returned",
+    "hideLog": "Hide log",
+    "showLog": "Show log",
+    "lastUpdate": "Last update: {time}",
+    "agreedPrice": "Agreed price: {amount}",
+    "amount": "Amount: {amount}",
+    "reference": "Tracking / reference: {ref}",
+    "steps": {
+      "submitted": {
+        "title": "Request sent",
+        "desc": "Description & photos sent"
+      },
+      "quoted": {
+        "title": "First quote",
+        "desc": "Remote appraisal"
+      },
+      "awaiting_item": {
+        "title": "Ship to shop",
+        "desc": "Customer sends the item"
+      },
+      "inspecting": {
+        "title": "Inspection",
+        "desc": "Unboxing & QC check"
+      },
+      "awaiting_acceptance": {
+        "title": "Final price",
+        "desc": "Both sides approve"
+      },
+      "completed": {
+        "title": "Paid & done",
+        "desc": "Deal settled"
+      }
+    }
   }
 }

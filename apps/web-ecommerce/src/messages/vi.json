@@ -5070,5 +5070,42 @@
     "shopMediaNote": "Biên bản unboxing và kiểm tra chi tiết của kỹ thuật viên",
     "shopBadge": "Biên bản shop",
     "openWorkspace": "Mở không gian xử lý đầy đủ →"
+  },
+  "serviceTimeline": {
+    "title": "Tiến trình xử lý",
+    "ended": "Đã kết thúc",
+    "returning": "Đang hoàn trả",
+    "hideLog": "Ẩn nhật ký",
+    "showLog": "Xem nhật ký",
+    "lastUpdate": "Cập nhật gần nhất: {time}",
+    "agreedPrice": "Giá thỏa thuận: {amount}",
+    "amount": "Số tiền: {amount}",
+    "reference": "Mã vận đơn / tham chiếu: {ref}",
+    "steps": {
+      "submitted": {
+        "title": "Gửi yêu cầu",
+        "desc": "Khách gửi mô tả & ảnh"
+      },
+      "quoted": {
+        "title": "Báo giá sơ bộ",
+        "desc": "Shop thẩm định từ xa"
+      },
+      "awaiting_item": {
+        "title": "Gửi hàng về shop",
+        "desc": "Khách gửi hiện vật"
+      },
+      "inspecting": {
+        "title": "Shop kiểm định",
+        "desc": "Mở hộp & kiểm tra QC"
+      },
+      "awaiting_acceptance": {
+        "title": "Chốt giá cuối",
+        "desc": "Hai bên duyệt giá"
+      },
+      "completed": {
+        "title": "Chi trả & Hoàn tất",
+        "desc": "Tất toán giao dịch"
+      }
+    }
   }
 }
