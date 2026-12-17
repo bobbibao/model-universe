@@ -3743,7 +3743,7 @@
     "todayTitle": "To do today",
     "checkedInStreak": "Checked in · {streak}-day streak",
     "wheelReady": "You have 1 spin left today",
-    "openVouchers": "{count} vouchers waiting to be saved",
+    "openVouchers": "{count, plural, =0 {No vouchers waiting to be saved} one {# voucher waiting to be saved} other {# vouchers waiting to be saved}}",
     "points": "points",
     "joinTitle": "Sign in for offers",
     "joinText": "Save vouchers, check in, spin and earn points on every order.",
