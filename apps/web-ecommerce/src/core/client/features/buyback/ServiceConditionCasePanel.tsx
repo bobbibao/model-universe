@@ -126,7 +126,7 @@ export default function ServiceConditionCasePanel({
       {/* Condition chips */}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <span className="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-bold text-white shadow-2xs">
-          {snapshot.itemTypeKey === 'new' ? 'New (Mới)' : '2hand (Đã qua sử dụng)'}
+          {snapshot.itemTypeKey === 'new' ? (en ? 'New' : 'New (Mới)') : en ? 'Pre-owned' : '2hand (Đã qua sử dụng)'}
         </span>
         {snapshot.labels.length > 0 ? (
           snapshot.labels.map((lbl, idx) => (
