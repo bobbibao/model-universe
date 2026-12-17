@@ -1021,6 +1021,7 @@
     "details": "Exact agreement details",
     "refund": "Net merchandise payout (VND)",
     "product": "Actual replacement or parts SKU",
+    "pickProduct": "Pick the replacement model or accessory from stock to send the offer.",
     "quantity": "Replacement quantity",
     "version": "Offer version {version}",
     "pending": "The shop is reviewing the evidence and agreed condition.",

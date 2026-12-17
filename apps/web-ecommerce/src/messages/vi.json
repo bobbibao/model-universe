@@ -1021,6 +1021,7 @@
     "details": "Nội dung thỏa thuận cụ thể",
     "refund": "Tiền hoàn cho hàng hóa ròng (VND)",
     "product": "Mô hình hoặc phụ kiện thay thế thực tế",
+    "pickProduct": "Chọn mô hình hoặc phụ kiện thay thế có trong kho để gửi đề xuất.",
     "quantity": "Số lượng thay thế",
     "version": "Phiên bản đề xuất {version}",
     "pending": "Cửa hàng đang kiểm tra bằng chứng và tình trạng đã thỏa thuận.",
