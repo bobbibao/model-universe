@@ -4889,5 +4889,15 @@
       "password": "Mật khẩu phải có ít nhất {min} ký tự.",
       "confirmPassword": "Mật khẩu nhập lại không khớp."
     }
+  },
+  "cookieConsent": {
+    "label": "Cài đặt cookie",
+    "body": "Chúng tôi dùng cookie cần thiết để cửa hàng hoạt động. Nếu bạn đồng ý, chúng tôi dùng thêm cookie phân tích và quảng cáo (Meta, Google, TikTok) để đo hiệu quả quảng cáo. Bạn có thể đổi lựa chọn bất cứ lúc nào ở cuối trang.",
+    "analytics": "Phân tích",
+    "marketing": "Quảng cáo",
+    "save": "Lưu lựa chọn",
+    "decline": "Từ chối",
+    "customize": "Tuỳ chỉnh",
+    "acceptAll": "Chấp nhận tất cả"
   }
 }
