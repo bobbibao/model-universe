@@ -112,7 +112,7 @@ export default function CustomerDetail() {
     {
       label: 'Đơn đã giao',
       value: stats.delivered.toLocaleString('vi-VN'),
-      hint: `Gần nhất ${day(stats.lastOrderAt)}`,
+      hint: `Gần nhất ${day(stats.lastDeliveredAt ?? null)}`,
     },
     { label: 'Tổng chi tiêu', value: money(stats.spentVnd), hint: 'Tổng tiền các đơn đã giao' },
     {
