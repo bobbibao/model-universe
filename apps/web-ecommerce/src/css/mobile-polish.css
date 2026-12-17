@@ -474,3 +474,16 @@
     line-height: 1.65;
   }
 }
+
+/* Cart free-shipping strip: its "Add kits" / "Sign in" link is 11.5px text, about 15px tall. Give it a 44px hit area
+   without moving the strip's layout. */
+@media (max-width: 640px) {
+  .mu-shell .freeship-progress a {
+    position: relative;
+  }
+  .mu-shell .freeship-progress a::after {
+    position: absolute;
+    inset: -14px -8px;
+    content: '';
+  }
+}
