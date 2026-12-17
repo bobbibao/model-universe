@@ -143,7 +143,8 @@ const SignUp = () => {
       {step === 1 && (
         <form onSubmit={handleOtpSubmit} className="flex flex-col gap-5" noValidate>
           <p className="text-body dark:text-store-muted">
-            Mã xác thực đã được gửi tới <span className="font-medium text-black dark:text-white">{email}</span>.
+            Mã xác thực đã được gửi tới{' '}
+            <span className="font-medium text-black [overflow-wrap:anywhere] dark:text-white">{email}</span>.
           </p>
           <TextField
             label="Mã OTP"
@@ -258,7 +259,7 @@ const SignUp = () => {
 
       <p className="mt-6 text-center text-body dark:text-store-muted">
         Đã có tài khoản?{' '}
-        <Link href="/auth/signin" className="font-medium text-brand-hover hover:underline">
+        <Link href="/auth/signin" className="-my-3 inline-block py-3 font-medium text-brand-hover hover:underline">
           Đăng nhập
         </Link>
       </p>
