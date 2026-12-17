@@ -117,3 +117,19 @@ Fixed:
 Notes:
 - Mẫu chỉ nhận giữ hàng sau khi nhân viên có quyền Compliance xác minh quyền sở hữu; dữ liệu demo chưa mẫu nào được xác minh, nên nút "Đặt cọc giữ hàng" không hiện cho đến bước đó.
 - "Nhận trực tiếp" vẫn bắt nhập địa chỉ và tỉnh/thành; server cố ý lưu liên hệ của người nhận.
+
+## Round 2d — 2026-12-17 (đổi hàng / trade, hai phía; form mật khẩu)
+
+Tested end to end on the condition demo (port 6051): khách gửi yêu cầu Trade TM5 (món của khách thu 560.000 ₫, món shop 1.200.000 ₫, khách trả thêm 640.000 ₫) → khách chấp nhận báo giá cuối → admin ghi nhận đã nhận 640.000 ₫ và bàn giao → cả hai phía thấy hoàn tất.
+
+Fixed:
+- Sau khi khách chấp nhận đổi hàng mà khách phải trả thêm, "Bước tiếp theo" phía khách ghi "Shop đang chuyển tiền cho bạn", phía shop ghi "chi trả cho khách". Giờ câu nói đúng chiều tiền và số tiền (khách trả thêm, shop trả khách, hoặc ngang giá).
+- Form tất toán đổi hàng của admin dùng nhãn thu mua ("Mã giao dịch chi trả thực tế", "đã chi trả cho khách", "Xác nhận chi trả đã thực hiện") cả khi tiền đi từ khách về shop. Giờ nhãn ô số tiền, mã giao dịch, ô xác minh và nút theo đúng chiều tiền.
+- Giao dịch đổi hàng xong hiện "Đã trả tiền, chuyển quyền sở hữu", và phía khách hiện "Đã nhận khoản chênh lệch" như thể khách được nhận tiền. Giờ là "Đã tất toán, hoàn tất đổi hàng" và "Shop đã nhận chênh lệch bạn trả".
+- Bấm các nút xử lý thu mua / trade không có phản hồi nào ngoài việc trang đổi. Giờ có thông báo "Đã cập nhật. Trạng thái: …".
+- Khi script của trang chưa tải (mạng chậm, đang cập nhật bản mới), bấm Đăng nhập gửi form kiểu GET và đưa email, mật khẩu lên thanh địa chỉ. Bốn form có mật khẩu (đăng nhập, đăng ký, đặt lại mật khẩu, đổi mật khẩu) giờ dùng POST; đã kiểm bằng cách chặn script: địa chỉ không còn chứa mật khẩu.
+
+Cần Bobby quyết (ghi thêm):
+- Khách chưa có cách trả phần chênh lệch đổi hàng trong web (chỉ theo hướng dẫn của nhân viên). Có nên thêm hướng dẫn chuyển khoản / mã QR như phần giữ hàng không?
+- Đổi hàng ngang giá (chênh lệch 0) vẫn bắt nhập mã giao dịch tối thiểu 8 ký tự.
+- Trang của khách vẫn hiện "Tiền lời của shop (B) 20% × S" trong phần định giá.

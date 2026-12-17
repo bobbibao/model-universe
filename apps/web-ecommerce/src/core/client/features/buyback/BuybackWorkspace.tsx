@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from '@/i18n/navigation';
 import Api from '@/core/client/api/Api';
+import { showToast } from '@/shared/client/utils/toast';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import { COLLECTIBLE_ASSET_FIELDS as ASSET_FIELDS } from './ConditionFields';
 import ServiceBasket from './ServiceBasket';
@@ -44,8 +45,11 @@ export default function BuybackWorkspace({
   const [selectedTab, setSelectedTab] = useState<ServiceFilterTab>('all');
   const root = admin ? '/admin/buyback' : '/buyback';
   // Two statuses are worded to the customer ("Chờ mô hình của bạn"); staff see their own wording for them.
-  const statusLabel = (status: string) =>
-    t(admin && ADMIN_STATUS_WORDING.has(status) ? `statusAdmin.${status}` : `status.${status}`);
+  // A finished trade is settled both ways, so "paid, ownership transferred" would misread who paid; it gets its own word.
+  const statusLabel = (status: string, request?: Pick<BuybackRequest, 'tradeQuote'>) =>
+    request?.tradeQuote && status === 'completed'
+      ? t('tradeCompleted')
+      : t(admin && ADMIN_STATUS_WORDING.has(status) ? `statusAdmin.${status}` : `status.${status}`);
   const chosenModel = Number(useSearchParams().get('mau')) || null;
   const [activeViewTab, setActiveViewTab] = useState<'requests' | 'new_request'>(
     chosenModel ? 'new_request' : 'requests',
@@ -88,9 +92,12 @@ export default function BuybackWorkspace({
     if (!selected) return;
     setBusy(true);
     try {
-      setSelected(
-        (await Api.post(`${root}/${selected.id}/${endpoint}`, { ...data, expectedVersion: selected.version })).data,
-      );
+      const next: BuybackRequest = (
+        await Api.post(`${root}/${selected.id}/${endpoint}`, { ...data, expectedVersion: selected.version })
+      ).data;
+      setSelected(next);
+      // The page changes in place (often below the fold on a phone): say that it went through and where it stands now.
+      showToast.success(t('updated', { status: statusLabel(next.status, next) }));
       await load();
     } catch {
       await open(selected.id);
@@ -423,7 +430,7 @@ export default function BuybackWorkspace({
                                       {row.tradeProductId !== null ? 'Trade' : 'Thu mua'}
                                     </span>
                                   </div>
-                                  <ServiceStatusBadge status={row.status} label={statusLabel(row.status)} size="sm" />
+                                  <ServiceStatusBadge status={row.status} label={statusLabel(row.status, row)} size="sm" />
                                 </div>
 
                                 {/* Middle Row: Model Name (single line truncated) */}
@@ -517,7 +524,7 @@ export default function BuybackWorkspace({
                         <span>{selected.tradeProductId !== null ? 'Trade' : 'Thu mua'}</span>
                         <span aria-hidden>·</span>
                         <span>{new Date(selected.createdAt).toLocaleString(locale)}</span>
-                        <ServiceStatusBadge status={selected.status} label={statusLabel(selected.status)} size="sm" />
+                        <ServiceStatusBadge status={selected.status} label={statusLabel(selected.status, selected)} size="sm" />
                       </div>
                       <h2 className="mt-1.5 text-lg font-semibold text-slate-900 dark:text-white">
                         {selected.asset.name}
@@ -574,7 +581,25 @@ export default function BuybackWorkspace({
                   <section className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 dark:border-strokedark dark:bg-meta-4/20">
                     <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t('nextStep')}</h3>
                     <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                      {t(`next.${admin ? 'shop' : 'customer'}.${selected.status}`)}
+                      {(() => {
+                        const side = admin ? 'shop' : 'customer';
+                        // A trade settles the difference D (either way, or none) and hands over the shop's kit; the
+                        // buy-back wording ("the shop is paying you") would be wrong for it.
+                        const difference = selected.tradeQuote?.differenceVnd;
+                        if (
+                          selected.tradeQuote &&
+                          difference !== null &&
+                          difference !== undefined &&
+                          ['awaiting_acceptance', 'awaiting_payout'].includes(selected.status)
+                        ) {
+                          const way = difference > 0 ? 'customerPays' : difference < 0 ? 'shopPays' : 'even';
+                          return t(
+                            `nextTrade.${side}.${selected.status === 'awaiting_acceptance' ? 'awaiting_acceptance' : way}`,
+                            { amount: formatVND(Math.abs(difference), locale) },
+                          );
+                        }
+                        return t(`next.${side}.${selected.status}`);
+                      })()}
                     </p>
                     <div className="mt-4 space-y-5 empty:hidden">
                       <BuybackPricingSections
@@ -640,12 +665,24 @@ export default function BuybackWorkspace({
                         </form>
                       )}
 
-                      {admin && selected.status === 'awaiting_payout' && (
+                      {admin && selected.status === 'awaiting_payout' && (() => {
+                        // A trade settles the difference D, which can flow either way, so the labels name who paid whom.
+                        const D = selected.tradeQuote?.differenceVnd;
+                        const way =
+                          selected.tradeQuote && D !== undefined && D !== null
+                            ? D > 0
+                              ? 'customerPays'
+                              : D < 0
+                                ? 'shopPays'
+                                : 'even'
+                            : null;
+                        const label = (key: string) => (way ? t(`tradeSettle.${way}.${key}`) : t(key));
+                        return (
                         <form className="space-y-4" onSubmit={(event) => submitAction(event, 'payout', 'payout')}>
                           <p className="mu-note">{t(selected.tradeQuote ? 'tradeSettlementNote' : 'payoutNote')}</p>
                           <div className="grid gap-4 sm:grid-cols-2">
                             <label className="mu-field">
-                              {t('amount')}
+                              {label('amount')}
                               <input
                                 name="amountVnd"
                                 type="number"
@@ -660,18 +697,21 @@ export default function BuybackWorkspace({
                               />
                             </label>
                             <label className="mu-field">
-                              {t('reference')}
+                              {label('reference')}
                               <input name="externalReference" minLength={8} maxLength={128} required />
                             </label>
                           </div>
                           {detailsField}
                           <label className="flex items-start gap-3 text-sm">
                             <input name="moneyVerified" type="checkbox" required />
-                            {t('moneyVerified')}
+                            {label('moneyVerified')}
                           </label>
-                          {button('pay')}
+                          <button className="mu-button" disabled={busy}>
+                            {label('pay')}
+                          </button>
                         </form>
-                      )}
+                        );
+                      })()}
 
                       {admin && selected.status === 'returning' && !selected.returnTerms?.accepted && (
                         <form className="space-y-4" onSubmit={(event) => submitAction(event, 'return_offer')}>
@@ -779,7 +819,13 @@ export default function BuybackWorkspace({
                         {selected.payout && (
                           <div className="grid gap-1 p-3 text-sm sm:grid-cols-[160px_1fr]">
                             <span className="text-slate-500 dark:text-slate-400">
-                              {t(selected.payout.direction === 'customer_pays' ? 'paidByCustomer' : 'paid')}
+                              {t(
+                                selected.payout.direction === 'customer_pays'
+                                  ? admin
+                                    ? 'paidByCustomer'
+                                    : 'paidByYou'
+                                  : 'paid',
+                              )}
                             </span>
                             <div>
                               <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-white">

@@ -117,7 +117,8 @@ const SignIn = () => {
             : 'Chưa thể đăng nhập. Vui lòng kiểm tra thông tin và thử lại.'}
         </p>
       )}
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5" aria-busy={submitting} noValidate>
+      {/* POST: if the page script has not loaded, a native submit must not put the password in the address. */}
+      <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-5" aria-busy={submitting} noValidate>
         <TextField
           label="Email"
           name="email"

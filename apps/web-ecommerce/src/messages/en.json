@@ -1290,7 +1290,29 @@
     },
     "historyDetails": "View the recorded quote and decision",
     "paidByCustomer": "Difference received",
+    "tradeCompleted": "Settled, trade complete",
+    "paidByYou": "Shop received your difference payment",
     "tradeSettlementNote": "Record the accepted difference D exactly (0 when even) and the handover of the traded item; the item leaves stock.",
+    "tradeSettle": {
+      "customerPays": {
+        "amount": "Difference the customer pays (VND)",
+        "reference": "Reference of the payment received",
+        "moneyVerified": "I verified the shop received exactly this amount from the customer.",
+        "pay": "Confirm difference received and hand over"
+      },
+      "shopPays": {
+        "amount": "Difference the shop pays (VND)",
+        "reference": "Reference of the transfer to the customer",
+        "moneyVerified": "I verified this exact amount was transferred to the customer.",
+        "pay": "Confirm difference paid and hand over"
+      },
+      "even": {
+        "amount": "Difference (VND, 0 when even)",
+        "reference": "Handover receipt reference",
+        "moneyVerified": "I confirm the trade is even and no money changes hands.",
+        "pay": "Confirm trade handover"
+      }
+    },
     "backToValuation": "Back to the quick valuation",
     "tradeTitle": "Trade a model kit",
     "tradeEmpty": "Your trade requests will appear here.",
@@ -1324,6 +1346,21 @@
         "cancelled": "The request is closed."
       }
     },
+    "nextTrade": {
+      "shop": {
+        "awaiting_acceptance": "Final price and difference sent; waiting for the customer to accept the trade. You can revise the final price if needed.",
+        "customerPays": "The customer accepted the trade. Collect the {amount} difference from them, record the transaction reference, then hand over the shop's kit.",
+        "shopPays": "The customer accepted the trade. Pay them the {amount} difference, record the transaction reference, then hand over the shop's kit.",
+        "even": "The customer accepted an even trade. Hand over the shop's kit, then record it."
+      },
+      "customer": {
+        "awaiting_acceptance": "The final price after inspection is ready. Accept to trade for the shop's kit with the difference below, or decline to get your kit back.",
+        "customerPays": "You accepted the trade. Pay the shop the {amount} difference as the staff explain; the shop hands over your new kit once it has the full amount.",
+        "shopPays": "You accepted the trade. The shop will pay you the {amount} difference and hand over your new kit.",
+        "even": "You accepted an even trade. The shop will hand over your new kit."
+      }
+    },
+    "updated": "Updated. Status: {status}.",
     "nextStep": "Next step",
     "pricing": "Pricing",
     "offers": "Quotes and payment",

@@ -1290,7 +1290,29 @@
     },
     "historyDetails": "Xem báo giá và quyết định đã lưu",
     "paidByCustomer": "Đã nhận khoản chênh lệch",
+    "tradeCompleted": "Đã tất toán, hoàn tất đổi hàng",
+    "paidByYou": "Shop đã nhận chênh lệch bạn trả",
     "tradeSettlementNote": "Ghi nhận khoản chênh lệch D đúng số đã chấp nhận (0 nếu ngang giá) và bàn giao món đổi; món đổi được trừ khỏi kho.",
+    "tradeSettle": {
+      "customerPays": {
+        "amount": "Khoản chênh lệch khách trả thêm (VND)",
+        "reference": "Mã giao dịch nhận tiền từ khách",
+        "moneyVerified": "Tôi đã xác minh shop nhận đủ đúng số tiền này từ khách.",
+        "pay": "Xác nhận đã nhận chênh lệch và bàn giao"
+      },
+      "shopPays": {
+        "amount": "Khoản chênh lệch shop trả khách (VND)",
+        "reference": "Mã giao dịch chuyển tiền cho khách",
+        "moneyVerified": "Tôi đã xác minh đúng số tiền này đã chuyển cho khách.",
+        "pay": "Xác nhận đã trả chênh lệch và bàn giao"
+      },
+      "even": {
+        "amount": "Chênh lệch (VND, ngang giá là 0)",
+        "reference": "Mã biên nhận bàn giao",
+        "moneyVerified": "Tôi xác nhận hai bên ngang giá, không có khoản tiền nào cần chuyển.",
+        "pay": "Xác nhận bàn giao đổi hàng"
+      }
+    },
     "backToValuation": "Quay lại định giá nhanh",
     "tradeTitle": "Trade (đổi mô hình)",
     "tradeEmpty": "Các yêu cầu đổi hàng của bạn sẽ xuất hiện tại đây.",
@@ -1324,6 +1346,21 @@
         "cancelled": "Yêu cầu đã đóng."
       }
     },
+    "nextTrade": {
+      "shop": {
+        "awaiting_acceptance": "Đã gửi giá chốt và phần chênh lệch, đang chờ khách đồng ý đổi. Có thể sửa giá chốt nếu cần.",
+        "customerPays": "Khách đã đồng ý đổi. Nhận {amount} chênh lệch từ khách, ghi lại mã giao dịch rồi bàn giao món đổi.",
+        "shopPays": "Khách đã đồng ý đổi. Chuyển {amount} chênh lệch cho khách, ghi lại mã giao dịch rồi bàn giao món đổi.",
+        "even": "Khách đã đồng ý đổi ngang giá. Bàn giao món đổi rồi ghi nhận."
+      },
+      "customer": {
+        "awaiting_acceptance": "Đã có giá chốt sau kiểm tra. Đồng ý để đổi lấy món của shop theo phần chênh lệch bên dưới, hoặc từ chối để nhận lại mô hình.",
+        "customerPays": "Bạn đã đồng ý đổi. Chuyển {amount} chênh lệch cho shop theo hướng dẫn của nhân viên; shop giao món đổi sau khi nhận đủ tiền.",
+        "shopPays": "Bạn đã đồng ý đổi. Shop sẽ chuyển {amount} chênh lệch cho bạn và giao món đổi.",
+        "even": "Bạn đã đồng ý đổi ngang giá. Shop sẽ giao món đổi cho bạn."
+      }
+    },
+    "updated": "Đã cập nhật. Trạng thái: {status}.",
     "nextStep": "Bước tiếp theo",
     "pricing": "Định giá",
     "offers": "Báo giá và thanh toán",

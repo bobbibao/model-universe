@@ -44,7 +44,7 @@ const PasswordModal = ({ open, onClose }: { open: boolean; onClose: () => void }
 
   return (
     <Modal open={open} title={t('changePassword')} onClose={close}>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+      <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
         <TextField
           label={t('oldPassword')}
           name="oldPassword"

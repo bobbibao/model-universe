@@ -180,7 +180,7 @@ const SignUp = () => {
       )}
 
       {step === 2 && (
-        <form onSubmit={handleProfileSubmit} className="grid grid-cols-1 gap-5 sm:grid-cols-2" noValidate>
+        <form method="post" onSubmit={handleProfileSubmit} className="grid grid-cols-1 gap-5 sm:grid-cols-2" noValidate>
           <TextField
             label="Tên"
             name="firstName"

@@ -77,7 +77,7 @@ export default function ResetPassword() {
             : 'Liên kết không hợp lệ. Vui lòng yêu cầu liên kết mới.'}
         </p>
       ) : (
-        <form onSubmit={submit} noValidate aria-busy={busy} className="flex flex-col gap-5">
+        <form method="post" onSubmit={submit} noValidate aria-busy={busy} className="flex flex-col gap-5">
           {errors.form && (
             <p role="alert" className="rounded-xl bg-danger/10 p-4 text-sm text-danger">
               {errors.form}
