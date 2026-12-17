@@ -192,3 +192,8 @@
     flex-shrink: 0;
   }
 }
+
+/* Product reviews: a long word or a pasted link in a review ran past the card's edge on phones. */
+.product-review-text {
+  overflow-wrap: anywhere;
+}
