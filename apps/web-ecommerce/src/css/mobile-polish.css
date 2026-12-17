@@ -398,3 +398,11 @@
     min-height: 44px;
   }
 }
+
+/* Offers page missions (seen live on /en/uu-dai at 500px): "Claim" and "Not done yet" are 40px tall, under the
+   44px tap target. */
+@media (max-width: 640px) {
+  .mu-shell .mission-grid button {
+    min-height: 44px;
+  }
+}
