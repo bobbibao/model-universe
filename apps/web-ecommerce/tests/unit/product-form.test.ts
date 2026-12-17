@@ -11,6 +11,13 @@ const inventory = { ...emptyProductForm, sku: 'MODEL-001' };
 const packaging = { packLengthCm: '30', packWidthCm: '15', packHeightCm: '10', packWeightGram: '3000' };
 
 describe('product form numeric and inherited data contracts', () => {
+  test('a new product is on sale unless the admin ticks "Tạm ngưng"', () => {
+    expect(emptyProductForm.isArchived).toBe(false);
+    expect(buildProductPayload(inventory, '/uploads/model.webp', [])).toMatchObject({ isArchived: false });
+    expect(buildProductPayload({ ...inventory, isArchived: true }, '/uploads/model.webp', [])).toMatchObject({
+      isArchived: true,
+    });
+  });
   test('2hand accepts one uploaded main photo; placeholders are caught before save', () => {
     const used = { ...inventory, condition: 'preowned', isArchived: false };
     expect(validateProductImages(used, { url: '/uploads/products/actual.jpg' })).toEqual({});

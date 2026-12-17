@@ -87,7 +87,8 @@ export const emptyProductForm: ProductFormValues = {
   productionDate: '',
   supplierId: '',
   isFeatured: false,
-  isArchived: true,
+  // A new product is on sale ("Đang bán") unless the admin ticks "Tạm ngưng" before creating it.
+  isArchived: false,
   inventoryStatus: 'available',
 };
 

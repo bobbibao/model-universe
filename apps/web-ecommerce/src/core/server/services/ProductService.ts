@@ -904,14 +904,16 @@ export default class ProductService implements BaseServiceInterface<ProductModel
   }
 
   // `staff`: a staff member's product waits in review (hidden) until an admin publishes it (src/shared/staff-access.ts).
+  // An admin's product goes on sale when the form sends `isArchived: false`; a request that leaves it out stays hidden.
   async create(data: Record<string, unknown>, actorUserId?: number, { staff = false } = {}) {
-    const { values, images } = await this.validateCatalogInput({ ...data, isArchived: true, stock: 0 });
+    const isArchived = staff || data.isArchived !== false;
+    const { values, images } = await this.validateCatalogInput({ ...data, isArchived, stock: 0 });
     if (staff) values.listingStatus = 'review';
     try {
       const product = await DatabaseProvider.getInstance().transaction(async (transaction) => {
         const selection = await new CatalogTreeService().selection({ ...values, ...data }, null, transaction);
         const created = await ProductModel.create(
-          { ...values, ...selection, stock: 0, isArchived: true, parentProductId: null },
+          { ...values, ...selection, stock: 0, isArchived, parentProductId: null },
           { transaction },
         );
         await new CatalogTreeService().remember(created.conditionNodeIds, 'product', created.id, transaction);
