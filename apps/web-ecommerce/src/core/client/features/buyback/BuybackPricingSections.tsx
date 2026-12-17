@@ -109,6 +109,8 @@ export default function BuybackPricingSections({
   const [inspectionIds, setInspectionIds] = useState<number[]>([]);
   const [uploading, setUploading] = useState(false);
   const comparison = selected.comparison;
+  // The server refuses a quote while the request's condition combination still waits for approval, so say so here.
+  const casePending = !!selected.conditionCase && selected.conditionCaseStatus !== 'resolved';
   const form = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     return Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
@@ -349,11 +351,16 @@ export default function BuybackPricingSections({
             />
           </label>
           <p className="mu-note">{v2('formulaNote')}</p>
+          {casePending && (
+            <p role="note" className="mu-note text-amber-700 dark:text-amber-300">
+              {v2('casePendingNote')}
+            </p>
+          )}
           <label className="mu-field">
             {t('details')}
             <textarea name="details" required maxLength={1500} />
           </label>
-          <button className="mu-button" disabled={busy}>
+          <button className="mu-button" disabled={busy || casePending}>
             {t('preliminaryOffer')}
           </button>
         </form>

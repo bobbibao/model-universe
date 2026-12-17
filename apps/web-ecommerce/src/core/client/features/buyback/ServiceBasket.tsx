@@ -133,9 +133,10 @@ export default function ServiceBasket({
     for (const [index, row] of rows.entries()) {
       const reference = row.product ? { name: row.product.name, modelCode: row.product.modelCode ?? null } : null;
       const described = !row.product || !!row.otherCondition.trim();
+      // The customer's own words for this unit are the "Mô tả thêm" note; there is no other note field in the basket.
       const built = payload(
         described
-          ? row.details
+          ? { ...row.details, note: row.otherCondition }
           : {
               ...NEW_CONDITION_VALUE,
               condition: row.condition === 'preowned' ? PREOWNED_CONDITION : NEW_ITEM_CONDITION,
@@ -394,6 +395,10 @@ export default function ServiceBasket({
                   allowVideo={kind !== 'pawn'}
                   onBusy={(on) => setUploading((count) => count + (on ? 1 : -1))}
                 />
+                {/* The shop asks for a video of every sold or traded model before pricing it, so say so before sending. */}
+                {kind !== 'pawn' && row.files.length > 0 && !row.files.some((file) => file.video) && (
+                  <p className="service-form-hint">{t('noVideo')}</p>
+                )}
               </section>
             ))}
             <section className="service-form-section service-form-submit">

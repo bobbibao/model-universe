@@ -3164,6 +3164,7 @@
     "requestReviewButton": "Gửi yêu cầu kiểm tra lại",
     "manualAmount": "Giá thủ công (để trống để dùng công thức)",
     "formulaNote": "Để trống: dùng giá thu theo 3 mức (30% / 20% / 17% giá bán thực S, tối thiểu 100.000đ), chỉ khi S đã duyệt và hàng mới không lỗi. Nhập số tiền khác là báo giá thủ công, phải ghi lý do.",
+    "casePendingNote": "Yêu cầu này có tổ hợp tình trạng chưa duyệt. Duyệt tổ hợp và giá S ở mục “Đối chiếu tình trạng và duyệt S” trước khi báo giá.",
     "inspectionUpload": "Video mở kiện và ảnh kiểm hàng",
     "inspectionUploaded": "Đã có {count} tệp kiểm hàng (bắt buộc trước giá chính thức).",
     "trade": {
@@ -4276,6 +4277,7 @@
     "addItem": "Thêm món muốn nhận",
     "memberPrice": "Giá thành viên",
     "oneItemPerModel": "Mỗi món nhận đổi với một mô hình của bạn: thêm mô hình để chọn thêm món.",
+    "noVideo": "Chưa có video quay toàn bộ mô hình. Bạn vẫn gửi được, nhưng shop sẽ cần thêm video trước khi định giá.",
     "empty": "Chọn mô hình để xem giá.",
     "afterQuote": "Báo giá sau kiểm hàng",
     "even": "Ngang giá",

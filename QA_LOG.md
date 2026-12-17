@@ -70,3 +70,15 @@ test tìm kiếm và bộ lọc cửa hàng; test các form dịch vụ (thu mua
 
 ## Cần Bobby quyết
 - (chưa có)
+
+## Round 2a — 2026-12-17 (dịch vụ thu mua, khách + admin)
+
+Tested: khách gửi yêu cầu thu mua (mẫu ngoài danh mục, 3 ảnh, có/không ghi chú) ở 390 và 1440; admin mở yêu cầu, thử báo giá sơ bộ.
+
+Fixed:
+- Khách không khai lỗi gì nhưng yêu cầu vẫn lưu một "lỗi" có nội dung là chữ gợi ý "Mô tả lỗi, phần thiếu hoặc sửa chữa", nên shop đòi khách gửi "ảnh cận cảnh các lỗi đã khai báo". Giờ chỉ ghi lỗi khi khách tự viết "Mô tả thêm", và ghi đúng lời khách.
+- Khách gửi chỉ có ảnh thì yêu cầu lập tức chuyển "Cần bổ sung ảnh/video" mà không báo trước. Giờ form báo ngay dưới phần ảnh rằng shop sẽ cần thêm video.
+- Admin bấm "Thẩm định sơ bộ" khi tổ hợp tình trạng chưa duyệt thì bị từ chối. Giờ nút tắt sẵn và có dòng nói cần duyệt tổ hợp và giá S trước.
+
+Notes:
+- Dữ liệu demo không có model family nào, nên ô "Chọn mô hình" ở trang dịch vụ luôn trống; chỉ thử được đường "Mẫu không có trong danh mục".

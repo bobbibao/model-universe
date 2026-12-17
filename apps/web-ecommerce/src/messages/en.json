@@ -3164,6 +3164,7 @@
     "requestReviewButton": "Send the re-inspection request",
     "manualAmount": "Manual price (empty: use the formula)",
     "formulaNote": "Empty: the three-rate buyback price is used (30% / 20% / 17% of the real selling price S, at least 100,000 VND), only with an approved S and a new unit without defects. Any other amount is a manual price and needs its reason.",
+    "casePendingNote": "This request has a condition combination that is not approved yet. Approve it and its price S under “Review / map conditions and approve S” before quoting.",
     "inspectionUpload": "Unboxing video and inspection photos",
     "inspectionUploaded": "{count} inspection files (required before the official price).",
     "trade": {
@@ -4276,6 +4277,7 @@
     "addItem": "Add an item you want",
     "memberPrice": "Member price",
     "oneItemPerModel": "Each item is traded for one of your models: add a model to choose another item.",
+    "noVideo": "No video of the whole model yet. You can still send, but the shop will need one before pricing it.",
     "empty": "Choose a model to see the price.",
     "afterQuote": "Quote after inspection",
     "even": "Even",
