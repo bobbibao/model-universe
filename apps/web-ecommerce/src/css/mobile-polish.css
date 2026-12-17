@@ -605,3 +605,13 @@
     min-height: 44px;
   }
 }
+
+/* Checkout address card "Change" button (~29px), the text links beside it (40px) and the QR payment dialog's
+   "cancel payment" / "keep paying" links (~18px text): 44px targets on phones. */
+@media (max-width: 640px) {
+  .delivery-address-change,
+  .store-text-link,
+  .checkout-qr-footer button {
+    min-height: 44px;
+  }
+}
