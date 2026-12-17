@@ -578,3 +578,30 @@
     content: '';
   }
 }
+
+/* Checkout delivery choice: the courier / visit switch (38px), the four visit time slots (~30px pills that wrapped
+   3 + 1) and the "call now" / "directions" links (~33px). Phones get 44px targets and the slots a tidy 2 x 2 grid. */
+@media (max-width: 640px) {
+  .mu-shell .cart-delivery .fulfillment-switch label,
+  .fulfillment-switch label {
+    min-height: 44px;
+  }
+  .meeting-slots {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .mu-shell .cart-delivery .meeting-slots label,
+  .meeting-slots label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+  }
+  .visit-call,
+  .visit-map {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
