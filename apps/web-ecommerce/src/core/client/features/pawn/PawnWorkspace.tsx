@@ -222,7 +222,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
               </button>
             ))}
           {!failed && !rows.length && <ServiceEmpty>{t('empty')}</ServiceEmpty>}
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(330px,380px)_minmax(0,1fr)]">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(330px,380px)_minmax(0,1fr)]">
             <div className="space-y-3 lg:sticky lg:top-24">
               {/* Summary & Page Info */}
               <div className="flex items-center justify-between px-1 text-[11px] font-semibold text-slate-400">

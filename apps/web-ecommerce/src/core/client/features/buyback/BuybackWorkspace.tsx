@@ -341,7 +341,7 @@ export default function BuybackWorkspace({
               )}
 
               {rows.length > 0 && (
-                <div className="mt-4 grid items-start gap-6 lg:grid-cols-[minmax(330px,380px)_minmax(0,1fr)]">
+                <div className="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(330px,380px)_minmax(0,1fr)]">
                   {/* Left Column: History & Search Toolbar + Requests List */}
                   <div className="space-y-3 lg:sticky lg:top-24">
                     <ServiceHistoryToolbar
