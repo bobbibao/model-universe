@@ -352,3 +352,19 @@
     left: 24px;
   }
 }
+
+/* Contact page (seen live at 500px): the links under each help topic ("Nhắn Zalo →", "Xem đơn của tôi →", …) are
+   about 20px tall and the copy buttons beside the emails are 40px, under the 44px tap target. Grow the links' hit
+   area with padding and pull the same amount back with margins so the cards keep their look, and make the copy
+   buttons 44px. */
+@media (max-width: 640px) {
+  .mu-shell .ch-topic-link {
+    align-items: center;
+    min-height: 44px;
+    margin-block: -4px -12px;
+  }
+  .mu-shell .ch-copy {
+    width: 44px;
+    height: 44px;
+  }
+}
