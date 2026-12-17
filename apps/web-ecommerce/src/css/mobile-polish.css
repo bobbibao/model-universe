@@ -454,3 +454,14 @@
     color: #1f3347;
   }
 }
+
+/* Product photo arrows (seen live on an /en product page at 500px): 34px circles, under the 44px tap target. */
+@media (max-width: 640px) {
+  .mu-shell .studio-gallery-controls > div {
+    gap: 8px;
+  }
+  .mu-shell .studio-gallery-controls button {
+    width: 44px;
+    height: 44px;
+  }
+}
