@@ -150,7 +150,7 @@ export default class RecommendationApi {
   }
 
   static async updateAdminConfig(patch: Partial<RecommendationConfig>): Promise<RecommendationConfig | null> {
-    const response = await Api.put('/admin/recommendations/config', patch);
+    const response = await Api.put('/admin/recommendations/config', patch, { quiet: true });
     return response.data?.payload ?? response.data ?? null;
   }
 }
