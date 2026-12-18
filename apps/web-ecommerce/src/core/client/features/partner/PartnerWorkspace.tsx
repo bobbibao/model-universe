@@ -9,6 +9,7 @@ import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import { showToast } from '@/shared/client/utils/toast';
 import type { PartnerApplication, PartnerProfile } from '@/shared/types/partner';
 import PartnerBankReview from './PartnerBankReview';
+import BankNameOptions from '@/components/Payment/BankNameOptions';
 import { masked } from './maskAccount';
 
 const FIELDS: (keyof PartnerApplication)[] = [
@@ -242,12 +243,14 @@ export default function PartnerWorkspace() {
                         required
                         autoComplete={AUTOCOMPLETE[key] ?? 'off'}
                         inputMode={key === 'phone' ? 'tel' : key === 'bankAccount' ? 'numeric' : undefined}
+                        list={key === 'bankName' ? 'partner-bank-names' : undefined}
                         defaultValue={selected?.application[key] || accountDefault(key)}
                       />
                     )}
                   </label>
                 ))}
               </div>
+              <BankNameOptions id="partner-bank-names" />
               <label className="mu-field">
                 {t('identityPhotos')}
                 <input

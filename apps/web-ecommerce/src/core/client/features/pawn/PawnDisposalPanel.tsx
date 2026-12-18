@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Api from '@/core/client/api/Api';
 import { formatVND } from '@/shared/server/utils/utils';
 import type { PawnContract } from '@/shared/types/pawn';
+import BankNameOptions from '@/components/Payment/BankNameOptions';
 
 export default function PawnDisposalPanel({
   row,
@@ -314,9 +315,17 @@ export default function PawnDisposalPanel({
                   {(['bankName', 'accountNumber', 'holderName'] as const).map((field) => (
                     <label key={field} className="mu-field">
                       {t(field)}
-                      <input name={field} maxLength={field === 'accountNumber' ? 128 : 255} required />
+                      <input
+                        name={field}
+                        maxLength={field === 'accountNumber' ? 128 : 255}
+                        required
+                        autoComplete="off"
+                        inputMode={field === 'accountNumber' ? 'numeric' : undefined}
+                        list={field === 'bankName' ? `pawn-bank-names-${row.id}` : undefined}
+                      />
                     </label>
                   ))}
+                  <BankNameOptions id={`pawn-bank-names-${row.id}`} />
                 </>
               )}
               {row.terms?.policy.calculation === 'compound_0_3_v2' && (

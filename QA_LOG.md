@@ -571,3 +571,14 @@ Kiểm tra từ ghi nhận ở vòng 3i: email chung gửi khách (CommerceEmail
 Ghi nhận: email chung chỉ chạy khi có cấu hình SMTP (SMTP_HOST), nên bản demo không tự gửi; tôi dựng email trực tiếp từ thông báo để kiểm tra.
 
 Cần Bobby quyết: không có mới.
+
+## Vòng 3l · Nhập lại kho hàng trả và ô tên ngân hàng, 18/12
+
+Đã thử: admin mở yêu cầu trả hàng #80 (đã nhận hàng, tình trạng "đã mở hộp, có thể bán") và nhập lại kho. Hộp xác nhận ghi rõ số lượng và tên mô hình, PUT 200, tồn kho CD-02 từ 6 lên 7, dòng hàng hiện "Đã nhập lại kho 18/12/2026" và nút biến mất. Có ghi phiếu nhập (nguồn: trả hàng). Không thấy lỗi.
+
+Đã sửa:
+- Các ô người dùng tự gõ tên ngân hàng nhận tiền (đơn đăng ký đối tác, yêu cầu đổi tài khoản của đối tác, tài khoản nhận tiền dư khi thanh lý hàng cầm) không gợi ý gì, nên cùng một ngân hàng có thể ghi nhiều kiểu và nhân viên khó đối chiếu khi chuyển tiền → ô vẫn cho gõ tự do nhưng gợi ý 48 ngân hàng Việt Nam theo đúng tên dùng ở form hoàn tiền. Ô số tài khoản mở bàn phím số trên điện thoại.
+
+Ghi nhận: hàng trả "đã mở hộp" được nhập vào cùng kho với hàng mới nguyên hộp, bán cùng giá. Nếu Bobby muốn bán riêng hàng mở hộp thì cần quyết cách làm.
+
+Cần Bobby quyết: hàng trả về đã mở hộp có nhập chung kho hàng mới, cùng giá, hay tách riêng?

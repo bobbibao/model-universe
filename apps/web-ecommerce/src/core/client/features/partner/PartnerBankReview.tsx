@@ -6,6 +6,7 @@ import Api from '@/core/client/api/Api';
 import { showToast } from '@/shared/client/utils/toast';
 import type { PartnerProfile } from '@/shared/types/partner';
 import { masked } from './maskAccount';
+import BankNameOptions from '@/components/Payment/BankNameOptions';
 
 export default function PartnerBankReview({ profile, admin, onChange }: {
   profile: PartnerProfile; admin: boolean; onChange: (profile: PartnerProfile) => void;
@@ -59,8 +60,9 @@ export default function PartnerBankReview({ profile, admin, onChange }: {
       </select></label>
       {action === 'request_bank_change' && <>
         <div className="grid gap-4 sm:grid-cols-2">{(['bankName', 'bankAccount', 'accountHolder'] as const).map(key => <label className="mu-field" key={key}>
-          {t(key)}<input name={key} required maxLength={key === 'bankAccount' ? 50 : 500} />
+          {t(key)}<input name={key} required maxLength={key === 'bankAccount' ? 50 : 500} list={key === 'bankName' ? 'partner-bank-change-names' : undefined} inputMode={key === 'bankAccount' ? 'numeric' : undefined} autoComplete="off" />
         </label>)}</div>
+        <BankNameOptions id="partner-bank-change-names" />
         <label className="mu-field">{t('photos')}<input type="file" multiple accept="image/jpeg,image/png,image/webp" disabled={busy || files.length >= 3} onChange={event => void upload(event)} /></label>
         <ul>{files.map(file => <li className="flex gap-3" key={file.id}><span className="min-w-0 break-words">{file.originalName}</span><button type="button" className="underline" disabled={busy} onClick={() => setFiles(current => current.filter(item => item.id !== file.id))}>{common('remove')}</button></li>)}</ul>
       </>}
