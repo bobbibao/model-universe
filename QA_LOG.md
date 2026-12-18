@@ -700,4 +700,7 @@ Cần Bobby quyết: không có mới.
 - Đã test trên 6050 (đơn #924, khách qa.customer, chuyển khoản đã kiểm tra): khách gửi yêu cầu hủy; admin từ chối kèm lý do (khách thấy lý do, gửi lại được); khách gửi lại; admin chấp nhận; khách nhập tài khoản nhận hoàn (yêu cầu #5, chờ duyệt). Mọi bước đúng.
 - Lỗi: máy chủ nhận mọi giá trị ngân hàng và số tài khoản khi lập yêu cầu hoàn tiền (ví dụ "Vietcombank", "abc12"). payOS chỉ chuyển được tới mã BIN 6 số và số tài khoản toàn chữ số, nên lỗi chỉ lộ ra khi Tài chính bấm chuyển. Sửa: từ chối ngay khi lập yêu cầu ("Hãy chọn ngân hàng nhận trong danh sách.", "Số tài khoản nhận phải gồm 4 đến 34 chữ số."). Riêng tiền dư thanh lý cầm cố giữ nguyên vì tài khoản theo biên bản khách đã ký. Đã cập nhật dữ liệu mẫu trong các DB test và thêm 2 ca kiểm tra.
 - Kiểm tra: type-check, 1179 unit test, 77 DB test liên quan, build, gọi thử API.
-- Phát hiện (chưa sửa, có sẵn trước vòng này): tests/db/loyalty.test.ts lỗi 5/13 trên nhánh hiện tại (điểm được cộng 100 trước khi duyệt chính sách tích điểm). Đang tìm nguyên nhân.
+- Phát hiện (chưa sửa, có sẵn trước vòng này): tests/db/loyalty.test.ts lỗi 5/13. Nguyên nhân: commit 5ae46fb (bobbibao, 13/12) thêm "Chính sách mặc định" trong LoyaltyService, nên đơn đã giao vẫn được cộng điểm khi chưa có chính sách tích điểm được duyệt; test vẫn giữ quy tắc cũ "chưa duyệt chính sách thì không cộng điểm". Đây là quyết định sản phẩm, tôi không tự sửa test hay code (xem câu hỏi bên dưới).
+
+### Cần Bobby quyết (vòng 3z)
+- Tích điểm khi chưa duyệt chính sách: giữ "Chính sách mặc định" (đơn giao xong là cộng điểm ngay) và cập nhật test cho khớp, hay quay lại quy tắc cũ (chỉ cộng điểm sau khi chính sách được duyệt, đơn cũ cộng qua bước bù điểm của admin)?
