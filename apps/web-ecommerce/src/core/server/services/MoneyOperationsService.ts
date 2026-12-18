@@ -215,6 +215,16 @@ export default class MoneyOperationsService {
     )
       throw HttpError.badRequest('Invalid refund request key or entity.');
     const account = { bank: text(data.bankName), number: text(data.accountNumber), holder: text(data.accountHolder) };
+    // Refunds are paid by bank BIN and account number (payOS refuses anything else), so a malformed account is refused
+    // when it is typed, not days later when Finance tries to pay it. A pawn surplus goes to the account in the signed
+    // statement, which is checked against that statement below.
+    if (purpose !== 'pawn_disposal_surplus') {
+      if (!/^\d{6}$/.test(account.bank)) throw HttpError.badRequest('Choose the receiving bank from the list.');
+      if (!/^\d{4,34}$/.test(account.number))
+        throw HttpError.badRequest('The receiving account number must be 4 to 34 digits.');
+      if (account.holder.length > 150)
+        throw HttpError.badRequest('The account holder name can be at most 150 characters.');
+    }
     const accountHash = crypto.createHash('sha256').update(JSON.stringify(account)).digest('hex');
     const digest = crypto
       .createHash('sha256')

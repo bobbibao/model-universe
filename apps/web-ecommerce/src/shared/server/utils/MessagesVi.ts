@@ -1001,6 +1001,9 @@ const PAIRS: [string, string][] = [
   ],
   ['A partner manages the stock of its own listing.', 'Tồn kho của tin đăng đối tác do đối tác tự quản lý.'],
   ['Invalid request key.', 'Mã yêu cầu không hợp lệ. Hãy tải lại trang và thử lại.'],
+  ['Choose the receiving bank from the list.', 'Hãy chọn ngân hàng nhận trong danh sách.'],
+  ['The receiving account number must be 4 to 34 digits.', 'Số tài khoản nhận phải gồm 4 đến 34 chữ số.'],
+  ['The account holder name can be at most 150 characters.', 'Tên chủ tài khoản: tối đa 150 ký tự.'],
 ];
 
 const exact = new Map<string, string>();

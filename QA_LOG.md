@@ -695,3 +695,9 @@ Cần Bobby quyết: không có mới.
 - Lỗi: câu lưu ý khi cửa hàng hủy đơn "Hủy và tiền đã trả được xem xét…" khó hiểu. Sửa thành "Tiền khách đã trả (nếu có) được đối soát rồi hoàn qua bước duyệt hoàn tiền; tiền cọc không bị tự động giữ lại."
 - Cải tiến: ghi chú hủy của cửa hàng hiện cho khách, nên hộp hủy giờ ghi rõ "Khách hàng sẽ thấy ghi chú này trong đơn của họ."
 - Kiểm tra: type-check, 1179 unit test, build, chạy lại luồng.
+
+## Vòng 3z (2026-12-18): yêu cầu hủy đơn đã trả và hoàn tiền
+- Đã test trên 6050 (đơn #924, khách qa.customer, chuyển khoản đã kiểm tra): khách gửi yêu cầu hủy; admin từ chối kèm lý do (khách thấy lý do, gửi lại được); khách gửi lại; admin chấp nhận; khách nhập tài khoản nhận hoàn (yêu cầu #5, chờ duyệt). Mọi bước đúng.
+- Lỗi: máy chủ nhận mọi giá trị ngân hàng và số tài khoản khi lập yêu cầu hoàn tiền (ví dụ "Vietcombank", "abc12"). payOS chỉ chuyển được tới mã BIN 6 số và số tài khoản toàn chữ số, nên lỗi chỉ lộ ra khi Tài chính bấm chuyển. Sửa: từ chối ngay khi lập yêu cầu ("Hãy chọn ngân hàng nhận trong danh sách.", "Số tài khoản nhận phải gồm 4 đến 34 chữ số."). Riêng tiền dư thanh lý cầm cố giữ nguyên vì tài khoản theo biên bản khách đã ký. Đã cập nhật dữ liệu mẫu trong các DB test và thêm 2 ca kiểm tra.
+- Kiểm tra: type-check, 1179 unit test, 77 DB test liên quan, build, gọi thử API.
+- Phát hiện (chưa sửa, có sẵn trước vòng này): tests/db/loyalty.test.ts lỗi 5/13 trên nhánh hiện tại (điểm được cộng 100 trước khi duyệt chính sách tích điểm). Đang tìm nguyên nhân.

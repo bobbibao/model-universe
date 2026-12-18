@@ -47,7 +47,7 @@ describe('checkout deposit or full payment on disposable PostgreSQL', () => {
     });
   // A refund is never just recorded: staff request it with the receiving account (the admin prepayment form), a second
   // Finance reviewer approves it and it completes only when the payout provider confirms the transfer.
-  const account = { bankName: 'MBBank', accountNumber: '0123456789', accountHolder: 'FIXTURE COLLECTOR' };
+  const account = { bankName: '970422', accountNumber: '0123456789', accountHolder: 'FIXTURE COLLECTOR' };
   const requestRefund = async (orderId: number, amountVnd: number) => {
     const requestKey = `prepayment-refund-${++key}-${Date.now()}`;
     await orders.recordPrepayment(orderId, adminId, {

@@ -187,15 +187,23 @@ describe('direct sales use the common ecommerce ledgers', () => {
     // Staff request it with the guest's receiving account; a second Finance reviewer approves it and it completes
     // only when the payout provider confirms the transfer.
     const requestKey = `direct-refund-${order.id}`;
-    await orders.recordPrepayment(order.id, adminId, {
+    const refund = {
       kind: 'refund',
       amountVnd: order.total,
       requestKey,
-      bankName: 'MBBank',
+      bankName: '970422',
       accountNumber: '0123456789',
       accountHolder: 'GUEST COLLECTOR',
       reason: 'Return of the cash advance to the guest customer',
-    });
+    };
+    // payOS pays a bank BIN and an all-digit account, so a bank typed by name or a malformed number is refused up front.
+    await expect(
+      orders.recordPrepayment(order.id, adminId, { ...refund, requestKey: `${requestKey}-name`, bankName: 'MBBank' }),
+    ).rejects.toThrow('Choose the receiving bank from the list.');
+    await expect(
+      orders.recordPrepayment(order.id, adminId, { ...refund, requestKey: `${requestKey}-num`, accountNumber: '01-AB' }),
+    ).rejects.toThrow('The receiving account number must be 4 to 34 digits.');
+    await orders.recordPrepayment(order.id, adminId, refund);
     const request = (await MoneyOperationModel.findOne({ where: { requestKey } }))!;
     expect(request).toMatchObject({ status: 'requested', requestedBy: adminId });
     expect(Number(request.amountVnd)).toBe(order.total);

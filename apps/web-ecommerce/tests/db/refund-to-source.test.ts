@@ -304,7 +304,7 @@ describe('refund to source: back to the account that paid, automatic within the 
     expect(view).toMatchObject({ refunds: [], refundToSource: false });
     const body = {
       amountVnd: 200_000,
-      bankName: 'MBBank',
+      bankName: '970422',
       accountNumber: '0123456789',
       accountHolder: 'NGUYEN VAN KHACH',
       reason: 'Hoàn cọc đơn đã huỷ',
@@ -479,7 +479,7 @@ describe('refund to source: back to the account that paid, automatic within the 
     amountVnd,
     requestKey,
     reason: 'Customer asked for the refund',
-    bankName: 'Vietcombank',
+    bankName: '970436',
     accountNumber: '0071000123456',
     accountHolder: 'NGUYEN VAN A',
   });
