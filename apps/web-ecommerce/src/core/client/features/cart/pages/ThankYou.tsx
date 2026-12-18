@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link, { useRouter } from '@/i18n/navigation';
 import CheckoutApi, { type CheckoutSessionStatus } from '@/core/client/api/Checkout';
 import { useLocale, useTranslations } from 'next-intl';
+import { copyText } from '@/shared/client/utils/copyText';
 import { useSearchParams } from 'next/navigation';
 import OrderApi from '@/core/client/api/Order';
 import OrderStatusBadge from '@/components/OrderStatusBadge';
@@ -14,7 +15,6 @@ import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import ProductImage from '@/components/ProductImage';
 import OrderLinePrice from '@/components/Order/OrderLinePrice';
 import { shownOrderPrices } from '@/shared/order-line-prices';
-import { showToast } from '@/shared/client/utils/toast';
 import Api from '@/core/client/api/Api';
 import { formatVND } from '@/shared/server/utils/utils';
 import { transferMemo } from '@/shared/payment';
@@ -26,6 +26,7 @@ import { ShowroomCard, type Showroom } from '../components/MeetingSection';
 
 const ThankYou = () => {
   const t = useTranslations('checkout');
+  const common = useTranslations('common');
   const searchParams = useSearchParams();
   const orderId = Number(searchParams.get('orderId'));
   const [order, setOrder] = useState<Order | null>();
@@ -131,7 +132,7 @@ const ThankYou = () => {
   // Greet by the first name of the account (or the recipient's given name).
   const firstName = user?.firstName || order?.recipientName?.split(' ').filter(Boolean).pop() || '';
   const copyCode = () =>
-    order && void navigator.clipboard?.writeText(transferMemo(order.id)).then(() => showToast.success(done('copied')));
+    order && void copyText(transferMemo(order.id), { done: done('copied'), failed: common('copyFailed') });
 
   return (
     <div className="thanks-page">

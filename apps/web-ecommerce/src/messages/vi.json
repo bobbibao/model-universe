@@ -244,7 +244,8 @@
     "remove": "Xóa",
     "previous": "Trước",
     "next": "Tiếp",
-    "refresh": "Làm mới"
+    "refresh": "Làm mới",
+    "copyFailed": "Không sao chép được. Hãy chọn và sao chép thủ công."
   },
   "footer": {
     "description": "Vũ trụ dành cho người build Gundam và sưu tầm. Khám phá, đặt giữ, bán và sưu tầm với thông tin minh bạch.",
@@ -661,7 +662,9 @@
       "fullHintInPerson": "Thanh toán toàn bộ trước, tới shop chỉ cần xem và nhận hàng.",
       "payAtShop": "Trả tại shop",
       "noteInPerson": "Tiền cọc chỉ để giữ hàng: shop giữ mô hình cho bạn ngay khi nhận được cọc. Đến xem mà không ưng, bạn được hoàn lại 100% tiền cọc.",
-      "locked": "Phương án thanh toán đã được khóa cho phiên này."
+      "locked": "Phương án thanh toán đã được khóa cho phiên này.",
+      "copied": "Đã sao chép {label}.",
+      "copyFailed": "Không sao chép được {label}. Hãy chọn và sao chép thủ công."
     },
     "emptyTitle": "Sẵn sàng cho bộ kit tiếp theo?",
     "bagHint": "Kiểm tra mô hình và thông tin giao hàng trước khi đặt đơn.",
@@ -3703,6 +3706,7 @@
     "orderHeading": "Đơn hàng của bạn",
     "payNow": "Thanh toán bây giờ",
     "copied": "Đã sao chép {label}.",
+    "copyFailed": "Không sao chép được {label}. Hãy chọn và sao chép thủ công.",
     "depositPercent": "Cọc {percent}%",
     "full": "Toàn bộ",
     "merchandise": "Tiền hàng",

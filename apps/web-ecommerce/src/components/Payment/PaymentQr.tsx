@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react';
 import { showToast } from '@/shared/client/utils/toast';
+import { copyText } from '@/shared/client/utils/copyText';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import { formatVND } from '@/shared/server/utils/utils';
 
@@ -116,10 +117,10 @@ export default function PaymentQr({ payment, seconds }: { payment: QrPayment; se
   const amount = formatVND(payment.amountVnd, locale);
   const copy = (value: string | null | undefined, label: string) => {
     if (!value) return;
-    void navigator.clipboard?.writeText(value).then(() => {
+    void copyText(value, { done: t('copied', { label }), failed: t('copyFailed', { label }) }).then((ok) => {
+      if (!ok) return;
       setCopied(label);
       setTimeout(() => setCopied((current) => (current === label ? null : current)), 1600);
-      showToast.success(t('copied', { label }));
     });
   };
   // The QR as a picture the customer keeps: banking apps scan a code from a photo in the gallery, which is how people pay

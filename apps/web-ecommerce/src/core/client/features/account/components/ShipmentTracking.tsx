@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { showToast } from '@/shared/client/utils/toast';
+import { copyText } from '@/shared/client/utils/copyText';
 import OrderApi from '@/core/client/api/Order';
 import { formatVND } from '@/shared/server/utils/utils';
 import type { Order } from '@/shared/types/order';
@@ -20,6 +20,7 @@ interface Entry {
 // look it up on the carrier's site), what the courier collects, the delivery estimate, and one timeline of everything
 // that happened (placed, paid, every carrier event, cancellation), newest first.
 export default function ShipmentTracking({ order, onChange }: { order: Order; onChange?: (order: Order) => void }) {
+  const common = useTranslations('common');
   const t = useTranslations('purchases'),
     locale = useLocale();
   const money = (amount: number) => formatVND(amount, locale);
@@ -67,8 +68,7 @@ export default function ShipmentTracking({ order, onChange }: { order: Order; on
     entries.push({ key: 'cancelled', at: order.cancelledAt, title: t('timeline.cancelled'), tone: 'bad' });
   entries.sort((a, b) => b.at.localeCompare(a.at));
 
-  const copy = () =>
-    void navigator.clipboard?.writeText(code).then(() => showToast.success(t('tracking.copied', { code })));
+  const copy = () => void copyText(code, { done: t('tracking.copied', { code }), failed: common('copyFailed') });
   const refresh = async () => {
     setBusy(true);
     const updated = await OrderApi.tracking(order.id);

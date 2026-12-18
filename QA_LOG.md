@@ -675,3 +675,8 @@ Cần Bobby quyết: không có mới.
 
 - Trang admin tiếng Anh /en/admin: chữ hiển thị theo tiếng Anh, còn nhãn cho trình đọc màn hình vẫn tiếng Việt vì khu admin đặt lang="vi" (dùng tiếng Việt theo thiết kế). Không đổi.
 - Sửa: lỗi "quá dài" của form Bán trực tiếp hiện tên kỹ thuật ("recipientName: tối đa 150 ký tự."). Nay ghi tên trường như trên form ("Tên người nhận: tối đa 150 ký tự."). Form đã chặn độ dài, nên lỗi này chủ yếu gặp khi gọi qua trợ lý hoặc API. Thêm unit test.
+
+## Vòng 3w (2026-12-18): nút sao chép
+- Lỗi: nhiều nút "Sao chép" (hộp chuyển khoản của đơn, QR thanh toán, mã vận đơn, mã chuyển khoản ở trang cảm ơn, mã quà điểm thưởng, số điện thoại và địa chỉ ở trang đơn admin) không báo gì khi trình duyệt từ chối clipboard. Khách tưởng đã chép rồi dán nội dung cũ vào app ngân hàng. Hộp chuyển khoản của đơn còn chép số tiền dạng "2.400.000 ₫", app ngân hàng không nhận.
+- Sửa: hàm chung `copyText` báo "Đã sao chép …" khi được, "Không sao chép được … Hãy chọn và sao chép thủ công." khi không; số tiền chép dạng chữ số trần; nút admin có tên riêng ("Sao chép số điện thoại", "Sao chép địa chỉ").
+- Kiểm tra: type-check, lint, 1179 unit test, build; trên 6051 đơn #1: có quyền clipboard thì chép đúng "0901234567" và địa chỉ kèm thông báo; không có quyền thì hiện thông báo lỗi.

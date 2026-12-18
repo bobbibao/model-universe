@@ -244,7 +244,8 @@
     "remove": "Remove",
     "previous": "Previous",
     "next": "Next",
-    "refresh": "Refresh"
+    "refresh": "Refresh",
+    "copyFailed": "Could not copy. Select it and copy it by hand."
   },
   "footer": {
     "description": "A universe for Gundam builders and collectors. Discover, reserve, sell and collect with clarity at every step.",
@@ -661,7 +662,9 @@
       "fullHintInPerson": "Pay everything now; at the shop you only check and collect it.",
       "payAtShop": "Pay at the shop",
       "noteInPerson": "The deposit only holds the model: the shop holds it for you as soon as the deposit arrives. If you do not like it when you see it, you get 100% of the deposit back.",
-      "locked": "The payment plan is locked for this checkout."
+      "locked": "The payment plan is locked for this checkout.",
+      "copied": "{label} copied.",
+      "copyFailed": "Could not copy {label}. Select it and copy it by hand."
     },
     "emptyTitle": "Your next build starts here",
     "bagHint": "Review your models and delivery details before placing your order.",
@@ -3703,6 +3706,7 @@
     "orderHeading": "Your order",
     "payNow": "Pay now",
     "copied": "{label} copied.",
+    "copyFailed": "Could not copy {label}. Select it and copy it by hand.",
     "depositPercent": "{percent}% deposit",
     "full": "Full amount",
     "merchandise": "Goods",
