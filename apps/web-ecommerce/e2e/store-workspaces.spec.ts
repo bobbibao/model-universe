@@ -44,9 +44,11 @@ for (const locale of ['vi', 'en'] as const) {
       await page.getByRole('button', { name: m.checkout.removeUnavailable, exact: true }).click();
       await expect(page.locator('.cart-line-item')).toHaveCount(1);
       const quantity = page.locator('.cart-quantity output');
-      await page.getByRole('button', { name: m.checkout.increase, exact: true }).click();
+      // The buttons name the kit they change ("Tăng số lượng <name>").
+      const line = page.locator('.cart-line-item');
+      await line.getByRole('button', { name: m.checkout.increaseItem.split('{name}')[0].trim() }).click();
       await expect(quantity).toHaveText('2');
-      await page.getByRole('button', { name: m.checkout.decrease, exact: true }).click();
+      await line.getByRole('button', { name: m.checkout.decreaseItem.split('{name}')[0].trim() }).click();
       await expect(quantity).toHaveText('1');
       await expect(review).toBeEnabled();
       await capture(page, `${locale}-${width}-cart`);

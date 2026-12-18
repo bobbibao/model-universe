@@ -872,7 +872,11 @@
     },
     "mobileTotal": "Tổng ({count} món)",
     "savedShort": "Tiết kiệm {percent}%",
-    "refundNeedsAccount": "chờ bạn gửi tài khoản nhận hoàn"
+    "refundNeedsAccount": "chờ bạn gửi tài khoản nhận hoàn",
+    "decreaseItem": "Giảm số lượng {name}",
+    "increaseItem": "Tăng số lượng {name}",
+    "quantityOf": "Số lượng {name}",
+    "removeItem": "Xóa {name} khỏi giỏ"
   },
   "loyalty": {
     "title": "Thành viên và điểm thưởng",

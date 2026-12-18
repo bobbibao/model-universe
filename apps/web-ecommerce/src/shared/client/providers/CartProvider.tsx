@@ -27,6 +27,8 @@ export type CartEntry = { item: CartItem; line?: CartLine };
 interface CartContextValue {
   entries: CartEntry[];
   count: number;
+  // Items the quote priced (lines without a problem): the number beside the total, which leaves the others out.
+  pricedCount: number;
   subtotal: number;
   hasIssues: boolean;
   quoting: boolean;
@@ -153,6 +155,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const value: CartContextValue = {
     entries,
     count: items.reduce((sum, item) => sum + item.quantity, 0),
+    pricedCount: quote
+      ? entries.reduce((sum, { item, line }) => sum + (!line || line.status === 'OK' ? item.quantity : 0), 0)
+      : items.reduce((sum, item) => sum + item.quantity, 0),
     subtotal: quote?.subtotal ?? items.reduce((sum, item) => sum + item.price * item.quantity, 0),
     hasIssues: !!quote?.hasIssues,
     quoting,

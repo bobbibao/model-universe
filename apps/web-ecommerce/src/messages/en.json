@@ -872,7 +872,11 @@
     },
     "mobileTotal": "Total ({count} items)",
     "savedShort": "Saved {percent}%",
-    "refundNeedsAccount": "waiting for the account to refund to"
+    "refundNeedsAccount": "waiting for the account to refund to",
+    "decreaseItem": "Decrease quantity of {name}",
+    "increaseItem": "Increase quantity of {name}",
+    "quantityOf": "Quantity of {name}",
+    "removeItem": "Remove {name} from cart"
   },
   "loyalty": {
     "title": "Membership and points",

@@ -27,6 +27,8 @@ const CartLineItem = ({ entry, memberPriced }: { entry: CartEntry; memberPriced:
   const unit = member && memberPriced ? memberPrice(price) : price;
   const status = line?.status;
   const unavailable = status === 'UNAVAILABLE' || status === 'OUT_OF_STOCK';
+  // A line with any problem is left out of the order total, so its own total is struck through as well.
+  const excluded = !!line && status !== 'OK';
   const maxQuantity = line && line.availableStock > 0 ? line.availableStock : item.quantity;
 
   return (
@@ -74,16 +76,16 @@ const CartLineItem = ({ entry, memberPriced }: { entry: CartEntry; memberPriced:
               className="cart-quantity-button"
               onClick={() => updateQuantity(item.productId, item.quantity - 1)}
               disabled={item.quantity <= 1 || unavailable}
-              aria-label={t('decrease')}
+              aria-label={t('decreaseItem', { name })}
             >
               −
             </button>
-            <output aria-label={t('quantity')}>{item.quantity}</output>
+            <output aria-label={t('quantityOf', { name })}>{item.quantity}</output>
             <button
               className="cart-quantity-button"
               onClick={() => updateQuantity(item.productId, item.quantity + 1)}
               disabled={item.quantity >= maxQuantity || unavailable}
-              aria-label={t('increase')}
+              aria-label={t('increaseItem', { name })}
             >
               +
             </button>
@@ -96,13 +98,17 @@ const CartLineItem = ({ entry, memberPriced }: { entry: CartEntry; memberPriced:
               {t('reduce', { count: Math.min(item.quantity, line.availableStock) })}
             </button>
           )}
-          <button className="cart-line-remove" onClick={() => removeItem(item.productId)}>
+          <button
+            className="cart-line-remove"
+            onClick={() => removeItem(item.productId)}
+            aria-label={t('removeItem', { name })}
+          >
             <AdminIcon name="close" size={14} />
             {t('remove')}
           </button>
         </div>
       </div>
-      <p className={`cart-line-total${unavailable ? ' line-through' : ''}`}>
+      <p className={`cart-line-total${excluded ? ' line-through' : ''}`}>
         {formatVND(unit * item.quantity, locale)}
       </p>
     </article>
