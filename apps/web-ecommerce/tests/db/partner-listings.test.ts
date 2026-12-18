@@ -19,6 +19,7 @@ import PartnerProfileModel from '../../src/core/server/database/client/models/Pa
 import PartnerMediaModel from '../../src/core/server/database/client/models/PartnerMedia.Model';
 import PartnerListingEventModel from '../../src/core/server/database/client/models/PartnerListingEvent.Model';
 import CommerceNotificationModel from '../../src/core/server/database/client/models/CommerceNotification.Model';
+import AdminAlertModel from '../../src/core/server/database/client/models/AdminAlert.Model';
 import ProductModel from '../../src/core/server/database/client/models/Product.Model';
 import CategoryModel from '../../src/core/server/database/client/models/Category.Model';
 import SupplierModel from '../../src/core/server/database/client/models/Supplier.Model';
@@ -462,6 +463,10 @@ describe('owned partner inventory and content moderation', () => {
     });
     await Promise.all([guarantees.confirm(row.id, adminId, transfer), guarantees.confirm(row.id, adminId, transfer)]);
     expect(await PartnerGuaranteePaymentModel.count({ where: { guaranteeId } })).toBe(1);
+    // Staff were told the terms were accepted, and the seller is told the deposit arrived (once, despite the retry).
+    expect(await AdminAlertModel.count({ where: { dedupeKey: `partner-guarantee:${guaranteeId}:accepted` } })).toBe(1);
+    const received = await CommerceNotificationModel.findAll({ where: { userId, kind: 'partner_listing_update', entityId: row.id } });
+    expect(received.filter((notice) => notice.details.action === 'guarantee_received')).toHaveLength(1);
     expect((await guarantees.detail(row.id, userId)).guarantees[0].heldVnd).toBe(15001);
     await expect(
       db.transaction((transaction) =>
@@ -493,10 +498,17 @@ describe('owned partner inventory and content moderation', () => {
     };
     await expect(guarantees.confirm(row.id, adminId, refund)).rejects.toMatchObject({ statusCode: 409 });
     await listings.act(row.id, userId, { action: 'hide', expectedVersion: row.listingVersion });
+    // Staff are told a withdrawn listing still holds a deposit to settle.
+    expect(await AdminAlertModel.count({ where: { dedupeKey: `partner-listing:${row.id}:withdrawn:${row.listingVersion + 1}` } })).toBe(1);
     await expect(guarantees.confirm(row.id, adminId, { ...refund, bankVerified: false })).rejects.toMatchObject({
       code: 'PARTNER_GUARANTEE_BANK',
     });
     await Promise.all([guarantees.confirm(row.id, adminId, refund), guarantees.confirm(row.id, adminId, refund)]);
+    expect(
+      (await CommerceNotificationModel.findAll({ where: { userId, kind: 'partner_listing_update', entityId: row.id } })).filter(
+        (notice) => notice.details.action === 'guarantee_refunded',
+      ),
+    ).toHaveLength(1);
     const returned = (await guarantees.detail(row.id, userId)).guarantees[0];
     expect(returned.heldVnd).toBe(0);
     expect(returned.terms.policyVersion).toBe(1);

@@ -2097,7 +2097,9 @@
       "listingActions": {
         "approve": "Tin #{id} đã được duyệt nội dung.",
         "reject": "Shop cần bạn chỉnh sửa tin #{id}.",
-        "hide": "Shop đã ẩn tin #{id}."
+        "hide": "Shop đã ẩn tin #{id}.",
+        "guarantee_received": "Shop đã nhận ký quỹ cho tin #{id}.",
+        "guarantee_refunded": "Shop đã hoàn ký quỹ cho tin #{id}."
       }
     }
   },

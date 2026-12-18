@@ -7,6 +7,7 @@ import EvidenceModel from '../../src/core/server/database/client/models/Evidence
 import PartnerProfileModel from '../../src/core/server/database/client/models/PartnerProfile.Model';
 import PartnerEventModel from '../../src/core/server/database/client/models/PartnerEvent.Model';
 import CommerceNotificationModel from '../../src/core/server/database/client/models/CommerceNotification.Model';
+import AdminAlertModel from '../../src/core/server/database/client/models/AdminAlert.Model';
 import CommercePolicyModel from '../../src/core/server/database/client/models/CommercePolicy.Model';
 import ProductModel from '../../src/core/server/database/client/models/Product.Model';
 import CouponModel from '../../src/core/server/database/client/models/Coupon.Model';
@@ -266,6 +267,8 @@ describe('private partner onboarding and staff verification', () => {
     expect(row.bankVerifiedAt).toBeNull();
     expect(row.identityVerifiedAt).toEqual(oldIdentity);
     expect(row.bankEvidence.map((file: EvidenceModel) => file.id)).toEqual([proof.id]);
+    // Staff are told a payout account change waits for them.
+    expect(await AdminAlertModel.count({ where: { dedupeKey: `partner:${row.id}:bank-change:${row.version}` } })).toBe(1);
     expect((await ProductModel.findOne({ where: { sku: 'PARTNER-SCOPE-FIXTURE' } }))!.listingStatus).toBe('hidden');
     await expect(new PartnerListingService().eligiblePartner(otherId)).rejects.toMatchObject({ code: 'PARTNER_VERIFICATION_REQUIRED' });
     await expect(service.detail(row.id, userId)).rejects.toMatchObject({ statusCode: 404 });

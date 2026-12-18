@@ -6,6 +6,7 @@ import Api from '@/core/client/api/Api';
 import Link from '@/i18n/navigation';
 import { showToast } from '@/shared/client/utils/toast';
 import type { PartnerListing } from '@/shared/types/partner';
+import { masked } from './maskAccount';
 
 interface Guarantee {
   id: number;
@@ -174,7 +175,7 @@ export default function PartnerGuarantee({
                 {t(`rounding.${row.terms.settings.guaranteeRounding}`)}
               </p>
               <p className="mu-note break-words">
-                {t('bank')}: {row.terms.bank.bankName} · {row.terms.bank.bankAccount} · {row.terms.bank.accountHolder}
+                {t('bank')}: {row.terms.bank.bankName} · {admin ? row.terms.bank.bankAccount : masked(row.terms.bank.bankAccount)} · {row.terms.bank.accountHolder}
               </p>
               {row.cancelled && <p role="status">{t('cancelled')}</p>}
               {detail.transfer?.guaranteeId === row.id && (

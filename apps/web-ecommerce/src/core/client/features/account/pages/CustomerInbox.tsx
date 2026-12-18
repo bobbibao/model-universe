@@ -354,6 +354,17 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
                     </div>
                   )}
 
+                  {row.kind === 'partner_update' && t.has(`inboxUi.partnerActions.${String(row.details.action)}`) && (
+                    <p className="text-slate-800 dark:text-slate-200">{t(`inboxUi.partnerActions.${String(row.details.action)}`)}</p>
+                  )}
+
+                  {row.kind === 'partner_listing_update' && t.has(`inboxUi.listingActions.${String(row.details.action)}`) && (
+                    <p className="text-slate-800 dark:text-slate-200">
+                      {t(`inboxUi.listingActions.${String(row.details.action)}`, { id: Number(row.details.listingId) })}
+                      {typeof row.details.productName === 'string' && <> <strong>{row.details.productName}</strong></>}
+                    </p>
+                  )}
+
                   {facts.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="text-[11px] text-slate-400">{t('codeLabel')}</span>
@@ -372,17 +383,6 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
                   ))}
 
                   {refundStatus && <p className="text-slate-500 dark:text-slate-400">{refundStatus}</p>}
-
-                  {row.kind === 'partner_update' && t.has(`inboxUi.partnerActions.${String(row.details.action)}`) && (
-                    <p className="text-slate-800 dark:text-slate-200">{t(`inboxUi.partnerActions.${String(row.details.action)}`)}</p>
-                  )}
-
-                  {row.kind === 'partner_listing_update' && t.has(`inboxUi.listingActions.${String(row.details.action)}`) && (
-                    <p className="text-slate-800 dark:text-slate-200">
-                      {t(`inboxUi.listingActions.${String(row.details.action)}`, { id: Number(row.details.listingId) })}
-                      {typeof row.details.productName === 'string' && <> <strong>{row.details.productName}</strong></>}
-                    </p>
-                  )}
 
                   {['reason', 'request', 'address', 'description'].map((key) =>
                     typeof row.details[key] === 'string' &&

@@ -447,6 +447,19 @@ export default class PartnerListingService {
           transaction,
         );
       }
+      // A seller who withdraws a listing with deposit terms still open is waiting for staff to settle the deposit.
+      if (!admin && action === 'hide' && (await PartnerGuaranteeService.locked(row.id, transaction)))
+        await new NotificationDispatchService().alertAdmins(
+          {
+            kind: 'partner_listing_submitted',
+            orderId: null,
+            dedupeKey: `partner-listing:${row.id}:withdrawn:${row.listingVersion}`,
+            title: `Người bán rút tin #${row.id} còn ký quỹ`,
+            content: `${row.name}: kiểm tra và hoàn ký quỹ nếu không còn nghĩa vụ.`,
+            link: { text: 'Mở tin ký gửi', url: adminPageUrl('partner-listings') },
+          },
+          transaction,
+        );
       if (!admin && action === 'submit')
         await new NotificationDispatchService().alertAdmins(
           {

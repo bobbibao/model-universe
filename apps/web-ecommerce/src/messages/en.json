@@ -2097,7 +2097,9 @@
       "listingActions": {
         "approve": "Listing #{id} passed content review.",
         "reject": "The shop asks you to edit listing #{id}.",
-        "hide": "The shop hid listing #{id}."
+        "hide": "The shop hid listing #{id}.",
+        "guarantee_received": "The shop received the deposit for listing #{id}.",
+        "guarantee_refunded": "The shop returned the deposit for listing #{id}."
       }
     }
   },

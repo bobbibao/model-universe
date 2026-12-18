@@ -272,6 +272,18 @@ export default class PartnerService {
         await this.hideListings(row, actorUserId, reason, 'bank_review_requested', transaction);
         await row.update({ pendingBankChange, bankVerifiedAt: null, version: row.version + 1 }, { transaction });
         await this.event(row, actorUserId, 'bank_review_requested', { reason, bank, evidenceIds: body.evidenceIds }, transaction);
+        // Selling stays paused until staff look, so tell them a review is waiting.
+        await new NotificationDispatchService().alertAdmins(
+          {
+            kind: 'partner_listing_submitted',
+            orderId: null,
+            dedupeKey: `partner:${row.id}:bank-change:${row.version}`,
+            title: `Người bán #${row.id} xin đổi tài khoản nhận tiền`,
+            content: `${String(row.application?.displayName || '')}: kiểm tra ảnh bằng chứng rồi xác minh hoặc từ chối tài khoản mới.`,
+            link: { text: 'Mở hồ sơ người bán', url: adminPageUrl('partners') },
+          },
+          transaction,
+        );
         return;
       }
       if (admin && ['verify_bank_change', 'reject_bank_change'].includes(String(body.action))) {

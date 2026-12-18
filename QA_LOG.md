@@ -461,3 +461,16 @@ Luồng đã chạy trên 6050 ở 390px: người bán sửa giá tin #117 đan
 Ghi nhận, chưa sửa: tên danh mục sản phẩm ("Gunpla kits", "Tools and supplies"…) là dữ liệu tiếng Anh trong bảng category, hiện cả trên trang tiếng Việt.
 
 Cần Bobby quyết: tên danh mục nên để tiếng Anh hay đổi sang tiếng Việt (đây là dữ liệu cửa hàng, tôi không tự đổi).
+
+## Vòng 3c · Đối tác: ký quỹ (khách và admin), 18/12
+
+Luồng đã chạy trên 6050 ở 390px: tin #117 gửi lại và được duyệt → người bán chấp nhận ký quỹ (#2, 63.000 ₫, nội dung KQ2) → admin ghi nhận đã nhận tiền → người bán rút tin → admin ghi nhận đã hoàn ký quỹ. Không tràn ngang.
+
+Đã sửa:
+- Admin không được báo khi người bán chấp nhận ký quỹ, xin đổi tài khoản nhận tiền, hay rút tin đang giữ ký quỹ → nay có cảnh báo cho admin (cảnh báo ký quỹ ghi nội dung chuyển khoản KQ{số}).
+- Người bán không được báo khi shop đã nhận hay đã hoàn ký quỹ → có thông báo trong hộp thư (vi/en, kèm số tiền) và email.
+- Trong khung ký quỹ, người bán thấy số tài khoản đầy đủ của mình → nay che còn 4 số cuối; admin vẫn thấy đủ.
+- Trong hộp thư, dòng "shop đã làm gì" hiện sau khối số tiền → nay hiện trước.
+- Kịch bản QA thêm bước FORM: để gửi đúng biểu mẫu khi trang có nhiều nút "Gửi".
+
+Cần Bobby quyết: không có mới.
