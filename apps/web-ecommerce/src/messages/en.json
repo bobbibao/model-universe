@@ -3631,7 +3631,13 @@
     "hideMap": "Hide the map",
     "modeLabel": "Address format",
     "modeNew": "New address",
-    "modeOld": "Old address"
+    "modeOld": "Old address",
+    "mapTitle": "Delivery location map",
+    "mapPin": "Delivery location, drag to adjust",
+    "mapZoomIn": "Zoom in",
+    "mapZoomOut": "Zoom out",
+    "mapResetBearing": "Reset bearing to north",
+    "mapAttribution": "Show or hide map credits"
   },
   "shippingSettings": {
     "title": "SuperAI delivery",

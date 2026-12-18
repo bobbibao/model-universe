@@ -452,6 +452,15 @@ export default function AddressPicker({
           zoom: latest.current.latitude ? 16 : 11,
           scrollZoom: false,
           attributionControl: { compact: true },
+          // The map's own buttons speak the page's language (MapLibre defaults to English).
+          locale: {
+            'Map.Title': t('mapTitle'),
+            'Marker.Title': t('mapPin'),
+            'NavigationControl.ZoomIn': t('mapZoomIn'),
+            'NavigationControl.ZoomOut': t('mapZoomOut'),
+            'NavigationControl.ResetBearing': t('mapResetBearing'),
+            'AttributionControl.ToggleAttribution': t('mapAttribution'),
+          },
         });
         instance.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
         const element = document.createElement('div');

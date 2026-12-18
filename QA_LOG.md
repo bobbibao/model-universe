@@ -665,3 +665,8 @@ Cần Bobby quyết: không có mới.
 - Sửa: nút "Chi tiết" của từng voucher trong hộp chọn voucher nay đọc kèm mã ("Chi tiết: MEMBER-29").
 - Ghi nhận, chưa sửa: nút phóng to/thu nhỏ bản đồ địa chỉ vẫn ghi "Zoom in/Zoom out" tiếng Anh (mặc định của thư viện bản đồ).
 - Kiểm: type-check, 1178 unit test, build; xem lại giỏ 390 khi dùng WELCOME10 và khi chưa đăng nhập (vẫn nhắc đăng nhập để có giá thành viên).
+
+## Vòng 3u (18/12): bản đồ địa chỉ theo ngôn ngữ trang
+
+- Sửa: bản đồ chọn địa chỉ giao hàng (giỏ hàng, sổ địa chỉ) có nút "Zoom in/Zoom out" tiếng Anh trên trang tiếng Việt. Nay các nút, ghim vị trí và nút nguồn bản đồ theo ngôn ngữ trang ("Phóng to", "Thu nhỏ"…).
+- Kiểm: type-check, 1178 unit test, build; /vi/cart và /en/cart 390 khi đã đăng nhập.

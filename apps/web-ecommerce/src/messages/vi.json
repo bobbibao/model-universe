@@ -3631,7 +3631,13 @@
     "hideMap": "Ẩn bản đồ",
     "modeLabel": "Kiểu địa chỉ",
     "modeNew": "Địa chỉ mới",
-    "modeOld": "Địa chỉ cũ"
+    "modeOld": "Địa chỉ cũ",
+    "mapTitle": "Bản đồ vị trí giao hàng",
+    "mapPin": "Vị trí giao hàng, kéo để chỉnh",
+    "mapZoomIn": "Phóng to",
+    "mapZoomOut": "Thu nhỏ",
+    "mapResetBearing": "Xoay bản đồ về hướng bắc",
+    "mapAttribution": "Hiện hoặc ẩn nguồn bản đồ"
   },
   "shippingSettings": {
     "title": "Giao hàng SuperAI",
