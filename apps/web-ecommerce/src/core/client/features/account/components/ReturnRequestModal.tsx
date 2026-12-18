@@ -42,11 +42,14 @@ const ReturnRequestModal = ({ open, order, info, onClose, onCreated }: ReturnReq
   const returnable = (orderItemId: number) =>
     info.lines.find((line) => line.orderItemId === orderItemId)?.returnable ?? 0;
 
-  const update = (orderItemId: number, change: Partial<LineDraft>) =>
+  // Any change clears the last validation message, which would otherwise linger after it was fixed.
+  const update = (orderItemId: number, change: Partial<LineDraft>) => {
+    setError('');
     setLines((current) => ({
       ...current,
       [orderItemId]: { ...(current[orderItemId] || { quantity: 0, reason: '' }), ...change },
     }));
+  };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -74,6 +77,7 @@ const ReturnRequestModal = ({ open, order, info, onClose, onCreated }: ReturnReq
       file = element.files?.[0];
     if (!file) return;
     setUploading(true);
+    setError('');
     try {
       const form = new FormData();
       form.append('file', file);
@@ -164,12 +168,27 @@ const ReturnRequestModal = ({ open, order, info, onClose, onCreated }: ReturnReq
           </p>
         )}
         {evidence.map((file) => (
-          <p className="mu-note" key={file.id}>
-            {file.name}
-            {file.video ? ' · video' : ''}
+          <p className="mu-note flex items-center gap-2" key={file.id}>
+            <span className="min-w-0 break-all">
+              {file.name}
+              {file.video ? ' · video' : ''}
+            </span>
+            {/* A wrong file can be taken off before sending instead of staying in the request. */}
+            <button
+              type="button"
+              className="shrink-0 underline"
+              aria-label={t('removeEvidence', { name: file.name })}
+              onClick={() => setEvidence((current) => current.filter((item) => item.id !== file.id))}
+            >
+              {common('remove')}
+            </button>
           </p>
         ))}
-        {error && <p className="text-sm text-danger">{error}</p>}
+        {error && (
+          <p className="text-sm text-danger" role="alert">
+            {error}
+          </p>
+        )}
         <div className="flex justify-end gap-3">
           <button
             type="button"

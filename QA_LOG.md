@@ -704,3 +704,13 @@ Cần Bobby quyết: không có mới.
 
 ### Cần Bobby quyết (vòng 3z)
 - Tích điểm khi chưa duyệt chính sách: giữ "Chính sách mặc định" (đơn giao xong là cộng điểm ngay) và cập nhật test cho khớp, hay quay lại quy tắc cũ (chỉ cộng điểm sau khi chính sách được duyệt, đơn cũ cộng qua bước bù điểm của admin)?
+
+## Vòng 4a (2026-12-18): trả hàng và hỗ trợ sau khi giao, hai phía
+- Đã test trên 6050 (đơn #925 giao xong, khách qa.customer): khách gửi yêu cầu hỗ trợ #81 (chọn số lượng, lý do, ảnh và video mở hàng, ghi chú); admin xem được ảnh và video, đề xuất "Sửa chữa" (bản 1); khách yêu cầu sửa kèm ghi chú; admin đề xuất "Hoàn tiền một phần" 200.000 ₫ (bản 2); khách đồng ý. Chưa ghi nhận hoàn tất vì bước đó ghi một khoản chi.
+- Lỗi và sửa:
+  - Nhãn trạng thái của đơn trong "Đơn hàng của bạn" luôn là "Trả hàng: chờ shop kiểm tra", kể cả khi cửa hàng đã gửi phương án và đang chờ khách. Giờ nhãn theo đúng bước: "chờ bạn phản hồi phương án", "đã thống nhất phương án", "đã xử lý xong", và đổi ngay sau khi khách gửi yêu cầu hoặc trả lời, không cần tải lại trang.
+  - Phương án sửa chữa (không có tiền) vẫn nhắc khách "Kiểm tra số tiền…". Giờ là "Đọc kỹ nội dung và phiên bản đề xuất trước khi đồng ý."
+  - Phía admin, khi khách yêu cầu sửa, dòng trạng thái ghi "Đang yêu cầu phương án mới" (không rõ ai yêu cầu). Giờ là "Khách yêu cầu phương án mới"; phía khách là "Chờ cửa hàng gửi phương án mới". Cột danh sách đổi tên từ "Phương án xử lý đã thỏa thuận" thành "Phương án xử lý" vì cột hiện mọi bước, không chỉ khi đã thỏa thuận.
+  - Form gửi yêu cầu: tệp tải nhầm không bỏ ra được (chỉ có cách đóng form làm lại). Thêm nút "Xóa" cho từng tệp. Thông báo lỗi cũ (ví dụ "Vui lòng tải lên video…") còn nằm đó sau khi đã sửa; giờ tự mất khi khách thay đổi, và được đọc cho trình đọc màn hình.
+- Kiểm tra: type-check, lint, 1179 unit test, build, chạy lại cả luồng trên trình duyệt (đơn #925, #926).
+- Ghi nhận, chưa sửa: khách không xem lại được ảnh, video và ghi chú mình đã gửi trong chi tiết yêu cầu; cột "Khoản hoàn dự kiến" ở danh sách admin vẫn trống khi phương án hoàn tiền đã được đồng ý (cột chỉ lấy số đề xuất lúc nhận hàng).

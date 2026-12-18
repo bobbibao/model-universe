@@ -12,7 +12,8 @@ import ReturnRequestModal from './ReturnRequestModal';
 import SupportResolution from './SupportResolution';
 
 // Returns of a delivered order: the request button while the return window is open, and existing requests.
-const OrderReturns = ({ order }: { order: Order }) => {
+// `onChanged` lets the order list refresh its return badge after a request or a decision.
+const OrderReturns = ({ order, onChanged }: { order: Order; onChanged?: () => void }) => {
   const t = useTranslations('returns'),
     support = useTranslations('supportResolution'),
     common = useTranslations('common'),
@@ -84,7 +85,15 @@ const OrderReturns = ({ order }: { order: Order }) => {
           >
             {common('details')}
           </button>
-          {openCase === request.id && <SupportResolution id={request.id} onChanged={() => void load()} />}
+          {openCase === request.id && (
+            <SupportResolution
+              id={request.id}
+              onChanged={() => {
+                void load();
+                onChanged?.();
+              }}
+            />
+          )}
         </div>
       ))}
 
@@ -96,6 +105,7 @@ const OrderReturns = ({ order }: { order: Order }) => {
         onCreated={() => {
           setModalOpen(false);
           load();
+          onChanged?.();
         }}
       />
     </div>

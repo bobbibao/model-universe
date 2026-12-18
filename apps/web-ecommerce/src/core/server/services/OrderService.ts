@@ -663,10 +663,20 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
       (
         await ReturnRequestModel.findAll({
           where: { orderId: page.rows.map((order) => order.id) },
-          attributes: ['orderId', 'status'],
+          attributes: ['orderId', 'status', 'resolutionStatus'],
           order: [['id', 'ASC']],
         })
-      ).map((row) => [row.orderId, row.status]),
+      ).map((row) => [
+        row.orderId,
+        // Once the shop has offered a resolution, the badge says whose move it is rather than "awaiting inspection".
+        row.status !== 'REJECTED' && row.resolutionStatus === 'offered'
+          ? ('OFFERED' as const)
+          : row.status !== 'REJECTED' && row.resolutionStatus === 'accepted'
+            ? ('AGREED' as const)
+            : row.status !== 'REJECTED' && row.resolutionStatus === 'resolved'
+              ? ('RESOLVED' as const)
+              : row.status,
+      ]),
     );
     for (const order of page.rows) {
       order.setDataValue('benefitSnapshot', publicBenefitSnapshot(order.benefitSnapshot));

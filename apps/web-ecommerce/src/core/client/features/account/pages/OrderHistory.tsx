@@ -401,7 +401,7 @@ const OrderHistory = ({ embedded = false }: { embedded?: boolean } = {}) => {
                     {order.status === 'CANCELLED' && (order.prepaidVnd || 0) > 0 && (
                       <OrderRefunds order={order} onUpdated={() => void reload(order.id)} />
                     )}
-                    {order.status === 'DELIVERED' && <OrderReturns order={order} />}
+                    {order.status === 'DELIVERED' && <OrderReturns order={order} onChanged={() => void loadOrders()} />}
                   </div>
                 )}
               </article>

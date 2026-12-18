@@ -1107,6 +1107,7 @@
       "damaged": "Damaged"
     },
     "proposedRefundHeader": "Proposed refund",
+    "removeEvidence": "Remove {name} from the request",
     "videoRequired": "Please upload an unboxing video that shows the problem.",
     "ownerNote": "The shop owner reviews the video and contacts you directly to agree on the return and refund."
   },
@@ -1128,6 +1129,7 @@
     "reviseNoteShown": "Requested change: {note}",
     "acceptNote": "Review the amount, replacement identity and condition before accepting. Acceptance reserves replacement stock.",
     "acceptNoteRefund": "Check the amount and the offer version before you agree.",
+    "acceptNoteTerms": "Read the proposal and its version carefully before agreeing.",
     "fulfill": "Record completed resolution",
     "reference": "Payout / handover reference",
     "moneyVerified": "I verified this exact refund was actually paid to the customer.",
@@ -1138,7 +1140,8 @@
       "offered": "Waiting for your decision",
       "offeredAdmin": "Waiting for the customer",
       "accepted": "Accepted, awaiting completion",
-      "rejected": "Revised offer requested",
+      "rejected": "Waiting for the shop's revised offer",
+      "rejectedAdmin": "Customer asked for a revised offer",
       "resolved": "Completed"
     },
     "outcomes": {
@@ -3884,7 +3887,10 @@
     "returnState": {
       "REQUESTED": "Return: awaiting inspection",
       "RECEIVED": "Return: received by the shop",
-      "REJECTED": "Return: rejected"
+      "REJECTED": "Return: rejected",
+      "OFFERED": "Return: your reply needed",
+      "AGREED": "Return: resolution agreed",
+      "RESOLVED": "Return: resolved"
     },
     "state": {
       "toPay": "To pay",

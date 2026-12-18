@@ -102,7 +102,9 @@ export default function SupportResolution({
         {/* The shop sees whose move it is from its side: an offer waits for the customer. */}
         {admin && value.resolutionStatus === 'offered'
           ? t('state.offeredAdmin')
-          : t(`state.${value.resolutionStatus || 'pending'}`)}
+          : admin && value.resolutionStatus === 'rejected'
+            ? t('state.rejectedAdmin')
+            : t(`state.${value.resolutionStatus || 'pending'}`)}
       </p>
       {terms ? (
         <div className="mu-panel p-4">
@@ -138,7 +140,12 @@ export default function SupportResolution({
       )}
       {!admin && value.resolutionStatus === 'offered' && (
         <div className="space-y-3">
-          <p className="mu-note">{t(terms?.replacement ? 'acceptNote' : 'acceptNoteRefund')}</p>
+          <p className="mu-note">
+            {/* A repair or other non-money offer has no amount to check, so it is not told to check one. */}
+            {t(
+              terms?.replacement ? 'acceptNote' : (terms?.refundVnd || 0) > 0 ? 'acceptNoteRefund' : 'acceptNoteTerms',
+            )}
+          </p>
           <label className="mu-field">
             {t('reviseNote')}
             <textarea value={note} maxLength={1000} onChange={(event) => setNote(event.target.value)} />

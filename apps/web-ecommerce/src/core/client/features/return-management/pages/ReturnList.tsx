@@ -73,7 +73,7 @@ const ReturnList = () => {
       render: (request) => new Date(request.createdAt).toLocaleString(locale),
     },
     { key: 'status', header: common('status'), render: (request) => <ReturnStatusBadge status={request.status} /> },
-    { key: 'resolution', header: support('title'), render: (request) => request.resolutionStatus ? support(request.resolutionStatus === 'offered' ? 'state.offeredAdmin' : `state.${request.resolutionStatus}`) : '—' },
+    { key: 'resolution', header: support('outcome'), render: (request) => request.resolutionStatus ? support(request.resolutionStatus === 'offered' ? 'state.offeredAdmin' : request.resolutionStatus === 'rejected' ? 'state.rejectedAdmin' : `state.${request.resolutionStatus}`) : '—' },
   ];
 
   return (
