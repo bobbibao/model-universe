@@ -556,3 +556,18 @@ Cần Bobby quyết: không có mới.
 - Trang Tin nhắn liên hệ và trang Nhà cung cấp: ô lọc trạng thái không có tên cho trình đọc màn hình, ô tìm kiếm chỉ có chữ gợi ý → thêm nhãn. Quét thêm các trang danh sách admin khác (trả hàng, khách hàng, thu mua, cầm cố, giữ hàng, đối tác, tài chính, sản phẩm, khách thân thiết) không thấy điều khiển thiếu tên.
 
 Cần Bobby quyết: không có mới.
+
+## Vòng 3k · Email thông báo cho khách đọc được, 18/12
+
+Kiểm tra từ ghi nhận ở vòng 3i: email chung gửi khách (CommerceEmailService) khi thông báo không có email riêng.
+
+Đã sửa:
+- Khi shop nhận cọc giữ mẫu (reservation_confirmed), email chỉ ghi "Đơn giữ hàng #6 có cập nhật", mất tên mô hình, số đã trả, số còn lại và hạn chót → email lấy đúng tiêu đề như hộp thư trên web ("Shop đã nhận cọc và đang giữ mẫu cho bạn") và có đủ các dòng đó.
+- Email chung in thẳng tên khoá kỹ thuật ("confirmed Paid Vnd", "return Id", "outcome: partial_refund") và số tiền chưa định dạng → chỉ hiện các dòng có tên tiếng Việt (mã đơn, mô hình, số tiền, đã trả, còn phải trả, hạn chót, lý do, nội dung…), tiền dạng "870.000 ₫", giờ theo giờ Việt Nam.
+- Email cầm cố quá hạn ghi mã nội bộ "(DUE_GRACE)", "(OVERDUE_REVIEW)" và lặp dòng mã hợp đồng, dòng giai đoạn → chữ thường ngày, mỗi dòng một lần. Email nhắc hạn giữ hàng cũng hết lặp dòng mã.
+- Tên khách, mã voucher, lý do, tên mô hình và chữ nhân viên ghi được thoát HTML trước khi vào email.
+- Có thêm kiểm thử (tests/unit/commerce-email.test.ts). Đã thử trên bản demo bằng mã đã build với một thông báo giữ hàng thật.
+
+Ghi nhận: email chung chỉ chạy khi có cấu hình SMTP (SMTP_HOST), nên bản demo không tự gửi; tôi dựng email trực tiếp từ thông báo để kiểm tra.
+
+Cần Bobby quyết: không có mới.
