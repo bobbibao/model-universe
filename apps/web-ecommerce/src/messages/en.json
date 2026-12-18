@@ -1895,7 +1895,8 @@
       "includedAccessories": "Included accessories",
       "defects": "Missing, damaged or repaired parts"
     },
-    "shopNote": "The shop asks you to change"
+    "shopNote": "The shop asks you to change",
+    "shopHideNote": "Why the shop hid this listing"
   },
   "partnerGuarantee": {
     "title": "Seller guarantee",
@@ -2064,7 +2065,8 @@
         "order": "Orders",
         "restock": "Restock",
         "other": "Notice",
-        "partner": "Seller"
+        "partner": "Seller",
+        "refund": "Refunds"
       },
       "signInNote": "Please sign in to see your personal notifications.",
       "unreadCount": "{count} unread",

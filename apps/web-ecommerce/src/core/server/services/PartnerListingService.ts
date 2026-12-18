@@ -415,7 +415,8 @@ export default class PartnerListingService {
         userId,
         action,
         {
-          reason: body.reason || null,
+          // Only staff give a reason; a seller's own hide records none.
+          reason: admin ? body.reason || null : null,
           actualPhotosVerified: body.actualPhotosVerified === true,
           descriptionVerified: body.descriptionVerified === true,
         },

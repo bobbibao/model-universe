@@ -1895,7 +1895,8 @@
       "includedAccessories": "Phụ kiện kèm theo",
       "defects": "Phần thiếu, hư hỏng hoặc sửa chữa"
     },
-    "shopNote": "Shop cần bạn chỉnh sửa"
+    "shopNote": "Shop cần bạn chỉnh sửa",
+    "shopHideNote": "Lý do shop ẩn tin"
   },
   "partnerGuarantee": {
     "title": "Ký quỹ đối tác",
@@ -2064,7 +2065,8 @@
         "order": "Đơn hàng",
         "restock": "Tồn kho",
         "other": "Thông báo",
-        "partner": "Đối tác"
+        "partner": "Đối tác",
+        "refund": "Hoàn tiền"
       },
       "signInNote": "Vui lòng đăng nhập để xem thông báo cá nhân của bạn.",
       "unreadCount": "{count} chưa đọc",

@@ -497,7 +497,12 @@ describe('owned partner inventory and content moderation', () => {
       bankVerified: true,
     };
     await expect(guarantees.confirm(row.id, adminId, refund)).rejects.toMatchObject({ statusCode: 409 });
-    await listings.act(row.id, userId, { action: 'hide', expectedVersion: row.listingVersion });
+    // A seller's own hide records no reason, so the page never shows it as a note from the shop.
+    await listings.act(row.id, userId, { action: 'hide', expectedVersion: row.listingVersion, reason: 'Seller wording' });
+    expect(
+      (await PartnerListingEventModel.findOne({ where: { productId: row.id, action: 'hide' }, order: [['id', 'DESC']] }))?.details
+        .reason,
+    ).toBeNull();
     // Staff are told a withdrawn listing still holds a deposit to settle.
     expect(await AdminAlertModel.count({ where: { dedupeKey: `partner-listing:${row.id}:withdrawn:${row.listingVersion + 1}` } })).toBe(1);
     await expect(guarantees.confirm(row.id, adminId, { ...refund, bankVerified: false })).rejects.toMatchObject({

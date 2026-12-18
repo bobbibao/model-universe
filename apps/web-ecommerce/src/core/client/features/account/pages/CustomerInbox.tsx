@@ -98,16 +98,19 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
   const filteredRows = useMemo(() => {
     return rows.filter((row) => {
       if (activeCategory === 'unread') return !row.readAt;
+      // A refund belongs with what it refunds: an order's under orders, a hold's or a pawn's under services.
+      const orderRefund = row.kind === 'refund_update' && row.details.purpose === 'purchase_refund';
       if (activeCategory === 'services') {
         return (
           row.kind.startsWith('buyback_') ||
           row.kind.startsWith('pawn_') ||
           row.kind.startsWith('reservation_') ||
-          row.kind.startsWith('partner_')
+          row.kind.startsWith('partner_') ||
+          (row.kind === 'refund_update' && !orderRefund)
         );
       }
       if (activeCategory === 'orders') {
-        return row.kind.startsWith('order_');
+        return row.kind.startsWith('order_') || orderRefund;
       }
       if (activeCategory === 'promos') {
         return row.kind === 'voucher_expiring' || row.kind === 'restock';
@@ -140,6 +143,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
     if (kind.startsWith('order_')) return t('inboxUi.categories.order');
     if (kind === 'restock') return t('inboxUi.categories.restock');
     if (kind.startsWith('partner_')) return t('inboxUi.categories.partner');
+    if (kind === 'refund_update') return t('inboxUi.categories.refund');
     return t('inboxUi.categories.other');
   };
 

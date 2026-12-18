@@ -339,13 +339,16 @@ export default function PartnerInventory({ admin = false }: { admin?: boolean })
                   {!admin &&
                     ['rejected', 'hidden'].includes(selected.listingStatus) &&
                     (() => {
-                      const reason = [...selected.events]
-                        .reverse()
-                        .find((event) => ['reject', 'hide'].includes(event.action) && typeof event.details.reason === 'string')
-                        ?.details.reason as string | undefined;
+                      // Only the step that put the listing where it is now counts: a later hide by the seller, or a
+                      // hide when the seller account was suspended, must not bring back an older note from the shop.
+                      const last = [...selected.events].reverse().find((event) => event.action !== 'edited');
+                      const reason =
+                        last && ['reject', 'hide'].includes(last.action) && typeof last.details.reason === 'string'
+                          ? last.details.reason
+                          : '';
                       return reason ? (
                         <div className="rounded border border-amber-400/60 bg-amber-50 p-3 text-amber-900" role="note">
-                          <p className="text-sm font-semibold">{t('shopNote')}</p>
+                          <p className="text-sm font-semibold">{t(last?.action === 'hide' ? 'shopHideNote' : 'shopNote')}</p>
                           <p className="mt-1 break-words">{reason}</p>
                         </div>
                       ) : null;

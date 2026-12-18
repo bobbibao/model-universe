@@ -474,3 +474,13 @@ Luồng đã chạy trên 6050 ở 390px: tin #117 gửi lại và được duy�
 - Kịch bản QA thêm bước FORM: để gửi đúng biểu mẫu khi trang có nhiều nút "Gửi".
 
 Cần Bobby quyết: không có mới.
+
+## Vòng 3d · Hộp thư khách và ghi chú của shop trên tin đăng, 18/12
+
+Đã chạy trên 6050 ở 390px: hộp thư khách (lọc "Đơn hàng", "Dịch vụ & Thẩm định") và kho hàng đối tác (tin #117 do người bán tự rút).
+
+Đã sửa:
+- Thông báo hoàn tiền không thuộc bộ lọc nào ngoài "Tất cả" và mang nhãn chung "Thông báo" → nay có nhãn "Hoàn tiền"; hoàn tiền đơn hàng nằm trong "Đơn hàng", hoàn tiền giữ hàng và cầm cố nằm trong "Dịch vụ & Thẩm định".
+- Người bán tự rút tin #117, nhưng trang tin vẫn hiện khung "Shop cần bạn chỉnh sửa" với lý do của một lần shop ẩn tin trước đó → khung chỉ dựa vào bước gần nhất; tin bị shop ẩn có tiêu đề "Lý do shop ẩn tin" thay vì "Shop cần bạn chỉnh sửa". Lý do người bán gửi kèm khi tự ẩn không còn được lưu như lời của shop. Có thêm kiểm thử DB.
+
+Cần Bobby quyết: không có mới.
