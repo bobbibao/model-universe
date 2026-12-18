@@ -6,6 +6,7 @@ import Modal from '@/components/Modal/Modal';
 import TextField, { inputClassName } from '@/components/FormElements/TextField';
 import CouponApi from '@/core/client/api/Coupon';
 import type { Coupon, CouponInput } from '@/shared/types/order';
+import { localInstant } from '@/components/DateTimeInput/date-values';
 
 type CouponForm = Omit<
   CouponInput,
@@ -147,9 +148,10 @@ const CouponModal = ({ open, coupon, onClose, onSaved }: CouponModalProps) => {
       maxShippingVnd: form.maxShippingVnd ? Number(form.maxShippingVnd) : null,
       claimLimit: form.claimLimit ? Number(form.claimLimit) : null,
       minTier: form.minTier || null,
-      // End of the selected day, so a coupon stays valid on its expiration date.
-      expirationDate: `${form.expirationDate}T23:59:59`,
-      startDate: `${form.startDate}T${form.startTime || '00:00'}:00`,
+      // End of the selected day, so a coupon stays valid on its expiration date. Both are sent as instants in the
+      // admin's own time (the form shows them that way), not as bare clock times the server would read as UTC.
+      expirationDate: localInstant(form.expirationDate, '23:59:59'),
+      startDate: localInstant(form.startDate, form.startTime || '00:00'),
     };
     delete (input as unknown as { startTime?: string }).startTime;
     if (

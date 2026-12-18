@@ -8,6 +8,7 @@ import type { PawnContract } from '@/shared/types/pawn';
 import EvidenceUploader, { type UploadedEvidence } from '../buyback/EvidenceUploader';
 import RefundRequest, { RefundHistory } from '../finance/RefundRequest';
 import { formatVND } from '@/shared/server/utils/utils';
+import { localInstant } from '@/components/DateTimeInput/date-values';
 const titles: Record<string, string> = {
   verify_documents: 'Kiểm tra giấy tờ & quyền sở hữu',
   record_notice: 'Ghi nhận thông báo hợp lệ',
@@ -246,6 +247,13 @@ export default function PawnGovernancePanel({
                 'ownershipTransferVerified',
               ])
                 data[key] = f.has(key);
+              // Notice times are entered in the admin's own time; send them as instants, not bare clock times.
+              for (const key of ['servedAt', 'eligibleAt']) {
+                const value = f.get(key);
+                if (typeof value !== 'string' || !value) continue;
+                const [day, time] = value.split('T');
+                data[key] = localInstant(day, time) || value;
+              }
               void post('actions', data);
             }}
           >

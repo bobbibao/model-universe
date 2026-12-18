@@ -618,3 +618,17 @@ Máy chủ dịch thông báo lỗi sang tiếng Việt qua một bảng tra (Me
 Đã thử trên bản demo tình trạng: admin điều chỉnh tồn kho mẫu #8 với số âm thì thấy "Nhập số lượng đếm được là số nguyên từ 0 đến 100000.", với tồn kho cũ thì thấy "Tồn kho của DEMO-COND-02-3 vừa thay đổi. Hãy tải lại trước khi ghi điều chỉnh." Không có gì bị ghi.
 
 Cần Bobby quyết: không có mới.
+
+## Vòng 3p · Mã giảm giá lệch giờ, 18/12
+
+Đã thử trên bản demo tình trạng, trình duyệt đặt giờ Việt Nam: admin tạo mã giảm 5% từ 18/12 đến 20/12 trên trang Khuyến mãi. Mã được lưu bắt đầu lúc 7:00 sáng 18/12 (không phải 0:00) và hết hạn lúc 6:59 sáng 21/12 (không phải 23:59 ngày 20/12). Mở mã ra rồi bấm Lưu mà không sửa gì: giờ bắt đầu lùi thành 14:00 và hạn dùng thành 22/12. Mỗi lần lưu lại, mã bắt đầu muộn thêm 7 giờ và dùng được thêm 1 ngày.
+
+Nguyên nhân: trang gửi ngày giờ không kèm múi giờ, máy chủ chạy giờ UTC (Dockerfile không đặt múi giờ) nên đọc thành giờ UTC, tức trễ 7 tiếng so với giờ Việt Nam.
+
+Đã sửa:
+- Trang Khuyến mãi gửi ngày giờ theo giờ của người nhập (kèm múi giờ). Đã thử lại: mã mới bắt đầu 0:00 18/12, hết hạn 23:59:59 20/12, lưu lại hai lần vẫn giữ nguyên.
+- Cầm cố, mục ghi nhận thông báo cho khách (ngày gửi thông báo, ngày sớm nhất được xử lý tài sản) có cùng lỗi: nhập giờ vừa gửi xong sẽ bị báo "ở tương lai" trong 7 tiếng đầu. Đã sửa cùng cách.
+- Thêm kiểm thử cho phần chuyển ngày giờ (tests/unit/date-values.test.ts). Các trang khác có ô ngày giờ (chiến dịch giảm giá, gia hạn cầm cố) đã gửi đúng từ trước.
+- Phía khách: kiểm tra mã khi thanh toán vẫn đúng (gõ chữ thường được, mã không tồn tại báo "Mã giảm giá không tồn tại."). Hai mã thử đã xóa.
+
+Cần Bobby quyết: các mã giảm giá đã tạo trên trang Khuyến mãi trước bản sửa này (nếu máy chủ thật chạy giờ UTC) đang bắt đầu lúc 7:00 sáng và hết hạn lúc 6:59 sáng hôm sau ngày hết hạn; mã nào đã được mở ra lưu lại thì lệch nhiều hơn. Bobby có muốn rà lại ngày của các mã đang chạy không? Tôi không tự sửa dữ liệu mã trên máy chủ thật.
