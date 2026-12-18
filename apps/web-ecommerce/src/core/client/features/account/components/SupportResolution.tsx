@@ -30,7 +30,8 @@ export default function SupportResolution({
     [busy, setBusy] = useState(false),
     [failed, setFailed] = useState(false),
     [outcome, setOutcome] = useState<SupportOutcome>('parts'),
-    [product, setProduct] = useState<PickedProduct | null>(null);
+    [product, setProduct] = useState<PickedProduct | null>(null),
+    [note, setNote] = useState('');
   const endpoint = admin ? `/admin/returns/${id}/resolution` : `/returns/${id}`;
   const load = useCallback(async () => {
     try {
@@ -93,7 +94,10 @@ export default function SupportResolution({
     monetary = !['parts', 'exchange', 'repair'].includes(outcome);
   return (
     <section className="mt-5 space-y-4 border-t border-slate-200 pt-5">
-      <h3 className="text-xl font-bold">{t('title')}</h3>
+      {/* "Agreed" only once the customer has agreed; before that it is a proposal. */}
+      <h3 className="text-xl font-bold">
+        {t(['accepted', 'resolved'].includes(value.resolutionStatus || '') ? 'title' : 'outcome')}
+      </h3>
       <p role="status" className="mu-note">
         {/* The shop sees whose move it is from its side: an offer waits for the customer. */}
         {admin && value.resolutionStatus === 'offered'
@@ -135,6 +139,10 @@ export default function SupportResolution({
       {!admin && value.resolutionStatus === 'offered' && (
         <div className="space-y-3">
           <p className="mu-note">{t(terms?.replacement ? 'acceptNote' : 'acceptNoteRefund')}</p>
+          <label className="mu-field">
+            {t('reviseNote')}
+            <textarea value={note} maxLength={1000} onChange={(event) => setNote(event.target.value)} />
+          </label>
           <div className="flex flex-wrap gap-3">
             <button
               className="mu-button"
@@ -146,7 +154,7 @@ export default function SupportResolution({
             <button
               className="mu-button mu-button-secondary"
               disabled={busy}
-              onClick={() => void post(`/returns/${id}/decision`, { decision: 'rejected' })}
+              onClick={() => void post(`/returns/${id}/decision`, { decision: 'rejected', note })}
             >
               {t('reject')}
             </button>
@@ -264,6 +272,9 @@ export default function SupportResolution({
               <li key={event.id} className="mu-note">
                 {t(`events.${event.action}`)} · {new Date(event.createdAt).toLocaleString(locale)} ·{' '}
                 {t('version', { version: Number(event.details.version) })}
+                {typeof event.details.note === 'string' && (
+                  <span className="block whitespace-pre-line">{t('reviseNoteShown', { note: event.details.note })}</span>
+                )}
               </li>
             ))}
           </ol>

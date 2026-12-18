@@ -201,6 +201,8 @@ export default class SupportResolutionService {
   async decide(id: number, userId: number, data: Record<string, unknown>) {
     if (data.decision !== 'accepted' && data.decision !== 'rejected')
       throw HttpError.badRequest('Accept or reject the current terms.');
+    // When asking for a revised offer the customer may say what to change; the shop sees it in the history and alert.
+    const note = data.decision === 'rejected' && typeof data.note === 'string' && data.note.trim() ? text(data.note) : null;
     await DatabaseProvider.getInstance().transaction(async (transaction) => {
       await this.actor(userId, false, transaction);
       const { request } = await this.locked(id, data.expectedVersion, transaction, userId);
@@ -242,7 +244,7 @@ export default class SupportResolutionService {
           actorUserId: userId,
           action: data.decision,
           productId: terms.replacement?.productId || null,
-          details: { version: request.resolutionVersion, terms },
+          details: { version: request.resolutionVersion, terms, ...(note ? { note } : {}) },
         },
         { transaction },
       );
@@ -255,7 +257,8 @@ export default class SupportResolutionService {
           content:
             data.decision === 'accepted'
               ? 'Thực hiện phương án đã thống nhất ở Quản trị → Đổi trả.'
-              : 'Liên hệ khách hoặc đưa phương án khác ở Quản trị → Đổi trả.',
+              : // The customer's own words stay in the case history: alert text becomes the staff email, links included.
+                `${note ? 'Khách đã ghi điều muốn sửa trong lịch sử quyết định. ' : ''}Liên hệ khách hoặc đưa phương án khác ở Quản trị → Đổi trả.`,
           link: { text: 'Mở đổi trả', url: adminPageUrl('returns') },
         },
         transaction,

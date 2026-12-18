@@ -1117,6 +1117,8 @@
     "pending": "The shop is reviewing the evidence and agreed condition.",
     "accept": "Accept these exact terms",
     "reject": "Request a revised offer",
+    "reviseNote": "What should the shop change? (optional, sent only when you ask for a revision)",
+    "reviseNoteShown": "Requested change: {note}",
     "acceptNote": "Review the amount, replacement identity and condition before accepting. Acceptance reserves replacement stock.",
     "acceptNoteRefund": "Check the amount and the offer version before you agree.",
     "fulfill": "Record completed resolution",

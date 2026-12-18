@@ -520,6 +520,18 @@ Luồng đã chạy trên 6050 ở 390px: admin từ chối yêu cầu #68 có g
 - Ở trang đơn của khách, yêu cầu đã được shop nhận hàng nhưng chưa có phương án vẫn chỉ hiện nhãn "Đang kiểm tra" → khi chưa có phương án, nhãn cho biết trạng thái của yêu cầu (chờ kiểm tra, đã nhận hàng, từ chối).
 - Ô lọc trạng thái ở trang Trả hàng của admin không có tên cho trình đọc màn hình → có nhãn "Lọc theo trạng thái".
 
-Ghi nhận, chưa sửa: khi khách bấm "Yêu cầu sửa phương án", khách không ghi được muốn sửa gì, nên shop phải liên hệ riêng.
+Ghi nhận, chưa sửa: khi khách bấm "Yêu cầu sửa phương án", khách không ghi được muốn sửa gì, nên shop phải liên hệ riêng (đã sửa ở vòng 3h).
+
+Cần Bobby quyết: không có mới.
+
+## Vòng 3h · Khách ghi điều muốn sửa trong phương án hỗ trợ, 18/12
+
+Luồng đã chạy trên 6050 ở 390px: khách mở yêu cầu #80, ghi "Shop kiểm tra giúp phần khớp tay, nếu sửa được thì sửa thay vì hoàn tiền." rồi bấm "Yêu cầu sửa phương án" → admin có cảnh báo, mở #80 thấy dòng "Khách muốn sửa: …" trong lịch sử quyết định. Không tràn ngang.
+
+Đã sửa:
+- Khách yêu cầu sửa phương án mà không nói được muốn sửa gì → có ô "Bạn muốn shop sửa gì?" (không bắt buộc). Nội dung được lưu cùng quyết định và hiện trong lịch sử cho cả khách và shop. Cảnh báo cho admin chỉ báo là khách có ghi chú, không chép lời khách vào, vì nội dung cảnh báo được dựng thành email cho nhân viên và đường link trong đó thành nút bấm. Có thêm kiểm thử DB.
+- Tiêu đề khung luôn là "Phương án xử lý đã thỏa thuận", kể cả khi shop mới đề xuất hoặc khách đang yêu cầu sửa → chỉ ghi "đã thỏa thuận" khi khách đã đồng ý; trước đó ghi "Phương án xử lý".
+
+Ghi nhận, chưa sửa: email cảnh báo cho nhân viên (renderAdminAlertEmail) không thoát ký tự HTML và lấy đường link đầu tiên trong nội dung làm nút bấm. Hiện các cảnh báo tôi đã xem chỉ dùng chữ do hệ thống tạo, nhưng nếu sau này có lời của khách lọt vào thì có thể bị chèn link. Nên thoát HTML và chỉ nhận link của trang quản trị.
 
 Cần Bobby quyết: không có mới.

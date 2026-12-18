@@ -1117,6 +1117,8 @@
     "pending": "Cửa hàng đang kiểm tra bằng chứng và tình trạng đã thỏa thuận.",
     "accept": "Đồng ý đúng phương án này",
     "reject": "Yêu cầu sửa phương án",
+    "reviseNote": "Bạn muốn shop sửa gì? (không bắt buộc, chỉ gửi khi bạn yêu cầu sửa)",
+    "reviseNoteShown": "Khách muốn sửa: {note}",
     "acceptNote": "Kiểm tra số tiền, phiên bản và tình trạng mô hình trước khi đồng ý. Mô hình thay thế được giữ kho khi bạn chấp nhận.",
     "acceptNoteRefund": "Kiểm tra số tiền và phiên bản đề xuất trước khi đồng ý.",
     "fulfill": "Ghi nhận đã hoàn tất xử lý",

@@ -10,6 +10,8 @@ import ProductDiscountModel from '../../src/core/server/database/client/models/P
 import UserModel from '../../src/core/server/database/internal/models/User.Model';
 import OrderModel from '../../src/core/server/database/client/models/Order.Model';
 import EvidenceModel from '../../src/core/server/database/client/models/Evidence.Model';
+import ReturnEventModel from '../../src/core/server/database/client/models/ReturnEvent.Model';
+import AdminAlertModel from '../../src/core/server/database/client/models/AdminAlert.Model';
 import CommerceNotificationModel from '../../src/core/server/database/client/models/CommerceNotification.Model';
 import { DEPOSIT, prepay } from './support/checkout';
 
@@ -114,7 +116,16 @@ describe('return intake on disposable PostgreSQL', () => {
     const admin = await support.detail(request.id, adminId, true);
     expect(admin).toMatchObject({ maxRefundVnd: 1_000_000, proposedRefundVnd: null });
     await support.offer(request.id, adminId, { expectedVersion: 0, outcome: 'repair', details: 'Fixture repair of the arm joint' });
-    await support.decide(request.id, userId, { expectedVersion: 1, decision: 'rejected' });
+    await support.decide(request.id, userId, {
+      expectedVersion: 1,
+      decision: 'rejected',
+      note: 'Please also replace the cracked shield https://example.invalid',
+    });
+    // The customer's words are kept with the decision, not copied into the staff alert (whose links become buttons).
+    const revision = await ReturnEventModel.findOne({ where: { returnRequestId: request.id, action: 'rejected' } });
+    expect(revision?.details).toMatchObject({ note: 'Please also replace the cracked shield https://example.invalid' });
+    const alert = await AdminAlertModel.findOne({ where: { dedupeKey: `return:${request.id}:rejected:1` } });
+    expect(alert?.content).not.toContain('example.invalid');
     await support.offer(request.id, adminId, { expectedVersion: 1, outcome: 'repair', details: 'Fixture repair and new decals' });
     const offers = await CommerceNotificationModel.findAll({
       where: { userId, kind: 'order_support_offered', entityId: order.id },
