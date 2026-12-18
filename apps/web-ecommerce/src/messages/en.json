@@ -5437,5 +5437,11 @@
     "close": "Close (Escape)",
     "previous": "Previous photo (left arrow)",
     "next": "Next photo (right arrow)"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The page you are looking for does not exist or has moved.",
+    "home": "Back to home",
+    "shop": "Browse models"
   }
 }

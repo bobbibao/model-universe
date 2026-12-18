@@ -632,3 +632,13 @@ Nguyên nhân: trang gửi ngày giờ không kèm múi giờ, máy chủ chạy
 - Phía khách: kiểm tra mã khi thanh toán vẫn đúng (gõ chữ thường được, mã không tồn tại báo "Mã giảm giá không tồn tại."). Hai mã thử đã xóa.
 
 Cần Bobby quyết: các mã giảm giá đã tạo trên trang Khuyến mãi trước bản sửa này (nếu máy chủ thật chạy giờ UTC) đang bắt đầu lúc 7:00 sáng và hết hạn lúc 6:59 sáng hôm sau ngày hết hạn; mã nào đã được mở ra lưu lại thì lệch nhiều hơn. Bobby có muốn rà lại ngày của các mã đang chạy không? Tôi không tự sửa dữ liệu mã trên máy chủ thật.
+
+## Vòng 3q · Trang không tìm thấy (404) theo ngôn ngữ, 18/12
+
+Quét chữ tiếng Việt còn sót trên các trang tiếng Anh của khách (giỏ hàng, đơn hàng, điểm thưởng, thông báo, yêu thích). Trang báo "không tìm thấy" luôn hiện tiếng Việt, kể cả khi khách đang xem bản tiếng Anh, và tab trình duyệt vẫn mang tiêu đề trang chủ.
+
+Đã sửa: trang 404 theo ngôn ngữ đang xem ("Page not found", "Back to home", "Browse models" trên bản tiếng Anh), tiêu đề tab là "Không tìm thấy trang | Model Universe". Đã thử /en/no-such-page, /vi/no-such-page và đường dẫn không có ngôn ngữ: đều trả 404 với đúng chữ.
+
+Ghi nhận, chưa sửa: nội dung thông báo trong hộp thư và lý do cộng/trừ điểm được lưu sẵn bằng tiếng Việt lúc tạo, nên trên bản tiếng Anh vẫn là tiếng Việt. Một phần là ghi chú admin tự gõ, nên giữ nguyên là hợp lý.
+
+Cần Bobby quyết: không có mới.

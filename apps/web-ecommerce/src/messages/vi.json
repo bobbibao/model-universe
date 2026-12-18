@@ -5437,5 +5437,11 @@
     "close": "Đóng (Escape)",
     "previous": "Ảnh trước (Mũi tên trái)",
     "next": "Ảnh tiếp theo (Mũi tên phải)"
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang",
+    "text": "Trang bạn tìm không tồn tại hoặc đã được di chuyển.",
+    "home": "Về trang chủ",
+    "shop": "Xem sản phẩm"
   }
 }
