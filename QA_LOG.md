@@ -680,3 +680,9 @@ Cần Bobby quyết: không có mới.
 - Lỗi: nhiều nút "Sao chép" (hộp chuyển khoản của đơn, QR thanh toán, mã vận đơn, mã chuyển khoản ở trang cảm ơn, mã quà điểm thưởng, số điện thoại và địa chỉ ở trang đơn admin) không báo gì khi trình duyệt từ chối clipboard. Khách tưởng đã chép rồi dán nội dung cũ vào app ngân hàng. Hộp chuyển khoản của đơn còn chép số tiền dạng "2.400.000 ₫", app ngân hàng không nhận.
 - Sửa: hàm chung `copyText` báo "Đã sao chép …" khi được, "Không sao chép được … Hãy chọn và sao chép thủ công." khi không; số tiền chép dạng chữ số trần; nút admin có tên riêng ("Sao chép số điện thoại", "Sao chép địa chỉ").
 - Kiểm tra: type-check, lint, 1179 unit test, build; trên 6051 đơn #1: có quyền clipboard thì chép đúng "0901234567" và địa chỉ kèm thông báo; không có quyền thì hiện thông báo lỗi.
+
+## Vòng 3x (2026-12-18): xử lý đơn bán trực tiếp phía admin
+- Đã test trên 6051 (đơn #1, #2, bán qua chat, giao tận nơi, thu khi giao): Đang chuẩn bị → Đang giao → Đã giao → ghi nhận tiền COD. Hộp xác nhận, thông báo và trạng thái thanh toán đều đúng.
+- Lỗi: sau khi đã ghi nhận tiền COD, dòng thông tin đơn vẫn ghi "Chưa thu tiền · thu khi giao". Sửa: hiện "Thu khi giao · đã thu tiền" khi đơn đã thanh toán.
+- Lỗi: nhập sai số tiền COD chỉ báo "phải bằng đúng tiền COD còn phải thu" mà không nói là bao nhiêu. Sửa: báo "Xác nhận đã nhận đúng số tiền còn lại 333.333 VND." (dùng lại câu đã có ở luồng giao hàng).
+- Kiểm tra: type-check, 1179 unit test, build, chạy lại luồng trên đơn #2.

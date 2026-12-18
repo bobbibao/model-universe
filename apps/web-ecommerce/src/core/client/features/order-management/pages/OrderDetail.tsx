@@ -174,7 +174,13 @@ export default function OrderDetail() {
                 {direct(order.salesChannel || 'COUNTER')} · {direct(order.directSale.fulfillment)}
               </p>
               <p>
-                {direct(order.directSale.payment)} · {direct('createdBy', { id: order.createdByUserId || 0 })}
+                {/* A sale taken unpaid reads as collected once the COD receipt is confirmed, not "unpaid" forever. */}
+                {direct(
+                  order.directSale.payment === 'UNPAID' && order.paymentStatus === 'PAID'
+                    ? 'UNPAID_COLLECTED'
+                    : order.directSale.payment,
+                )}{' '}
+                · {direct('createdBy', { id: order.createdByUserId || 0 })}
               </p>
               <p className="mu-note">{order.user ? direct('linkedCustomer') : direct('guestLabel')}</p>
             </section>

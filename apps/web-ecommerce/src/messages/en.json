@@ -4621,6 +4621,7 @@
     "CASH": "Cash",
     "BANK_TRANSFER": "Bank transfer",
     "UNPAID": "Unpaid · collect on delivery",
+    "UNPAID_COLLECTED": "Collected on delivery · paid",
     "reference": "Receipt / transaction reference",
     "cashHint": "Enter a unique cash receipt reference, at least 8 characters. Never reuse another collection reference.",
     "bankHint": "Use a transaction reference verified in the receiving bank account. A QR screenshot does not confirm payment.",

@@ -4621,6 +4621,7 @@
     "CASH": "Tiền mặt",
     "BANK_TRANSFER": "Chuyển khoản",
     "UNPAID": "Chưa thu tiền · thu khi giao",
+    "UNPAID_COLLECTED": "Thu khi giao · đã thu tiền",
     "reference": "Mã phiếu thu / giao dịch",
     "cashHint": "Nhập mã phiếu thu tiền mặt riêng, ít nhất 8 ký tự. Không dùng lại mã của khoản thu khác.",
     "bankHint": "Nhập mã giao dịch đã kiểm tra trong tài khoản ngân hàng. Ảnh chụp QR không phải xác nhận đã thu tiền.",

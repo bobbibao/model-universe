@@ -1626,7 +1626,9 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
       if (!order.requiresCollectionConfirmation || order.status !== 'DELIVERED' || order.paymentStatus === 'PAID')
         throw HttpError.conflict('Only an unpaid delivered order can receive a COD collection.');
       if (amountVnd !== order.total - order.prepaidVnd)
-        throw HttpError.conflict('The verified amount must equal the remaining COD balance.');
+        throw HttpError.conflict(
+          `Verify receipt of exactly the remaining ${(order.total - order.prepaidVnd).toLocaleString('vi-VN')} VND.`,
+        );
       await OrderReceiptModel.create(
         { orderId, confirmedByUserId: actorUserId, amountVnd, externalReference, reason },
         { transaction },
