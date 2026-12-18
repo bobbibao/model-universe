@@ -277,6 +277,7 @@ export default function VoucherPicker({
                     type="button"
                     className="pick-terms-toggle"
                     aria-expanded={termsOpen === option.code}
+                    aria-label={`${t('terms')}: ${option.code}`}
                     onClick={() => setTermsOpen((current) => (current === option.code ? null : option.code))}
                   >
                     {t('terms')}

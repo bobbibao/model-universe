@@ -657,3 +657,11 @@ Cần Bobby quyết: không có mới.
 - Sửa: thêm FoldedSearch (src/shared/server/utils) so khớp không dấu, không phân biệt hoa thường, theo cả hai thứ tự họ tên; ký tự % và _ được tìm đúng nghĩa đen. Áp dụng cho: tìm khách và mô hình ở Bán trực tiếp, danh sách khách hàng admin, tìm đơn theo tên người nhận. Số điện thoại gõ có dấu cách hoặc dấu chấm vẫn tìm được.
 - Không cần thêm extension Postgres (dùng translate), chạy được trên mọi phiên bản.
 - Test: unit folded-search (3), DB folded-search (3) cùng admin-list-overviews và direct-sales đều qua; 1178 unit test; type-check; build. Kiểm trên demo 6050: "tang thao", "Tăng Thảo Trang" ra đúng khách; "bach ho" ra CD-02; "%" ra 0 đơn.
+
+## Vòng 3t (18/12): mã giảm giá trong giỏ (khách đã đăng nhập)
+
+- Kiểm báo giá với các mã: WELCOME10 (cả chữ thường, có dấu cách), mã chưa đến ngày, hết hạn, tạm dừng, hết lượt, không tồn tại, mã giảm giá nhập vào ô freeship, mã là số: đều báo đúng bằng tiếng Việt và tính đúng tiền.
+- Sửa: khi khách đã dùng một mã khác tiết kiệm bằng hoặc hơn mã thành viên (ví dụ WELCOME10 10%), giỏ vẫn nhắc "Chọn mã thành viên để tiết kiệm 266.667 ₫" dù đổi sang cũng không rẻ hơn (mỗi đơn chỉ một mã chính). Nay chỉ nhắc khi mã thành viên thật sự tiết kiệm hơn mã đang dùng.
+- Sửa: nút "Chi tiết" của từng voucher trong hộp chọn voucher nay đọc kèm mã ("Chi tiết: MEMBER-29").
+- Ghi nhận, chưa sửa: nút phóng to/thu nhỏ bản đồ địa chỉ vẫn ghi "Zoom in/Zoom out" tiếng Anh (mặc định của thư viện bản đồ).
+- Kiểm: type-check, 1178 unit test, build; xem lại giỏ 390 khi dùng WELCOME10 và khi chưa đăng nhập (vẫn nhắc đăng nhập để có giá thành viên).

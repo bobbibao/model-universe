@@ -648,7 +648,8 @@ const Cart = () => {
                 quote={checkedQuote}
                 onMemberCode={setMemberCodeUsable}
               />
-              {memberSavingVnd > 0 &&
+              {/* Only one main voucher applies: suggest the member code when it saves more than the code in use. */}
+              {memberSavingVnd > voucherVnd &&
                 !memberApplied &&
                 !(user && (couponPending || quoting || !memberCodeUsable)) && (
                 <p className="cart-member-hint">
