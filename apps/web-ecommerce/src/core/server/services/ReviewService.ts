@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import { Op, Transaction, col, fn } from 'sequelize';
 import ReviewModel from '../database/client/models/Review.Model';
 import ProductModel, { STOREFRONT_VISIBLE } from '../database/client/models/Product.Model';
@@ -7,6 +9,7 @@ import OrderItemModel from '../database/client/models/OrderItem.Model';
 import DatabaseProvider from '../database/Database.Provider';
 import LoyaltyService from './LoyaltyService';
 import NotificationDispatchService from './NotificationDispatchService';
+import FileStorageService, { PUBLIC_UPLOAD_PREFIX } from './FileStorageService';
 import { shopPublicUrl } from './marketing/platforms';
 import { productPath } from '../../../shared/slug';
 import HttpError from '../../../shared/server/utils/HttpError';
@@ -24,6 +27,47 @@ import { reviewerName, type PublicReview } from '../../../shared/public-reviews'
 
 const MAX_TITLE_LENGTH = 120;
 const MAX_CONTENT_LENGTH = 2000;
+
+const MAX_REVIEW_MEDIA = 6;
+const REVIEW_MEDIA_TYPES: Record<string, 'image' | 'video'> = {
+  jpg: 'image',
+  png: 'image',
+  webp: 'image',
+  mp4: 'video',
+  webm: 'video',
+  mov: 'video',
+};
+const REVIEW_MEDIA_PATH = new RegExp(`^${PUBLIC_UPLOAD_PREFIX}/reviews/([A-Za-z0-9_-]{1,80})\\.([a-z0-9]{2,5})$`);
+
+function reviewFileExists(fileName: string): boolean {
+  try {
+    return fs.statSync(path.join(FileStorageService.getUploadRoot(), 'reviews', fileName)).isFile();
+  } catch {
+    return false;
+  }
+}
+
+// Keeps only photos and videos this shop stored through the review upload: a review cannot show an
+// outside address on the product page, or earn the photo bonus, without an uploaded file behind it.
+export function cleanReviewMedia(
+  input: unknown,
+  exists: (fileName: string) => boolean = reviewFileExists,
+): { type: 'image' | 'video'; url: string; name?: string }[] {
+  if (!Array.isArray(input)) return [];
+  const seen = new Set<string>();
+  const media: { type: 'image' | 'video'; url: string; name?: string }[] = [];
+  for (const item of input as { type?: unknown; url?: unknown; name?: unknown }[]) {
+    if (!item || typeof item.url !== 'string') continue;
+    const match = REVIEW_MEDIA_PATH.exec(item.url);
+    const type = match ? REVIEW_MEDIA_TYPES[match[2]] : undefined;
+    if (!match || !type || seen.has(item.url) || !exists(`${match[1]}.${match[2]}`)) continue;
+    seen.add(item.url);
+    const name = typeof item.name === 'string' ? item.name.trim().slice(0, 150) : '';
+    media.push(name ? { type, url: item.url, name } : { type, url: item.url });
+    if (media.length >= MAX_REVIEW_MEDIA) break;
+  }
+  return media;
+}
 
 export type RatingDistribution = Record<1 | 2 | 3 | 4 | 5, number>;
 
@@ -150,11 +194,7 @@ export default class ReviewService {
     const eligibility = await this.getEligibility(userId, productId as number);
     if (!eligibility.canReview) throw HttpError.forbidden(eligibility.reason);
 
-    const media = Array.isArray(data.media)
-      ? (data.media as { type: 'image' | 'video'; url: string; name?: string }[])
-          .filter((item) => item && typeof item.url === 'string' && ['image', 'video'].includes(item.type))
-          .slice(0, 10)
-      : [];
+    const media = cleanReviewMedia(data.media);
     const tags = Array.isArray(data.tags)
       ? (data.tags as string[])
           .map((t) => String(t || '').trim())

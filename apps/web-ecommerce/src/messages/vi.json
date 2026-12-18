@@ -5287,7 +5287,11 @@
     "windowNote": "Bạn có {days} ngày sau khi nhận hàng để đánh giá.",
     "noneYet": "Bạn chưa đánh giá sản phẩm nào.",
     "earned": "+{points} điểm",
-    "reviewedOn": "Đánh giá ngày {date}"
+    "reviewedOn": "Đánh giá ngày {date}",
+    "verifiedBuyer": "Đã mua hàng",
+    "buyerVideo": "Video của người mua",
+    "openBuyerMedia": "Xem {kind} {index}",
+    "previewTitle": "Xem ảnh, video của người mua"
   },
   "refundRequest": {
     "title": "Yêu cầu hoàn tiền",

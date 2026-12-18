@@ -595,3 +595,15 @@ Cần Bobby quyết: hàng trả về đã mở hộp có nhập chung kho hàng
 Ghi nhận: bản demo có 5 sản phẩm cùng tên "CD-01B - Azure Dragon / Black Dragon (Nemesis Black)", chỉ khác SKU. Ô chọn sản phẩm khi nhập kho có hiện SKU và tồn kho nên vẫn chọn đúng, nhưng email báo hàng chỉ ghi tên nên khách không biết là bản nào. Đây là dữ liệu demo; nếu cửa hàng thật có nhiều bản cùng tên thì nên đặt tên khác nhau.
 
 Cần Bobby quyết: không có mới.
+
+## Vòng 3n · Đánh giá sản phẩm và điểm thưởng, 18/12
+
+Đã thử trên bản demo chính: khách qa.customer đánh giá mẫu CD-02 đã nhận, tải lên 1 ảnh thật (201) và gửi kèm thêm 2 địa chỉ ảnh giả. Đánh giá chỉ lưu ảnh thật, khách được +40 điểm (mức có ảnh), admin nhận thông báo "Đánh giá mới" ghi đúng 1 ảnh/video, trang sản phẩm hiện đánh giá, ảnh tải được, không tràn ngang trên điện thoại.
+
+Đã sửa:
+- Khi gửi đánh giá, máy chủ nhận mọi địa chỉ ảnh/video khách gửi lên mà không kiểm tra. Khách có thể gắn ảnh từ trang web bất kỳ lên trang sản phẩm công khai, và chỉ cần một địa chỉ giả là được thưởng điểm mức "có ảnh" mà không tải gì → chỉ giữ ảnh/video thật sự đã tải lên qua mục đánh giá của shop (đúng thư mục, đúng loại file, file có trên máy chủ), loại ảnh/video lấy theo file chứ không theo lời khách, tối đa 6 file, bỏ trùng. Có thêm kiểm thử (tests/unit/review-media.test.ts); kiểm thử điểm thưởng trên Postgres giờ tạo file ảnh mẫu thật.
+- Trang sản phẩm: chữ "Đã mua hàng" luôn tiếng Việt kể cả trang tiếng Anh → theo ngôn ngữ ("Verified buyer"). Ảnh của khách lấy tên file làm chú thích (ví dụ IMG_1234.jpg) và nút xem video không có tên → mỗi nút có tên "Xem ảnh của người mua 1". Khung xem ảnh lớn giờ là hộp thoại, mở lên thì nút Đóng được chọn sẵn, bấm Esc để đóng và quay lại đúng ảnh vừa bấm; chữ trong khung theo ngôn ngữ.
+
+Ý tưởng cho vòng sau: admin chưa có trang xem và ẩn đánh giá (ví dụ đánh giá có lời lẽ không phù hợp hoặc ảnh sai). Hiện chỉ có thông báo khi có đánh giá mới.
+
+Cần Bobby quyết: không có mới.

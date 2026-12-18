@@ -5287,7 +5287,11 @@
     "windowNote": "You can review for {days} days after delivery.",
     "noneYet": "You have not reviewed anything yet.",
     "earned": "+{points} points",
-    "reviewedOn": "Reviewed on {date}"
+    "reviewedOn": "Reviewed on {date}",
+    "verifiedBuyer": "Verified buyer",
+    "buyerVideo": "Buyer video",
+    "openBuyerMedia": "View {kind} {index}",
+    "previewTitle": "Buyer photo or video"
   },
   "refundRequest": {
     "title": "Request a refund",
