@@ -926,13 +926,29 @@ export function renderAdminAlertEmail(opts: {
   const details: ServiceDetailRow[] = [];
   let buttonUrl = opts.actionUrl || `${baseUrl()}/vi/admin`;
   let buttonText = 'Mở trang quản trị Model Universe';
+  // Alert text can carry what customers typed (a contact name, a model's name, a condition note): it is escaped,
+  // and only a link to this shop's own site can become the button.
+  const shopOrigin = (() => {
+    try {
+      return new URL(baseUrl()).origin;
+    } catch {
+      return null;
+    }
+  })();
+  const ownLink = (url: string) => {
+    try {
+      return shopOrigin !== null && new URL(url).origin === shopOrigin;
+    } catch {
+      return false;
+    }
+  };
 
   for (const line of lines) {
     const urlMatch = line.match(/https?:\/\/[^\s]+/);
-    if (urlMatch) {
+    if (urlMatch && ownLink(urlMatch[0])) {
       buttonUrl = urlMatch[0];
       const txt = line.replace(urlMatch[0], '').replace(/^[-•\s:–]+|[-•\s:–]+$/g, '').trim();
-      if (txt && txt.length < 50) buttonText = txt;
+      if (txt && txt.length < 50) buttonText = escapeHtml(txt);
       continue;
     }
     const colonIdx = line.indexOf(':');
@@ -941,21 +957,21 @@ export function renderAdminAlertEmail(opts: {
       const val = line.substring(colonIdx + 1).trim();
       if (key && val) {
         details.push({
-          label: key,
-          value: val,
+          label: escapeHtml(key),
+          value: escapeHtml(val),
           isHighlight: key.toLowerCase().includes('mã') || key.toLowerCase().includes('giá') || key.toLowerCase().includes('lỗi') || key.toLowerCase().includes('còn lại'),
         });
         continue;
       }
     }
-    narrative.push(line);
+    narrative.push(escapeHtml(line));
   }
 
   return renderServiceNoticeEmail({
     badge: opts.severity || 'Cảnh báo Quản trị',
-    title: opts.title,
+    title: escapeHtml(opts.title),
     subtitle: 'Hệ thống ghi nhận sự kiện nghiệp vụ cần ban quản trị theo dõi.',
-    preheader: opts.title,
+    preheader: escapeHtml(opts.title),
     message: narrative.length > 0 ? narrative.join('<br>') : undefined,
     details,
     actionButton: {

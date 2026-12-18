@@ -2,6 +2,7 @@ import {
   inferTone,
   renderOrderConfirmationEmail,
   renderOrderCancelledEmail,
+  renderAdminAlertEmail,
 } from '../../src/core/server/services/mail/EmailTemplate';
 
 describe('email template', () => {
@@ -42,5 +43,24 @@ describe('email template', () => {
       prepaidVnd: 0,
     });
     expect(html).toContain('#dc2626');
+  });
+
+  it('escapes what customers typed in a staff alert and only lets a link to the shop become its button', () => {
+    process.env.SHOP_PUBLIC_URL = 'https://modeluniverse.vn';
+    const html = renderAdminAlertEmail({
+      title: 'Liên hệ mới <b>gấp</b>',
+      content: [
+        'Từ <img src=x onerror=alert(1)>. Đăng nhập quản trị để xem và phản hồi.',
+        'Mô hình: <a href="https://evil.example/pay">Bấm vào đây</a>',
+        'Mở trang thanh toán https://evil.example/login',
+        'Mở đơn https://modeluniverse.vn/vi/admin/orders/12',
+      ].join('\n'),
+    });
+    expect(html).not.toContain('<img src=x');
+    expect(html).not.toContain('<a href="https://evil.example');
+    expect(html).not.toContain('href="https://evil.example');
+    expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
+    expect(html).toContain('Liên hệ mới &lt;b&gt;gấp&lt;/b&gt;');
+    expect(html).toContain('href="https://modeluniverse.vn/vi/admin/orders/12"');
   });
 });

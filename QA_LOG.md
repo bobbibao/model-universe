@@ -535,3 +535,14 @@ Luồng đã chạy trên 6050 ở 390px: khách mở yêu cầu #80, ghi "Shop 
 Ghi nhận, chưa sửa: email cảnh báo cho nhân viên (renderAdminAlertEmail) không thoát ký tự HTML và lấy đường link đầu tiên trong nội dung làm nút bấm. Hiện các cảnh báo tôi đã xem chỉ dùng chữ do hệ thống tạo, nhưng nếu sau này có lời của khách lọt vào thì có thể bị chèn link. Nên thoát HTML và chỉ nhận link của trang quản trị.
 
 Cần Bobby quyết: không có mới.
+
+## Vòng 3i · Email cảnh báo cho nhân viên an toàn với chữ khách gõ, 18/12
+
+Kiểm tra từ ghi nhận ở vòng 3h: chữ khách gõ có đi vào cảnh báo admin ở nhiều chỗ, ví dụ tên người gửi form liên hệ (ai cũng gửi được, không cần đăng nhập), tên mô hình và ghi chú tình trạng trong thu mua và cầm cố, tên tin đăng của người bán.
+
+Đã sửa:
+- Email cảnh báo gửi nhân viên đưa nguyên chữ đó vào HTML, và lấy đường link đầu tiên trong nội dung làm nút bấm. Ví dụ một người gửi form liên hệ với tên chứa thẻ HTML hoặc link trang giả là có thể chèn vào email nhân viên → tiêu đề, nội dung và các dòng chi tiết được thoát HTML; chỉ link tới chính trang của shop mới thành nút bấm, link khác giữ nguyên dạng chữ. Có thêm kiểm thử (tests/unit/email-template.test.ts). Telegram đã thoát HTML từ trước nên không đổi.
+
+Ghi nhận, chưa sửa: email thông báo chung cho khách (CommerceEmailService, mục 6) cũng đưa nguyên giá trị chi tiết vào HTML; hiện các giá trị đó do hệ thống hoặc nhân viên ghi, rủi ro thấp hơn.
+
+Cần Bobby quyết: không có mới.
