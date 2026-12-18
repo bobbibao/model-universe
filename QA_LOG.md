@@ -650,3 +650,10 @@ Cần Bobby quyết: không có mới.
 - Sửa: khi giỏ có mô hình không đủ hàng hoặc không còn bán, dòng "Tổng (11 món)" ghi cả những món không được tính tiền, trong khi số tiền chỉ tính món hợp lệ. Nay số món ở phần tóm tắt và thanh tổng trên điện thoại chỉ đếm món được tính tiền, và tổng tiền của dòng bị loại được gạch ngang.
 - Sửa: nút tăng, giảm, xóa và ô số lượng trong giỏ nay đọc kèm tên mô hình ("Xóa CD-02 … khỏi giỏ"), để người dùng trình đọc màn hình biết đang thao tác món nào. Cập nhật e2e store-workspaces theo tên mới.
 - Kiểm: type-check, 1175 unit test, build; xem lại /vi/cart 390 và /en/cart 1280 với giỏ có món vượt tồn kho và món đã bị xóa, không tràn ngang.
+
+## Vòng 3s (18/12): tìm kiếm phía admin không phân biệt dấu
+
+- Phát hiện: ở Bán trực tiếp, ô tìm khách gõ "tang thao" hoặc gõ đúng tên như hiển thị "Tăng Thảo Trang" đều không ra khách (chỉ so từng trường tên riêng và phải đúng dấu). Ô tìm mô hình gõ "bach ho" không ra "Bạch Hổ". Danh sách đơn gõ "%" lại ra toàn bộ đơn.
+- Sửa: thêm FoldedSearch (src/shared/server/utils) so khớp không dấu, không phân biệt hoa thường, theo cả hai thứ tự họ tên; ký tự % và _ được tìm đúng nghĩa đen. Áp dụng cho: tìm khách và mô hình ở Bán trực tiếp, danh sách khách hàng admin, tìm đơn theo tên người nhận. Số điện thoại gõ có dấu cách hoặc dấu chấm vẫn tìm được.
+- Không cần thêm extension Postgres (dùng translate), chạy được trên mọi phiên bản.
+- Test: unit folded-search (3), DB folded-search (3) cùng admin-list-overviews và direct-sales đều qua; 1178 unit test; type-check; build. Kiểm trên demo 6050: "tang thao", "Tăng Thảo Trang" ra đúng khách; "bach ho" ra CD-02; "%" ra 0 đơn.

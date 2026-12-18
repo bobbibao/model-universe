@@ -8,7 +8,8 @@ import LoyaltyService from './LoyaltyService';
 import Logger from '../../../shared/server/utils/logger';
 import MoneyReferenceService from './MoneyReferenceService';
 import { validateShipping } from '../../../shared/server/utils/ShippingValidation';
-import { Op, Transaction, WhereOptions, literal } from 'sequelize';
+import { Op, Transaction, WhereOptions, col, literal } from 'sequelize';
+import { containsPattern, foldedContains } from '../../../shared/server/utils/FoldedSearch';
 import { createHash, randomInt } from 'crypto';
 import OrderModel, { OrderStatus } from '../database/client/models/Order.Model';
 import OrderItemModel from '../database/client/models/OrderItem.Model';
@@ -1541,9 +1542,9 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
       conditions.push({
         [Op.or]: [
           ...(id ? [{ id }] : []),
-          { recipientName: { [Op.iLike]: `%${search}%` } },
-          { phone: { [Op.iLike]: `%${search}%` } },
-          { '$user.email$': { [Op.iLike]: `%${search}%` } },
+          foldedContains(col('OrderModel.recipientName'), search),
+          { phone: { [Op.iLike]: containsPattern(search.replace(/[\s.-]/g, '')) } },
+          { '$user.email$': { [Op.iLike]: containsPattern(search) } },
         ],
       });
     }

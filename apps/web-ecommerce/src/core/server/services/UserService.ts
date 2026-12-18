@@ -1,5 +1,6 @@
 import { deliveredCustomerOrders } from './AdminListOverviewService';
-import { FindOptions, Op, WhereOptions, literal, fn, col, where as sqlWhere } from 'sequelize';
+import { FindOptions, Op, WhereOptions, literal, fn, col } from 'sequelize';
+import { containsPattern, foldedContains } from '../../../shared/server/utils/FoldedSearch';
 import UserModel, { UserRole } from '../database/internal/models/User.Model';
 import { BaseServiceInterface } from './BaseServiceInterface';
 import LoyaltyService from './LoyaltyService';
@@ -56,12 +57,11 @@ export default class UserService implements BaseServiceInterface<UserModel> {
     if (search) {
       Object.assign(where, {
         [Op.or]: [
-          ...['email', 'firstName', 'lastName', 'phone'].map((column) => ({
-            [column]: { [Op.iLike]: `%${search}%` },
-          })),
-          sqlWhere(fn('concat_ws', ' ', col('UserModel.lastName'), col('UserModel.firstName')), {
-            [Op.iLike]: `%${search}%`,
-          }),
+          { email: { [Op.iLike]: containsPattern(search) } },
+          { phone: { [Op.iLike]: containsPattern(search.replace(/[\s.-]/g, '')) } },
+          // As shown ("Tăng Thảo Trang"), in either order and without marks ("thao trang").
+          foldedContains(fn('concat_ws', ' ', col('UserModel.lastName'), col('UserModel.firstName')), search),
+          foldedContains(fn('concat_ws', ' ', col('UserModel.firstName'), col('UserModel.lastName')), search),
         ],
       });
     }
