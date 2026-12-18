@@ -75,6 +75,8 @@ export type Order = {
   refundToSource?: boolean;
   // The newest return request's status, shown on the card in the returns tab.
   returnStatus?: 'REQUESTED' | 'RECEIVED' | 'REJECTED' | null;
+  // Where the agreed fix stands: "offered" waits on the customer's answer.
+  returnResolution?: 'pending' | 'offered' | 'accepted' | 'rejected' | 'resolved' | null;
   fulfillmentMethod?: FulfillmentMethod | null;
   shippingFeePayer?: ShippingFeePayer | null;
   estimatedShippingFeeVnd?: number;

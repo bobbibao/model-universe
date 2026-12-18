@@ -134,6 +134,7 @@ const Audit = () => {
             />
             <select
               className={`${inputClassName} !py-2 sm:w-48`}
+              aria-label="Loại thao tác"
               value={writeClass}
               onChange={(event) => {
                 setWriteClass(event.target.value as AuditParams['writeClass']);

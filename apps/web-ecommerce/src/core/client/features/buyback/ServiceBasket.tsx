@@ -75,7 +75,8 @@ export default function ServiceBasket({
 }: {
   kind: ServiceKind;
   initialProductId?: number | null;
-  onSent: () => Promise<void>;
+  /** Called after a send; `allSent` is false when a request failed and stays in the basket for another try. */
+  onSent: (allSent: boolean) => Promise<void>;
 }) {
   const t = useTranslations('serviceBasket'),
     locale = useLocale(),
@@ -189,7 +190,7 @@ export default function ServiceBasket({
       setRequesting(0);
       setAgreed(false);
     }
-    await onSent();
+    await onSent(!failed.length);
   };
 
   const ready =

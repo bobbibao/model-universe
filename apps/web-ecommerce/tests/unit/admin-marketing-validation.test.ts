@@ -1,4 +1,8 @@
-import { parseDraft, publishBody } from '../../src/core/server/services/marketing/AdminMarketingValidation';
+import {
+  explainBodyError,
+  parseDraft,
+  publishBody,
+} from '../../src/core/server/services/marketing/AdminMarketingValidation';
 const REF = 'adm-12345678-1234-1234-1234-123456789abc';
 const NOW = new Date('2026-10-07T00:00:00Z');
 
@@ -97,5 +101,19 @@ describe('admin marketing validation', () => {
   it('accepts partial multiline draft text and removes empty lines on save', () => {
     expect(parseDraft({ name: 'Draft', channel: 'google', headlines: [' First ', ''] }).headlines).toEqual(['First']);
     expect(() => parseDraft({ name: 'Draft', channel: 'facebook', createdBy: 1 })).toThrow();
+  });
+
+  it('tells the person in Vietnamese which box is missing before publishing', () => {
+    const draft = parseDraft({ name: 'Post', channel: 'facebook', linkPath: '/shop' });
+    expect(() => publishBody(draft, REF, NOW)).toThrow(
+      'Nội dung chưa đủ để gửi: Cần nhập Nội dung bài post, tối đa 5000 ký tự.',
+    );
+    expect(explainBodyError('each headlines item must be a string of 1-30 characters')).toBe(
+      'Mỗi dòng Tiêu đề tối đa 30 ký tự.',
+    );
+    expect(explainBodyError('a TikTok ad needs ad_text and a video (asset_id)')).toBe(
+      'Quảng cáo TikTok cần nội dung quảng cáo và một video.',
+    );
+    expect(explainBodyError('ref is required')).toBe('ref is required');
   });
 });

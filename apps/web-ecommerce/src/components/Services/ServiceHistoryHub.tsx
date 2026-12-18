@@ -33,6 +33,7 @@ export default function ServiceHistoryHub() {
   const locale = useLocale();
   const tBuyback = useTranslations('buyback');
   const tPawn = useTranslations('pawn');
+  const experience = useTranslations('experience');
 
   const [loading, setLoading] = useState(false);
   const [items, setItems] = useState<UnifiedServiceItem[]>([]);
@@ -369,12 +370,15 @@ export default function ServiceHistoryHub() {
               <>
                 <div className="flex items-center justify-between text-xs font-semibold text-slate-500 mb-3">
                   <span>
-                    Hiển thị {(hubPage - 1) * HUB_PAGE_SIZE + 1} -{' '}
-                    {Math.min(hubPage * HUB_PAGE_SIZE, filteredItems.length)} / {filteredItems.length} yêu cầu
+                    {experience('showingRequests', {
+                      from: (hubPage - 1) * HUB_PAGE_SIZE + 1,
+                      to: Math.min(hubPage * HUB_PAGE_SIZE, filteredItems.length),
+                      total: filteredItems.length,
+                    })}
                   </span>
                   {totalHubPages > 1 && (
                     <span>
-                      Trang {hubPage}/{totalHubPages}
+                      {experience('pageOf', { page: hubPage, pages: totalHubPages })}
                     </span>
                   )}
                 </div>

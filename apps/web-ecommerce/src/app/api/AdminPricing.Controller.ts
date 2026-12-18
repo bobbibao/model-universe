@@ -64,7 +64,7 @@ export default class AdminPricingController extends ApiBaseController {
   }
   @Get('/coupons/:id/simulate')
   async simulate(req: Request, res: Response) {
-    try { return res.json(await this.vouchers.simulate(toInteger(req.params.id) || 0)); }
+    try { return res.json(await this.vouchers.simulate(toInteger(req.params.id) ?? String(req.params.id || ''))); }
     catch (error) { return this.handleError(res, error, 'Voucher simulation'); }
   }
   @Get('/alerts')

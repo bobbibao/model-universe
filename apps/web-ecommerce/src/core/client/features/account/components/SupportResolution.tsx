@@ -188,6 +188,7 @@ export default function SupportResolution({
               </label>
             </>
           )}
+          {['parts', 'exchange'].includes(outcome) && !product && <p className="mu-note">{t('pickProduct')}</p>}
           <button className="mu-button" disabled={busy || (['parts', 'exchange'].includes(outcome) && !product)}>
             {t('offer')}
           </button>

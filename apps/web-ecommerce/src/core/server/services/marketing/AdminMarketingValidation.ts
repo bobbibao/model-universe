@@ -91,6 +91,51 @@ export function publishBody(input: MarketingDraftInput, ref: string, now = new D
           ad_text: input.adText || undefined,
         };
   const parsed = parseBody(input.channel === 'facebook' ? 'marketing/posts' : 'marketing/ads', raw);
-  if (parsed.errors.length) throw HttpError.badRequest(`Nội dung chưa đủ để gửi: ${parsed.errors.join(' ')}`);
+  if (parsed.errors.length)
+    throw HttpError.badRequest(`Nội dung chưa đủ để gửi: ${parsed.errors.map(explainBodyError).join(' ')}`);
   return parsed.body as PostBody | AdBody;
+}
+
+// The Agent API reader names body fields in English; tell the person which box to fix, in Vietnamese.
+const FIELD_LABELS: Record<string, string> = {
+  message: 'Nội dung bài post',
+  link_path: 'Đường dẫn trang đích',
+  headline: 'Tiêu đề quảng cáo',
+  primary_text: 'Nội dung quảng cáo',
+  headlines: 'Tiêu đề',
+  descriptions: 'Mô tả',
+  keywords: 'Từ khóa',
+  ad_text: 'Nội dung quảng cáo TikTok',
+  daily_budget_vnd: 'Ngân sách mỗi ngày',
+  duration_days: 'Số ngày chạy',
+  scheduled_at: 'Giờ đăng',
+  starts_at: 'Ngày bắt đầu',
+};
+const PLATFORM_NEEDS: Record<string, string> = {
+  'a Meta ad needs headline, primary_text and an image (sku or asset_id)':
+    'Quảng cáo Meta cần tiêu đề, nội dung quảng cáo và một ảnh.',
+  'a Google Search ad needs 3-15 headlines, 2-4 descriptions and keywords':
+    'Quảng cáo Google cần 3–15 tiêu đề, 2–4 mô tả và ít nhất một từ khóa.',
+  'a TikTok ad needs ad_text and a video (asset_id)': 'Quảng cáo TikTok cần nội dung quảng cáo và một video.',
+};
+
+export function explainBodyError(error: string): string {
+  if (PLATFORM_NEEDS[error]) return PLATFORM_NEEDS[error];
+  const match = /^(each )?([a-z_]+)(?: item)? (.+)$/.exec(error);
+  const label = match ? FIELD_LABELS[match[2]] : undefined;
+  if (!match || !label) return error;
+  const [, each, , rest] = match;
+  if (rest === 'is required') return `Cần nhập ${label}.`;
+  if (rest === 'has an invalid format') return `${label} không hợp lệ.`;
+  const text = /^must be a string of (\d+)-(\d+) characters$/.exec(rest);
+  if (text) {
+    if (each) return `Mỗi dòng ${label} tối đa ${text[2]} ký tự.`;
+    return Number(text[1]) > 0 ? `Cần nhập ${label}, tối đa ${text[2]} ký tự.` : `${label} tối đa ${text[2]} ký tự.`;
+  }
+  const items = /^must be an array of (\d+)-(\d+) items$/.exec(rest);
+  if (items) return `${label} tối đa ${items[2]} dòng.`;
+  const range = /^must be an? (?:integer|number) in [[(](\d+), (\d+)\]$/.exec(rest);
+  if (range)
+    return `${label} phải từ ${Number(range[1]).toLocaleString('vi-VN')} đến ${Number(range[2]).toLocaleString('vi-VN')}.`;
+  return error;
 }

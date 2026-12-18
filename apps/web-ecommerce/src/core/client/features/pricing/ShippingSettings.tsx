@@ -49,6 +49,8 @@ export default function ShippingSettings() {
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [webhook, setWebhook] = useState<Webhook>();
   const [busy, setBusy] = useState(false);
+  // No saved settings yet: the warehouse below is only a suggestion, and checkout cannot quote delivery until saved.
+  const [unsaved, setUnsaved] = useState(false);
   const load = () =>
     void Api.get('/admin/shipping/origin').then((response) => {
       const data = response.data as {
@@ -59,6 +61,7 @@ export default function ShippingSettings() {
       };
       const active = data.warehouses.filter((row) => row.active);
       setWarehouses(active);
+      setUnsaved(!data.origin);
       setOrigin(
         data.origin ?? {
           ...EMPTY,
@@ -74,6 +77,7 @@ export default function ShippingSettings() {
     setBusy(true);
     try {
       setOrigin((await Api.put('/admin/shipping/origin', origin)).data);
+      setUnsaved(false);
     } catch {
       /* The toast explains it. */
     } finally {
@@ -142,6 +146,11 @@ export default function ShippingSettings() {
             </select>
           </label>
           {!warehouses.length && <p className="mu-note">{t('noWarehouses')}</p>}
+          {unsaved && warehouses.length > 0 && (
+            <p className="mu-note text-warning" role="status">
+              {t('notSavedYet')}
+            </p>
+          )}
           <label className="mu-field">
             {t('viewConfig')}
             <select

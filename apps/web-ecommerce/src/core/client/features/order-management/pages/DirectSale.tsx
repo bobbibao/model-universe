@@ -262,7 +262,7 @@ export default function DirectSale() {
                       </p>
                       <p className="mu-note">{money(line.salePrice)}</p>
                       {line.quantity > line.stock && (
-                        <p className="text-danger text-sm">{t('stock', { count: line.stock })}</p>
+                        <p className="text-danger text-sm">{t('overStock', { count: line.stock })}</p>
                       )}
                     </div>
                     <TextField

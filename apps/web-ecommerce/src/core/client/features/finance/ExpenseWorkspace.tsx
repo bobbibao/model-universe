@@ -374,6 +374,7 @@ function ExpenseEditor({ types, onClose, onSaved }: { types: CostType[]; onClose
             label="Loại chi phí"
             required
             placeholder="Chọn loại chi phí"
+            hint={types.length ? undefined : 'Chưa có loại chi phí. Tạo ở mục "Loại chi phí & định mức" trước.'}
             value={typeId}
             options={types.map((t) => ({ value: String(t.id), label: `${t.name} · ${basisLabels[t.basis]}` }))}
             onChange={(e) => {
@@ -392,7 +393,11 @@ function ExpenseEditor({ types, onClose, onSaved }: { types: CostType[]; onClose
             step="1"
             value={orderId}
             onChange={(e) => setOrderId(e.target.value)}
-            hint="Để trống với chi phí vận hành chung."
+            hint={
+              type?.basis === 'ORDER'
+                ? 'Loại chi phí này tính theo đơn, cần mã đơn hàng.'
+                : 'Để trống với chi phí vận hành chung.'
+            }
           />
           <TextField
             label={`Lượng sử dụng${type ? ` (${type.unit})` : ''}`}

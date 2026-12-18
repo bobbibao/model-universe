@@ -110,7 +110,7 @@ const StockImport = () => {
             {lines.map((line, index) => (
               <div key={line.key} className="grid grid-cols-1 items-end gap-3 md:grid-cols-12">
                 <div className="md:col-span-6">
-                  {index === 0 && <label className="mb-2 block text-sm font-medium">Sản phẩm</label>}
+                  <label className={`mb-2 block text-sm font-medium ${index === 0 ? '' : 'md:hidden'}`}>Sản phẩm</label>
                   <ProductPicker
                     value={line.product}
                     excludeIds={lines.flatMap((other) =>
@@ -125,19 +125,21 @@ const StockImport = () => {
                   />
                 </div>
                 <div className="md:col-span-2">
-                  {index === 0 && <label className="mb-2 block text-sm font-medium">Số lượng</label>}
+                  <label className={`mb-2 block text-sm font-medium ${index === 0 ? '' : 'md:hidden'}`}>Số lượng</label>
                   <input
                     className={inputClassName}
                     inputMode="numeric"
+                    aria-label={`Số lượng dòng ${index + 1}`}
                     value={line.quantity}
                     onChange={(event) => updateLine(line.key, { quantity: event.target.value.replace(/\D/g, '') })}
                   />
                 </div>
                 <div className="md:col-span-3">
-                  {index === 0 && <label className="mb-2 block text-sm font-medium">Giá nhập (VND)</label>}
+                  <label className={`mb-2 block text-sm font-medium ${index === 0 ? '' : 'md:hidden'}`}>Giá nhập (VND)</label>
                   <input
                     className={inputClassName}
                     inputMode="numeric"
+                    aria-label={`Giá nhập dòng ${index + 1}`}
                     value={line.importPrice}
                     onChange={(event) => updateLine(line.key, { importPrice: event.target.value.replace(/\D/g, '') })}
                   />

@@ -568,7 +568,16 @@ export default class FulfillmentService {
             'Verify at least the 10% deposit before creating the waybill.',
             'PREPAYMENT_REQUIRED',
           );
-        if (!order.recipientName || !order.phone || !order.address || !order.city || !order.district || !order.ward)
+        // A two-level address (since 1 July 2025) has a ward and a province but no district.
+        const twoLevel = isTwoLevelAddress({ communeCode: order.communeCode || '' });
+        if (
+          !order.recipientName ||
+          !order.phone ||
+          !order.address ||
+          !order.city ||
+          (!twoLevel && !order.district) ||
+          !order.ward
+        )
           throw HttpError.conflict(
             'The recipient name, phone, ward, district and province are required.',
             'ADDRESS_INCOMPLETE',

@@ -31,6 +31,7 @@ export interface CustomerProfile {
     discountVnd: number;
     firstOrderAt: string | null;
     lastOrderAt: string | null;
+    lastDeliveredAt?: string | null;
     returns: number;
     wishlist: number;
   };

@@ -12,6 +12,7 @@ import type { Pagination } from '@/shared/types/pagination';
 import type { RatingDistribution, Review, ReviewMediaItem } from '@/shared/types/product';
 import { REVIEW_POINTS } from '@/shared/review-rewards';
 import RatingStars from './RatingStars';
+import { quickTagId } from './reviewTags';
 import ReviewForm from './ReviewForm';
 
 const REVIEWS_PER_PAGE = 5;
@@ -28,6 +29,7 @@ interface ProductReviewsProps {
 const ProductReviews = ({ productId, rating, reviewCount, distribution, onReviewSubmitted }: ProductReviewsProps) => {
   const t = useTranslations('catalog');
   const rr = useTranslations('reviewRewards');
+  const rf = useTranslations('reviewForm');
   const common = useTranslations('common');
   const locale = useLocale();
   const { user } = useCurrentUser();
@@ -91,7 +93,7 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
             {t('reviews')}
             {reviewCount > 0 && <span>{reviewCount}</span>}
           </h2>
-          <p>Từ khách đã mua và nhận mô hình tại Model Universe</p>
+          <p>{rf('fromBuyers')}</p>
         </div>
         {canReview && !formOpen && (
           <button type="button" className="mu-button product-reviews-write" onClick={() => setFormOpen(true)}>
@@ -177,7 +179,7 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
                         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                           <path d="M5 10.5l3.2 3L15 7" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
-                        Đã mua hàng
+                        {rf('verified')}
                       </span>
                       {review.location ? ` · ${review.location}` : ''} ·{' '}
                       {new Date(review.createdAt).toLocaleDateString(dateFormat)}
@@ -191,7 +193,7 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
                 {review.tags && review.tags.length > 0 && (
                   <ul className="product-review-tags">
                     {review.tags.map((tag, tagIdx) => (
-                      <li key={`${tag}-${tagIdx}`}>{tag}</li>
+                      <li key={`${tag}-${tagIdx}`}>{quickTagId(tag) ? rf(`tags.${quickTagId(tag)}`) : tag}</li>
                     ))}
                   </ul>
                 )}

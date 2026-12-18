@@ -228,7 +228,7 @@ export default function Membership({
                 <ul>
                   {overview.pending.slice(0, 6).map((row) => (
                     <li key={row.orderId}>
-                      <Link href="/user-profile?section=orders">{t('pendingRow', { id: row.orderId })}</Link>
+                      <Link href="/user-profile?section=orders">{t('pendingRow', { id: `MU${row.orderId}` })}</Link>
                       <span className={`membership-status is-${row.status.toLowerCase()}`}>
                         {row.creditsAt
                           ? t('orderStatus.RETURN_CONTROL', {

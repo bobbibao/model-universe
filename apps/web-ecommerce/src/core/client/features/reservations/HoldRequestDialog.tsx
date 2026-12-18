@@ -58,6 +58,8 @@ export default function HoldRequestDialog({
   const money = (vnd: number) => formatVND(vnd, locale);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [coupon, setCoupon] = useState('');
+  // A photo that does not load (a remote image gone) shows the box icon instead of a broken image.
+  const [photoFailed, setPhotoFailed] = useState(false);
   const [couponOpen, setCouponOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -153,9 +155,9 @@ export default function HoldRequestDialog({
       <form id="hold-request-form" onSubmit={handleSubmit} className="hold-content">
         {productName && (
           <div className="hold-product">
-            {productImage ? (
+            {productImage && !photoFailed ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={productImage} alt="" className="hold-product-photo" />
+              <img src={productImage} alt="" className="hold-product-photo" onError={() => setPhotoFailed(true)} />
             ) : (
               <span className="hold-product-photo" aria-hidden="true">
                 <AdminIcon name="box" size={22} />

@@ -43,6 +43,12 @@ const generateCode = (prefix: string) =>
     () => CODE_CHARACTERS[Math.floor(Math.random() * CODE_CHARACTERS.length)],
   ).join('')}`.slice(0, 30);
 
+// "2026-12-18" + "00:00:00" read on the admin's clock, as an ISO string with its UTC offset applied.
+const localDateTimeIso = (date: string, time: string) => {
+  const value = new Date(`${date}T${time}`);
+  return isNaN(value.getTime()) ? `${date}T${time}` : value.toISOString();
+};
+
 // yyyy-mm-dd in local time (toISOString would shift the date by the UTC offset).
 const toDateInput = (value: Date | string) => {
   const date = new Date(value);
@@ -147,9 +153,10 @@ const CouponModal = ({ open, coupon, onClose, onSaved }: CouponModalProps) => {
       maxShippingVnd: form.maxShippingVnd ? Number(form.maxShippingVnd) : null,
       claimLimit: form.claimLimit ? Number(form.claimLimit) : null,
       minTier: form.minTier || null,
-      // End of the selected day, so a coupon stays valid on its expiration date.
-      expirationDate: `${form.expirationDate}T23:59:59`,
-      startDate: `${form.startDate}T${form.startTime || '00:00'}:00`,
+      // End of the selected day, so a coupon stays valid on its expiration date. Both times are
+      // the admin's own clock: sent with their offset, or a server on UTC moves them 7 hours later.
+      expirationDate: localDateTimeIso(form.expirationDate, '23:59:59'),
+      startDate: localDateTimeIso(form.startDate, `${form.startTime || '00:00'}:00`),
     };
     delete (input as unknown as { startTime?: string }).startTime;
     if (
