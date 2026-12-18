@@ -604,6 +604,17 @@ Cần Bobby quyết: không có mới.
 - Khi gửi đánh giá, máy chủ nhận mọi địa chỉ ảnh/video khách gửi lên mà không kiểm tra. Khách có thể gắn ảnh từ trang web bất kỳ lên trang sản phẩm công khai, và chỉ cần một địa chỉ giả là được thưởng điểm mức "có ảnh" mà không tải gì → chỉ giữ ảnh/video thật sự đã tải lên qua mục đánh giá của shop (đúng thư mục, đúng loại file, file có trên máy chủ), loại ảnh/video lấy theo file chứ không theo lời khách, tối đa 6 file, bỏ trùng. Có thêm kiểm thử (tests/unit/review-media.test.ts); kiểm thử điểm thưởng trên Postgres giờ tạo file ảnh mẫu thật.
 - Trang sản phẩm: chữ "Đã mua hàng" luôn tiếng Việt kể cả trang tiếng Anh → theo ngôn ngữ ("Verified buyer"). Ảnh của khách lấy tên file làm chú thích (ví dụ IMG_1234.jpg) và nút xem video không có tên → mỗi nút có tên "Xem ảnh của người mua 1". Khung xem ảnh lớn giờ là hộp thoại, mở lên thì nút Đóng được chọn sẵn, bấm Esc để đóng và quay lại đúng ảnh vừa bấm; chữ trong khung theo ngôn ngữ.
 
-Ý tưởng cho vòng sau: admin chưa có trang xem và ẩn đánh giá (ví dụ đánh giá có lời lẽ không phù hợp hoặc ảnh sai). Hiện chỉ có thông báo khi có đánh giá mới.
+Cần Bobby quyết: admin chưa có trang xem và ẩn đánh giá (ví dụ đánh giá có lời lẽ không phù hợp hoặc ảnh sai), hiện chỉ có thông báo khi có đánh giá mới. Làm trang này cần thêm một cột vào bảng đánh giá. Bobby có muốn làm không? Nếu có: khi ẩn một đánh giá thì khách vẫn giữ điểm đã nhận, hay bị trừ lại?
+
+## Vòng 3o · Thông báo lỗi còn tiếng Anh, 18/12
+
+Máy chủ dịch thông báo lỗi sang tiếng Việt qua một bảng tra (MessagesVi.ts), lập ngày 3/12. Tôi quét toàn bộ mã: 492 thông báo lỗi viết bằng tiếng Anh, 24 câu chưa có trong bảng nên người dùng thấy nguyên tiếng Anh.
+
+Đã sửa:
+- Thêm tiếng Việt cho cả 24 câu. Phía khách: chọn tỉnh/thành và phường/xã khi nhập địa chỉ giao hàng, "hiện chưa có mã ưu đãi thành viên". Phía admin: điều chỉnh tồn kho (lý do, số lượng, tồn kho vừa thay đổi, tin đăng đối tác), đóng gói và vận đơn, cầm cố (trả nợ hay chi tiền dư), duyệt chính sách bán hàng, hoàn tiền, tiền bảo đảm đối tác. "request key không hợp lệ" (nửa Anh nửa Việt) thành "Mã yêu cầu không hợp lệ. Hãy tải lại trang và thử lại."
+- Câu "Enter the counted quantity…" ghép nhãn tiếng Anh vào giữa câu nên không dịch được → tách thành hai câu cố định.
+- Thêm kiểm thử quét mã (tests/unit/messages-vi-coverage.test.ts): từ nay thông báo lỗi tiếng Anh mới nào chưa có tiếng Việt sẽ làm kiểm thử báo lỗi, kèm tên file và dòng.
+
+Đã thử trên bản demo tình trạng: admin điều chỉnh tồn kho mẫu #8 với số âm thì thấy "Nhập số lượng đếm được là số nguyên từ 0 đến 100000.", với tồn kho cũ thì thấy "Tồn kho của DEMO-COND-02-3 vừa thay đổi. Hãy tải lại trước khi ghi điều chỉnh." Không có gì bị ghi.
 
 Cần Bobby quyết: không có mới.

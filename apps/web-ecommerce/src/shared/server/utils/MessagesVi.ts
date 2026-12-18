@@ -959,6 +959,48 @@ const PAIRS: [string, string][] = [
   ['SuperAI is temporarily unreachable. Please try again.', 'Tạm thời không kết nối được SuperAI. Vui lòng thử lại.'],
   ['Something went wrong. Please try again.', 'Đã có lỗi xảy ra. Vui lòng thử lại.'],
   ['Reservation action not found.', 'Không tìm thấy thao tác giữ hàng này.'],
+  // Added 2026-12-18 (QA round 3o): messages raised since the table was generated.
+  ['Choose debt repayment or surplus payout.', 'Chọn trả nợ hoặc chi tiền dư cho khách.'],
+  ['Unknown refund purpose.', 'Mục đích hoàn tiền không hợp lệ.'],
+  ['Choose a guarantee action.', 'Chọn một thao tác với tiền bảo đảm.'],
+  [
+    'Set SUPERAI_WEBHOOK_TOKEN and a public SHOP_PUBLIC_URL first.',
+    'Cần cài SUPERAI_WEBHOOK_TOKEN và địa chỉ công khai SHOP_PUBLIC_URL trước.',
+  ],
+  ['Explicit approval confirmation is required.', 'Hãy đánh dấu xác nhận duyệt trước khi lưu.'],
+  ['Choose the province/city and the ward/commune.', 'Chọn tỉnh/thành phố và phường/xã.'],
+  [
+    'The ward/commune does not belong to the chosen province. Choose it again.',
+    'Phường/xã không thuộc tỉnh/thành phố đã chọn. Vui lòng chọn lại.',
+  ],
+  ['No member voucher is offered now.', 'Hiện chưa có mã ưu đãi thành viên nào.'],
+  [
+    'This order moves on by itself with its waybill or handover.',
+    'Đơn này tự chuyển trạng thái theo vận đơn hoặc khi giao tận tay.',
+  ],
+  ['This order is no longer in progress.', 'Đơn hàng này không còn đang xử lý.'],
+  [
+    "Cancel the parcels' waybills before changing how the order is packed.",
+    'Hãy hủy vận đơn của các kiện trước khi đổi cách đóng gói đơn.',
+  ],
+  ['Record why the carrier status is corrected by hand.', 'Ghi lý do sửa trạng thái vận chuyển bằng tay.'],
+  ['Choose why the stock changes.', 'Chọn lý do thay đổi tồn kho.'],
+  ['Describe the reason (5 to 500 characters).', 'Mô tả lý do (5 đến 500 ký tự).'],
+  ['Enter the counted quantity as a whole number from 0 to {}.', 'Nhập số lượng đếm được là số nguyên từ 0 đến {}.'],
+  ['Enter the new quantity as a whole number from 0 to {}.', 'Nhập số lượng mới là số nguyên từ 0 đến {}.'],
+  ['Reload the product before adjusting stock.', 'Hãy tải lại sản phẩm trước khi điều chỉnh tồn kho.'],
+  ['This request key was used for another adjustment.', 'Mã yêu cầu này đã dùng cho một lần điều chỉnh khác.'],
+  ['The quantity is unchanged.', 'Số lượng không thay đổi.'],
+  ['Choose how the stock changes.', 'Chọn cách thay đổi tồn kho.'],
+  ['Enter the change as a non-zero whole number.', 'Nhập mức thay đổi là số nguyên khác 0.'],
+  ['Select 1 to {} products.', 'Chọn từ 1 đến {} sản phẩm.'],
+  ['Reload the list before adjusting stock.', 'Hãy tải lại danh sách trước khi điều chỉnh tồn kho.'],
+  [
+    'Available stock of {} changed. Reload before recording an inventory correction.',
+    'Tồn kho của {} vừa thay đổi. Hãy tải lại trước khi ghi điều chỉnh.',
+  ],
+  ['A partner manages the stock of its own listing.', 'Tồn kho của tin đăng đối tác do đối tác tự quản lý.'],
+  ['Invalid request key.', 'Mã yêu cầu không hợp lệ. Hãy tải lại trang và thử lại.'],
 ];
 
 const exact = new Map<string, string>();
