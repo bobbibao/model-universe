@@ -299,7 +299,7 @@ const ProductDetail = ({ initialProduct }: { initialProduct?: ProductDetailType 
           <OfferPanel product={offer} />
           <ConditionPicker shopOwned={!product.partnerId} units={units} selected={unit} onSelect={chooseUnit} />
           {product.partnerId && (
-            <Link className="text-sm underline" href={`/sellers/${product.partnerId}`}>
+            <Link className="text-sm underline max-[640px]:inline-flex max-[640px]:min-h-11 max-[640px]:items-center" href={`/sellers/${product.partnerId}`}>
               {seller('view')}
             </Link>
           )}
@@ -363,8 +363,9 @@ const ProductDetail = ({ initialProduct }: { initialProduct?: ProductDetailType 
                 </div>
               )}
               {inStock ? (
-                <button type="button" onClick={addToCart} className="product-add-button">
-                  {t('addToCart')}
+                <button type="button" onClick={addToCart} className="product-add-button" aria-label={t('addToCart')}>
+                  <span className="product-add-label-long">{t('addToCart')}</span>
+                  <span className="product-add-label-short">{ux('addToCartShort')}</span>
                 </button>
               ) : (
                 <RestockAlert key={unit.id} productId={unit.id} className="product-detail-alert-btn" />
@@ -595,6 +596,7 @@ const ProductDetail = ({ initialProduct }: { initialProduct?: ProductDetailType 
           <button
             type="button"
             className="mu-button"
+            aria-label={inStock ? undefined : restockText('startAlert')}
             onClick={() => {
               document.getElementById('product-purchase')?.scrollIntoView({
                 behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
@@ -606,7 +608,15 @@ const ProductDetail = ({ initialProduct }: { initialProduct?: ProductDetailType 
               (target && !target.matches(':disabled') ? target : purchaseRef.current)?.focus({ preventScroll: true });
             }}
           >
-            {inStock ? ux('chooseAndBuy') : restockText('startAlert')} <span aria-hidden="true">↑</span>
+            {inStock ? (
+              ux('chooseAndBuy')
+            ) : (
+              <>
+                <span className="product-dock-label-long">{restockText('startAlert')}</span>
+                <span className="product-dock-label-short">{ux('dockAlertShort')}</span>
+              </>
+            )}{' '}
+            <span aria-hidden="true">↑</span>
           </button>
         </div>
       )}

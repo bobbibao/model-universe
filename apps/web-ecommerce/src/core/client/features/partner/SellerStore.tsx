@@ -28,7 +28,7 @@ export default function SellerStore() {
     {failed && <div role="alert" className="mu-panel mt-6 space-y-4 p-6"><p>{t('unavailable')}</p><button className="mu-button" onClick={() => void load()}>{common('retry')}</button></div>}
     {store && <><div className="mu-panel mt-6 space-y-3 p-5"><p className="font-semibold">{t('verified')}</p><p className="mu-note">{t('verificationNote')}</p><p className="mu-note">{t('separateSeller')}</p></div>
       <h2 className="mt-8 text-2xl font-bold">{t('listings', { count: store.products.count })}</h2>
-      {store.products.rows.length === 0 ? <p className="mu-note">{t('empty')}</p> : <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{store.products.rows.map(product => <ProductCard key={product.id} product={product} />)}</div>}
+      {store.products.rows.length === 0 ? <p className="mu-note">{t('empty')}</p> : <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">{store.products.rows.map(product => <ProductCard key={product.id} product={product} />)}</div>}
       {store.products.count > 12 && <div className="mt-6 flex gap-3"><button className="mu-button mu-button-secondary" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 12))}>{common('previous')}</button><button className="mu-button mu-button-secondary" disabled={offset + 12 >= store.products.count} onClick={() => setOffset(offset + 12)}>{common('next')}</button></div>}
     </>}
   </section>;

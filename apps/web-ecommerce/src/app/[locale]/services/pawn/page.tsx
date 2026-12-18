@@ -30,7 +30,7 @@ export default async function PawnModelsPage({ params }: Props) {
   const { locale } = await params;
   const en = isEnglish(locale);
   const base = siteUrl();
-  const questions = faqForService('pawn');
+  const questions = faqForService('pawn', en);
 
   return (
     <StoreLayout>

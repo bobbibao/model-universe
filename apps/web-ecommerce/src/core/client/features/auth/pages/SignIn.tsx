@@ -145,7 +145,7 @@ const SignIn = () => {
         <div className="-mt-2 text-right">
           <Link
             href={`/auth/forgot-password${email ? `?email=${encodeURIComponent(email)}` : ''}`}
-            className="rounded text-sm font-medium text-brand-hover hover:underline focus-visible:outline focus-visible:outline-brand-hover"
+            className="-my-3 inline-block rounded py-3 text-sm font-medium text-brand-hover hover:underline focus-visible:outline focus-visible:outline-brand-hover"
           >
             {en ? 'Forgot password?' : 'Quên mật khẩu?'}
           </Link>
@@ -156,7 +156,7 @@ const SignIn = () => {
       </form>
       <p className="mt-6 text-center text-body dark:text-store-muted">
         {en ? 'New to Model Universe?' : 'Chưa có tài khoản?'}{' '}
-        <Link href="/auth/signup" className="font-medium text-brand-hover hover:underline">
+        <Link href="/auth/signup" className="-my-3 inline-block py-3 font-medium text-brand-hover hover:underline">
           {en ? 'Create an account' : 'Đăng ký ngay'}
         </Link>
       </p>

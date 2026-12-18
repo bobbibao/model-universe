@@ -14,6 +14,10 @@ const TextField = ({ label, error, hint, id, className = '', ...inputProps }: Te
   const generatedId = useId();
   const inputId = id || `${inputProps.name || 'field'}-${generatedId}`;
   const Input = inputProps.type === 'date' || inputProps.type === 'datetime-local' ? DateTimeInput : 'input';
+  // Whole, non-negative numbers (VND amounts, quantities) get the phone's digit keypad unless the caller chose one.
+  const step = String(inputProps.step ?? '1');
+  const wholeNumber =
+    inputProps.type === 'number' && step !== 'any' && !step.includes('.') && Number(inputProps.min ?? -1) >= 0;
   const errorId = `${inputId}-error`;
   const hintId = `${inputId}-hint`;
   return (
@@ -31,6 +35,7 @@ const TextField = ({ label, error, hint, id, className = '', ...inputProps }: Te
         id={inputId}
         className={`${inputClassName} ${error ? 'border-danger' : ''}`}
         {...inputProps}
+        inputMode={inputProps.inputMode ?? (wholeNumber ? 'numeric' : undefined)}
         aria-invalid={error ? true : inputProps['aria-invalid']}
         aria-describedby={
           [inputProps['aria-describedby'], hint ? hintId : undefined, error ? errorId : undefined]

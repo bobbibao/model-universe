@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import StoreLayout from '@/components/Layouts/StoreLayout';
 import CollectorServices from '@/core/client/features/content/pages/CollectorServices';
-import { FAQ_LIST } from '@/components/Services/serviceFaqItems';
+import { FAQ_LIST, localizeFaq } from '@/components/Services/serviceFaqItems';
 import { siteUrl } from '@/shared/server/utils/SiteUrl';
 import { getShowcasePhotos } from '@/shared/server/utils/StorefrontData';
 import { breadcrumbSchema, faqSchema, isEnglish, jsonLd, pageMetadata, serviceSchema } from '@/shared/seo';
@@ -55,7 +55,7 @@ export default async function ServicesPage({ params }: Props) {
                 ? 'Buyback, trades, pawn loans, holds and assembly help for Gunpla, mecha and Chinese model kits in Ho Chi Minh City and across Vietnam.'
                 : 'Thu mua, trade, cầm cố, giữ hàng và hỗ trợ lắp ráp mô hình Gunpla, Mecha, kit Trung Quốc tại Gò Vấp, TP.HCM và toàn quốc.',
             }),
-            faqSchema(FAQ_LIST),
+            faqSchema(localizeFaq(FAQ_LIST, en)),
             breadcrumbSchema(base, locale, [[en ? 'Services' : 'Dịch vụ', '/services']]),
           ]),
         }}

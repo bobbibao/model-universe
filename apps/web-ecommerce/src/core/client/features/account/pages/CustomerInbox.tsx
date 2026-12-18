@@ -127,20 +127,20 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
   };
 
   const getCategoryLabel = (kind: string) => {
-    if (kind === 'voucher_expiring') return 'Ưu đãi & Voucher';
-    if (kind.startsWith('buyback_')) return 'Thu mua & Thẩm định';
-    if (kind.startsWith('pawn_')) return 'Cầm đồ & Bảo quản';
-    if (kind.startsWith('reservation_')) return 'Giữ mô hình';
-    if (kind.startsWith('order_')) return 'Đơn hàng';
-    if (kind === 'restock') return 'Tồn kho';
-    return 'Thông báo';
+    if (kind === 'voucher_expiring') return t('inboxGroups.voucher');
+    if (kind.startsWith('buyback_')) return t('inboxGroups.buyback');
+    if (kind.startsWith('pawn_')) return t('inboxGroups.pawn');
+    if (kind.startsWith('reservation_')) return t('inboxGroups.reservation');
+    if (kind.startsWith('order_')) return t('inboxGroups.order');
+    if (kind === 'restock') return t('inboxGroups.restock');
+    return t('inboxGroups.other');
   };
 
   if (!user) {
     return (
       <section className={embedded ? 'p-6' : 'mu-wrap mu-section'}>
         <Heading className="mu-heading">{t('inbox')}</Heading>
-        <p className="mt-2 text-sm text-slate-500">Vui lòng đăng nhập để xem thông báo cá nhân của bạn.</p>
+        <p className="mt-2 text-sm text-slate-500">{t('inboxSignIn')}</p>
         <Link className="mu-button mt-6 inline-block" href="/auth/signin?redirect=%2Faccount%2Fnotifications">
           {common('signIn')}
         </Link>
@@ -159,7 +159,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
             </Heading>
             {unreadCount > 0 && (
               <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 dark:bg-meta-4 dark:text-slate-300">
-                {unreadCount} chưa đọc
+                {t('inboxUnreadCount', { count: unreadCount })}
               </span>
             )}
           </div>
@@ -173,22 +173,22 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
             type="button"
             disabled={busy}
             onClick={markAllAsRead}
-            className="self-start rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-strokedark dark:bg-meta-4 dark:text-slate-300 dark:hover:bg-slate-700"
+            className="self-start rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs max-[640px]:min-h-11 font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-strokedark dark:bg-meta-4 dark:text-slate-300 dark:hover:bg-slate-700"
           >
-            Đánh dấu tất cả đã đọc
+            {t('inboxMarkAll')}
           </button>
         )}
       </div>
 
       {/* Filter Tabs */}
-      <div className="my-4 flex flex-wrap items-center gap-1.5">
+      <div className="my-4 flex flex-wrap items-center gap-1.5 max-[640px]:flex-nowrap max-[640px]:gap-2 max-[640px]:overflow-x-auto max-[640px]:[scrollbar-width:none]">
         {(
           [
-            ['all', 'Tất cả'],
-            ['unread', `Chưa đọc (${unreadCount})`],
-            ['services', 'Dịch vụ & Thẩm định'],
-            ['orders', 'Đơn hàng'],
-            ['promos', 'Ưu đãi & Tồn kho'],
+            ['all', t('inboxFilters.all')],
+            ['unread', t('inboxFilters.unread', { count: unreadCount })],
+            ['services', t('inboxFilters.services')],
+            ['orders', t('inboxFilters.orders')],
+            ['promos', t('inboxFilters.promos')],
           ] as const
         ).map(([key, label]) => {
           const isActive = activeCategory === key;
@@ -197,7 +197,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
               key={key}
               type="button"
               onClick={() => setActiveCategory(key)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+              className={`shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all max-[640px]:min-h-11 ${
                 isActive
                   ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
                   : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-meta-4'
@@ -215,10 +215,10 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
         <div className="min-w-0 space-y-3">
           {failed && (
             <div className="rounded-xl border border-rose-200 bg-rose-50/40 p-4 text-center dark:border-rose-900 dark:bg-rose-950/20">
-              <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">Không thể tải thông báo lúc này.</p>
+              <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">{t('inboxLoadError')}</p>
               <button
                 type="button"
-                className="mt-2 text-xs font-bold text-slate-900 underline dark:text-white"
+                className="mt-2 text-xs font-bold text-slate-900 underline dark:text-white max-[640px]:min-h-11 max-[640px]:px-3"
                 onClick={() => void load()}
               >
                 {common('retry')}
@@ -237,7 +237,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
           {loaded && filteredRows.length === 0 && (
             <div className="rounded-xl border border-dashed border-slate-200 bg-white py-10 text-center dark:border-strokedark dark:bg-boxdark">
               <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                {activeCategory === 'unread' ? 'Không có thông báo chưa đọc' : t('noNotifications')}
+                {activeCategory === 'unread' ? t('inboxNoUnread') : t('noNotifications')}
               </p>
               {activeCategory !== 'all' && (
                 <button
@@ -245,7 +245,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
                   onClick={() => setActiveCategory('all')}
                   className="mt-2 text-xs font-bold text-slate-800 underline dark:text-slate-200"
                 >
-                  Xem tất cả
+                  {t('inboxSeeAll')}
                 </button>
               )}
             </div>
@@ -329,7 +329,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
 
                   {facts.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[11px] text-slate-400">Mã:</span>
+                      <span className="text-[11px] text-slate-400">{t('inboxCode')}</span>
                       {facts.map((code) => (
                         <span key={code} className="font-mono text-xs font-semibold text-slate-800 dark:text-white">
                           {code}
@@ -367,19 +367,19 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
 
                   {typeof row.details.expiresAt === 'string' && row.kind === 'voucher_expiring' && (
                     <p className="text-slate-500">
-                      Hạn chót sử dụng: {new Date(row.details.expiresAt).toLocaleString(locale)}
+                      {t('inboxUseBy', { date: new Date(row.details.expiresAt).toLocaleString(locale) })}
                     </p>
                   )}
 
                   {typeof row.details.expiresAt === 'string' && row.kind.startsWith('reservation_') && (
                     <p className="text-slate-500">
-                      Giữ đến: {new Date(row.details.expiresAt).toLocaleString(locale)}
+                      {t('inboxHeldUntil', { date: new Date(row.details.expiresAt).toLocaleString(locale) })}
                     </p>
                   )}
 
                   {typeof row.details.dueAt === 'string' && (
                     <p className="text-slate-500">
-                      Hạn thanh toán: {new Date(row.details.dueAt).toLocaleString(locale)}
+                      {t('inboxPayBy', { date: new Date(row.details.dueAt).toLocaleString(locale) })}
                     </p>
                   )}
                 </div>
@@ -389,7 +389,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
                   {href && (
                     <Link
                       href={href}
-                      className="text-xs font-bold text-slate-900 hover:underline dark:text-white"
+                      className="text-xs font-bold text-slate-900 hover:underline dark:text-white max-[640px]:inline-flex max-[640px]:min-h-11 max-[640px]:items-center"
                     >
                       {t('view')} ↗
                     </Link>
@@ -410,7 +410,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
                           setBusy(false);
                         }
                       }}
-                      className="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                      className="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white max-[640px]:min-h-11 max-[640px]:px-2"
                     >
                       {t('markRead')}
                     </button>
@@ -431,7 +431,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
               <div className="flex gap-2">
                 <button
                   type="button"
-                  className="rounded border border-slate-200 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-50 disabled:opacity-40 dark:border-strokedark dark:text-slate-300"
+                  className="rounded border border-slate-200 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-50 disabled:opacity-40 dark:border-strokedark dark:text-slate-300 max-[640px]:min-h-11 max-[640px]:px-4"
                   disabled={busy || offset === 0}
                   onClick={() => setOffset(Math.max(0, offset - 30))}
                 >
@@ -439,7 +439,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
                 </button>
                 <button
                   type="button"
-                  className="rounded border border-slate-200 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-50 disabled:opacity-40 dark:border-strokedark dark:text-slate-300"
+                  className="rounded border border-slate-200 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-50 disabled:opacity-40 dark:border-strokedark dark:text-slate-300 max-[640px]:min-h-11 max-[640px]:px-4"
                   disabled={busy || offset + 30 >= count}
                   onClick={() => setOffset(offset + 30)}
                 >
@@ -456,7 +456,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
             <h2 className="text-sm font-bold text-slate-900 dark:text-white">
               {t('restockPreferences')}
             </h2>
-            <p className="text-[11px] text-slate-400">Thông báo khi sản phẩm có hàng lại</p>
+            <p className="text-[11px] text-slate-400">{t('inboxRestockNote')}</p>
           </div>
 
           <div className="mt-3 space-y-2.5">
@@ -493,7 +493,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
                         setBusy(false);
                       }
                     }}
-                    className="flex-shrink-0 text-[11px] text-slate-500 hover:text-rose-600 hover:underline"
+                    className="flex-shrink-0 text-[11px] text-slate-500 hover:text-rose-600 hover:underline max-[640px]:min-h-11 max-[640px]:px-2 max-[640px]:text-xs"
                   >
                     {t('stopAlert')}
                   </button>

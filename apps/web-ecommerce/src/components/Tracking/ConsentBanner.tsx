@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import {
   hasTrackingTags,
   readConsent,
@@ -12,6 +13,7 @@ import {
 // Cookie consent (Decree 13/2023/ND-CP): marketing tags load only after "accept"; the choice can be changed at any
 // time from the footer. Shown only when a marketing tag is configured.
 const ConsentBanner = () => {
+  const t = useTranslations('cookieConsent');
   const consent = useConsent();
   const [open, setOpen] = useState(false);
   const [custom, setCustom] = useState(false);
@@ -42,48 +44,47 @@ const ConsentBanner = () => {
   return (
     <div
       role="dialog"
-      aria-label="Cài đặt cookie"
-      className="fixed inset-x-0 bottom-0 z-99999 border-t border-stroke bg-white p-4 shadow-default dark:border-store-card dark:bg-store-panel"
+      aria-label={t('label')}
+      className="fixed inset-x-0 bottom-0 z-99999 border-t border-stroke bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-default dark:border-store-card dark:bg-store-panel"
     >
       <div className="mx-auto flex max-w-7xl flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <p className="text-sm">
-          Chúng tôi dùng cookie cần thiết để cửa hàng hoạt động. Nếu bạn đồng ý, chúng tôi dùng thêm cookie phân tích và
-          quảng cáo (Meta, Google, TikTok) để đo hiệu quả quảng cáo. Bạn có thể đổi lựa chọn bất cứ lúc nào ở cuối
-          trang.
-        </p>
+        <p className="text-sm">{t('body')}</p>
         {custom ? (
           <div className="flex flex-wrap items-center gap-4 text-sm">
-            <label className="flex items-center gap-2">
+            <label className="flex items-center gap-2 max-[640px]:min-h-11">
               <input type="checkbox" checked={analytics} onChange={(event) => setAnalytics(event.target.checked)} />
-              Phân tích
+              {t('analytics')}
             </label>
-            <label className="flex items-center gap-2">
+            <label className="flex items-center gap-2 max-[640px]:min-h-11">
               <input type="checkbox" checked={marketing} onChange={(event) => setMarketing(event.target.checked)} />
-              Quảng cáo
+              {t('marketing')}
             </label>
             <button
               onClick={() => choose({ analytics, marketing })}
-              className="rounded-md bg-brand px-4 py-2 font-semibold text-brand-ink hover:bg-brand-hover"
+              className="rounded-md bg-brand px-4 py-2 font-semibold text-brand-ink hover:bg-brand-hover max-[640px]:min-h-11 max-[640px]:flex-1"
             >
-              Lưu lựa chọn
+              {t('save')}
             </button>
           </div>
         ) : (
           <div className="flex shrink-0 flex-wrap gap-2 text-sm">
             <button
               onClick={() => choose({ analytics: false, marketing: false })}
-              className="rounded-md border border-stroke px-4 py-2 font-medium dark:border-store-card"
+              className="rounded-md border border-stroke px-4 py-2 font-medium max-[640px]:min-h-11 max-[640px]:flex-1 dark:border-store-card"
             >
-              Từ chối
+              {t('decline')}
             </button>
-            <button onClick={() => setCustom(true)} className="rounded-md px-4 py-2 font-medium hover:underline">
-              Tuỳ chỉnh
+            <button
+              onClick={() => setCustom(true)}
+              className="rounded-md px-4 py-2 font-medium hover:underline max-[640px]:min-h-11 max-[640px]:flex-1"
+            >
+              {t('customize')}
             </button>
             <button
               onClick={() => choose({ analytics: true, marketing: true })}
-              className="rounded-md bg-brand px-4 py-2 font-semibold text-brand-ink hover:bg-brand-hover"
+              className="rounded-md bg-brand px-4 py-2 font-semibold text-brand-ink hover:bg-brand-hover max-[640px]:min-h-11 max-[640px]:flex-1"
             >
-              Chấp nhận tất cả
+              {t('acceptAll')}
             </button>
           </div>
         )}

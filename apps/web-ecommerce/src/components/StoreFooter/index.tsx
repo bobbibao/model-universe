@@ -1,10 +1,10 @@
 'use client';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from '@/i18n/navigation';
 import BrandLogo from '@/components/BrandLogo';
 import Mascot from '@/components/Brand/Mascot';
 import ContactIcon from '@/components/Contact/ContactIcon';
-import { CONTACT } from '@/shared/contact-channels';
+import { addressLine, CONTACT } from '@/shared/contact-channels';
 import { CUSTOMER_ASSISTANT_ENABLED } from '@/shared/customer-assistant-policy';
 import { hasTrackingTags, openConsentSettings } from '@/shared/client/utils/consent';
 import './store-footer.css';
@@ -13,6 +13,7 @@ const external = { target: '_blank', rel: 'noopener noreferrer' } as const;
 
 export default function StoreFooter() {
   const t = useTranslations('footer');
+  const locale = useLocale();
   const nav = useTranslations('nav');
   const services = useTranslations('services');
   const c = useTranslations('contactHub');
@@ -85,7 +86,7 @@ export default function StoreFooter() {
               <ContactIcon name="pin" size={16} />
               <span>
                 <small>{c('showroomTitle')}</small>
-                {CONTACT.addressLine}
+                {addressLine(locale)}
               </span>
             </a>
             <p>

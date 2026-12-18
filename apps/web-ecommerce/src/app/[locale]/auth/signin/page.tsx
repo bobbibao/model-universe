@@ -1,9 +1,9 @@
 import { Suspense } from 'react';
 import StoreLayout from '@/components/Layouts/StoreLayout';
 import SignIn from '@/core/client/features/auth/pages/SignIn';
-import { privatePageMetadata } from '@/shared/seo';
+import { localizedPrivateMetadata } from '@/shared/seo';
 
-export const metadata = privatePageMetadata('Đăng nhập');
+export const generateMetadata = localizedPrivateMetadata('Đăng nhập', 'Sign in');
 
 const SignInPage = () => {
   return (

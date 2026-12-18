@@ -110,7 +110,7 @@ export default function ForgotPassword() {
         )}
       </form>
       <p className="mt-6 text-center text-sm">
-        <Link href="/auth/signin" className="font-medium text-brand-hover hover:underline">
+        <Link href="/auth/signin" className="-my-3 inline-block py-3 font-medium text-brand-hover hover:underline">
           {en ? '← Back to sign in' : '← Quay lại đăng nhập'}
         </Link>
       </p>

@@ -3,17 +3,11 @@
 import SelectField from '@/components/FormElements/SelectField';
 import { receivingBanks } from '@/shared/banks';
 import { useRef, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import Api from '@/core/client/api/Api';
 import { showToast } from '@/shared/client/utils/toast';
 import { formatVND } from '@/shared/server/utils/utils';
 import type { MoneyOperation } from '@/shared/types/money-operation';
-const labels: Record<string, string> = {
-  requested: 'Chờ duyệt',
-  approved: 'Đã duyệt · chờ ngân hàng',
-  completed: 'Ngân hàng đã xác nhận',
-  rejected: 'Từ chối',
-  reconciliation: 'Cần đối soát',
-};
 // What a refund list shows; a customer's order view carries only these fields.
 type RefundRow = Pick<MoneyOperation, 'id' | 'amountVnd' | 'status' | 'createdAt' | 'providerReference'> & {
   details?: {
@@ -22,25 +16,34 @@ type RefundRow = Pick<MoneyOperation, 'id' | 'amountVnd' | 'status' | 'createdAt
     payoutFailed?: boolean;
   };
 };
+const KNOWN_STATUSES = ['requested', 'approved', 'completed', 'rejected', 'reconciliation'];
 export function RefundHistory({ operations = [] }: { operations?: RefundRow[] }) {
+  const t = useTranslations('refundForm');
+  const locale = useLocale();
   return (
     <ul className="space-y-3">
       {operations.map((row) => (
         <li key={row.id} className="rounded-lg border border-slate-200 p-3 text-sm">
           <div className="flex flex-wrap justify-between gap-2">
-            <strong>Hoàn {formatVND(Number(row.amountVnd), 'vi')}</strong>
+            <strong>{t('refundAmount', { amount: formatVND(Number(row.amountVnd), locale) })}</strong>
             <span>
-              {row.details?.payoutFailed ? 'Chuyển tiền chưa thành công · shop xử lý lại' : labels[row.status]}
+              {row.details?.payoutFailed
+                ? t('payoutFailed')
+                : KNOWN_STATUSES.includes(row.status)
+                  ? t(`status.${row.status}`)
+                  : row.status}
             </span>
           </div>
           <p className="mu-note">
-            #{row.id} · {new Date(row.createdAt).toLocaleString('vi-VN')}
+            #{row.id} · {new Date(row.createdAt).toLocaleString(locale === 'en' ? 'en-US' : 'vi-VN')}
           </p>
           {row.details?.source && (
             <p>
-              Về tài khoản đã thanh toán: {row.details.source.bankName || 'Ngân hàng'}{' '}
-              {row.details.source.maskedAccount}
-              {row.details.autoApproval ? ' · tự động trong hạn mức' : ''}
+              {t('toSource', {
+                bank: row.details.source.bankName || t('bankFallback'),
+                account: row.details.source.maskedAccount,
+              })}
+              {row.details.autoApproval ? t('autoApproved') : ''}
             </p>
           )}
           {row.providerReference && <p className="break-all">{row.providerReference}</p>}
@@ -63,20 +66,18 @@ export default function RefundRequest({
   // The whole open amount must be refunded at once (an order's refund), so the amount is shown but not edited.
   fixedAmount?: boolean;
 }) {
+  const t = useTranslations('refundForm');
   const key = useRef<string | null>(null),
     [busy, setBusy] = useState(false),
     [done, setDone] = useState(false);
   if (maximum < 1) return null;
   return (
     <details className="rounded-xl border border-slate-200 p-4">
-      <summary className="cursor-pointer font-semibold">Yêu cầu hoàn tiền</summary>
-      <p className="mu-note mt-2">
-        Yêu cầu được duyệt độc lập. Chỉ hoàn tất khi ngân hàng xác nhận chuyển đúng tài khoản; không tự khấu trừ hay
-        tịch thu.
-      </p>
+      <summary className="cursor-pointer font-semibold max-[640px]:-my-2.5 max-[640px]:py-2.5">{t('title')}</summary>
+      <p className="mu-note mt-2">{t('intro')}</p>
       {done ? (
         <p role="status" className="mt-3 text-sm">
-          Đã gửi yêu cầu. Theo dõi trạng thái trong sổ giao dịch.
+          {t('sent')}
         </p>
       ) : (
         <form
@@ -96,7 +97,7 @@ export default function RefundRequest({
                 requestKey: key.current,
               });
               setDone(true);
-              showToast.success('Đã gửi yêu cầu hoàn tiền. Shop sẽ duyệt và chuyển khoản về tài khoản bạn đã nhập.');
+              showToast.success(t('sentToast'));
               onUpdated();
             } catch {
               /* The shared API displays the verified server error. */
@@ -106,10 +107,11 @@ export default function RefundRequest({
           }}
         >
           <label className="mu-field">
-            Số tiền (VND)
+            {t('amount')}
             <input
               name="amountVnd"
               type="number"
+              inputMode="numeric"
               min="1"
               max={maximum}
               step="1"
@@ -119,14 +121,14 @@ export default function RefundRequest({
             />
           </label>
           <SelectField
-            label="Ngân hàng nhận"
+            label={t('bank')}
             name="bankName"
             required
             options={receivingBanks}
-            placeholder="Chọn ngân hàng nhận tiền"
+            placeholder={t('bankPlaceholder')}
           />
           <label className="mu-field">
-            Số tài khoản
+            {t('accountNumber')}
             <input
               name="accountNumber"
               required
@@ -134,19 +136,19 @@ export default function RefundRequest({
               inputMode="numeric"
               autoComplete="off"
               pattern="[0-9][0-9 .\-]{2,48}[0-9]"
-              title="Chỉ gồm chữ số (4–34 số)"
+              title={t('accountNumberHint')}
             />
           </label>
           <label className="mu-field">
-            Tên chủ tài khoản
+            {t('accountHolder')}
             <input name="accountHolder" required maxLength={150} />
           </label>
           <label className="mu-field sm:col-span-2">
-            Lý do / hồ sơ đối soát
+            {t('reason')}
             <textarea name="reason" required maxLength={1000} rows={2} />
           </label>
           <button className="mu-button sm:col-span-2" disabled={busy}>
-            Gửi yêu cầu hoàn tiền
+            {t('submit')}
           </button>
         </form>
       )}

@@ -52,6 +52,11 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
     async (id: number) => {
       try {
         setSelected((await Api.get(`${root}/${id}`)).data);
+        // Below the two-column layout the details sit under the whole list, so bring them into view.
+        if (window.matchMedia('(max-width: 1023px)').matches)
+          requestAnimationFrame(() =>
+            document.getElementById('hold-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+          );
       } catch {
         setFailed(true);
       }
@@ -196,7 +201,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
               ))}
             </div>
             {selected && (
-              <div className="mu-panel space-y-5 p-6">
+              <div id="hold-detail" className="mu-panel scroll-mt-24 space-y-5 p-6 max-[640px]:p-4">
                 <div>
                   <p className="mu-eyebrow">
                     #{selected.id} · {t(`status.${selected.status}`)}
@@ -207,9 +212,9 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                   <div>
                     <dt className="mu-note">
                       {['cancelled', 'expired'].includes(selected.status)
-                        ? 'Tiền chờ đối soát'
+                        ? t('moneyInReview')
                         : selected.status === 'cancel_requested'
-                          ? 'Tiền đã xác nhận'
+                          ? t('moneyConfirmed')
                           : t('remaining')}
                     </dt>
                     <dd className="text-xl font-bold">
@@ -226,11 +231,11 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     <dt className="mu-note">{t('deadline')}</dt>
                     <dd>
                       {selected.status === 'cancelled'
-                        ? 'Giữ hàng đã kết thúc'
+                        ? t('holdEnded')
                         : ['fully_paid', 'PAID_IN_FULL'].includes(selected.status)
                           ? t('status.PAID_IN_FULL')
                           : ['fulfilling', 'completed'].includes(selected.status)
-                            ? 'Đã chuyển vào đơn mua'
+                            ? t('movedToOrder')
                             : selected.expiresAt
                               ? new Date(selected.expiresAt).toLocaleString(locale)
                               : t('notStarted')}
@@ -323,7 +328,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                           </label>
                           <label className="mu-field">
                             {t('amount')}
-                            <input name="amountVnd" type="number" min="1" step="1" required />
+                            <input name="amountVnd" type="number" inputMode="numeric" min="1" step="1" required />
                           </label>
                           <label className="mu-field">
                             {t('reference')}
@@ -338,7 +343,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                       {action === 'extend' && (
                         <label className="mu-field">
                           {t('days')}
-                          <input name="days" type="number" min="1" max="365" required />
+                          <input name="days" type="number" inputMode="numeric" min="1" max="365" required />
                         </label>
                       )}
                       <label className="mu-field">
@@ -418,7 +423,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     role="status"
                     className="rounded-lg bg-amber-50 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100 p-3 text-sm"
                   >
-                    Hồ sơ đang chờ đối soát hoặc xử lý tranh chấp. Thanh toán không tự kích hoạt lại giữ hàng.
+                    {t('inReview')}
                   </p>
                 )}
                 {admin && <HoldReview id={selected.id} onUpdated={() => void open(selected.id)} />}
@@ -445,7 +450,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                 />
                 {selected.acceptedTerms && (
                   <details>
-                    <summary className="cursor-pointer text-sm font-semibold">Điều khoản đã chấp thuận</summary>
+                    <summary className="cursor-pointer text-sm font-semibold max-[640px]:py-2.5">{t('acceptedTerms')}</summary>
                     <p className="mu-note mt-2">
                       {selected.acceptedTerms.text} ·{' '}
                       {new Date(selected.acceptedTerms.acceptedAt).toLocaleString(locale)}
@@ -458,16 +463,16 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     onSubmit={(e) => void submit(e, 'dispute')}
                   >
                     <label className="mu-field">
-                      Cần hỗ trợ / tranh chấp
+                      {t('helpLabel')}
                       <textarea name="reason" required maxLength={1000} rows={2} />
                     </label>
                     <button className="mu-button" disabled={busy}>
-                      Gửi yêu cầu kiểm tra
+                      {t('helpSubmit')}
                     </button>
                   </form>
                 )}
                 <details>
-                  <summary className="cursor-pointer font-bold">{t('history')}</summary>
+                  <summary className="cursor-pointer font-bold max-[640px]:py-2.5">{t('history')}</summary>
                   <ul className="mt-3 space-y-3">
                     {selected.payments?.map((payment) => (
                       <li key={`p-${payment.id}`} className="mu-note">

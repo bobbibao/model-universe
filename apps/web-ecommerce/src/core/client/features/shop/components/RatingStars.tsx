@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 interface RatingStarsProps {
   rating: number;
   size?: 'sm' | 'md';
@@ -5,10 +7,11 @@ interface RatingStarsProps {
 
 // Five stars filled up to the rounded rating.
 const RatingStars = ({ rating, size = 'md' }: RatingStarsProps) => {
+  const t = useTranslations('catalog');
   const filled = Math.round(rating);
   const dimension = size === 'sm' ? 'h-4 w-4' : 'h-5 w-5';
   return (
-    <span className="inline-flex items-center" aria-label={`${rating} trên 5 sao`}>
+    <span className="inline-flex items-center" aria-label={t('ratingOutOfFive', { rating })}>
       {[1, 2, 3, 4, 5].map((star) => (
         <svg
           key={star}

@@ -176,6 +176,7 @@ export default function ActionCard({
               <span>{t('quantity')}</span>
               <input
                 type="number"
+                inputMode="numeric"
                 min="1"
                 max={Math.min(999, action.product.stock)}
                 required
@@ -250,6 +251,7 @@ export default function ActionCard({
                     <span>{t('returnQuantity')}</span>
                     <input
                       type="number"
+                      inputMode="numeric"
                       min={1}
                       max={line?.maxQuantity || item.quantity}
                       value={item.quantity}

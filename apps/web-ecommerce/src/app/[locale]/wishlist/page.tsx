@@ -1,8 +1,8 @@
 import StoreLayout from '@/components/Layouts/StoreLayout';
 import Wishlist from '@/core/client/features/account/pages/Wishlist';
-import { privatePageMetadata } from '@/shared/seo';
+import { localizedPrivateMetadata } from '@/shared/seo';
 
-export const metadata = privatePageMetadata('Danh sách yêu thích');
+export const generateMetadata = localizedPrivateMetadata('Danh sách yêu thích', 'Saved models');
 
 const WishlistPage = () => {
   return (

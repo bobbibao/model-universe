@@ -75,28 +75,30 @@ const StockImportHistory = ({ refreshKey }: { refreshKey: number }) => {
                 <span className="text-body">Ghi chú:</span> {selected.note}
               </p>
             )}
-            <table className="w-full text-left">
-              <thead>
-                <tr className="border-b border-stroke text-sm text-body dark:border-strokedark">
-                  <th className="py-2">Sản phẩm</th>
-                  <th className="py-2">SKU</th>
-                  <th className="py-2 text-right">Số lượng</th>
-                  <th className="py-2 text-right">Giá nhập</th>
-                  <th className="py-2 text-right">Thành tiền</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(selected.items || []).map((item) => (
-                  <tr key={item.id} className="border-b border-stroke dark:border-strokedark">
-                    <td className="py-2 pr-2">{item.product?.name}</td>
-                    <td className="py-2 pr-2">{item.product?.sku}</td>
-                    <td className="py-2 text-right">{item.quantity}</td>
-                    <td className="py-2 text-right">{formatVND(item.importPrice)}</td>
-                    <td className="py-2 text-right font-semibold">{formatVND(item.importPrice * item.quantity)}</td>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[520px] text-left">
+                <thead>
+                  <tr className="border-b border-stroke text-sm text-body dark:border-strokedark">
+                    <th className="py-2">Sản phẩm</th>
+                    <th className="py-2">SKU</th>
+                    <th className="py-2 text-right">Số lượng</th>
+                    <th className="py-2 text-right">Giá nhập</th>
+                    <th className="py-2 text-right">Thành tiền</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {(selected.items || []).map((item) => (
+                    <tr key={item.id} className="border-b border-stroke dark:border-strokedark">
+                      <td className="py-2 pr-2">{item.product?.name}</td>
+                      <td className="py-2 pr-2">{item.product?.sku}</td>
+                      <td className="py-2 text-right">{item.quantity}</td>
+                      <td className="py-2 text-right">{formatVND(item.importPrice)}</td>
+                      <td className="py-2 text-right font-semibold">{formatVND(item.importPrice * item.quantity)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <p className="text-right text-lg font-bold">Tổng: {formatVND(selected.totalCost)}</p>
           </div>
         )}

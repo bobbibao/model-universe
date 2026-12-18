@@ -1,9 +1,10 @@
 'use client';
 
 import { lockPageScroll } from '@/shared/client/utils/scrollLock';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import AdminIcon from '@/components/Admin/AdminIcon';
+import { useTranslations } from 'next-intl';
 
 export interface ServiceEvidenceFile {
   id: number;
@@ -27,10 +28,11 @@ export default function ServiceMediaGallery({
   title,
   subtitle,
   badge,
-  emptyMessage = 'Chưa có ảnh hoặc video nào được tải lên.',
+  emptyMessage,
   className = '',
   accentColor = 'brand',
 }: ServiceMediaGalleryProps) {
+  const t = useTranslations('mediaGallery');
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
   const [imageErrors, setImageErrors] = useState<Record<number, boolean>>({});
@@ -59,6 +61,25 @@ export default function ServiceMediaGallery({
   const handleClose = useCallback(() => {
     setActiveIndex(null);
   }, []);
+
+  // Phones: a sideways swipe on the photo shows the next or previous file, as in a photo app. Swipes that start on a
+  // video are left to its own controls (seeking), and short or mostly vertical moves do nothing.
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    swipeStart.current = (e.target as HTMLElement).closest('video') ? null : { x: touch.clientX, y: touch.clientY };
+  };
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    const touch = e.changedTouches[0];
+    if (!start || !touch || files.length < 2) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx < 0) handleNext();
+    else handlePrev();
+  };
 
   useEffect(() => {
     if (activeIndex === null) return;
@@ -103,10 +124,10 @@ export default function ServiceMediaGallery({
         <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
           {files.length > 0 ? (
             <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 dark:bg-meta-4">
-              {files.length} tệp
+              {t('files', { count: files.length })}
             </span>
           ) : (
-            <span className="text-slate-400">0 tệp</span>
+            <span className="text-slate-400">{t('files', { count: 0 })}</span>
           )}
         </div>
       </div>
@@ -118,7 +139,7 @@ export default function ServiceMediaGallery({
             <div className="mb-2 text-slate-400">
               <AdminIcon name="box" size={24} />
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{emptyMessage}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{emptyMessage ?? t('empty')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
@@ -173,7 +194,7 @@ export default function ServiceMediaGallery({
                       <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                         <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-slate-800 shadow-md backdrop-blur-xs">
                           <AdminIcon name="search" size={13} />
-                          Xem lớn
+                          {t('zoom')}
                         </span>
                       </div>
                     </>
@@ -215,12 +236,12 @@ export default function ServiceMediaGallery({
             }}
           >
             {/* Top Toolbar */}
-            <div className="flex shrink-0 items-center justify-between border-b border-white/15 pb-3">
-              <div className="flex items-center gap-3">
-                <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-bold text-white shadow-xs">
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/15 pb-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="shrink-0 rounded-full bg-white/20 px-3 py-1 text-xs font-bold text-white shadow-xs">
                   {activeIndex! + 1} / {files.length}
                 </span>
-                <span className="truncate max-w-[200px] sm:max-w-md text-sm font-bold text-white">
+                <span className="min-w-0 truncate max-w-[200px] sm:max-w-md text-sm font-bold text-white">
                   {activeFile.originalName}
                 </span>
                 {badge && (
@@ -229,20 +250,22 @@ export default function ServiceMediaGallery({
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <a
                   href={`/api/evidence/${activeFile.id}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/25 shadow-xs"
+                  aria-label={t('openTab')}
+                  title={t('openTab')}
+                  className="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/25 shadow-xs max-[640px]:flex max-[640px]:h-11 max-[640px]:w-11 max-[640px]:items-center max-[640px]:justify-center max-[640px]:p-0 max-[640px]:text-base"
                 >
-                  Mở tab mới ↗
+                  <span className="max-[640px]:hidden">{t('openTab')} </span>↗
                 </a>
                 <button
                   type="button"
                   onClick={handleClose}
-                  aria-label="Đóng (Escape)"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 text-white font-bold transition-colors hover:bg-white/35 shadow-xs"
+                  aria-label={t('close')}
+                  className="flex h-8 w-8 max-[640px]:h-11 max-[640px]:w-11 items-center justify-center rounded-lg bg-white/20 text-white font-bold transition-colors hover:bg-white/35 shadow-xs"
                 >
                   ✕
                 </button>
@@ -250,13 +273,17 @@ export default function ServiceMediaGallery({
             </div>
 
             {/* Central Media Viewer */}
-            <div className="relative flex flex-1 items-center justify-center overflow-hidden py-4">
+            <div
+              className="relative flex flex-1 items-center justify-center overflow-hidden py-4"
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+            >
               {/* Prev Button */}
               {files.length > 1 && (
                 <button
                   type="button"
                   onClick={handlePrev}
-                  aria-label="Ảnh trước (Mũi tên trái)"
+                  aria-label={t('previous')}
                   className="absolute left-2 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-black/70 text-2xl font-bold text-white shadow-xl border border-white/20 backdrop-blur-xs transition-all hover:scale-110 hover:bg-black sm:left-6"
                 >
                   ‹
@@ -288,7 +315,7 @@ export default function ServiceMediaGallery({
                 <button
                   type="button"
                   onClick={handleNext}
-                  aria-label="Ảnh tiếp theo (Mũi tên phải)"
+                  aria-label={t('next')}
                   className="absolute right-2 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-black/70 text-2xl font-bold text-white shadow-xl border border-white/20 backdrop-blur-xs transition-all hover:scale-110 hover:bg-black sm:right-6"
                 >
                   ›

@@ -66,7 +66,7 @@ export default function ShowroomSettings() {
         <label className="mu-field">
           {t('field.leadHours')}
           <input
-            type="number"
+            type="number" inputMode="numeric"
             min={1}
             max={168}
             step={1}

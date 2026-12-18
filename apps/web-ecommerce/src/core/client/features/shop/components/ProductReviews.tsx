@@ -11,6 +11,7 @@ import Link from '@/i18n/navigation';
 import type { Pagination } from '@/shared/types/pagination';
 import type { RatingDistribution, Review, ReviewMediaItem } from '@/shared/types/product';
 import { REVIEW_POINTS } from '@/shared/review-rewards';
+import { reviewTagLabel } from '@/shared/review-tags';
 import RatingStars from './RatingStars';
 import ReviewForm from './ReviewForm';
 
@@ -64,6 +65,16 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
     ReviewApi.getEligibility(productId).then((result) => setCanReview(!!result?.canReview));
   }, [user, productId]);
 
+  // The photo/video preview closes with Escape, like the other dialogs in the shop.
+  useEffect(() => {
+    if (!activeMedia) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setActiveMedia(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeMedia]);
+
   // A link to #reviews (order history, emails) lands here once the section exists, with the form open.
   useEffect(() => {
     if (window.location.hash !== '#reviews') return;
@@ -91,7 +102,7 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
             {t('reviews')}
             {reviewCount > 0 && <span>{reviewCount}</span>}
           </h2>
-          <p>Từ khách đã mua và nhận mô hình tại Model Universe</p>
+          <p>{t('reviewsSource')}</p>
         </div>
         {canReview && !formOpen && (
           <button type="button" className="mu-button product-reviews-write" onClick={() => setFormOpen(true)}>
@@ -177,7 +188,7 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
                         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                           <path d="M5 10.5l3.2 3L15 7" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
-                        Đã mua hàng
+                        {t('reviewVerified')}
                       </span>
                       {review.location ? ` · ${review.location}` : ''} ·{' '}
                       {new Date(review.createdAt).toLocaleDateString(dateFormat)}
@@ -191,7 +202,7 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
                 {review.tags && review.tags.length > 0 && (
                   <ul className="product-review-tags">
                     {review.tags.map((tag, tagIdx) => (
-                      <li key={`${tag}-${tagIdx}`}>{tag}</li>
+                      <li key={`${tag}-${tagIdx}`}>{reviewTagLabel(tag, locale === 'en')}</li>
                     ))}
                   </ul>
                 )}
@@ -238,6 +249,9 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
       {activeMedia && (
         <div
           className="fixed inset-0 z-99999 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeMedia.name || t('reviewMedia')}
           onClick={() => setActiveMedia(null)}
         >
           <div
@@ -247,8 +261,10 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
             <button
               type="button"
               onClick={() => setActiveMedia(null)}
-              className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white shadow-lg backdrop-blur hover:bg-black/90 focus:outline-none"
-              aria-label="Đóng xem trước"
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the preview so Escape and Tab work at once
+              autoFocus
+              className="absolute right-3 top-3 z-10 flex h-9 w-9 max-[640px]:h-11 max-[640px]:w-11 items-center justify-center rounded-full bg-black/60 text-white shadow-lg backdrop-blur hover:bg-black/90 focus:outline-none"
+              aria-label={t('closePreview')}
             >
               ✕
             </button>
@@ -257,7 +273,7 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
             ) : (
               <img
                 src={activeMedia.url}
-                alt={activeMedia.name || 'Ảnh chi tiết'}
+                alt={activeMedia.name || t('reviewMedia')}
                 className="max-h-[85vh] max-w-[85vw] rounded-xl object-contain"
               />
             )}

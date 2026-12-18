@@ -161,7 +161,7 @@ export default function ProductFilters({ values: draft, brands, scales, priceLim
               {t('minPrice')}
               <input
                 id="filter-min-price-input"
-                type="number"
+                type="number" inputMode="numeric"
                 min="0"
                 max={values.maxPrice}
                 step="1"
@@ -176,7 +176,7 @@ export default function ProductFilters({ values: draft, brands, scales, priceLim
               {t('maxPrice')}
               <input
                 id="filter-max-price-input"
-                type="number"
+                type="number" inputMode="numeric"
                 min={values.minPrice}
                 max={priceLimit}
                 step="1"

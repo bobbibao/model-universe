@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from '@/i18n/navigation';
 import FaqAnswer from '@/components/Faq/FaqAnswer';
 import { CONTACT } from '@/shared/contact-channels';
-import { FAQ_LIST, type FaqItem } from './serviceFaqItems';
+import { FAQ_LIST, localizeFaq, type FaqItem } from './serviceFaqItems';
 import '@/components/Faq/faq.css';
 import './service-guide.css';
 
@@ -26,6 +26,7 @@ const fold = (text: string) =>
 // screen; on a phone the topics are one sliding row, then the questions, then where to ask.
 export default function ServiceFaq() {
   const g = useTranslations('serviceGuide');
+  const list = localizeFaq(FAQ_LIST, useLocale() === 'en');
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({ 'buyback-flow': true });
@@ -34,11 +35,11 @@ export default function ServiceFaq() {
     const query = fold(searchTerm.trim());
     return (item: FaqItem) => !query || fold(`${item.question} ${item.answer} ${item.badge}`).includes(query);
   }, [searchTerm]);
-  const visible = FAQ_LIST.filter(
+  const visible = list.filter(
     (item) => (activeCategory === 'all' || item.category === activeCategory) && matchesSearch(item),
   );
   const count = (key: CategoryFilter) =>
-    FAQ_LIST.filter((item) => (key === 'all' || item.category === key) && matchesSearch(item)).length;
+    list.filter((item) => (key === 'all' || item.category === key) && matchesSearch(item)).length;
   const reset = () => {
     setSearchTerm('');
     setActiveCategory('all');

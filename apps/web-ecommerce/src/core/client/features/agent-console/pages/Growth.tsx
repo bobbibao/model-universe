@@ -68,26 +68,28 @@ const Growth = () => {
         {card.roas.length === 0 ? (
           <p className="text-sm text-body">Chưa có quảng cáo nào chạy trong tháng.</p>
         ) : (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-body">
-                <th className="py-2">Nền tảng</th>
-                <th>Chi tiêu</th>
-                <th>Giá trị chuyển đổi</th>
-                <th>ROAS</th>
-              </tr>
-            </thead>
-            <tbody>
-              {card.roas.map((row) => (
-                <tr key={row.platform} className="border-t border-stroke dark:border-strokedark">
-                  <td className="py-2">{PLATFORM_LABELS[row.platform] ?? row.platform}</td>
-                  <td>{formatVND(row.spendVnd)}</td>
-                  <td>{formatVND(row.conversionValueVnd)}</td>
-                  <td>{row.roas === null ? '—' : row.roas.toFixed(2)}</td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-body">
+                  <th className="py-2">Nền tảng</th>
+                  <th>Chi tiêu</th>
+                  <th>Giá trị chuyển đổi</th>
+                  <th>ROAS</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {card.roas.map((row) => (
+                  <tr key={row.platform} className="border-t border-stroke dark:border-strokedark">
+                    <td className="py-2">{PLATFORM_LABELS[row.platform] ?? row.platform}</td>
+                    <td>{formatVND(row.spendVnd)}</td>
+                    <td>{formatVND(row.conversionValueVnd)}</td>
+                    <td>{row.roas === null ? '—' : row.roas.toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </>

@@ -114,7 +114,7 @@ export default function SaleEventPage({ id }: { id: number }) {
       {event.products.length ? (
         <div className="sale-products">
           {event.products.map((product) => (
-            <div key={product.id} className="relative">
+            <div key={product.id} className={`relative${upcoming && product.plannedPercent ? ' has-planned' : ''}`}>
               {upcoming && product.plannedPercent ? (
                 <span className="absolute left-2 top-2 z-10 rounded-full bg-danger px-2 py-0.5 text-xs font-bold text-white">
                   −{product.plannedPercent}%

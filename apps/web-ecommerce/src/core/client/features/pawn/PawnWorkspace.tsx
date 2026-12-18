@@ -24,6 +24,7 @@ import ServiceMediaGallery from '@/components/Services/ServiceMediaGallery';
 export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
   const t = useTranslations('pawn'),
     assetLabels = useTranslations('buyback'),
+    ph = useTranslations('pawnHub'),
     common = useTranslations('common'),
     catalog = useTranslations('catalog'),
     policyLabels = useTranslations('policy'),
@@ -222,17 +223,20 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
               </button>
             ))}
           {!failed && !rows.length && <ServiceEmpty>{t('empty')}</ServiceEmpty>}
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(330px,380px)_minmax(0,1fr)]">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(330px,380px)_minmax(0,1fr)]">
             <div className="space-y-3 lg:sticky lg:top-24">
               {/* Summary & Page Info */}
               <div className="flex items-center justify-between px-1 text-[11px] font-semibold text-slate-400">
                 <span>
-                  Hiển thị {(currentPage - 1) * PAGE_SIZE + 1} -{' '}
-                  {Math.min(currentPage * PAGE_SIZE, rows.length)} / {rows.length} hồ sơ
+                  {ph('showing', {
+                    from: (currentPage - 1) * PAGE_SIZE + 1,
+                    to: Math.min(currentPage * PAGE_SIZE, rows.length),
+                    total: rows.length,
+                  })}
                 </span>
                 {totalPages > 1 && (
                   <span>
-                    Trang {currentPage}/{totalPages}
+                    {ph('page', { page: currentPage, pages: totalPages })}
                   </span>
                 )}
               </div>
@@ -263,7 +267,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                           #{row.id}
                         </span>
                         <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded dark:bg-meta-4 dark:text-slate-300">
-                          Cầm cố
+                          {ph('pawnTag')}
                         </span>
                       </div>
                       <ServiceStatusBadge status={row.status} label={t(`status.${row.status}`)} size="sm" />
@@ -281,7 +285,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                       </span>
                       {row.terms?.principalVnd ? (
                         <div className="flex items-baseline gap-1 shrink-0 ml-2">
-                          <span className="text-[9px] font-medium text-slate-400">Hạn mức:</span>
+                          <span className="text-[9px] font-medium text-slate-400">{ph('limitShort')}</span>
                           <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono text-xs">
                             {formatVND(row.terms.principalVnd, locale)}
                           </span>
@@ -291,7 +295,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                           {t('overdue')}
                         </span>
                       ) : (
-                        <span className="text-[10px] text-slate-400 italic shrink-0">Chờ định giá</span>
+                        <span className="text-[10px] text-slate-400 italic shrink-0">{ph('awaitingQuote')}</span>
                       )}
                     </div>
                   </button>
@@ -300,16 +304,16 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
 
               {/* Compact Pagination Bar */}
               {totalPages > 1 && (
-                <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs dark:border-strokedark/50">
+                <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs dark:border-strokedark/50 max-[640px]:gap-3 max-[640px]:[&>button]:min-h-11 max-[640px]:[&>button]:flex-1">
                   <button
                     type="button"
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                     disabled={currentPage === 1}
                     className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none dark:border-strokedark dark:bg-boxdark dark:text-slate-300 dark:hover:bg-meta-4"
                   >
-                    ← Trước
+                    {ph('prev')}
                   </button>
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1 max-[640px]:hidden">
                     {Array.from({ length: totalPages }, (_, i) => i + 1)
                       .filter((page) => page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1)
                       .map((page, idx, arr) => {
@@ -338,7 +342,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                     disabled={currentPage === totalPages}
                     className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none dark:border-strokedark dark:bg-boxdark dark:text-slate-300 dark:hover:bg-meta-4"
                   >
-                    Sau →
+                    {ph('next')}
                   </button>
                 </div>
               )}
@@ -358,7 +362,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                     </div>
                     {selected.terms?.principalVnd && (
                       <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                        Hạn mức: {formatVND(selected.terms.principalVnd, locale)}
+                        {ph('limit', { amount: formatVND(selected.terms.principalVnd, locale) })}
                       </span>
                     )}
                   </div>
@@ -402,9 +406,9 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                 <ServiceMediaGallery
                   files={selected.evidence || []}
                   title={assetLabels('photos')}
-                  subtitle="Ảnh chụp thực tế tài sản cầm cố từ khách hàng"
-                  badge="Tài sản cầm cố"
-                  emptyMessage="Chưa có ảnh bằng chứng nào được tải lên."
+                  subtitle={ph('photosNote')}
+                  badge={ph('photosBadge')}
+                  emptyMessage={ph('noPhotos')}
                 />
                 {terms && (
                   <div className="space-y-4 rounded-lg border border-slate-200 p-4">
@@ -580,7 +584,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                         {t('appraisal')}
                         <input
                           name="appraisalVnd"
-                          type="number"
+                          type="number" inputMode="numeric"
                           min="1"
                           step="1"
                           required
@@ -591,7 +595,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                         {t('principal')}
                         <input
                           name="principalVnd"
-                          type="number"
+                          type="number" inputMode="numeric"
                           min="1"
                           step="1"
                           required
@@ -602,7 +606,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                         {t('termDays')}
                         <input
                           name="termDays"
-                          type="number"
+                          type="number" inputMode="numeric"
                           min="1"
                           max="365"
                           step="1"
@@ -689,7 +693,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                         {t('amount')}
                         <input
                           name="amountVnd"
-                          type="number"
+                          type="number" inputMode="numeric"
                           min="1"
                           step="1"
                           required
@@ -837,8 +841,8 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                           {t.has(payment.kind)
                             ? t(payment.kind)
                             : payment.kind === 'extension_credit'
-                              ? 'Credit gia hạn đã nhận'
-                              : 'Hoàn credit dư'}{' '}
+                              ? ph('extensionCredit')
+                              : ph('creditRefund')}{' '}
                           · {formatVND(payment.amountVnd, locale)} ·{' '}
                           {new Date(payment.createdAt).toLocaleString(locale)}
                           <p className="break-all">{payment.externalReference}</p>

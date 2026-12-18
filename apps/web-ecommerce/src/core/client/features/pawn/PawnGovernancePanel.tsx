@@ -132,7 +132,7 @@ export default function PawnGovernancePanel({
                   Credit đã thực nhận (VND)
                   <input
                     name="amountVnd"
-                    type="number"
+                    type="number" inputMode="numeric"
                     step="1"
                     min="1"
                     max={row.extensionRequest.creditDueVnd}

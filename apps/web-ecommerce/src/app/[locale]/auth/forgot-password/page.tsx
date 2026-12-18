@@ -1,13 +1,11 @@
 import { Suspense } from 'react';
-import type { Metadata } from 'next';
 import StoreLayout from '@/components/Layouts/StoreLayout';
+import { localizedPrivateMetadata } from '@/shared/seo';
 import ForgotPassword from '@/core/client/features/auth/pages/ForgotPassword';
 
-export const metadata: Metadata = {
-  title: 'Quên mật khẩu',
-  robots: { index: false, follow: false },
+export const generateMetadata = localizedPrivateMetadata('Quên mật khẩu', 'Forgot password', {
   referrer: 'no-referrer',
-};
+});
 export default function Page() {
   return (
     <StoreLayout>

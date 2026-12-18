@@ -33,6 +33,7 @@ export default function ServiceHistoryHub() {
   const locale = useLocale();
   const tBuyback = useTranslations('buyback');
   const tPawn = useTranslations('pawn');
+  const t = useTranslations('serviceHub');
 
   const [loading, setLoading] = useState(false);
   const [items, setItems] = useState<UnifiedServiceItem[]>([]);
@@ -61,12 +62,12 @@ export default function ServiceHistoryHub() {
             id: row.id,
             serviceType: isTrade ? 'trade' : 'sell',
             status: row.status,
-            assetName: row.asset?.name || 'Mô hình',
+            assetName: row.asset?.name || '',
             modelCode: row.asset?.modelCode || '',
             version: row.asset?.version || '',
             createdAt: row.createdAt,
             offerAmountVnd: offer?.amountVnd || (row.tradeQuote?.differenceVnd ?? null),
-            offerLabel: row.finalOffer ? 'Giá chốt' : row.preliminaryOffer ? 'Báo giá sơ bộ' : row.tradeQuote ? 'Chênh lệch' : null,
+            offerLabel: row.finalOffer ? 'final' : row.preliminaryOffer ? 'preliminary' : row.tradeQuote ? 'difference' : null,
             rawBuyback: row,
           });
         });
@@ -78,12 +79,12 @@ export default function ServiceHistoryHub() {
             id: row.id,
             serviceType: 'pawn',
             status: row.status,
-            assetName: row.asset?.name || 'Mô hình cầm cố',
+            assetName: row.asset?.name || '',
             modelCode: row.asset?.modelCode || '',
             version: row.asset?.version || '',
             createdAt: row.custodyAt || new Date().toISOString(),
             offerAmountVnd: row.terms?.principalVnd || null,
-            offerLabel: row.terms?.principalVnd ? 'Hạn mức' : null,
+            offerLabel: row.terms?.principalVnd ? 'limit' : null,
             rawPawn: row,
           });
         });
@@ -180,13 +181,13 @@ export default function ServiceHistoryHub() {
         <div>
           <div className="inline-flex items-center gap-2 rounded-full bg-slate-50 px-3 py-1 text-xs font-bold text-slate-900 dark:bg-slate-950/50 dark:text-slate-300">
             <AdminIcon name="refresh" size={14} />
-            <span>THEO DÕI TIẾN ĐỘ & LỊCH SỬ</span>
+            <span>{t('eyebrow')}</span>
           </div>
           <h2 className="mt-2 text-xl font-extrabold text-slate-900 sm:text-2xl dark:text-white">
-            Tra cứu yêu cầu dịch vụ của bạn
+            {t('title')}
           </h2>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Xem ảnh unboxing, biên bản kiểm hàng, tiến trình định giá và nhận báo giá trực tiếp
+            {t('intro')}
           </p>
         </div>
 
@@ -195,10 +196,10 @@ export default function ServiceHistoryHub() {
             type="button"
             onClick={() => void loadData()}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 dark:border-strokedark dark:bg-meta-4 dark:text-slate-200"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs max-[640px]:min-h-11 hover:bg-slate-50 dark:border-strokedark dark:bg-meta-4 dark:text-slate-200"
           >
             <AdminIcon name="refresh" size={14} />
-            <span>{loading ? 'Đang cập nhật...' : 'Làm mới'}</span>
+            <span>{loading ? t('refreshing') : t('refresh')}</span>
           </button>
         )}
       </div>
@@ -209,10 +210,10 @@ export default function ServiceHistoryHub() {
             <AdminIcon name="users" size={24} />
           </div>
           <h3 className="mt-3 text-base font-bold text-slate-800 dark:text-white">
-            Bạn đã gửi yêu cầu thu mua hoặc trade mô hình?
+            {t('guestTitle')}
           </h3>
           <p className="mx-auto mt-1 max-w-md text-xs text-slate-500 dark:text-slate-400">
-            Đăng nhập tài khoản để tra cứu chi tiết tiến trình thẩm định thực tế, xem video kiểm tra hiện vật và quản lý các giao dịch của bạn.
+            {t('guestBody')}
           </p>
           <div className="mt-4">
             <Link
@@ -220,7 +221,7 @@ export default function ServiceHistoryHub() {
               className="inline-flex items-center gap-2 rounded-xl bg-slate-800 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-slate-900"
             >
               <AdminIcon name="users" size={16} />
-              <span>Đăng nhập để xem lịch sử</span>
+              <span>{t('guestCta')}</span>
             </Link>
           </div>
         </div>
@@ -229,19 +230,19 @@ export default function ServiceHistoryHub() {
           {/* Quick Metrics Bar */}
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-3.5 dark:border-strokedark dark:bg-meta-4/20">
-              <span className="text-[13px] font-medium text-slate-400">Tổng số yêu cầu</span>
+              <span className="text-[13px] font-medium text-slate-400">{t('metrics.total')}</span>
               <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{counts.total}</p>
             </div>
             <div className="rounded-xl border border-sky-100 bg-sky-50/60 p-3.5 dark:border-sky-950/40 dark:bg-sky-950/20">
-              <span className="text-[13px] font-medium text-sky-700 dark:text-sky-400">Đang xử lý</span>
+              <span className="text-[13px] font-medium text-sky-700 dark:text-sky-400">{t('metrics.active')}</span>
               <p className="mt-1 text-2xl font-black text-sky-800 dark:text-sky-300">{counts.active}</p>
             </div>
             <div className="rounded-xl border border-amber-100 bg-amber-50/60 p-3.5 dark:border-amber-950/40 dark:bg-amber-950/20">
-              <span className="text-[13px] font-medium text-amber-700 dark:text-amber-400">Cần bạn duyệt</span>
+              <span className="text-[13px] font-medium text-amber-700 dark:text-amber-400">{t('metrics.action')}</span>
               <p className="mt-1 text-2xl font-black text-amber-800 dark:text-amber-300">{counts.actionNeeded}</p>
             </div>
             <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3.5 dark:border-emerald-950/40 dark:bg-emerald-950/20">
-              <span className="text-[13px] font-medium text-emerald-700 dark:text-emerald-400">Hoàn tất</span>
+              <span className="text-[13px] font-medium text-emerald-700 dark:text-emerald-400">{t('metrics.done')}</span>
               <p className="mt-1 text-2xl font-black text-emerald-800 dark:text-emerald-300">{counts.completed}</p>
             </div>
           </div>
@@ -258,7 +259,7 @@ export default function ServiceHistoryHub() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Tìm theo mã TM, tên mô hình hoặc phiên bản..."
+                  placeholder={t('search')}
                   className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-8 text-xs text-slate-800 placeholder-slate-400 shadow-2xs focus:border-slate-800 focus:ring-2 focus:ring-slate-800/20 focus:outline-none dark:border-strokedark dark:bg-boxdark dark:text-white"
                 />
                 {searchQuery && (
@@ -273,18 +274,18 @@ export default function ServiceHistoryHub() {
               </div>
 
               {/* Service Type Switcher */}
-              <div className="flex gap-1 rounded-xl bg-slate-100 p-1 dark:bg-meta-4">
+              <div className="flex gap-1 rounded-xl bg-slate-100 p-1 dark:bg-meta-4 max-[640px]:w-full">
                 {[
-                  { key: 'all', label: 'Tất cả' },
-                  { key: 'sell', label: 'Thu mua' },
-                  { key: 'trade', label: 'Trade' },
-                  { key: 'pawn', label: 'Cầm cố' },
+                  { key: 'all', label: t('services.all') },
+                  { key: 'sell', label: t('services.sell') },
+                  { key: 'trade', label: t('services.trade') },
+                  { key: 'pawn', label: t('services.pawn') },
                 ].map((s) => (
                   <button
                     key={s.key}
                     type="button"
                     onClick={() => setServiceFilter(s.key as any)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all max-[640px]:min-h-11 max-[640px]:flex-1 ${
                       serviceFilter === s.key
                         ? 'bg-white text-slate-900 shadow-2xs dark:bg-boxdark dark:text-white'
                         : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
@@ -297,19 +298,19 @@ export default function ServiceHistoryHub() {
             </div>
 
             {/* Status Pills */}
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs max-[640px]:flex-nowrap max-[640px]:gap-2 max-[640px]:overflow-x-auto max-[640px]:[scrollbar-width:none]">
               {[
-                { key: 'all', label: 'Tất cả trạng thái' },
-                { key: 'active', label: 'Đang xử lý' },
-                { key: 'action_needed', label: 'Cần duyệt' },
-                { key: 'completed', label: 'Đã hoàn tất' },
-                { key: 'closed', label: 'Đã đóng' },
+                { key: 'all', label: t('statuses.all') },
+                { key: 'active', label: t('statuses.active') },
+                { key: 'action_needed', label: t('statuses.action_needed') },
+                { key: 'completed', label: t('statuses.completed') },
+                { key: 'closed', label: t('statuses.closed') },
               ].map((st) => (
                 <button
                   key={st.key}
                   type="button"
                   onClick={() => setStatusFilter(st.key as any)}
-                  className={`rounded-lg px-3 py-1.5 font-semibold whitespace-nowrap transition-all ${
+                  className={`shrink-0 rounded-lg px-3 py-1.5 font-semibold whitespace-nowrap transition-all max-[640px]:min-h-11 ${
                     statusFilter === st.key
                       ? 'bg-slate-800 text-white shadow-xs ring-1 ring-slate-800'
                       : 'border border-slate-200/80 bg-slate-100 text-slate-700 hover:bg-slate-200/90 dark:border-strokedark dark:bg-meta-4/40 dark:text-slate-300 dark:hover:bg-meta-4'
@@ -329,12 +330,12 @@ export default function ServiceHistoryHub() {
                   <AdminIcon name="box" size={32} />
                 </div>
                 <p className="font-semibold text-slate-700 dark:text-slate-300">
-                  {items.length === 0 ? 'Bạn chưa có yêu cầu dịch vụ nào' : 'Không có yêu cầu phù hợp với bộ lọc'}
+                  {items.length === 0 ? t('emptyNone') : t('emptyFiltered')}
                 </p>
                 <p className="mt-1 text-slate-400">
                   {items.length === 0
-                    ? 'Bắt đầu gửi thông tin mô hình để shop thẩm định và báo giá ngay trên web.'
-                    : 'Thử tìm kiếm với từ khóa khác hoặc xóa bộ lọc.'}
+                    ? t('emptyNoneHint')
+                    : t('emptyFilteredHint')}
                 </p>
                 {items.length === 0 ? (
                   <div className="mt-4 flex flex-wrap justify-center gap-3">
@@ -342,13 +343,13 @@ export default function ServiceHistoryHub() {
                       href="/services/sell"
                       className="rounded-lg bg-slate-800 px-4 py-2 text-xs font-bold text-white hover:bg-slate-900"
                     >
-                      Bán mô hình (Thu mua)
+                      {t('startSell')}
                     </Link>
                     <Link
                       href="/services/trade"
                       className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-strokedark dark:bg-boxdark dark:text-slate-200"
                     >
-                      Đổi mô hình (Trade)
+                      {t('startTrade')}
                     </Link>
                   </div>
                 ) : (
@@ -361,7 +362,7 @@ export default function ServiceHistoryHub() {
                     }}
                     className="mt-3 font-semibold text-slate-800 hover:underline dark:text-slate-400"
                   >
-                    Đặt lại tất cả bộ lọc
+                    {t('resetFilters')}
                   </button>
                 )}
               </div>
@@ -369,24 +370,27 @@ export default function ServiceHistoryHub() {
               <>
                 <div className="flex items-center justify-between text-xs font-semibold text-slate-500 mb-3">
                   <span>
-                    Hiển thị {(hubPage - 1) * HUB_PAGE_SIZE + 1} -{' '}
-                    {Math.min(hubPage * HUB_PAGE_SIZE, filteredItems.length)} / {filteredItems.length} yêu cầu
+                    {t('showing', {
+                      from: (hubPage - 1) * HUB_PAGE_SIZE + 1,
+                      to: Math.min(hubPage * HUB_PAGE_SIZE, filteredItems.length),
+                      total: filteredItems.length,
+                    })}
                   </span>
                   {totalHubPages > 1 && (
                     <span>
-                      Trang {hubPage}/{totalHubPages}
+                      {t('page', { page: hubPage, pages: totalHubPages })}
                     </span>
                   )}
                 </div>
 
-                <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-[minmax(0,1fr)] gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                   {paginatedItems.map((item) => {
                     const serviceLabel =
                       item.serviceType === 'sell'
-                        ? 'Thu mua'
+                        ? t('serviceLabel.sell')
                         : item.serviceType === 'trade'
-                        ? 'Trade đổi hàng'
-                        : 'Cầm cố';
+                        ? t('serviceLabel.trade')
+                        : t('serviceLabel.pawn');
 
                     const detailRoute =
                       item.serviceType === 'sell'
@@ -402,8 +406,8 @@ export default function ServiceHistoryHub() {
                       >
                         <div>
                           {/* Top Row: Service Badge + TM Code + Status Badge */}
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-1.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex min-w-0 items-center gap-1.5">
                               <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-700 dark:bg-meta-4 dark:text-slate-200">
                                 {item.serviceType === 'pawn' ? `#${item.id}` : `TM${item.id}`}
                               </span>
@@ -423,7 +427,7 @@ export default function ServiceHistoryHub() {
 
                           {/* Model Title */}
                           <h3 className="mt-3 text-sm font-bold text-slate-900 group-hover:text-slate-800 transition-colors line-clamp-2 leading-snug dark:text-white">
-                            {item.assetName}
+                            {item.assetName || (item.serviceType === 'pawn' ? t('pawnModel') : t('model'))}
                           </h3>
 
                           {/* Subtitle / Model Code & Version */}
@@ -434,7 +438,7 @@ export default function ServiceHistoryHub() {
                           {/* Price Tag if available */}
                           {item.offerAmountVnd !== null && (
                             <div className="mt-3 flex items-baseline justify-between rounded-lg bg-slate-50 p-2 text-xs dark:bg-meta-4/20">
-                              <span className="text-slate-500">{item.offerLabel || 'Giá thỏa thuận'}:</span>
+                              <span className="text-slate-500">{t(`offer.${item.offerLabel || 'agreed'}`)}:</span>
                               <span className="font-bold text-emerald-600 dark:text-emerald-400">
                                 {formatVND(item.offerAmountVnd, locale)}
                               </span>
@@ -453,16 +457,16 @@ export default function ServiceHistoryHub() {
                               <button
                                 type="button"
                                 onClick={() => setPreviewItem(item)}
-                                className="rounded-md bg-slate-100 px-2.5 py-1 text-[13px] font-medium text-slate-700 hover:bg-slate-200 dark:bg-meta-4 dark:text-slate-200"
+                                className="rounded-md bg-slate-100 px-2.5 py-1 text-[13px] font-medium text-slate-700 hover:bg-slate-200 max-[640px]:min-h-11 max-[640px]:px-3 dark:bg-meta-4 dark:text-slate-200"
                               >
-                                Xem nhanh
+                                {t('quickView')}
                               </button>
                             )}
                             <Link
                               href={detailRoute}
-                              className="inline-flex items-center gap-1 font-bold text-slate-800 hover:underline dark:text-slate-400"
+                              className="inline-flex items-center gap-1 font-bold text-slate-800 hover:underline max-[640px]:min-h-11 max-[640px]:px-1 dark:text-slate-400"
                             >
-                              <span>Vào trang</span>
+                              <span>{t('openPage')}</span>
                               <span>→</span>
                             </Link>
                           </div>
@@ -474,22 +478,22 @@ export default function ServiceHistoryHub() {
 
                 {/* Hub Pagination */}
                 {totalHubPages > 1 && (
-                  <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 text-xs dark:border-strokedark">
+                  <div className="mt-6 flex items-center justify-between max-[640px]:gap-3 max-[640px]:[&>button]:flex-1 border-t border-slate-100 pt-4 text-xs dark:border-strokedark">
                     <button
                       type="button"
                       onClick={() => setHubPage((p) => Math.max(1, p - 1))}
                       disabled={hubPage === 1}
-                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none dark:border-strokedark dark:bg-boxdark dark:text-slate-300 dark:hover:bg-meta-4"
+                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 max-[640px]:min-h-11 disabled:opacity-30 disabled:pointer-events-none dark:border-strokedark dark:bg-boxdark dark:text-slate-300 dark:hover:bg-meta-4"
                     >
-                      ← Trang trước
+                      {t('prev')}
                     </button>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 max-[640px]:hidden">
                       {Array.from({ length: totalHubPages }, (_, i) => i + 1).map((page) => (
                         <button
                           key={page}
                           type="button"
                           onClick={() => setHubPage(page)}
-                          className={`min-w-[32px] rounded-lg px-2.5 py-1 font-bold transition-all ${
+                          className={`min-w-[32px] rounded-lg px-2.5 py-1 font-bold transition-all max-[640px]:min-h-11 max-[640px]:min-w-11 ${
                             hubPage === page
                               ? 'bg-slate-800 text-white shadow-2xs'
                               : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-strokedark dark:bg-boxdark dark:text-slate-300 dark:hover:bg-meta-4'
@@ -503,9 +507,9 @@ export default function ServiceHistoryHub() {
                       type="button"
                       onClick={() => setHubPage((p) => Math.min(totalHubPages, p + 1))}
                       disabled={hubPage === totalHubPages}
-                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none dark:border-strokedark dark:bg-boxdark dark:text-slate-300 dark:hover:bg-meta-4"
+                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 max-[640px]:min-h-11 disabled:opacity-30 disabled:pointer-events-none dark:border-strokedark dark:bg-boxdark dark:text-slate-300 dark:hover:bg-meta-4"
                     >
-                      Trang sau →
+                      {t('next')}
                     </button>
                   </div>
                 )}
@@ -520,7 +524,7 @@ export default function ServiceHistoryHub() {
         <Modal
           open={Boolean(previewItem)}
           onClose={() => setPreviewItem(null)}
-          title={`Chi tiết yêu cầu TM${previewItem.id} · ${previewItem.assetName}`}
+          title={t('modalTitle', { id: previewItem.id, name: previewItem.assetName || t('model') })}
           size="lg"
         >
           <div className="space-y-5 p-1 max-h-[75vh] overflow-y-auto">
@@ -545,18 +549,18 @@ export default function ServiceHistoryHub() {
             {/* Customer Evidence */}
             <ServiceMediaGallery
               files={previewItem.rawBuyback.evidence || []}
-              title="Ảnh & Video thực tế khách cung cấp"
-              subtitle="Ảnh chụp các góc mô hình do bạn gửi"
-              badge="Khách cung cấp"
+              title={t('customerMedia')}
+              subtitle={t('customerMediaNote')}
+              badge={t('customerBadge')}
             />
 
             {/* Shop Inspection Evidence */}
             {previewItem.rawBuyback.inspectionEvidence && previewItem.rawBuyback.inspectionEvidence.length > 0 && (
               <ServiceMediaGallery
                 files={previewItem.rawBuyback.inspectionEvidence}
-                title="Video & Ảnh mở kiện, kiểm hàng của shop"
-                subtitle="Biên bản unboxing và kiểm tra chi tiết của kỹ thuật viên"
-                badge="Biên bản shop"
+                title={t('shopMedia')}
+                subtitle={t('shopMediaNote')}
+                badge={t('shopBadge')}
               />
             )}
 
@@ -566,7 +570,7 @@ export default function ServiceHistoryHub() {
                 href={previewItem.serviceType === 'sell' ? '/services/sell' : '/services/trade'}
                 className="mu-button"
               >
-                Mở không gian xử lý đầy đủ →
+                {t('openWorkspace')}
               </Link>
             </div>
           </div>

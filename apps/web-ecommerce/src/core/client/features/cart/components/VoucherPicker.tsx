@@ -158,6 +158,11 @@ export default function VoucherPicker({
           onChange={(event) => setCode(event.target.value)}
           placeholder={t('codePlaceholder')}
           aria-label={t('codePlaceholder')}
+          autoCapitalize="characters"
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="go"
         />
         <button type="submit" disabled={busy || !code.trim()}>
           {t('apply')}

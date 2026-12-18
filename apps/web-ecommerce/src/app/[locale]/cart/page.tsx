@@ -1,8 +1,8 @@
 import StoreLayout from '@/components/Layouts/StoreLayout';
 import Cart from '@/core/client/features/cart/pages/Cart';
-import { privatePageMetadata } from '@/shared/seo';
+import { localizedPrivateMetadata } from '@/shared/seo';
 
-export const metadata = privatePageMetadata('Giỏ hàng');
+export const generateMetadata = localizedPrivateMetadata('Giỏ hàng', 'Bag');
 
 const CartPage = () => {
   return (

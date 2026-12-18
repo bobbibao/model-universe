@@ -188,7 +188,15 @@ export default function PartnerGuarantee({
                   {row.payments.length > 0 && <p className="mu-note">{t('unusedRefundOnly')}</p>}
                   <label className="mu-field">
                     {t('amount')}
-                    <input name="amountVnd" type="number" min="1" step="1" required defaultValue={row.requiredVnd} />
+                    <input
+                      name="amountVnd"
+                      type="number"
+                      inputMode="numeric"
+                      min="1"
+                      step="1"
+                      required
+                      defaultValue={row.requiredVnd}
+                    />
                   </label>
                   <label className="mu-field">
                     {t('reference')}
