@@ -12,7 +12,10 @@ import LoyaltyService from './LoyaltyService';
 import MoneyReferenceService from './MoneyReferenceService';
 import HttpError from '../../../shared/server/utils/HttpError';
 import NotificationDispatchService from './NotificationDispatchService';
-import { adminPageUrl } from './delivery/Messages';
+import { adminPageUrl, orderUrl } from './delivery/Messages';
+import { escapeHtml, renderServiceNoticeEmail } from './mail/EmailTemplate';
+import { transferMemo } from '../../../shared/payment';
+import { formatVND } from '../../../shared/server/utils/utils';
 import { SUPPORT_OUTCOMES, type SupportOutcome } from '../../../shared/return-rules';
 import type { SupportTerms } from '../../../shared/types/support';
 import PawnContractModel from '../database/client/models/PawnContract.Model';
@@ -24,6 +27,15 @@ const text = (value: unknown) => {
   if (typeof value !== 'string' || !value.trim() || value.length > 1000)
     throw HttpError.badRequest('Provide the actual resolution details, at most 1,000 characters.');
   return value.trim();
+};
+
+const OUTCOME_LABELS: Record<string, string> = {
+  parts: 'Bổ sung phụ kiện',
+  exchange: 'Đổi mô hình',
+  repair: 'Sửa chữa',
+  partial_refund: 'Hoàn tiền một phần',
+  full_refund: 'Hoàn toàn bộ tiền hàng của đơn',
+  compensation: 'Bồi hoàn bằng tiền theo thỏa thuận',
 };
 
 export default class SupportResolutionService {
@@ -41,12 +53,73 @@ export default class SupportResolutionService {
       throw HttpError.conflict('The offer changed. Review its current terms before acting.');
     return { request, order };
   }
+  // Tells the customer about the shop's offer (which waits for their answer) or that the agreed support is done.
+  private async notifyCustomer(
+    request: ReturnRequestModel,
+    stage: 'offered' | 'resolved',
+    version: number,
+    terms: SupportTerms,
+    transaction: Transaction,
+  ) {
+    const orderCode = transferMemo(request.orderId),
+      offered = stage === 'offered',
+      outcome = OUTCOME_LABELS[terms.outcome] || terms.outcome,
+      title = offered ? 'Shop đề xuất phương án hỗ trợ, chờ bạn đồng ý' : 'Phương án hỗ trợ đã hoàn tất';
+    await new NotificationDispatchService().notifyCustomer(
+      {
+        userId: request.userId,
+        kind: offered ? 'order_support_offered' : 'order_support_resolved',
+        entityId: request.orderId,
+        dedupeKey: `return:${request.id}:${stage}:${version}`,
+        details: {
+          orderCode,
+          returnId: request.id,
+          outcome: terms.outcome,
+          ...(terms.refundVnd > 0 ? { amountVnd: terms.refundVnd } : {}),
+        },
+        email: {
+          subject: `${title} (đơn #${orderCode})`,
+          body: renderServiceNoticeEmail({
+            badge: 'Hỗ trợ sau bán',
+            title,
+            message: offered
+              ? 'Shop đã đưa ra phương án xử lý cho yêu cầu hỗ trợ của bạn. Bạn hãy xem kỹ và chọn đồng ý hoặc yêu cầu sửa phương án trong trang đơn hàng.'
+              : 'Shop đã thực hiện xong phương án hỗ trợ mà bạn đã đồng ý.',
+            details: [
+              { label: 'Đơn hàng', value: `#${orderCode}`, isHighlight: true },
+              { label: 'Yêu cầu hỗ trợ', value: `#${request.id}` },
+              { label: 'Phương án', value: outcome },
+              ...(terms.refundVnd > 0 ? [{ label: 'Số tiền hoàn', value: formatVND(terms.refundVnd) }] : []),
+              ...(offered && terms.details ? [{ label: 'Nội dung', value: escapeHtml(terms.details) }] : []),
+            ],
+            actionButton: { text: 'Xem đơn hàng', url: orderUrl() },
+          }),
+        },
+      },
+      transaction,
+    );
+  }
   async detail(id: number, userId: number, admin = false) {
     await this.actor(userId, admin);
     const request = await ReturnRequestModel.findOne({ where: { id, ...(admin ? {} : { userId }) } });
     if (!request) throw HttpError.notFound();
+    // The shop's offer form starts from what intake proposed and is capped at the order's net merchandise value.
+    const money = admin
+      ? await (async () => {
+          const [order, items] = await Promise.all([
+            OrderModel.findByPk(request.orderId, { attributes: ['subtotal', 'discount'] }),
+            ReturnItemModel.findAll({ where: { returnRequestId: id }, attributes: ['refundAmount'] }),
+          ]);
+          const proposed = items.filter((item) => item.refundAmount !== null && item.refundAmount !== undefined);
+          return {
+            maxRefundVnd: order ? order.subtotal - order.discount : null,
+            proposedRefundVnd: proposed.length ? proposed.reduce((sum, item) => sum + Number(item.refundAmount), 0) : null,
+          };
+        })()
+      : {};
     return {
       ...request.get({ plain: true }),
+      ...money,
       evidence: await new EvidenceService().list(request.userId, 'return', id),
       events: await ReturnEventModel.findAll({ where: { returnRequestId: id }, order: [['id', 'ASC']] }),
     };
@@ -121,6 +194,7 @@ export default class SupportResolutionService {
         },
         { transaction },
       );
+      await this.notifyCustomer(request, 'offered', version, terms, transaction);
     });
     return this.detail(id, actorUserId, true);
   }
@@ -307,6 +381,7 @@ export default class SupportResolutionService {
         },
         { transaction },
       );
+      await this.notifyCustomer(request, 'resolved', request.resolutionVersion, terms, transaction);
       if (order.requiresCollectionConfirmation)
         await new LoyaltyService().reconcileOrder(order, actorUserId, transaction);
     });

@@ -58,7 +58,8 @@ const OrderReturns = ({ order }: { order: Order }) => {
             <span>
               {t('case', { id: request.id })} · {new Date(request.createdAt).toLocaleDateString(locale)}
             </span>
-            {request.resolutionStatus ? <span className="rounded-full bg-cyan-50 px-3 py-1 text-xs font-semibold text-cyan-900">{support(`state.${request.resolutionStatus}`)}</span> : <ReturnStatusBadge status={request.status} />}
+            {/* While no offer exists yet, the request's own state (waiting, received, rejected) says more than "pending". */}
+            {request.resolutionStatus && request.resolutionStatus !== 'pending' ? <span className="rounded-full bg-cyan-50 px-3 py-1 text-xs font-semibold text-cyan-900">{support(`state.${request.resolutionStatus}`)}</span> : <ReturnStatusBadge status={request.status} />}
           </div>
           <ul className="flex flex-col gap-1">
             {request.items.map((item) => (

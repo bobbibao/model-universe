@@ -14,6 +14,8 @@ const KNOWN_KINDS = [
   'order_cancelled',
   'order_return_received',
   'order_return_rejected',
+  'order_support_offered',
+  'order_support_resolved',
   'reservation_deadline',
   'reservation_confirmed',
   'pawn_due',
@@ -55,6 +57,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
   const Heading = embedded ? 'h2' : 'h1';
   const cancellation = useTranslations('cancellation');
   const refunds = useTranslations('refundRequest');
+  const support = useTranslations('supportResolution');
   const t = useTranslations('customerTools'),
     common = useTranslations('common'),
     locale = useLocale(),
@@ -369,6 +372,10 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
                       {t(`inboxUi.listingActions.${String(row.details.action)}`, { id: Number(row.details.listingId) })}
                       {typeof row.details.productName === 'string' && <> <strong>{row.details.productName}</strong></>}
                     </p>
+                  )}
+
+                  {typeof row.details.outcome === 'string' && support.has(`outcomes.${row.details.outcome}`) && (
+                    <p className="text-slate-800 dark:text-slate-200">{support(`outcomes.${row.details.outcome}`)}</p>
                   )}
 
                   {facts.length > 0 && (

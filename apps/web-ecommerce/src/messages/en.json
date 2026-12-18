@@ -1109,6 +1109,8 @@
     "outcome": "Resolution",
     "details": "Exact agreement details",
     "refund": "Net merchandise payout (VND)",
+    "refundMax": "At most {amount}, what the customer paid for the order’s goods.",
+    "refundProposed": "At intake the shop proposed a {amount} refund.",
     "product": "Actual replacement or parts SKU",
     "quantity": "Replacement quantity",
     "version": "Offer version {version}",
@@ -2045,7 +2047,9 @@
       "partner_update": "Seller profile update",
       "partner_listing_update": "Listing update",
       "order_return_received": "The shop received your return",
-      "order_return_rejected": "Your return request was not accepted"
+      "order_return_rejected": "Your return request was not accepted",
+      "order_support_offered": "The shop offered a support resolution for you to accept",
+      "order_support_resolved": "Your support resolution is complete"
     },
     "amounts": {
       "amountVnd": "Amount: {amount}",

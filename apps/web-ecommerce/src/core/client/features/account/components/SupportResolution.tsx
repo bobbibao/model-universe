@@ -171,10 +171,32 @@ export default function SupportResolution({
             <textarea name="details" maxLength={1000} required />
           </label>
           {monetary && (
-            <label className="mu-field">
-              {t('refund')}
-              <input name="refundVnd" type="number" min="1" step="1" required />
-            </label>
+            <>
+              <label className="mu-field">
+                {t('refund')}
+                {/* Starts from the refund proposed at intake (the whole net value for a full refund). */}
+                <input
+                  key={outcome}
+                  name="refundVnd"
+                  type="number"
+                  min="1"
+                  step="1"
+                  max={value.maxRefundVnd ?? undefined}
+                  defaultValue={
+                    outcome === 'full_refund' ? (value.maxRefundVnd ?? undefined) : (value.proposedRefundVnd || undefined)
+                  }
+                  required
+                />
+              </label>
+              {typeof value.maxRefundVnd === 'number' && (
+                <p className="mu-note">
+                  {t('refundMax', { amount: formatVND(value.maxRefundVnd, locale) })}
+                  {value.proposedRefundVnd
+                    ? ` ${t('refundProposed', { amount: formatVND(value.proposedRefundVnd, locale) })}`
+                    : ''}
+                </p>
+              )}
+            </>
           )}
           {['parts', 'exchange'].includes(outcome) && (
             <>

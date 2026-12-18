@@ -509,3 +509,17 @@ Luồng đã chạy trên 6050 ở 390px và 1280px: khách gửi yêu cầu h�
 Ghi nhận, chưa sửa: tests/db/support-resolutions.test.ts lỗi cả 5 ca ngay ở phần chuẩn bị, cùng gốc với loyalty.test.ts và partners.test.ts đã ghi (chính sách tích điểm mặc định được tự tạo, nên bước duyệt chính sách phiên bản 0 trong test bị từ chối). Chờ cùng quyết định đó.
 
 Cần Bobby quyết: không có mới.
+
+## Vòng 3g · Từ chối trả hàng và thỏa thuận hỗ trợ (khách và admin), 18/12
+
+Luồng đã chạy trên 6050 ở 390px: admin từ chối yêu cầu #68 có ghi lý do → khách có thông báo kèm lý do. Với yêu cầu #80 (đơn MU919): admin đề xuất "Hoàn tiền một phần" → khách yêu cầu sửa → admin đề xuất lại (phiên bản 2) → khách thấy thông báo trong hộp thư và đồng ý → admin có cảnh báo "Khách đồng ý phương án đổi trả #80". Chưa ghi nhận hoàn tất (bước đó ghi khoản chi thật). Không tràn ngang.
+
+Đã sửa:
+- Khách không được báo khi shop đưa phương án hỗ trợ, dù phương án đó phải chờ khách đồng ý → có thông báo "Shop đề xuất phương án hỗ trợ, chờ bạn đồng ý" (kèm tên phương án và số tiền nếu có) cho mỗi phiên bản đề xuất, và "Phương án hỗ trợ đã hoàn tất" khi shop ghi nhận xong; trong hộp thư (mục Đơn hàng, vi/en) và email.
+- Ô "Tiền hoàn" trong form đề xuất của admin để trống và không có mức tối đa → nay tự điền số shop đã đề xuất khi nhận hàng (hoặc toàn bộ tiền hàng khi chọn hoàn toàn bộ), có mức tối đa và dòng giải thích.
+- Ở trang đơn của khách, yêu cầu đã được shop nhận hàng nhưng chưa có phương án vẫn chỉ hiện nhãn "Đang kiểm tra" → khi chưa có phương án, nhãn cho biết trạng thái của yêu cầu (chờ kiểm tra, đã nhận hàng, từ chối).
+- Ô lọc trạng thái ở trang Trả hàng của admin không có tên cho trình đọc màn hình → có nhãn "Lọc theo trạng thái".
+
+Ghi nhận, chưa sửa: khi khách bấm "Yêu cầu sửa phương án", khách không ghi được muốn sửa gì, nên shop phải liên hệ riêng.
+
+Cần Bobby quyết: không có mới.

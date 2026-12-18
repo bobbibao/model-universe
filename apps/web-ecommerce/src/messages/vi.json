@@ -1109,6 +1109,8 @@
     "outcome": "Phương án xử lý",
     "details": "Nội dung thỏa thuận cụ thể",
     "refund": "Tiền hoàn cho hàng hóa ròng (VND)",
+    "refundMax": "Tối đa {amount}, là số khách đã trả cho hàng hoá của đơn.",
+    "refundProposed": "Khi nhận hàng, shop đã đề xuất hoàn {amount}.",
     "product": "Mô hình hoặc phụ kiện thay thế thực tế",
     "quantity": "Số lượng thay thế",
     "version": "Phiên bản đề xuất {version}",
@@ -2045,7 +2047,9 @@
       "partner_update": "Cập nhật hồ sơ đối tác",
       "partner_listing_update": "Cập nhật tin đăng bán",
       "order_return_received": "Shop đã nhận hàng trả lại",
-      "order_return_rejected": "Yêu cầu trả hàng chưa được chấp nhận"
+      "order_return_rejected": "Yêu cầu trả hàng chưa được chấp nhận",
+      "order_support_offered": "Shop đề xuất phương án hỗ trợ, chờ bạn đồng ý",
+      "order_support_resolved": "Phương án hỗ trợ đã hoàn tất"
     },
     "amounts": {
       "amountVnd": "Số tiền: {amount}",

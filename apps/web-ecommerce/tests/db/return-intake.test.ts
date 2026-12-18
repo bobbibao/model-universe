@@ -3,6 +3,7 @@ import type { Sequelize } from 'sequelize-typescript';
 import { seedTestDatabase } from './support/testDb';
 import OrderService from '../../src/core/server/services/OrderService';
 import ReturnService from '../../src/core/server/services/ReturnService';
+import SupportResolutionService from '../../src/core/server/services/SupportResolutionService';
 import ConversionService from '../../src/core/server/services/marketing/ConversionService';
 import ProductModel from '../../src/core/server/database/client/models/Product.Model';
 import ProductDiscountModel from '../../src/core/server/database/client/models/ProductDiscount.Model';
@@ -17,7 +18,8 @@ import { DEPOSIT, prepay } from './support/checkout';
 describe('return intake on disposable PostgreSQL', () => {
   let db: Sequelize, product: ProductModel, adminId: number, userId: number, key = 0;
   const orders = new OrderService(),
-    returns = new ReturnService();
+    returns = new ReturnService(),
+    support = new SupportResolutionService();
   const shipping = { recipientName: 'Fixture Collector', phone: '0901234567', address: '12 Fixture Road', city: 'Fixture City' };
   const delivered = async (quantity: number) => {
     const order = await orders.placeOrder(userId, {
@@ -104,5 +106,31 @@ describe('return intake on disposable PostgreSQL', () => {
     expect(notice).toMatchObject({ userId, kind: 'order_return_rejected' });
     expect(notice?.details).toMatchObject({ reason: 'Fixture seal intact, no defect' });
     expect(notice?.details).not.toHaveProperty('proposedRefundVnd');
+  });
+
+  it('tells the customer about each support offer that waits for them and when it is done', async () => {
+    const order = await delivered(1);
+    const request = await open(order, 1);
+    const admin = await support.detail(request.id, adminId, true);
+    expect(admin).toMatchObject({ maxRefundVnd: 1_000_000, proposedRefundVnd: null });
+    await support.offer(request.id, adminId, { expectedVersion: 0, outcome: 'repair', details: 'Fixture repair of the arm joint' });
+    await support.decide(request.id, userId, { expectedVersion: 1, decision: 'rejected' });
+    await support.offer(request.id, adminId, { expectedVersion: 1, outcome: 'repair', details: 'Fixture repair and new decals' });
+    const offers = await CommerceNotificationModel.findAll({
+      where: { userId, kind: 'order_support_offered', entityId: order.id },
+      order: [['id', 'ASC']],
+    });
+    expect(offers.map((row) => row.dedupeKey)).toEqual([`return:${request.id}:offered:1`, `return:${request.id}:offered:2`]);
+    expect(offers[1].details).toMatchObject({ outcome: 'repair', returnId: request.id });
+    expect(offers[1].details).not.toHaveProperty('amountVnd');
+    await support.decide(request.id, userId, { expectedVersion: 2, decision: 'accepted' });
+    await support.fulfill(request.id, adminId, {
+      expectedVersion: 2,
+      externalReference: 'REPAIR-FIXTURE-002',
+      details: 'Fixture repaired and handed back',
+      handoverVerified: true,
+    });
+    const done = await CommerceNotificationModel.findOne({ where: { dedupeKey: `return:${request.id}:resolved:2` } });
+    expect(done).toMatchObject({ userId, kind: 'order_support_resolved' });
   });
 });

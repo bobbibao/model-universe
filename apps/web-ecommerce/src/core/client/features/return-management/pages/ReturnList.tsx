@@ -83,6 +83,7 @@ const ReturnList = () => {
         title={t('listTitle')}
         actions={
           <select
+            aria-label="Lọc theo trạng thái"
             className={`${inputClassName} !py-2 sm:w-44`}
             value={status}
             onChange={(event) => {
