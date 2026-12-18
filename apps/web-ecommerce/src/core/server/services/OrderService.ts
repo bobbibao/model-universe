@@ -1690,6 +1690,9 @@ export default class OrderService implements BaseServiceInterface<OrderModel> {
       // (FulfillmentService); nobody sets "shipped" or "delivered" on them by hand.
       if (order.fulfillmentMethod && (nextStatus === 'SHIPPED' || nextStatus === 'DELIVERED'))
         throw HttpError.conflict('This order moves on by itself with its waybill or handover.', 'STATUS_AUTOMATIC');
+      // A customer's cancel request is answered first: accepting it cancels, refusing it lets the order go on.
+      if (!cancel && order.cancelRequest?.status === 'PENDING' && order.status !== nextStatus)
+        throw HttpError.conflict('Khách đang yêu cầu huỷ đơn: hãy xử lý yêu cầu huỷ trước.', 'CANCEL_REQUEST_PENDING');
       await this.changeStatus(order, nextStatus, transaction, actorUserId);
       if (cancel)
         await order.update(

@@ -156,6 +156,12 @@ describe('checkout deposit or full payment on disposable PostgreSQL', () => {
     const order = await place({ paymentPlan: 'full' });
     const paid = await transfer(order.id, 'receipt', 1280000, `FULL-OK-${order.id}`);
     expect(paid).toMatchObject({ prepaidVnd: 1280000, paymentStatus: 'PAID', requiresCollectionConfirmation: false });
+    // A cancel request waiting for staff holds the order where it is until it is answered.
+    await orders.cancelForUser(userId, order.id, { reason: 'changed_mind' });
+    await expect(orders.updateStatus(order.id, 'SHIPPED', adminId)).rejects.toMatchObject({
+      code: 'CANCEL_REQUEST_PENDING',
+    });
+    await orders.rejectCancelRequest(order.id, adminId, { note: 'Đơn đã đóng gói, sắp giao.' });
     await orders.updateStatus(order.id, 'SHIPPED', adminId);
     const delivered = await orders.updateStatus(order.id, 'DELIVERED', adminId);
     expect(delivered.paymentStatus).toBe('PAID');

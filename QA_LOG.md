@@ -484,3 +484,15 @@ Cần Bobby quyết: không có mới.
 - Người bán tự rút tin #117, nhưng trang tin vẫn hiện khung "Shop cần bạn chỉnh sửa" với lý do của một lần shop ẩn tin trước đó → khung chỉ dựa vào bước gần nhất; tin bị shop ẩn có tiêu đề "Lý do shop ẩn tin" thay vì "Shop cần bạn chỉnh sửa". Lý do người bán gửi kèm khi tự ẩn không còn được lưu như lời của shop. Có thêm kiểm thử DB.
 
 Cần Bobby quyết: không có mới.
+
+## Vòng 3e · Huỷ đơn có cọc và hoàn tiền (khách và admin), 18/12
+
+Luồng đã chạy trên 6050 ở 390px: khách yêu cầu huỷ đơn MU920 (đã cọc 580.000 ₫ từ giữ hàng #5) → admin thấy yêu cầu, chấp nhận và huỷ → khách gửi tài khoản nhận hoàn → yêu cầu #4 hiện ở Tài chính → Duyệt hoàn tiền. Không bấm chuyển tiền thật. Không tràn ngang.
+
+Đã sửa:
+- Khi khách đang yêu cầu huỷ, nút "Xác nhận đơn" đã bị khoá nhưng nút "Chuyển sang Đang giao" vẫn bấm được, nên nhân viên có thể giao một đơn khách muốn huỷ → nút bị khoá kèm dòng "Khách đang yêu cầu huỷ: xử lý yêu cầu huỷ trước.", và máy chủ cũng từ chối đổi trạng thái cho tới khi yêu cầu huỷ được chấp nhận hoặc từ chối. Có thêm kiểm thử DB.
+- Khách gửi tài khoản nhận hoàn nhưng không ai được báo (cảnh báo cũ chỉ nói "khi có thì duyệt") → admin nhận cảnh báo "Khách đã gửi tài khoản nhận hoàn" với số tiền và việc cần làm. Có thêm kiểm thử DB.
+
+Ghi nhận, chưa sửa: đơn MU920 tạo từ giữ hàng "nhận trực tiếp" nhưng thanh tiến trình của khách vẫn ghi "Đang vận chuyển / Đã giao", vì đơn từ giữ hàng không có cách giao hàng (cùng câu hỏi "đơn từ giữ hàng chưa vào luồng giao hàng" đã ghi).
+
+Cần Bobby quyết: không có mới.

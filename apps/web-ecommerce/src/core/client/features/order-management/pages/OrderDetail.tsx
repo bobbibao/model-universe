@@ -110,7 +110,9 @@ export default function OrderDetail() {
   const next = order.fulfillmentMethod ? undefined : NEXT_STATUS[order.status];
   // A checkout payment plan ships only after its upfront transfer is verified (the server enforces it too).
   const awaitingPrepayment = !!order.paymentPlan && (order.prepaidVnd || 0) < (order.upfrontDueVnd || 0);
-  const blocked = next === 'SHIPPED' && awaitingPrepayment;
+  // While the customer's cancel request waits, the order moves on only once staff accept or refuse it.
+  const cancelPending = order.cancelRequest?.status === 'PENDING';
+  const blocked = (next === 'SHIPPED' && awaitingPrepayment) || cancelPending;
   return (
     <>
       <Breadcrumb pageName={checkout('orderNumber', { id: order.id })} />
@@ -214,6 +216,7 @@ export default function OrderDetail() {
                 {t('advance', { status: checkout(`orderStatus.${next}`) })}
               </button>
             )}
+            {next && cancelPending && <p className="mu-note">Khách đang yêu cầu huỷ: xử lý yêu cầu huỷ trước.</p>}
             {order.status === 'PROCESSING' && order.cancelRequest?.status === 'PENDING' && (
               <div className="space-y-3 rounded-md border border-dashed border-danger p-3 text-sm">
                 <p className="font-semibold">{cancellation('admin.requestTitle')}</p>
@@ -250,7 +253,7 @@ export default function OrderDetail() {
                 {order.cancelNote ? ` – ${order.cancelNote}` : ''}
               </p>
             )}
-            {blocked && <p className="mu-note">{t('prepayment.blocksShipping')}</p>}
+            {next === 'SHIPPED' && awaitingPrepayment && <p className="mu-note">{t('prepayment.blocksShipping')}</p>}
             {order.paymentStatus !== 'PAID' && <p className="mu-note">{t('deliveryIsNotPayment')}</p>}
           </section>
           <PrepaymentPanel order={order} onChange={setOrder} />
