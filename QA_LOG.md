@@ -686,3 +686,12 @@ Cần Bobby quyết: không có mới.
 - Lỗi: sau khi đã ghi nhận tiền COD, dòng thông tin đơn vẫn ghi "Chưa thu tiền · thu khi giao". Sửa: hiện "Thu khi giao · đã thu tiền" khi đơn đã thanh toán.
 - Lỗi: nhập sai số tiền COD chỉ báo "phải bằng đúng tiền COD còn phải thu" mà không nói là bao nhiêu. Sửa: báo "Xác nhận đã nhận đúng số tiền còn lại 333.333 VND." (dùng lại câu đã có ở luồng giao hàng).
 - Kiểm tra: type-check, 1179 unit test, build, chạy lại luồng trên đơn #2.
+
+## Vòng 3y (2026-12-18): hủy đơn, hai phía
+- Đã test trên 6050 với qa.customer (đơn #921–#923, bán qua chat, thu khi giao): khách tự hủy đơn chưa thanh toán (hủy ngay, hoàn lại tồn kho, admin thấy lý do); cửa hàng hủy đơn với lý do và ghi chú (khách thấy "bị huỷ bởi cửa hàng", có thông báo trong tài khoản).
+- Lỗi: tiến trình đơn COD phía khách có bước "Đã thanh toán" trước "Đang vận chuyển", dù khách trả tiền khi nhận hàng. Sửa: đơn COD không trả trước bỏ bước này; dòng thanh toán bên dưới vẫn ghi đã thu hay chưa.
+- Lỗi: trang đơn admin ghi "Đơn đã bị huỷ bởi bạn" khi khách hủy (câu viết cho khách). Sửa: phía admin ghi "bởi khách hàng".
+- Lỗi: đơn đã hủy vẫn hiện "Xác nhận giao hàng không đồng nghĩa với cửa hàng đã nhận tiền COD." Sửa: ẩn khi đơn đã hủy.
+- Lỗi: câu lưu ý khi cửa hàng hủy đơn "Hủy và tiền đã trả được xem xét…" khó hiểu. Sửa thành "Tiền khách đã trả (nếu có) được đối soát rồi hoàn qua bước duyệt hoàn tiền; tiền cọc không bị tự động giữ lại."
+- Cải tiến: ghi chú hủy của cửa hàng hiện cho khách, nên hộp hủy giờ ghi rõ "Khách hàng sẽ thấy ghi chú này trong đơn của họ."
+- Kiểm tra: type-check, 1179 unit test, build, chạy lại luồng.

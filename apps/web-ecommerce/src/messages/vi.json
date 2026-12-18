@@ -3797,6 +3797,11 @@
       "staff": "cửa hàng",
       "system": "hệ thống"
     },
+    "byForStaff": {
+      "customer": "khách hàng",
+      "staff": "cửa hàng",
+      "system": "hệ thống"
+    },
     "admin": {
       "requestTitle": "Khách yêu cầu huỷ đơn",
       "refundNote": "Đơn đã nhận tiền: lập yêu cầu hoàn; duyệt độc lập và chờ ngân hàng xác nhận.",
@@ -3806,7 +3811,8 @@
       "approveTitle": "Huỷ đơn #{id} theo yêu cầu của khách",
       "cancelTitle": "Huỷ đơn #{id}",
       "cancelNotice": "Vận đơn đang chờ lấy hàng sẽ được huỷ với đơn vị vận chuyển. Đơn đã được lấy hàng thì không thể huỷ.",
-      "feeNote": "Hủy và tiền đã trả được xem xét, đối soát và duyệt hoàn; không tự tịch thu cọc."
+      "feeNote": "Tiền khách đã trả (nếu có) được đối soát rồi hoàn qua bước duyệt hoàn tiền; tiền cọc không bị tự động giữ lại.",
+      "noteVisible": "Khách hàng sẽ thấy ghi chú này trong đơn của họ."
     },
     "feeNotice": "Hủy và tiền đã trả được xem xét, đối soát và duyệt hoàn; không tự tịch thu cọc.",
     "feeKept": "Hủy và tiền đã trả được xem xét, đối soát và duyệt hoàn; không tự tịch thu cọc.",

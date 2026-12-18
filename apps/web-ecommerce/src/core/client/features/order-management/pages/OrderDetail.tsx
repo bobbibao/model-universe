@@ -253,14 +253,16 @@ export default function OrderDetail() {
             {order.status === 'CANCELLED' && order.cancelReason && (
               <p className="mu-note">
                 {cancellation('cancelledBecause', {
-                  by: cancellation(`by.${order.cancelledBy || 'staff'}`),
+                  by: cancellation(`byForStaff.${order.cancelledBy || 'staff'}`),
                   reason: cancellation(`reasons.${order.cancelReason}`),
                 })}
                 {order.cancelNote ? ` – ${order.cancelNote}` : ''}
               </p>
             )}
             {next === 'SHIPPED' && awaitingPrepayment && <p className="mu-note">{t('prepayment.blocksShipping')}</p>}
-            {order.paymentStatus !== 'PAID' && <p className="mu-note">{t('deliveryIsNotPayment')}</p>}
+            {order.paymentStatus !== 'PAID' && order.status !== 'CANCELLED' && (
+              <p className="mu-note">{t('deliveryIsNotPayment')}</p>
+            )}
           </section>
           <PrepaymentPanel order={order} onChange={setOrder} />
           {order.status === 'DELIVERED' &&

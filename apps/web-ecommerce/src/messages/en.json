@@ -3797,6 +3797,11 @@
       "staff": "the shop",
       "system": "the system"
     },
+    "byForStaff": {
+      "customer": "the customer",
+      "staff": "the shop",
+      "system": "the system"
+    },
     "admin": {
       "requestTitle": "The customer asks to cancel",
       "refundNote": "Funds received: request a refund, obtain independent approval and await bank confirmation.",
@@ -3806,7 +3811,8 @@
       "approveTitle": "Cancel order #{id} at the customer’s request",
       "cancelTitle": "Cancel order #{id}",
       "cancelNotice": "A waybill still waiting for pickup is cancelled with the carrier. A picked-up order cannot be cancelled.",
-      "feeNote": "Cancellation and paid funds require review, reconciliation and approved refund; no automatic forfeiture."
+      "feeNote": "Any money the customer paid is reconciled, then refunded through refund approval; a deposit is never kept automatically.",
+      "noteVisible": "The customer sees this note on their order."
     },
     "feeNotice": "Cancellation and paid funds require review, reconciliation and approved refund; no automatic forfeiture.",
     "feeKept": "Cancellation and paid funds require review, reconciliation and approved refund; no automatic forfeiture.",

@@ -21,17 +21,24 @@ export default function OrderProgress({ order }: { order: Order }) {
     locale = useLocale();
   const paidAt = order.prepayments?.find((row) => row.kind === 'receipt')?.createdAt ?? null;
   const depositOnly = order.paymentPlan === 'deposit' && order.paymentStatus !== 'PAID';
+  // A cash-on-delivery order with nothing to pay upfront is paid at the door, after shipping: a "paid" step before
+  // shipping would read as done (or as owed now) when the customer has nothing to pay yet. Its payment line below
+  // the stepper says whether the money has been collected.
+  const payStep: Step[] =
+    !order.paymentPlan && !(order.prepaidVnd || 0) && !paidAt
+      ? []
+      : [{ key: depositOnly ? 'deposited' : 'paid', at: paidAt }];
   const steps: Step[] =
     order.fulfillmentMethod === 'DIRECT_MEETING'
       ? [
           { key: 'placed', at: order.createdAt },
-          { key: depositOnly ? 'deposited' : 'paid', at: paidAt },
+          ...payStep,
           { key: 'appointment', at: order.meeting?.history.find((entry) => entry.action === 'confirmed')?.at ?? null },
           { key: 'handedOver', at: order.meeting?.handoverAt ?? null },
         ]
       : [
           { key: 'placed', at: order.createdAt },
-          { key: depositOnly ? 'deposited' : 'paid', at: paidAt },
+          ...payStep,
           { key: 'shipping', at: firstEvent(order, ['PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED']) },
           { key: 'delivered', at: firstEvent(order, ['DELIVERED']) ?? order.deliveredAt ?? null },
         ];
