@@ -96,4 +96,10 @@ describe('direct-sale input contract', () => {
       }),
     ).toThrow();
   });
+  test('a field that is too long is named as staff see it, not by its code name', () => {
+    expect(() => validateDirectSale({ ...sale(), recipientName: 'x'.repeat(151) })).toThrow(
+      'Tên người nhận: tối đa 150 ký tự.',
+    );
+    expect(() => validateDirectSale({ ...sale(), note: 'x'.repeat(501) })).toThrow('Ghi chú: tối đa 500 ký tự.');
+  });
 });

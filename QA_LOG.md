@@ -670,3 +670,8 @@ Cần Bobby quyết: không có mới.
 
 - Sửa: bản đồ chọn địa chỉ giao hàng (giỏ hàng, sổ địa chỉ) có nút "Zoom in/Zoom out" tiếng Anh trên trang tiếng Việt. Nay các nút, ghim vị trí và nút nguồn bản đồ theo ngôn ngữ trang ("Phóng to", "Thu nhỏ"…).
 - Kiểm: type-check, 1178 unit test, build; /vi/cart và /en/cart 390 khi đã đăng nhập.
+
+## Vòng 3v (18/12): Bán trực tiếp phía admin
+
+- Trang admin tiếng Anh /en/admin: chữ hiển thị theo tiếng Anh, còn nhãn cho trình đọc màn hình vẫn tiếng Việt vì khu admin đặt lang="vi" (dùng tiếng Việt theo thiết kế). Không đổi.
+- Sửa: lỗi "quá dài" của form Bán trực tiếp hiện tên kỹ thuật ("recipientName: tối đa 150 ký tự."). Nay ghi tên trường như trên form ("Tên người nhận: tối đa 150 ký tự."). Form đã chặn độ dài, nên lỗi này chủ yếu gặp khi gọi qua trợ lý hoặc API. Thêm unit test.
