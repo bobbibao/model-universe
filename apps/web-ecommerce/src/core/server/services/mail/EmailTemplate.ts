@@ -225,15 +225,20 @@ export function renderRestockAlertEmail(data: {
   priceVnd?: number;
   imageUrl?: string;
 }): string {
+  // Staff type the product name and image address, so both are escaped before they go into the HTML.
+  const productName = escapeHtml(data.productName);
+  // An uploaded image is stored as a path on the shop's site; an email needs the full address.
+  const imageAddress = data.imageUrl?.startsWith('/') && !data.imageUrl.startsWith('//') ? `${baseUrl()}${data.imageUrl}` : data.imageUrl;
+  const imageUrl = imageAddress && /^https?:\/\//i.test(imageAddress) ? escapeHtml(imageAddress) : '';
   const contentHtml = `
     <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="margin: 0 0 16px 0; background-color: ${PANEL}; border-radius: 12px;">
       <tr>
-        ${data.imageUrl ? `
+        ${imageUrl ? `
         <td width="96" valign="top" style="padding: 16px 0 16px 16px;">
-          <img src="${data.imageUrl}" alt="" width="96" style="display: block; width: 96px; border-radius: 8px;">
+          <img src="${imageUrl}" alt="" width="96" style="display: block; width: 96px; border-radius: 8px;">
         </td>` : ''}
         <td valign="top" style="padding: 16px 18px;">
-          <div style="font-size: 16px; font-weight: 600; line-height: 1.4; color: ${NAVY};">${data.productName}</div>
+          <div style="font-size: 16px; font-weight: 600; line-height: 1.4; color: ${NAVY};">${productName}</div>
           ${data.priceVnd ? `<div style="margin-top: 6px; font-size: 15px; font-weight: 700; color: ${INK};">${vndText(data.priceVnd)}</div>` : ''}
           <div style="margin-top: 10px;"><span style="display: inline-block; padding: 3px 10px; font-size: 12px; font-weight: 600; color: ${TONES.success.ink}; background-color: ${TONES.success.soft}; border-radius: 999px;">Còn ${data.stock} sản phẩm</span></div>
         </td>
@@ -243,7 +248,7 @@ export function renderRestockAlertEmail(data: {
   `;
 
   return wrapMasterEmailTemplate({
-    preheader: `${data.productName} đã có hàng trở lại tại Model Universe`,
+    preheader: `${productName} đã có hàng trở lại tại Model Universe`,
     badge: 'Hàng mới về',
     title: 'Mẫu bạn theo dõi đã có hàng',
     contentHtml,

@@ -127,6 +127,7 @@ const StockImport = () => {
                 <div className="md:col-span-2">
                   {index === 0 && <label className="mb-2 block text-sm font-medium">Số lượng</label>}
                   <input
+                    aria-label={`Số lượng, dòng ${index + 1}`}
                     className={inputClassName}
                     inputMode="numeric"
                     value={line.quantity}
@@ -136,6 +137,7 @@ const StockImport = () => {
                 <div className="md:col-span-3">
                   {index === 0 && <label className="mb-2 block text-sm font-medium">Giá nhập (VND)</label>}
                   <input
+                    aria-label={`Giá nhập (VND), dòng ${index + 1}`}
                     className={inputClassName}
                     inputMode="numeric"
                     value={line.importPrice}

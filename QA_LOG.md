@@ -582,3 +582,16 @@ Cần Bobby quyết: không có mới.
 Ghi nhận: hàng trả "đã mở hộp" được nhập vào cùng kho với hàng mới nguyên hộp, bán cùng giá. Nếu Bobby muốn bán riêng hàng mở hộp thì cần quyết cách làm.
 
 Cần Bobby quyết: hàng trả về đã mở hộp có nhập chung kho hàng mới, cùng giá, hay tách riêng?
+
+## Vòng 3m · Báo hàng có lại, cả hai phía, 18/12
+
+Đã thử trên bản demo tình trạng (mu_condition_demo): khách bật "Nhận thông báo khi có hàng" cho mẫu #8 đang hết hàng (200, có thông báo xác nhận). Admin nhập kho 2 cái qua trang Nhập kho, ba bước, POST 201. Ngay sau đó khách có thông báo "Mô hình đã lưu có hàng" trong hộp thư, email được xếp hàng gửi, và đăng ký tự tắt. Không thấy lỗi trong luồng.
+
+Đã sửa:
+- Lệnh quét toàn bộ đăng ký báo hàng của cả shop (/api/notifications/restocks/run) không kiểm tra quyền, nên khách nào đã đăng nhập cũng chạy được → chỉ admin chạy được, khách nhận 403. Việc quét định kỳ vẫn chạy như cũ. Có thêm kiểm thử (tests/unit/restock-run-admin.test.ts).
+- Email báo hàng có lại đưa nguyên tên sản phẩm và địa chỉ ảnh vào HTML, và ảnh tải lên lưu dạng đường dẫn trong shop (/uploads/...) nên trong email ảnh bị vỡ → tên và địa chỉ được thoát HTML, ảnh tải lên có đủ địa chỉ trang shop, địa chỉ ảnh không phải web thì bỏ. Có thêm kiểm thử.
+- Trang Nhập kho: ô số lượng và giá nhập không có tên cho trình đọc màn hình → thêm nhãn theo từng dòng.
+
+Ghi nhận: bản demo có 5 sản phẩm cùng tên "CD-01B - Azure Dragon / Black Dragon (Nemesis Black)", chỉ khác SKU. Ô chọn sản phẩm khi nhập kho có hiện SKU và tồn kho nên vẫn chọn đúng, nhưng email báo hàng chỉ ghi tên nên khách không biết là bản nào. Đây là dữ liệu demo; nếu cửa hàng thật có nhiều bản cùng tên thì nên đặt tên khác nhau.
+
+Cần Bobby quyết: không có mới.

@@ -233,7 +233,7 @@ export const commerceEmail = (
     const stock = Number(details?.observedStock) || 1;
     const subject = `Sản phẩm "${productName}" đã có hàng trở lại tại Model Universe!`;
     const body = renderRestockAlertEmail({
-      productName: escapeHtml(productName),
+      productName,
       stock,
       productUrl: `${shopPublicUrl()}/vi/cua-hang`,
     });
