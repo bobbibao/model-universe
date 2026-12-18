@@ -496,3 +496,16 @@ Luồng đã chạy trên 6050 ở 390px: khách yêu cầu huỷ đơn MU920 (�
 Ghi nhận, chưa sửa: đơn MU920 tạo từ giữ hàng "nhận trực tiếp" nhưng thanh tiến trình của khách vẫn ghi "Đang vận chuyển / Đã giao", vì đơn từ giữ hàng không có cách giao hàng (cùng câu hỏi "đơn từ giữ hàng chưa vào luồng giao hàng" đã ghi).
 
 Cần Bobby quyết: không có mới.
+
+## Vòng 3f · Trả hàng sau khi nhận (khách và admin), 18/12
+
+Luồng đã chạy trên 6050 ở 390px và 1280px: khách gửi yêu cầu hỗ trợ #80 cho đơn MU919 (lý do "Mô hình lỗi", kèm video và ảnh) → admin có cảnh báo → admin ghi nhận đã nhận hàng (tình trạng "Đã mở hộp") → khách thấy thông báo trong hộp thư (vi và en). Không tràn ngang.
+
+Đã sửa:
+- Mức hoàn tối đa khi nhận hàng trả lấy theo giá niêm yết của dòng hàng, chưa trừ giảm giá của đơn. Đơn MU919 khách trả 2.900.000 ₫ (giảm 322.222 ₫) nhưng ô "Đề xuất hoàn" điền sẵn và cho phép tới 3.222.222 ₫ → nay mức tối đa là phần khách thực trả cho số lượng trả lại (giảm giá chia theo giá trị từng dòng, như phần thỏa thuận hỗ trợ đang làm). Máy chủ cũng chặn số lớn hơn. Có thêm kiểm thử DB (tests/db/return-intake.test.ts).
+- Khách không được báo khi shop nhận hàng trả hay từ chối yêu cầu trả hàng → có thông báo "Shop đã nhận hàng trả lại" (kèm số tiền shop đề xuất hoàn và ghi chú) hoặc "Yêu cầu trả hàng chưa được chấp nhận" (kèm lý do), trong hộp thư (mục Đơn hàng, vi/en) và email. Mỗi quyết định chỉ báo một lần.
+- Thanh tiến trình đơn của khách: đơn giao xong mà không có mốc vận chuyển (MU919) vẫn để bước "Đang vận chuyển" như chưa qua → mọi bước trước bước hiện tại được đánh dấu đã qua.
+
+Ghi nhận, chưa sửa: tests/db/support-resolutions.test.ts lỗi cả 5 ca ngay ở phần chuẩn bị, cùng gốc với loyalty.test.ts và partners.test.ts đã ghi (chính sách tích điểm mặc định được tự tạo, nên bước duyệt chính sách phiên bản 0 trong test bị từ chối). Chờ cùng quyết định đó.
+
+Cần Bobby quyết: không có mới.

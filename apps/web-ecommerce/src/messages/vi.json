@@ -2043,10 +2043,13 @@
       "order_cancel_rejected": "Yêu cầu huỷ đơn chưa được chấp nhận",
       "order_cancelled": "Đơn hàng đã được huỷ",
       "partner_update": "Cập nhật hồ sơ đối tác",
-      "partner_listing_update": "Cập nhật tin đăng bán"
+      "partner_listing_update": "Cập nhật tin đăng bán",
+      "order_return_received": "Shop đã nhận hàng trả lại",
+      "order_return_rejected": "Yêu cầu trả hàng chưa được chấp nhận"
     },
     "amounts": {
       "amountVnd": "Số tiền: {amount}",
+      "proposedRefundVnd": "Shop đề xuất hoàn: {amount}",
       "confirmedPaidVnd": "Đã thanh toán: {amount}",
       "remainingVnd": "Còn lại: {amount}",
       "codAmountVnd": "COD: {amount}"

@@ -12,6 +12,8 @@ const KNOWN_KINDS = [
   'restock',
   'order_cancel_rejected',
   'order_cancelled',
+  'order_return_received',
+  'order_return_rejected',
   'reservation_deadline',
   'reservation_confirmed',
   'pawn_due',
@@ -319,7 +321,7 @@ export default function CustomerInbox({ embedded = false }: { embedded?: boolean
                 ? t('holdRef', { id: refundTarget })
                 : null,
             ].filter((value): value is string => typeof value === 'string');
-            const amounts = (['amountVnd', 'confirmedPaidVnd', 'remainingVnd', 'codAmountVnd'] as const).filter(
+            const amounts = (['amountVnd', 'proposedRefundVnd', 'confirmedPaidVnd', 'remainingVnd', 'codAmountVnd'] as const).filter(
               (key) => typeof row.details[key] === 'number',
             );
 

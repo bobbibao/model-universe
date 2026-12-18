@@ -18,6 +18,10 @@ import HttpError from '../../../shared/server/utils/HttpError';
 import EvidenceService, { isVideo } from './EvidenceService';
 import NotificationDispatchService from './NotificationDispatchService';
 import { transferMemo } from '../../../shared/payment';
+import { allocateVnd } from '../../../shared/money-allocation';
+import { escapeHtml, renderServiceNoticeEmail } from './mail/EmailTemplate';
+import { orderUrl } from './delivery/Messages';
+import { formatVND } from '../../../shared/server/utils/utils';
 import { asTrimmedString, toInteger } from '../../../shared/server/utils/ValidationUtils';
 
 // Returns: a customer asks to return lines of a delivered order within the return window; an admin receives
@@ -49,6 +53,27 @@ const returnDeadline = (order: OrderModel): Date =>
   new Date(deliveredOn(order).getTime() + RETURN_WINDOW_DAYS * DAY_MS);
 
 export default class ReturnService {
+  // What the customer paid for each order line: its value less its share of the order discount (whole VND).
+  // The refund proposed for a returned line is capped at the paid share of the returned quantity.
+  private async paidLineValues(orderId: number, transaction?: Transaction): Promise<Map<number, number>> {
+    const order = await OrderModel.findByPk(orderId, { attributes: ['id', 'discount'], transaction });
+    const lines = await OrderItemModel.findAll({
+      where: { orderId },
+      attributes: ['id', 'quantity', 'unitPrice'],
+      transaction,
+    });
+    if (!order || !lines.length) return new Map();
+    const values = lines.map((line) => ({ id: line.id, valueVnd: line.quantity * line.unitPrice }));
+    const discounts = allocateVnd(Math.min(order.discount || 0, values.reduce((sum, line) => sum + line.valueVnd, 0)), values);
+    return new Map(values.map((line) => [line.id, line.valueVnd - (discounts.get(line.id) || 0)]));
+  }
+
+  private static refundCap(paid: Map<number, number>, orderItem: OrderItemModel, quantity: number): number {
+    const lineValue = orderItem.unitPrice * orderItem.quantity;
+    const net = paid.get(orderItem.id) ?? lineValue;
+    return orderItem.quantity > 0 ? Math.floor((net * quantity) / orderItem.quantity) : 0;
+  }
+
   // Quantity of each order line already covered by returns that were not rejected.
   private async requestedQuantities(orderId: number, transaction?: Transaction): Promise<Map<number, number>> {
     const items = await ReturnItemModel.findAll({
@@ -214,6 +239,11 @@ export default class ReturnService {
       ],
     });
     if (!request) throw HttpError.notFound('Support request not found.');
+    const paid = await this.paidLineValues(request.orderId);
+    for (const item of (request.get('items') as ReturnItemModel[]) || []) {
+      const orderItem = item.get('orderItem') as OrderItemModel | undefined;
+      if (orderItem) item.setDataValue('maxRefund' as never, ReturnService.refundCap(paid, orderItem, item.quantity) as never);
+    }
     request.setDataValue('evidence', await new EvidenceService().list(request.userId, 'return', id));
     return request;
   }
@@ -236,13 +266,17 @@ export default class ReturnService {
           'An accepted support agreement must be fulfilled; it cannot be rejected unilaterally.',
         );
       const now = new Date();
+      let refundTotal = 0;
 
       if (decision === 'RECEIVED') {
         const items = await ReturnItemModel.findAll({
           where: { returnRequestId: id },
-          include: [{ model: OrderItemModel, as: 'orderItem', attributes: ['productName', 'unitPrice'] }],
+          include: [
+            { model: OrderItemModel, as: 'orderItem', attributes: ['id', 'productName', 'unitPrice', 'quantity'] },
+          ],
           transaction,
         });
+        const paid = await this.paidLineValues(request.orderId, transaction);
         const inputs = new Map((Array.isArray(data.items) ? data.items : []).map((raw) => [toInteger(raw?.id), raw]));
         const errors: string[] = [];
         const updates = items.map((item) => {
@@ -250,7 +284,7 @@ export default class ReturnService {
           const raw = inputs.get(item.id);
           const condition = asTrimmedString(raw?.condition) as ReturnCondition;
           const refundAmount = toInteger(raw?.refundAmount);
-          const maxRefund = orderItem.unitPrice * item.quantity;
+          const maxRefund = ReturnService.refundCap(paid, orderItem, item.quantity);
           if (!RETURN_CONDITIONS.includes(condition))
             errors.push(`${orderItem.productName}: choose the received condition.`);
           if (refundAmount === undefined || refundAmount < 0 || refundAmount > maxRefund) {
@@ -262,6 +296,7 @@ export default class ReturnService {
         for (const update of updates) {
           await update.item.update({ condition: update.condition, refundAmount: update.refundAmount }, { transaction });
         }
+        refundTotal = updates.reduce((sum, update) => sum + update.refundAmount, 0);
       }
 
       await request.update(
@@ -274,8 +309,55 @@ export default class ReturnService {
         },
         { transaction },
       );
+      await this.notifyDecision(request, decision, adminNote, refundTotal, transaction);
     });
     return this.getAdmin(id);
+  }
+
+  // Tells the customer the shop received or rejected their return, in the inbox and by email (once per request).
+  private async notifyDecision(
+    request: ReturnRequestModel,
+    decision: ReturnStatus,
+    adminNote: string,
+    refundTotal: number,
+    transaction: Transaction,
+  ) {
+    const orderCode = transferMemo(request.orderId);
+    const received = decision === 'RECEIVED';
+    const title = received ? 'Shop đã nhận hàng trả lại' : 'Yêu cầu trả hàng chưa được chấp nhận';
+    const details = [
+      { label: 'Đơn hàng', value: `#${orderCode}`, isHighlight: true },
+      { label: 'Yêu cầu hỗ trợ', value: `#${request.id}` },
+      ...(received ? [{ label: 'Số tiền shop đề xuất hoàn', value: formatVND(refundTotal) }] : []),
+      ...(adminNote ? [{ label: received ? 'Ghi chú của shop' : 'Lý do', value: escapeHtml(adminNote) }] : []),
+    ];
+    await new NotificationDispatchService().notifyCustomer(
+      {
+        userId: request.userId,
+        kind: received ? 'order_return_received' : 'order_return_rejected',
+        entityId: request.orderId,
+        dedupeKey: `return:${request.id}:${received ? 'received' : 'rejected'}`,
+        details: {
+          orderCode,
+          returnId: request.id,
+          ...(received ? { proposedRefundVnd: refundTotal } : {}),
+          ...(adminNote ? { reason: adminNote } : {}),
+        },
+        email: {
+          subject: `${title} (đơn #${orderCode})`,
+          body: renderServiceNoticeEmail({
+            badge: 'Trả hàng',
+            title,
+            message: received
+              ? 'Shop đã nhận lại mô hình bạn gửi trả và ghi nhận tình trạng hàng. Khoản hoàn tiền sẽ được thống nhất với bạn trong yêu cầu hỗ trợ.'
+              : 'Shop đã xem yêu cầu trả hàng của bạn nhưng chưa thể chấp nhận. Bạn có thể xem lý do và liên hệ shop nếu cần.',
+            details,
+            actionButton: { text: 'Xem đơn hàng', url: orderUrl() },
+          }),
+        },
+      },
+      transaction,
+    );
   }
 
   // The only step that changes stock: puts a received line in sellable condition back into stock, once.

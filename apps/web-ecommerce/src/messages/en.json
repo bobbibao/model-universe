@@ -2043,10 +2043,13 @@
       "order_cancel_rejected": "Cancellation request declined",
       "order_cancelled": "Order cancelled",
       "partner_update": "Seller profile update",
-      "partner_listing_update": "Listing update"
+      "partner_listing_update": "Listing update",
+      "order_return_received": "The shop received your return",
+      "order_return_rejected": "Your return request was not accepted"
     },
     "amounts": {
       "amountVnd": "Amount: {amount}",
+      "proposedRefundVnd": "Refund proposed by the shop: {amount}",
       "confirmedPaidVnd": "Paid: {amount}",
       "remainingVnd": "Remaining: {amount}",
       "codAmountVnd": "COD: {amount}"

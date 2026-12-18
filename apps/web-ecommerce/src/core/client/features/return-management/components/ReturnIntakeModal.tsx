@@ -23,7 +23,8 @@ type LineDraft = { condition: ReturnCondition | ''; refundAmount: string };
 const CONDITIONS = Object.entries(RETURN_CONDITION_LABELS) as [ReturnCondition, string][];
 const RESTOCKABLE: ReturnCondition[] = ['new', 'open_box'];
 
-const maxRefund = (item: ReturnItem) => item.orderItem.unitPrice * item.quantity;
+// The server caps the refund at what the customer paid for the returned quantity (after the order discount).
+const maxRefund = (item: ReturnItem) => item.maxRefund ?? item.orderItem.unitPrice * item.quantity;
 
 // Intake of a return: receive it (condition and refund per line) or reject it. Neither changes stock; received
 // lines in sellable condition can then be put back into stock one by one.
