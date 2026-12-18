@@ -80,6 +80,7 @@ app
     server.post('/api/auth/login', LoginRateLimitMiddleware);
     server.post(['/api/auth/forgot-password', '/api/auth/reset-password'], AuthRequestRateLimitMiddleware);
     server.get('/api/auth/google', AuthRequestRateLimitMiddleware);
+    server.post(['/api/contact', '/api/contact/'], AuthRequestRateLimitMiddleware);
 
     // Agent API for the shop agent: service token instead of a user session.
     server.use('/api/agent/v1', AgentServiceAuthMiddleware);

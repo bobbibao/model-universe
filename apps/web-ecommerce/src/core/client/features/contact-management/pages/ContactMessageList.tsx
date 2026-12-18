@@ -100,11 +100,13 @@ const ContactMessageList = () => {
           <>
             <input
               className={`${inputClassName} !py-2 sm:w-64`}
+              aria-label="Tìm tin nhắn liên hệ"
               placeholder="Tìm theo tên, email, nội dung..."
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
             />
             <select
+              aria-label="Lọc theo trạng thái"
               className={`${inputClassName} !py-2 sm:w-40`}
               value={status}
               onChange={(event) => {

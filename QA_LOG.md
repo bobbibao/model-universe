@@ -546,3 +546,13 @@ Kiểm tra từ ghi nhận ở vòng 3h: chữ khách gõ có đi vào cảnh b�
 Ghi nhận, chưa sửa: email thông báo chung cho khách (CommerceEmailService, mục 6) cũng đưa nguyên giá trị chi tiết vào HTML; hiện các giá trị đó do hệ thống hoặc nhân viên ghi, rủi ro thấp hơn.
 
 Cần Bobby quyết: không có mới.
+
+## Vòng 3j · Form liên hệ ở cả hai phía, 18/12
+
+Đã thử: khách vãng lai gửi form /vi/contact (báo lỗi khi email sai và nội dung dưới 10 ký tự; gửi đúng thì hiện lời cảm ơn và lưu kèm chủ đề), admin mở tin ở /vi/admin/contacts và đánh dấu đã xử lý (200).
+
+Đã sửa:
+- Form liên hệ không cần đăng nhập và mỗi tin gửi cảnh báo tới mọi admin, nhưng chỉ chịu giới hạn chung 30 lần mỗi 15 phút → riêng /api/contact giới hạn 5 lần mỗi 15 phút cho mỗi địa chỉ IP (lần thứ 6 nhận 429). Đường dẫn có dấu / ở cuối cũng bị tính. Có thêm kiểm thử (tests/unit/contact-rate-limit.test.ts).
+- Trang Tin nhắn liên hệ và trang Nhà cung cấp: ô lọc trạng thái không có tên cho trình đọc màn hình, ô tìm kiếm chỉ có chữ gợi ý → thêm nhãn. Quét thêm các trang danh sách admin khác (trả hàng, khách hàng, thu mua, cầm cố, giữ hàng, đối tác, tài chính, sản phẩm, khách thân thiết) không thấy điều khiển thiếu tên.
+
+Cần Bobby quyết: không có mới.
