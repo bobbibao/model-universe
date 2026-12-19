@@ -19,12 +19,12 @@ export interface ServiceTimelineProps {
 }
 
 const BUYBACK_STEPS = [
-  { key: 'submitted', titleVi: 'Gửi yêu cầu', descVi: 'Khách gửi mô tả & ảnh' },
-  { key: 'quoted', titleVi: 'Báo giá sơ bộ', descVi: 'Shop thẩm định từ xa' },
-  { key: 'awaiting_item', titleVi: 'Gửi hàng về shop', descVi: 'Khách gửi hiện vật' },
-  { key: 'inspecting', titleVi: 'Shop kiểm định', descVi: 'Mở hộp & kiểm tra QC' },
-  { key: 'awaiting_acceptance', titleVi: 'Chốt giá cuối', descVi: 'Hai bên duyệt giá' },
-  { key: 'completed', titleVi: 'Chi trả & Hoàn tất', descVi: 'Tất toán giao dịch' },
+  { key: 'submitted' },
+  { key: 'quoted' },
+  { key: 'awaiting_item' },
+  { key: 'inspecting' },
+  { key: 'awaiting_acceptance' },
+  { key: 'completed' },
 ];
 
 function getStepIndex(status: string): number {
@@ -56,7 +56,8 @@ export default function ServiceTimeline({
   mode = 'buyback',
   className = '',
 }: ServiceTimelineProps) {
-  const t = useTranslations('buyback');
+  const t = useTranslations('buyback'),
+    p = useTranslations('serviceProgress');
   const locale = useLocale();
   const [showAllEvents, setShowAllEvents] = useState(false);
 
@@ -68,31 +69,36 @@ export default function ServiceTimeline({
     <div className={`service-timeline rounded-xl border border-slate-200/80 bg-white p-3.5 sm:p-4 shadow-2xs dark:border-strokedark dark:bg-boxdark ${className}`}>
       {/* Header */}
       <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-strokedark">
-        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Tiến trình xử lý</h3>
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{p('title')}</h3>
 
         {isCancelled && (
           <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-meta-4 dark:text-slate-300">
-            Đã kết thúc
+            {p('ended')}
           </span>
         )}
         {isReturning && (
           <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">
-            Đang hoàn trả
+            {p('returning')}
           </span>
         )}
       </div>
 
       {/* Visual Stepper Bar */}
-      <div className="py-2.5 overflow-x-auto">
-        <div className="min-w-[560px] flex items-center justify-between relative px-2">
-          {/* Connector Line Background */}
-          <div className="absolute left-5 right-5 top-3.5 h-0.5 bg-slate-200 dark:bg-slate-700 -z-0" />
+      {/* Six equal columns that fit any width, so no step is cut off on a phone or beside the admin list. */}
+      <div className="py-2.5">
+        <div className="relative flex items-start">
+          {/* Connector Line Background: from the first circle's centre to the last one's */}
+          <div
+            className="absolute top-3.5 h-0.5 bg-slate-200 dark:bg-slate-700 -z-0"
+            style={{ left: `${50 / BUYBACK_STEPS.length}%`, right: `${50 / BUYBACK_STEPS.length}%` }}
+          />
 
           {/* Active Connector Line Fill */}
           <div
-            className="absolute left-5 top-3.5 h-0.5 bg-emerald-500 transition-all duration-500 -z-0"
+            className="absolute top-3.5 h-0.5 bg-emerald-500 transition-all duration-500 -z-0"
             style={{
-              width: `${Math.min(100, Math.max(0, (currentStep / (BUYBACK_STEPS.length - 1)) * 96))}%`,
+              left: `${50 / BUYBACK_STEPS.length}%`,
+              width: `${(Math.min(1, Math.max(0, currentStep / (BUYBACK_STEPS.length - 1))) * (100 * (BUYBACK_STEPS.length - 1))) / BUYBACK_STEPS.length}%`,
             }}
           />
 
@@ -103,7 +109,7 @@ export default function ServiceTimeline({
             return (
               <div
                 key={step.key}
-                className="flex flex-col items-center text-center relative z-10 max-w-[88px]"
+                className="relative z-10 flex min-w-0 flex-1 flex-col items-center px-0.5 text-center"
               >
                 {/* Node Circle */}
                 <div
@@ -120,7 +126,7 @@ export default function ServiceTimeline({
 
                 {/* Step Labels */}
                 <span
-                  className={`mt-1.5 text-[11px] font-semibold leading-tight ${
+                  className={`mt-1.5 break-words text-[11px] font-semibold leading-tight ${
                     isCurrent
                       ? 'text-slate-900 dark:text-white font-bold'
                       : isCompleted
@@ -128,10 +134,10 @@ export default function ServiceTimeline({
                       : 'text-slate-400 dark:text-slate-500'
                   }`}
                 >
-                  {step.titleVi}
+                  {p(`steps.${step.key}.title`)}
                 </span>
                 <span className="hidden sm:block text-[9px] text-slate-400 line-clamp-1 dark:text-slate-500 mt-0.5">
-                  {step.descVi}
+                  {p(`steps.${step.key}.desc`)}
                 </span>
               </div>
             );
@@ -142,19 +148,21 @@ export default function ServiceTimeline({
       {/* Events Activity Feed */}
       {events && events.length > 0 && (
         <div className="mt-2 border-t border-slate-100 pt-3 dark:border-strokedark">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between max-[640px]:flex-wrap max-[640px]:gap-x-3">
             <button
               type="button"
               onClick={() => setShowAllEvents(!showAllEvents)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 hover:underline dark:text-slate-400"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 hover:underline dark:text-slate-400 max-[640px]:min-h-11"
             >
-              <span>{showAllEvents ? 'Ẩn nhật ký' : 'Xem nhật ký'}</span>
+              <span>{p(showAllEvents ? 'hideLog' : 'showLog')}</span>
               <span className="rounded-full bg-slate-100 px-1.5 py-0.2 text-[10px] text-slate-600 dark:bg-meta-4 dark:text-slate-300">
                 {events.length}
               </span>
             </button>
             <span className="text-[11px] text-slate-400">
-              Cập nhật gần nhất: {new Date(events[events.length - 1]?.createdAt || Date.now()).toLocaleTimeString(locale)}
+              {p('lastUpdate', {
+                time: new Date(events[events.length - 1]?.createdAt || Date.now()).toLocaleTimeString(locale),
+              })}
             </span>
           </div>
 
@@ -190,14 +198,14 @@ export default function ServiceTimeline({
 
                       {offer && (
                         <p className="mt-1 font-semibold text-emerald-600 dark:text-emerald-400">
-                          Giá thỏa thuận: {formatVND(offer.amountVnd, locale)}
+                          {p('agreedPrice', { amount: formatVND(offer.amountVnd, locale) })}
                           {offer.details ? ` · ${offer.details}` : ''}
                         </p>
                       )}
 
                       {typeof event.details.amountVnd === 'number' && (
                         <p className="mt-1 font-semibold text-emerald-600 dark:text-emerald-400">
-                          Số tiền: {formatVND(event.details.amountVnd, locale)}
+                          {p('amount', { amount: formatVND(event.details.amountVnd, locale) })}
                         </p>
                       )}
 
@@ -215,7 +223,7 @@ export default function ServiceTimeline({
                         .filter((v): v is string => typeof v === 'string')
                         .map((ref, rIdx) => (
                           <p key={rIdx} className="mt-1 font-mono text-[11px] text-slate-500">
-                            Mã vận đơn / tham chiếu: {ref}
+                            {p('reference', { ref })}
                           </p>
                         ))}
                     </div>

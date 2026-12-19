@@ -1,8 +1,8 @@
 import StoreLayout from '@/components/Layouts/StoreLayout';
 import OrderHistory from '@/core/client/features/account/pages/OrderHistory';
-import { privatePageMetadata } from '@/shared/seo';
+import { localizedPrivateMetadata } from '@/shared/seo';
 
-export const metadata = privatePageMetadata('Lịch sử đơn hàng');
+export const generateMetadata = localizedPrivateMetadata('Lịch sử đơn hàng', 'Order history');
 
 const OrderHistoryPage = () => {
   return (

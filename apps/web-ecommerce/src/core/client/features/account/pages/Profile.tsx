@@ -44,6 +44,12 @@ const sections = [
 type Section = (typeof sections)[number][0];
 type EditableField = 'lastName' | 'firstName' | 'phone' | 'address';
 const fields: EditableField[] = ['lastName', 'firstName', 'phone', 'address'];
+const fieldAutoComplete: Record<EditableField, string> = {
+  lastName: 'family-name',
+  firstName: 'given-name',
+  phone: 'tel',
+  address: 'street-address',
+};
 
 function AccountWorkspace({ user }: { user: User }) {
   const t = useTranslations('accountHub'),
@@ -254,20 +260,20 @@ function AccountWorkspace({ user }: { user: User }) {
             <section hidden={section !== 'account'} aria-labelledby="account-nav-account" className="account-panel">
               {/* Account Overview Hero Card */}
               <div className="account-identity-banner mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-strokedark dark:bg-boxdark sm:p-7">
-                <div className="flex items-center gap-4">
-                  <div className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-tr from-slate-800 to-slate-600 text-xl font-extrabold text-white shadow-md sm:h-20 sm:w-20 sm:text-2xl">
+                <div className="flex min-w-0 items-center gap-4">
+                  <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-tr from-slate-800 to-slate-600 text-xl font-extrabold text-white shadow-md sm:h-20 sm:w-20 sm:text-2xl">
                     {initials}
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
+                      <h2 className="min-w-0 text-xl font-bold tracking-tight text-slate-900 [overflow-wrap:anywhere] dark:text-white sm:text-2xl">
                         {fullName || user.email}
                       </h2>
                       <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
                         {t(`profileCard.${user.role === 'ADMIN' ? 'roleAdmin' : user.role === 'STAFF' ? 'roleStaff' : 'roleMember'}`)}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    <p className="mt-1 text-xs text-slate-500 [overflow-wrap:anywhere] dark:text-slate-400">
                       {t('profileCard.memberCode')}{' '}
                       <span className="font-mono font-semibold text-slate-700 dark:text-slate-200">#CLT-{String(user.id).padStart(5, '0')}</span> · {user.email}
                     </p>
@@ -512,6 +518,8 @@ function AccountWorkspace({ user }: { user: User }) {
         open={Boolean(editing)}
         label={editing ? profile(editing) : ''}
         initialValue={editing ? user[editing] || '' : ''}
+        type={editing === 'phone' ? 'tel' : 'text'}
+        autoComplete={editing ? fieldAutoComplete[editing] : undefined}
         onClose={() => setEditing(null)}
         onSave={saveField}
       />

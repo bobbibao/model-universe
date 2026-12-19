@@ -1535,7 +1535,7 @@
 .order-recipient dt { font-size: 13px; color: var(--op-muted); }
 .order-recipient dd { margin-top: 4px; font-size: 15px; color: var(--op-ink); }
 .order-recipient dd a { font-weight: 500; }
-.order-recipient-note { padding: 10px 12px; border-radius: 10px; background: var(--op-note); }
+.order-recipient-note { padding: 10px 12px; border-radius: 10px; background: var(--op-note); white-space: pre-line; }
 .order-copy { margin-left: 10px; font-size: 12px; color: var(--op-muted); text-decoration: underline; text-underline-offset: 3px; }
 .order-copy:hover { color: var(--op-ink); }
 

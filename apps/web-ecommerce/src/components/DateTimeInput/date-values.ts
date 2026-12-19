@@ -16,3 +16,12 @@ export function parseDateValue(value?: string | number) {
     ? date
     : undefined;
 }
+
+// A form's date (and time) in the browser's own time zone as an ISO instant, so the server never reads a bare clock
+// time in its own zone (UTC in production). '' when the value is empty or not a real date.
+export const localInstant = (date: string, time = '00:00') => {
+  const parsed = parseDateValue(`${date}T${time.slice(0, 5)}`);
+  if (!parsed) return '';
+  const seconds = Number(time.slice(6, 8)) || 0;
+  return new Date(parsed.getTime() + seconds * 1000).toISOString();
+};

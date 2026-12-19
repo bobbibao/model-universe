@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import useCustomerActionRefresh from '@/hooks/useCustomerActionRefresh';
 import ProductApi from '@/core/client/api/Product';
@@ -11,8 +11,8 @@ import Link from '@/i18n/navigation';
 import type { Pagination } from '@/shared/types/pagination';
 import type { RatingDistribution, Review, ReviewMediaItem } from '@/shared/types/product';
 import { REVIEW_POINTS } from '@/shared/review-rewards';
+import { reviewTagLabel } from '@/shared/review-tags';
 import RatingStars from './RatingStars';
-import { quickTagId } from './reviewTags';
 import ReviewForm from './ReviewForm';
 
 const REVIEWS_PER_PAGE = 5;
@@ -39,6 +39,27 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
   const [pagination, setPagination] = useState<Pagination>();
   const [loading, setLoading] = useState(false);
   const [activeMedia, setActiveMedia] = useState<ReviewMediaItem | null>(null);
+  const closePreviewRef = useRef<HTMLButtonElement>(null);
+  const mediaLabel = (item: ReviewMediaItem, index: number) =>
+    rr('openBuyerMedia', {
+      kind: (item.type === 'video' ? rr('buyerVideo') : rr('buyerPhoto')).toLowerCase(),
+      index: index + 1,
+    });
+
+  // The preview closes with Escape and opens with its close button focused, so keyboard users can leave it.
+  useEffect(() => {
+    if (!activeMedia) return;
+    const opener = document.activeElement as HTMLElement | null;
+    closePreviewRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setActiveMedia(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      opener?.focus?.();
+    };
+  }, [activeMedia]);
 
   const loadPage = useCallback(
     async (page: number) => {
@@ -65,6 +86,16 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
     }
     ReviewApi.getEligibility(productId).then((result) => setCanReview(!!result?.canReview));
   }, [user, productId]);
+
+  // The photo/video preview closes with Escape, like the other dialogs in the shop.
+  useEffect(() => {
+    if (!activeMedia) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setActiveMedia(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeMedia]);
 
   // A link to #reviews (order history, emails) lands here once the section exists, with the form open.
   useEffect(() => {
@@ -148,11 +179,16 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
                 <small>{rr('buyerPhotos')}</small>
                 <div>
                   {photos.map((item, index) => (
-                    <button key={`${item.url}-${index}`} type="button" onClick={() => setActiveMedia(item)}>
+                    <button
+                      key={`${item.url}-${index}`}
+                      type="button"
+                      onClick={() => setActiveMedia(item)}
+                      aria-label={mediaLabel(item, index)}
+                    >
                       {item.type === 'video' ? (
                         <video src={item.url} preload="metadata" muted />
                       ) : (
-                        <img src={item.url} alt={item.name || rr('buyerPhoto')} loading="lazy" />
+                        <img src={item.url} alt="" loading="lazy" />
                       )}
                     </button>
                   ))}
@@ -193,7 +229,7 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
                 {review.tags && review.tags.length > 0 && (
                   <ul className="product-review-tags">
                     {review.tags.map((tag, tagIdx) => (
-                      <li key={`${tag}-${tagIdx}`}>{quickTagId(tag) ? rf(`tags.${quickTagId(tag)}`) : tag}</li>
+                      <li key={`${tag}-${tagIdx}`}>{reviewTagLabel(tag, locale === 'en')}</li>
                     ))}
                   </ul>
                 )}
@@ -203,7 +239,12 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
                 {review.media && review.media.length > 0 && (
                   <div className="product-review-media">
                     {review.media.map((item, mediaIdx) => (
-                      <button key={mediaIdx} type="button" onClick={() => setActiveMedia(item)}>
+                      <button
+                        key={mediaIdx}
+                        type="button"
+                        onClick={() => setActiveMedia(item)}
+                        aria-label={mediaLabel(item, mediaIdx)}
+                      >
                         {item.type === 'video' ? (
                           <>
                             <video src={item.url} preload="metadata" muted />
@@ -214,7 +255,7 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
                             </span>
                           </>
                         ) : (
-                          <img src={item.url} alt={item.name || rr('buyerPhoto')} loading="lazy" />
+                          <img src={item.url} alt="" loading="lazy" />
                         )}
                       </button>
                     ))}
@@ -240,6 +281,9 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
       {activeMedia && (
         <div
           className="fixed inset-0 z-99999 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={rr('previewTitle')}
           onClick={() => setActiveMedia(null)}
         >
           <div
@@ -249,8 +293,9 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
             <button
               type="button"
               onClick={() => setActiveMedia(null)}
-              className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white shadow-lg backdrop-blur hover:bg-black/90 focus:outline-none"
-              aria-label="Đóng xem trước"
+              className="absolute right-3 top-3 z-10 flex h-9 w-9 max-[640px]:h-11 max-[640px]:w-11 items-center justify-center rounded-full bg-black/60 text-white shadow-lg backdrop-blur hover:bg-black/90 focus:outline-none"
+              aria-label={rr('close')}
+              ref={closePreviewRef}
             >
               ✕
             </button>
@@ -259,7 +304,7 @@ const ProductReviews = ({ productId, rating, reviewCount, distribution, onReview
             ) : (
               <img
                 src={activeMedia.url}
-                alt={activeMedia.name || 'Ảnh chi tiết'}
+                alt={rr('buyerPhoto')}
                 className="max-h-[85vh] max-w-[85vw] rounded-xl object-contain"
               />
             )}

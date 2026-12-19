@@ -233,7 +233,12 @@ const ProductCard = ({ product }: { product: ProductSummary }) => {
         </div>
         <div className="product-tile-footer">
           {groupStock <= 0 ? (
-            <RestockAlert productId={product.id} returnTo={href} className="product-tile-alert-btn" />
+            <RestockAlert
+              productId={product.id}
+              returnTo={href}
+              className="product-tile-alert-btn"
+              shortLabel
+            />
           ) : otherConditionOnly ? (
             <Link
               href={href}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import ProductImage from '@/components/ProductImage';
 import ProductStage from '@/components/ProductStage';
@@ -33,6 +33,31 @@ const ProductGallery = ({ images, alt, isSoldOut }: { images: string[]; alt: str
   }, [zoomed, photoCount]);
   const index = Math.min(current, photos.length - 1);
   const move = (step: number) => setCurrent((value) => (value + step + photos.length) % photos.length);
+  // Phones: a sideways swipe on the photo turns to the next or previous photo, as in a photo app. A short or mostly
+  // vertical movement is left alone so the page still scrolls, and the tap that follows a swipe does not open the zoom.
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
+  const swipeHandlers =
+    photos.length > 1
+      ? {
+          onTouchStart: (event: React.TouchEvent) => {
+            const touch = event.touches[0];
+            swipeStart.current = { x: touch.clientX, y: touch.clientY };
+            swiped.current = false;
+          },
+          onTouchEnd: (event: React.TouchEvent) => {
+            const start = swipeStart.current;
+            swipeStart.current = null;
+            const touch = event.changedTouches[0];
+            if (!start || !touch) return;
+            const dx = touch.clientX - start.x;
+            const dy = touch.clientY - start.y;
+            if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+            swiped.current = true;
+            move(dx < 0 ? 1 : -1);
+          },
+        }
+      : {};
 
   return (
     <div className="studio-gallery flex flex-col gap-4">
@@ -49,7 +74,14 @@ const ProductGallery = ({ images, alt, isSoldOut }: { images: string[]; alt: str
         className={`product-gallery-expand ${isSoldOut ? 'is-soldout' : ''}`}
         aria-label={hasPhoto ? ux('enlargePhoto') : alt}
         disabled={!hasPhoto}
-        onClick={() => setZoomed(true)}
+        onClick={() => {
+          if (swiped.current) {
+            swiped.current = false;
+            return;
+          }
+          setZoomed(true);
+        }}
+        {...swipeHandlers}
       >
         <ProductStage
           src={photos[index]}
@@ -104,7 +136,7 @@ const ProductGallery = ({ images, alt, isSoldOut }: { images: string[]; alt: str
       )}
       <Modal open={zoomed} onClose={() => setZoomed(false)} title={ux('enlargePhoto')} size="lg">
         <div className="product-gallery-lightbox">
-          <div className="product-gallery-full">
+          <div className="product-gallery-full" {...swipeHandlers}>
             <ProductImage src={photos[index]} alt={`${alt} · ${index + 1}`} sizes="(min-width: 768px) 720px, 100vw" />
           </div>
           <div className="product-gallery-lightbox-nav">

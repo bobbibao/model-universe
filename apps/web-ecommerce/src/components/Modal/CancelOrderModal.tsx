@@ -101,8 +101,15 @@ export default function CancelOrderModal({
           value={note}
           onChange={(event) => setNote(event.target.value)}
           aria-invalid={noteRequired && note.trim().length < CANCEL_NOTE_MIN}
+          aria-describedby={audience === 'staff' ? 'cancel-note-visible' : undefined}
         />
       </label>
+      {/* Staff write this note on the customer's order, so they should know the customer reads it. */}
+      {audience === 'staff' && (
+        <p id="cancel-note-visible" className="mu-note mt-1 text-sm">
+          {t('admin.noteVisible')}
+        </p>
+      )}
       {notice && <p className="mu-note mt-3 text-sm">{notice}</p>}
     </Modal>
   );

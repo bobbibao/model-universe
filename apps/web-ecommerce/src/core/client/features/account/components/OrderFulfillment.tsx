@@ -110,7 +110,11 @@ export default function OrderFulfillment({
           )}
           {onChange && order.status === 'PROCESSING' && !['COMPLETED', 'NOT_HELD'].includes(meeting.status) && (
             <>
-              <button type="button" className="underline" onClick={() => setChanging(!changing)}>
+              <button
+                type="button"
+                className="underline max-[640px]:inline-flex max-[640px]:min-h-11 max-[640px]:items-center"
+                onClick={() => setChanging(!changing)}
+              >
                 {t('order.changeTitle')}
               </button>
               {changing && (
@@ -195,13 +199,23 @@ export default function OrderFulfillment({
                 )}
                 <div className="flex flex-wrap gap-4">
                   {shipment.trackingUrl && shipment.status !== 'CANCELLED' && (
-                    <a className="underline" href={shipment.trackingUrl} target="_blank" rel="noreferrer">
+                    <a
+                      className="underline max-[640px]:inline-flex max-[640px]:min-h-11 max-[640px]:items-center"
+                      href={shipment.trackingUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
                       {t('order.trackOn', { carrier: shipment.carrierName || shipment.carrier })}
                       {shipment.mode !== 'live' ? ` ${t('order.simulatedCode')}` : ''}
                     </a>
                   )}
                   {onChange && !['CANCELLED', 'DELIVERED', 'RETURNED'].includes(shipment.status) && (
-                    <button type="button" className="underline" disabled={busy} onClick={() => void refresh()}>
+                    <button
+                      type="button"
+                      className="underline max-[640px]:inline-flex max-[640px]:min-h-11 max-[640px]:items-center"
+                      disabled={busy}
+                      onClick={() => void refresh()}
+                    >
                       {t('order.refresh')}
                     </button>
                   )}

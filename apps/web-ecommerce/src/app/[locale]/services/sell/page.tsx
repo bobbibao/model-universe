@@ -38,7 +38,7 @@ export default async function SellModelsPage({ params }: Props) {
   const { locale } = await params;
   const en = isEnglish(locale);
   const base = siteUrl();
-  const questions = faqForService('sell');
+  const questions = faqForService('sell', en);
 
   return (
     <StoreLayout>

@@ -132,7 +132,7 @@ const Cart = () => {
   const money = (amount: number) => formatVND(amount, locale);
   const router = useRouter();
   const { user } = useCurrentUser();
-  const { entries, count, subtotal, hasIssues, quoting, removeUnavailable, clearCart, refreshQuote } = useCart();
+  const { entries, count, pricedCount, subtotal, hasIssues, quoting, removeUnavailable, clearCart, refreshQuote } = useCart();
   const benefitSubtotalVnd = entries
     .filter((entry) => entry.line?.status === 'OK' && !entry.line.product?.partnerId)
     .reduce((sum, entry) => sum + (entry.line?.lineTotal || 0), 0);
@@ -165,6 +165,7 @@ const Cart = () => {
     setDeliveryAddress,
   } = useCheckoutDraft();
   const fulfillment = useTranslations('fulfillment');
+  const meetingText = useTranslations('meeting');
   const tierNames = useTranslations('tiers');
   const vouchers = useTranslations('voucherPicker');
   const courier = fulfillmentMethod === 'COURIER_COD';
@@ -409,6 +410,12 @@ const Cart = () => {
         });
       return;
     }
+    // Seeing the model at the shop needs the shop's address: without it the order has no address to validate and the
+    // button would only scroll, so say why and leave home delivery as the way on.
+    if (!courier && !showroom?.address) {
+      showToast.error(meetingText('noShowroom'));
+      return;
+    }
     const errors = validateShipping(orderShipping);
     setShippingErrors(errors);
     if (fulfillmentMethod === 'DIRECT_MEETING' && !meeting.date) {
@@ -607,7 +614,7 @@ const Cart = () => {
           <section className="cart-order-summary" aria-busy={quoting || couponPending}>
             <header className="cart-summary-head">
               <h2>{t('summaryTitle')}</h2>
-              <span>{t('countChip', { count })}</span>
+              <span>{t('countChip', { count: pricedCount })}</span>
             </header>
             <div className="cart-offers">
               {courier && benefitSubtotalVnd > 0 && (
@@ -641,7 +648,8 @@ const Cart = () => {
                 quote={checkedQuote}
                 onMemberCode={setMemberCodeUsable}
               />
-              {memberSavingVnd > 0 &&
+              {/* Only one main voucher applies: suggest the member code when it saves more than the code in use. */}
+              {memberSavingVnd > voucherVnd &&
                 !memberApplied &&
                 !(user && (couponPending || quoting || !memberCodeUsable)) && (
                 <p className="cart-member-hint">
@@ -747,7 +755,7 @@ const Cart = () => {
       {/* Phones: the total and the action stay on screen above the tab bar (TikTok-style). */}
       <div className="cart-mobile-bar">
         <div>
-          <span>{t('mobileTotal', { count })}</span>
+          <span>{t('mobileTotal', { count: pricedCount })}</span>
           <strong>{money(total)}</strong>
           {saved > 0 && (
             <small>

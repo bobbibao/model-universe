@@ -1,8 +1,8 @@
 import StoreLayout from '@/components/Layouts/StoreLayout';
 import SignUp from '@/core/client/features/auth/pages/SignUp';
-import { privatePageMetadata } from '@/shared/seo';
+import { localizedPrivateMetadata } from '@/shared/seo';
 
-export const metadata = privatePageMetadata('Đăng ký');
+export const generateMetadata = localizedPrivateMetadata('Đăng ký', 'Sign up');
 
 const SignUpPage = () => {
   return (

@@ -11,10 +11,13 @@ interface FieldModalProps {
   initialValue: string;
   onClose: () => void;
   onSave: (value: string) => Promise<boolean>;
+  /** Input type and autofill hint, so a phone field opens the number keypad on phones. */
+  type?: 'text' | 'tel';
+  autoComplete?: string;
 }
 
 // Edits a single profile field.
-const FieldModal = ({ open, label, initialValue, onClose, onSave }: FieldModalProps) => {
+const FieldModal = ({ open, label, initialValue, onClose, onSave, type = 'text', autoComplete }: FieldModalProps) => {
   const t = useTranslations('profile');
   const [value, setValue] = useState(initialValue);
   const [error, setError] = useState<string>();
@@ -51,6 +54,8 @@ const FieldModal = ({ open, label, initialValue, onClose, onSave }: FieldModalPr
         <TextField
           label={label}
           name="value"
+          type={type}
+          autoComplete={autoComplete}
           value={value}
           onChange={(event) => setValue(event.target.value)}
           error={error}
@@ -60,14 +65,14 @@ const FieldModal = ({ open, label, initialValue, onClose, onSave }: FieldModalPr
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md px-4 py-2 font-medium text-body hover:underline"
+            className="min-h-11 rounded-md px-4 py-2 font-medium text-body hover:underline"
           >
             {t('cancel')}
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-md bg-brand px-4 py-2 font-semibold text-brand-ink hover:bg-brand-hover disabled:opacity-60"
+            className="min-h-11 rounded-md bg-brand px-4 py-2 font-semibold text-brand-ink hover:bg-brand-hover disabled:opacity-60"
           >
             {submitting ? t('updating') : t('update')}
           </button>

@@ -158,6 +158,11 @@ export default function VoucherPicker({
           onChange={(event) => setCode(event.target.value)}
           placeholder={t('codePlaceholder')}
           aria-label={t('codePlaceholder')}
+          autoCapitalize="characters"
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="go"
         />
         <button type="submit" disabled={busy || !code.trim()}>
           {t('apply')}
@@ -277,6 +282,7 @@ export default function VoucherPicker({
                     type="button"
                     className="pick-terms-toggle"
                     aria-expanded={termsOpen === option.code}
+                    aria-label={`${t('terms')}: ${option.code}`}
                     onClick={() => setTermsOpen((current) => (current === option.code ? null : option.code))}
                   >
                     {t('terms')}

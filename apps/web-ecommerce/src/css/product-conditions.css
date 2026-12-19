@@ -637,10 +637,15 @@
 }
 .inventory-tables {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: 16px;
   align-items: start;
   margin-top: 16px;
+}
+.inventory-table-scroll {
+  /* On a phone a table wider than the screen scrolls in its own box, not the whole page. */
+  min-width: 0;
+  overflow-x: auto;
 }
 .inventory-tables table {
   width: 100%;

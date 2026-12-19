@@ -1,13 +1,15 @@
 'use client';
 
 import { ChangeEvent, DragEvent, FormEvent, useRef, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import TextField, { inputClassName } from '@/components/FormElements/TextField';
 import ReviewApi, { ReviewMediaItem } from '@/core/client/api/Review';
 import { toast } from 'react-toastify';
 import { celebratePoints } from '@/core/client/features/loyalty/celebratePoints';
 import { REVIEW_POINTS } from '@/shared/review-rewards';
-import { useTranslations } from 'next-intl';
-import { QUICK_TAGS } from './reviewTags';
+import { REVIEW_QUICK_TAGS, reviewTagLabel } from '@/shared/review-tags';
+
+const QUICK_TAGS: string[] = REVIEW_QUICK_TAGS.map((tag) => tag.vi);
 
 const MAX_FILES = 6;
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
@@ -21,9 +23,10 @@ interface ReviewFormProps {
 
 const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProps) => {
   const t = useTranslations('reviewForm');
+  const en = useLocale() === 'en';
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState<number | null>(null);
-  const [selectedTags, setSelectedTags] = useState<string[]>(['Chất lượng tuyệt vời', 'Đóng gói rất cẩn thận']);
+  const [selectedTags, setSelectedTags] = useState<string[]>(QUICK_TAGS.slice(0, 2));
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [mediaList, setMediaList] = useState<ReviewMediaItem[]>([]);
@@ -196,7 +199,7 @@ const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProp
           {t('highlights')}
         </label>
         <div className="flex flex-wrap gap-2">
-          {QUICK_TAGS.map(({ id, value: tag }) => {
+          {QUICK_TAGS.map((tag) => {
             const isSelected = selectedTags.includes(tag);
             return (
               <button
@@ -215,7 +218,7 @@ const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProp
                     />
                   </svg>
                 )}
-                {t(`tags.${id}`)}
+                {reviewTagLabel(tag, en)}
               </button>
             );
           })}
@@ -260,7 +263,7 @@ const ReviewForm = ({ productId, onSubmitted, variant = 'page' }: ReviewFormProp
               <button
                 type="button"
                 onClick={() => removeMedia(index)}
-                className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white shadow-md transition-all hover:bg-red-600 focus:outline-none"
+                className="absolute right-1 top-1 flex h-6 w-6 items-center after:absolute after:-inset-2.5 after:content-[''] max-[640px]:h-8 max-[640px]:w-8 max-[640px]:after:-inset-1.5 justify-center rounded-full bg-black/70 text-white shadow-md transition-all hover:bg-red-600 focus:outline-none"
                 aria-label={t('removeFile')}
               >
                 ×

@@ -6,7 +6,7 @@ interface StepperProps {
 // Horizontal wizard progress indicator; `currentStep` is zero-based.
 const Stepper = ({ steps, currentStep }: StepperProps) => {
   return (
-    <ol className="flex w-full flex-wrap items-center gap-y-3">
+    <ol className="mu-stepper flex w-full flex-wrap items-center gap-y-3">
       {steps.map((label, index) => {
         const isDone = index < currentStep;
         const isCurrent = index === currentStep;
@@ -26,14 +26,16 @@ const Stepper = ({ steps, currentStep }: StepperProps) => {
               {isDone ? '✓' : index + 1}
             </span>
             <span
-              className={`ml-2 whitespace-nowrap text-sm font-medium ${
+              className={`mu-stepper-label ml-2 whitespace-nowrap text-sm font-medium ${
                 isCurrent ? 'text-black dark:text-white' : 'text-body dark:text-bodydark'
               }`}
             >
               {label}
             </span>
             {index < steps.length - 1 && (
-              <span className={`mx-3 h-px min-w-6 flex-1 ${isDone ? 'bg-brand' : 'bg-stroke dark:bg-strokedark'}`} />
+              <span
+                className={`mu-stepper-line mx-3 h-px min-w-6 flex-1 ${isDone ? 'bg-brand' : 'bg-stroke dark:bg-strokedark'}`}
+              />
             )}
           </li>
         );

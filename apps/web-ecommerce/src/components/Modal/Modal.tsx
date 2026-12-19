@@ -99,7 +99,7 @@ const Modal = ({
           <button
             onClick={onClose}
             aria-label={t('close')}
-            className="text-2xl leading-none text-body hover:text-black dark:hover:text-white"
+            className="admin-modal-close text-2xl leading-none text-body hover:text-black dark:hover:text-white"
           >
             ×
           </button>

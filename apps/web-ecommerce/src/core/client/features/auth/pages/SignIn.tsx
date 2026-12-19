@@ -117,7 +117,8 @@ const SignIn = () => {
             : 'Chưa thể đăng nhập. Vui lòng kiểm tra thông tin và thử lại.'}
         </p>
       )}
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5" aria-busy={submitting} noValidate>
+      {/* POST: if the page script has not loaded, a native submit must not put the password in the address. */}
+      <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-5" aria-busy={submitting} noValidate>
         <TextField
           label="Email"
           name="email"
@@ -145,7 +146,7 @@ const SignIn = () => {
         <div className="-mt-2 text-right">
           <Link
             href={`/auth/forgot-password${email ? `?email=${encodeURIComponent(email)}` : ''}`}
-            className="rounded text-sm font-medium text-brand-hover hover:underline focus-visible:outline focus-visible:outline-brand-hover"
+            className="-my-3 inline-block rounded py-3 text-sm font-medium text-brand-hover hover:underline focus-visible:outline focus-visible:outline-brand-hover"
           >
             {en ? 'Forgot password?' : 'Quên mật khẩu?'}
           </Link>
@@ -156,7 +157,7 @@ const SignIn = () => {
       </form>
       <p className="mt-6 text-center text-body dark:text-store-muted">
         {en ? 'New to Model Universe?' : 'Chưa có tài khoản?'}{' '}
-        <Link href="/auth/signup" className="font-medium text-brand-hover hover:underline">
+        <Link href="/auth/signup" className="-my-3 inline-block py-3 font-medium text-brand-hover hover:underline">
           {en ? 'Create an account' : 'Đăng ký ngay'}
         </Link>
       </p>

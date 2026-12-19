@@ -12,7 +12,7 @@ import PromotionApi, {
   type WheelResult,
 } from '@/core/client/api/Promotion';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
-import { CHECKIN_POINTS, TIER_ORDER } from '@/shared/promotions';
+import { CHECKIN_POINTS, TIER_ORDER, WHEEL_PRIZES, type WheelPrize } from '@/shared/promotions';
 import { RANK_BENEFITS } from '@/shared/voucher-stack';
 import { LOYALTY_TIERS } from '@/shared/loyalty-rules';
 import { formatVND } from '@/shared/server/utils/utils';
@@ -38,6 +38,17 @@ export default function PromotionsHub({ photo }: { photo?: ShowcasePhoto }) {
     fx = useTranslations('rewardCelebration'),
     tiers = useTranslations('tiers'),
     locale = useLocale();
+  // The server sends the wheel's labels in Vietnamese; show each known prize in the page's language. A label the
+  // client does not know (a newer prize list) is shown as sent.
+  const wheelLabel = (label: string, index: number) => {
+    const entry = WHEEL_PRIZES[index];
+    if (!entry || entry.label !== label) return label;
+    const prize: WheelPrize = entry.prize;
+    if (prize.kind === 'points') return t('wheelPrizePoints', { points: prize.points });
+    if (prize.kind === 'voucher') return t('wheelPrizePercent', { percent: prize.percent });
+    if (prize.kind === 'none') return t('wheelPrizeNone');
+    return label;
+  };
   const { user } = useCurrentUser();
   const [hub, setHub] = useState<Hub | null>();
   const [busy, setBusy] = useState(false);
@@ -302,7 +313,7 @@ export default function PromotionsHub({ photo }: { photo?: ShowcasePhoto }) {
               <p>{t('wheelText')}</p>
             </header>
             <LuckyWheel
-              prizes={hub.wheel.prizes}
+              prizes={hub.wheel.prizes.map((label, index) => wheelLabel(label, index))}
               disabled={!hub.loyaltyOpen || hub.wheel.spunToday || busy}
               onSpin={async () => {
                 const result = await act(() => PromotionApi.spin());
@@ -316,12 +327,12 @@ export default function PromotionsHub({ photo }: { photo?: ShowcasePhoto }) {
                 const points = result.prize?.kind === 'points' ? (result.prize.points ?? 0) : 0;
                 if (result.couponCode)
                   celebrateReward({
-                    title: fx('wheelVoucher', { prize: result.label }),
-                    voucher: { code: result.couponCode, label: result.label },
+                    title: fx('wheelVoucher', { prize: wheelLabel(result.label, result.index) }),
+                    voucher: { code: result.couponCode, label: wheelLabel(result.label, result.index) },
                   });
                 else if (points > 0)
                   celebrateReward({ title: fx('wheelPoints'), points, balance: balanceAfter(points) });
-                else showToast.info(t('wheelWon', { prize: result.label }));
+                else showToast.info(t('wheelWon', { prize: wheelLabel(result.label, result.index) }));
                 load();
               }}
             />

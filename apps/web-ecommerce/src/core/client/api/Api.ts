@@ -35,6 +35,8 @@ function axiosCreate(baseUrl: string) {
 
 const axiosInstance = axiosCreate('/api/');
 axiosInstance.interceptors.request.use(config => { config.headers['Accept-Language'] = document.documentElement.lang === 'en' ? 'en' : 'vi'; return config; });
+// The server's default refusal texts (HttpError.forbidden / notFound with no reason of their own).
+const GENERIC_SERVER_MESSAGES = ['You are not permitted to perform this action.', 'The requested record was not found.'];
 const errorMessage = (code: string) => {
   const messages: Record<string,string> = document.documentElement.lang === 'en' ? englishErrors : vietnameseErrors;
   return messages[code];
@@ -78,7 +80,15 @@ axiosInstance.interceptors.response.use(
   },
   function (error) {
     const apiResponse = new ApiResponse(error.response);
-    if (apiResponse.errorCode && errorMessage(apiResponse.errorCode)) apiResponse.userMessages = [errorMessage(apiResponse.errorCode)];
+    // A Vietnamese page keeps the server's own reason for a refusal ("Finance and Compliance must be two people") over
+    // the generic "not permitted" / "not found" text; English pages keep the generic text, since those reasons are Vietnamese.
+    const specificReason =
+      ['FORBIDDEN', 'NOT_FOUND'].includes(apiResponse.errorCode ?? '') &&
+      document.documentElement.lang !== 'en' &&
+      !!apiResponse.userMessages?.length &&
+      !GENERIC_SERVER_MESSAGES.includes(apiResponse.userMessages.join('\n'));
+    if (apiResponse.errorCode && errorMessage(apiResponse.errorCode) && !specificReason)
+      apiResponse.userMessages = [errorMessage(apiResponse.errorCode)];
     if (apiResponse.statusCode === 401) {
       // Session missing or expired: send the user to sign in and come back afterwards.
       // localStorage is kept on purpose (it holds the guest cart).

@@ -17,6 +17,12 @@ export default function PasswordField({
     <div>
       <label htmlFor={id} className="mb-2 block text-sm font-medium text-black dark:text-white">
         {label}
+        {props.required && (
+          <span aria-hidden="true" className="form-required">
+            {' '}
+            *
+          </span>
+        )}
       </label>
       <div className="relative">
         <input

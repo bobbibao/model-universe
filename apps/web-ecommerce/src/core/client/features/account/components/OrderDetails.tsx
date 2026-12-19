@@ -82,7 +82,7 @@ export default function OrderDetails({
             {formatOrderAddress(order)}
           </p>
           {order.note && (
-            <p className="mu-note">
+            <p className="mu-note whitespace-pre-line">
               {t('note')}: {order.note}
             </p>
           )}
@@ -144,7 +144,12 @@ export default function OrderDetails({
             <Row
               label={t('refundLabel')}
               value={`${money(order.prepaidVnd || 0)} · ${t(
-                order.prepayments?.some((row) => row.kind === 'refund') ? 'refunded' : 'refundPending',
+                order.prepayments?.some((row) => row.kind === 'refund')
+                  ? 'refunded'
+                  : // Without refund to the paying account, nothing moves until the customer names an account.
+                    order.refundToSource || (order.refunds || []).some((row) => row.status !== 'rejected')
+                    ? 'refundPending'
+                    : 'refundNeedsAccount',
               )}`}
             />
           )}
