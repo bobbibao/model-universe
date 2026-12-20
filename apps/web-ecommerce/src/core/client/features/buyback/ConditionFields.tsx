@@ -115,9 +115,11 @@ export function useConditionPayload() {
       const text = group === 'assembly' ? catalog(choice) : t(`options.history.${choice}`);
       return (note ? `${text}. ${note}` : text).slice(0, 500);
     });
-    // A unit described here is always priced by the shop: with no issue among the choices, the note is the issue.
-    if (!issues.length && condition.defects !== 'serious')
-      issues.push({ type: 'other', quantity: 1, description: (note || t('noteRequired')).slice(0, 500) });
+    // A unit described here is always priced by the shop: with no issue among the choices, the customer's note is the
+    // issue. Without a note nothing was declared, so no issue is invented (a placeholder issue made the shop ask for
+    // close-up photos of a defect the customer never mentioned).
+    if (!issues.length && condition.defects !== 'serious' && note)
+      issues.push({ type: 'other', quantity: 1, description: note.slice(0, 500) });
     return { asset, issues, seriousDamage: condition.defects === 'serious' };
   };
 }

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link, { useRouter } from '@/i18n/navigation';
 import Api from '@/core/client/api/Api';
+import { showToast } from '@/shared/client/utils/toast';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import { formatVND } from '@/shared/server/utils/utils';
 import type { LoyaltyOverview, Redemption } from '@/shared/types/loyalty';
@@ -14,6 +15,14 @@ import Carousel from '@/components/Carousel';
 import PointsHistory from './PointsHistory';
 import PromoIcon, { type PromoIconName } from '@/components/PromoIcon';
 import MemberCard from '@/core/client/features/promotions/MemberCard';
+
+const GIFT_AUTOCOMPLETE: Record<string, string> = {
+  recipientName: 'name',
+  phone: 'tel',
+  address: 'street-address',
+  city: 'address-level1',
+  note: 'off',
+};
 
 export default function Membership({
   embedded = false,
@@ -83,6 +92,7 @@ export default function Membership({
     try {
       await Api.post('/loyalty/redeem', { requestKey: pending.current.key, rewardKey });
       pending.current = undefined;
+      showToast.success(t(rewardKey.startsWith('gift-') ? 'redeemedGift' : 'redeemedVoucher'));
       try {
         sessionStorage.removeItem(storageKey);
       } catch {
@@ -125,6 +135,7 @@ export default function Membership({
       });
       setEvidence([]);
       element.reset();
+      showToast.success(t('claimSent'));
       await load();
     } catch {
       /* The shared API reports the failure. */
@@ -140,6 +151,7 @@ export default function Membership({
     try {
       await Api.post(`/loyalty/gifts/${gift.id}/delivery`, { shipping: Object.fromEntries(form) });
       setGift(null);
+      showToast.success(t('giftDeliverySent'));
       await load();
     } catch {
       /* The shared API reports the failure. */
@@ -389,7 +401,7 @@ export default function Membership({
                   </span>
                   {item.giftProductId && item.status !== 'fulfilled' && (
                     <button className="promo-button is-ghost" onClick={() => setGift(item)}>
-                      {t('requestGift')}
+                      {t(item.status === 'requested' ? 'editGiftDelivery' : 'requestGift')}
                     </button>
                   )}
                 </article>
@@ -404,7 +416,20 @@ export default function Membership({
               {['recipientName', 'phone', 'address', 'city', 'note'].map((key) => (
                 <label key={key} className="mu-field">
                   {checkout(key)}
-                  <input name={key} required={key !== 'note'} defaultValue={gift.shipping?.[key] || ''} />
+                  {/* First request: start from the account's own name and phone; later edits keep what was sent. */}
+                  <input
+                    name={key}
+                    required={key !== 'note'}
+                    autoComplete={GIFT_AUTOCOMPLETE[key]}
+                    defaultValue={
+                      gift.shipping?.[key] ||
+                      (key === 'recipientName'
+                        ? `${user?.lastName ?? ''} ${user?.firstName ?? ''}`.trim()
+                        : key === 'phone'
+                          ? user?.phone || ''
+                          : '')
+                    }
+                  />
                 </label>
               ))}
               <button className="mu-button" disabled={busy}>
@@ -448,7 +473,7 @@ export default function Membership({
               </label>
               <label className="mu-field">
                 {t('claimedAmount')}
-                <input type="number" step="1" min="1" name="claimedVnd" required />
+                <input type="number" inputMode="numeric" step="1" min="1" name="claimedVnd" required />
               </label>
               <label className="mu-field">
                 {t('note')}
@@ -464,17 +489,27 @@ export default function Membership({
                 />
               </label>
               {evidence.map((file) => (
-                <p key={file.id} className="mu-note">
-                  {file.name}
+                <p key={file.id} className="mu-note flex items-center justify-between gap-3">
+                  <span className="min-w-0 break-all">{file.name}</span>
+                  <button
+                    type="button"
+                    className="underline"
+                    onClick={() => setEvidence((current) => current.filter((item) => item.id !== file.id))}
+                  >
+                    {common('remove')}
+                  </button>
                 </p>
               ))}
+              {/* The button stays off until a proof is attached; say so instead of leaving a dead button. */}
+              {evidence.length === 0 && <p className="mu-note">{t('evidenceNeeded')}</p>}
               <button className="mu-button" disabled={busy || evidence.length === 0}>
                 {t('submitClaim')}
               </button>
             </form>
             {overview.claims.map((claim) => (
               <p key={claim.id} className="mu-note mt-4">
-                #{claim.id} · {claim.transactionReference} · {t(`status.${claim.status}`)}
+                #{claim.id} · {claim.transactionReference} · {formatVND(claim.claimedVnd, locale)} ·{' '}
+                {t(`status.${claim.status}`)}
                 {claim.reviewReason && ` · ${claim.reviewReason}`}
               </p>
             ))}

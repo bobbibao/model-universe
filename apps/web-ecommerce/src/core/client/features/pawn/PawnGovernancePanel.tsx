@@ -1,12 +1,14 @@
 'use client';
 import DateTimeInput from '@/components/DateTimeInput';
 import { useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import Api from '@/core/client/api/Api';
+import { showToast } from '@/shared/client/utils/toast';
 import type { PawnContract } from '@/shared/types/pawn';
 import EvidenceUploader, { type UploadedEvidence } from '../buyback/EvidenceUploader';
 import RefundRequest, { RefundHistory } from '../finance/RefundRequest';
 import { formatVND } from '@/shared/server/utils/utils';
-const money = (v = 0) => formatVND(v, 'vi');
+import { localInstant } from '@/components/DateTimeInput/date-values';
 const titles: Record<string, string> = {
   verify_documents: 'Kiểm tra giấy tờ & quyền sở hữu',
   record_notice: 'Ghi nhận thông báo hợp lệ',
@@ -25,6 +27,9 @@ export default function PawnGovernancePanel({
   admin: boolean;
   onUpdated: () => void;
 }) {
+  const g = useTranslations('pawn.governance'),
+    locale = useLocale();
+  const money = (v = 0) => formatVND(v, locale);
   const [action, setAction] = useState(
       !row.disbursedAt
         ? 'verify_documents'
@@ -37,11 +42,13 @@ export default function PawnGovernancePanel({
     [files, setFiles] = useState<UploadedEvidence[]>([]),
     [busy, setBusy] = useState(false);
   const root = admin ? '/admin/pawn' : '/pawn',
-    legal = row.terms?.policy.legalMode === 'approved';
+    legal = row.terms?.policy.legalMode === 'approved',
+    open = ['active', 'DUE_GRACE', 'OVERDUE_REVIEW'].includes(row.status);
   const post = async (endpoint: string, data: Record<string, unknown>) => {
     setBusy(true);
     try {
       await Api.post(`${root}/${row.id}/${endpoint}`, { ...data, expectedVersion: row.version });
+      showToast.success(g('saved'));
       setFiles([]);
       onUpdated();
     } catch {
@@ -67,55 +74,100 @@ export default function PawnGovernancePanel({
         className={`rounded-xl border p-4 text-sm ${legal ? 'border-slate-200 bg-slate-50 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100' : 'border-amber-200 bg-amber-50 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100'}`}
       >
         <strong>
-          {legal
-            ? row.terms?.policy.approvalType?.startsWith('owner_')
-              ? 'Cầm cố thực tế · chính sách vận hành chủ shop đã duyệt'
-              : 'Hồ sơ áp dụng chính sách đã ghi nhận phê duyệt'
-            : 'Hồ sơ chưa đủ điều kiện giải ngân'}
+          {!admin
+            ? !row.terms
+              ? g('awaitingTerms')
+              : legal || row.disbursedAt
+                ? g('termsTitle')
+                : g('notDisbursable')
+            : legal
+              ? row.terms?.policy.approvalType?.startsWith('owner_')
+                ? 'Cầm cố thực tế · chính sách vận hành chủ shop đã duyệt'
+                : 'Hồ sơ áp dụng chính sách đã ghi nhận phê duyệt'
+              : row.disbursedAt
+                ? 'Đã giải ngân theo điều khoản khách đã chấp nhận'
+                : 'Hồ sơ chưa đủ điều kiện giải ngân'}
         </strong>
         <p className="mt-1">
-          C50 = 50% giá S đúng SKU đã duyệt.{' '}
-          {row.terms?.policy.dailyRateBasisPoints === 0
-            ? 'Lãi suất 0%, không phí ẩn theo chính sách hiện tại.'
-            : row.terms?.policy.calculation === 'compound_0_3_v2'
-              ? 'Lãi kép 0,3%/ngày; tổng lãi tối đa bằng gốc ban đầu.'
-              : 'Lãi và kỳ hạn áp dụng đúng điều khoản đã chấp thuận trong hồ sơ.'}{' '}
-          Kiểm giấy tờ và quyền sở hữu trước khi quyết định.
+          {admin && 'C50 = 50% giá S đúng SKU đã duyệt. '}
+          {!admin && !row.terms
+            ? g('awaitingTermsBody')
+            : row.terms?.policy.dailyRateBasisPoints === 0
+              ? g('zeroRate')
+              : row.terms?.policy.calculation === 'compound_0_3_v2'
+                ? g('compound')
+                : g('asAccepted')}
+          {admin && ' Kiểm giấy tờ và quyền sở hữu trước khi quyết định.'}
         </p>
-        {row.governance?.disputed && (
-          <p className="mt-2 font-bold text-red-700">Đang tranh chấp · khóa xử lý tài sản, nhập kho và đăng bán.</p>
-        )}
+        {row.governance?.disputed && <p className="mt-2 font-bold text-red-700">{g('disputed')}</p>}
       </div>
       {row.disbursedAt && (
+        // A returned or disposed contract owes nothing, so its principal and interest lines are left out.
         <dl className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 p-4 text-sm">
           {[
-            ['Gốc còn lại', row.estimate.principalOutstandingVnd ?? row.terms?.principalVnd],
-            ['Lãi còn lại', row.estimate.interestOutstandingVnd ?? row.estimate.interestVnd],
-            ['Credit trả trước còn lại', row.estimate.availableCreditVnd],
-            ['Credit dư cần đối soát', row.estimate.surplusCreditVnd],
-          ].map(([label, value]) => (
-            <div key={String(label)}>
-              <dt className="mu-note">{label}</dt>
-              <dd className="mt-1 font-bold">{money(Number(value || 0))}</dd>
-            </div>
-          ))}
+            [g('principalLeft'), row.estimate.principalOutstandingVnd ?? row.terms?.principalVnd],
+            [g('interestLeft'), row.estimate.interestOutstandingVnd ?? row.estimate.interestVnd],
+            [g(admin ? 'creditLeft' : 'customerCreditLeft'), row.estimate.availableCreditVnd],
+            [g(admin ? 'surplusCredit' : 'customerSurplus'), row.estimate.surplusCreditVnd],
+          ]
+            // Customers see a prepaid line only when they have prepaid, and the surplus only once the contract is paid off.
+            .filter(([, value], index) =>
+              index < 2 ? open : admin || (Number(value || 0) > 0 && (index === 2 || Boolean(row.paidAt))),
+            )
+            .map(([label, value]) => (
+              <div key={String(label)}>
+                <dt className="mu-note">{label}</dt>
+                <dd className="mt-1 font-bold">{money(Number(value || 0))}</dd>
+              </div>
+            ))}
         </dl>
       )}
       {row.extensionRequest && (
         <div className="space-y-2 rounded-xl border border-slate-200 p-4 text-sm">
-          <h3 className="font-bold">Dự kiến gia hạn</h3>
+          <h3 className="font-bold">{g('extensionTitle')}</h3>
           <p>
-            Credit cần xác nhận: <b>{money(row.extensionRequest.creditDueVnd)}</b>
+            {g(admin ? 'creditDue' : 'customerCreditDue')} <b>{money(row.extensionRequest.creditDueVnd)}</b>
           </p>
+          {admin && (row.extensionRequest.creditDueVnd || 0) > 0 && (
+            <p>
+              {g('adminCreditReceived', {
+                received: money(row.extensionRequest.creditReceivedVnd || 0),
+                due: money(row.extensionRequest.creditDueVnd),
+              })}
+            </p>
+          )}
+          {!admin &&
+            (row.extensionRequest.creditReceivedVnd || 0) >= (row.extensionRequest.creditDueVnd || 0) &&
+            (row.extensionRequest.creditDueVnd || 0) > 0 && (
+              <p>{g('creditReceived', { amount: money(row.extensionRequest.creditReceivedVnd) })}</p>
+            )}
+          {!admin && (row.extensionRequest.creditReceivedVnd || 0) < (row.extensionRequest.creditDueVnd || 0) && (
+            <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-900">
+              <p>
+                {g('customerPay', {
+                  amount: money(row.extensionRequest.creditDueVnd),
+                  memo: `CC${row.id} GIA HAN`,
+                })}
+              </p>
+              <p className="mt-1">
+                {row.redeemTransfer?.account
+                  ? `${row.redeemTransfer.account.bankName} · ${row.redeemTransfer.account.accountNumber} · ${row.redeemTransfer.account.accountHolder}`
+                  : g('customerAccountPending')}
+              </p>
+            </div>
+          )}
           <p>
-            Gốc + lãi trước credit: <b>{money(row.extensionRequest.projectedDebtVnd)}</b> / trần{' '}
+            {g('projected')} <b>{money(row.extensionRequest.projectedDebtVnd)}</b> / {g('ceiling')}{' '}
             <b>{money(row.extensionRequest.ceilingVnd)}</b>
           </p>
-          <p className="mu-note">Credit không nhập vào gốc; chỉ dùng để khấu trừ khi xác nhận thanh toán chuộc.</p>
+          {admin && <p className="mu-note">{g('creditNote')}</p>}
+          {admin && (row.extensionRequest.creditDueVnd || 0) > 0 && (
+            <p className="mu-note">{g('adminMemo', { memo: `CC${row.id} GIA HAN` })}</p>
+          )}
           {admin &&
             legal &&
             ['active', 'DUE_GRACE'].includes(row.status) &&
-            (row.extensionRequest.creditDueVnd || 0) > 0 && (
+            (row.extensionRequest.creditReceivedVnd || 0) < (row.extensionRequest.creditDueVnd || 0) && (
               <form
                 className="grid gap-3"
                 onSubmit={(e) => {
@@ -132,7 +184,7 @@ export default function PawnGovernancePanel({
                   Credit đã thực nhận (VND)
                   <input
                     name="amountVnd"
-                    type="number"
+                    type="number" inputMode="numeric"
                     step="1"
                     min="1"
                     max={row.extensionRequest.creditDueVnd}
@@ -195,6 +247,13 @@ export default function PawnGovernancePanel({
                 'ownershipTransferVerified',
               ])
                 data[key] = f.has(key);
+              // Notice times are entered in the admin's own time; send them as instants, not bare clock times.
+              for (const key of ['servedAt', 'eligibleAt']) {
+                const value = f.get(key);
+                if (typeof value !== 'string' || !value) continue;
+                const [day, time] = value.split('T');
+                data[key] = localInstant(day, time) || value;
+              }
               void post('actions', data);
             }}
           >
@@ -271,7 +330,7 @@ export default function PawnGovernancePanel({
         </details>
       ) : (
         <details className="rounded-xl border border-slate-200 p-4">
-          <summary className="cursor-pointer font-semibold">Yêu cầu hỗ trợ / tranh chấp</summary>
+          <summary className="cursor-pointer font-semibold">{g('supportTitle')}</summary>
           <form
             className="mt-3 space-y-3"
             onSubmit={(e) => {
@@ -280,11 +339,11 @@ export default function PawnGovernancePanel({
             }}
           >
             <label className="mu-field">
-              Nội dung
+              {g('supportDetails')}
               <textarea name="details" required maxLength={1000} />
             </label>
             <button className="mu-button" disabled={busy}>
-              Gửi yêu cầu kiểm tra
+              {g('supportSubmit')}
             </button>
           </form>
         </details>

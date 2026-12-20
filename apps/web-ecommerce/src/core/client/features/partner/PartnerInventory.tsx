@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Api from '@/core/client/api/Api';
 import Link from '@/i18n/navigation';
 import ProductImage from '@/components/ProductImage';
+import { showToast } from '@/shared/client/utils/toast';
 import PartnerGuarantee from './PartnerGuarantee';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import { ASSEMBLY_STATES } from '@/shared/gunpla';
@@ -18,6 +19,7 @@ export default function PartnerInventory({ admin = false }: { admin?: boolean })
   const t = useTranslations('partnerListings'),
     common = useTranslations('common'),
     shop = useTranslations('catalog'),
+    partnerStatus = useTranslations('partnerAdmin.statuses'),
     locale = useLocale();
   const { user } = useCurrentUser();
   const [rows, setRows] = useState<PartnerListingSummary[]>([]),
@@ -127,6 +129,7 @@ export default function PartnerInventory({ admin = false }: { admin?: boolean })
             : { ...body, requestKey: pending.current.key },
         )
       ).data as PartnerListing;
+      showToast.success(t(selected ? 'changesSaved' : 'draftSaved', { status: t(`statuses.${row.listingStatus}`) }));
       setSelected(row);
       setPhotos(row.photos);
       setCreating(false);
@@ -150,6 +153,7 @@ export default function PartnerInventory({ admin = false }: { admin?: boolean })
           descriptionVerified: data?.get('descriptionVerified') === 'on',
         })
       ).data as PartnerListing;
+      showToast.success(t('actionSaved', { status: t(`statuses.${row.listingStatus}`) }));
       setSelected(row);
       setPhotos(row.photos);
       await load();
@@ -224,6 +228,18 @@ export default function PartnerInventory({ admin = false }: { admin?: boolean })
             </p>
           )}
           {loaded && !admin && !eligible && <p className="mu-note mt-5">{t('verificationRequired')}</p>}
+          {/* The seller's reviewed limits, so a draft over them is caught before saving. */}
+          {loaded && eligible && profile.maxListings !== null && (
+            <p className="mu-note mt-5" role="note">
+              {count <= rows.length
+                ? t('limitsUsed', {
+                    used: rows.filter((row) => row.listingStatus !== 'hidden').length,
+                    count: profile.maxListings,
+                    value: money(profile.maxListingValueVnd || 0),
+                  })
+                : t('limits', { count: profile.maxListings, value: money(profile.maxListingValueVnd || 0) })}
+            </p>
+          )}
           <div className="partner-inventory-layout">
             <aside className="partner-inventory-queue" aria-label={t('inventory')}>
               <div className="partner-queue-heading">
@@ -251,6 +267,7 @@ export default function PartnerInventory({ admin = false }: { admin?: boolean })
                         </span>
                       </span>
                       <strong>{row.name}</strong>
+                      {admin && row.partnerName && <span className="partner-listing-seller">{row.partnerName}</span>}
                       <span className="partner-listing-price">
                         {money(row.price)} <span>· {t('quantity', { count: row.stock })}</span>
                       </span>
@@ -297,11 +314,45 @@ export default function PartnerInventory({ admin = false }: { admin?: boolean })
                   </p>
                   <h2 className="mu-heading mt-3 break-words text-2xl">{selected.name}</h2>
                   <p className="mu-note">{selected.sku}</p>
+                  {admin && selected.seller && (
+                    <p className="mu-note">
+                      {t('seller')}:{' '}
+                      {selected.seller.account ? (
+                        <Link href={`/admin/customers/${selected.seller.account.id}`} className="underline">
+                          {selected.seller.account.name}
+                        </Link>
+                      ) : (
+                        `#${selected.seller.partnerId}`
+                      )}{' '}
+                      · {partnerStatus(selected.seller.status)}
+                      {selected.seller.maxListingValueVnd
+                        ? ` · ${t('sellerValueLimit', { value: money(selected.seller.maxListingValueVnd) })}`
+                        : ''}
+                    </p>
+                  )}
                   <p className="mu-note">
                     {money(selected.price)} · {t('quantity', { count: selected.stock })} ·{' '}
                     {t('dispatch', { days: selected.dispatchDays })}
                   </p>
                   <p className="mu-note whitespace-pre-wrap">{selected.description}</p>
+                  {/* Put the shop's latest request where the seller looks first, not only in the history. */}
+                  {!admin &&
+                    ['rejected', 'hidden'].includes(selected.listingStatus) &&
+                    (() => {
+                      // Only the step that put the listing where it is now counts: a later hide by the seller, or a
+                      // hide when the seller account was suspended, must not bring back an older note from the shop.
+                      const last = [...selected.events].reverse().find((event) => event.action !== 'edited');
+                      const reason =
+                        last && ['reject', 'hide'].includes(last.action) && typeof last.details.reason === 'string'
+                          ? last.details.reason
+                          : '';
+                      return reason ? (
+                        <div className="rounded border border-amber-400/60 bg-amber-50 p-3 text-amber-900" role="note">
+                          <p className="text-sm font-semibold">{t(last?.action === 'hide' ? 'shopHideNote' : 'shopNote')}</p>
+                          <p className="mt-1 break-words">{reason}</p>
+                        </div>
+                      ) : null;
+                    })()}
                   <p className="mu-note">{t('reviewGate')}</p>
                   <dl className="mt-4 grid gap-3 sm:grid-cols-2">
                     {(['modelCode', 'scale', 'boxCondition'] as const).map((key) => (
@@ -320,7 +371,7 @@ export default function PartnerInventory({ admin = false }: { admin?: boolean })
                     </div>
                     {(['includedAccessories', 'defects'] as const).map((key) => (
                       <div key={key}>
-                        <dt className="text-sm font-semibold">{t(`fields.${key}`)}</dt>
+                        <dt className="text-sm font-semibold">{t(`display.${key}`)}</dt>
                         <dd className="mu-note whitespace-pre-wrap">{selected[key].join('\n') || t('noneDeclared')}</dd>
                       </div>
                     ))}
@@ -421,6 +472,7 @@ export default function PartnerInventory({ admin = false }: { admin?: boolean })
                         <input
                           name={key}
                           type="number"
+                          inputMode="numeric"
                           step="1"
                           min="1"
                           max={key === 'dispatchDays' ? 30 : key === 'stock' ? 100000 : 2147483647}
@@ -430,6 +482,9 @@ export default function PartnerInventory({ admin = false }: { admin?: boolean })
                       </label>
                     ))}
                   </div>
+                  {profile?.maxListingValueVnd ? (
+                    <p className="mu-note">{t('valueLimit', { value: money(profile.maxListingValueVnd) })}</p>
+                  ) : null}
                   {(['description', 'includedAccessories', 'defects'] as const).map((key) => (
                     <label key={key} className="mu-field">
                       {t(`fields.${key}`)}
@@ -470,7 +525,7 @@ export default function PartnerInventory({ admin = false }: { admin?: boolean })
                         </a>
                         <button
                           type="button"
-                          className="underline"
+                          className="underline max-[640px]:min-h-11 max-[640px]:px-2"
                           disabled={busy}
                           onClick={() => setPhotos((current) => current.filter((row) => row.id !== photo.id))}
                         >

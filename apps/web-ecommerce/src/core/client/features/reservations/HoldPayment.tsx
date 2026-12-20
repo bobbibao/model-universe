@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
+import { useLocale, useTranslations } from 'next-intl';
 import Api from '@/core/client/api/Api';
 import type { Reservation } from '@/shared/types/reservation';
 import { formatVND } from '@/shared/server/utils/utils';
@@ -14,6 +15,8 @@ interface Link {
   expiresAt: string;
 }
 export default function HoldPayment({ row, onUpdated }: { row: Reservation; onUpdated: () => void }) {
+  const t = useTranslations('reservation.holdPayment'),
+    locale = useLocale();
   const [link, setLink] = useState<Link | null>(null),
     [busy, setBusy] = useState(false);
   const remaining = row.totalVnd - row.paidVnd;
@@ -29,25 +32,46 @@ export default function HoldPayment({ row, onUpdated }: { row: Reservation; onUp
     return null;
   return (
     <section className="space-y-3 rounded-xl border border-slate-200 p-4">
-      <h3 className="font-bold">Chuyển cọc giữ hàng</h3>
+      <h3 className="font-bold">{t(row.onlinePayment === false ? 'manualTitle' : 'title')}</h3>
       <p className="mu-note">
-        Tối thiểu {formatVND(row.minimumInitialVnd, 'vi')} để kích hoạt. Ảnh giao dịch và trang chuyển hướng không xác
-        nhận tiền; nếu hết hàng, khoản nhận vào đối soát.
+        {row.paidVnd >= row.minimumInitialVnd
+          ? t('topUp')
+          : t('minimum', { amount: formatVND(row.minimumInitialVnd, locale) })}
       </p>
-      {link ? (
+      {row.onlinePayment === false ? (
+        <div className="space-y-1 text-sm">
+          <p>
+            {t('manualAmount', {
+              amount: formatVND(Math.min(remaining, Math.max(1, nextTarget - row.paidVnd)), locale),
+            })}
+          </p>
+          {row.transfer && (
+            <p>
+              {t('manualMemo')}: <b>{row.transfer.memo}</b>
+            </p>
+          )}
+          {row.transfer?.account ? (
+            <p>
+              {row.transfer.account.bankName} · {row.transfer.account.accountNumber} ·{' '}
+              {row.transfer.account.accountHolder}
+            </p>
+          ) : (
+            <p className="mu-note">{t('manualAccountPending')}</p>
+          )}
+          <p className="mu-note">{t(row.paidVnd >= row.minimumInitialVnd ? 'manualNoteHolding' : 'manualNote')}</p>
+        </div>
+      ) : link ? (
         <div className="space-y-3">
-          <strong>{formatVND(link.amountVnd, 'vi')}</strong>
-          {link.qrCode && <QRCodeSVG value={link.qrCode} size={176} title="QR cọc giữ hàng" />}
+          <strong>{formatVND(link.amountVnd, locale)}</strong>
+          {link.qrCode && <QRCodeSVG value={link.qrCode} size={176} title={t('qrTitle')} />}
           <p className="text-sm">
             {link.accountName} · {link.accountNumber}
             <br />
-            Nội dung: {link.description}
+            {t('memo', { memo: link.description })}
           </p>
-          <p className="mu-note">
-            QR có hạn đến {new Date(link.expiresAt).toLocaleString('vi-VN')}. Giữ nguyên số tiền và nội dung.
-          </p>
+          <p className="mu-note">{t('qrExpires', { date: new Date(link.expiresAt).toLocaleString(locale) })}</p>
           <a href={link.checkoutUrl} target="_blank" rel="noreferrer" className="underline">
-            Mở trang thanh toán
+            {t('openCheckout')}
           </a>
         </div>
       ) : (
@@ -62,7 +86,7 @@ export default function HoldPayment({ row, onUpdated }: { row: Reservation; onUp
                 (
                   await Api.post(`/reservations/${row.id}/payment-link`, {
                     amountVnd: Number(f.get('amountVnd')),
-                    locale: 'vi',
+                    locale,
                   })
                 ).data,
               );
@@ -73,11 +97,13 @@ export default function HoldPayment({ row, onUpdated }: { row: Reservation; onUp
             }
           }}
         >
-          <label className="mu-field flex-1">
-            Số tiền chuyển (VND)
+          {/* Grows from 12rem, so on a phone the button wraps below instead of squeezing the amount to a few digits. */}
+          <label className="mu-field min-w-0 flex-[1_1_12rem]">
+            {t('amount')}
             <input
               name="amountVnd"
               type="number"
+              inputMode="numeric"
               min="1"
               max={remaining}
               step="1"
@@ -86,27 +112,29 @@ export default function HoldPayment({ row, onUpdated }: { row: Reservation; onUp
             />
           </label>
           <button className="mu-button" disabled={busy}>
-            Tạo QR thanh toán
+            {t('createQr')}
           </button>
         </form>
       )}
-      <button
-        className="text-sm font-semibold underline"
-        disabled={busy}
-        onClick={async () => {
-          setBusy(true);
-          try {
-            await Api.post(`/reservations/${row.id}/sync-payment`, {});
-            onUpdated();
-          } catch {
-            /* The shared API displays the verified server error. */
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        Kiểm tra tiền đã nhận
-      </button>
+      {row.onlinePayment !== false && (
+        <button
+          className="text-sm font-semibold underline max-[640px]:min-h-11"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              await Api.post(`/reservations/${row.id}/sync-payment`, {});
+              onUpdated();
+            } catch {
+              /* The shared API displays the verified server error. */
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          {t('sync')}
+        </button>
+      )}
     </section>
   );
 }

@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import Api from '@/core/client/api/Api';
+import Link from '@/i18n/navigation';
+import { showToast } from '@/shared/client/utils/toast';
 import type { PartnerListing } from '@/shared/types/partner';
+import { masked } from './maskAccount';
 
 interface Guarantee {
   id: number;
@@ -35,6 +38,12 @@ interface GuaranteeDetail {
   } | null;
   policyRequired: boolean;
   guarantees: Guarantee[];
+  transfer: {
+    guaranteeId: number;
+    amountVnd: number;
+    memo: string;
+    account: { bankName: string; accountNumber: string; accountHolder: string } | null;
+  } | null;
 }
 
 export default function PartnerGuarantee({
@@ -75,6 +84,7 @@ export default function PartnerGuarantee({
     setBusy(true);
     try {
       setDetail((await Api.post(prefix, body)).data);
+      showToast.success(t(body.action === 'accept' ? 'accepted' : body.action === 'cancel' ? 'withdrawn' : 'saved'));
     } catch {
       /* Keep accepted terms visible; refresh resolves uncertain bank confirmations. */
     } finally {
@@ -89,7 +99,7 @@ export default function PartnerGuarantee({
           {common('refresh')}
         </button>
       </div>
-      <p className="mu-note">{t('intro')}</p>
+      <p className="mu-note">{t(admin ? 'introAdmin' : 'intro')}</p>
       {failed ? (
         <button className="mu-button-secondary" onClick={() => void load()}>
           {common('refresh')}
@@ -100,7 +110,16 @@ export default function PartnerGuarantee({
         <>
           {detail.policyRequired && (
             <p role="status" className="mu-note">
-              {t('policyPending')}
+              {admin ? (
+                <>
+                  {t('policyPendingAdmin')}{' '}
+                  <Link href="/admin/commerce/policies" className="underline">
+                    {t('openPolicies')}
+                  </Link>
+                </>
+              ) : (
+                t('policyPending')
+              )}
             </p>
           )}
           {!admin && !active && detail.quote && listing.listingStatus === 'approved' && (
@@ -142,7 +161,9 @@ export default function PartnerGuarantee({
               </button>
             </form>
           )}
-          {detail.guarantees.length === 0 && !detail.quote && <p className="mu-note">{t('empty')}</p>}
+          {detail.guarantees.length === 0 && !detail.quote && !detail.policyRequired && (
+            <p className="mu-note">{t('empty')}</p>
+          )}
           {detail.guarantees.map((row) => (
             <section key={row.id} className="space-y-3 border-t border-store-muted/20 pt-4">
               <h3 className="font-semibold">{t('record', { id: row.id, version: row.listingVersion })}</h3>
@@ -154,9 +175,27 @@ export default function PartnerGuarantee({
                 {t(`rounding.${row.terms.settings.guaranteeRounding}`)}
               </p>
               <p className="mu-note break-words">
-                {t('bank')}: {row.terms.bank.bankName} · {row.terms.bank.bankAccount} · {row.terms.bank.accountHolder}
+                {t('bank')}: {row.terms.bank.bankName} · {admin ? row.terms.bank.bankAccount : masked(row.terms.bank.bankAccount)} · {row.terms.bank.accountHolder}
               </p>
               {row.cancelled && <p role="status">{t('cancelled')}</p>}
+              {detail.transfer?.guaranteeId === row.id && (
+                <div className="space-y-1 rounded border border-store-muted/30 p-3">
+                  <p className="font-semibold">{admin ? t('awaitingTransferAdmin') : t('awaitingTransfer')}</p>
+                  <p className="mu-note">
+                    {t('transferAmount')}: <strong>{money(detail.transfer.amountVnd)}</strong> · {t('transferMemo')}:{' '}
+                    <strong>{detail.transfer.memo}</strong>
+                  </p>
+                  {!admin &&
+                    (detail.transfer.account ? (
+                      <p className="mu-note">
+                        {detail.transfer.account.bankName} · {detail.transfer.account.accountNumber} ·{' '}
+                        {detail.transfer.account.accountHolder}
+                      </p>
+                    ) : (
+                      <p className="mu-note">{t('accountPending')}</p>
+                    ))}
+                </div>
+              )}
               {!admin && !row.cancelled && row.payments.length === 0 && (
                 <button
                   className="mu-button-secondary"
@@ -166,56 +205,72 @@ export default function PartnerGuarantee({
                   {t('cancel')}
                 </button>
               )}
-              {!row.cancelled && admin && !row.payments.some((payment) => payment.kind === 'refund') && (
-                <form
-                  className="space-y-4"
-                  aria-label={t('transferForm')}
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    const data = new FormData(event.currentTarget);
-                    void submit({
-                      guaranteeId: row.id,
-                      kind: row.payments.length ? 'refund' : 'receipt',
-                      amountVnd: Number(data.get('amountVnd')),
-                      externalReference: data.get('externalReference'),
-                      reason: data.get('reason'),
-                      moneyVerified: data.get('moneyVerified') === 'on',
-                      bankVerified: data.get('bankVerified') === 'on',
-                    });
-                  }}
-                >
-                  <p className="font-semibold">{row.payments.length ? t('confirmRefund') : t('confirmReceipt')}</p>
-                  {row.payments.length > 0 && <p className="mu-note">{t('unusedRefundOnly')}</p>}
-                  <label className="mu-field">
-                    {t('amount')}
-                    <input name="amountVnd" type="number" min="1" step="1" required defaultValue={row.requiredVnd} />
-                  </label>
-                  <label className="mu-field">
-                    {t('reference')}
-                    <input name="externalReference" required minLength={8} maxLength={128} autoComplete="off" />
-                  </label>
-                  <label className="mu-field">
-                    {t('reason')}
-                    <textarea name="reason" required maxLength={1000} />
-                  </label>
-                  <label className="flex gap-3">
-                    <input name="moneyVerified" type="checkbox" required />
-                    {t('moneyVerified')}
-                  </label>
-                  {row.payments.length > 0 && (
-                    <label className="flex gap-3">
-                      <input name="bankVerified" type="checkbox" required />
-                      {t('bankVerified')}
-                    </label>
-                  )}
-                  <button
-                    className="mu-button"
-                    disabled={busy || (row.payments.length > 0 && listing.listingStatus !== 'hidden')}
+              {!row.cancelled &&
+                admin &&
+                row.payments.length > 0 &&
+                !row.payments.some((payment) => payment.kind === 'refund') &&
+                listing.listingStatus !== 'hidden' && <p className="mu-note">{t('refundAfterHide')}</p>}
+              {!row.cancelled &&
+                admin &&
+                !row.payments.some((payment) => payment.kind === 'refund') &&
+                (row.payments.length === 0 || listing.listingStatus === 'hidden') && (
+                  <form
+                    className="space-y-4"
+                    aria-label={t('transferForm')}
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      const data = new FormData(event.currentTarget);
+                      void submit({
+                        guaranteeId: row.id,
+                        kind: row.payments.length ? 'refund' : 'receipt',
+                        amountVnd: Number(data.get('amountVnd')),
+                        externalReference: data.get('externalReference'),
+                        reason: data.get('reason'),
+                        moneyVerified: data.get('moneyVerified') === 'on',
+                        bankVerified: data.get('bankVerified') === 'on',
+                      });
+                    }}
                   >
-                    {common('submit')}
-                  </button>
-                </form>
-              )}
+                    <p className="font-semibold">{row.payments.length ? t('confirmRefund') : t('confirmReceipt')}</p>
+                    {row.payments.length > 0 && <p className="mu-note">{t('unusedRefundOnly')}</p>}
+                    <label className="mu-field">
+                      {t('amount')}
+                      <input
+                        name="amountVnd"
+                        type="number"
+                        inputMode="numeric"
+                        min="1"
+                        step="1"
+                        required
+                        defaultValue={row.requiredVnd}
+                      />
+                    </label>
+                    <label className="mu-field">
+                      {t('reference')}
+                      <input name="externalReference" required minLength={8} maxLength={128} autoComplete="off" />
+                    </label>
+                    <label className="mu-field">
+                      {t('reason')}
+                      <textarea name="reason" required maxLength={1000} />
+                    </label>
+                    <label className="flex gap-3">
+                      <input name="moneyVerified" type="checkbox" required />
+                      {t('moneyVerified')}
+                    </label>
+                    {row.payments.length > 0 && (
+                      <label className="flex gap-3">
+                        <input name="bankVerified" type="checkbox" required />
+                        {t('bankVerified')}
+                      </label>
+                    )}
+                    <button
+                      className="mu-button"
+                      disabled={busy || (row.payments.length > 0 && listing.listingStatus !== 'hidden')}
+                    >
+                      {common('submit')}
+                    </button>
+                  </form>
+                )}
               {row.payments.map((payment) => (
                 <div key={payment.id} className="mu-note border-l border-store-muted/30 pl-3">
                   <strong>

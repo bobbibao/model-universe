@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from '@/i18n/navigation';
 import Api from '@/core/client/api/Api';
+import { showToast } from '@/shared/client/utils/toast';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import { COLLECTIBLE_ASSET_FIELDS as ASSET_FIELDS } from './ConditionFields';
 import ServiceBasket from './ServiceBasket';
@@ -22,6 +23,9 @@ import AdminIcon from '@/components/Admin/AdminIcon';
 
 // The buyback page (`sell`) and the trade page (`trade`) share the buyback request; a customer sees on each page only
 // its own requests (a trade request carries the shop item), an admin sees them all.
+const ADMIN_STATUS_WORDING = new Set(['awaiting_item', 'awaiting_acceptance']);
+const tradeSide = (difference: number) => (difference > 0 ? 'customerPays' : difference < 0 ? 'shopPays' : 'even');
+
 export default function BuybackWorkspace({
   admin = false,
   mode = 'sell',
@@ -32,7 +36,6 @@ export default function BuybackWorkspace({
   const t = useTranslations('buyback'),
     common = useTranslations('common'),
     catalog = useTranslations('catalog'),
-    experience = useTranslations('experience'),
     locale = useLocale();
   const { user } = useCurrentUser();
   const [rows, setRows] = useState<BuybackRequest[]>([]),
@@ -42,7 +45,20 @@ export default function BuybackWorkspace({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTab, setSelectedTab] = useState<ServiceFilterTab>('all');
   const root = admin ? '/admin/buyback' : '/buyback';
-  const chosenModel = Number(useSearchParams().get('mau')) || null;
+  // Two statuses are worded to the customer ("Chờ mô hình của bạn"); staff see their own wording for them.
+  // A finished trade is settled both ways, so "paid, ownership transferred" would misread who paid; it gets its own word.
+  // An accepted trade waits on whoever owes the difference, not on a "payout".
+  const statusLabel = (status: string, request?: Pick<BuybackRequest, 'tradeQuote'>) =>
+    request?.tradeQuote && status === 'completed'
+      ? t('tradeCompleted')
+      : request?.tradeQuote && status === 'awaiting_payout' && request.tradeQuote.differenceVnd !== null
+        ? t(`${admin ? 'tradeAwaitingAdmin' : 'tradeAwaiting'}.${tradeSide(request.tradeQuote.differenceVnd)}`)
+        : t(admin && ADMIN_STATUS_WORDING.has(status) ? `statusAdmin.${status}` : `status.${status}`);
+  const searchParams = useSearchParams();
+  const chosenModel = Number(searchParams.get('mau')) || null;
+  // "Xem chi tiết" in the service history links here with ?yeucau=<id>: open that request once it is in the list.
+  const linkedRequest = Number(searchParams.get('yeucau')) || null;
+  const [linkedOpened, setLinkedOpened] = useState(false);
   const [activeViewTab, setActiveViewTab] = useState<'requests' | 'new_request'>(
     chosenModel ? 'new_request' : 'requests',
   );
@@ -79,14 +95,25 @@ export default function BuybackWorkspace({
       setBusy(false);
     }
   };
+  useEffect(() => {
+    if (linkedOpened || !linkedRequest || !rows.some((row) => row.id === linkedRequest)) return;
+    setLinkedOpened(true);
+    setActiveViewTab('requests');
+    Api.get(`${root}/${linkedRequest}`)
+      .then((response) => setSelected(response.data))
+      .catch(() => setFailed(true));
+  }, [linkedOpened, linkedRequest, rows, root]);
 
   const post = async (endpoint: string, data: Record<string, unknown>) => {
     if (!selected) return;
     setBusy(true);
     try {
-      setSelected(
-        (await Api.post(`${root}/${selected.id}/${endpoint}`, { ...data, expectedVersion: selected.version })).data,
-      );
+      const next: BuybackRequest = (
+        await Api.post(`${root}/${selected.id}/${endpoint}`, { ...data, expectedVersion: selected.version })
+      ).data;
+      setSelected(next);
+      // The page changes in place (often below the fold on a phone): say that it went through and where it stands now.
+      showToast.success(t('updated', { status: statusLabel(next.status, next) }));
       await load();
     } catch {
       await open(selected.id);
@@ -230,17 +257,17 @@ export default function BuybackWorkspace({
           {/* User Service Navigation Tabs to eliminate vertical scrolling */}
           {!admin && (
             <div className="my-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 dark:border-strokedark">
-              <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-meta-4">
+              <div className="inline-flex rounded-xl bg-slate-100 p-1 max-[640px]:flex max-[640px]:w-full dark:bg-meta-4">
                 <button
                   type="button"
                   onClick={() => setActiveViewTab('requests')}
-                  className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${
+                  className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all max-[640px]:min-h-11 max-[640px]:flex-1 max-[640px]:justify-center ${
                     activeViewTab === 'requests'
                       ? 'bg-white text-slate-900 shadow-xs dark:bg-boxdark dark:text-white'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
-                  <span>{t('yourRequests')}</span>
+                  <span>{t('list.yourRequests')}</span>
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
                       activeViewTab === 'requests'
@@ -255,13 +282,13 @@ export default function BuybackWorkspace({
                 <button
                   type="button"
                   onClick={() => setActiveViewTab('new_request')}
-                  className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${
+                  className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all max-[640px]:min-h-11 max-[640px]:flex-1 max-[640px]:justify-center ${
                     activeViewTab === 'new_request'
                       ? 'bg-white text-slate-900 shadow-xs dark:bg-boxdark dark:text-white'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
-                  <span>{t(mode === 'trade' ? 'newTradeTab' : 'newBuybackTab')}</span>
+                  <span>{t(mode === 'trade' ? 'list.newTrade' : 'list.newBuyback')}</span>
                 </button>
               </div>
 
@@ -269,17 +296,17 @@ export default function BuybackWorkspace({
                 <button
                   type="button"
                   onClick={() => setActiveViewTab('new_request')}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-slate-900 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-slate-900 transition-colors max-[640px]:min-h-11"
                 >
-                  <span>{t('sendAnother')}</span>
+                  <span>{t('list.newShort')}</span>
                 </button>
               ) : rows.length > 0 ? (
                 <button
                   type="button"
                   onClick={() => setActiveViewTab('requests')}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 hover:underline dark:text-slate-400"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 hover:underline dark:text-slate-400 max-[640px]:min-h-11"
                 >
-                  <span>{t('seeSent', { count: rows.length })}</span>
+                  <span>{t('list.backToRequests', { count: rows.length })}</span>
                 </button>
               ) : null}
             </div>
@@ -331,22 +358,24 @@ export default function BuybackWorkspace({
                     {t(mode === 'trade' && !admin ? 'tradeEmpty' : 'empty')}
                   </h3>
                   {!admin && (
-                    <p className="mx-auto mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">{t('emptyHint')}</p>
+                    <p className="mx-auto mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">
+                      {t('list.emptyHint')}
+                    </p>
                   )}
                   {!admin && (
                     <button
                       type="button"
                       onClick={() => setActiveViewTab('new_request')}
-                      className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-slate-900"
+                      className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-slate-900 max-[640px]:min-h-11"
                     >
-                      <span>{t('sendFirst')}</span>
+                      <span>{t('list.sendFirst')}</span>
                     </button>
                   )}
                 </div>
               )}
 
               {rows.length > 0 && (
-                <div className="mt-4 grid items-start gap-6 lg:grid-cols-[minmax(330px,380px)_minmax(0,1fr)]">
+                <div className="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(330px,380px)_minmax(0,1fr)]">
                   {/* Left Column: History & Search Toolbar + Requests List */}
                   <div className="space-y-3 lg:sticky lg:top-24">
                     <ServiceHistoryToolbar
@@ -355,7 +384,7 @@ export default function BuybackWorkspace({
                       selectedTab={selectedTab}
                       onSelectTab={setSelectedTab}
                       counts={counts}
-                      actionLabel={admin ? 'Cần shop xử lý' : 'Cần bạn xử lý'}
+                      actionLabel={t(admin ? 'list.actionShop' : 'list.actionYou')}
                     />
 
                     {filteredRows.length === 0 ? (
@@ -363,15 +392,15 @@ export default function BuybackWorkspace({
                         <div className="flex justify-center text-slate-300 dark:text-slate-600 mb-2">
                           <AdminIcon name="search" size={28} />
                         </div>
-                        <p className="font-semibold text-slate-700 dark:text-slate-300">Không tìm thấy yêu cầu nào</p>
-                        <p className="mt-1 text-slate-400">Thử tìm kiếm bằng từ khóa hoặc bộ lọc khác.</p>
+                        <p className="font-semibold text-slate-700 dark:text-slate-300">{t('list.noMatch')}</p>
+                        <p className="mt-1 text-slate-400">{t('list.noMatchHint')}</p>
                         {searchQuery && (
                           <button
                             type="button"
                             onClick={() => setSearchQuery('')}
-                            className="mt-3 inline-block rounded-md bg-slate-100 px-3 py-1 font-semibold text-slate-800 hover:bg-slate-200 dark:bg-meta-4 dark:text-slate-300"
+                            className="mt-3 inline-block rounded-md bg-slate-100 px-3 py-1 max-[640px]:inline-flex max-[640px]:min-h-11 max-[640px]:items-center font-semibold text-slate-800 hover:bg-slate-200 dark:bg-meta-4 dark:text-slate-300"
                           >
-                            Xóa bộ lọc tìm kiếm
+                            {t('list.clearFilter')}
                           </button>
                         )}
                       </div>
@@ -380,7 +409,7 @@ export default function BuybackWorkspace({
                         {/* Summary & Page Info */}
                         <div className="flex items-center justify-between px-1 text-[11px] font-semibold text-slate-400">
                           <span>
-                            {experience('showingRequests', {
+                            {t('list.showing', {
                               from: (currentPage - 1) * PAGE_SIZE + 1,
                               to: Math.min(currentPage * PAGE_SIZE, filteredRows.length),
                               total: filteredRows.length,
@@ -388,7 +417,7 @@ export default function BuybackWorkspace({
                           </span>
                           {totalPages > 1 && (
                             <span>
-                              {experience('pageOf', { page: currentPage, pages: totalPages })}
+                              {t('list.page', { page: currentPage, pages: totalPages })}
                             </span>
                           )}
                         </div>
@@ -423,10 +452,10 @@ export default function BuybackWorkspace({
                                       TM{row.id}
                                     </span>
                                     <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded dark:bg-meta-4 dark:text-slate-300">
-                                      {row.tradeProductId !== null ? 'Trade' : 'Thu mua'}
+                                      {t(row.tradeProductId !== null ? 'list.kindTrade' : 'list.kindBuyback')}
                                     </span>
                                   </div>
-                                  <ServiceStatusBadge status={row.status} label={t(`status.${row.status}`)} size="sm" />
+                                  <ServiceStatusBadge status={row.status} label={statusLabel(row.status, row)} size="sm" />
                                 </div>
 
                                 {/* Middle Row: Model Name (single line truncated) */}
@@ -442,14 +471,14 @@ export default function BuybackWorkspace({
                                   {offer ? (
                                     <div className="flex items-baseline gap-1 shrink-0 ml-2">
                                       <span className="text-[9px] font-medium text-slate-400">
-                                        {row.finalOffer ? 'Chốt:' : 'Báo:'}
+                                        {t(row.finalOffer ? 'list.finalShort' : 'list.quoteShort')}
                                       </span>
                                       <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono text-xs">
                                         {formatVND(offer.amountVnd, locale)}
                                       </span>
                                     </div>
                                   ) : (
-                                    <span className="italic text-[10px] text-slate-400 shrink-0">Chờ định giá</span>
+                                    <span className="italic text-[10px] text-slate-400 shrink-0">{t('list.awaitingQuote')}</span>
                                   )}
                                 </div>
                               </button>
@@ -459,16 +488,16 @@ export default function BuybackWorkspace({
 
                         {/* Compact Pagination Bar */}
                         {totalPages > 1 && (
-                          <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs dark:border-strokedark/50">
+                          <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs dark:border-strokedark/50 max-[640px]:gap-3 max-[640px]:[&>button]:min-h-11 max-[640px]:[&>button]:flex-1">
                             <button
                               type="button"
                               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                               disabled={currentPage === 1}
                               className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none dark:border-strokedark dark:bg-boxdark dark:text-slate-300 dark:hover:bg-meta-4"
                             >
-                              ← Trước
+                              {t('list.prev')}
                             </button>
-                            <div className="flex items-center gap-1">
+                            <div className="flex items-center gap-1 max-[640px]:hidden">
                               {Array.from({ length: totalPages }, (_, i) => i + 1)
                                 .filter((page) => page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1)
                                 .map((page, idx, arr) => {
@@ -497,7 +526,7 @@ export default function BuybackWorkspace({
                               disabled={currentPage === totalPages}
                               className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none dark:border-strokedark dark:bg-boxdark dark:text-slate-300 dark:hover:bg-meta-4"
                             >
-                              Sau →
+                              {t('list.next')}
                             </button>
                           </div>
                         )}
@@ -517,10 +546,10 @@ export default function BuybackWorkspace({
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
                         <span className="font-mono font-semibold text-slate-700 dark:text-slate-200">TM{selected.id}</span>
                         <span aria-hidden>·</span>
-                        <span>{selected.tradeProductId !== null ? 'Trade' : 'Thu mua'}</span>
+                        <span>{t(selected.tradeProductId !== null ? 'list.kindTrade' : 'list.kindBuyback')}</span>
                         <span aria-hidden>·</span>
                         <span>{new Date(selected.createdAt).toLocaleString(locale)}</span>
-                        <ServiceStatusBadge status={selected.status} label={t(`status.${selected.status}`)} size="sm" />
+                        <ServiceStatusBadge status={selected.status} label={statusLabel(selected.status, selected)} size="sm" />
                       </div>
                       <h2 className="mt-1.5 text-lg font-semibold text-slate-900 dark:text-white">
                         {selected.asset.name}
@@ -529,11 +558,27 @@ export default function BuybackWorkspace({
                         {[
                           selected.asset.modelCode,
                           selected.asset.version,
-                          selected.inboundReference ? `Vận đơn ${selected.inboundReference}` : null,
+                          selected.inboundReference ? t('list.tracking', { ref: selected.inboundReference }) : null,
                         ]
                           .filter(Boolean)
                           .join(' · ')}
                       </p>
+                      {admin && selected.customer && (
+                        <p className="mt-1 flex flex-wrap gap-x-2 text-xs text-slate-600 dark:text-slate-300">
+                          <span>Khách:</span>
+                          <Link className="font-semibold underline" href={`/admin/customers/${selected.customer.id}`}>
+                            {selected.customer.name}
+                          </Link>
+                          {selected.customer.phone && (
+                            <a className="underline" href={`tel:${selected.customer.phone}`}>
+                              {selected.customer.phone}
+                            </a>
+                          )}
+                          <a className="break-all underline" href={`mailto:${selected.customer.email}`}>
+                            {selected.customer.email}
+                          </a>
+                        </p>
+                      )}
                     </div>
                     {(() => {
                       const offer = selected.finalOffer || selected.preliminaryOffer;
@@ -541,7 +586,7 @@ export default function BuybackWorkspace({
                       return (
                         <div className="text-right">
                           <span className="block text-xs text-slate-500 dark:text-slate-400">
-                            {selected.finalOffer ? 'Giá chốt' : 'Giá sơ bộ'}
+                            {t(selected.finalOffer ? 'list.finalPrice' : 'list.firstPrice')}
                           </span>
                           <span className="font-mono text-xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
                             {formatVND(offer.amountVnd, locale)}
@@ -561,7 +606,25 @@ export default function BuybackWorkspace({
                   <section className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 dark:border-strokedark dark:bg-meta-4/20">
                     <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t('nextStep')}</h3>
                     <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                      {t(`next.${admin ? 'shop' : 'customer'}.${selected.status}`)}
+                      {(() => {
+                        const side = admin ? 'shop' : 'customer';
+                        // A trade settles the difference D (either way, or none) and hands over the shop's kit; the
+                        // buy-back wording ("the shop is paying you") would be wrong for it.
+                        const difference = selected.tradeQuote?.differenceVnd;
+                        if (
+                          selected.tradeQuote &&
+                          difference !== null &&
+                          difference !== undefined &&
+                          ['awaiting_acceptance', 'awaiting_payout'].includes(selected.status)
+                        ) {
+                          const way = difference > 0 ? 'customerPays' : difference < 0 ? 'shopPays' : 'even';
+                          return t(
+                            `nextTrade.${side}.${selected.status === 'awaiting_acceptance' ? 'awaiting_acceptance' : way}`,
+                            { amount: formatVND(Math.abs(difference), locale) },
+                          );
+                        }
+                        return t(`next.${side}.${selected.status}`);
+                      })()}
                     </p>
                     <div className="mt-4 space-y-5 empty:hidden">
                       <BuybackPricingSections
@@ -593,9 +656,15 @@ export default function BuybackWorkspace({
                               {t('accept')}
                             </button>
                           )}
+                          {/* The customer's own reason, worded to them, and a quieter button than "accept". */}
                           <form className="space-y-3" onSubmit={(event) => submitAction(event, 'reject')}>
-                            {detailsField}
-                            {button('reject')}
+                            <label className="mu-field">
+                              {t('rejectReason')}
+                              <textarea name="details" required maxLength={1500} />
+                            </label>
+                            <button className="mu-button-secondary" disabled={busy}>
+                              {t('reject')}
+                            </button>
                           </form>
                         </div>
                       )}
@@ -621,15 +690,27 @@ export default function BuybackWorkspace({
                         </form>
                       )}
 
-                      {admin && selected.status === 'awaiting_payout' && (
+                      {admin && selected.status === 'awaiting_payout' && (() => {
+                        // A trade settles the difference D, which can flow either way, so the labels name who paid whom.
+                        const D = selected.tradeQuote?.differenceVnd;
+                        const way =
+                          selected.tradeQuote && D !== undefined && D !== null
+                            ? D > 0
+                              ? 'customerPays'
+                              : D < 0
+                                ? 'shopPays'
+                                : 'even'
+                            : null;
+                        const label = (key: string) => (way ? t(`tradeSettle.${way}.${key}`) : t(key));
+                        return (
                         <form className="space-y-4" onSubmit={(event) => submitAction(event, 'payout', 'payout')}>
                           <p className="mu-note">{t(selected.tradeQuote ? 'tradeSettlementNote' : 'payoutNote')}</p>
                           <div className="grid gap-4 sm:grid-cols-2">
                             <label className="mu-field">
-                              {t('amount')}
+                              {label('amount')}
                               <input
                                 name="amountVnd"
-                                type="number"
+                                type="number" inputMode="numeric"
                                 step="1"
                                 min={selected.tradeQuote ? 0 : 1}
                                 required
@@ -641,18 +722,21 @@ export default function BuybackWorkspace({
                               />
                             </label>
                             <label className="mu-field">
-                              {t('reference')}
+                              {label('reference')}
                               <input name="externalReference" minLength={8} maxLength={128} required />
                             </label>
                           </div>
                           {detailsField}
                           <label className="flex items-start gap-3 text-sm">
                             <input name="moneyVerified" type="checkbox" required />
-                            {t('moneyVerified')}
+                            {label('moneyVerified')}
                           </label>
-                          {button('pay')}
+                          <button className="mu-button" disabled={busy}>
+                            {label('pay')}
+                          </button>
                         </form>
-                      )}
+                        );
+                      })()}
 
                       {admin && selected.status === 'returning' && !selected.returnTerms?.accepted && (
                         <form className="space-y-4" onSubmit={(event) => submitAction(event, 'return_offer')}>
@@ -760,7 +844,13 @@ export default function BuybackWorkspace({
                         {selected.payout && (
                           <div className="grid gap-1 p-3 text-sm sm:grid-cols-[160px_1fr]">
                             <span className="text-slate-500 dark:text-slate-400">
-                              {t(selected.payout.direction === 'customer_pays' ? 'paidByCustomer' : 'paid')}
+                              {t(
+                                selected.payout.direction === 'customer_pays'
+                                  ? admin
+                                    ? 'paidByCustomer'
+                                    : 'paidByYou'
+                                  : 'paid',
+                              )}
                             </span>
                             <div>
                               <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-white">
@@ -782,7 +872,7 @@ export default function BuybackWorkspace({
                                 {t(selected.returnTerms.accepted ? 'returnAccepted' : 'returnPending')}
                               </p>
                               {selected.returnTerms.tracking && (
-                                <p className="mt-0.5 font-mono text-slate-500">Vận đơn {selected.returnTerms.tracking}</p>
+                                <p className="mt-0.5 font-mono text-slate-500">{t('list.tracking', { ref: selected.returnTerms.tracking })}</p>
                               )}
                             </div>
                           </div>
@@ -797,29 +887,29 @@ export default function BuybackWorkspace({
                     <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white [&::-webkit-details-marker]:hidden">
                       <span>{t('media')}</span>
                       <span className="ml-auto text-xs font-normal text-slate-500">
-                        {(selected.evidence?.length || 0) + (selected.inspectionEvidence?.length || 0)} tệp
+                        {t('list.files', { count: (selected.evidence?.length || 0) + (selected.inspectionEvidence?.length || 0) })}
                       </span>
                       <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" className="shrink-0 text-slate-400 transition-transform group-open:rotate-180"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
                     </summary>
                     <div className="space-y-4 border-t border-slate-100 p-4 dark:border-strokedark">
                       <ServiceMediaGallery
                         files={selected.evidence || []}
-                        title="Ảnh và video của khách"
-                        subtitle="Các góc, chi tiết, phụ kiện và tình trạng hộp"
-                        badge="Khách gửi"
-                        emptyMessage="Chưa có ảnh nào."
+                        title={t('list.customerMedia')}
+                        subtitle={t('list.customerMediaSub')}
+                        badge={t('list.customerMediaBadge')}
+                        emptyMessage={t('list.customerMediaEmpty')}
                       />
                       {selected.inspectionEvidence && selected.inspectionEvidence.length > 0 ? (
                         <ServiceMediaGallery
                           files={selected.inspectionEvidence}
-                          title="Video mở hộp và ảnh kiểm hàng"
-                          subtitle="Do shop quay khi nhận và kiểm tra mô hình"
-                          badge="Shop kiểm"
-                          emptyMessage="Shop chưa tải lên ảnh/video kiểm tra."
+                          title={t('list.shopMedia')}
+                          subtitle={t('list.shopMediaSub')}
+                          badge={t('list.shopMediaBadge')}
+                          emptyMessage={t('list.shopMediaEmpty')}
                         />
                       ) : (
                         <p className="text-xs text-slate-500">
-                          Video mở hộp và ảnh kiểm tra sẽ có sau khi shop nhận được mô hình.
+                          {t('list.shopMediaLater')}
                         </p>
                       )}
                     </div>
@@ -827,14 +917,14 @@ export default function BuybackWorkspace({
 
                   <details className="group rounded-xl border border-slate-200/90 dark:border-strokedark">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white [&::-webkit-details-marker]:hidden">
-                      <span>{t('declared')}</span>
+                      <span>{t(admin ? 'declared' : 'customerDeclared')}</span>
                       <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" className="shrink-0 text-slate-400 transition-transform group-open:rotate-180"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
                     </summary>
                     <dl className="grid gap-x-6 gap-y-2 border-t border-slate-100 p-4 text-sm sm:grid-cols-2 dark:border-strokedark">
                       {ASSET_FIELDS.filter((key) => key !== 'name').map((key) => (
                         <div key={key} className="flex items-start justify-between gap-3">
-                          <dt className="shrink-0 text-slate-500 dark:text-slate-400">{t(`asset.${key}`)}</dt>
-                          <dd className="break-words text-right text-slate-800 dark:text-slate-200">
+                          <dt className="max-w-[55%] text-slate-500 dark:text-slate-400">{t(`asset.${key}`)}</dt>
+                          <dd className="min-w-0 break-words text-right text-slate-800 dark:text-slate-200">
                             {key === 'assemblyState' ? catalog(selected.asset[key]) : selected.asset[key] || '—'}
                           </dd>
                         </div>
@@ -857,10 +947,10 @@ export default function BuybackWorkspace({
                     <AdminIcon name="orders" size={24} />
                   </div>
                   <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300">
-                    Chọn một yêu cầu để xem chi tiết
+                    {t('list.pickTitle')}
                   </h3>
                   <p className="mt-1 text-xs text-slate-400 max-w-xs">
-                    Theo dõi đầy đủ tiến trình, ảnh kiểm hàng, thẩm định và lịch sử quyết định bên tay phải.
+                    {t('list.pickHint')}
                   </p>
                 </div>
               )}

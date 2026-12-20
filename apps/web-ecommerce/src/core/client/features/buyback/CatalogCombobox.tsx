@@ -7,6 +7,7 @@ import ProductApi from '@/core/client/api/Product';
 import ProductImage from '@/components/ProductImage';
 import { formatVND } from '@/shared/server/utils/utils';
 import { memberPrice } from '@/shared/pricing';
+import { unitConditionLabel } from '@/shared/condition-selection';
 import type { ProductSummary } from '@/shared/types/product';
 import ServiceIcon from './ServiceIcon';
 
@@ -129,6 +130,7 @@ export default function CatalogCombobox({
             <strong>{value.name}</strong>
             <small>
               {value.brandName}
+              {showPrice && ` · ${unitConditionLabel(value)}`}
               {showPrice &&
                 ` · ${en ? 'member price' : 'giá thành viên'} ${formatVND(memberPrice(value.price), locale)}`}
             </small>
@@ -247,7 +249,10 @@ export default function CatalogCombobox({
                 </span>
                 <span className="cc-option-copy">
                   <strong>{product.name}</strong>
-                  <small>{product.brandName}</small>
+                  <small>
+                    {product.brandName}
+                    {showPrice && ` · ${unitConditionLabel(product)}`}
+                  </small>
                 </span>
                 {showPrice && <span className="cc-option-price">{formatVND(memberPrice(product.price), locale)}</span>}
               </li>

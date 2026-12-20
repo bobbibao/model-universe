@@ -3,7 +3,10 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Api from '@/core/client/api/Api';
+import { showToast } from '@/shared/client/utils/toast';
 import type { PartnerProfile } from '@/shared/types/partner';
+import { masked } from './maskAccount';
+import BankNameOptions from '@/components/Payment/BankNameOptions';
 
 export default function PartnerBankReview({ profile, admin, onChange }: {
   profile: PartnerProfile; admin: boolean; onChange: (profile: PartnerProfile) => void;
@@ -24,6 +27,7 @@ export default function PartnerBankReview({ profile, admin, onChange }: {
         bank: Object.fromEntries(['bankName', 'bankAccount', 'accountHolder'].map(key => [key, data.get(key)])),
       })).data);
       setFiles([]);
+      showToast.success(t(action === 'request_close' ? 'closeSent' : 'changeSent'));
     } catch {
       // Keep the request and evidence available for correction or a stale-version refresh.
     } finally { setBusy(false); }
@@ -46,7 +50,7 @@ export default function PartnerBankReview({ profile, admin, onChange }: {
     <p className="mu-note">{t('intro')}</p>
     {pending && <div className="space-y-3 rounded-lg border border-store-muted/30 p-4" role="status">
       <strong>{t('pending')}</strong>
-      <p className="mu-note break-words">{pending.bank.bankName} · {pending.bank.bankAccount} · {pending.bank.accountHolder}</p>
+      <p className="mu-note break-words">{pending.bank.bankName} · {admin ? pending.bank.bankAccount : masked(pending.bank.bankAccount)} · {pending.bank.accountHolder}</p>
       <p className="mu-note break-words">{pending.reason}</p>
       {profile.bankEvidence?.map(file => <a key={file.id} className="block break-words underline" target="_blank" rel="noreferrer" href={`/api/evidence/${file.id}`}>{file.originalName}</a>)}
     </div>}
@@ -56,13 +60,15 @@ export default function PartnerBankReview({ profile, admin, onChange }: {
       </select></label>
       {action === 'request_bank_change' && <>
         <div className="grid gap-4 sm:grid-cols-2">{(['bankName', 'bankAccount', 'accountHolder'] as const).map(key => <label className="mu-field" key={key}>
-          {t(key)}<input name={key} required maxLength={key === 'bankAccount' ? 50 : 500} />
+          {t(key)}<input name={key} required maxLength={key === 'bankAccount' ? 50 : 500} list={key === 'bankName' ? 'partner-bank-change-names' : undefined} inputMode={key === 'bankAccount' ? 'numeric' : undefined} autoComplete="off" />
         </label>)}</div>
+        <BankNameOptions id="partner-bank-change-names" />
         <label className="mu-field">{t('photos')}<input type="file" multiple accept="image/jpeg,image/png,image/webp" disabled={busy || files.length >= 3} onChange={event => void upload(event)} /></label>
         <ul>{files.map(file => <li className="flex gap-3" key={file.id}><span className="min-w-0 break-words">{file.originalName}</span><button type="button" className="underline" disabled={busy} onClick={() => setFiles(current => current.filter(item => item.id !== file.id))}>{common('remove')}</button></li>)}</ul>
       </>}
-      <label className="mu-field">{t('reason')}<textarea name="reason" required maxLength={1000} /></label>
+      <label className="mu-field">{t(action === 'request_close' ? 'reasonClose' : 'reason')}<textarea name="reason" required maxLength={1000} /></label>
       <label className="flex items-start gap-3"><input name="consent" type="checkbox" required />{t('consent')}</label>
+      {action === 'request_bank_change' && !files.length && <p className="mu-note">{t('photosNeeded')}</p>}
       <button className="mu-button" disabled={busy || (action === 'request_bank_change' && !files.length)}>{common('submit')}</button>
     </form>}
   </article>;

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from '@/i18n/navigation';
 import Api from '@/core/client/api/Api';
+import { showToast } from '@/shared/client/utils/toast';
 import Breadcrumb from '@/components/Breadcrumbs/Breadcrumb';
 import DataTable, { type DataTableColumn } from '@/components/Tables/DataTable';
 import { inputClassName } from '@/components/FormElements/TextField';
@@ -218,7 +219,15 @@ export default function AdminPartnerDirectory() {
       <Breadcrumb pageName={t('title')} />
       <div className="partner-admin-kpis">
         {KPIS.map((kpi) => {
-          const value = kpi.statuses.reduce((sum, key) => sum + (queue.summary[key] || 0), 0);
+          // The API client camel-cases response keys, so changes_requested arrives as changesRequested.
+          const value = kpi.statuses.reduce(
+            (sum, key) =>
+              sum +
+              ((queue.summary as Record<string, number>)[key.replace(/_(\w)/g, (_, c: string) => c.toUpperCase())] ??
+                queue.summary[key] ??
+                0),
+            0,
+          );
           const active = kpi.statuses.length === 1 && status === kpi.statuses[0];
           return (
             <button
@@ -335,7 +344,7 @@ function PartnerReviewDrawer({
     new Intl.NumberFormat(locale, { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(value);
   const dateTime = (value: string | null) => (value ? new Date(value).toLocaleString(locale) : p('unverified'));
 
-  useEffect(() => setAction(''), [profile.id, profile.status]);
+  useEffect(() => setAction(''), [profile.id, profile.status, profile.version]);
   useEffect(() => {
     panel.current?.focus();
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
@@ -367,19 +376,19 @@ function PartnerReviewDrawer({
       data = new FormData(form);
     setBusy(true);
     try {
-      onChange(
-        (
-          await Api.post(`/admin/partners/${profile.id}/actions`, {
+      const next: PartnerProfile = (
+        await Api.post(`/admin/partners/${profile.id}/actions`, {
             action,
             expectedVersion: profile.version,
             reason: data.get('reason'),
             maxListings: Number(data.get('maxListings')),
             maxListingValueVnd: Number(data.get('maxListingValueVnd')),
             identityVerified: data.get('identityVerified') === 'on',
-            bankVerified: data.get('bankVerified') === 'on',
-          })
-        ).data,
-      );
+          bankVerified: data.get('bankVerified') === 'on',
+        })
+      ).data;
+      onChange(next);
+      showToast.success(t('decisionSaved', { status: p(`statuses.${next.status}`) }));
       form.reset();
     } catch {
       // The shared API reports validation and stale-version conflicts.
@@ -409,6 +418,15 @@ function PartnerReviewDrawer({
               <span>
                 #{profile.id} · {t('version', { version: profile.version })}
               </span>
+              {profile.account && (
+                <span className="block truncate">
+                  {t('account')}:{' '}
+                  <Link className="underline" href={`/admin/customers/${profile.account.id}`}>
+                    {profile.account.name}
+                  </Link>{' '}
+                  · {profile.account.email}
+                </span>
+              )}
             </div>
           </div>
           <button type="button" className="partner-admin-icon-button" aria-label={t('close')} onClick={onClose}>
@@ -418,7 +436,7 @@ function PartnerReviewDrawer({
         <div className="partner-admin-drawer-body">
           <div className="partner-admin-status-line">
             <PartnerStatusBadge status={profile.status} />
-            <span>{p(`statuses.${profile.status}`)}</span>
+            <span>{profile.pendingBankChange && profile.status === 'verified' ? p('statusBankPending') : p(`statuses.${profile.status}`)}</span>
           </div>
           <p className="partner-admin-note">{p('verificationNote')}</p>
 
@@ -505,7 +523,7 @@ function PartnerReviewDrawer({
                       {p('maxListings')}
                       <input
                         name="maxListings"
-                        type="number"
+                        type="number" inputMode="numeric"
                         step="1"
                         min="1"
                         max="1000"
@@ -517,7 +535,7 @@ function PartnerReviewDrawer({
                       {p('maxValue')}
                       <input
                         name="maxListingValueVnd"
-                        type="number"
+                        type="number" inputMode="numeric"
                         step="1"
                         min="1"
                         max="2147483647"
@@ -537,7 +555,7 @@ function PartnerReviewDrawer({
                     )}
                     <label className="flex items-start gap-3">
                       <input type="checkbox" name="bankVerified" required className="mt-1" />
-                      {p('bankCheck')}
+                      {p(action === 'verify_bank_change' ? 'bankChangeCheck' : 'bankCheck')}
                     </label>
                   </div>
                 )}

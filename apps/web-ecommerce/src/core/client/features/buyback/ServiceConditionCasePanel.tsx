@@ -126,7 +126,7 @@ export default function ServiceConditionCasePanel({
       {/* Condition chips */}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <span className="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-bold text-white shadow-2xs">
-          {snapshot.itemTypeKey === 'new' ? 'New (Mới)' : '2hand (Đã qua sử dụng)'}
+          {snapshot.itemTypeKey === 'new' ? (en ? 'New' : 'New (Mới)') : en ? 'Pre-owned' : '2hand (Đã qua sử dụng)'}
         </span>
         {snapshot.labels.length > 0 ? (
           snapshot.labels.map((lbl, idx) => (
@@ -147,13 +147,16 @@ export default function ServiceConditionCasePanel({
       {/* Reference SKU & Real sale price S */}
       {snapshot.productId && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/50 p-2.5 text-xs dark:border-slate-950 dark:bg-slate-950/20">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-slate-950 dark:text-slate-200">Mẫu định giá:</span>
-            <span className="font-mono font-bold text-slate-900 dark:text-slate-300">SKU #{snapshot.productId}</span>
-          </div>
+          {/* The internal product number helps staff; customers get the price and the model's page. */}
+          {admin && (
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-slate-950 dark:text-slate-200">{en ? 'Pricing model:' : 'Mẫu định giá:'}</span>
+              <span className="font-mono font-bold text-slate-900 dark:text-slate-300">SKU #{snapshot.productId}</span>
+            </div>
+          )}
           {snapshot.salePriceVnd && (
             <span className="font-mono font-extrabold text-slate-950 dark:text-slate-200">
-              Giá bán niêm yết (S): {formatVND(snapshot.salePriceVnd, locale)}
+              {en ? 'Listed selling price (S)' : 'Giá bán niêm yết (S)'}: {formatVND(snapshot.salePriceVnd, locale)}
             </span>
           )}
           <Link
@@ -161,14 +164,14 @@ export default function ServiceConditionCasePanel({
             className="font-bold text-slate-800 hover:underline dark:text-slate-400"
             target="_blank"
           >
-            Xem mô hình ↗
+            {en ? 'View model' : 'Xem mô hình'} ↗
           </Link>
         </div>
       )}
 
       {reviewNote && (
         <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
-          <span className="font-bold">Ghi chú đối chiếu: </span>
+          <span className="font-bold">{en ? 'Review note: ' : 'Ghi chú đối chiếu: '}</span>
           <span>{reviewNote}</span>
         </div>
       )}
@@ -251,6 +254,25 @@ export default function ServiceConditionCasePanel({
               value={details}
               onChange={(event) => setDetails(event.target.value)}
             />
+            {(!familyId || (!match?.productId && !price) || !details.trim()) && (
+              <p className="catalog-form-note" role="status">
+                {!familyId && source
+                  ? en
+                    ? 'This product has no model family in the condition library yet. Assign one to the product first.'
+                    : 'Sản phẩm này chưa thuộc dòng mô hình nào trong thư viện tình trạng. Gắn dòng mô hình cho sản phẩm trước.'
+                  : !familyId
+                  ? en
+                    ? 'To approve, first pick the matching model in the catalog search above.'
+                    : 'Để duyệt, chọn mẫu tương ứng trong ô tìm mô hình ở trên trước.'
+                  : !match?.productId && !price
+                    ? en
+                      ? 'Enter the real selling price S for this combination.'
+                      : 'Nhập giá bán thực S cho tổ hợp này.'
+                    : en
+                      ? 'Write the reason; it is required for every decision.'
+                      : 'Ghi lý do; mọi quyết định đều cần lý do.'}
+              </p>
+            )}
             <div className="flex flex-wrap gap-2">
               {(['approve', 'request_evidence', 'reject'] as const).map((action) => (
                 <button

@@ -6,6 +6,7 @@ import { ServiceGuestPanel, ServiceHeader, ServiceTerms, ServiceEmpty } from '@/
 
 import React, { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { showToast } from '@/shared/client/utils/toast';
 import Api from '@/core/client/api/Api';
 import Link from '@/i18n/navigation';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
@@ -27,9 +28,11 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
     common = useTranslations('common'),
     catalog = useTranslations('catalog'),
     policyLabels = useTranslations('policy'),
-    experience = useTranslations('experience'),
     locale = useLocale();
   const { user } = useCurrentUser();
+  // Dates and times to the minute: seconds on a due date only add noise.
+  const when = (value: ConstructorParameters<typeof Date>[0]) =>
+    new Date(value).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' });
   const [rows, setRows] = useState<PawnContract[]>([]),
     [selected, setSelected] = useState<PawnContract | null>(null);
   const [notifications, setNotifications] = useState<
@@ -40,7 +43,13 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
   const [contractUploads, setContractUploads] = useState<{ id: number; name: string }[]>([]),
     [product, setProduct] = useState<PickedProduct | null>(null);
   const root = admin ? '/admin/pawn' : '/pawn';
-  const chosenModel = Number(useSearchParams().get('mau')) || null;
+  // "quoted" is worded to the customer ("Chờ bạn quyết định điều khoản"); staff see their own wording for it.
+  const statusLabel = (status: string) => t(admin && status === 'quoted' ? 'statusAdmin.quoted' : `status.${status}`);
+  const searchParams = useSearchParams();
+  const chosenModel = Number(searchParams.get('mau')) || null;
+  // "Xem chi tiết" in the service history links here with ?yeucau=<id>: open that request once it is in the list.
+  const linkedRequest = Number(searchParams.get('yeucau')) || null;
+  const [linkedOpened, setLinkedOpened] = useState(false);
   const load = useCallback(async () => {
     if (!user) return;
     try {
@@ -112,12 +121,27 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
       setBusy(false);
     }
   };
+  useEffect(() => {
+    if (linkedOpened || !linkedRequest || !rows.some((row) => row.id === linkedRequest)) return;
+    setLinkedOpened(true);
+    Api.get(`${root}/${linkedRequest}`)
+      .then((response) => setSelected(response.data))
+      .catch(() => setFailed(true));
+  }, [linkedOpened, linkedRequest, rows, root]);
   const post = async (endpoint: string, data: Record<string, unknown>) => {
     if (!selected) return;
     setBusy(true);
     try {
-      setSelected(
-        (await Api.post(`${root}/${selected.id}/${endpoint}`, { ...data, expectedVersion: selected.version })).data,
+      const next = (
+        await Api.post(`${root}/${selected.id}/${endpoint}`, { ...data, expectedVersion: selected.version })
+      ).data;
+      setSelected(next);
+      showToast.success(
+        data.action === 'attach_contract'
+          ? t('contractSent')
+          : data.action === 'request_extension'
+            ? t('extensionSent')
+            : t('updated', { status: statusLabel(next.status) }),
       );
       setContractUploads([]);
       await load();
@@ -171,7 +195,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
   };
   const detailsField = (
     <label className="mu-field">
-      {t('details')}
+      {t(admin ? 'details' : 'customerDetails')}
       <textarea name="details" maxLength={1500} required />
     </label>
   );
@@ -187,6 +211,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
     </button>
   );
   const terms = selected?.terms;
+  const casePending = !!selected?.conditionCase && selected.conditionCaseStatus !== 'resolved';
   const forecast = terms
     ? pawnInterest(terms.principalVnd, terms.policy, new Date(0), new Date(terms.termDays * PAWN_DAY_MS)).interestVnd
     : 0;
@@ -218,32 +243,32 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                 {t(notification.kind === 'pawn_overdue' ? 'overdueReminder' : 'dueReminder', {
                   id: notification.entityId,
                   days: notification.details.days,
-                  date: new Date(notification.details.dueAt).toLocaleString(locale),
+                  date: when(notification.details.dueAt),
                 })}
               </button>
             ))}
           {!failed && !rows.length && (
             <ServiceEmpty title={admin ? t('adminEmptyTitle') : undefined}>{t(admin ? 'adminEmpty' : 'empty')}</ServiceEmpty>
           )}
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(330px,380px)_minmax(0,1fr)]">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(330px,380px)_minmax(0,1fr)]">
             <div className="space-y-3 lg:sticky lg:top-24">
-              {/* Summary & Page Info */}
-              <div className="flex items-center justify-between px-1 text-[11px] font-semibold text-slate-400">
-                {rows.length > 0 && (
+              {/* Summary & Page Info (with no record the empty note above says it all; "1 - 0 / 0" read as a bug) */}
+              {rows.length > 0 && (
+                <div className="flex items-center justify-between px-1 text-[11px] font-semibold text-slate-400">
                   <span>
-                    {experience('showingRecords', {
+                    {t('listShowing', {
                       from: (currentPage - 1) * PAGE_SIZE + 1,
                       to: Math.min(currentPage * PAGE_SIZE, rows.length),
                       total: rows.length,
                     })}
                   </span>
-                )}
-                {totalPages > 1 && (
-                  <span>
-                    {experience('pageOf', { page: currentPage, pages: totalPages })}
-                  </span>
-                )}
-              </div>
+                  {totalPages > 1 && (
+                    <span>
+                      {t('listPage', { page: currentPage, total: totalPages })}
+                    </span>
+                  )}
+                </div>
+              )}
 
               {/* Compact Card List */}
               <div className="space-y-2">
@@ -271,10 +296,10 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                           #{row.id}
                         </span>
                         <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded dark:bg-meta-4 dark:text-slate-300">
-                          Cầm cố
+                          {t('kindBadge')}
                         </span>
                       </div>
-                      <ServiceStatusBadge status={row.status} label={t(`status.${row.status}`)} size="sm" />
+                      <ServiceStatusBadge status={row.status} label={statusLabel(row.status)} size="sm" />
                     </div>
 
                     {/* Middle row: Model Name (single line, truncate) */}
@@ -285,21 +310,22 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                     {/* Bottom Row: Date / Model Code + Principal/Status */}
                     <div className="mt-1.5 pl-1 flex items-center justify-between text-[11px] text-slate-400">
                       <span className="truncate max-w-[170px]">
-                        {row.asset.modelCode ? `${row.asset.modelCode} · ` : ''}{new Date(row.createdAt).toLocaleDateString(locale)}
+                        {row.asset.modelCode ? `${row.asset.modelCode} · ` : ''}
+                        {new Date(row.createdAt).toLocaleDateString(locale)}
                       </span>
                       {row.terms?.principalVnd ? (
                         <div className="flex items-baseline gap-1 shrink-0 ml-2">
-                          <span className="text-[9px] font-medium text-slate-400">Hạn mức:</span>
+                          <span className="text-[9px] font-medium text-slate-400">{t('limit')}</span>
                           <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono text-xs">
                             {formatVND(row.terms.principalVnd, locale)}
                           </span>
                         </div>
                       ) : row.overdue ? (
                         <span className="rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 shrink-0">
-                          {t('overdue')}
+                          {t(admin ? 'overdue' : 'overdueCustomerShort')}
                         </span>
                       ) : (
-                        <span className="text-[10px] text-slate-400 italic shrink-0">Chờ định giá</span>
+                        <span className="text-[10px] text-slate-400 italic shrink-0">{t('awaitingQuote')}</span>
                       )}
                     </div>
                   </button>
@@ -308,16 +334,16 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
 
               {/* Compact Pagination Bar */}
               {totalPages > 1 && (
-                <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs dark:border-strokedark/50">
+                <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs dark:border-strokedark/50 max-[640px]:gap-3 max-[640px]:[&>button]:min-h-11 max-[640px]:[&>button]:flex-1">
                   <button
                     type="button"
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                     disabled={currentPage === 1}
                     className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none dark:border-strokedark dark:bg-boxdark dark:text-slate-300 dark:hover:bg-meta-4"
                   >
-                    ← Trước
+                    {t('listPrev')}
                   </button>
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1 max-[640px]:hidden">
                     {Array.from({ length: totalPages }, (_, i) => i + 1)
                       .filter((page) => page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1)
                       .map((page, idx, arr) => {
@@ -346,7 +372,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                     disabled={currentPage === totalPages}
                     className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none dark:border-strokedark dark:bg-boxdark dark:text-slate-300 dark:hover:bg-meta-4"
                   >
-                    Sau →
+                    {t('listNext')}
                   </button>
                 </div>
               )}
@@ -362,11 +388,11 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                       <span className="font-mono text-xs font-bold text-slate-700 bg-slate-100 dark:bg-meta-4 dark:text-slate-200 px-2.5 py-1 rounded-md">
                         #{selected.id}
                       </span>
-                      <ServiceStatusBadge status={selected.status} label={t(`status.${selected.status}`)} size="md" />
+                      <ServiceStatusBadge status={selected.status} label={statusLabel(selected.status)} size="md" />
                     </div>
                     {selected.terms?.principalVnd && (
                       <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                        Hạn mức: {formatVND(selected.terms.principalVnd, locale)}
+                        {t('limit')} {formatVND(selected.terms.principalVnd, locale)}
                       </span>
                     )}
                   </div>
@@ -374,7 +400,8 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                     {selected.asset.name}
                   </h2>
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    {assetLabels('version', { version: selected.version })}
+                    {/* The record's revision number is for staff; the customer sees which version of the model it is. */}
+                    {admin ? assetLabels('version', { version: selected.version }) : selected.asset.version}
                   </p>
                 </div>
                 <PawnGovernancePanel
@@ -408,30 +435,39 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                   ))}
                 </dl>
                 <ServiceMediaGallery
-                  files={selected.evidence || []}
+                  files={(selected.evidence || []).filter((file) => !selected.contractEvidenceIds.includes(file.id))}
                   title={assetLabels('photos')}
-                  subtitle="Ảnh chụp thực tế tài sản cầm cố từ khách hàng"
-                  badge="Tài sản cầm cố"
-                  emptyMessage="Chưa có ảnh bằng chứng nào được tải lên."
+                  subtitle={t('assetPhotosSubtitle')}
+                  badge={t('assetPhotosBadge')}
+                  emptyMessage={t('noPhotos')}
                 />
+                {selected.contractEvidenceIds.length > 0 && (
+                  <ServiceMediaGallery
+                    files={(selected.evidence || []).filter((file) => selected.contractEvidenceIds.includes(file.id))}
+                    title={t('contractPhotos')}
+                    subtitle={t('contractPhotosSubtitle')}
+                    badge={t('signedContract')}
+                    emptyMessage={t('noPhotos')}
+                  />
+                )}
                 {terms && (
                   <div className="space-y-4 rounded-lg border border-slate-200 p-4">
                     <h3 className="text-xl font-bold">{t('terms')}</h3>
                     <dl className="grid gap-3 sm:grid-cols-2">
                       <div>
-                        <dt className="mu-note">{t('appraisal')}</dt>
+                        <dt className="mu-note">{t(admin ? 'appraisal' : 'customerAppraisal')}</dt>
                         <dd>{formatVND(terms.appraisalVnd, locale)}</dd>
                       </div>
                       <div>
-                        <dt className="mu-note">{t('principal')}</dt>
+                        <dt className="mu-note">{t(admin ? 'principal' : 'customerPrincipal')}</dt>
                         <dd className="text-xl font-bold">{formatVND(terms.principalVnd, locale)}</dd>
                       </div>
                       <div>
                         <dt className="mu-note">{t('dailyRate')}</dt>
-                        <dd>{terms.policy.dailyRateBasisPoints / 100}%</dd>
+                        <dd>{(terms.policy.dailyRateBasisPoints / 100).toLocaleString(locale)}%</dd>
                       </div>
                       <div>
-                        <dt className="mu-note">{t('termDays')}</dt>
+                        <dt className="mu-note">{t(admin ? 'termDays' : 'customerTermDays')}</dt>
                         <dd>{terms.termDays}</dd>
                       </div>
                       <div>
@@ -460,7 +496,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                 )}
                 {selected.custodyReference && (
                   <p className="mu-note">
-                    {t('custodyReference')}: {selected.custodyReference}
+                    {t(admin ? 'custodyReference' : 'customerCustodyReference')}: {selected.custodyReference}
                   </p>
                 )}
                 {selected.disbursedAt && (
@@ -474,13 +510,32 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                     <p className="mu-note">
                       {t('collected')}: {formatVND(selected.estimate.collectedVnd, locale)}
                     </p>
+                    <p className="mu-note">{t('asOf', { date: when(selected.estimate.asOf) })}</p>
                     <p className="mu-note">
-                      {t('asOf', { date: new Date(selected.estimate.asOf).toLocaleString(locale) })}
+                      {t('dueAt')}: {selected.dueAt ? when(selected.dueAt) : '—'}
                     </p>
-                    <p className="mu-note">
-                      {t('dueAt')}: {selected.dueAt ? new Date(selected.dueAt).toLocaleString(locale) : '—'}
-                    </p>
-                    {selected.overdue && <p className="mt-2 font-semibold text-red-700">{t('overdue')}</p>}
+                    {selected.overdue && (
+                      <p className="mt-2 font-semibold text-red-700">{t(admin ? 'overdue' : 'overdueCustomer')}</p>
+                    )}
+                    {selected.redeemTransfer && (
+                      <div className="mt-3 rounded-lg border border-cyan-200 bg-white p-3 text-sm">
+                        <p className="font-semibold">{t(admin ? 'redeemTransferAdmin' : 'redeemTransfer')}</p>
+                        <p>
+                          {t('redeemTransferMemo')}: <b>{selected.redeemTransfer.memo}</b>
+                        </p>
+                        {!admin &&
+                          (selected.redeemTransfer.account ? (
+                            <p>
+                              {selected.redeemTransfer.account.bankName} ·{' '}
+                              {selected.redeemTransfer.account.accountNumber} ·{' '}
+                              {selected.redeemTransfer.account.accountHolder}
+                            </p>
+                          ) : (
+                            <p className="mu-note">{t('redeemAccountPending')}</p>
+                          ))}
+                        {!admin && <p className="mu-note">{t('redeemTransferNote')}</p>}
+                      </div>
+                    )}
                     <button className="mt-3 underline" disabled={busy} onClick={() => void open(selected.id)}>
                       {t('refreshEstimate')}
                     </button>
@@ -500,6 +555,9 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                     )}
                     {button('accept')}
                   </form>
+                )}
+                {!admin && selected.status === 'accepted' && !!selected.contractEvidenceIds.length && (
+                  <p className="mu-note">{t('contractUnderReview')}</p>
                 )}
                 {!admin && selected.status === 'accepted' && !selected.contractEvidenceIds.length && (
                   <div className="space-y-4">
@@ -533,22 +591,31 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                     </button>
                   </div>
                 )}
-                {!admin && ['active', 'DUE_GRACE'].includes(selected.status) && !selected.extensionRequest && (
-                  <form
-                    aria-label={t('requestExtension')}
-                    className="space-y-4"
-                    onSubmit={(event) => submit(event, 'request_extension')}
-                  >
-                    <h3 className="font-bold">{t('requestExtension')}</h3>
-                    <label className="mu-field">
-                      {t('proposedDueAt')}
-                      <DateTimeInput name="proposedDueAt" type="datetime-local" required />
-                    </label>
-                    {detailsField}
-                    <p className="mu-note">{t('extensionNote')}</p>
-                    {button('requestExtension')}
-                  </form>
-                )}
+                {!admin &&
+                  ['active', 'DUE_GRACE'].includes(selected.status) &&
+                  !selected.extensionRequest &&
+                  selected.terms?.policy.calculation !== 'compound_0_3_v2' && (
+                    <p className="mu-note">{t('extensionOffline')}</p>
+                  )}
+                {!admin &&
+                  ['active', 'DUE_GRACE'].includes(selected.status) &&
+                  !selected.extensionRequest &&
+                  selected.terms?.policy.calculation === 'compound_0_3_v2' && (
+                    <form
+                      aria-label={t('requestExtension')}
+                      className="space-y-4"
+                      onSubmit={(event) => submit(event, 'request_extension')}
+                    >
+                      <h3 className="font-bold">{t('requestExtension')}</h3>
+                      <label className="mu-field">
+                        {t('proposedDueAt')}
+                        <DateTimeInput name="proposedDueAt" type="datetime-local" required />
+                      </label>
+                      {detailsField}
+                      <p className="mu-note">{t('extensionNote')}</p>
+                      {button('requestExtension')}
+                    </form>
+                  )}
                 {!admin && !selected.disbursedAt && !selected.custodyAt && selected.status !== 'cancelled' && (
                   <form
                     aria-label={t('cancelRequest')}
@@ -563,14 +630,13 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                   <div>
                     <h3 className="font-bold">{t('pendingExtension')}</h3>
                     <p className="mu-note">
-                      {new Date(selected.extensionRequest.proposedDueAt).toLocaleString(locale)} ·{' '}
-                      {selected.extensionRequest.reason}
+                      {when(selected.extensionRequest.proposedDueAt)} · {selected.extensionRequest.reason}
                     </p>
                   </div>
                 )}
                 {selected.webQuote && (
                   <div className="rounded-lg border border-slate-200 p-4 text-sm">
-                    <h3 className="font-bold">{t('webQuote')}</h3>
+                    <h3 className="font-bold">{t(admin ? 'webQuote' : 'customerWebQuote')}</h3>
                     {selected.webQuote.amountVnd !== null ? (
                       <p className="mt-1 text-xl font-bold">{formatVND(selected.webQuote.amountVnd, locale)}</p>
                     ) : (
@@ -588,7 +654,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                         {t('appraisal')}
                         <input
                           name="appraisalVnd"
-                          type="number"
+                          type="number" inputMode="numeric"
                           min="1"
                           step="1"
                           required
@@ -599,7 +665,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                         {t('principal')}
                         <input
                           name="principalVnd"
-                          type="number"
+                          type="number" inputMode="numeric"
                           min="1"
                           step="1"
                           required
@@ -610,7 +676,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                         {t('termDays')}
                         <input
                           name="termDays"
-                          type="number"
+                          type="number" inputMode="numeric"
                           min="1"
                           max="365"
                           step="1"
@@ -633,7 +699,15 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                         </select>
                       </label>
                       <p className="mu-note">{t('quoteNote')}</p>
-                      {button('quote')}
+                      {/* The server refuses terms while the condition combination waits for approval, so say so first. */}
+                      {casePending && (
+                        <p role="note" className="mu-note text-amber-700 dark:text-amber-300">
+                          {t('casePendingNote')}
+                        </p>
+                      )}
+                      <button className="mu-button" disabled={busy || casePending}>
+                        {t('quote')}
+                      </button>
                     </form>
                   )}
                 {admin && selected.status === 'accepted' && !!selected.contractEvidenceIds.length && (
@@ -669,7 +743,17 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                       <input name="conditionMatchesAgreement" type="checkbox" required />
                       {t('conditionMatches')}
                     </label>
-                    {button('receiveAsset')}
+                    {!(selected.governance?.identityVerified && selected.governance?.ownershipVerified) && (
+                      <p className="mu-note text-amber-700">{t('documentsFirst')}</p>
+                    )}
+                    <button
+                      className="mu-button"
+                      disabled={
+                        busy || !(selected.governance?.identityVerified && selected.governance?.ownershipVerified)
+                      }
+                    >
+                      {t('receiveAsset')}
+                    </button>
                   </form>
                 )}
                 {admin &&
@@ -697,7 +781,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                         {t('amount')}
                         <input
                           name="amountVnd"
-                          type="number"
+                          type="number" inputMode="numeric"
                           min="1"
                           step="1"
                           required
@@ -732,12 +816,23 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                           <option value="" disabled>
                             {common('select')}
                           </option>
-                          <option value="yes" disabled={selected.status === 'OVERDUE_REVIEW'}>
+                          <option
+                            value="yes"
+                            disabled={
+                              selected.status === 'OVERDUE_REVIEW' ||
+                              (selected.extensionRequest.creditReceivedVnd || 0) <
+                                (selected.extensionRequest.creditDueVnd || 0)
+                            }
+                          >
                             {t('approveExtension')}
                           </option>
                           <option value="no">{t('rejectExtension')}</option>
                         </select>
                       </label>
+                      {(selected.extensionRequest.creditReceivedVnd || 0) <
+                        (selected.extensionRequest.creditDueVnd || 0) && (
+                        <p className="mu-note">{t('extensionCreditFirst')}</p>
+                      )}
                       {detailsField}
                       {button('extensionDecision')}
                     </form>
@@ -775,7 +870,39 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                       {t('disposalAuthorized')}
                     </label>
                     <p className="mu-note">{t('capNote')}</p>
-                    {button('dispose')}
+                    {(() => {
+                      // The same conditions the server checks, so staff see what is still missing before they submit.
+                      const g = selected.governance || {},
+                        now = Date.now();
+                      const steps: [string, boolean][] = [
+                        [
+                          'disposalStepGrace',
+                          !!selected.dueAt && now >= new Date(selected.dueAt).getTime() + 2 * PAWN_DAY_MS,
+                        ],
+                        ['disposalStepNotice', !!g.notice && new Date(g.notice.eligibleAt).getTime() <= now],
+                        ['disposalStepCompliance', !!g.complianceApproval],
+                        [
+                          'disposalStepFinance',
+                          !!g.financeApproval && g.financeApproval.by !== g.complianceApproval?.by,
+                        ],
+                        ['disposalStepNoExtension', !selected.extensionRequest],
+                      ];
+                      const ready = steps.every(([, done]) => done);
+                      return (
+                        <>
+                          <ul className="space-y-1 text-sm">
+                            {steps.map(([key, done]) => (
+                              <li key={key} className={done ? 'text-emerald-700' : 'text-amber-700'}>
+                                {done ? '✓' : '○'} {t(key)}
+                              </li>
+                            ))}
+                          </ul>
+                          <button className="mu-button" disabled={busy || !ready}>
+                            {t('dispose')}
+                          </button>
+                        </>
+                      );
+                    })()}
                   </form>
                 )}
                 {admin && selected.status === 'disposed' && !selected.productId && (
@@ -842,13 +969,12 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                     <ol className="mt-3 space-y-3">
                       {selected.payments.map((payment) => (
                         <li className="mu-note" key={payment.id}>
-                          {t.has(payment.kind)
-                            ? t(payment.kind)
-                            : payment.kind === 'extension_credit'
-                              ? 'Credit gia hạn đã nhận'
-                              : 'Hoàn credit dư'}{' '}
-                          · {formatVND(payment.amountVnd, locale)} ·{' '}
-                          {new Date(payment.createdAt).toLocaleString(locale)}
+                          {!admin && t.has(`paymentKinds.${payment.kind}`)
+                            ? t(`paymentKinds.${payment.kind}`)
+                            : t.has(payment.kind)
+                              ? t(payment.kind)
+                              : t(`staffPaymentKinds.${payment.kind === 'extension_credit' ? 'extension_credit' : 'other'}`)}{' '}
+                          · {formatVND(payment.amountVnd, locale)} · {when(payment.createdAt)}
                           <p className="break-all">{payment.externalReference}</p>
                         </li>
                       ))}
@@ -875,8 +1001,11 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                           <span className="font-semibold">
                             {t.has('events.' + event.action) ? t('events.' + event.action) : event.action}
                           </span>{' '}
-                          · {new Date(event.createdAt).toLocaleString(locale)} ·{' '}
-                          {assetLabels('version', { version: Number(event.details.version) })}
+                          · {when(event.createdAt)}
+                          {admin &&
+                            Number.isFinite(Number(event.details.version)) &&
+                            event.details.version !== undefined &&
+                            ' · ' + assetLabels('version', { version: Number(event.details.version) })}
                           {Boolean(
                             historicalTerms || notes.length > 0 || references.length > 0 || event.details.oldDueAt,
                           ) && (
@@ -886,9 +1015,10 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                                 {historicalTerms && (
                                   <>
                                     <p>
-                                      {t('principal')}: {formatVND(historicalTerms.principalVnd, locale)} ·{' '}
-                                      {t('dailyRate')}: {historicalTerms.policy.dailyRateBasisPoints / 100}% ·{' '}
-                                      {t('termDays')}: {historicalTerms.termDays}
+                                      {t(admin ? 'principal' : 'customerPrincipal')}:{' '}
+                                      {formatVND(historicalTerms.principalVnd, locale)} · {t('dailyRate')}:{' '}
+                                      {(historicalTerms.policy.dailyRateBasisPoints / 100).toLocaleString(locale)}% ·{' '}
+                                      {t(admin ? 'termDays' : 'customerTermDays')}: {historicalTerms.termDays}
                                     </p>
                                     <p>
                                       {policyLabels('values.' + historicalTerms.policy.dayCount)} ·{' '}
@@ -917,8 +1047,7 @@ export default function PawnWorkspace({ admin = false }: { admin?: boolean }) {
                                 {typeof event.details.oldDueAt === 'string' &&
                                   typeof event.details.newDueAt === 'string' && (
                                     <p>
-                                      {new Date(event.details.oldDueAt).toLocaleString(locale)} →{' '}
-                                      {new Date(event.details.newDueAt).toLocaleString(locale)}
+                                      {when(event.details.oldDueAt)} → {when(event.details.newDueAt)}
                                     </p>
                                   )}
                               </div>

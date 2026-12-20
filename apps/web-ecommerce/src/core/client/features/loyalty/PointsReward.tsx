@@ -2,6 +2,7 @@
 
 import { CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { copyText } from '@/shared/client/utils/copyText';
 import Link from '@/i18n/navigation';
 import PromotionApi from '@/core/client/api/Promotion';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
@@ -106,6 +107,7 @@ const TicketIcon = () => (
 
 function RewardCard({ reward, onClose }: { reward: PointsEarned & { run: number }; onClose: () => void }) {
   const t = useTranslations('rewardCelebration');
+  const common = useTranslations('common');
   const locale = useLocale();
   const points = reward.points ?? 0;
   const amount = useCountUp(0, points);
@@ -118,7 +120,9 @@ function RewardCard({ reward, onClose }: { reward: PointsEarned & { run: number 
   const voucher = reward.voucher;
   const copy = () => {
     if (!voucher) return;
-    void navigator.clipboard?.writeText(voucher.code).then(() => {
+    // Success shows on the button itself; a failure gets a toast so the customer knows to copy the code by hand.
+    void copyText(voucher.code, { done: '', failed: common('copyFailed') }, { quietSuccess: true }).then((ok) => {
+      if (!ok) return;
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     });
