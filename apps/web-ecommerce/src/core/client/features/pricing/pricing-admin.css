@@ -2,6 +2,8 @@
    side form. Colours come from the admin theme variables (admin-workspace.css), so light and dark both work. */
 .pa-page {
   display: grid;
+  /* One column that may shrink below its content: a wide table scrolls inside its own box instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
   padding-block: 24px;
 }

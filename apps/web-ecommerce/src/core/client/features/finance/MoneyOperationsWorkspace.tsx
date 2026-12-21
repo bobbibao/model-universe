@@ -15,6 +15,7 @@ type Queue = {
   bankConfirmationConfigured: boolean;
   payosPayoutConfigured: boolean;
   automaticRefunds?: boolean;
+  requesters?: Record<string, { name: string; email: string }>;
 };
 type Filter = 'open' | 'completed' | 'rejected' | 'all';
 
@@ -62,10 +63,11 @@ const time = (value: string) =>
     timeZone: 'Asia/Ho_Chi_Minh',
   });
 // Who opened the record: the background refund-to-source job, a staff member, or the account that asked.
-const openedBy = (row: MoneyOperation) => {
+const openedBy = (row: MoneyOperation, requesters: Queue['requesters'] = {}) => {
   const first = row.details.history[0];
   if (first?.action === 'requested_to_source') return first.by ? `Nhân viên #${first.by}` : 'Hệ thống, sau khi huỷ';
-  return `Tài khoản #${row.requestedBy}`;
+  const who = requesters[String(row.requestedBy)];
+  return who ? `Yêu cầu bởi ${who.name || who.email}${who.name ? ` (${who.email})` : ''}` : `Tài khoản #${row.requestedBy}`;
 };
 
 export default function MoneyOperationsWorkspace({ onChange }: { onChange?: () => void }) {
@@ -153,7 +155,7 @@ export default function MoneyOperationsWorkspace({ onChange }: { onChange?: () =
 
       {error && (
         <p role="alert" className="finance-notice">
-          Không tải được hàng đợi hoàn tiền. Cần quyền Finance; nhờ chủ shop cấp quyền ở mục Phân quyền bên dưới.
+          Không tải được hàng đợi hoàn tiền. Tài khoản này cần quyền Finance; chủ shop cấp quyền ở mục Phân quyền Finance / Compliance trên trang này.
         </p>
       )}
 
@@ -267,7 +269,7 @@ export default function MoneyOperationsWorkspace({ onChange }: { onChange?: () =
                         </Link>
                       </h3>
                       <p className="refund-meta">
-                        Hồ sơ #{row.id} · {time(row.createdAt)} · {openedBy(row)}
+                        Hồ sơ #{row.id} · {time(row.createdAt)} · {openedBy(row, data.requesters)}
                       </p>
                     </div>
                     <strong className="refund-amount">{vnd(row.amountVnd)}</strong>

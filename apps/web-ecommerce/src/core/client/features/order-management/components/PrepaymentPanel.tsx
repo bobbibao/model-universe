@@ -123,7 +123,7 @@ export default function PrepaymentPanel({ order, onChange }: { order: Order; onC
             {kind === 'refund' ? t('refundAmount') : ops('amount')}
             <input
               name="amountVnd"
-              type="number"
+              type="number" inputMode="numeric"
               step="1"
               min={kind === 'receipt' ? due : kind === 'topup' ? 1 : prepaid}
               max={kind === 'receipt' ? order.total : kind === 'topup' ? order.total - prepaid : prepaid}

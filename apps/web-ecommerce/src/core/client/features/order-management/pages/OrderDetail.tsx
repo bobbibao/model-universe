@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { showToast } from '@/shared/client/utils/toast';
 import { useParams } from 'next/navigation';
 import Link from '@/i18n/navigation';
 import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
@@ -96,7 +97,10 @@ export default function OrderDetail() {
         reason: String(form.get('reason')),
         moneyVerified: form.has('moneyVerified'),
       });
-      if (result) setOrder(result);
+      if (result) {
+        setOrder(result);
+        showToast.success(t('collectionSaved'));
+      }
     } finally {
       setBusy(false);
     }
@@ -120,7 +124,9 @@ export default function OrderDetail() {
   const next = order.fulfillmentMethod ? undefined : NEXT_STATUS[order.status];
   // A checkout payment plan ships only after its upfront transfer is verified (the server enforces it too).
   const awaitingPrepayment = !!order.paymentPlan && (order.prepaidVnd || 0) < (order.upfrontDueVnd || 0);
-  const blocked = next === 'SHIPPED' && awaitingPrepayment;
+  // While the customer's cancel request waits, the order moves on only once staff accept or refuse it.
+  const cancelPending = order.cancelRequest?.status === 'PENDING';
+  const blocked = (next === 'SHIPPED' && awaitingPrepayment) || cancelPending;
   return (
     <>
       <Breadcrumb pageName={checkout('orderNumber', { id: order.id })} />
@@ -182,7 +188,13 @@ export default function OrderDetail() {
                 {direct(order.salesChannel || 'COUNTER')} · {direct(order.directSale.fulfillment)}
               </p>
               <p>
-                {direct(order.directSale.payment)} · {direct('createdBy', { id: order.createdByUserId || 0 })}
+                {/* A sale taken unpaid reads as collected once the COD receipt is confirmed, not "unpaid" forever. */}
+                {direct(
+                  order.directSale.payment === 'UNPAID' && order.paymentStatus === 'PAID'
+                    ? 'UNPAID_COLLECTED'
+                    : order.directSale.payment,
+                )}{' '}
+                · {direct('createdBy', { id: order.createdByUserId || 0 })}
               </p>
               <p className="mu-note">{order.user ? direct('linkedCustomer') : direct('guestLabel')}</p>
             </section>
@@ -224,6 +236,7 @@ export default function OrderDetail() {
                 {t('advance', { status: checkout(`orderStatus.${next}`) })}
               </button>
             )}
+            {next && cancelPending && <p className="mu-note">Khách đang yêu cầu huỷ: xử lý yêu cầu huỷ trước.</p>}
             {order.status === 'PROCESSING' && order.cancelRequest?.status === 'PENDING' && (
               <div className="space-y-3 rounded-md border border-dashed border-danger p-3 text-sm">
                 <p className="font-semibold">{cancellation('admin.requestTitle')}</p>
@@ -254,14 +267,16 @@ export default function OrderDetail() {
             {order.status === 'CANCELLED' && order.cancelReason && (
               <p className="mu-note">
                 {cancellation('cancelledBecause', {
-                  by: cancellation(`by.${order.cancelledBy || 'staff'}`),
+                  by: cancellation(`byForStaff.${order.cancelledBy || 'staff'}`),
                   reason: cancellation(`reasons.${order.cancelReason}`),
                 })}
                 {order.cancelNote ? ` – ${order.cancelNote}` : ''}
               </p>
             )}
-            {blocked && <p className="mu-note">{t('prepayment.blocksShipping')}</p>}
-            {order.paymentStatus !== 'PAID' && <p className="mu-note">{t('deliveryIsNotPayment')}</p>}
+            {next === 'SHIPPED' && awaitingPrepayment && <p className="mu-note">{t('prepayment.blocksShipping')}</p>}
+            {order.paymentStatus !== 'PAID' && order.status !== 'CANCELLED' && (
+              <p className="mu-note">{t('deliveryIsNotPayment')}</p>
+            )}
           </section>
           <PrepaymentPanel order={order} onChange={setOrder} />
           {order.status === 'DELIVERED' &&
@@ -274,7 +289,7 @@ export default function OrderDetail() {
                   {t('amount')}
                   <input
                     name="amountVnd"
-                    type="number"
+                    type="number" inputMode="numeric"
                     step="1"
                     min="1"
                     required

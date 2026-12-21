@@ -96,15 +96,15 @@ export default function PricingWorkspace() {
           <h2 className="text-xl font-bold">{t('calculator')}</h2>
           <label className="mu-field">
             {t('buyback')}
-            <input name="buybackVnd" type="number" min={1} step={1} />
+            <input name="buybackVnd" type="number" inputMode="numeric" min={1} step={1} />
           </label>
           <label className="mu-field">
             {t('targetMember')}
-            <input name="targetMemberVnd" type="number" min={1} step={1} />
+            <input name="targetMemberVnd" type="number" inputMode="numeric" min={1} step={1} />
           </label>
           <label className="mu-field">
             {t('cost')}
-            <input name="costVnd" type="number" min={0} step={1} />
+            <input name="costVnd" type="number" inputMode="numeric" min={0} step={1} />
           </label>
           <label className="flex items-start gap-2 text-sm">
             <input className="mt-1" name="basket" type="checkbox" />
@@ -142,28 +142,30 @@ export default function PricingWorkspace() {
               <p>
                 {t('maxDiscount', { amount: money(result.limits.maximumSafeDiscountVnd), percent: percentOf(result.limits.maximumSafeBasisPoints) })}
               </p>
-              <table className="w-full text-left">
-                <thead>
-                  <tr>
-                    <th>%</th>
-                    <th>{t('discount')}</th>
-                    <th>{t('profit')}</th>
-                    <th />
-                    <th>{t('stacksWith')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {result.limits.percents.map((row) => (
-                    <tr key={row.percent}>
-                      <td>{row.percent}%</td>
-                      <td>{money(row.discountVnd)}</td>
-                      <td>{money(row.profitVnd)}</td>
-                      <td>{t(row.allowed ? 'allowed' : 'notAllowed')}</td>
-                      <td>{row.stacksWith?.length ? row.stacksWith.map((tier) => tierNames(tier)).join(', ') : '—'}</td>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead>
+                    <tr>
+                      <th>%</th>
+                      <th>{t('discount')}</th>
+                      <th>{t('profit')}</th>
+                      <th />
+                      <th>{t('stacksWith')}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {result.limits.percents.map((row) => (
+                      <tr key={row.percent}>
+                        <td>{row.percent}%</td>
+                        <td>{money(row.discountVnd)}</td>
+                        <td>{money(row.profitVnd)}</td>
+                        <td>{t(row.allowed ? 'allowed' : 'notAllowed')}</td>
+                        <td>{row.stacksWith?.length ? row.stacksWith.map((tier) => tierNames(tier)).join(', ') : '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </form>

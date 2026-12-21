@@ -8,6 +8,7 @@ import { formatVND } from '@/shared/server/utils/utils';
 import { orderBenefits } from '@/core/client/features/account/components/orderBenefits';
 import { formatOrderAddress } from '@/core/client/features/account/components/OrderDetails';
 import type { Order } from '@/shared/types/order';
+import { copyText } from '@/shared/client/utils/copyText';
 
 const Line = ({ label, value, muted, strong }: { label: string; value: string; muted?: boolean; strong?: boolean }) => (
   <div className={`order-sheet-line${strong ? ' is-total' : ''}`}>
@@ -110,7 +111,11 @@ export function AdminOrderItems({ order }: { order: Order }) {
 export function AdminRecipient({ order }: { order: Order }) {
   const t = useTranslations('checkout');
   const address = formatOrderAddress(order);
-  const copy = (value: string) => void navigator.clipboard?.writeText(value).catch(() => undefined);
+  const copy = (label: string, value: string) =>
+    void copyText(value, {
+      done: `Đã sao chép ${label}.`,
+      failed: `Không sao chép được ${label}. Hãy chọn và sao chép thủ công.`,
+    });
   return (
     <section className="mu-panel order-sheet" aria-labelledby="order-recipient-title">
       <header className="order-sheet-head">
@@ -129,7 +134,12 @@ export function AdminRecipient({ order }: { order: Order }) {
                 <a href={`tel:${order.phone}`} className="tabular-nums">
                   {order.phone}
                 </a>
-                <button type="button" className="order-copy" onClick={() => copy(order.phone)}>
+                <button
+                  type="button"
+                  className="order-copy"
+                  onClick={() => copy('số điện thoại', order.phone)}
+                  aria-label="Sao chép số điện thoại"
+                >
                   Sao chép
                 </button>
               </>
@@ -143,7 +153,12 @@ export function AdminRecipient({ order }: { order: Order }) {
           <dd>
             {address || '—'}
             {address && (
-              <button type="button" className="order-copy" onClick={() => copy(address)}>
+              <button
+                type="button"
+                className="order-copy"
+                onClick={() => copy('địa chỉ', address)}
+                aria-label="Sao chép địa chỉ"
+              >
                 Sao chép
               </button>
             )}

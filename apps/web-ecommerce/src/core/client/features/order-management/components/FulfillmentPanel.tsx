@@ -127,7 +127,7 @@ export default function FulfillmentPanel({ order, onChange }: { order: Order; on
     <label className="mu-field" key={key}>
       {t(`admin.${key}`)}
       <input
-        type="number"
+        type="number" inputMode="numeric"
         min={1}
         step={1}
         required

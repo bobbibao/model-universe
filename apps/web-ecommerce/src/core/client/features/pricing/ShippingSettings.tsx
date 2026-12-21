@@ -100,7 +100,7 @@ export default function ShippingSettings() {
     <label className="mu-field" key={key}>
       {t(`package.${key}`)}
       <input
-        type="number"
+        type="number" inputMode="numeric"
         min={1}
         step={1}
         required

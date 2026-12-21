@@ -211,7 +211,7 @@ export default function AttentionBoard({ en }: { en: boolean }) {
                   ? 'All clear: nothing is waiting on you.'
                   : 'Mọi thứ đã ổn: không có việc nào đang chờ.'
                 : en
-                  ? `${waiting} kinds of work are waiting.`
+                  ? `${waiting} ${waiting === 1 ? 'kind of work is' : 'kinds of work are'} waiting.`
                   : `${waiting} nhóm việc đang chờ bạn.`}
           </p>
         </div>
