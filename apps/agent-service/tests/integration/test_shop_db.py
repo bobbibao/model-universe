@@ -37,7 +37,7 @@ CREATE VIEW analytics.returns AS
   SELECT 1 AS order_id, 'NEW'::text AS sku, 'damaged'::text AS reason, 'new'::text AS condition, 2 AS quantity,
          500000 AS refund_vnd, now() - interval '2 days' AS returned_at;
 CREATE VIEW analytics.clearance_sales AS SELECT 'OLD'::text AS sku, now() AS sold_at, 480000 AS revenue_vnd;
-"""
+""".replace("now()", f"timestamptz '{NOW.isoformat()}'")  # the tests read the views as of NOW, not today
 
 
 @pytest.fixture(scope="module")
