@@ -1,10 +1,10 @@
 import { Inject } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
-import { DomainEventHandler } from '../../../../../common/application/events/domain-event-handler.decorator.js';
-import type { IDomainEvent } from '../../../../../common/application/events/domain-event.interface.js';
-import type { IEventHandler } from '../../../../../common/application/events/event-handler.interface.js';
-import { type IInbox, INBOX } from '../../../../../common/application/events/inbox.interface.js';
-import { orderCancelledEvent, type OrderCancelledPayload } from '../../../../../events/orders.events.js';
+import { DomainEventHandler } from '#common/application/events/domain-event-handler.decorator.js';
+import type { IDomainEvent } from '#common/application/events/domain-event.interface.js';
+import type { IEventHandler } from '#common/application/events/event-handler.interface.js';
+import { type IInbox, INBOX } from '#common/application/events/inbox.interface.js';
+import { orderCancelledEvent, type OrderCancelledPayload } from '#events/orders.events.js';
 import { CancelPaymentLinksCommand } from '../commands/cancel-payment-links/cancel-payment-links.command.js';
 
 @DomainEventHandler(orderCancelledEvent)

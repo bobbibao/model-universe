@@ -1,7 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SequelizeModule } from '@nestjs/sequelize';
-import { UNIT_OF_WORK } from '../../common/application/unit-of-work.interface.js';
+import { UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import type { Env } from '../config/env.schema.js';
 import { SequelizeUnitOfWork } from './sequelize-unit-of-work.js';
 

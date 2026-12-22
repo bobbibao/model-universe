@@ -1,9 +1,9 @@
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { providerTransaction } from '../../../../../../test/fakes/fake-payment-gateway.js';
-import { createPaymentsTestbed } from '../../../../../../test/fakes/payments-testbed.js';
-import { signedInAs } from '../../../../../../test/support/fake-actor.resolver.js';
-import { createApiDocument } from '../../../../../platform/http/api-document.js';
+import { providerTransaction } from '#test/fakes/fake-payment-gateway.js';
+import { createPaymentsTestbed } from '#test/fakes/payments-testbed.js';
+import { signedInAs } from '#test/support/fake-actor.resolver.js';
+import { createApiDocument } from '#platform/http/api-document.js';
 
 const customer = signedInAs({ userId: 1, role: 'USER' });
 const stranger = signedInAs({ userId: 2, role: 'USER' });

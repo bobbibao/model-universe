@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
-import { ReconcileOpenPaymentLinksCommand } from './application/commands/reconcile-open-payment-links/reconcile-open-payment-links.command.js';
+import { ReconcileAllOpenLinksCommand } from './application/commands/reconcile-all-open-links/reconcile-all-open-links.command.js';
 import { PayableRegistry } from './application/services/payable.registry.js';
 import type { IPayableSource } from './application/ports/payable-source.interface.js';
 
@@ -18,7 +18,7 @@ export class PaymentsFacade {
   }
 
   /** The minute job: links whose webhook may be lost. */
-  reconcileOpenLinks(): Promise<void> {
-    return this.commandBus.execute(new ReconcileOpenPaymentLinksCommand());
+  reconcileAllOpenLinks(): Promise<void> {
+    return this.commandBus.execute(new ReconcileAllOpenLinksCommand());
   }
 }

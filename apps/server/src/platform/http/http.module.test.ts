@@ -13,12 +13,14 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { ConflictError } from '../../common/domain/errors/conflict.error.js';
-import { ForbiddenError } from '../../common/domain/errors/forbidden.error.js';
-import { InvalidRequestError } from '../../common/domain/errors/invalid-request.error.js';
-import { NotFoundError } from '../../common/domain/errors/not-found.error.js';
-import { UnauthorizedError } from '../../common/domain/errors/unauthorized.error.js';
-import { UnavailableError } from '../../common/domain/errors/unavailable.error.js';
+import {
+  ConflictError,
+  ForbiddenError,
+  InvalidRequestError,
+  NotFoundError,
+  UnauthorizedError,
+  UnavailableError,
+} from '#common/domain/errors.js';
 import { HttpModule } from './http.module.js';
 
 const ERRORS: Record<string, Error> = {

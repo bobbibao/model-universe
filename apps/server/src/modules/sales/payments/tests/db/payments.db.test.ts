@@ -1,15 +1,14 @@
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { QueryTypes } from 'sequelize';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { orderIdOfSession } from '../../../../../../test/fakes/fake-payable-source.js';
-import { providerTransaction } from '../../../../../../test/fakes/fake-payment-gateway.js';
-import { createPaymentsTestbed } from '../../../../../../test/fakes/payments-testbed.js';
-import { ConflictError } from '../../../../../common/domain/errors/conflict.error.js';
-import { UnavailableError } from '../../../../../common/domain/errors/unavailable.error.js';
+import { orderIdOfSession } from '#test/fakes/fake-payable-source.js';
+import { providerTransaction } from '#test/fakes/fake-payment-gateway.js';
+import { createPaymentsTestbed } from '#test/fakes/payments-testbed.js';
+import { ConflictError, UnavailableError } from '#common/domain/errors.js';
 import { CancelPaymentLinksCommand } from '../../application/commands/cancel-payment-links/cancel-payment-links.command.js';
 import { CreatePaymentLinkCommand } from '../../application/commands/create-payment-link/create-payment-link.command.js';
-import { ReconcileOpenPaymentLinksCommand } from '../../application/commands/reconcile-open-payment-links/reconcile-open-payment-links.command.js';
-import { ReconcilePaymentLinksCommand } from '../../application/commands/reconcile-payment-links/reconcile-payment-links.command.js';
+import { ReconcileAllOpenLinksCommand } from '../../application/commands/reconcile-all-open-links/reconcile-all-open-links.command.js';
+import { ReconcilePayableCommand } from '../../application/commands/reconcile-payable/reconcile-payable.command.js';
 import { RecordCollectionCommand } from '../../application/commands/record-collection/record-collection.command.js';
 import { RecordProviderPaymentCommand } from '../../application/commands/record-provider-payment/record-provider-payment.command.js';
 import { RecordVerifiedTransferCommand } from '../../application/commands/record-verified-transfer/record-verified-transfer.command.js';
@@ -220,7 +219,7 @@ describe('too little, too much, too late', () => {
       amountVnd: 200_000,
       transactions: [providerTransaction(first, 150_000), providerTransaction(second, 50_000)],
     });
-    await commandBus.execute(new ReconcilePaymentLinksCommand(orderRef(id), 1));
+    await commandBus.execute(new ReconcilePayableCommand(orderRef(id), 1));
     expect(await prepaidVnd(id)).toBe(200_000);
     expect(await sources(code)).toHaveLength(2);
     // The late webhook of the second part is already known.
@@ -465,7 +464,7 @@ describe('links nobody pays any more', () => {
     const id = await bed.orders.add();
     const code = await openLink(orderRef(id));
     bed.gateway.remote.set(code, { status: 'EXPIRED', amountVnd: 0, transactions: [] });
-    await commandBus.execute(new ReconcilePaymentLinksCommand(orderRef(id), 1));
+    await commandBus.execute(new ReconcilePayableCommand(orderRef(id), 1));
     expect(await linkStatus(code)).toBe('EXPIRED');
   });
 });
@@ -497,7 +496,7 @@ describe('the minute job', () => {
         transactions: [providerTransaction(newReference(), 200_000)],
       });
 
-    await commandBus.execute(new ReconcileOpenPaymentLinksCommand());
+    await commandBus.execute(new ReconcileAllOpenLinksCommand());
 
     expect(await prepaidVnd(paid.id)).toBe(200_000);
     expect(await linkStatus(silent.code)).toBe('PENDING');
@@ -535,7 +534,7 @@ describe('what the customer sees', () => {
     await expect(commandBus.execute(new CreatePaymentLinkCommand(orderRef(id), 2, 'vi'))).rejects.toMatchObject(
       notFound,
     );
-    await expect(commandBus.execute(new ReconcilePaymentLinksCommand(orderRef(id), 2))).rejects.toMatchObject(notFound);
+    await expect(commandBus.execute(new ReconcilePayableCommand(orderRef(id), 2))).rejects.toMatchObject(notFound);
     expect(await status(id)).toMatchObject({ paid: false });
   });
 });

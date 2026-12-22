@@ -1,11 +1,11 @@
 import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { SignedIn } from '../../../../../platform/auth/access.decorator.js';
-import type { IActor } from '../../../../../platform/auth/actor.interface.js';
-import { CurrentActor } from '../../../../../platform/auth/current-actor.decorator.js';
+import { SignedIn } from '#platform/auth/access.decorator.js';
+import type { IActor } from '#platform/auth/actor.interface.js';
+import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { CreatePaymentLinkCommand } from '../../application/commands/create-payment-link/create-payment-link.command.js';
-import { ReconcilePaymentLinksCommand } from '../../application/commands/reconcile-payment-links/reconcile-payment-links.command.js';
+import { ReconcilePayableCommand } from '../../application/commands/reconcile-payable/reconcile-payable.command.js';
 import type { IPaymentLinkView } from '../../application/views/payment-link.view.js';
 import {
   GetPaymentStatusQuery,
@@ -55,7 +55,7 @@ export class OrderPaymentController {
     @CurrentActor() { userId }: IActor,
   ): Promise<IPaymentStatusView> {
     const order = { type: 'order', id } as const;
-    await this.commandBus.execute(new ReconcilePaymentLinksCommand(order, userId));
+    await this.commandBus.execute(new ReconcilePayableCommand(order, userId));
     return this.queryBus.execute(new GetPaymentStatusQuery(order, userId));
   }
 }

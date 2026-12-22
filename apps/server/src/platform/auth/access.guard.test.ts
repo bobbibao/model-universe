@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { FakeActorResolver, signedInAs } from '../../../test/support/fake-actor.resolver.js';
+import { FakeActorResolver, signedInAs } from '#test/support/fake-actor.resolver.js';
 import { HttpModule } from '../http/http.module.js';
 import { Public, RequirePermission, SignedIn } from './access.decorator.js';
 import type { IActor } from './actor.interface.js';

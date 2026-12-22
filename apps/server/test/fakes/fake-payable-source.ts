@@ -1,12 +1,12 @@
 import { QueryTypes, type Sequelize, type Transaction } from 'sequelize';
-import type { ITransaction } from '../../src/common/application/unit-of-work.interface.js';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type {
   IAppliedReceipt,
   IPayableSnapshot,
   IPayableSource,
   PayableType,
 } from '../../src/modules/sales/payments/index.js';
-import { toSequelizeTransaction } from '../../src/platform/database/sequelize-transaction.js';
+import { toSequelizeTransaction } from '#platform/database/sequelize-transaction.js';
 
 export type PayableRow = Omit<IPayableSnapshot, 'buyer'>;
 

@@ -2,7 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import { DiscoveryService, MetadataScanner, ModulesContainer, NestFactory } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { expect, it, vi } from 'vitest';
-import { ACCESS_METADATA, Public } from '../src/platform/auth/access.decorator.js';
+import { ACCESS_METADATA, Public } from '#platform/auth/access.decorator.js';
 
 /** Nest's key for the path of a route handler. */
 const PATH_METADATA = 'path';

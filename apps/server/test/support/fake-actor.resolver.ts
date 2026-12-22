@@ -1,6 +1,6 @@
 import type { Request } from 'express';
-import type { IActor } from '../../src/platform/auth/actor.interface.js';
-import type { IActorResolver } from '../../src/platform/auth/actor-resolver.interface.js';
+import type { IActor } from '#platform/auth/actor.interface.js';
+import type { IActorResolver } from '#platform/auth/actor-resolver.interface.js';
 
 const HEADER = 'x-test-actor';
 

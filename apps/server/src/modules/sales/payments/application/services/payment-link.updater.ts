@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { type IUnitOfWork, UNIT_OF_WORK } from '../../../../../common/application/unit-of-work.interface.js';
+import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import type { PaymentLink } from '../../domain/payment-link.js';
 import { type IPaymentLinkRepository, PAYMENT_LINK_REPOSITORY } from '../ports/payment-link.repository.interface.js';
 

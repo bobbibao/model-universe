@@ -1,4 +1,4 @@
-import type { ITransaction, IUnitOfWork } from '../../src/common/application/unit-of-work.interface.js';
+import type { ITransaction, IUnitOfWork } from '#common/application/unit-of-work.interface.js';
 
 /** Runs the work and its after-commit callbacks; it cannot roll back, so atomicity is proved by database tests. */
 export class FakeUnitOfWork implements IUnitOfWork {

@@ -1,6 +1,6 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import { type IUnitOfWork, UNIT_OF_WORK } from '../../../../../../common/application/unit-of-work.interface.js';
+import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { isReplay } from '../../../domain/ledger-entry.js';
 import { prepaymentRefusal } from '../../../domain/receipt.policy.js';
 import { PayableRegistry } from '../../services/payable.registry.js';

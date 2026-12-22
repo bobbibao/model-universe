@@ -1,4 +1,4 @@
-import { UnavailableError } from '../../src/common/domain/errors/unavailable.error.js';
+import { UnavailableError } from '#common/domain/errors.js';
 import type {
   CreateLinkOutcome,
   ICreateLinkRequest,

@@ -1,5 +1,6 @@
 import boundaries from 'eslint-plugin-boundaries';
 import { defineConfig } from 'eslint/config';
+import { defaultConditionNames } from 'eslint-import-resolver-typescript';
 import { baseConfig } from './index.js';
 
 const MODULE = 'src/modules/*/*';
@@ -52,7 +53,10 @@ export const serverConfig = (tsconfigRootDir) =>
       files: ['src/**/*.ts'],
       plugins: { boundaries },
       settings: {
-        'import/resolver': { typescript: { project: tsconfigRootDir } },
+        // `mu-source` resolves `#common/...` to the source, as in tsconfig.json.
+        'import/resolver': {
+          typescript: { project: tsconfigRootDir, conditionNames: ['mu-source', ...defaultConditionNames] },
+        },
         'boundaries/include': ['src/**/*.ts'],
         'boundaries/elements': [
           { type: 'common', pattern: 'src/common' },

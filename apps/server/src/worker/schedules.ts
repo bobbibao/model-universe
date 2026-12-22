@@ -3,8 +3,8 @@ import { Injectable, type OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ModuleRef } from '@nestjs/core';
 import type { Queue } from 'bullmq';
-import type { Env } from '../platform/config/env.schema.js';
-import type { QueueName } from '../platform/queue/queues.js';
+import type { Env } from '#platform/config/env.schema.js';
+import type { QueueName } from '#platform/queue/queues.js';
 
 interface ISchedule {
   /** Also the job name. Fixed, so a restart updates the schedule instead of adding a second one. */

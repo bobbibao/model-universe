@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { FakePaymentGateway } from '../../../../../../test/fakes/fake-payment-gateway.js';
-import { FakeUnitOfWork } from '../../../../../../test/fakes/fake-unit-of-work.js';
-import { InMemoryPaymentLinkRepository } from '../../../../../../test/fakes/in-memory-payment-link.repository.js';
+import { FakePaymentGateway } from '#test/fakes/fake-payment-gateway.js';
+import { FakeUnitOfWork } from '#test/fakes/fake-unit-of-work.js';
+import { InMemoryPaymentLinkRepository } from '#test/fakes/in-memory-payment-link.repository.js';
 import { CreatePaymentLinkCommand } from '../../application/commands/create-payment-link/create-payment-link.command.js';
 import { CreatePaymentLinkHandler } from '../../application/commands/create-payment-link/create-payment-link.handler.js';
 import { PayableRegistry } from '../../application/services/payable.registry.js';

@@ -7,17 +7,14 @@ import { ClsService } from 'nestjs-cls';
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import type { z } from 'zod';
-import type { IDomainEvent } from '../../src/common/application/events/domain-event.interface.js';
-import { DomainEventHandler } from '../../src/common/application/events/domain-event-handler.decorator.js';
-import type { IEventHandler } from '../../src/common/application/events/event-handler.interface.js';
-import {
-  EVENT_PUBLISHER,
-  type IEventPublisher,
-} from '../../src/common/application/events/event-publisher.interface.js';
-import { type IInbox, INBOX } from '../../src/common/application/events/inbox.interface.js';
-import { type IUnitOfWork, UNIT_OF_WORK } from '../../src/common/application/unit-of-work.interface.js';
-import { orderCancelledEvent } from '../../src/events/orders.events.js';
-import { Public } from '../../src/platform/auth/access.decorator.js';
+import type { IDomainEvent } from '#common/application/events/domain-event.interface.js';
+import { DomainEventHandler } from '#common/application/events/domain-event-handler.decorator.js';
+import type { IEventHandler } from '#common/application/events/event-handler.interface.js';
+import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
+import { type IInbox, INBOX } from '#common/application/events/inbox.interface.js';
+import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
+import { orderCancelledEvent } from '#events/orders.events.js';
+import { Public } from '#platform/auth/access.decorator.js';
 import { startApi, startWorker } from '../support/test-apps.js';
 
 type OrderCancelled = z.infer<typeof orderCancelledEvent.schema>;

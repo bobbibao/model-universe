@@ -2,10 +2,10 @@ import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { Idempotent } from '@nestjs/idempotency';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { RequirePermission } from '../../../../../platform/auth/access.decorator.js';
-import type { IActor } from '../../../../../platform/auth/actor.interface.js';
-import { CurrentActor } from '../../../../../platform/auth/current-actor.decorator.js';
-import { ReconcilePaymentLinksCommand } from '../../application/commands/reconcile-payment-links/reconcile-payment-links.command.js';
+import { RequirePermission } from '#platform/auth/access.decorator.js';
+import type { IActor } from '#platform/auth/actor.interface.js';
+import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
+import { ReconcilePayableCommand } from '../../application/commands/reconcile-payable/reconcile-payable.command.js';
 import { RecordCollectionCommand } from '../../application/commands/record-collection/record-collection.command.js';
 import { RecordVerifiedTransferCommand } from '../../application/commands/record-verified-transfer/record-verified-transfer.command.js';
 import {
@@ -74,7 +74,7 @@ export class AdminOrderPaymentController {
   @ApiOperation({ summary: 'Ask the provider about the open QRs of the order' })
   @ApiOkResponse({ standardSchema: paymentStatusResponseSchema })
   async reconcile(@Param('orderId', { schema: orderIdSchema }) id: number): Promise<IPaymentStatusView> {
-    await this.commandBus.execute(new ReconcilePaymentLinksCommand({ type: 'order', id }));
+    await this.commandBus.execute(new ReconcilePayableCommand({ type: 'order', id }));
     return this.status(id);
   }
 }

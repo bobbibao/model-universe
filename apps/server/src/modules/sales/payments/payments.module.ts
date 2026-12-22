@@ -2,11 +2,11 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
 import { SequelizeModule } from '@nestjs/sequelize';
-import type { Env } from '../../../platform/config/env.schema.js';
+import type { Env } from '#platform/config/env.schema.js';
 import { CancelPaymentLinksHandler } from './application/commands/cancel-payment-links/cancel-payment-links.handler.js';
 import { CreatePaymentLinkHandler } from './application/commands/create-payment-link/create-payment-link.handler.js';
-import { ReconcileOpenPaymentLinksHandler } from './application/commands/reconcile-open-payment-links/reconcile-open-payment-links.handler.js';
-import { ReconcilePaymentLinksHandler } from './application/commands/reconcile-payment-links/reconcile-payment-links.handler.js';
+import { ReconcileAllOpenLinksHandler } from './application/commands/reconcile-all-open-links/reconcile-all-open-links.handler.js';
+import { ReconcilePayableHandler } from './application/commands/reconcile-payable/reconcile-payable.handler.js';
 import { RecordCollectionHandler } from './application/commands/record-collection/record-collection.handler.js';
 import { RecordProviderPaymentHandler } from './application/commands/record-provider-payment/record-provider-payment.handler.js';
 import { RecordVerifiedTransferHandler } from './application/commands/record-verified-transfer/record-verified-transfer.handler.js';
@@ -72,8 +72,8 @@ import { PayosWebhookController } from './presentation/webhooks/payos-webhook.co
     RecordProviderPaymentHandler,
     RecordVerifiedTransferHandler,
     RecordCollectionHandler,
-    ReconcilePaymentLinksHandler,
-    ReconcileOpenPaymentLinksHandler,
+    ReconcilePayableHandler,
+    ReconcileAllOpenLinksHandler,
     CancelPaymentLinksHandler,
     GetPaymentStatusHandler,
     CancelPaymentLinksOnOrderCancelledHandler,
