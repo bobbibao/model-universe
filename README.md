@@ -18,7 +18,7 @@ The v2 agent is built phase by phase (`docs/ROADMAP.md`); v1 was removed in Phas
 | | Shopping agent | Merchant agents |
 |---|---|---|
 | For | shoppers on the storefront (`/assistant`, the launcher, product pages) | the owner and staff (`/admin/agent`) |
-| Graphs | `customer_assistant` | `improvement` (the closed loop), `monitor` and `collect` (scheduled), `assistant` (copilot), `marketing_copy` |
+| Graphs | `customer_assistant`, `customer_memory` (learns stated preferences) and `customer_reflexes` (learned answers), both off by default | `improvement` (the closed loop), `monitor` and `collect` (scheduled), `assistant` (copilot), `marketing_copy` |
 | Does | finds and compares kits, answers policy and order questions, prepares cart, checkout and return actions as cards the shopper confirms | detects opportunities, investigates with tools, proposes priced actions, acts through the Agent API after an approval or the autonomy policy, measures and learns |
 | Cannot | write anything, read another customer's data, or name a product or price the shop did not return | change the shop without a recorded decision, exceed the layered limits, or invent a number (they are computed in `domain/`) |
 | Speed and cost | a decision model routes each turn (no planner call for greetings and obvious reads), a small `shopper` model, one written answer, cached public reads and replies | deterministic detect, prioritize, validate, act and measure; a model only where judgement is needed; a daily model budget |
@@ -45,7 +45,7 @@ Current commerce implementation, owner decisions and launch gates: [Model Univer
 
 ```
 apps/web-ecommerce   Next.js + Express e-commerce, the agent console and the Agent API (/api/agent/v1)
-apps/agent-service   Python 3.12, LangGraph (package shop_agent)
+apps/agent-service   Python 3.13, LangGraph (package shop_agent)
 packages/contracts   OpenAPI for the Agent API, shared test vectors
 infra/               docker-compose (Postgres 18 + pgvector, Agent Server, web; profile prod-like: Aegra + Redis;
                      secrets from infra/.env), sql/ (roles)

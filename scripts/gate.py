@@ -59,7 +59,7 @@ class Check:
 
 CHECKS: tuple[Check, ...] = (
     # Phase 0: foundation
-    Check(0, "fast", "agent: uv sync", "uv sync --frozen --all-extras --python 3.12", AGENT),
+    Check(0, "fast", "agent: uv sync", "uv sync --frozen --all-extras --python 3.13", AGENT),
     Check(0, "fast", "agent: poe check (ruff, mypy, import-linter, pytest)", "uv run poe check", AGENT),
     Check(0, "fast", "agent: v1 package absent from src", "test -z \"$(git ls-files src | grep ci_agent)\"", AGENT),
     Check(0, "fast", "infra: compose config", COMPOSE_CONFIG),

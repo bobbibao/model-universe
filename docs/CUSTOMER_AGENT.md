@@ -29,8 +29,8 @@ sequenceDiagram
   W-->>B: progress: thinking
   W->>A: runs/wait {request}
   A->>J: intent of the latest message (when configured)
-  alt greeting, or an argument-free read
-    A-->>W: canned greeting, or reads (no model call)
+  alt greeting, own order status or cart, a learned answer, or an argument-free read
+    A-->>W: answer from code, or reads (no chat model)
   else
     A->>M: slim prompt + schema for the intent
     M-->>A: reads (answer empty) or answer + proposals
@@ -45,12 +45,44 @@ sequenceDiagram
 The web owns the loop: at most 3 read rounds (5 in deep research), 4 reads per round, 180 s per turn. The graph has
 no tools, Store access, internet or write credentials; private reads always take the user id from the session.
 
+## Which tier answers
+
+A message goes to the cheapest tier that can answer it; `decision.tier` says which one did.
+
+| Tier | Answers | Code |
+|---|---|---|
+| `code` | greetings, an order's status by number, the shopper's own cart | `agents/shopping/code_answers.py` |
+| `reflex` | questions the models keep answering the same way (off by default) | `agents/shopping/reflexes.py` |
+| `decision` | shortcuts for policies, orders and staff | `agents/shopping/routing.py` |
+| `fast` | everything else, on the profile's `shopper` model | `agents/shopping/planner.py` |
+| `large` | comparisons and research, on the profile's `advisor` model | `agents/shopping/planner.py` |
+
+Every model call is recorded with its graph, role, tier, model, tokens, latency and cost in whole VND
+(`domain/model_calls.py`). Over the owner's daily budget (`request.settings`, none by default) only the fast model runs.
+
+## Memory and reflexes
+
+Both are off until the server sends settings that switch them on; today's web sends none.
+
+**Memory.** Code turns the data categories the owner switched on into a block of at most 1,600 characters
+(`domain/customer/memory.py`). After the reply, the `customer_memory` graph proposes facts, and code keeps only what the
+customer said in their own words. Government ids, card and bank numbers, passwords, codes and tokens are dropped in both
+directions; health, religion and politics are refused by a word list and by the prompt, which cannot catch every
+phrasing. The graph stores nothing: the server does, and the customer can view and delete the facts there.
+
+**Reflexes.** A reflex is a question and an answer template whose slots are live reads, never a finished answer
+(`domain/customer/reflexes.py`). It is learned at night from at least 3 visitors, runs in shadow for 20 turns, turns on
+at 95% agreement and steps back when more than 10% of its answers did not help. It answers reads only, and a template
+with a number or claim that no live read backs is refused. The `customer_reflexes` graph takes outcomes, learns, lists
+them and switches one on or off; only the server may call it.
+
 ## Speed, cost and capacity
 
 | Technique | Where | Effect |
 |---|---|---|
-| Decision-model routing (Gemini Decision or TypeSafe Jev, `shop_agent.decision`) | `graphs/customer_assistant.py` | ~100 ms intent choice instead of a planner round for greetings and argument-free reads; information-only intents get a prompt and schema without the action rules |
+| Decision-model routing (Gemini Decision or TypeSafe Jev, `shop_agent.decision`) | `agents/shopping/routing.py` | ~100 ms intent choice instead of a planner round for greetings and argument-free reads; information-only intents get a prompt and schema without the action rules |
 | A small model for shoppers | the profile's `shopper` role (`config/llm/`) | the customer planner runs on the profile's small, fast model (Gemini 3.5 Flash-Lite in `google`), separate from the merchant agents' planner |
+| A larger model only for comparisons and research | the profile's `advisor` role | Gemini 3.8 Flash in `google`; costs more per answer than the `shopper` model |
 | Answer written once | planner schemas | read rounds leave `answer` empty; the last round has no `reads` field |
 | Static prompt first | planner prompt | provider prompt caching reuses the shared prefix across shoppers |
 | Facts sent once | `CustomerAssistantService` | observations refer to products by id; the catalog window (12) carries their facts |
@@ -104,6 +136,7 @@ the `shop` identity, and cannot read admin threads or the Store.
 - Web DB: `tests/db/customer-assistant-checkout.test.ts` (a throwaway database whose name ends in `_test`).
 - Browser: `e2e/customer-assistant.spec.ts` (mocked API; no real orders, messages or reviews).
 - Agent: `tests/graphs/test_customer_assistant.py` (routing, shortcuts, schemas, usage, the `shopper` role),
+  `test_customer_tiers.py`, `test_customer_memory.py`, `test_customer_reflexes.py`, `tests/unit/customer/`,
   `tests/unit/test_decision.py` (every provider's request shape, fallbacks, the key never logged).
 
 To try a real model, run both services and ask: "Tìm mô hình dưới 1 triệu", "So sánh hai mẫu này",

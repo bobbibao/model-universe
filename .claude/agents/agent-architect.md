@@ -11,7 +11,7 @@ Before changing anything:
 1. Read `docs/ARCHITECTURE.md` (and section 19, the recorded deviations), `docs/GROWTH_AGENT.md` for growth work, and
    the ADRs it cites (0009-0014).
 2. Look up every LangChain / LangGraph / Deep Agents API in the `docs-langchain` or `reference-langchain` MCP server (or
-   the installed source under `.venv/lib/python3.12/site-packages`) before using it. Never write an API from memory.
+   the installed source under `.venv/lib/python3.13/site-packages`) before using it. Never write an API from memory.
 3. Keep the invariants in `CLAUDE.md`. In particular: numbers come from `domain/`, never from the model; `validate`
    builds the complete Agent API request bodies; `act` sends them verbatim with their idempotency keys and the grant.
 4. Layering is `ops > graphs > wiring > agents > tools > adapters > domain` (import-linter). Run `uv run lint-imports`.

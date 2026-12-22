@@ -1,8 +1,8 @@
 # CLAUDE.md - instructions for Claude Code in this repo
 
 Monorepo: `apps/web-ecommerce` (Next.js 15 + Express + Sequelize shop; conventions in
-`apps/web-ecommerce/docs/PROJECT_OVERVIEW.md`) and `apps/agent-service` (Python 3.12, LangGraph graphs `improvement`,
-`monitor`, `collect`, `assistant`). Read `docs/ARCHITECTURE.md`, then `docs/GROWTH_AGENT.md`, then `docs/ROADMAP.md`.
+`apps/web-ecommerce/docs/PROJECT_OVERVIEW.md`) and `apps/agent-service` (Python 3.13; LangGraph graphs `improvement`,
+`monitor`, `collect`, `assistant`, `marketing_copy`, `customer_assistant`, `customer_memory`, `customer_reflexes`). Read `docs/ARCHITECTURE.md`, then `docs/GROWTH_AGENT.md`, then `docs/ROADMAP.md`.
 
 ## Commands (run before and after every change)
 - Agent: `cd apps/agent-service && uv sync --frozen --all-extras && uv run poe check` (ruff, mypy, import-linter,

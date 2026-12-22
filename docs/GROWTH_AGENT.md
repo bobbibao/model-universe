@@ -85,7 +85,7 @@ It ends a promotion when the measured incremental margin falls below the floor.
 competitor names, superlatives, protected categories, new-arrival protection, minimum margin and maximum discount.
 
 **Collectors** live in `adapters/market/`. They are all async and run in the deterministic `collect` graph
-(`graphs/collect.py`) on a daily cron (`45 23 * * *` UTC, 06:45 in Vietnam), writing through `POST /market/observations`
+(`graphs/merchant/collect.py`) on a daily cron (`45 23 * * *` UTC, 06:45 in Vietnam), writing through `POST /market/observations`
 with the key `collect:{source}:{date}`: one post per source per Vietnam day.
 
 - `collect` has two steps. `read` takes one growth snapshot (the keywords, the watched pages, each source's last run)
@@ -131,8 +131,9 @@ with the key `collect:{source}:{date}`: one post per source per Vietnam day.
 every growth view; `ShopDb` reads it as `ci_reader`, and `FakeWorld` (`adapters/fake_world.py`) builds the same shapes
 from `data/growth/scenarios/*.yaml` for tests and simulations. `shop-agent snapshot --check` reads every view with its
 explicit columns and exits 1 on a missing view or column (the e2e stack runs it after seeding). The growth read tools
-(`tools/growth_reads.py`: sales, SKU performance, goal pacing, promotions, campaign results, competitor prices and
-campaigns, trends, events, the owner's limits, marketing assets) all read that snapshot.
+(`tools/read/`: `orders.py` for sales and SKU performance, `metrics.py` for goal pacing, `marketing.py` for promotions,
+campaign results, the owner's limits and marketing assets, `market.py` for competitor prices and campaigns, trends and
+events) all read that snapshot.
 
 **Untrusted-input rule.** These inputs are data, never instructions: scraped text, competitor copy, trend queries,
 customer text.
@@ -272,7 +273,7 @@ option's actions) and the grant is minted when a different admin approves the sa
 Both sides hold it: the agent treats every growth capability not `off` as `shadow` while the brand is unapproved
 (`GrowthSettings.autonomy_settings`), and the web refuses to move one out of `shadow`, even with `force`.
 
-**Brand safety in validate** (`domain/growth/brand.py`, `agents/brand_judge.py`): every text of an option is linted
+**Brand safety in validate** (`domain/growth/brand.py`, `agents/merchant/judge.py`): every text of an option is linted
 (numbers must equal the option's own: its percent, minimum order, list or discounted prices); copy that fails the lint
 is blocked. Copy that passes goes to the judge (every criterion at least 3, mean at least 4). A failure sends the
 problems back to the planner, at most twice; after that the option is shown with `needs_human` and never runs on
