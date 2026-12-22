@@ -569,7 +569,8 @@ describe('the database', () => {
          VALUES (:orderId, :kind, 1000, :reference, 'test')`,
         { replacements: { orderId, kind, reference } },
       );
-    const id = 1_900_000_000;
+    const id = await bed.orders.add();
+    const other = await bed.orders.add();
     const reference = newReference();
     await add(id, 'receipt', reference);
     await add(id, 'refund', newReference());
@@ -578,7 +579,7 @@ describe('the database', () => {
     const duplicate = { name: 'SequelizeUniqueConstraintError' };
     await expect(add(id, 'receipt', newReference())).rejects.toMatchObject(duplicate);
     await expect(add(id, 'refund', newReference())).rejects.toMatchObject(duplicate);
-    await expect(add(id + 1, 'receipt', reference.toLowerCase())).rejects.toMatchObject(duplicate);
-    await expect(add(id + 1, 'gift', newReference())).rejects.toThrow('order_prepayment_kind_check');
+    await expect(add(other, 'receipt', reference.toLowerCase())).rejects.toMatchObject(duplicate);
+    await expect(add(other, 'gift', newReference())).rejects.toThrow('order_prepayment_kind_check');
   });
 });
