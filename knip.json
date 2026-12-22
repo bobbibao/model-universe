@@ -3,13 +3,12 @@
   "workspaces": {
     ".": {
       "entry": [],
-      "project": ["*.js"],
-      "ignoreDependencies": ["@commitlint/cli"]
+      "project": ["*.js"]
     },
     "apps/server": {
       "entry": ["src/main.ts", "src/worker.ts", "src/openapi.ts", "database/migrate.ts", "database/migrations/*.ts"],
       "project": ["{src,database,test}/**/*.ts"],
-      "ignoreDependencies": ["pg", "pg-hstore", "@types/pg", "@types/validator"]
+      "ignoreDependencies": ["pg-hstore"]
     },
     "tooling/eslint": {
       "ignoreDependencies": ["eslint-import-resolver-typescript"]

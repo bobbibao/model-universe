@@ -5,7 +5,7 @@ import type { TestingModule } from '@nestjs/testing';
 import type { Queue } from 'bullmq';
 import { ClsService } from 'nestjs-cls';
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import type { z } from 'zod';
 import type { IDomainEvent } from '../../src/common/application/domain-event.interface.js';
 import { DomainEventHandler } from '../../src/common/application/domain-event-handler.decorator.js';
@@ -93,6 +93,16 @@ beforeEach(() => {
 const cancel = (requestId: string, path = '') =>
   request(app.getHttpServer()).post(`/api/v1/cancellations${path}`).set('X-Request-Id', requestId);
 const timeout = 10_000;
+
+// A handler that is still running would use up the mocks of the next test.
+afterEach(async () => {
+  await vi.waitFor(
+    async () => {
+      expect(await queue.getJobCountByTypes('active', 'waiting', 'delayed')).toBe(0);
+    },
+    { timeout },
+  );
+});
 
 it('delivers a committed event to every handler with the id of the request', async () => {
   await cancel('request-1').expect(201);

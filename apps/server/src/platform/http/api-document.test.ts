@@ -40,5 +40,6 @@ it('describes versions, bodies, errors and the session cookie', async () => {
   });
   expect(JSON.stringify(order?.responses.default)).toContain('#/components/schemas/ApiError');
   expect(components?.schemas).toHaveProperty('ApiError');
-  expect(paths['/api/provider/webhook']?.post).not.toHaveProperty('security');
+  // Explicitly public, not forgotten.
+  expect(paths['/api/provider/webhook']?.post?.security).toEqual([{}]);
 });

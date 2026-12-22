@@ -17,7 +17,6 @@ export const paymentConfirmedEvent = defineEvent(
     verifiedBy: z.enum(['payos', 'staff']),
   }),
 );
-export type PaymentConfirmedPayload = z.infer<typeof paymentConfirmedEvent.schema>;
 
 /** Real money that staff must look at: too little, too much, or for something that can no longer be paid. */
 export const paymentProblemDetectedEvent = defineEvent(

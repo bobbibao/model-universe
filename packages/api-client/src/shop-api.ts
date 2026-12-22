@@ -3,10 +3,162 @@
  * Do not make direct changes to the file.
  */
 
-export type paths = Record<string, never>;
+export interface paths {
+    "/api/payments/payos/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** payOS reports a payment; its test call and unknown codes are acknowledged */
+        post: operations["PayosWebhookController_receive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{orderId}/collection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm the cash on delivery of a delivered order */
+        post: operations["AdminOrderPaymentController_recordCollection_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{orderId}/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the order still needs, and its open QR */
+        get: operations["AdminOrderPaymentController_status_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{orderId}/payment/reconcile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask the provider about the open QRs of the order */
+        post: operations["AdminOrderPaymentController_reconcile_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{orderId}/prepayments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a bank transfer staff verified: the upfront amount or a top-up */
+        post: operations["AdminOrderPaymentController_recordPrepayment_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the order still needs, and the QR that can be paid now */
+        get: operations["OrderPaymentController_status_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/payment-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open the QR for the upfront amount */
+        post: operations["OrderPaymentController_createLink_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/payment/reconcile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask the provider whether the money arrived, after coming back from the bank */
+        post: operations["OrderPaymentController_reconcile_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+}
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: never;
+    schemas: {
+        ApiError: {
+            /** @enum {string} */
+            code: "invalid_request" | "unauthorized" | "forbidden" | "not_found" | "conflict" | "rate_limited" | "unavailable" | "internal";
+            details?: {
+                message: string;
+                path: string;
+            }[];
+            /** @description What went wrong, in English. */
+            error: string;
+            /** @description A stable name clients can translate, such as PAYMENT_EXPIRED. */
+            reason?: string;
+            /** @description The same request can succeed later without a change. */
+            retryable?: boolean;
+        };
+    };
     responses: never;
     parameters: never;
     requestBodies: never;
@@ -14,4 +166,416 @@ export interface components {
     pathItems: never;
 }
 export type $defs = Record<string, never>;
-export type operations = Record<string, never>;
+export interface operations {
+    PayosWebhookController_receive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        recorded: boolean;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminOrderPaymentController_recordCollection_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amountVnd: number;
+                    externalReference: string;
+                    /** @enum {boolean} */
+                    moneyVerified: true;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        link: {
+                            accountName: string | null;
+                            accountNumber: string | null;
+                            amountVnd: number;
+                            bankBin: string | null;
+                            /** Format: uri */
+                            checkoutUrl: string;
+                            description: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            qrCode: string | null;
+                            /** Format: date-time */
+                            serverTime: string;
+                        } | null;
+                        onlinePayment: boolean;
+                        paid: boolean;
+                        /** Format: date-time */
+                        paymentDueAt: string;
+                        prepaidVnd: number;
+                        upfrontDueVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminOrderPaymentController_status_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        link: {
+                            accountName: string | null;
+                            accountNumber: string | null;
+                            amountVnd: number;
+                            bankBin: string | null;
+                            /** Format: uri */
+                            checkoutUrl: string;
+                            description: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            qrCode: string | null;
+                            /** Format: date-time */
+                            serverTime: string;
+                        } | null;
+                        onlinePayment: boolean;
+                        paid: boolean;
+                        /** Format: date-time */
+                        paymentDueAt: string;
+                        prepaidVnd: number;
+                        upfrontDueVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminOrderPaymentController_reconcile_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        link: {
+                            accountName: string | null;
+                            accountNumber: string | null;
+                            amountVnd: number;
+                            bankBin: string | null;
+                            /** Format: uri */
+                            checkoutUrl: string;
+                            description: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            qrCode: string | null;
+                            /** Format: date-time */
+                            serverTime: string;
+                        } | null;
+                        onlinePayment: boolean;
+                        paid: boolean;
+                        /** Format: date-time */
+                        paymentDueAt: string;
+                        prepaidVnd: number;
+                        upfrontDueVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminOrderPaymentController_recordPrepayment_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amountVnd: number;
+                    externalReference: string;
+                    /** @enum {string} */
+                    kind: "receipt" | "topup";
+                    /** @enum {boolean} */
+                    moneyVerified: true;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        link: {
+                            accountName: string | null;
+                            accountNumber: string | null;
+                            amountVnd: number;
+                            bankBin: string | null;
+                            /** Format: uri */
+                            checkoutUrl: string;
+                            description: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            qrCode: string | null;
+                            /** Format: date-time */
+                            serverTime: string;
+                        } | null;
+                        onlinePayment: boolean;
+                        paid: boolean;
+                        /** Format: date-time */
+                        paymentDueAt: string;
+                        prepaidVnd: number;
+                        upfrontDueVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    OrderPaymentController_status_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        link: {
+                            accountName: string | null;
+                            accountNumber: string | null;
+                            amountVnd: number;
+                            bankBin: string | null;
+                            /** Format: uri */
+                            checkoutUrl: string;
+                            description: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            qrCode: string | null;
+                            /** Format: date-time */
+                            serverTime: string;
+                        } | null;
+                        onlinePayment: boolean;
+                        paid: boolean;
+                        /** Format: date-time */
+                        paymentDueAt: string;
+                        prepaidVnd: number;
+                        upfrontDueVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    OrderPaymentController_createLink_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default vi
+                     * @enum {string}
+                     */
+                    locale?: "vi" | "en";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        accountName: string | null;
+                        accountNumber: string | null;
+                        amountVnd: number;
+                        bankBin: string | null;
+                        /** Format: uri */
+                        checkoutUrl: string;
+                        description: string;
+                        /** Format: date-time */
+                        expiresAt: string;
+                        qrCode: string | null;
+                        /** Format: date-time */
+                        serverTime: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    OrderPaymentController_reconcile_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        link: {
+                            accountName: string | null;
+                            accountNumber: string | null;
+                            amountVnd: number;
+                            bankBin: string | null;
+                            /** Format: uri */
+                            checkoutUrl: string;
+                            description: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            qrCode: string | null;
+                            /** Format: date-time */
+                            serverTime: string;
+                        } | null;
+                        onlinePayment: boolean;
+                        paid: boolean;
+                        /** Format: date-time */
+                        paymentDueAt: string;
+                        prepaidVnd: number;
+                        upfrontDueVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+}
