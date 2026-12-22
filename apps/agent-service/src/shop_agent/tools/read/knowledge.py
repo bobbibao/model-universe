@@ -35,7 +35,8 @@ async def search_knowledge(query: str, runtime: ShopToolRuntime, source: str | N
 
 @tool
 async def search_products(query: str, runtime: ShopToolRuntime, category: str | None = None, k: int = 5) -> str:
-    """Search the product catalog by meaning (names, descriptions, categories), optionally within one category."""
+    """Search the product catalog by meaning and by exact words (names, model numbers, descriptions, categories),
+    optionally within one category. To find an exact name or model number, search for it alone ("RX-93")."""
     store = (await get_deps(runtime)).catalog
     if store is None:
         return "The product catalog index is not available."
