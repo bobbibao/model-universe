@@ -7,7 +7,7 @@ const meta = {
   component: PhoneInput,
   tags: ['autodocs'],
   args: {
-    value: '0373725104',
+    value: '0912345678',
     shouldFormatDisplay: true,
     hasError: false,
     disabled: false,
@@ -53,7 +53,7 @@ const InteractivePhone = ({
 };
 
 export const Default: Story = {
-  render: () => <InteractivePhone initialValue="0373725104" />,
+  render: () => <InteractivePhone initialValue="0912345678" />,
 };
 
 export const WithCountryPrefix: Story = {
@@ -61,5 +61,5 @@ export const WithCountryPrefix: Story = {
 };
 
 export const UnformattedDigits: Story = {
-  render: () => <InteractivePhone initialValue="0373725104" shouldFormatDisplay={false} />,
+  render: () => <InteractivePhone initialValue="0912345678" shouldFormatDisplay={false} />,
 };
