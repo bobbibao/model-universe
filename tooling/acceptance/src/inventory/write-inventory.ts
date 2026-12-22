@@ -4,7 +4,7 @@ import ts from 'typescript';
 import { type IRoute, type Method, type Role } from './route.interface.ts';
 import { readCoverage } from './read-coverage.ts';
 import { renderRoutes } from './render-routes.ts';
-import { RouteReader } from './read-routes.ts';
+import { RouteReader, SIGNED_IN } from './read-routes.ts';
 
 const packageDir = path.resolve(import.meta.dirname, '../..');
 const appDir = path.resolve(packageDir, '../../apps/web-ecommerce');
@@ -68,7 +68,13 @@ const routes = found.map(({ calls, ...route }, index): IRoute => {
     .find((earlier) => earlier.method === route.method && patternOf(earlier.path, '[^/]+').test(route.path));
   return {
     ...route,
-    access: accessOf(route.method, route.path),
+    // A handler may be stricter than the tables in front of it.
+    access: accessOf(route.method, route.path).filter(
+      (role, _index, roles) =>
+        (role !== 'guest' || !route.guards.includes(SIGNED_IN)) &&
+        (role !== 'staff' || roles.includes('customer') || !route.guards.includes('admin role')),
+    ),
+    guards: route.guards.filter((guard) => guard !== SIGNED_IN),
     coverage: http.length > 0 ? 'http' : service.length > 0 ? 'service' : 'none',
     tests: [...new Set([...http, ...service])].sort(),
     ...(shadow ? { shadowedBy: `${shadow.method} ${shadow.path}` } : {}),

@@ -20,6 +20,8 @@ const HTTP_ERRORS: Readonly<Record<string, { status: number; code?: string }>> =
 };
 /** Where the code argument stands in each `HttpError` factory. */
 const CODE_ARGUMENT: Readonly<Record<string, number>> = { badRequest: 2, conflict: 1, serviceUnavailable: 1 };
+/** The guard of a handler that turns guests away itself. */
+export const SIGNED_IN = 'signed in';
 const INPUTS = new Set(['params', 'query', 'body', 'cookies', 'headers']);
 /** Services call each other widely; past this many calls an error no longer says anything about the route. */
 const MAX_DEPTH = 5;
@@ -113,13 +115,23 @@ export class RouteReader {
           const symbol = this.checker.getSymbolAtLocation(node);
           return symbol && names.get(symbol);
         }
-        if (ts.isPropertyAccessExpression(node) && originOf(node.expression) === 'request' && INPUTS.has(node.name.text))
+        if (
+          ts.isPropertyAccessExpression(node) &&
+          originOf(node.expression) === 'request' &&
+          INPUTS.has(node.name.text)
+        )
           return node.name.text as InputSource;
         if (ts.isConditionalExpression(node)) return originOf(node.whenTrue) ?? originOf(node.whenFalse);
         if (ts.isObjectLiteralExpression(node))
-          return node.properties.filter(ts.isSpreadAssignment).map(({ expression }) => originOf(expression)).find(Boolean);
+          return node.properties
+            .filter(ts.isSpreadAssignment)
+            .map(({ expression }) => originOf(expression))
+            .find(Boolean);
         // A helper that takes the input and gives back an open record, such as the request without its key.
-        if (ts.isCallExpression(node) && this.checker.getIndexInfosOfType(this.checker.getTypeAtLocation(node)).length > 0)
+        if (
+          ts.isCallExpression(node) &&
+          this.checker.getIndexInfosOfType(this.checker.getTypeAtLocation(node)).length > 0
+        )
           return node.arguments.map(originOf).find(Boolean);
         return undefined;
       };
@@ -200,7 +212,8 @@ export class RouteReader {
       inputs: Object.fromEntries([...inputs].sort().map(([source, fields]) => [source, [...fields].sort()])),
       success: this.successOf(handler),
       errors: [...errors.values()].sort(
-        (a, b) => a.status - b.status || (a.code ?? '').localeCompare(b.code ?? '') || a.message.localeCompare(b.message),
+        (a, b) =>
+          a.status - b.status || (a.code ?? '').localeCompare(b.code ?? '') || a.message.localeCompare(b.message),
       ),
       calls: this.callsOf(handler),
     };
@@ -226,6 +239,12 @@ export class RouteReader {
   private guardOf(node: ts.Node): string | undefined {
     if (ts.isCallExpression(node) && node.expression.getText() === 'CommerceAccessService.require')
       return `${literal(node.arguments[1]) ?? 'finance | compliance'} permission`;
+    if (
+      ts.isIfStatement(node) &&
+      /^!req\.user(\?\.id)?$/.test(node.expression.getText()) &&
+      node.thenStatement.getText().includes('HttpError.unauthorized')
+    )
+      return SIGNED_IN;
     if (ts.isBinaryExpression(node) && /\brole$/.test(node.left.getText()) && /!==?/.test(node.operatorToken.getText()))
       return literal(node.right) === 'ADMIN' ? 'admin role' : undefined;
     return undefined;
@@ -259,13 +278,19 @@ export class RouteReader {
   private fieldsOf(node: ts.Expression): string[] {
     const type = this.checker.getTypeAtLocation(node);
     const awaited = this.checker.getNonNullableType(this.checker.getAwaitedType(type) ?? type);
-    const item = this.checker.isArrayType(awaited) ? this.checker.getTypeArguments(awaited as ts.TypeReference)[0] : undefined;
+    const item = this.checker.isArrayType(awaited)
+      ? this.checker.getTypeArguments(awaited as ts.TypeReference)[0]
+      : undefined;
     return (item ?? awaited)
       .getProperties()
       .filter((property) => {
         const declaration = property.declarations?.[0];
         // Model instances also inherit Sequelize's own members, which are not part of an answer.
-        return declaration && !ts.isMethodDeclaration(declaration) && !declaration.getSourceFile().fileName.includes('/node_modules/');
+        return (
+          declaration &&
+          !ts.isMethodDeclaration(declaration) &&
+          !declaration.getSourceFile().fileName.includes('/node_modules/')
+        );
       })
       .map(({ name }) => (item ? `[].${name}` : name))
       .sort();

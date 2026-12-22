@@ -6022,7 +6022,7 @@
     "inputs": {},
     "success": [{ "status": 200, "kind": "json", "fields": [] }],
     "errors": [{ "status": 403, "message": "", "code": "FORBIDDEN" }],
-    "access": ["staff", "admin"],
+    "access": ["admin"],
     "coverage": "none",
     "tests": []
   },
@@ -6034,7 +6034,7 @@
     "inputs": {},
     "success": [{ "status": 200, "kind": "json", "fields": [] }],
     "errors": [{ "status": 403, "message": "", "code": "FORBIDDEN" }],
-    "access": ["staff", "admin"],
+    "access": ["admin"],
     "coverage": "service",
     "tests": ["tests/db/reservations.test.ts"]
   },
@@ -6052,7 +6052,7 @@
       { "status": 404, "message": "", "code": "NOT_FOUND" },
       { "status": 404, "message": "Reservation not found.", "code": "NOT_FOUND" }
     ],
-    "access": ["staff", "admin"],
+    "access": ["admin"],
     "coverage": "service",
     "tests": ["tests/db/pawn-hold-2026.test.ts", "tests/db/reservations.test.ts"]
   },
@@ -6314,7 +6314,7 @@
       { "status": 403, "message": "", "code": "FORBIDDEN" },
       { "status": 404, "message": "", "code": "NOT_FOUND" }
     ],
-    "access": ["staff", "admin"],
+    "access": ["admin"],
     "coverage": "service",
     "tests": ["tests/db/return-intake.test.ts", "tests/db/support-resolutions.test.ts"]
   },
@@ -8648,7 +8648,7 @@
       { "status": 401, "message": "", "code": "AUTH_REQUIRED" },
       { "status": 403, "message": "", "code": "FORBIDDEN" }
     ],
-    "access": ["staff", "admin"],
+    "access": ["admin"],
     "coverage": "none",
     "tests": []
   },
@@ -8845,7 +8845,7 @@
       { "status": 401, "message": "", "code": "AUTH_REQUIRED" },
       { "status": 403, "message": "", "code": "FORBIDDEN" }
     ],
-    "access": ["staff", "admin"],
+    "access": ["admin"],
     "coverage": "none",
     "tests": []
   },
@@ -12186,7 +12186,7 @@
       { "status": 401, "message": "", "code": "AUTH_REQUIRED" },
       { "status": 403, "message": "", "code": "FORBIDDEN" }
     ],
-    "access": ["staff", "admin"],
+    "access": ["admin"],
     "coverage": "service",
     "tests": ["tests/db/product-conditions.test.ts"]
   },
@@ -12339,7 +12339,7 @@
     "inputs": {},
     "success": [{ "status": 200, "kind": "envelope", "fields": ["balance", "latestId", "rewards"] }],
     "errors": [{ "status": 401, "message": "", "code": "AUTH_REQUIRED" }],
-    "access": ["guest", "customer", "staff", "admin"],
+    "access": ["customer", "staff", "admin"],
     "coverage": "none",
     "tests": []
   },
@@ -13633,7 +13633,7 @@
       { "status": 404, "message": "", "code": "NOT_FOUND" },
       { "status": 404, "message": "Không tìm thấy mẫu trong cửa hàng.", "code": "NOT_FOUND" }
     ],
-    "access": ["guest", "customer", "staff", "admin"],
+    "access": ["customer", "staff", "admin"],
     "coverage": "service",
     "tests": ["tests/db/valuation.test.ts"]
   },

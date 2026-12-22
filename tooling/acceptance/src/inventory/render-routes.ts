@@ -23,7 +23,9 @@ const row = (route: IRoute) =>
     `\`${route.method} ${route.path}\``,
     [route.access.join(', '), ...route.guards].join(' + '),
     inputsOf(route),
-    route.success.map(({ status, kind, fields }) => `${status} ${kind}: ${fields.join(', ') || 'see recording'}`).join('; '),
+    route.success
+      .map(({ status, kind, fields }) => `${status} ${kind}: ${fields.join(', ') || 'see recording'}`)
+      .join('; '),
     errorsOf(route),
     route.shadowedBy ? `never reached: ${route.shadowedBy}` : route.coverage,
   ]
@@ -34,7 +36,10 @@ export const renderRoutes = (routes: readonly IRoute[]): string => {
   const count = (coverage: IRoute['coverage']) => routes.filter((route) => route.coverage === coverage).length;
   const untested = routes.filter(({ coverage }) => coverage === 'none');
   const areas = Map.groupBy(routes, ({ path }) =>
-    path.split('/').slice(1, path.startsWith('/api/admin/') ? 4 : 3).join('/'),
+    path
+      .split('/')
+      .slice(1, path.startsWith('/api/admin/') ? 4 : 3)
+      .join('/'),
   );
   return [
     "# API routes of today's shop",

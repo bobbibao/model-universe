@@ -2,7 +2,7 @@ export type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 export type Role = 'guest' | 'customer' | 'staff' | 'admin' | 'agent';
 export type InputSource = 'params' | 'query' | 'body' | 'cookies' | 'headers';
 /** `http`: a test sends the request. `service`: a test calls the service method behind it. */
-export type Coverage = 'http' | 'service' | 'none';
+type Coverage = 'http' | 'service' | 'none';
 
 export interface IRouteError {
   readonly status: number;
