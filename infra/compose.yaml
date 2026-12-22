@@ -23,6 +23,7 @@ x-server-env: &server-env
   PAYOS_CLIENT_ID: ${PAYOS_CLIENT_ID:-}
   PAYOS_API_KEY: ${PAYOS_API_KEY:-}
   PAYOS_CHECKSUM_KEY: ${PAYOS_CHECKSUM_KEY:-}
+  PAYOS_LINK_MINUTES: ${PAYOS_LINK_MINUTES:-30}
 
 x-after-migrate: &after-migrate
   migrate: { condition: service_completed_successfully }
