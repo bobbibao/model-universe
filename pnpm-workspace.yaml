@@ -24,7 +24,6 @@ allowBuilds:
   protobufjs: false
   ssh2: false
 
-peerDependencyRules:
-  allowedVersions:
-    # openapi-typescript 7 declares TypeScript 5; the generated client is type-checked with 6 in CI.
-    openapi-typescript>typescript: '6'
+overrides:
+  # openapi-typescript 7 declares TypeScript 5; the generated client is type-checked with 6 in CI.
+  openapi-typescript>typescript:peer: '^6.0.0'
