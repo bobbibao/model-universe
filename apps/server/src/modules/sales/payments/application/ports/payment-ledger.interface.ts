@@ -14,6 +14,8 @@ export interface IPaymentLedger {
   lockReference(externalReference: string, transaction: ITransaction): Promise<void>;
   /** The entry of this transfer in any ledger of the shop, however its reference was written. */
   findByReference(externalReference: string, transaction: ITransaction): Promise<IRecordedTransfer | null>;
+  /** The upfront money of the order that went back to the customer. */
+  refundedVnd(orderId: number, transaction: ITransaction): Promise<number>;
   add(entry: INewLedgerEntry, transaction: ITransaction): Promise<void>;
   /** Keeps the paying accounts and answers with the transactions that were not known yet. */
   addSources(

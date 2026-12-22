@@ -34,15 +34,32 @@ export const paymentProblemDetectedEvent = defineEvent(
 );
 export type PaymentProblemDetectedPayload = z.infer<typeof paymentProblemDetectedEvent.schema>;
 
+const refundSchema = z.object({
+  refundId: z.int().positive(),
+  purpose: z.enum(['purchase_refund', 'hold_refund', 'pawn_credit_refund', 'pawn_disposal_surplus']),
+  /** The order, reservation or pawn contract the money belongs to. */
+  entityId: z.int().positive(),
+  amountVnd: vnd.positive(),
+});
+
+/** A refund waits for the approval of a second person. */
+export const refundRequestedEvent = defineEvent(
+  'payments.RefundRequested.v1',
+  refundSchema.extend({
+    /** The customer named the account; otherwise staff did. */
+    isByCustomer: z.boolean(),
+  }),
+);
+
+export const refundDecidedEvent = defineEvent(
+  'payments.RefundDecided.v1',
+  refundSchema.extend({ isApproved: z.boolean() }),
+);
+
 /** The bank sent a refund to the customer; the ledger of the module that owed it has the entry. */
 export const refundCompletedEvent = defineEvent(
   'payments.RefundCompleted.v1',
-  z.object({
-    refundId: z.int().positive(),
-    purpose: z.enum(['purchase_refund', 'hold_refund', 'pawn_credit_refund', 'pawn_disposal_surplus']),
-    /** The order, reservation or pawn contract the money belongs to. */
-    entityId: z.int().positive(),
-    amountVnd: vnd.positive(),
+  refundSchema.extend({
     externalReference: z.string(),
     verifiedBy: z.enum(['bank_signature', 'payos_signed_api']),
   }),

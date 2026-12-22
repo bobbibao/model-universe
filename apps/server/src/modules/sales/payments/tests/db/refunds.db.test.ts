@@ -7,7 +7,7 @@ import { createPaymentsTestbed } from '#test/fakes/payments-testbed.js';
 import { ConfirmRefundCommand } from '../../application/commands/confirm-refund/confirm-refund.command.js';
 import { RecordVerifiedTransferCommand } from '../../application/commands/record-verified-transfer/record-verified-transfer.command.js';
 import type { IBankPayout, RefundPurpose, RefundStatus } from '../../domain/refund.js';
-import { type IPaidRefund, type IRefundSource, PaymentsFacade } from '../../index.js';
+import { type IPaidRefund, type IRefundLiability, type IRefundSource, PaymentsFacade } from '../../index.js';
 
 const CUSTOMER = 1;
 const REVIEWER = 9;
@@ -18,7 +18,9 @@ class FakeHoldRefunds implements IRefundSource {
   readonly paid: (IPaidRefund & { readonly entityId: number })[] = [];
   failure: Error | null = null;
 
-  lock = () => Promise.resolve();
+  liability: IRefundLiability = { customerUserId: CUSTOMER, owedVnd: 200_000, refusal: null };
+
+  lock = () => Promise.resolve(this.liability);
 
   recordRefund(entityId: number, refund: IPaidRefund): Promise<void> {
     if (this.failure) return Promise.reject(this.failure);
@@ -74,7 +76,7 @@ const addRefund = async (
   );
   return row!.id as number;
 };
-const addCancelledOrder = () => bed.orders.add({ prepaidVnd: 200_000, isOpen: false });
+const addCancelledOrder = () => bed.orders.add({ prepaidVnd: 200_000, isOpen: false, isCancelled: true });
 const payout = (externalReference: string, other: Partial<IBankPayout> = {}): IBankPayout => ({
   isSucceeded: true,
   amountVnd: 200_000,

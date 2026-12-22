@@ -24,6 +24,7 @@ beforeEach(() => {
     prepaidVnd: 0,
     upfrontDueVnd: 200_000,
     isOpen: true,
+    isCancelled: false,
     hasWaybill: false,
     awaitsCollection: false,
     paymentDueAt: new Date(Date.now() + 24 * 60 * MINUTE_MS),

@@ -15,6 +15,8 @@ export interface IPayableSnapshot {
   readonly upfrontDueVnd: number;
   /** It has a payment plan and is neither shipped nor cancelled. */
   readonly isOpen: boolean;
+  /** Cancelled: the upfront money goes back to the customer. */
+  readonly isCancelled: boolean;
   /** The carrier already knows how much cash to collect. */
   readonly hasWaybill: boolean;
   /** Delivered, and the cash on delivery is not confirmed yet. */

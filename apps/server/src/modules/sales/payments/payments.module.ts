@@ -5,6 +5,11 @@ import { SequelizeModule } from '@nestjs/sequelize';
 import type { Env } from '#platform/config/env.schema.js';
 import { CancelPaymentLinksHandler } from './application/commands/cancel-payment-links/cancel-payment-links.handler.js';
 import { ConfirmRefundHandler } from './application/commands/confirm-refund/confirm-refund.handler.js';
+import { DecideRefundHandler } from './application/commands/decide-refund/decide-refund.handler.js';
+import { RequestRefundHandler } from './application/commands/request-refund/request-refund.handler.js';
+import { ListRefundsHandler } from './application/queries/list-refunds/list-refunds.handler.js';
+import { AdminRefundController } from './presentation/admin/admin-refund.controller.js';
+import { OrderRefundController } from './presentation/customer/order-refund.controller.js';
 import { CreatePaymentLinkHandler } from './application/commands/create-payment-link/create-payment-link.handler.js';
 import { ReconcileAllOpenLinksHandler } from './application/commands/reconcile-all-open-links/reconcile-all-open-links.handler.js';
 import { ReconcilePayableHandler } from './application/commands/reconcile-payable/reconcile-payable.handler.js';
@@ -63,6 +68,8 @@ import { PayosWebhookController } from './presentation/webhooks/payos-webhook.co
   controllers: [
     PayosWebhookController,
     BankConfirmationController,
+    OrderRefundController,
+    AdminRefundController,
     OrderPaymentController,
     AdminOrderPaymentController,
   ],
@@ -103,7 +110,10 @@ import { PayosWebhookController } from './presentation/webhooks/payos-webhook.co
     ReceiptRecorder,
     OrderRefundSource,
     RefundSourceRegistry,
+    RequestRefundHandler,
+    DecideRefundHandler,
     ConfirmRefundHandler,
+    ListRefundsHandler,
     CreatePaymentLinkHandler,
     RecordProviderPaymentHandler,
     RecordVerifiedTransferHandler,

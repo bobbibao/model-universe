@@ -40,6 +40,15 @@ export class SequelizePaymentLedger implements IPaymentLedger {
     return entry ?? null;
   }
 
+  async refundedVnd(orderId: number, transaction: ITransaction): Promise<number> {
+    const sum = OrderPrepaymentModel.sum('amountVnd', {
+      where: { orderId, kind: 'refund' },
+      transaction: toSequelizeTransaction(transaction),
+    });
+    // Without rows it is null, whatever its type says.
+    return (await sum) || 0;
+  }
+
   async add({ kind, ...entry }: INewLedgerEntry, transaction: ITransaction): Promise<void> {
     const options = { transaction: toSequelizeTransaction(transaction) };
     if (kind === 'collection') await OrderReceiptModel.create(entry, options);

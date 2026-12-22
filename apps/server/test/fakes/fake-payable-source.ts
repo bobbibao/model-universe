@@ -17,6 +17,7 @@ const COLUMNS = {
   prepaidVnd: 'prepaid_vnd',
   upfrontDueVnd: 'upfront_due_vnd',
   isOpen: 'is_open',
+  isCancelled: 'is_cancelled',
   hasWaybill: 'has_waybill',
   awaitsCollection: 'awaits_collection',
   paymentDueAt: 'payment_due_at',
@@ -41,6 +42,7 @@ export class FakePayableSource implements IPayableSource {
     await sequelize.query(`CREATE TABLE IF NOT EXISTS ${TABLE} (
       id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, owner_user_id integer, total_vnd integer NOT NULL,
       prepaid_vnd integer NOT NULL, upfront_due_vnd integer NOT NULL, is_open boolean NOT NULL,
+      is_cancelled boolean NOT NULL,
       has_waybill boolean NOT NULL, awaits_collection boolean NOT NULL, payment_due_at timestamptz NOT NULL)`);
     // The ledgers refer to real users and orders: the buyer, the staff member, and the orders `add` creates.
     await sequelize.query(`INSERT INTO identity."user"
@@ -57,6 +59,7 @@ export class FakePayableSource implements IPayableSource {
       prepaidVnd: 0,
       upfrontDueVnd: 200_000,
       isOpen: true,
+      isCancelled: false,
       hasWaybill: false,
       awaitsCollection: false,
       paymentDueAt: new Date(Date.now() + 24 * 3_600_000),

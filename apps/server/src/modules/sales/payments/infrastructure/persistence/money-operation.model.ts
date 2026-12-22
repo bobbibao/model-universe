@@ -1,9 +1,11 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
+import type { IBankAccount } from '../../domain/bank-account.js';
 import type { IRefundHistoryEntry, RefundPurpose, RefundStatus } from '../../domain/refund.js';
 
 /** The stored parts of `details` this module reads; the payout and the refunded account stay as they are. */
 interface IMoneyOperationDetails {
   readonly reason: string;
+  readonly account: IBankAccount;
   readonly accountHash: string;
   readonly history: readonly IRefundHistoryEntry[];
 }
