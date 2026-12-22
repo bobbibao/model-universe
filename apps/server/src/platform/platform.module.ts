@@ -1,4 +1,5 @@
 import { type DynamicModule, Module } from '@nestjs/common';
+import { CqrsModule } from '@nestjs/cqrs';
 import { AppConfigModule } from './config/app-config.module.js';
 import { ContextModule } from './context/context.module.js';
 import { DatabaseModule } from './database/database.module.js';
@@ -16,6 +17,7 @@ export class PlatformModule {
         IdempotentRequestsModule,
         AppConfigModule,
         ContextModule,
+        CqrsModule.forRoot(),
         DatabaseModule,
         EventsModule.register(options),
       ],

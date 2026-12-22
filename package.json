@@ -17,7 +17,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "knip": "knip",
-    "gen": "pnpm --filter @mu/generator gen"
+    "gen": "pnpm --filter @mu/generator gen",
+    "gen:check": "turbo run build --filter=@mu/server && pnpm --filter @mu/generator check"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

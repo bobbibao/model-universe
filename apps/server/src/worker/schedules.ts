@@ -13,7 +13,10 @@ interface ISchedule {
   readonly everySeconds: number;
 }
 
-const SCHEDULES: readonly ISchedule[] = [{ id: 'prune-expired-records', queue: 'maintenance', everySeconds: 3600 }];
+const SCHEDULES: readonly ISchedule[] = [
+  { id: 'reconcile-open-links', queue: 'payments', everySeconds: 60 },
+  { id: 'prune-expired-records', queue: 'maintenance', everySeconds: 3600 },
+];
 
 /** Repeats the background jobs, or stops them in a test copy of the shop (`DISABLE_BACKGROUND_JOBS`). */
 @Injectable()
