@@ -1,5 +1,4 @@
-export const USER_ROLES = ['USER', 'STAFF', 'ADMIN'] as const;
-export type UserRole = (typeof USER_ROLES)[number];
+export type UserRole = 'USER' | 'STAFF' | 'ADMIN';
 
 /** The signed-in person behind a request. */
 export interface IActor {

@@ -1,8 +1,12 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
-import { envSchema } from './platform/config/env.schema.js';
+import { FEATURE_MODULES } from './feature-modules.js';
+import { AuthModule } from './platform/auth/auth.module.js';
+import { HealthModule } from './platform/health/health.module.js';
+import { HttpModule } from './platform/http/http.module.js';
+import { PlatformModule } from './platform/platform.module.js';
 
+/** The api process: HTTP. */
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true, validationSchema: envSchema })],
+  imports: [PlatformModule.register({ hasRelay: false }), HttpModule, AuthModule, HealthModule, ...FEATURE_MODULES],
 })
 export class AppModule {}

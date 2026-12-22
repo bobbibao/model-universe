@@ -1,0 +1,138 @@
+# The new platform: PostgreSQL, Redis, the migrations, the api and worker processes from one image, and Caddy.
+# (infra/docker-compose.yml is today's stack.)
+#
+#   cp infra/platform.env.example infra/.env.platform     # then fill it in
+#   docker compose -f infra/compose.yaml --env-file infra/.env.platform up --build --wait
+name: model-universe
+
+x-server: &server
+  image: model-universe/server:${SERVER_TAG:-local}
+  init: true
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+
+x-server-env: &server-env
+  NODE_ENV: production
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  DATABASE_URL: postgres://mu:${POSTGRES_PASSWORD:?set it in infra/.env.platform}@postgres:5432/model_universe
+  REDIS_URL: redis://:${REDIS_PASSWORD:?set it in infra/.env.platform}@redis:6379
+  SHOP_PUBLIC_URL: ${SHOP_PUBLIC_URL:?set it in infra/.env.platform}
+  DISABLE_BACKGROUND_JOBS: ${DISABLE_BACKGROUND_JOBS:-false}
+  PAYOS_CLIENT_ID: ${PAYOS_CLIENT_ID:-}
+  PAYOS_API_KEY: ${PAYOS_API_KEY:-}
+  PAYOS_CHECKSUM_KEY: ${PAYOS_CHECKSUM_KEY:-}
+  PAYOS_LINK_MINUTES: ${PAYOS_LINK_MINUTES:-30}
+
+x-after-migrate: &after-migrate
+  migrate: { condition: service_completed_successfully }
+  postgres: { condition: service_healthy }
+  redis: { condition: service_healthy }
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: mu
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in infra/.env.platform}
+      POSTGRES_DB: model_universe
+    # PostgreSQL 18 images keep the data in a folder per major version below this path.
+    volumes: [postgres:/var/lib/postgresql]
+    healthcheck:
+      # Over TCP: during its first start the image runs a temporary server on the socket only.
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, mu, -d, model_universe]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [data]
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    command: [redis-server, /etc/redis.conf, --requirepass, '${REDIS_PASSWORD:?set it in infra/.env.platform}']
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    volumes:
+      - ./redis.conf:/etc/redis.conf:ro
+      - redis:/data
+    healthcheck:
+      # redis-cli exits 0 on an error reply too, so look for the answer itself.
+      test: [CMD-SHELL, 'redis-cli ping | grep -q PONG']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [data]
+    restart: unless-stopped
+
+  migrate:
+    <<: *server
+    build:
+      context: ..
+      dockerfile: apps/server/Dockerfile
+    command: [node, dist/database/migrate.js]
+    environment: *server-env
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [data]
+
+  api:
+    <<: *server
+    command: [node, dist/src/main.js]
+    environment: { <<: *server-env, PORT: 3000 }
+    depends_on: *after-migrate
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch(process.argv[1]).then((response) => process.exit(response.ok ? 0 : 1), () => process.exit(1))'
+        - http://127.0.0.1:3000/api/health/ready
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks: [data, app]
+    restart: unless-stopped
+
+  worker:
+    <<: *server
+    command: [node, dist/src/worker.js]
+    environment: { <<: *server-env, WORKER_HEALTH_PORT: 3001 }
+    depends_on: *after-migrate
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch(process.argv[1]).then((response) => process.exit(response.ok ? 0 : 1), () => process.exit(1))'
+        - http://127.0.0.1:3001/health/ready
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    # Time for a running job to finish.
+    stop_grace_period: 30s
+    networks: [data, app]
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    ports: ['127.0.0.1:${HTTP_PORT:-8080}:8080']
+    volumes: [./Caddyfile:/etc/caddy/Caddyfile:ro]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, wget, -q, --spider, http://127.0.0.1:8080/api/health/live]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks: [app]
+    restart: unless-stopped
+
+networks:
+  # The database and Redis have no way out and no published port.
+  data: { internal: true }
+  app: {}
+
+volumes:
+  postgres: {}
+  redis: {}
