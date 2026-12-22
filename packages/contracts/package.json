@@ -1,0 +1,10 @@
+{
+  "name": "@mu/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./openapi/*": "./openapi/*",
+    "./test-vectors/*": "./test-vectors/*"
+  }
+}
