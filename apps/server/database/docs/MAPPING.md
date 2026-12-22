@@ -2,7 +2,8 @@
 
 Where every table and column of today's shop goes. The tables below were generated from a database built with today's
 82 migrations and seeds on PostgreSQL 18; the names come from `load/mapping.ts`, which the load script uses, and
-`load/mapping.test.ts` fails when this page and that file disagree. 101 tables and 1,276 columns are mapped; nothing is left out.
+`load/mapping.test.ts` fails when this page and that file disagree. All 101 tables and 1,276 columns are listed; only
+`payment_source.updatedAt` is not copied.
 
 ## Rules
 
@@ -80,7 +81,8 @@ Until they are answered the load copies the data as it is, so none of them block
   Proposal: `restrict`.
 - **D2.** Add foreign keys where none exist today and append-only triggers to history tables that have none
   (`catalog_intake`, `agent_approval`, `agent_setting_audit`, `marketing_budget_entry`)? Proposal: yes, after a load of
-  real data shows no orphan rows.
+  real data shows no orphan rows. The same goes for the orders and users of `payment_link`, `order_prepayment` and
+  `order_receipt`: the last two have these keys today, and the payments module left them out.
 - **D3.** Make `config.config_key` unique? Proposal: yes, if the real data has no duplicates.
 
 **Values**

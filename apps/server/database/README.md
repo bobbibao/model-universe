@@ -11,4 +11,5 @@
 `load/` copies a restored dump of the old shop into a migrated, empty database, and commits only when row counts,
 checksums, money figures and sequences are equal (`docs/MAPPING.md` says what goes where):
 `DATABASE_URL=<new> pnpm --filter @mu/server load --source <old> [--replace]`. `--replace` rebuilds the new schemas first
-and is refused once the new system has written data of its own.
+and is refused once the new system has written data of its own. If the load then stops, the new database is left
+empty: run it again.

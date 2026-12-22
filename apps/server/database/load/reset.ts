@@ -10,6 +10,8 @@ export const NEW_SCHEMAS: readonly string[] = [
 const LIVE_TABLES = [
   'finance.journal_entry',
   'audit.audit_event',
+  'audit.incident',
+  'platform.idempotency_key',
   'outbox.messages',
   'outbox.dead_letters',
   'outbox.inbox',

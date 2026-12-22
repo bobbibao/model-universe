@@ -263,12 +263,13 @@ describe('loading the old shop database', () => {
     expect(second).toEqual({ ...first, startedAt: second.startedAt, seconds: second.seconds });
   });
 
-  it('never replaces a database the new system already writes to', async () => {
+  it.each([
+    ['outbox.inbox', `values ('payments', 'message-1', 1)`],
+    ['platform.idempotency_key', `values ('key', null, 'print', null, now())`],
+  ])('never replaces a database the new system already writes to: %s', async (table, row) => {
     const liveUrl = await loaded();
-    await query(liveUrl, `insert into outbox.inbox values ('payments', 'message-1', 1)`);
-    await expect(loadShop({ sourceUrl, targetUrl: liveUrl, shouldReplace: true })).rejects.toThrow(
-      'outbox.inbox has rows',
-    );
+    await query(liveUrl, `insert into ${table} ${row}`);
+    await expect(loadShop({ sourceUrl, targetUrl: liveUrl, shouldReplace: true })).rejects.toThrow(`${table} has rows`);
     expect(await query(liveUrl, 'select id from orders."order" order by id')).toEqual([{ id: 1 }, { id: 2 }]);
   });
 
