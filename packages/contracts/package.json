@@ -7,6 +7,9 @@
     "./openapi/*": "./openapi/*",
     "./test-vectors/*": "./test-vectors/*"
   },
+  "scripts": {
+    "lint": "redocly lint --config redocly.yaml"
+  },
   "devDependencies": {
     "@redocly/cli": "^2.97.0"
   }
