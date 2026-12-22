@@ -15,12 +15,12 @@ from typing import Any
 from evals.evaluators import CaseOutput
 from shop_agent.adapters.fake_marketing import AdRecord, CampaignRecord
 from shop_agent.adapters.fake_shop import FakeShop
-from shop_agent.agents.investigator import investigate
-from shop_agent.agents.kinds import get_kind
+from shop_agent.agents.merchant.investigator import investigate
+from shop_agent.agents.merchant.kinds import get_kind
 from shop_agent.domain.growth.policies import state_from_snapshot
 from shop_agent.domain.growth.snapshot import CompetitorPrice, MarketingAsset
 from shop_agent.domain.models import Opportunity, Severity
-from shop_agent.graphs.improvement import brand_review, investigation_message, load_facts, validate_options
+from shop_agent.graphs.merchant.improvement import brand_review, investigation_message, load_facts, validate_options
 from shop_agent.tools.deps import ShopDeps
 
 NOW = datetime(2026, 10, 15, 2, 0, tzinfo=UTC)  # 09:00 in Vietnam

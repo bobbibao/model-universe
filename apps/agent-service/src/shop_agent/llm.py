@@ -1,8 +1,9 @@
 """The only module that knows about model providers (ADR-0010).
 
-Roles (planner, writer, judge, worker) map to `init_chat_model` specs read from `config/llm/<profile>.yaml`, selected
-with `LLM_PROFILE` and overridable per role with `LLM_MODEL_<ROLE>=provider:model`. Every profile file is loaded when
-this module is imported, so nothing reads a file inside the server's event loop.
+Roles (`ModelRole`) map to `init_chat_model` specs read from `config/llm/<profile>.yaml`, selected with `LLM_PROFILE`
+and overridable per role with `LLM_MODEL_<ROLE>=provider:model`. Every profile file is loaded when this module is
+imported, so nothing reads a file inside the server's event loop. Every model handed out records its calls
+(`shop_agent.usage`) at the profile's prices.
 
 Provider keys come from `Settings` (ANTHROPIC_API_KEY, OPENAI_API_KEY, GOOGLE_API_KEY), so one `.env` configures the
 server, the CLI and the tests alike. The decision model that routes customer turns is `shop_agent.decision`.
@@ -10,6 +11,7 @@ server, the CLI and the tests alike. The decision model that routes customer tur
 
 from __future__ import annotations
 
+from datetime import UTC, date, datetime
 from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
@@ -23,7 +25,9 @@ from langchain_core.embeddings import Embeddings
 from langchain_core.language_models import BaseChatModel
 from pydantic import BaseModel, Field, model_validator
 
+from shop_agent import usage
 from shop_agent.config import Settings, get_settings
+from shop_agent.domain.model_calls import ModelPrice, Tier
 from shop_agent.logging import get_logger
 
 logger = get_logger(__name__)
@@ -39,10 +43,22 @@ PROVIDER_KEY_FIELDS = {"anthropic": "anthropic_api_key", "openai": "openai_api_k
 
 class ModelRole(StrEnum):
     SHOPPER = "shopper"  # the customer assistant: latency and cost first
+    ADVISOR = "advisor"  # the customer assistant's advice and comparisons: a larger model
     PLANNER = "planner"  # investigate, growth planning, copilot
     WRITER = "writer"  # customer-facing copy
     JUDGE = "judge"  # brand rubric, eval judge
     WORKER = "worker"  # subagents, learn, summaries
+
+
+# The tier a role's calls are recorded under (docs of the tiers: shop_agent.domain.model_calls.Tier).
+ROLE_TIERS = {
+    ModelRole.SHOPPER: Tier.FAST,
+    ModelRole.WORKER: Tier.FAST,
+    ModelRole.ADVISOR: Tier.LARGE,
+    ModelRole.PLANNER: Tier.LARGE,
+    ModelRole.WRITER: Tier.LARGE,
+    ModelRole.JUDGE: Tier.LARGE,
+}
 
 
 class ModelSpec(BaseModel):
@@ -58,6 +74,25 @@ class EmbeddingSpec(BaseModel):
     model: str
     dims: int = EMBEDDING_DIMS
     params: dict[str, Any] = Field(default_factory=dict)
+    same_question: float = Field(
+        default=0.93, gt=0, le=1, description="Cosine similarity from which two customer questions are the same"
+    )
+
+    @property
+    def ref(self) -> str:
+        return f"{self.provider}:{self.model}"
+
+
+# (input, output) or (input, output, cached input), USD per million tokens
+ListedPrice = tuple[float, float] | tuple[float, float, float]
+
+
+class PriceChange(BaseModel):
+    """A price the provider has announced: it applies from that UTC day on."""
+
+    model: str
+    starts: date
+    price: ListedPrice
 
 
 class Profile(BaseModel):
@@ -65,21 +100,38 @@ class Profile(BaseModel):
     description: str = ""
     roles: dict[ModelRole, ModelSpec]
     embeddings: EmbeddingSpec
-    prices_usd_per_mtok: dict[str, tuple[float, float]] = Field(default_factory=dict)
+    prices_usd_per_mtok: dict[str, ListedPrice] = Field(default_factory=dict)
+    price_changes: list[PriceChange] = Field(default_factory=list)
 
     @model_validator(mode="before")
     @classmethod
-    def _shopper_defaults_to_planner(cls, data: Any) -> Any:
-        """A profile without a `shopper` role serves customers with its planner."""
-        if isinstance(data, dict) and isinstance(data.get("roles"), dict):
-            roles = data["roles"]
-            if ModelRole.SHOPPER.value not in roles and ModelRole.PLANNER.value in roles:
-                data = {**data, "roles": {**roles, ModelRole.SHOPPER.value: roles[ModelRole.PLANNER.value]}}
+    def _customer_roles_default_to_planner(cls, data: Any) -> Any:
+        """A profile without a `shopper` or `advisor` role serves customers with its planner."""
+        if isinstance(data, dict) and isinstance(data.get("roles"), dict) and ModelRole.PLANNER.value in data["roles"]:
+            planner = data["roles"][ModelRole.PLANNER.value]
+            defaults = {ModelRole.SHOPPER.value: planner, ModelRole.ADVISOR.value: planner}
+            data = {**data, "roles": {**defaults, **data["roles"]}}
         return data
 
     def price(self, model: str) -> tuple[float, float]:
         """(input, output) USD per million tokens; 0 for models without a price (local models)."""
-        return self.prices_usd_per_mtok.get(model, (0.0, 0.0))
+        price = self.listed_price(model)
+        return (price.input, price.output) if price else (0.0, 0.0)
+
+    def listed_price(self, model: str, on: date | None = None) -> ModelPrice | None:
+        """The price in force on that UTC day (default: today). Without a cached rate, cached input pays full price."""
+        on = on or datetime.now(UTC).date()
+        listed = self.prices_usd_per_mtok.get(model)
+        for change in sorted(self.price_changes, key=lambda change: change.starts):
+            if change.model == model and change.starts <= on:
+                listed = change.price
+        if listed is None:
+            return None
+        return ModelPrice(listed[0], listed[1], listed[2] if len(listed) == 3 else listed[0])
+
+    def models(self, provider: str) -> set[str]:
+        """The provider's chat models that this profile uses, in any role."""
+        return {spec.model for spec in self.roles.values() if spec.provider == provider}
 
 
 def _load_profiles(directory: Path) -> dict[str, Profile]:
@@ -147,15 +199,43 @@ def build_chat_model(spec: ModelSpec, settings: Settings) -> BaseChatModel:
     return model
 
 
+def _recorded(model: BaseChatModel, profile: Profile, role: ModelRole, name: str) -> BaseChatModel:
+    model.callbacks = [
+        usage.CallRecorder(role=role.value, tier=ROLE_TIERS[role], model=name, price_of=profile.listed_price)
+    ]
+    return model
+
+
 @lru_cache(maxsize=64)
-def _cached_chat_model(profile_name: str, role: ModelRole) -> BaseChatModel:
+def _cached_chat_model(profile_name: str, role: ModelRole, name: str | None = None) -> BaseChatModel:
     settings = get_settings()
-    return build_chat_model(role_spec(role, get_profile(profile_name, settings), settings), settings)
+    profile = get_profile(profile_name, settings)
+    spec = role_spec(role, profile, settings)
+    if name:
+        spec = spec.model_copy(update={"model": name})
+    return _recorded(build_chat_model(spec, settings), profile, role, spec.model)
 
 
 def chat_model(role: ModelRole | str, profile: str | None = None) -> BaseChatModel:
     """The chat model for a role in the active (or named) profile."""
     return _cached_chat_model(profile or get_settings().llm_profile, ModelRole(role))
+
+
+def chosen_model(role: ModelRole, name: str) -> BaseChatModel:
+    """The role's model replaced by another one the active profile knows (the owner's choice for a tier). A name it does
+    not know keeps the role's own model: a typing mistake in the admin must not stop the assistant.
+
+    The first call for a name builds a client, which reads files: call it off the event loop.
+    """
+    settings = get_settings()
+    profile = get_profile(None, settings)
+    spec = role_spec(role, profile, settings)
+    if name == spec.model:
+        return chat_model(role)
+    if name not in profile.models(spec.provider):
+        logger.warning("unknown model for this profile", role=role.value, model=name, profile=profile.name)
+        return chat_model(role)
+    return _cached_chat_model(profile.name, role, name)
 
 
 def model_name(role: ModelRole | str, profile: str | None = None) -> str:
@@ -166,11 +246,13 @@ def model_name(role: ModelRole | str, profile: str | None = None) -> str:
 @lru_cache(maxsize=64)
 def _cached_fallback_models(profile_name: str, role: ModelRole) -> tuple[BaseChatModel, ...]:
     settings = get_settings()
-    spec = role_spec(role, get_profile(profile_name, settings), settings)
+    profile = get_profile(profile_name, settings)
+    spec = role_spec(role, profile, settings)
     models = []
     for ref in spec.fallbacks:
         provider, name = parse_model_ref(ref)
-        models.append(build_chat_model(ModelSpec(provider=provider, model=name), settings))
+        model = build_chat_model(ModelSpec(provider=provider, model=name), settings)
+        models.append(_recorded(model, profile, role, name))
     return tuple(models)
 
 
@@ -207,7 +289,7 @@ def structured_output_method(role: ModelRole | str, profile: str | None = None) 
 @lru_cache(maxsize=8)
 def _cached_embeddings(profile_name: str) -> Embeddings:
     settings = get_settings()
-    spec = get_profile(settings.llm_embedding_profile or profile_name, settings).embeddings
+    spec = get_profile(profile_name, settings).embeddings
     if spec.provider == SCRIPTED:
         from shop_agent.testing.embeddings import HashingEmbedding
 
@@ -219,11 +301,31 @@ def _cached_embeddings(profile_name: str) -> Embeddings:
 
 
 def embeddings(profile: str | None = None) -> Embeddings:
-    return _cached_embeddings(profile or get_settings().llm_profile)
+    settings = get_settings()
+    return _cached_embeddings(settings.llm_embedding_profile or profile or settings.llm_profile)
 
 
 def embedding_spec(profile: str | None = None) -> EmbeddingSpec:
     return get_profile(get_settings().llm_embedding_profile or profile).embeddings
+
+
+def _reflex_profile() -> str:
+    settings = get_settings()
+    return settings.reflex_embedding_profile or settings.llm_embedding_profile or settings.llm_profile
+
+
+def reflex_embeddings() -> Embeddings:
+    """Embeds customer questions for learned answers (`REFLEX_EMBEDDING_PROFILE`, else the knowledge base's model)."""
+    return _cached_embeddings(_reflex_profile())
+
+
+def reflex_embedding_spec() -> EmbeddingSpec:
+    return get_profile(_reflex_profile()).embeddings
+
+
+def preload_reflexes() -> None:
+    """Like `preload`, for the graphs that look for learned answers."""
+    reflex_embeddings()
 
 
 def reset_caches() -> None:

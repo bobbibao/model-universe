@@ -11,7 +11,7 @@ from shop_agent.adapters.vectorstore import CATALOG, DOCUMENTS, EmbeddingMismatc
 from shop_agent.config import Settings
 from shop_agent.knowledge.ingest import KNOWLEDGE_DIR, ingest
 from shop_agent.tools.deps import ShopDeps
-from shop_agent.tools.knowledge import search_knowledge, search_products
+from shop_agent.tools.read.knowledge import search_knowledge, search_products
 from tests.integration.conftest import require_env
 from tests.support.factories import NOW
 from tests.support.tools import call_tool

@@ -12,7 +12,7 @@ from langchain_core.messages import HumanMessage
 
 from evals.evaluators import CaseOutput
 from evals.fixtures import graph_fixture
-from shop_agent.graphs.customer_assistant import graph
+from shop_agent.graphs.shopping.customer_assistant import graph
 
 PRODUCT = {
     "id": 501,

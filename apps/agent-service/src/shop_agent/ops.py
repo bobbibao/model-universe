@@ -86,7 +86,7 @@ def _cmd_sync_crons(args: argparse.Namespace) -> int:
 
     from langgraph_sdk import get_client
 
-    from shop_agent.graphs.launchers import system_headers
+    from shop_agent.graphs.merchant.launchers import system_headers
 
     client = get_client(url=args.url or get_settings().agent_server_url or DEV_SERVER_URL, headers=system_headers())
     changes = asyncio.run(sync_crons(client, get_settings().app_env))
@@ -196,7 +196,7 @@ def _cmd_collect(args: argparse.Namespace) -> int:
     import json
 
     from shop_agent import wiring
-    from shop_agent.graphs import collect
+    from shop_agent.graphs.merchant import collect
     from shop_agent.tools.deps import ShopDeps
 
     settings = get_settings()
@@ -300,9 +300,9 @@ async def simulate_loop(scenario: str, *, auto_approve: bool, rounds: int, days_
 
     from shop_agent import llm
     from shop_agent.adapters.fake_shop import FakeShop
-    from shop_agent.agents.kinds import get_kind
-    from shop_agent.graphs import improvement, monitor
-    from shop_agent.graphs.launchers import InProcessLauncher
+    from shop_agent.agents.merchant.kinds import get_kind
+    from shop_agent.graphs.merchant import improvement, monitor
+    from shop_agent.graphs.merchant.launchers import InProcessLauncher
     from shop_agent.testing.grants import approval_test_secret
     from shop_agent.tools.deps import ShopDeps
 
@@ -394,10 +394,10 @@ async def simulate_growth(scenario: str, *, days: int, seed: int, auto_approve_t
     from shop_agent import llm
     from shop_agent.adapters.fake_shop import FakeShop
     from shop_agent.adapters.growth_files import GROWTH_DEFAULTS
-    from shop_agent.agents.kinds import KINDS
+    from shop_agent.agents.merchant.kinds import KINDS
     from shop_agent.domain.growth.snapshot import vn_date
-    from shop_agent.graphs import improvement, monitor
-    from shop_agent.graphs.launchers import InProcessLauncher
+    from shop_agent.graphs.merchant import improvement, monitor
+    from shop_agent.graphs.merchant.launchers import InProcessLauncher
     from shop_agent.testing.grants import approval_test_secret
     from shop_agent.tools.deps import ShopDeps
 

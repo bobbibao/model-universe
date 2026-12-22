@@ -4,7 +4,7 @@
 - claim consistency: every percent and VND amount in the copy equals a value of the action bodies
   ("20%", "giảm 20 phần trăm", "199.000đ", "199.000 ₫", "199k", "1,2 triệu", "1.5tr");
 - link domain; per-platform length; hashtag and emoji limits; Vietnamese text.
-The brand judge (an LLM, `agents/brand_judge.py`) runs only on copy that passes this lint.
+The brand judge (an LLM, `agents/merchant/judge.py`) runs only on copy that passes this lint.
 """
 
 from __future__ import annotations
