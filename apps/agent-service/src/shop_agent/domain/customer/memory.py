@@ -16,7 +16,7 @@ from typing import Literal
 from pydantic import AwareDatetime, Field
 
 from shop_agent.domain.customer.model import CamelModel
-from shop_agent.domain.customer.sensitive import sensitive_kind
+from shop_agent.domain.customer.sensitive import private_topic, sensitive_kind
 from shop_agent.domain.customer.settings import MemorySettings
 from shop_agent.domain.customer.slots import VIETNAM
 from shop_agent.domain.money import format_vnd
@@ -181,6 +181,8 @@ def refusal(fact: Fact, said: Sequence[str]) -> str | None:
     both = f"{fact.text}\n{fact.quote}"
     if kind := sensitive_kind(both):
         return kind
+    if private_topic(both):
+        return "health, religion or politics"
     if redact(both) != both:
         return "contact details"  # these live in the customer's account, where they can change them
     return None

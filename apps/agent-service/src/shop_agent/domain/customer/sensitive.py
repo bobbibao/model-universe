@@ -27,12 +27,26 @@ _PATTERNS: dict[str, re.Pattern[str]] = {
         re.IGNORECASE,
     ),
 }
+# Personal topics a shop has no reason to remember. Words catch the plain cases; the memory prompt asks for the rest.
+_PRIVATE_TOPICS = re.compile(
+    r"\b(bệnh|ung thư|tiểu đường|trầm cảm|tự kỷ|khuyết tật|mang thai|có bầu|uống thuốc|điều trị"
+    r"|tôn giáo|công giáo|phật giáo|phật tử|tin lành|hồi giáo|theo đạo|đi lễ"
+    r"|chính trị|đảng viên|đảng phái|bầu cử|biểu tình"
+    r"|illness|disease|cancer|diabet\w*|depress\w*|autis\w*|disab\w*|pregnan\w*|medication|diagnos\w*"
+    r"|religio\w*|christian|catholic|buddhist|muslim|politic\w*|elections?|communist)\b",
+    re.IGNORECASE,
+)
 _CARD = re.compile(r"(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)")
 
 
 def _luhn(digits: str) -> bool:
     doubled = [int(d) if i % 2 == 0 else sum(divmod(int(d) * 2, 10)) for i, d in enumerate(reversed(digits))]
     return sum(doubled) % 10 == 0
+
+
+def private_topic(text: str) -> bool:
+    """Whether it says something about health, religion or politics."""
+    return bool(_PRIVATE_TOPICS.search(text))
 
 
 def sensitive_kind(text: str) -> str | None:

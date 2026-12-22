@@ -138,6 +138,14 @@ def test_a_fact_needs_the_customers_own_words() -> None:
     assert refusal(fact("Muốn được gọi", contact), [contact]) == "contact details"
 
 
+@pytest.mark.parametrize(
+    "said",
+    ["Mình bị tiểu đường nên ráp chậm", "Nhà mình theo đạo Phật", "Mình là đảng viên", "I have depression, kits help"],
+)
+def test_health_religion_and_politics_are_not_remembered(said: str) -> None:
+    assert refusal(fact("Ráp kit để thư giãn", said), [said]) == "health, religion or politics"
+
+
 def test_facts_expire_with_the_owners_retention() -> None:
     old, fresh = fact("Thích PG", days_old=91), fact(days_old=10)
     assert kept([old, fresh], 90, NOW) == [fresh]
