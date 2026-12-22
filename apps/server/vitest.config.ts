@@ -21,7 +21,7 @@ export default defineConfig({
           include: ['{src,test,database}/**/*.db.test.ts'],
           exclude: ['**/node_modules/**', 'dist/**'],
           setupFiles: ['reflect-metadata'],
-          globalSetup: ['test/support/postgres.global.ts'],
+          globalSetup: ['test/support/containers.global.ts'],
           testTimeout: 30_000,
           hookTimeout: 60_000,
         },

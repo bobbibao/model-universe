@@ -1,0 +1,97 @@
+import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
+import type { Response } from 'express';
+import { z } from 'zod';
+import { DomainError, type ErrorCode } from '../../common/domain/domain.error.js';
+import { type ApiError, apiErrorSchema } from './api-error.schema.js';
+
+const DOMAIN_STATUS: Record<ErrorCode, HttpStatus> = {
+  invalid_request: HttpStatus.BAD_REQUEST,
+  unauthorized: HttpStatus.UNAUTHORIZED,
+  forbidden: HttpStatus.FORBIDDEN,
+  not_found: HttpStatus.NOT_FOUND,
+  conflict: HttpStatus.CONFLICT,
+  unavailable: HttpStatus.SERVICE_UNAVAILABLE,
+};
+const HTTP_CODES = new Map<number, ApiError['code']>([
+  ...Object.entries(DOMAIN_STATUS).map(([code, status]) => [status, apiErrorSchema.shape.code.parse(code)] as const),
+  [HttpStatus.TOO_MANY_REQUESTS, 'rate_limited'],
+]);
+const RETRYABLE_STATUS = new Set<number>([HttpStatus.TOO_MANY_REQUESTS, HttpStatus.SERVICE_UNAVAILABLE]);
+const INTERNAL_ERROR: ApiError = { error: 'Something went wrong. Please try again.', code: 'internal' };
+
+/** What the validation pipe and the idempotency interceptor add to the body of their exceptions. */
+const exceptionBodySchema = z.object({
+  code: z.string().optional().catch(undefined),
+  details: apiErrorSchema.shape.details.catch(undefined),
+});
+/** Errors of the body parser (`http-errors`), such as a body that is too large. */
+const clientErrorSchema = z.object({
+  statusCode: z.int().min(400).max(499),
+  expose: z.literal(true),
+  message: z.string(),
+});
+
+@Catch()
+export class ApiExceptionFilter implements ExceptionFilter {
+  private readonly logger = new Logger(ApiExceptionFilter.name);
+
+  catch(exception: unknown, host: ArgumentsHost): void {
+    const response = host.switchToHttp().getResponse<Response>();
+    const { status, body } = this.describe(exception);
+    if (response.headersSent) {
+      response.destroy();
+      return;
+    }
+    response.status(status).json(body);
+  }
+
+  private describe(exception: unknown): { readonly status: number; readonly body: ApiError } {
+    if (exception instanceof DomainError) {
+      const status = DOMAIN_STATUS[exception.code];
+      if (exception.code === 'unavailable') this.logger.warn(exception);
+      return {
+        status,
+        body: {
+          error: exception.message,
+          code: exception.code,
+          ...(exception.reason !== undefined && { reason: exception.reason }),
+          ...(exception.isRetryable && { retryable: true }),
+        },
+      };
+    }
+    if (exception instanceof HttpException && this.isExpected(exception.getStatus())) {
+      const status = exception.getStatus();
+      const { code, details } = exceptionBodySchema.catch({}).parse(exception.getResponse());
+      const reason = exception.errorCode ?? code;
+      return {
+        status,
+        body: {
+          ...this.httpError(status, exception.message),
+          ...(reason !== undefined && { reason }),
+          ...(details && { details }),
+          ...(reason === 'IDEMPOTENCY_KEY_IN_USE' && { retryable: true }),
+        },
+      };
+    }
+    const clientError = clientErrorSchema.safeParse(exception);
+    if (clientError.success) {
+      const { statusCode, message } = clientError.data;
+      return { status: statusCode, body: this.httpError(statusCode, message) };
+    }
+    this.logger.error(exception);
+    return { status: HttpStatus.INTERNAL_SERVER_ERROR, body: INTERNAL_ERROR };
+  }
+
+  /** Any other 5xx is a fault of ours: logged, and answered without its message. */
+  private isExpected(status: number): boolean {
+    return status < 500 || HTTP_CODES.has(status);
+  }
+
+  private httpError(status: number, message: string): ApiError {
+    return {
+      error: message,
+      code: HTTP_CODES.get(status) ?? 'invalid_request',
+      ...(RETRYABLE_STATUS.has(status) && { retryable: true }),
+    };
+  }
+}

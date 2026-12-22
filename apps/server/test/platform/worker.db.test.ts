@@ -1,0 +1,31 @@
+import { getQueueToken } from '@nestjs/bullmq';
+import type { TestingModule } from '@nestjs/testing';
+import type { Queue } from 'bullmq';
+import { afterEach, expect, it, vi } from 'vitest';
+import { startWorker } from '../support/test-apps.js';
+
+const HEALTH_PORT = '43117';
+let worker: TestingModule;
+afterEach(async () => {
+  await worker.close();
+  vi.unstubAllEnvs();
+  vi.resetModules();
+});
+const maintenance = () => worker.get<Queue>(getQueueToken('maintenance'), { strict: false });
+
+it('schedules the maintenance job and answers only its health checks', async () => {
+  vi.stubEnv('WORKER_HEALTH_PORT', HEALTH_PORT);
+  worker = await startWorker();
+  expect(await maintenance().getJobSchedulers()).toMatchObject([{ key: 'prune-expired-records', every: 3_600_000 }]);
+  const statusOf = async (path: string) => (await fetch(`http://127.0.0.1:${HEALTH_PORT}${path}`)).status;
+  expect(await statusOf('/health/live')).toBe(200);
+  expect(await statusOf('/health/ready')).toBe(200);
+  expect(await statusOf('/api/v1/payments')).toBe(404);
+});
+
+it('removes the schedules when background jobs are disabled', async () => {
+  vi.stubEnv('WORKER_HEALTH_PORT', HEALTH_PORT);
+  vi.stubEnv('DISABLE_BACKGROUND_JOBS', 'true');
+  worker = await startWorker();
+  expect(await maintenance().getJobSchedulers()).toEqual([]);
+});
