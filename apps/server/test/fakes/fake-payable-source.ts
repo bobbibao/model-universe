@@ -42,6 +42,11 @@ export class FakePayableSource implements IPayableSource {
       id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, owner_user_id integer, total_vnd integer NOT NULL,
       prepaid_vnd integer NOT NULL, upfront_due_vnd integer NOT NULL, is_open boolean NOT NULL,
       has_waybill boolean NOT NULL, awaits_collection boolean NOT NULL, payment_due_at timestamptz NOT NULL)`);
+    // The ledgers refer to real users and orders: the buyer, the staff member, and the orders `add` creates.
+    await sequelize.query(`INSERT INTO identity."user"
+        (id, email, password_hash, first_name, last_name, created_at, updated_at)
+      SELECT id, id || '@test.example', '-', 'Test', 'User', now(), now() FROM unnest(ARRAY[1, 9]) id
+      ON CONFLICT DO NOTHING`);
   }
 
   /** A deposit of 200,000 is due on an open 1,000,000 VND purchase of user 1, unless a test says otherwise. */
@@ -62,7 +67,19 @@ export class FakePayableSource implements IPayableSource {
        VALUES (${keys.map((key) => `:${key}`).join(', ')}) RETURNING id`,
       { replacements: { ...row }, type: QueryTypes.SELECT },
     );
-    return added!.id;
+    const { id } = added!;
+    await this.sequelize.query(
+      `INSERT INTO orders."order"
+         (id, subtotal_vnd, total_vnd, recipient_name, phone, address, city, created_at, updated_at)
+       VALUES (:orderId, :totalVnd, :totalVnd, '-', '-', '-', '-', now(), now())`,
+      {
+        replacements: {
+          orderId: this.type === 'checkout_session' ? orderIdOfSession(id) : id,
+          totalVnd: row.totalVnd,
+        },
+      },
+    );
+    return id;
   }
 
   async change(id: number, facts: Partial<PayableRow>, transaction?: Transaction): Promise<void> {
