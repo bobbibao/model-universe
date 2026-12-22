@@ -1,0 +1,120 @@
+# Code guidelines
+
+For `apps/server`, `packages/*` and `tooling/*`. `apps/web-ecommerce` and `apps/agent-service` keep the conventions in
+`CLAUDE.md` and their own docs.
+
+These are defaults, not laws: follow them unless the situation calls for something else, and then say why in the pull
+request. Judgement beats blind rule-following.
+
+## Commands
+
+```
+pnpm install --frozen-lockfile
+pnpm check          # lint + layers, type-check, unit tests, build, formatting, unused code
+pnpm test:db        # tests on disposable containers (needs Docker)
+pnpm contracts      # writes the OpenAPI document and the typed client; commit the result
+pnpm gen            # new module, command, query or event handler in the shape of sales/payments
+```
+
+## Reuse first
+
+1. Look for the rule, service, test or contract that already exists in this repository and move or adapt it with its
+   tests. Write something new only where neither the repository nor a good library has it, and say why.
+2. Prefer a widely used, maintained, safe and light library over hand-written plumbing. Check the licence before copying
+   code and keep its notice.
+3. Prefer the patterns of each library's current major version. Read the docs of the version in the lockfile before
+   using an API.
+
+## Design
+
+4. Use cases, handlers, adapters and repositories depend on interfaces and `implements` them (`IPaymentGateway`,
+   `IUnitOfWork`, `IEventPublisher`). Bind them with Nest custom providers: `{ provide: TOKEN, useClass }` and
+   `@Inject(TOKEN)`.
+5. Keep it simple: no layers, wrappers, base classes, factories or generic helpers the feature does not need.
+6. A rule, mapping or UI piece used twice moves to its shared home (`apps/server/src/common`, `apps/server/test`,
+   `packages/domain`, `packages/ui`) instead of being copied.
+7. SOLID: one job per class; extend by adding a class (adapter, handler, policy), not by editing a switch; fakes and
+   real adapters implement the same small interface.
+8. Share behaviour through a base class only when several modules really repeat it; otherwise compose.
+9. Folders go by business area, then layer, then feature: `modules/sales/payments/application/commands/`.
+10. Frontend: Atomic Design. Build screens from `packages/ui` atoms, molecules, organisms and templates; add a variant
+    instead of copying a component.
+
+## Inside a server module
+
+```
+modules/<area>/<module>/
+  <module>.module.ts   wiring: interfaces -> classes
+  index.ts             facade and types: the only import other modules may use
+  domain/              business objects and policies; no Nest, Sequelize or fetch
+  application/         commands/, queries/, handlers/ (domain events), ports/
+  infrastructure/      adapters of outside services, persistence/ (models, repositories)
+  presentation/        controllers and zod dto
+  tests/
+```
+
+- `presentation -> application -> domain`; `infrastructure` implements `application/ports`.
+- Read another module's data: its facade. React to a change in another module: a domain event through the outbox.
+  Change several modules atomically: the owning use case passes its transaction along.
+- Simple modules use `controller + service + model + index.ts` only.
+- `sales/payments` is the reference module; later modules follow its shape.
+
+## Types, interfaces and classes
+
+| Need | Use |
+|---|---|
+| Contract a class implements; injected port | `interface IXxx` + `Symbol` token in the same file |
+| Data at a boundary (request, webhook, event payload, job, environment) | zod schema; `type X = z.infer<typeof xSchema>`; parse before use |
+| Other object shape | `interface IXxx` |
+| Union, mapped or function type | `type` |
+| Fixed set of values | `as const` object or tuple + derived union type; no `enum` |
+| Provider with behaviour | `class` with a role suffix, depends on interfaces |
+| Command, query | `class` extending `Command<T>` / `Query<T>` |
+| Business object with rules | `class` in `domain/`, private constructor + `create()` that validates |
+| Pure rule | `function` in `@mu/domain`, or in the module's `domain/` when only it needs the rule |
+| Business error | `class XxxError extends DomainError` with a contract error code |
+
+- Named exports only; one exported class per file, named like the file.
+- `readonly` data by default; `unknown` instead of `any`; `satisfies` for config; no `!` outside tests; `undefined` for
+  optional fields, `null` only for nullable columns. Generics only with two real uses.
+
+## Naming
+
+| Thing | Convention | Example |
+|---|---|---|
+| Files | kebab-case + role suffix | `create-payment-link.command.ts`, `payos.gateway.ts` |
+| Classes | PascalCase, end with the role of the file suffix | `PayosGateway`, `SequelizePaymentLinkRepository` |
+| Interfaces | start with `I` | `IPaymentGateway` |
+| Functions, variables | camelCase; verbs for functions | `minimumDepositVnd()` |
+| Booleans | `is`, `has`, `can`, `should` | `isSettled` |
+| Constants, DI tokens | UPPER_SNAKE_CASE | `MIN_DEPOSIT_PERCENT`, `EVENT_PUBLISHER` |
+| Event names | `<module>.<PastTense>.v<n>` | `payments.PaymentConfirmed.v1` |
+| Command and query handlers | `<Action>Handler`, `<Question>Handler` | `CreatePaymentLinkHandler` |
+| Event handlers | `<Action>On<Event>Handler`; inbox name `<module>.<action>` | `payments.cancelPaymentLinks` |
+| Queues, URLs | kebab-case | `/payment-link` |
+| Schemas, tables, columns | snake_case | `payments.payment_link` |
+| Money | whole VND `number`, name ends in `Vnd` | `amountVnd` |
+
+Use the words of `docs/GLOSSARY.md`; avoid abbreviations and vague names (`data`, `info`, `manager`, `utils`). Code,
+comments and logs are English; text for people is Vietnamese, plus English on the storefront.
+
+## Server rules
+
+- Environment only through the config module, validated by zod at startup; a wrong value stops the process.
+- Time is `timestamptz` in UTC; business days, reports and schedules are computed in `Asia/Ho_Chi_Minh` with a time zone
+  library, never with hand-written offsets.
+- One exception filter maps `DomainError` to `{ error, code, reason?, retryable? }`; no stack traces to clients, no
+  swallowed errors.
+- A command handler writes its data and its outbox events in one transaction, and is safe to call twice; a test proves
+  both. No transaction stays open during a call to an outside service.
+- Every endpoint has an access decorator, a 401/403 test, and an other-owner test when it takes a resource id.
+- Money rows are append-only, enforced by the database.
+- Logs redact passwords, tokens, phone numbers and full addresses.
+
+## Short and clear
+
+- Short functions with guard clauses; the shortest clear code wins.
+- Comment a non-obvious reason or business rule, never what the code already says.
+- No dead or commented-out code, unused exports, `console.log`, `any`, `@ts-ignore`, `as unknown as`, catch blocks that
+  only log or rethrow, checks for impossible states, TODOs without an issue, or emoji.
+- Small pull requests; Conventional Commits (commitlint).

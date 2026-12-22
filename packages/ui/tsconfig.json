@@ -1,0 +1,5 @@
+{
+  "extends": "@mu/tsconfig/react.json",
+  "compilerOptions": { "noEmit": true, "types": [] },
+  "include": ["src"]
+}

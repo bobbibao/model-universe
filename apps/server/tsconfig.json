@@ -1,0 +1,5 @@
+{
+  "extends": "@mu/tsconfig/nest.json",
+  "compilerOptions": { "noEmit": true },
+  "include": ["src", "database", "test", "*.config.ts"]
+}

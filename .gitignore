@@ -3,6 +3,10 @@ __pycache__/
 .venv/
 .env
 node_modules/
+dist/
+storybook-static/
+*.tsbuildinfo
+.turbo/
 .next/
 *.egg-info/
 .pytest_cache/
