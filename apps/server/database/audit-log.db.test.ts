@@ -1,18 +1,12 @@
 import { QueryTypes, Sequelize, Transaction } from 'sequelize';
-import { afterAll, beforeAll, expect, inject, it } from 'vitest';
+import { afterAll, beforeAll, expect, it } from 'vitest';
+import { createDatabase } from '../test/support/test-environment.js';
 import { up } from './migrations/0040-audit-log.js';
-import { createMigrator } from './migrator.js';
 
 // Its own database: append-only rows cannot be cleaned up for the other tests.
 let sequelize: Sequelize;
 beforeAll(async () => {
-  const url = new URL(inject('databaseUrl'));
-  const server = new Sequelize(url.href, { logging: false });
-  await server.query('create database audit_log_test');
-  await server.close();
-  url.pathname = '/audit_log_test';
-  sequelize = new Sequelize(url.href, { logging: false, pool: { max: 10 } });
-  await createMigrator(sequelize).up();
+  sequelize = new Sequelize(await createDatabase(), { logging: false, pool: { max: 10 } });
 });
 afterAll(() => sequelize.close());
 

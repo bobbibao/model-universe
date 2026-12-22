@@ -1,20 +1,14 @@
 import { QueryTypes, Sequelize, type Transaction } from 'sequelize';
-import { afterAll, beforeAll, expect, inject, it } from 'vitest';
+import { afterAll, beforeAll, expect, it } from 'vitest';
+import { createDatabase } from '../test/support/test-environment.js';
 import { up } from './migrations/0041-journal.js';
-import { createMigrator } from './migrator.js';
 
 type Line = readonly [accountCode: string, side: 'debit' | 'credit', amountVnd: number];
 
 // Its own database: append-only rows cannot be cleaned up for the other tests.
 let sequelize: Sequelize;
 beforeAll(async () => {
-  const url = new URL(inject('databaseUrl'));
-  const server = new Sequelize(url.href, { logging: false });
-  await server.query('create database journal_test');
-  await server.close();
-  url.pathname = '/journal_test';
-  sequelize = new Sequelize(url.href, { logging: false });
-  await createMigrator(sequelize).up();
+  sequelize = new Sequelize(await createDatabase(), { logging: false });
 });
 afterAll(() => sequelize.close());
 
