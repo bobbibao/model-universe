@@ -6,7 +6,7 @@ import { toSequelizeTransaction } from '#platform/database/sequelize-transaction
 import type { IProviderPayment, IProviderTransaction } from '../../application/ports/payment-gateway.interface.js';
 import type { INewLedgerEntry, IPaymentLedger } from '../../application/ports/payment-ledger.interface.js';
 import { equivalentReferences } from '../../domain/external-reference.js';
-import type { ILedgerEntry } from '../../domain/ledger-entry.js';
+import type { IRecordedTransfer } from '../../domain/ledger-entry.js';
 import { OrderPrepaymentModel } from './order-prepayment.model.js';
 import { OrderReceiptModel } from './order-receipt.model.js';
 import { PaymentSourceModel } from './payment-source.model.js';
@@ -26,14 +26,11 @@ export class SequelizePaymentLedger implements IPaymentLedger {
     });
   }
 
-  async findByReference(externalReference: string, transaction: ITransaction): Promise<ILedgerEntry | null> {
-    const [entry] = await this.sequelize.query<ILedgerEntry>(
-      `SELECT order_id AS "orderId", kind, amount_vnd AS "amountVnd", external_reference AS "externalReference"
-         FROM payments.order_prepayment WHERE upper(external_reference) IN (:references)
-       UNION ALL
-       SELECT order_id, 'collection', amount_vnd, external_reference
-         FROM payments.order_receipt WHERE upper(external_reference) IN (:references)
-       LIMIT 1`,
+  async findByReference(externalReference: string, transaction: ITransaction): Promise<IRecordedTransfer | null> {
+    const [entry] = await this.sequelize.query<IRecordedTransfer>(
+      `SELECT order_id AS "orderId", kind, amount_vnd::float8 AS "amountVnd"
+         FROM payments.recorded_transfer WHERE upper(external_reference) IN (:references)
+        ORDER BY order_id NULLS LAST LIMIT 1`,
       {
         replacements: { references: equivalentReferences(externalReference) },
         type: QueryTypes.SELECT,

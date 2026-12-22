@@ -1,9 +1,8 @@
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
-import type { ILedgerEntry, ReceiptKind } from '../../domain/ledger-entry.js';
+import type { ILedgerEntry, IRecordedTransfer } from '../../domain/ledger-entry.js';
 import type { IProviderPayment, IProviderTransaction } from './payment-gateway.interface.js';
 
 export interface INewLedgerEntry extends ILedgerEntry {
-  readonly kind: ReceiptKind;
   /** Who verified the money; for payOS, the customer who paid. */
   readonly actorUserId: number | null;
   readonly reason: string;
@@ -13,8 +12,8 @@ export interface INewLedgerEntry extends ILedgerEntry {
 export interface IPaymentLedger {
   /** Serializes everyone who records the same transfer, until the transaction ends. Take it before the payable's row. */
   lockReference(externalReference: string, transaction: ITransaction): Promise<void>;
-  /** The entry of this transfer, however its reference was written. */
-  findByReference(externalReference: string, transaction: ITransaction): Promise<ILedgerEntry | null>;
+  /** The entry of this transfer in any ledger of the shop, however its reference was written. */
+  findByReference(externalReference: string, transaction: ITransaction): Promise<IRecordedTransfer | null>;
   add(entry: INewLedgerEntry, transaction: ITransaction): Promise<void>;
   /** Keeps the paying accounts and answers with the transactions that were not known yet. */
   addSources(
