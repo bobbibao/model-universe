@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "record": "node src/recording/record.ts && prettier --write recordings",
-    "compare": "node src/recording/compare.ts"
+    "compare": "node src/recording/compare.ts",
+    "e2e": "playwright test"
   },
   "devDependencies": {
     "@mu/eslint-config": "workspace:*",

@@ -10,7 +10,10 @@ const readersOf = (access: readonly string[]): Visitor[] => {
 };
 
 const LISTS = [
-  '/api/products?category=1&per_page=5&sort_by=price&sort_dir=asc',
+  '/api/products?per_page=5&sort=name',
+  '/api/products?brand=Motor%20Nuclear&inStock=true&per_page=5',
+  '/api/products?minPrice=500000&maxPrice=700000&condition=new&per_page=5',
+  '/api/products?category=khong-co&scale=1/100',
   '/api/products?q=strike&per_page=5',
   '/api/products?page=2&per_page=5',
   '/api/products?per_page=100000',
