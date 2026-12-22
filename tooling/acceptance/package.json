@@ -4,10 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "shop": "node src/shop/start-shop.ts",
     "inventory": "node src/inventory/write-inventory.ts && prettier --write inventory",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "record": "node src/recording/record.ts && prettier --write recordings",
+    "compare": "node src/recording/compare.ts"
   },
   "devDependencies": {
     "@mu/eslint-config": "workspace:*",
