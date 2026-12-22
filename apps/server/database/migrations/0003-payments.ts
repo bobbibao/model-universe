@@ -13,10 +13,12 @@ const TABLES = `
     payable_id integer NOT NULL,
     provider text NOT NULL DEFAULT 'payos',
     provider_order_code bigint NOT NULL,
+    -- The order the money belongs to; a checkout session gets its order when it is paid.
+    order_id integer,
     amount_vnd integer NOT NULL,
-    description text NOT NULL,
+    description text,
     status text NOT NULL DEFAULT 'PENDING',
-    expires_at timestamptz NOT NULL,
+    expires_at timestamptz,
     provider_link_id text,
     checkout_url text,
     qr_code text,
@@ -34,6 +36,7 @@ const TABLES = `
       ('PENDING', 'PROCESSING', 'UNDERPAID', 'PAID', 'CANCELLED', 'EXPIRED', 'FAILED', 'RECONCILIATION'))
   );
   CREATE INDEX IF NOT EXISTS payment_link_payable_idx ON payments.payment_link (payable_type, payable_id);
+  CREATE INDEX IF NOT EXISTS payment_link_order_idx ON payments.payment_link (order_id);
   CREATE INDEX IF NOT EXISTS payment_link_open_idx ON payments.payment_link (updated_at)
     WHERE status IN ('PENDING', 'PROCESSING');
 
@@ -85,11 +88,6 @@ const TABLES = `
     CONSTRAINT order_receipt_amount_check CHECK (amount_vnd > 0)
   );
   CREATE UNIQUE INDEX IF NOT EXISTS order_receipt_reference_key ON payments.order_receipt (upper(external_reference));
-
-  CREATE OR REPLACE FUNCTION payments.reject_ledger_change() RETURNS trigger LANGUAGE plpgsql AS $$
-  BEGIN
-    RAISE EXCEPTION 'payments.% is append-only', TG_TABLE_NAME;
-  END $$;
 `;
 
 export const up: IMigration['up'] = async ({ sequelize, transaction }) => {
@@ -97,7 +95,7 @@ export const up: IMigration['up'] = async ({ sequelize, transaction }) => {
   for (const table of APPEND_ONLY_TABLES)
     await sequelize.query(
       `CREATE OR REPLACE TRIGGER ${table}_append_only BEFORE UPDATE OR DELETE ON payments.${table}
-         FOR EACH ROW EXECUTE FUNCTION payments.reject_ledger_change()`,
+         FOR EACH ROW EXECUTE FUNCTION platform.reject_mutation('payments.${table} is append-only')`,
       { transaction },
     );
 };

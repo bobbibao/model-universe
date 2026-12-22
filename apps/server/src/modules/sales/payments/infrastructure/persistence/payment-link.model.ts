@@ -9,10 +9,11 @@ export class PaymentLinkModel extends Model {
   @Column({ type: DataType.TEXT, allowNull: false, defaultValue: 'payos' }) declare provider: string;
   /** The driver returns a bigint as text; generated codes stay below `Number.MAX_SAFE_INTEGER`. */
   @Column({ type: DataType.BIGINT, allowNull: false }) declare providerOrderCode: number | string;
+  @Column(DataType.INTEGER) declare orderId: number | null;
   @Column({ type: DataType.INTEGER, allowNull: false }) declare amountVnd: number;
-  @Column({ type: DataType.TEXT, allowNull: false }) declare description: string;
+  @Column(DataType.TEXT) declare description: string | null;
   @Column({ type: DataType.TEXT, allowNull: false }) declare status: PaymentLinkStatus;
-  @Column({ type: DataType.DATE, allowNull: false }) declare expiresAt: Date;
+  @Column(DataType.DATE) declare expiresAt: Date | null;
   @Column(DataType.TEXT) declare providerLinkId: string | null;
   @Column(DataType.TEXT) declare checkoutUrl: string | null;
   @Column(DataType.TEXT) declare qrCode: string | null;

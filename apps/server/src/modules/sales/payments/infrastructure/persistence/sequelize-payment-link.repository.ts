@@ -8,9 +8,9 @@ import type { IPayableRef } from '../../domain/payable.js';
 import { OPEN_LINK_STATUSES, PaymentLink, type PaymentLinkStatus } from '../../domain/payment-link.js';
 import { PaymentLinkModel } from './payment-link.model.js';
 
-const toRow = ({ props }: PaymentLink) => {
+const toRow = ({ props, description }: PaymentLink) => {
   const { payable, details, ...columns } = props;
-  return { ...columns, ...details, payableType: payable.type, payableId: payable.id };
+  return { ...columns, ...details, description, payableType: payable.type, payableId: payable.id };
 };
 
 const toLink = (row: PaymentLinkModel): PaymentLink => {
@@ -19,9 +19,10 @@ const toLink = (row: PaymentLinkModel): PaymentLink => {
     id: row.id as number,
     payable: { type: row.payableType, id: row.payableId },
     providerOrderCode: Number(row.providerOrderCode),
+    orderId: row.orderId,
     amountVnd: row.amountVnd,
-    description: row.description,
-    expiresAt: row.expiresAt,
+    // Rows of today's shop may have no deadline: nobody can pay them any more.
+    expiresAt: row.expiresAt ?? (row.createdAt as Date),
     status: row.status,
     details:
       providerLinkId && checkoutUrl

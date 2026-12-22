@@ -1,4 +1,4 @@
-import type { IPayableRef } from './payable.js';
+import { type IPayableRef, paymentMemo } from './payable.js';
 
 export const OPEN_LINK_STATUSES = ['PENDING', 'PROCESSING'] as const;
 /** How a link ends without money, in the words of payOS. */
@@ -20,8 +20,9 @@ export interface IPaymentLinkProps {
   readonly id: number;
   readonly payable: IPayableRef;
   readonly providerOrderCode: number;
+  /** The order the money belongs to; a checkout session has none until it is paid. */
+  readonly orderId: number | null;
   readonly amountVnd: number;
-  readonly description: string;
   readonly expiresAt: Date;
   readonly status: PaymentLinkStatus;
   /** `null` until the provider created the link. */
@@ -30,10 +31,7 @@ export interface IPaymentLinkProps {
   readonly externalReference: string | null;
 }
 
-type NewPaymentLinkProps = Pick<
-  IPaymentLinkProps,
-  'id' | 'payable' | 'providerOrderCode' | 'amountVnd' | 'description' | 'expiresAt'
->;
+type NewPaymentLinkProps = Pick<IPaymentLinkProps, 'id' | 'payable' | 'providerOrderCode' | 'amountVnd' | 'expiresAt'>;
 
 /** One request to pay an upfront amount online. Once paid, it never changes again. */
 export class PaymentLink {
@@ -42,7 +40,14 @@ export class PaymentLink {
   static create(props: NewPaymentLinkProps): PaymentLink {
     if (!Number.isSafeInteger(props.amountVnd) || props.amountVnd < 1)
       throw new RangeError('A payment link needs a positive whole VND amount.');
-    return new PaymentLink({ ...props, status: 'PENDING', details: null, paidAt: null, externalReference: null });
+    return new PaymentLink({
+      ...props,
+      orderId: props.payable.type === 'order' ? props.payable.id : null,
+      status: 'PENDING',
+      details: null,
+      paidAt: null,
+      externalReference: null,
+    });
   }
 
   /** For repositories only. */
@@ -52,6 +57,11 @@ export class PaymentLink {
 
   get props(): IPaymentLinkProps {
     return this.current;
+  }
+
+  /** The transfer memo the customer sees in the bank app. */
+  get description(): string {
+    return paymentMemo(this.current.payable);
   }
 
   get isPaid(): boolean {
@@ -76,6 +86,11 @@ export class PaymentLink {
     if (this.isPaid) return;
     const status = transferredVnd < this.current.amountVnd ? 'UNDERPAID' : 'PAID';
     this.current = { ...this.current, status, externalReference, paidAt };
+  }
+
+  /** The money was applied: a checkout session became this order. */
+  assignOrder(orderId: number): void {
+    this.current = { ...this.current, orderId };
   }
 
   /** No money is expected any more. A payment that arrived in the meantime stays. */
