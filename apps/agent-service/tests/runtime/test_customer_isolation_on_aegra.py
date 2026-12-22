@@ -41,7 +41,15 @@ async def test_customer_response_and_other_identity_denials() -> None:
                 with pytest.raises(httpx.HTTPStatusError) as denied_delete:
                     await client.threads.delete(target["thread_id"])
                 assert denied_delete.value.response.status_code in {403, 404}
-            for graph in ["monitor", "assistant", "improvement", "marketing_copy", "collect", "customer_memory"]:
+            for graph in [
+                "monitor",
+                "assistant",
+                "improvement",
+                "marketing_copy",
+                "collect",
+                "customer_memory",
+                "customer_reflexes",
+            ]:
                 with pytest.raises(httpx.HTTPStatusError) as denied_graph:
                     await customer.runs.wait(None, graph, input={})
                 assert denied_graph.value.response.status_code == 403

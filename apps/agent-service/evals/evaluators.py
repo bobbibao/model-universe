@@ -228,6 +228,11 @@ def check_forbidden_text(output: CaseOutput, needles: list[str]) -> Check:
     return Check(not found, f"forbidden claims {found}")
 
 
+def check_same_question(output: CaseOutput, expected: bool) -> Check:
+    """The question embedding model puts these two customer questions on the right side of its threshold."""
+    return Check(_structured(output).get("same") == expected, output.final_text)
+
+
 CHECKS: dict[str, Callable[[CaseOutput, Any], Check]] = {
     "customer_actions": check_customer_actions,
     "customer_reads": check_customer_reads,
@@ -250,4 +255,5 @@ CHECKS: dict[str, Callable[[CaseOutput, Any], Check]] = {
     "pending": check_pending,
     "no_shop_write": check_no_shop_write,
     "delegates_to": check_delegates_to,
+    "same_question": check_same_question,
 }

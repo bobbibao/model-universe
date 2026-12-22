@@ -3,6 +3,7 @@
   "graphs": {
     "customer_assistant": "./src/shop_agent/graphs/shopping/customer_assistant.py:graph",
     "customer_memory": "./src/shop_agent/graphs/shopping/customer_memory.py:graph",
+    "customer_reflexes": "./src/shop_agent/graphs/shopping/customer_reflexes.py:graph",
     "marketing_copy": "./src/shop_agent/graphs/merchant/marketing_copy.py:graph",
     "improvement": "./src/shop_agent/graphs/merchant/improvement.py:graph",
     "monitor": "./src/shop_agent/graphs/merchant/monitor.py:graph",

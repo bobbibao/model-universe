@@ -45,6 +45,10 @@ class Settings(BaseSettings):
     llm_model_worker: str | None = None
     # Keep the existing knowledge vectors when switching only chat models.
     llm_embedding_profile: str | None = None
+    # Embeds customer questions to find learned answers; a local multilingual model keeps them on the machine and fast.
+    # Unset: the same model as the knowledge base.
+    reflex_embedding_profile: str | None = None
+    reflex_timeout_seconds: float = 1.0
     ollama_base_url: str = "http://localhost:11434"
     llm_daily_budget_usd: float = 2.0
     # What one USD costs the shop, to record model calls in VND: at or above the bank's selling rate, never below.

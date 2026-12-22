@@ -26,6 +26,7 @@ def test_every_runtime_serves_the_same_graphs_with_the_same_auth() -> None:
     assert set(reference) == {
         "customer_assistant",
         "customer_memory",
+        "customer_reflexes",
         "marketing_copy",
         "improvement",
         "monitor",

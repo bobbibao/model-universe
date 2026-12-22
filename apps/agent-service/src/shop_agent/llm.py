@@ -74,6 +74,13 @@ class EmbeddingSpec(BaseModel):
     model: str
     dims: int = EMBEDDING_DIMS
     params: dict[str, Any] = Field(default_factory=dict)
+    same_question: float = Field(
+        default=0.93, gt=0, le=1, description="Cosine similarity from which two customer questions are the same"
+    )
+
+    @property
+    def ref(self) -> str:
+        return f"{self.provider}:{self.model}"
 
 
 # (input, output) or (input, output, cached input), USD per million tokens
@@ -282,7 +289,7 @@ def structured_output_method(role: ModelRole | str, profile: str | None = None) 
 @lru_cache(maxsize=8)
 def _cached_embeddings(profile_name: str) -> Embeddings:
     settings = get_settings()
-    spec = get_profile(settings.llm_embedding_profile or profile_name, settings).embeddings
+    spec = get_profile(profile_name, settings).embeddings
     if spec.provider == SCRIPTED:
         from shop_agent.testing.embeddings import HashingEmbedding
 
@@ -294,11 +301,31 @@ def _cached_embeddings(profile_name: str) -> Embeddings:
 
 
 def embeddings(profile: str | None = None) -> Embeddings:
-    return _cached_embeddings(profile or get_settings().llm_profile)
+    settings = get_settings()
+    return _cached_embeddings(settings.llm_embedding_profile or profile or settings.llm_profile)
 
 
 def embedding_spec(profile: str | None = None) -> EmbeddingSpec:
     return get_profile(get_settings().llm_embedding_profile or profile).embeddings
+
+
+def _reflex_profile() -> str:
+    settings = get_settings()
+    return settings.reflex_embedding_profile or settings.llm_embedding_profile or settings.llm_profile
+
+
+def reflex_embeddings() -> Embeddings:
+    """Embeds customer questions for learned answers (`REFLEX_EMBEDDING_PROFILE`, else the knowledge base's model)."""
+    return _cached_embeddings(_reflex_profile())
+
+
+def reflex_embedding_spec() -> EmbeddingSpec:
+    return get_profile(_reflex_profile()).embeddings
+
+
+def preload_reflexes() -> None:
+    """Like `preload`, for the graphs that look for learned answers."""
+    reflex_embeddings()
 
 
 def reset_caches() -> None:

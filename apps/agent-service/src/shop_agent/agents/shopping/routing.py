@@ -10,7 +10,7 @@ from typing import Any
 
 from shop_agent import decision as decision_model
 from shop_agent.agents.shopping import code_answers
-from shop_agent.domain.customer.settings import AssistantSettings
+from shop_agent.domain.customer.settings import AssistantSettings, Step
 from shop_agent.domain.model_calls import Tier
 
 INTENTS: dict[str, str] = {
@@ -36,7 +36,7 @@ def _current_product(request: dict[str, Any]) -> int | None:
     return int(tail) if tail.isdigit() else None
 
 
-def _first_round(request: dict[str, Any]) -> bool:
+def first_round(request: dict[str, Any]) -> bool:
     """No read has run yet in this turn (the current product page alone does not count)."""
     observations = request.get("observations") or []
     return not any(isinstance(item, dict) and "tool" in item for item in observations)
@@ -53,10 +53,8 @@ def accepted_route(request: dict[str, Any]) -> str | None:
 
 async def classify(request: dict[str, Any], metadata: dict[str, Any] | None = None) -> dict[str, Any] | None:
     """Classify the first round of a turn; the web echoes the route back on later rounds."""
-    if request.get("route") or not _first_round(request) or request.get("readsAllowed") is False:
+    if request.get("route") or not first_round(request) or request.get("readsAllowed") is False:
         return None
-    if code_answers.answer(request) is not None:
-        return None  # no model needed
     raw_history = request.get("history")
     history: list[Any] = raw_history if isinstance(raw_history, list) else []
     answers = await decision_model.decide(
@@ -78,7 +76,7 @@ async def classify(request: dict[str, Any], metadata: dict[str, Any] | None = No
 def shortcut(request: dict[str, Any]) -> dict[str, Any] | None:
     """Decisions that need no planner call: a greeting, or the obvious argument-free first read."""
     intent = accepted_route(request)
-    if not intent or not _first_round(request):
+    if not intent or not first_round(request):
         return None
     locale = code_answers.locale_of(request)
     if intent == "greeting" and not request.get("history"):
@@ -96,8 +94,9 @@ def shortcut(request: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def chat_tier(request: dict[str, Any], settings: AssistantSettings) -> Tier:
-    """Advice and comparisons go to the large model; over the owner's daily budget every turn takes the fast one."""
-    if settings.over_budget:
+    """Advice and comparisons go to the large model; over the owner's daily budget, or with the large
+    model switched off, every turn takes the fast one."""
+    if settings.over_budget or not settings.runs(Step.LARGE_MODEL):
         return Tier.FAST
     wants_advice = request.get("research") is True or accepted_route(request) == "compare"
     return Tier.LARGE if wants_advice else Tier.FAST

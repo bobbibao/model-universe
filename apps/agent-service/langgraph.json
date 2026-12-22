@@ -13,6 +13,10 @@
       "path": "./src/shop_agent/graphs/shopping/customer_memory.py:graph",
       "description": "Learns stated preferences from a finished customer turn; stores nothing itself."
     },
+    "customer_reflexes": {
+      "path": "./src/shop_agent/graphs/shopping/customer_reflexes.py:graph",
+      "description": "Learned customer answers: outcomes, nightly learning, list and switch."
+    },
     "marketing_copy": {
       "path": "./src/shop_agent/graphs/merchant/marketing_copy.py:graph",
       "description": "Read-only editable marketing copy for admin drafts."

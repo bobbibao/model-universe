@@ -1,7 +1,8 @@
 """One planning round of the customer assistant: request reads, or answer and propose actions.
 
-The cheapest tier that can answer does (`domain/model_calls.py`): code, the decision model's shortcuts, the fast model,
-then the large one. The two chat models are each other's fallback, except over the daily budget.
+The cheapest tier that can answer does (`domain/model_calls.py`): code, a learned answer (`reflexes.py`), the decision
+model's shortcuts, the fast model, then the large one. The two chat models are each other's fallback, except over the
+daily budget.
 """
 
 from __future__ import annotations
@@ -15,12 +16,12 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, ValidationError
 
 from shop_agent import llm
-from shop_agent.agents.shopping import code_answers
+from shop_agent.agents.shopping import code_answers, reflexes
 from shop_agent.agents.shopping.decisions import Decision, FinalDecision, FinalReadDecision, ReadDecision
 from shop_agent.agents.shopping.prompts import FULL_PROMPT, INFO_PROMPT, PROFILE_PROMPT
 from shop_agent.agents.shopping.routing import INFO_INTENTS, accepted_route, chat_tier, shortcut
 from shop_agent.domain.customer.memory import CustomerProfile, profile_block
-from shop_agent.domain.customer.settings import AssistantSettings, assistant_settings
+from shop_agent.domain.customer.settings import AssistantSettings, Step, assistant_settings
 from shop_agent.domain.model_calls import Tier
 from shop_agent.logging import get_logger
 
@@ -82,26 +83,42 @@ async def _answer(
     except Exception as exc:
         other = Tier.LARGE if tier is Tier.FAST else Tier.FAST
         same_model = llm.model_name(TIER_ROLES[other]) == llm.model_name(TIER_ROLES[tier])
-        if same_model or (other is Tier.LARGE and settings.over_budget):
+        if same_model or (other is Tier.LARGE and (settings.over_budget or not settings.runs(Step.LARGE_MODEL))):
             raise
         logger.warning("customer model failed, using the other tier", tier=tier.value, error=type(exc).__name__)
         return other, *await _ask(other, settings, schema, messages)
 
 
-async def plan(request: dict[str, Any], route: dict[str, Any] | None = None) -> dict[str, Any]:
-    """One planning round. `route` is this run's classification; later rounds carry it in the request."""
+def settings_of(request: dict[str, Any]) -> AssistantSettings:
     settings, valid = assistant_settings(request)
     if not valid:
         logger.warning("assistant settings are invalid, using the defaults")
+    return settings
+
+
+async def plan(request: dict[str, Any], route: dict[str, Any] | None = None) -> dict[str, Any]:
+    """One planning round. `route` is this run's classification; later rounds carry it in the request."""
+    settings = settings_of(request)
+    route = route or request.get("route") or {}
+    decision = await _decide(request, route, settings)
+    turn_id = await reflexes.after_answer(request, route, decision, settings)
+    return {**decision, **({"turnId": turn_id} if turn_id else {})}
+
+
+async def _decide(request: dict[str, Any], route: dict[str, Any], settings: AssistantSettings) -> dict[str, Any]:
     profile = _profile_block(request, settings)
     request = {key: value for key, value in request.items() if key not in CONTROL_FIELDS}
     if len(json.dumps(request, ensure_ascii=False)) > 100000:
         raise ValueError("Customer context is too large")
-    if route:
-        request["route"] = route
-    routed = {"route": request["route"]} if request.get("route") else {}
+    routed = {"route": route} if route else {}  # the web echoes it back on the next round
     if (by_code := code_answers.answer(request)) is not None:
         return {**by_code, **routed, "tier": Tier.CODE.value}
+    if route.get("reflex") and (learned := await reflexes.answer(request, str(route["reflex"]), settings)) is not None:
+        return {**learned, **routed, "tier": Tier.REFLEX.value}
+    # What the models see of the route: the intent, not which learned answer is being tried.
+    request.pop("route", None)
+    if seen := {key: value for key, value in route.items() if key not in ("reflex", "shadow")}:
+        request["route"] = seen
     quick = shortcut(request)
     reads_allowed = request.get("readsAllowed") is not False
     if quick is not None and (reads_allowed or not quick["reads"]):

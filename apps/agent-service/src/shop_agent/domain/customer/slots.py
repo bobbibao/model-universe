@@ -53,6 +53,16 @@ def _count(value: Any) -> str | None:
     return str(value) if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
 
 
+def _in_stock(value: Any) -> str | None:
+    """Only a positive stock: being sold out needs an answer that offers something else."""
+    return _count(value) if value else None
+
+
+def _latest(orders: Any) -> Mapping[str, Any]:
+    rows = orders.get("orders")
+    return rows[0] if isinstance(rows, list) and rows and isinstance(rows[0], Mapping) else {}
+
+
 def _date(value: Any) -> str | None:
     if not isinstance(value, str):
         return None
@@ -94,11 +104,17 @@ SLOTS: dict[str, Slot] = {
     "order_total": Slot("my_order", lambda order, _: _vnd(order.get("total"))),
     "order_date": Slot("my_order", lambda order, _: _date(order.get("createdAt"))),
     "order_items": Slot("my_order", lambda order, _: _lines(order.get("items"), lambda i: _text(i.get("productName")))),
+    "latest_order_id": Slot("my_orders", lambda orders, _: _count(_latest(orders).get("id"))),
+    "latest_order_status": Slot(
+        "my_orders", lambda orders, locale: ORDER_STATUS[locale].get(str(_latest(orders).get("status")))
+    ),
+    "latest_order_total": Slot("my_orders", lambda orders, _: _vnd(_latest(orders).get("total"))),
+    "latest_order_date": Slot("my_orders", lambda orders, _: _date(_latest(orders).get("createdAt"))),
     "cart_lines": Slot("cart_quote", _cart_lines),
     "cart_total": Slot("cart_quote", lambda cart, _: _vnd(cart.get("total"))),
     "product_name": Slot("product_details", lambda product, _: _text(product.get("name"))),
     "product_price": Slot("product_details", lambda product, _: _vnd(product.get("salePrice"))),
-    "product_stock": Slot("product_details", lambda product, _: _count(product.get("stock"))),
+    "product_stock": Slot("product_details", lambda product, _: _in_stock(product.get("stock"))),
     "product_scale": Slot("product_details", lambda product, _: _text(product.get("scale"))),
 }
 
@@ -107,8 +123,11 @@ def observed(request: Mapping[str, Any], read: str) -> Mapping[str, Any] | None:
     """What the last read of that kind returned. The web sends a product's facts once, in the catalog, and only its id
     in the observation."""
     for item in reversed(request.get("observations") or []):
-        tool = item.get("tool") if isinstance(item, Mapping) else None
-        if not isinstance(tool, Mapping) or tool.get("kind") != read:
+        if not isinstance(item, Mapping):
+            continue
+        tool = item.get("tool")
+        on_page = read == "product_details" and item.get("kind") == "current_product"  # read by the web for this turn
+        if not on_page and (not isinstance(tool, Mapping) or tool.get("kind") != read):
             continue
         data = item.get("data")
         if not isinstance(data, Mapping):
