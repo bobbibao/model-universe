@@ -1,0 +1,98 @@
+import { QueryTypes, type Sequelize, type Transaction } from 'sequelize';
+import type { ITransaction } from '../../src/common/application/unit-of-work.interface.js';
+import type {
+  IAppliedReceipt,
+  IPayableSnapshot,
+  IPayableSource,
+  PayableType,
+} from '../../src/modules/sales/payments/index.js';
+import { toSequelizeTransaction } from '../../src/platform/database/sequelize-transaction.js';
+
+export type PayableRow = Omit<IPayableSnapshot, 'buyer'>;
+
+const TABLE = 'public.fake_payable';
+const COLUMNS = {
+  ownerUserId: 'owner_user_id',
+  totalVnd: 'total_vnd',
+  prepaidVnd: 'prepaid_vnd',
+  upfrontDueVnd: 'upfront_due_vnd',
+  isOpen: 'is_open',
+  hasWaybill: 'has_waybill',
+  awaitsCollection: 'awaits_collection',
+  paymentDueAt: 'payment_due_at',
+} as const satisfies Record<keyof PayableRow, string>;
+const keys = Object.keys(COLUMNS) as (keyof PayableRow)[];
+
+/** The order a paid checkout session becomes. */
+export const orderIdOfSession = (sessionId: number): number => 1_000_000 + sessionId;
+
+/** Orders or checkout sessions as their own module will offer them: a real table, with real row locks. */
+export class FakePayableSource implements IPayableSource {
+  /** Set it to make `applyReceipt` fail after it wrote its change. */
+  failure: Error | null = null;
+
+  constructor(
+    readonly type: PayableType,
+    private readonly sequelize: Sequelize,
+  ) {}
+
+  static async createTable(sequelize: Sequelize): Promise<void> {
+    await sequelize.query(`CREATE TABLE IF NOT EXISTS ${TABLE} (
+      id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, owner_user_id integer, total_vnd integer NOT NULL,
+      prepaid_vnd integer NOT NULL, upfront_due_vnd integer NOT NULL, is_open boolean NOT NULL,
+      has_waybill boolean NOT NULL, awaits_collection boolean NOT NULL, payment_due_at timestamptz NOT NULL)`);
+  }
+
+  /** A deposit of 200,000 is due on an open 1,000,000 VND purchase of user 1, unless a test says otherwise. */
+  async add(facts: Partial<PayableRow> = {}): Promise<number> {
+    const row: PayableRow = {
+      ownerUserId: 1,
+      totalVnd: 1_000_000,
+      prepaidVnd: 0,
+      upfrontDueVnd: 200_000,
+      isOpen: true,
+      hasWaybill: false,
+      awaitsCollection: false,
+      paymentDueAt: new Date(Date.now() + 24 * 3_600_000),
+      ...facts,
+    };
+    const [added] = await this.sequelize.query<{ id: number }>(
+      `INSERT INTO ${TABLE} (${keys.map((key) => COLUMNS[key]).join(', ')})
+       VALUES (${keys.map((key) => `:${key}`).join(', ')}) RETURNING id`,
+      { replacements: { ...row }, type: QueryTypes.SELECT },
+    );
+    return added!.id;
+  }
+
+  async change(id: number, facts: Partial<PayableRow>, transaction?: Transaction): Promise<void> {
+    const changed = keys.filter((key) => key in facts).map((key) => `${COLUMNS[key]} = :${key}`);
+    await this.sequelize.query(`UPDATE ${TABLE} SET ${changed.join(', ')} WHERE id = :id`, {
+      replacements: { ...facts, id },
+      transaction: transaction ?? null,
+    });
+  }
+
+  async find(id: number, transaction?: ITransaction): Promise<IPayableSnapshot | null> {
+    const [row] = await this.sequelize.query<PayableRow>(
+      `SELECT ${keys.map((key) => `${COLUMNS[key]} AS "${key}"`).join(', ')} FROM ${TABLE} WHERE id = :id
+       ${transaction ? 'FOR UPDATE' : ''}`,
+      {
+        replacements: { id },
+        type: QueryTypes.SELECT,
+        transaction: transaction ? toSequelizeTransaction(transaction) : null,
+      },
+    );
+    return row ? { ...row, buyer: { name: 'Nguyễn Văn A', phone: '0900000000', email: null } } : null;
+  }
+
+  async applyReceipt(id: number, receipt: IAppliedReceipt, transaction: ITransaction): Promise<number> {
+    const isSession = this.type === 'checkout_session';
+    const facts =
+      receipt.kind === 'collection'
+        ? { awaitsCollection: false }
+        : { prepaidVnd: receipt.receivedVnd, ...(isSession && { isOpen: false }) };
+    await this.change(id, facts, toSequelizeTransaction(transaction));
+    if (this.failure) throw this.failure;
+    return isSession ? orderIdOfSession(id) : id;
+  }
+}
