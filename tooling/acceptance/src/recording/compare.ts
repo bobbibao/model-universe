@@ -3,7 +3,7 @@
  *
  *   pnpm compare --base-url http://localhost:4000 --outside-url http://localhost:4001
  *
- * Exits with 1 when anything differs. `reports/api.json` keeps the full list.
+ * Exits with 1 when anything differs. `.artifacts/api.json` keeps the full list.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -44,7 +44,7 @@ for (const scenario of SCENARIOS) {
         .join('')}`,
     );
 }
-const reportFile = path.resolve(import.meta.dirname, '../../reports/api.json');
+const reportFile = path.resolve(import.meta.dirname, '../../.artifacts/api.json');
 mkdirSync(path.dirname(reportFile), { recursive: true });
 writeFileSync(reportFile, `${JSON.stringify(report, undefined, 2)}\n`);
 process.exitCode = failed === 0 ? 0 : 1;

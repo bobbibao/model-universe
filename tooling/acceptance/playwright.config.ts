@@ -6,13 +6,13 @@ const executablePath = process.env.E2E_CHROMIUM_PATH;
 /** Both widths share one shop, and each flow uses products and records of its own width. */
 export default defineConfig({
   testDir: 'e2e',
-  outputDir: 'reports/e2e',
+  outputDir: '.artifacts/e2e',
   globalSetup: './e2e/open-shop.ts',
   timeout: 60_000,
   expect: { timeout: 15_000 },
   workers: 2,
   retries: 0,
-  reporter: [['list'], ['html', { outputFolder: 'reports/e2e-html', open: 'never' }]],
+  reporter: [['list'], ['html', { outputFolder: '.artifacts/e2e-html', open: 'never' }]],
   use: {
     baseURL: STORE_URL,
     locale: 'vi-VN',

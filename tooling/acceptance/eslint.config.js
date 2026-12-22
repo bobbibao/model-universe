@@ -1,3 +1,3 @@
 import { baseConfig } from '@mu/eslint-config';
 
-export default [{ ignores: ['reports/**'] }, ...baseConfig(import.meta.dirname)];
+export default [{ ignores: ['.artifacts/**'] }, ...baseConfig(import.meta.dirname)];

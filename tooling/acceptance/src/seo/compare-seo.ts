@@ -3,7 +3,7 @@
  *
  *   pnpm seo --expected http://localhost:6150 --actual http://localhost:4000
  *
- * Exits with 1 when anything differs. `reports/seo.json` keeps the full list.
+ * Exits with 1 when anything differs. `.artifacts/seo.json` keeps the full list.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -64,7 +64,7 @@ const wrong = Object.entries(report).filter(([, found]) => found.length > 0);
 for (const [page, found] of wrong.slice(0, SHOWN))
   process.stdout.write(`${page}\n${found.map((line) => `  ${line}\n`).join('')}`);
 process.stdout.write(`${total} pages compared, ${wrong.length} differ\n`);
-const reportFile = path.resolve(import.meta.dirname, '../../reports/seo.json');
+const reportFile = path.resolve(import.meta.dirname, '../../.artifacts/seo.json');
 mkdirSync(path.dirname(reportFile), { recursive: true });
 writeFileSync(reportFile, `${JSON.stringify(Object.fromEntries(wrong), undefined, 2)}\n`);
 process.exitCode = wrong.length === 0 && total > 0 ? 0 : 1;

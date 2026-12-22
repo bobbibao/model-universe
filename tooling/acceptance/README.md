@@ -32,7 +32,7 @@ that leaves the machine. All accounts and keys are made up (`src/shop/environmen
 | `pnpm test`                                         | The recordings keep the rules of access, and the tools above work                                                                     |
 
 `compare` and `record` need a fresh shop at the recorded date: the scenarios in `src/scenarios` run in order, and each
-finds the shop as the one before it left it. `e2e` needs a fresh shop in real time. Reports go to `reports/`.
+finds the shop as the one before it left it. `e2e` needs a fresh shop in real time. Reports go to `.artifacts/`.
 Set `E2E_CHROMIUM_PATH` to use a Chrome that is not installed in the usual place.
 
 ## Check another server
