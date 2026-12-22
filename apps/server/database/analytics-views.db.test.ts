@@ -1,6 +1,7 @@
 import { QueryTypes, Sequelize } from 'sequelize';
-import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
-import { createMigrator } from './migrator.js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createDatabase } from '../test/support/test-environment.js';
+import { up } from './migrations/0050-analytics-views.js';
 
 /** The contract with the agent service, taken from the views of the old shop: names, order and types of the columns. */
 const COLUMNS: Readonly<Record<string, string>> = {
@@ -74,26 +75,17 @@ const COLUMNS: Readonly<Record<string, string>> = {
   units_sold_30d: 'sku varchar(255), units integer',
 };
 
-const DATABASE = 'analytics_views_test';
-let admin: Sequelize;
 let sequelize: Sequelize;
 
 const select = <T extends object>(sql: string) => sequelize.query<T>(sql, { type: QueryTypes.SELECT });
 
-// The global setup migrates without the role. This database is migrated with it, away from the tests that run beside.
 beforeAll(async () => {
-  admin = new Sequelize(inject('databaseUrl'), { logging: false });
-  await admin.query('create role ci_reader');
-  await admin.query(`create database ${DATABASE}`);
-  const url = new URL(inject('databaseUrl'));
-  url.pathname = DATABASE;
-  sequelize = new Sequelize(url.href, { logging: false });
-  await createMigrator(sequelize).up();
+  sequelize = new Sequelize(await createDatabase(), { logging: false });
+  // The global setup migrated without the role; now the migration runs again with it.
+  await sequelize.query('create role ci_reader');
+  await sequelize.transaction((transaction) => up({ sequelize, transaction }));
 });
-afterAll(async () => {
-  await sequelize.close();
-  await admin.close();
-});
+afterAll(() => sequelize.close());
 
 it('keeps the views, their columns and their types', async () => {
   const views = await select<{ view: string; columns: string }>(`
