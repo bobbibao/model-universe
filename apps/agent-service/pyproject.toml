@@ -151,6 +151,24 @@ layers = [
 ]
 
 [[tool.importlinter.contracts]]
+name = "The shopping assistant never reaches the merchant side or a write tool"
+type = "forbidden"
+source_modules = ["shop_agent.agents.shopping", "shop_agent.graphs.shopping"]
+forbidden_modules = ["shop_agent.agents.merchant", "shop_agent.graphs.merchant", "shop_agent.tools.propose"]
+
+[[tool.importlinter.contracts]]
+name = "The merchant side and the shared parts do not import the shopping assistant"
+type = "forbidden"
+source_modules = ["shop_agent.agents.merchant", "shop_agent.graphs.merchant", "shop_agent.agents.shared"]
+forbidden_modules = ["shop_agent.agents.shopping", "shop_agent.graphs.shopping"]
+
+[[tool.importlinter.contracts]]
+name = "Read tools never import a write tool"
+type = "forbidden"
+source_modules = ["shop_agent.tools.read"]
+forbidden_modules = ["shop_agent.tools.propose"]
+
+[[tool.importlinter.contracts]]
 name = "The domain imports no framework, database or HTTP library"
 type = "forbidden"
 source_modules = ["shop_agent.domain"]
