@@ -41,9 +41,10 @@ V1_NAMES = (
     "ci_agent|CiConsoleService|CiEventService|AgentEvents|ci_event|ci_notification|ci_recipients|AGENT_EVENTS_SECRET|"
     "toCiRole|CiRole"
 )
+# The load script and its mapping name the two old tables they leave out.
 V1_GONE = (
     f"test ! -e {AGENT}/legacy && ! git grep -nIE '{V1_NAMES}' -- apps packages infra scripts CLAUDE.md "
-    "README.md ':!scripts/gate.py'"
+    "README.md ':!scripts/gate.py' ':!apps/server/database/load' ':!apps/server/database/docs/MAPPING.md'"
 )
 
 
