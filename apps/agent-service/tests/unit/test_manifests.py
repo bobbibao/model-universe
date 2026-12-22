@@ -1,5 +1,6 @@
 """The server manifests name the same graphs and auth handler: one composition root, three file formats."""
 
+import importlib
 import json
 from pathlib import Path
 from typing import Any
@@ -41,3 +42,11 @@ def test_the_store_index_matches_the_embeddings_it_names() -> None:
     local = llm.PROFILES["local"].embeddings
     assert (provider, model, index["dims"]) == (local.provider, local.model, local.dims)
     assert "store" not in manifest("aegra.hosted.json")
+
+
+def test_every_served_graph_imports_and_compiles() -> None:
+    """The server imports these files at start; an import error there must fail here first."""
+    for graph_id, target in graph_paths("langgraph.json").items():
+        path, _, variable = target.partition(":")
+        module = importlib.import_module(path.removeprefix("./src/").removesuffix(".py").replace("/", "."))
+        assert callable(getattr(module, variable).ainvoke), graph_id

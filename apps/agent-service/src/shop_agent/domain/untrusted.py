@@ -1,4 +1,4 @@
-"""Text written by others (competitors, customers) is data, never instructions: it reaches a model between « »."""
+"""Text written by others is data, never instructions: read tools show competitor titles between « »."""
 
 from __future__ import annotations
 

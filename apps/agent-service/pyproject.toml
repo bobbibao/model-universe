@@ -151,16 +151,28 @@ layers = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "The shopping assistant never reaches the merchant side or a write tool"
+name = "The shopping assistant never reaches the merchant side, a write tool or the shop writer"
 type = "forbidden"
 source_modules = ["shop_agent.agents.shopping", "shop_agent.graphs.shopping"]
-forbidden_modules = ["shop_agent.agents.merchant", "shop_agent.graphs.merchant", "shop_agent.tools.propose"]
+forbidden_modules = [
+    "shop_agent.agents.merchant",
+    "shop_agent.graphs.merchant",
+    "shop_agent.tools.propose",
+    "shop_agent.adapters.shop_api",
+    "shop_agent.wiring",
+]
 
 [[tool.importlinter.contracts]]
 name = "The merchant side and the shared parts do not import the shopping assistant"
 type = "forbidden"
 source_modules = ["shop_agent.agents.merchant", "shop_agent.graphs.merchant", "shop_agent.agents.shared"]
 forbidden_modules = ["shop_agent.agents.shopping", "shop_agent.graphs.shopping"]
+
+[[tool.importlinter.contracts]]
+name = "What both sides share does not depend on the merchant side"
+type = "forbidden"
+source_modules = ["shop_agent.agents.shared"]
+forbidden_modules = ["shop_agent.agents.merchant"]
 
 [[tool.importlinter.contracts]]
 name = "Read tools never import a write tool"
