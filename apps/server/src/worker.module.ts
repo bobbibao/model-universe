@@ -7,6 +7,7 @@ import { QueueModule } from './platform/queue/queue.module.js';
 import { EventsProcessor } from './worker/events/events.processor.js';
 import { HealthServer } from './worker/health.server.js';
 import { MaintenanceProcessor } from './worker/processors/maintenance.processor.js';
+import { PaymentsProcessor } from './worker/processors/payments.processor.js';
 import { SchedulesService } from './worker/schedules.js';
 
 /** The worker process: event delivery, queues and schedules. */
@@ -18,6 +19,6 @@ import { SchedulesService } from './worker/schedules.js';
     ReadinessModule,
     ...FEATURE_MODULES,
   ],
-  providers: [EventsProcessor, MaintenanceProcessor, SchedulesService, HealthServer],
+  providers: [EventsProcessor, MaintenanceProcessor, PaymentsProcessor, SchedulesService, HealthServer],
 })
 export class WorkerModule {}
