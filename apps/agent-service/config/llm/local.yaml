@@ -15,4 +15,4 @@ roles:
   judge: *local
   worker: *local
 embeddings: {provider: ollama, model: bge-m3, dims: 1024}
-prices_usd_per_mtok: {}
+prices: {}

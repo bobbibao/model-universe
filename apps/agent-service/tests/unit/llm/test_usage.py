@@ -52,7 +52,7 @@ async def test_a_chat_call_is_recorded_wherever_it_is_made(calls: list[ModelCall
     [call] = calls
     assert (call.graph, call.thread_id, call.role, call.tier) == ("customer_assistant", "t-1", "shopper", Tier.FAST)
     assert call.model == "scripted" and call.input_tokens > 0 and call.output_tokens > 0
-    assert call.ok and call.priced and call.cost_vnd >= 1
+    assert call.ok and call.priced and not call.price_verified and call.cost_vnd >= 1
 
 
 async def test_a_failed_call_is_recorded_as_failed(calls: list[ModelCall]) -> None:
@@ -99,13 +99,13 @@ async def test_the_decision_model_is_recorded_too(
         "customer_assistant",
         ok,
     )
-    assert call.input_tokens == tokens and call.priced
+    assert call.input_tokens == tokens and call.priced and call.price_verified
 
 
 def test_an_announced_price_applies_from_its_day() -> None:
     google = llm.PROFILES["google"]
-    assert google.listed_price("gemini-3.8-flash", date(2026, 12, 31)) == ModelPrice(0.75, 3.75, 0.075)
-    assert google.listed_price("gemini-3.8-flash", date(2027, 1, 1)) == ModelPrice(1.50, 7.50, 0.15)
-    assert google.listed_price("gemini-3.5-flash-lite", date(2027, 1, 1)) == ModelPrice(0.30, 2.50, 0.03)
-    assert llm.PROFILES["anthropic"].listed_price("claude-haiku-4-5") == ModelPrice(1.0, 5.0, 1.0)
+    assert google.listed_price("gemini-3.8-flash", date(2026, 12, 31)) == ModelPrice(0.75, 3.75, 0.075, True)
+    assert google.listed_price("gemini-3.8-flash", date(2027, 1, 1)) == ModelPrice(1.50, 7.50, 0.15, True)
+    assert google.listed_price("gemini-3.5-flash-lite", date(2027, 1, 1)) == ModelPrice(0.30, 2.50, 0.03, True)
+    assert llm.PROFILES["anthropic"].listed_price("claude-haiku-4-5") == ModelPrice(1.0, 5.0, 0.10, True)
     assert google.listed_price("unknown") is None

@@ -13,4 +13,4 @@ roles:
   judge: *small
   worker: *small
 embeddings: {provider: ollama, model: bge-m3, dims: 1024}
-prices_usd_per_mtok: {}
+prices: {}
