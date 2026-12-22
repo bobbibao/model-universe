@@ -84,6 +84,7 @@ const ACCOUNTS = `
     ('buyback_payables', 'Phải trả tiền thu mua', 'liability', 'credit'),
     ('opening_balance_equity', 'Số dư đầu kỳ', 'equity', 'credit'),
     ('sales_revenue', 'Doanh thu bán hàng', 'income', 'credit'),
+    ('shipping_income', 'Phí vận chuyển thu của khách', 'income', 'credit'),
     ('discounts_and_vouchers', 'Giảm giá và voucher', 'income', 'debit'),
     ('shipping', 'Chi phí vận chuyển', 'expense', 'debit'),
     ('fees', 'Phí giao dịch', 'expense', 'debit'),

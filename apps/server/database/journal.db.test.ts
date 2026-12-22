@@ -50,7 +50,7 @@ const count = async (table: string) => {
 };
 
 it('seeds the chart of accounts and posts nothing', async () => {
-  expect(await count('ledger_account')).toBe(13);
+  expect(await count('ledger_account')).toBe(14);
   expect(await count('journal_entry')).toBe(0);
 });
 
@@ -130,7 +130,7 @@ it('can run again and keeps accounts, entries and rules', async () => {
   await post('before second run', DEPOSIT);
   const before = await count('journal_entry');
   await sequelize.transaction((transaction) => up({ sequelize, transaction }));
-  expect(await count('ledger_account')).toBe(13);
+  expect(await count('ledger_account')).toBe(14);
   expect(await count('journal_entry')).toBe(before);
   await expect(post('after second run', [])).rejects.toThrow(NOT_BALANCED);
 });
