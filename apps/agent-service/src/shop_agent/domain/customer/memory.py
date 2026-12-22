@@ -19,6 +19,7 @@ from shop_agent.domain.customer.model import CamelModel
 from shop_agent.domain.customer.sensitive import private_topic, sensitive_kind
 from shop_agent.domain.customer.settings import MemorySettings
 from shop_agent.domain.customer.slots import VIETNAM
+from shop_agent.domain.customer.text import composed
 from shop_agent.domain.money import format_vnd
 from shop_agent.domain.pii import redact
 
@@ -164,7 +165,7 @@ def profile_block(profile: CustomerProfile, memory: MemorySettings, now: datetim
 
 
 def _normalized(text: str) -> str:
-    return " ".join(re.sub(r"[^\w]+", " ", text.lower()).split())
+    return " ".join(re.sub(r"[^\w]+", " ", composed(text)).split())
 
 
 def _numbers(text: str) -> set[str]:

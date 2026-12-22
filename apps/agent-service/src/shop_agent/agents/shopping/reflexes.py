@@ -7,9 +7,12 @@ learning and the outcomes come from the shop's worker through the `customer_refl
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import time
 from collections.abc import Awaitable, Mapping
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from uuid import uuid4
 
 from shop_agent import llm
 from shop_agent.adapters.reflex_db import ReflexDb
@@ -28,13 +31,17 @@ logger = get_logger(__name__)
 TURN_RETENTION_DAYS = 30
 MAX_TURNS_PER_NIGHT = 5000
 
+PAUSE_AFTER_FAILURE_S = 60.0
+
 _store: ReflexStore | None = None
+_paused_until = 0.0
+_recording: set[asyncio.Task[None]] = set()  # the event loop itself keeps only weak references
 
 
 def set_store(store: ReflexStore | None) -> None:
     """Use this store (tests); None goes back to the agent's own database."""
-    global _store  # process-wide, like the database it stands for
-    _store = store
+    global _store, _paused_until  # process-wide, like the database it stands for
+    _store, _paused_until = store, 0.0
 
 
 def store() -> ReflexStore | None:
@@ -45,10 +52,17 @@ def store() -> ReflexStore | None:
     return _store
 
 
+def _paused() -> bool:
+    """For a minute after a failure nobody waits for a broken database or embedding model again."""
+    return time.monotonic() < _paused_until
+
+
 async def _optional[T](work: Awaitable[T]) -> T | None:
+    global _paused_until
     try:
         return await asyncio.wait_for(work, get_settings().reflex_timeout_seconds)
     except Exception as exc:
+        _paused_until = time.monotonic() + PAUSE_AFTER_FAILURE_S
         logger.warning("reflexes skipped", error=type(exc).__name__)
         return None
 
@@ -60,7 +74,7 @@ def _locale(request: Mapping[str, Any]) -> Locale:
 async def find(request: Mapping[str, Any], settings: AssistantSettings) -> dict[str, str]:
     """`{"reflex": id}` when a learned answer fits this message, `{"shadow": id}` when one is being tried, or `{}`."""
     message, reflexes = str(request.get("message") or ""), store()
-    if reflexes is None or not settings.runs(Step.REFLEXES) or not rules.can_be_reflex(message):
+    if reflexes is None or _paused() or not settings.runs(Step.REFLEXES) or not rules.can_be_reflex(message):
         return {}
     same = llm.reflex_embedding_spec().same_question
     found = await _optional(_nearest(reflexes, message, _locale(request)))
@@ -77,7 +91,7 @@ async def _nearest(reflexes: ReflexStore, message: str, locale: Locale) -> tuple
 async def answer(request: Mapping[str, Any], reflex_id: str, settings: AssistantSettings) -> dict[str, Any] | None:
     """The reflex's decision for this round (its reads, then its filled template); None sends it to the models."""
     reflexes = store()
-    if reflexes is None or not settings.runs(Step.REFLEXES):
+    if reflexes is None or _paused() or not settings.runs(Step.REFLEXES):
         return None
     reflex = await _optional(reflexes.get(reflex_id))
     if reflex is None or reflex.status is not ReflexStatus.ON or reflex.owner_off:
@@ -89,43 +103,67 @@ async def answer(request: Mapping[str, Any], reflex_id: str, settings: Assistant
     return None if text is None else {"reads": needed, "actions": [], "productIds": [], "answer": text}
 
 
-async def after_answer(
+def after_answer(
     request: Mapping[str, Any], route: Mapping[str, Any], decision: Mapping[str, Any], settings: AssistantSettings
 ) -> str | None:
-    """Log a finished turn and score its reflex. Returns the turn's id, for the outcome the server reports later."""
+    """Log a finished turn and score its reflex, after the reply: the customer does not wait for it. Returns the
+    turn's id, for the outcome the server reports later."""
     question, reflexes = str(request.get("message") or ""), store()
-    if reflexes is None or not settings.runs(Step.REFLEXES) or decision.get("reads") or sensitive_kind(question):
+    if reflexes is None or _paused() or not settings.runs(Step.REFLEXES) or decision.get("reads"):
         return None
-    return await _optional(_record(reflexes, request, route, decision, question))
+    # Only questions that can become a reflex are kept, so a name, an address or a secret is not.
+    if not rules.can_be_reflex(question) or sensitive_kind(question):
+        return None
+    turn_id = str(uuid4())
+    task = asyncio.create_task(_optional(_record(reflexes, turn_id, dict(request), dict(route), dict(decision))))
+    _recording.add(task)
+    task.add_done_callback(_recording.discard)
+    return turn_id
+
+
+async def recorded() -> None:
+    """Wait for the turns still being logged (tests)."""
+    await asyncio.gather(*_recording)
+
+
+def _visitor(request: Mapping[str, Any]) -> str | None:
+    key = request.get("visitor")
+    return hashlib.sha256(key.encode()).hexdigest()[:16] if isinstance(key, str) and key else None
 
 
 async def _record(
-    reflexes: ReflexStore,
-    request: Mapping[str, Any],
-    route: Mapping[str, Any],
-    decision: Mapping[str, Any],
-    question: str,
-) -> str:
-    locale, text = _locale(request), str(decision.get("answer") or "")
+    reflexes: ReflexStore, turn_id: str, request: dict[str, Any], route: dict[str, Any], decision: dict[str, Any]
+) -> None:
+    locale, text, visitor = _locale(request), str(decision.get("answer") or ""), _visitor(request)
     by_reflex = decision.get("tier") == Tier.REFLEX.value
-    template = None if by_reflex or decision.get("actions") else rules.templatize(text, request, locale)
-    turn = Turn(
-        at=datetime.now(UTC),
-        locale=locale,
-        question=redact(question)[: rules.MAX_QUESTION_CHARS],
-        intent=str(route["intent"]) if route.get("intent") else None,
-        tier=str(decision.get("tier")),
-        template=template,
-        facts_key=rules.facts_key(template, request, locale) if template else None,
-        reflex_id=str(route["reflex"]) if by_reflex else None,
+    writes = bool(decision.get("actions")) or route.get("intent") in {"cart", "account", "human"}
+    template = None if by_reflex or writes else rules.templatize(text, request, locale)
+    tried = await reflexes.get(str(route["shadow"])) if route.get("shadow") and not by_reflex else None
+    matched = counts = False
+    if tried:
+        matched = not writes and rules.agrees(tried, text, request)
+        # One person cannot turn a reflex on alone, and an unknown one does not count.
+        counts = matched and visitor is not None
+        counts = counts and await reflexes.matches_by(tried.id, str(visitor)) < rules.MAX_MATCHES_PER_VISITOR
+    await reflexes.log_turn(
+        Turn(
+            id=turn_id,
+            at=datetime.now(UTC),
+            locale=locale,
+            question=rules.question_key(redact(str(request["message"]))),
+            visitor=visitor,
+            intent=str(route["intent"]) if route.get("intent") else None,
+            tier=str(decision.get("tier")),
+            template=template,
+            facts_key=rules.facts_key(template, request, locale) if template else None,
+            reflex_id=str(route["reflex"]) if by_reflex else None,
+            matched_reflex=tried.id if tried and counts else None,
+        )
     )
-    await reflexes.log_turn(turn)
     if by_reflex:
         await _count(reflexes, str(route["reflex"]), "hits")
-    elif route.get("shadow") and (tried := await reflexes.get(str(route["shadow"]))):
-        right = not decision.get("actions") and rules.agrees(tried, text, request)
-        await _count(reflexes, tried.id, "matches" if right else "misses")
-    return turn.id
+    elif tried and (counts or not matched):
+        await _count(reflexes, tried.id, "matches" if counts else "misses")
 
 
 async def _count(reflexes: ReflexStore, reflex_id: str, counter: str) -> None:
@@ -134,7 +172,7 @@ async def _count(reflexes: ReflexStore, reflex_id: str, counter: str) -> None:
         return
     changed = rules.next_state(counted)
     if changed.status is not counted.status or changed.demotions != counted.demotions:
-        await reflexes.save(changed)
+        await reflexes.advance(changed, counted.status)
         logger.info("reflex changed", reflex=reflex_id, was=counted.status.value, now=changed.status.value)
 
 
@@ -163,23 +201,11 @@ async def learn(reflexes: ReflexStore, now: datetime) -> list[Reflex]:
     if not turns:
         return []
     spec = llm.reflex_embedding_spec()
-    vectors = await llm.reflex_embeddings().aembed_documents([rules.question_key(turn.question) for turn in turns])
+    vectors = await llm.reflex_embeddings().aembed_documents([turn.question for turn in turns])
     # Comparing thousands of vectors takes seconds: off the event loop.
     found = await asyncio.to_thread(
         rules.learn, turns, vectors, await reflexes.all(), model=spec.ref, same=spec.same_question
     )
     for reflex in found:
-        await reflexes.save(reflex)
+        await reflexes.add(reflex)
     return found
-
-
-async def switch(reflexes: ReflexStore, reflex_id: str, *, on: bool) -> Reflex | None:
-    """The owner's switch. Turned back on, a reflex proves itself in shadow again."""
-    reflex = await reflexes.get(reflex_id)
-    if reflex is None:
-        return None
-    changed = reflex.model_copy(update={"owner_off": not on})
-    if on and (reflex.owner_off or reflex.status is ReflexStatus.OFF):
-        changed = rules.back_to_shadow(changed)
-    await reflexes.save(changed)
-    return changed

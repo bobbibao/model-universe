@@ -81,8 +81,6 @@ def shortcut(request: dict[str, Any]) -> dict[str, Any] | None:
     locale = code_answers.locale_of(request)
     if intent == "greeting" and not request.get("history"):
         return code_answers.reply(code_answers.GREETINGS[locale])
-    if intent == "human":
-        return {**code_answers.reply(code_answers.STAFF[locale]), "handoff": True}
     reads: list[dict[str, Any]] = []
     if intent == "policy":
         reads = [{"kind": "store_policies"}]

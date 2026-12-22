@@ -36,13 +36,14 @@ assistant works as before, with memory and reflexes off:
 |---|---|---|
 | `settings` | `domain/customer/settings.py` | Models per tier, daily budget and today's spend, memory categories and retention, reflex switch, step switches |
 | `profile` | `CustomerProfile` in `domain/customer/memory.py` | Live customer data; code turns the allowed categories into one short block |
+| `visitor` | an opaque key per person, never an id | Tells people apart, so one person alone cannot teach a reflex; without it nothing is learned |
 
 After the reply the server's worker runs two system-only graphs:
 
 - `customer_memory`: `{messages, known, memory}` in, the customer's full list of facts out. The server stores it and shows
   it to the customer, who can delete it.
 - `customer_reflexes`: `{do: "outcomes" | "learn" | "list" | "switch"}`. Outcomes name turns by `decision.turnId`; `learn`
-  runs nightly. Reflexes and the log of anonymous questions (30 days) live in the agent's own database.
+  runs nightly. Reflexes and the log of questions, without their numbers (30 days), live in the agent's own database.
 
 A new fact a template may state is a `Slot` in `slots.py`, and `reflexes.bind` must be able to repeat its read. Choose the
 reflex embedding model and its `same_question` threshold with the `questions` eval suite, on a real profile.

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import unicodedata
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -106,6 +107,17 @@ SENSITIVE = [
     ("mật khẩu của mình là gundam78", "password or one-time code"),
     ("OTP 449211", "password or one-time code"),
     ("token eyJhbGciOiJIUzI1NiJ9.e30", "token or secret"),
+    (unicodedata.normalize("NFD", "mật khẩu là gundam78"), "password or one-time code"),
+    ("mat  khau la gundam78", "password or one-time code"),
+    ("mk: gundam78", "password or one-time code"),
+    ("pass là gundam78", "password or one-time code"),
+    ("mã xác thực 482913", "password or one-time code"),
+    ("thẻ 4111.1111.1111.1111", "card number"),
+    ("thẻ 4111 1111\n1111  1111 hạn 12 27", "card number"),
+    ("079-203-001-234", "government id"),
+    ("ho chieu C1234567", "government id"),
+    ("vietcombank của mình là 0123 456 789", "bank account"),
+    ("MB 0123456789", "bank account"),
     ("key sk-abcdef1234567890abcd", "token or secret"),
 ]
 
@@ -119,7 +131,15 @@ def test_sensitive_data_is_neither_sent_nor_stored(text: str, kind: str) -> None
 
 
 @pytest.mark.parametrize(
-    "text", ["Ngân sách khoảng 1.500.000đ", "MG 1/100 RX-93-2 Hi-Nu", "Kit có đèn LED dùng pin", "Đơn #1234567890"]
+    "text",
+    [
+        "Ngân sách khoảng 1.500.000đ",
+        "MG 1/100 RX-93-2 Hi-Nu",
+        "Kit có đèn LED dùng pin",
+        "Đơn #1234567890",
+        "RX-78 Mk II",
+        "Pass lại kit cũ",
+    ],
 )
 def test_ordinary_shop_talk_is_not_sensitive(text: str) -> None:
     assert sensitive_kind(text) is None

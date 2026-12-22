@@ -29,7 +29,7 @@ logger = get_logger(__name__)
 
 TIER_ROLES = {Tier.FAST: llm.ModelRole.SHOPPER, Tier.LARGE: llm.ModelRole.ADVISOR}
 # What the server sends for the agent's own use. The model never sees it: the profile reaches it as a filtered block.
-CONTROL_FIELDS = {"settings", "profile", "customerProfile"}
+CONTROL_FIELDS = {"settings", "profile", "customerProfile", "visitor"}
 
 
 def _usage(raw: object) -> dict[str, int]:
@@ -101,8 +101,10 @@ async def plan(request: dict[str, Any], route: dict[str, Any] | None = None) -> 
     settings = settings_of(request)
     route = route or request.get("route") or {}
     decision = await _decide(request, route, settings)
-    turn_id = await reflexes.after_answer(request, route, decision, settings)
-    return {**decision, **({"turnId": turn_id} if turn_id else {})}
+    turn_id = reflexes.after_answer(request, route, decision, settings)
+    # Only a mark for the server to count: the models still answer the rest of the message and draft the contact.
+    handoff = {"handoff": True} if route.get("intent") == "human" and not decision.get("reads") else {}
+    return {**decision, **handoff, **({"turnId": turn_id} if turn_id else {})}
 
 
 async def _decide(request: dict[str, Any], route: dict[str, Any], settings: AssistantSettings) -> dict[str, Any]:

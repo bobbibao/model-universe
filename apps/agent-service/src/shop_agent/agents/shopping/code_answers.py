@@ -17,16 +17,11 @@ GREETINGS: dict[Locale, str] = {
     "en": "Hi! I'm the Model Universe assistant. I can find kits for your budget, compare models, check your orders or "
     "prepare your bag. What are you looking for?",
 }
-STAFF: dict[Locale, str] = {
-    "vi": "Bạn có thể nhắn trực tiếp cho nhân viên shop ở [trang Liên hệ](/contact). Trong lúc chờ, mình vẫn hỗ trợ "
-    "bạn tìm kit và xem đơn hàng ở đây.",
-    "en": "You can reach the shop's staff on the [contact page](/contact). Meanwhile I can still help you find kits "
-    "and check your orders here.",
-}
 
 _GREETING = re.compile(r"(xin )?chào( (shop|bạn|ad|admin|em|anh|chị))?( ạ)?|(hi|hello|hey|alo)( (shop|ad|there))?")
 _ORDER_WORDS = r"đơn( hàng)?|order"
 _ORDER_STATUS = re.compile(
+    r"(?!order \d+$)"  # in English that is also "I order 2"
     r"((cho (mình|em|tôi) )?(xem|kiểm tra|check|track)( giúp (mình|em|tôi))? )?"
     r"((trạng thái|tình trạng|status of|where is) )?(my )?"
     rf"({_ORDER_WORDS})( (số|mã|number))? ?#?(?P<order_id>\d{{1,9}})"

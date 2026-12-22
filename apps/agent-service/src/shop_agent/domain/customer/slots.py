@@ -74,9 +74,11 @@ def _date(value: Any) -> str | None:
 
 
 def _lines(rows: Any, name: Callable[[Mapping[str, Any]], str | None], total: int | None = None) -> str | None:
-    """One bullet per row; None when a row has no name, or when some of the rows were cut off before they got here."""
+    """One bullet per row; None when a row has no name, or when rows may have been cut off before they got here."""
     if not isinstance(rows, list) or not rows or len(rows) > MAX_LINES:
         return None
+    if total is None and len(rows) == MAX_LINES:
+        return None  # the web sends at most this many: nothing says whether there were more
     bullets, units = [], 0
     for row in rows:
         label = name(row) if isinstance(row, Mapping) else None

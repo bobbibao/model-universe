@@ -66,7 +66,7 @@ async def run(state: State) -> State:
         case List():
             return {"result": {"reflexes": [_shown(reflex) for reflex in await store.all()]}}
         case Switch():
-            switched = await reflexes.switch(store, job.id, on=job.on)
+            switched = await store.switch(job.id, on=job.on)
             return {"result": {"reflex": _shown(switched) if switched else None}}
 
 

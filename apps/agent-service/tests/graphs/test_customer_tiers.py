@@ -129,7 +129,8 @@ async def test_a_request_for_a_person_is_handed_to_staff(monkeypatch: pytest.Mon
     route_to(monkeypatch, "human")
     models = Models(monkeypatch)
     answered = await ask("Cho mình gặp nhân viên")
-    assert answered["handoff"] is True and "/contact" in answered["answer"] and models.asked == []
+    # Marked for the server to count; a model still answers, so the rest of the message and a contact draft are kept.
+    assert answered["handoff"] is True and answered["answer"] == ANSWER.answer and models.asked == ["shopper"]
 
 
 @pytest.mark.parametrize(("intent", "role", "tier"), [("search", "shopper", "fast"), ("compare", "advisor", "large")])
@@ -202,3 +203,19 @@ def test_a_tier_only_takes_models_the_profile_uses(monkeypatch: pytest.MonkeyPat
         monkeypatch.undo()
         get_settings.cache_clear()
         llm.reset_caches()
+
+
+async def test_an_order_the_web_may_have_cut_is_left_to_a_model(monkeypatch: pytest.MonkeyPatch) -> None:
+    route_to(monkeypatch, None)
+    models = Models(monkeypatch)
+    items = [{"productName": f"Kit {n}", "quantity": 1} for n in range(8)]  # the web sends eight at most
+    read = {"tool": {"kind": "my_order", "orderId": 885}, "data": {**ORDER, "items": items}}
+    answered = await ask("Đơn 885", loggedIn=True, observations=[read])
+    assert answered["tier"] == "fast" and models.asked == ["shopper"]
+
+
+async def test_an_english_quantity_is_not_an_order_number(monkeypatch: pytest.MonkeyPatch) -> None:
+    route_to(monkeypatch, None)
+    Models(monkeypatch)
+    assert (await ask("order 2", loggedIn=True, history=[{"role": "assistant", "text": "How many?"}]))["reads"] == []
+    assert (await ask("order #2", loggedIn=True))["reads"] == [{"kind": "my_order", "orderId": 2}]

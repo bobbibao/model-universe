@@ -29,6 +29,7 @@ class Shop:
         self.wrong = False
         self.missing: set[int] = set()
         self.sent: list[str] = []
+        self.visitor: str | None = None
         monkeypatch.setattr(llm, "chat_model", lambda role: self._model())
         monkeypatch.setattr(decision, "decide", AsyncMock(return_value=None))
 
@@ -60,10 +61,12 @@ class Shop:
                 "readsAllowed": len(self.observations) < 3,
                 "observations": self.observations,
                 "settings": self.settings,
+                "visitor": self.visitor or f"customer-{number}",
                 **route,
             }
             decided: dict[str, Any] = (await assistant.ainvoke({"request": request}))["decision"]
             if not decided["reads"]:
+                await reflexes.recorded()
                 return decided
             route = {"route": decided["route"]} if "route" in decided else {}
             for read in decided["reads"]:
@@ -142,10 +145,15 @@ async def test_the_switches_and_a_broken_store_leave_the_models(
     get_settings.cache_clear()
     try:
         slow = await shop.ask(303)
+        asked = AsyncMock()
+        monkeypatch.setattr(store, "nearest", asked)
+        paused = await shop.ask(304)  # nobody waits for it again for a while
     finally:
         monkeypatch.undo()
         get_settings.cache_clear()
     assert slow["tier"] == "fast" and slow["answer"]
+    assert paused["tier"] == "fast" and "turnId" not in paused
+    asked.assert_not_awaited()
 
 
 async def test_a_reflex_that_does_not_help_steps_back(shop: Shop, store: MemoryReflexStore) -> None:
@@ -168,11 +176,30 @@ async def test_a_reflex_that_disagrees_with_the_models_is_never_turned_on(shop: 
     assert store.reflexes[found["id"]].status is ReflexStatus.OFF
 
 
+async def test_one_visitor_cannot_turn_a_reflex_on(shop: Shop, store: MemoryReflexStore) -> None:
+    shop.visitor = "the same person"
+    for number in range(101, 107):
+        await shop.ask(number)
+    assert (await run("learn"))["learned"] == []
+    shop.visitor = None
+    for number in range(111, 117):
+        await shop.ask(number)
+    (found,) = (await run("learn"))["learned"]
+    shop.visitor = "the same person"
+    for number in range(201, 201 + 2 * rules.SHADOW_TURNS):
+        await shop.ask(number)
+    reflex = store.reflexes[found["id"]]
+    assert (reflex.status, reflex.matches, reflex.misses) == (ReflexStatus.SHADOW, rules.MAX_MATCHES_PER_VISITOR, 0)
+
+
 async def test_sensitive_questions_are_not_logged(shop: Shop, store: MemoryReflexStore) -> None:
     await shop.ask(101, "Đơn {} chuyển vào STK 0071000123456 đúng không?")
     assert store.log == {}
+    await shop.ask(101, "Mình là Nguyễn Văn An, đơn {} hết bao nhiêu?")
+    await shop.ask(101, "Hủy đơn {}")
+    assert store.log == {}
     await shop.ask(101, "Đơn {} của số 0912 345 678 hết bao nhiêu?")
-    assert [turn.question for turn in store.log.values()] == ["Đơn 101 của số [REDACTED_PHONE] hết bao nhiêu?"]
+    assert [turn.question for turn in store.log.values()] == ["đơn # của số [redacted_phone] hết bao nhiêu?"]
 
 
 async def test_without_a_database_there_are_no_reflexes(shop: Shop, monkeypatch: pytest.MonkeyPatch) -> None:

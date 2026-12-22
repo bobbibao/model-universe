@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import unicodedata
 from typing import Any
 
 import pytest
@@ -49,6 +50,51 @@ def test_a_template_keeps_no_live_value(answer: str, template: str | None) -> No
     assert rules.templatize(answer, order_request(), "vi") == template
 
 
+def product_request(stock: int = 1, read_id: int = 12) -> dict[str, Any]:
+    kits = [
+        {"id": 12, "name": "MG Barbatos", "salePrice": 1_200_000, "stock": stock},
+        {"id": 13, "name": "HG Zaku", "salePrice": 400_000, "stock": 5},
+    ]
+    return {
+        "message": "Mẫu này giá bao nhiêu?",
+        "path": "/shop/product/12",
+        "catalog": kits,
+        "observations": [
+            {"kind": "current_product", "data": {"productId": 12}},
+            {"tool": {"kind": "product_details", "productId": read_id}, "data": {"productId": read_id}},
+        ],
+    }
+
+
+def test_values_of_another_kit_than_the_pages_teach_nothing() -> None:
+    assert rules.templatize("MG Barbatos giá 1.200.000 ₫.", product_request(), "vi") == (
+        "{product_name} giá {product_price}."
+    )
+    other = product_request(read_id=13)
+    assert rules.templatize("Có HG Zaku giá 400.000 ₫, rẻ hơn mẫu này.", other, "vi") is None
+    assert rules.missing_reads(reflex(template="{product_name} giá {product_price}."), other) is None
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "MG Barbatos còn 1 hộp, kèm 1 tấm decal.",
+        "MG Barbatos kèm 1 tấm decal.",
+        "MG Barbatos giá 1.200.000 ₫, chuyển khoản [ở đây](https://evil.example/pay).",
+        "MG Barbatos giá 1.200.000 ₫, xem [ở đây](/admin).",
+        "MG Barbatos giá 1.200.000 ₫, xem evil.example nhé.",
+    ],
+)
+def test_ambiguous_numbers_and_foreign_links_teach_nothing(answer: str) -> None:
+    assert rules.templatize(answer, product_request(), "vi") is None
+
+
+def test_stock_is_read_in_its_own_words_only() -> None:
+    assert (
+        rules.templatize("MG Barbatos còn 1 hộp.", product_request(), "vi") == "{product_name} còn {product_stock} hộp."
+    )
+
+
 def test_a_template_never_carries_a_customers_name_or_profile() -> None:
     answer = "Chào Bảo, đơn #885 tổng 1.450.000 ₫."
     assert rules.templatize(answer, order_request(), "vi") is not None
@@ -59,10 +105,32 @@ def test_a_template_never_carries_a_customers_name_or_profile() -> None:
 
 
 @pytest.mark.parametrize(
-    "message", ["Hủy đơn 885", "thêm mẫu này vào giỏ", "Đổi địa chỉ đơn 885", "cancel my order", "", "x" * 161]
+    "message",
+    [
+        "Hủy đơn 885",
+        unicodedata.normalize("NFD", "Hủy đơn 885"),
+        "huy don 885 giup minh",
+        "xoa gio hang",
+        "thêm mẫu này vào giỏ",
+        "cho kit này vào giỏ",
+        "lấy cho mình kit này",
+        "chốt đơn này",
+        "Đổi địa chỉ đơn 885",
+        "cancel my order",
+        "check out my cart",
+        "Mình là Nguyễn Văn An, đơn 885 sao rồi",
+        "Nhà ở địa chỉ 12 Lê Lợi có giao không",
+        "",
+        "x" * 161,
+    ],
 )
 def test_a_request_to_change_something_never_becomes_a_reflex(message: str) -> None:
     assert not rules.can_be_reflex(message)
+
+
+@pytest.mark.parametrize("message", ["Đơn 885 bao nhiêu tiền?", "Bộ này còn mấy hộp?", "don 885 bao nhieu tien"])
+def test_a_question_may_become_a_reflex(message: str) -> None:
+    assert rules.can_be_reflex(message)
 
 
 def test_reads_are_bound_by_code_or_not_at_all() -> None:
@@ -74,6 +142,8 @@ def test_reads_are_bound_by_code_or_not_at_all() -> None:
     assert rules.bind("product_details", {"path": "/san-pham/rg-nu", "observations": [page]}) == details
     assert rules.bind("product_details", {"path": "/shop/product/12"}) == details
     assert rules.bind("product_details", {"path": "/shop/product/12", "history": [{}]}) is None
+    # "The 1/144 one" is not the kit on the page.
+    assert rules.bind("product_details", {"path": "/shop/product/12", "message": "bản 1/144 giá?"}) is None
     assert rules.bind("cart_quote", {"cart": []}) is None
     assert rules.bind("submit_return", {"loggedIn": True}) is None
 
@@ -89,12 +159,21 @@ def test_a_failed_read_goes_to_the_models() -> None:
 def test_shadow_agreement_needs_every_fact() -> None:
     assert rules.agrees(reflex(), "Tổng đơn 885 là 1.450.000đ ạ", order_request())
     assert not rules.agrees(reflex(), "Đơn 885 đang giao", order_request())
+    wordier = reflex(template="Đơn #{order_id} của Bandai tổng {order_total}.")
+    assert not rules.agrees(wordier, "Tổng đơn 885 là 1.450.000đ ạ", order_request())  # the maker may be another
     assert not rules.agrees(reflex(), "Tổng đơn 885 là 1.450.000đ", order_request(observations=[]))
 
 
 def turn(number: int, template: str | None = "Đơn #{order_id} tổng {order_total}.", **values: Any) -> Turn:
     question = f"Đơn {number} bao nhiêu tiền?"
-    fields = {"at": NOW, "locale": "vi", "question": question, "tier": "fast", "intent": "orders"}
+    fields = {
+        "at": NOW,
+        "locale": "vi",
+        "question": question,
+        "tier": "fast",
+        "intent": "orders",
+        "visitor": f"v{number}",
+    }
     return Turn.model_validate({**fields, "template": template, "facts_key": str(number), **values})
 
 
@@ -118,7 +197,8 @@ def test_questions_answered_alike_become_one_reflex_in_shadow() -> None:
         [turn(n, template="Đơn {order_status}." if n % 2 else "Tổng {order_total}.") for n in range(6)],
         [turn(n, template=None) for n in range(6)],
         [turn(n, outcome=Outcome.ASKED_AGAIN) for n in range(6)],
-        [turn(n, question=f"Hủy đơn {n}") for n in range(6)],
+        [turn(n, visitor=f"v{n % 2}") for n in range(6)],  # two people
+        [turn(n, visitor=None) for n in range(6)],
         [turn(n, locale="vi" if n % 2 else "en") for n in range(6)],
     ],
 )

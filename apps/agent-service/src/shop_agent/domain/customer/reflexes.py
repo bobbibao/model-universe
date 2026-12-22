@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import unicodedata
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from datetime import datetime
@@ -22,6 +23,7 @@ from pydantic import AwareDatetime, Field
 
 from shop_agent.domain.customer.model import CamelModel
 from shop_agent.domain.customer.slots import SLOT, SLOTS, Locale, fill, observed, slot_value, slots_of
+from shop_agent.domain.customer.text import composed, plain
 
 MAX_QUESTION_CHARS = 160
 MAX_TEMPLATE_CHARS = 700
@@ -30,10 +32,12 @@ MAX_EXAMPLES = 5
 # Learning: a question asked this often, about this many different orders, carts or kits, answered alike.
 MIN_TURNS = 5
 MIN_DISTINCT_FACTS = 3
+MIN_VISITORS = 3  # nobody teaches the shop's assistant alone
 SAME_ANSWER_SHARE = 0.8
 # Turning on: this many shadow comparisons, nearly all of them right.
 SHADOW_TURNS = 20
 SHADOW_ACCURACY = 0.95
+MAX_MATCHES_PER_VISITOR = 3
 # Stepping back: judged once it has answered this often.
 MIN_HITS = 10
 MAX_UNHELPED_SHARE = 0.1
@@ -54,17 +58,20 @@ class Outcome(StrEnum):
 
 
 class Turn(CamelModel):
-    """One answered question, without who asked it. The answer is kept as a template, so no live value is stored."""
+    """One answered question, without its numbers. The answer is kept as a template, so no live value is stored.
+    `visitor` is a hash of the server's opaque key: it only tells people apart."""
 
     id: str = Field(default_factory=lambda: str(uuid4()))
     at: AwareDatetime
     locale: Locale
-    question: str
+    question: str = Field(description="As `question_key` makes it")
+    visitor: str | None = None
     intent: str | None = None
     tier: str
     template: str | None = Field(default=None, description="None: the answer states something no slot backs")
     facts_key: str | None = Field(default=None, description="Tells different facts apart without storing them")
     reflex_id: str | None = Field(default=None, description="The reflex that answered")
+    matched_reflex: str | None = Field(default=None, description="The reflex in shadow the models agreed with")
     outcome: Outcome | None = None
 
 
@@ -95,13 +102,26 @@ class ReflexStore(Protocol):
 
     async def all(self) -> list[Reflex]: ...
 
-    async def save(self, reflex: Reflex) -> None: ...
+    async def add(self, reflex: Reflex) -> None: ...
+
+    async def advance(self, changed: Reflex, was: ReflexStatus) -> None:
+        """Store a new status with its counters, unless the status is no longer `was`. Never touches the owner's
+        switch."""
+        ...
+
+    async def switch(self, reflex_id: str, *, on: bool) -> Reflex | None:
+        """The owner's switch. Turned back on, a reflex starts again in shadow."""
+        ...
 
     async def count(self, reflex_id: str, counter: str) -> Reflex | None:
         """Add one to a counter atomically and return the reflex as it now stands."""
         ...
 
     async def log_turn(self, turn: Turn) -> None: ...
+
+    async def matches_by(self, reflex_id: str, visitor: str) -> int:
+        """How many logged turns of this visitor agreed with the reflex."""
+        ...
 
     async def turns(self, since: datetime) -> list[Turn]: ...
 
@@ -114,21 +134,32 @@ class ReflexStore(Protocol):
 
 # --- Which questions and reads ---------------------------------------------------------------------------------------
 
-_CHANGES = re.compile(
-    r"\b(thêm|bỏ|xóa|xoá|hủy|huỷ|đổi|trả|hoàn|đặt|mua|áp|nhập|sửa|cập nhật|thanh toán|chuyển|gửi|đăng|khiếu nại"
-    r"|add|remove|delete|cancel|change|return|refund|buy|order me|apply|update|pay|send|submit|complain)\b",
-    re.IGNORECASE,
+# Words that ask for a change. A word typed without marks is checked against the plain list, one with marks against the
+# accented one: "bộ" (a kit) is not "bỏ" (remove), and "huy don" is "hủy đơn".
+_CHANGE_WORDS = """
+thêm bỏ xóa xoá hủy huỷ đổi trả hoàn đặt mua áp nhập sửa cập chuyển gửi đăng khiếu thanh chốt lấy vào giữ ngừng dừng
+add remove delete cancel change return refund buy apply update pay send submit complain checkout put take book place
+empty clear stop keep
+"""
+_CHANGES = frozenset(_CHANGE_WORDS.split())
+_PLAIN_CHANGES = frozenset(plain(word) for word in _CHANGES)
+_INTRODUCES = re.compile(
+    r"\b((minh|em|toi|anh|chi) (la|ten)|ten (la|minh|em|toi|anh|chi)|dia chi|my name|i am|i\'m|address)\b"
 )
 _PRODUCT_PATH = re.compile(r"/shop/product/(\d+)")
 
 
 def question_key(message: str) -> str:
-    """What is embedded: the question without its numbers, so one reflex serves every order."""
-    return " ".join(re.sub(r"\d+", "#", message.lower()).split())
+    """What is embedded and stored: the question without its numbers, so one reflex serves every order."""
+    return re.sub(r"\d+", "#", composed(message))
 
 
 def can_be_reflex(message: str) -> bool:
-    return bool(message.strip()) and len(message) <= MAX_QUESTION_CHARS and not _CHANGES.search(message)
+    """A short question that asks for no change, and in which nobody introduces themselves."""
+    if not message.strip() or len(message) > MAX_QUESTION_CHARS or _INTRODUCES.search(plain(message)):
+        return False
+    words = re.findall(r"\w+", composed(message).replace("check out", "checkout"))
+    return not any(word in _CHANGES or (word == plain(word) and word in _PLAIN_CHANGES) for word in words)
 
 
 def bind(read: str, request: Mapping[str, Any]) -> dict[str, Any] | None:
@@ -140,7 +171,8 @@ def bind(read: str, request: Mapping[str, Any]) -> dict[str, Any] | None:
         return {"kind": read}
     if read == "cart_quote" and request.get("cart"):
         return {"kind": read}
-    if read == "product_details" and not request.get("history"):  # "it" in a longer chat may be another kit
+    # "It" in a longer chat, or a question with a number ("the 1/60 one"), may be about another kit than the page's.
+    if read == "product_details" and not request.get("history") and not re.search(r"\d", str(request.get("message"))):
         product = _product_on_page(request)
         return {"kind": read, "productId": product} if product is not None else None
     return None
@@ -156,6 +188,13 @@ def _product_on_page(request: Mapping[str, Any]) -> int | None:
     return int(path.group(1)) if path else None
 
 
+def _found(read: Mapping[str, Any], request: Mapping[str, Any]) -> Mapping[str, Any] | None:
+    """What was read for exactly these arguments. The last read of a kind may be about another order or kit."""
+    data = observed(request, str(read["kind"]))
+    wanted = read.get("orderId", read.get("productId"))
+    return data if data is not None and (wanted is None or data.get("id") == wanted) else None
+
+
 def reads_of(template: str) -> list[str]:
     return list(dict.fromkeys(SLOTS[name].read for name in slots_of(template) if name in SLOTS))
 
@@ -168,9 +207,9 @@ def missing_reads(reflex: Reflex, request: Mapping[str, Any]) -> list[dict[str, 
         bound = bind(read, request)
         if bound is None:
             return None
-        if observed(request, read) is None:
-            if read in tried:
-                return None  # it was refused or found nothing: a model explains that
+        if _found(bound, request) is None:
+            if read in tried or observed(request, read) is not None:
+                return None  # it was refused, found nothing or is about something else: a model explains that
             needed.append(bound)
     return needed
 
@@ -186,8 +225,16 @@ _CLAIMS = re.compile(
 )
 
 
-def _pattern(value: str) -> re.Pattern[str]:
+# The only places a learned answer may send someone to.
+_LINKS = frozenset({"/cart", "/contact", "/order-history", "/shop", "/wishlist"})
+_LINK = re.compile(r"\]\(([^)]*)\)")
+_ADDRESS = re.compile(r"https?:|www\.|\w\.(com|net|org|vn|shop|example|me|io|ly)\b|@", re.IGNORECASE)
+
+
+def _pattern(name: str, value: str) -> re.Pattern[str]:
     """A slot's value as a model may write it: amounts with other separators or another currency mark."""
+    if name == "product_stock":  # a small number means the stock only in these words
+        return re.compile(rf"(?<=còn ){value}(?!\w)|(?<!\w){value}(?= left\b)", re.IGNORECASE)
     if value.endswith(" ₫"):
         amount = r"[.,]".join(value.removesuffix(" ₫").split("."))
         return re.compile(rf"(?<![\w.,]){amount}(?!\d|[.,]\d)(?:\s?(?:₫|đồng|vnđ|vnd|đ)(?!\w))?", re.IGNORECASE)
@@ -196,7 +243,9 @@ def _pattern(value: str) -> re.Pattern[str]:
 
 def _values(request: Mapping[str, Any], locale: Locale) -> dict[str, str]:
     """Every slot this request can fill from reads that code can repeat."""
-    known = {name: slot_value(name, request, locale) for name, slot in SLOTS.items() if bind(slot.read, request)}
+    reads = {slot.read: bind(slot.read, request) for slot in SLOTS.values()}
+    live = {kind for kind, read in reads.items() if read and _found(read, request) is not None}
+    known = {name: slot_value(name, request, locale) for name, slot in SLOTS.items() if slot.read in live}
     return {name: value for name, value in known.items() if value}
 
 
@@ -224,13 +273,18 @@ def templatize(answer: str, request: Mapping[str, Any], locale: Locale) -> str |
     """The answer with each live value replaced by its slot; None when anything else in it could go stale."""
     if "{" in answer or "}" in answer:
         return None
-    template = answer.strip()
-    for name, value in sorted(_values(request, locale).items(), key=lambda item: len(item[1]), reverse=True):
+    template = unicodedata.normalize("NFC", answer).strip()
+    values = _values(request, locale)
+    for name, value in sorted(values.items(), key=lambda item: len(item[1]), reverse=True):
         # Outside the slots already placed: a slot's name must not be matched as text.
         parts = re.split(r"(\{[a-z_]+\})", template)
-        template = "".join(p if SLOT.fullmatch(p) else _pattern(value).sub("{" + name + "}", p) for p in parts)
+        template = "".join(p if SLOT.fullmatch(p) else _pattern(name, value).sub("{" + name + "}", p) for p in parts)
     rest = SLOT.sub(" ", template)
     if not slots_of(template) or len(template) > MAX_TEMPLATE_CHARS or re.search(r"\d", rest) or _CLAIMS.search(rest):
+        return None
+    if any(template.count("{" + name + "}") > 1 for name, value in values.items() if value.isdigit()):
+        return None  # the same small number twice: one of them counts something else
+    if not all(link in _LINKS for link in _LINK.findall(rest)) or _ADDRESS.search(rest):
         return None
     return None if _tokens(rest) & _about_the_customer(request) else template
 
@@ -242,11 +296,13 @@ def facts_key(template: str, request: Mapping[str, Any], locale: Locale) -> str:
 
 
 def agrees(reflex: Reflex, answer: str, request: Mapping[str, Any]) -> bool:
-    """Whether the models' answer states every fact the reflex would have stated."""
+    """Whether the models' answer says all the reflex would have said: every fact, and every word around them."""
     if missing_reads(reflex, request) != [] or fill(reflex.template, request, reflex.locale) is None:
         return False
-    values = (slot_value(name, request, reflex.locale) for name in slots_of(reflex.template))
-    return all(value is not None and _pattern(value).search(answer) for value in values)
+    answer = unicodedata.normalize("NFC", answer)
+    values = {name: str(slot_value(name, request, reflex.locale)) for name in slots_of(reflex.template)}
+    said = all(_pattern(name, value).search(answer) for name, value in values.items())
+    return said and _words(reflex.template) <= _tokens(answer)
 
 
 # --- Life cycle ------------------------------------------------------------------------------------------------------
@@ -255,10 +311,6 @@ def agrees(reflex: Reflex, answer: str, request: Mapping[str, Any]) -> bool:
 def _restarted(reflex: Reflex, status: ReflexStatus, demotions: int) -> Reflex:
     counters = dict.fromkeys(("matches", "misses", "hits", "unhelped"), 0)
     return reflex.model_copy(update={"status": status, "demotions": demotions, **counters})
-
-
-def back_to_shadow(reflex: Reflex) -> Reflex:
-    return _restarted(reflex, ReflexStatus.SHADOW, 0)
 
 
 def next_state(reflex: Reflex) -> Reflex:
@@ -324,7 +376,7 @@ def learn(
     found = []
     for group in _cluster(turns, units, same):
         first = turns[group[0]]
-        if len(group) < MIN_TURNS or not all(can_be_reflex(turns[i].question) for i in group):
+        if len(group) < MIN_TURNS:
             continue
         if any(locale == first.locale and sumprod(vector, units[group[0]]) >= same for locale, vector in taken):
             continue
@@ -337,6 +389,8 @@ def learn(
         if count / len(group) < SAME_ANSWER_SHARE or unhelped / len(group) > MAX_UNHELPED_SHARE:
             continue
         if len({turn.facts_key for turn in alike}) < MIN_DISTINCT_FACTS:
+            continue
+        if len({turn.visitor for turn in alike if turn.visitor}) < MIN_VISITORS:
             continue
         template = _shared_template([str(turn.template) for turn in alike])
         if template is None:

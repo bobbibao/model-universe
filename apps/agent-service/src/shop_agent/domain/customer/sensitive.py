@@ -5,38 +5,39 @@ from __future__ import annotations
 
 import re
 
-# Words that announce a secret, not a secret. "pin" alone is a battery.
-_ANNOUNCES_SECRET = (
-    r"mật khẩu|mat khau|password|passcode|passwd|mã otp|ma otp|\botp\b|\bcvv2?\b|\bcvc\b|mã pin|\bpin code\b"  # noqa: S105
-)
+from shop_agent.domain.customer.text import plain
+
+_BANKS = "vcb|vietcombank|tcb|techcombank|mb|mbbank|acb|bidv|vietinbank|ctg|agribank|tpbank|vpbank|sacombank|momo"
+# Matched on the plain form (`text.plain`): no marks, lower case, single spaces.
 _PATTERNS: dict[str, re.Pattern[str]] = {
-    "password or one-time code": re.compile(_ANNOUNCES_SECRET, re.IGNORECASE),
+    # "pin" and "pass" alone are a battery and "sell on"; "mk" alone is a mobile suit's mark.
+    "password or one-time code": re.compile(
+        r"mat khau|password|passcode|passwd|\botp\b|\bcvv2?\b|\bcvc\b|\bma pin\b|\bpin code\b"
+        r"|\bma (xac nhan|xac thuc|bao mat)\b|\b(verification|security) code\b|\b(pass|mk|pin) ?(:|=|la\b|is\b)"
+    ),
     "token or secret": re.compile(
-        r"\beyJ[\w-]{8,}|\b(sk|pk|rk|whsec)[-_][\w-]{12,}|\bgh[opsur]_\w{20,}|\bAKIA[0-9A-Z]{12,}|\bAIza[\w-]{20,}"
-        r"|\bbearer\s+\S{8,}|-----BEGIN|\b(?=\w*\d)(?=\w*[A-Za-z])\w{32,}\b",
-        re.IGNORECASE,
+        r"\beyj[\w-]{8,}|\b(sk|pk|rk|whsec)[-_][\w-]{12,}|\bgh[opsur]_\w{20,}|\bakia[0-9a-z]{12,}|\baiza[\w-]{20,}"
+        r"|\bbearer \S{8,}|-----begin|\b(?=\w*\d)(?=\w*[a-z])\w{32,}\b"
     ),
     "government id": re.compile(
-        r"(?<!\d)0\d{2}[ .]?\d{3}[ .]?\d{3}[ .]?\d{3}(?!\d)"  # a citizen id (CCCD) is 12 digits and starts with 0
-        r"|(cccd|cmnd|căn cước|can cuoc|chứng minh (nhân dân|thư)|hộ chiếu|passport|citizen id|national id)",
-        re.IGNORECASE,
+        r"(?<!\d)0(?:[ .-]*\d){11}(?!\d)"  # a citizen id (CCCD) is 12 digits and starts with 0
+        r"|cccd|cmnd|can cuoc|chung minh (nhan dan|thu)|ho chieu|passport|citizen id|national id"
     ),
     "bank account": re.compile(
-        r"(stk|số tài khoản|so tai khoan|tài khoản ngân hàng|bank account|account (number|no))"
-        r"|\b(vcb|vietcombank|tcb|techcombank|mb ?bank|acb|bidv|vietinbank|tpbank|vpbank|sacombank|momo)\W{0,3}\d{6,}",
-        re.IGNORECASE,
+        r"\bstk\b|so tai khoan|tai khoan ngan hang|bank account|account (number|no)"
+        rf"|\b({_BANKS}|mb bank)\b\D{{0,25}}\d(?:[ .-]*\d){{5,}}"
     ),
 }
+_LONG_NUMBER = re.compile(r"\d(?:[ .-]*\d){12,}")
+
 # Personal topics a shop has no reason to remember. Words catch the plain cases; the memory prompt asks for the rest.
 _PRIVATE_TOPICS = re.compile(
-    r"\b(bệnh|ung thư|tiểu đường|trầm cảm|tự kỷ|khuyết tật|mang thai|có bầu|uống thuốc|điều trị"
-    r"|tôn giáo|công giáo|phật giáo|phật tử|tin lành|hồi giáo|theo đạo|đi lễ"
-    r"|chính trị|đảng viên|đảng phái|bầu cử|biểu tình"
+    r"\b(benh|ung thu|tieu duong|tram cam|tu ky|khuyet tat|mang thai|co bau|uong thuoc|dieu tri"
+    r"|ton giao|cong giao|phat giao|phat tu|tin lanh|hoi giao|theo dao|di le"
+    r"|chinh tri|dang vien|dang phai|bau cu|bieu tinh"
     r"|illness|disease|cancer|diabet\w*|depress\w*|autis\w*|disab\w*|pregnan\w*|medication|diagnos\w*"
-    r"|religio\w*|christian|catholic|buddhist|muslim|politic\w*|elections?|communist)\b",
-    re.IGNORECASE,
+    r"|religio\w*|christian|catholic|buddhist|muslim|politic\w*|elections?|communist)\b"
 )
-_CARD = re.compile(r"(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)")
 
 
 def _luhn(digits: str) -> bool:
@@ -44,15 +45,25 @@ def _luhn(digits: str) -> bool:
     return sum(doubled) % 10 == 0
 
 
+def _has_card(text: str) -> bool:
+    """A card may stand next to other digits (its expiry date), so every stretch of 13 to 19 digits is checked."""
+    for match in _LONG_NUMBER.finditer(text):
+        digits = re.sub(r"\D", "", match.group())
+        for start in range(len(digits) - 12):
+            if any(_luhn(digits[start : start + size]) for size in range(13, min(19, len(digits) - start) + 1)):
+                return True
+    return False
+
+
 def private_topic(text: str) -> bool:
     """Whether it says something about health, religion or politics."""
-    return bool(_PRIVATE_TOPICS.search(text))
+    return bool(_PRIVATE_TOPICS.search(plain(text)))
 
 
 def sensitive_kind(text: str) -> str | None:
     """What makes this text unfit to store or send, or None."""
+    searched = plain(text)
     for kind, pattern in _PATTERNS.items():
-        if pattern.search(text):
+        if pattern.search(searched):
             return kind
-    cards = (re.sub(r"\D", "", match.group()) for match in _CARD.finditer(text))
-    return "card number" if any(_luhn(card) for card in cards) else None
+    return "card number" if _has_card(searched) else None

@@ -36,8 +36,24 @@ class MemoryReflexStore:
     async def all(self) -> list[Reflex]:
         return sorted(self.reflexes.values(), key=lambda reflex: (-reflex.hits, reflex.id))
 
-    async def save(self, reflex: Reflex) -> None:
+    async def add(self, reflex: Reflex) -> None:
         self.reflexes[reflex.id] = reflex
+
+    async def advance(self, changed: Reflex, was: ReflexStatus) -> None:
+        current = self.reflexes.get(changed.id)
+        if current is not None and current.status is was:
+            self.reflexes[changed.id] = changed.model_copy(update={"owner_off": current.owner_off})
+
+    async def switch(self, reflex_id: str, *, on: bool) -> Reflex | None:
+        reflex = self.reflexes.get(reflex_id)
+        if reflex is None:
+            return None
+        changed: dict[str, object] = {"owner_off": not on}
+        if on and (reflex.owner_off or reflex.status is ReflexStatus.OFF):
+            counters = dict.fromkeys(("matches", "misses", "hits", "unhelped", "demotions"), 0)
+            changed |= {"status": ReflexStatus.SHADOW, **counters}
+        self.reflexes[reflex_id] = reflex.model_copy(update=changed)
+        return self.reflexes[reflex_id]
 
     async def count(self, reflex_id: str, counter: str) -> Reflex | None:
         reflex = self.reflexes.get(reflex_id)
@@ -49,6 +65,9 @@ class MemoryReflexStore:
 
     async def log_turn(self, turn: Turn) -> None:
         self.log[turn.id] = turn
+
+    async def matches_by(self, reflex_id: str, visitor: str) -> int:
+        return sum(turn.matched_reflex == reflex_id and turn.visitor == visitor for turn in self.log.values())
 
     async def turns(self, since: datetime) -> list[Turn]:
         return sorted((turn for turn in self.log.values() if turn.at >= since), key=lambda turn: (turn.at, turn.id))
