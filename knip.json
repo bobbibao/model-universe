@@ -7,7 +7,14 @@
       "ignoreDependencies": ["@commitlint/cli"]
     },
     "apps/server": {
-      "entry": ["src/main.ts", "src/worker.ts", "src/openapi.ts", "database/migrate.ts", "database/load/load.ts", "database/migrations/*.ts"],
+      "entry": [
+        "src/main.ts",
+        "src/worker.ts",
+        "src/openapi.ts",
+        "database/migrate.ts",
+        "database/load/load.ts",
+        "database/migrations/*.ts"
+      ],
       "project": ["{src,database,test}/**/*.ts"],
       "ignoreDependencies": ["pg", "pg-hstore", "@types/pg", "@types/validator"]
     },

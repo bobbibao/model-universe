@@ -14,7 +14,7 @@ export interface ICatalogColumn {
   readonly kind: string;
 }
 
-export interface IColumn {
+interface IColumn {
   readonly oldName: string;
   readonly newName: string;
   /** Type in the new database. */
