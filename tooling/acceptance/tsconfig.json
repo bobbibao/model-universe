@@ -1,0 +1,12 @@
+{
+  "extends": "@mu/tsconfig/base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "resolveJsonModule": true,
+    "lib": ["ES2024"],
+    "types": ["node"]
+  },
+  "include": ["src", "tests", "e2e", "*.config.ts"]
+}
