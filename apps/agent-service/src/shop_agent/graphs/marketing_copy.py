@@ -14,6 +14,8 @@ from shop_agent.adapters.growth_files import BRAND_GUIDE, BRAND_POLICY, POST_TEM
 from shop_agent.domain.growth.brand import TextKind, claims, lint_copy
 from shop_agent.domain.growth.post_template import post_template_problems
 
+llm.preload(llm.ModelRole.WRITER)
+
 
 class CopyRequest(BaseModel):
     channel: Literal["facebook", "meta", "google", "tiktok"]

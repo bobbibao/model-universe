@@ -22,6 +22,8 @@ from pydantic import BaseModel, Field, model_validator
 from shop_agent import decision as decision_model
 from shop_agent import llm
 
+llm.preload(llm.ModelRole.SHOPPER)
+
 
 class StoreRead(BaseModel):
     kind: Literal[
