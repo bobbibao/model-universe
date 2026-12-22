@@ -1,9 +1,16 @@
-// Allocate an existing whole-VND total without losing a rounding remainder.
-// Stable IDs break equal remainders; the sum always equals the original amount.
-export function allocateVnd(total: number, lines: { id: number; valueVnd: number }[]) {
+export interface IAllocationLine {
+  readonly id: number;
+  readonly valueVnd: number;
+}
+
+/**
+ * Splits an existing whole-VND total over lines without losing a rounding remainder. Stable ids break equal
+ * remainders; the shares always sum to the original amount.
+ */
+export const allocateVnd = (totalVnd: number, lines: readonly IAllocationLine[]): Map<number, number> => {
   if (
-    !Number.isSafeInteger(total) ||
-    total < 0 ||
+    !Number.isSafeInteger(totalVnd) ||
+    totalVnd < 0 ||
     !lines.length ||
     new Set(lines.map((line) => line.id)).size !== lines.length ||
     lines.some(
@@ -12,15 +19,15 @@ export function allocateVnd(total: number, lines: { id: number; valueVnd: number
     )
   )
     throw new Error('Invalid whole-VND allocation.');
-  const sum = lines.reduce((value, line) => value + BigInt(line.valueVnd), BigInt(0));
-  if (BigInt(total) > sum) throw new Error('Allocation exceeds the original merchandise value.');
-  if (sum === BigInt(0)) return new Map(lines.map((line) => [line.id, 0]));
+  const sum = lines.reduce((value, line) => value + BigInt(line.valueVnd), 0n);
+  if (BigInt(totalVnd) > sum) throw new Error('Allocation exceeds the original merchandise value.');
+  if (sum === 0n) return new Map(lines.map((line) => [line.id, 0]));
   const shares = lines.map((line) => {
-    const numerator = BigInt(total) * BigInt(line.valueVnd);
-    return { id: line.id, amount: Number(numerator / sum), remainder: numerator % sum };
+    const numerator = BigInt(totalVnd) * BigInt(line.valueVnd);
+    return { id: line.id, amountVnd: Number(numerator / sum), remainder: numerator % sum };
   });
-  let remainder = total - shares.reduce((value, line) => value + line.amount, 0);
+  let remainder = totalVnd - shares.reduce((value, share) => value + share.amountVnd, 0);
   shares.sort((a, b) => (a.remainder === b.remainder ? a.id - b.id : a.remainder > b.remainder ? -1 : 1));
-  for (const line of shares) if (remainder-- > 0) line.amount++;
-  return new Map(shares.map((line) => [line.id, line.amount]));
-}
+  for (const share of shares) if (remainder-- > 0) share.amountVnd++;
+  return new Map(shares.map((share) => [share.id, share.amountVnd]));
+};
