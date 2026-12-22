@@ -1,13 +1,18 @@
 # Google Gemini: this shop's production profile, chosen for speed and cost (docs/CUSTOMER_AGENT.md). One GOOGLE_API_KEY
 # serves the chat models, the embeddings and the decision model that routes customer turns (gemini-decision-1,
 # shop_agent.decision). `shop-agent doctor --profile google --live` checks every role.
-description: Gemini 3.5 Flash-Lite (shopper, worker), Gemini 3.8 Flash (planner, writer, judge), Gemini embeddings
+description: Gemini 3.5 Flash-Lite (shopper, worker), Gemini 3.8 Flash (advisor, planner, writer, judge), Gemini embeddings
 roles:
-  # Shoppers wait for this one: the small model, a short timeout and one retry.
+  # Shoppers wait for these two: short timeouts and no retry, because each one is the other's fallback. Together they
+  # must stay under the 90 s the web waits for a round.
   shopper:
     provider: google_genai
     model: gemini-3.5-flash-lite
-    params: {timeout: 30, max_retries: 1, max_output_tokens: 8192}
+    params: {timeout: 30, max_retries: 0, max_output_tokens: 8192}
+  advisor:
+    provider: google_genai
+    model: gemini-3.8-flash
+    params: {timeout: 45, max_retries: 0, max_output_tokens: 8192}
   planner: &flash
     provider: google_genai
     model: gemini-3.8-flash
@@ -25,8 +30,11 @@ embeddings:
   model: gemini-embedding-2
   dims: 1024
   params: {output_dimensionality: 1024}
-# Standard paid tier (input, output) in USD per million tokens, for BudgetMiddleware. Checked 2026-11-13; Gemini 3.8
-# Flash is listed at 1.50 / 7.50 from 2027-01-01.
+# Standard paid tier in USD per million tokens (input, output, cached input), for the budget and the cost records.
+# Checked 2026-12-22.
 prices_usd_per_mtok:
-  gemini-3.5-flash-lite: [0.30, 2.50]
-  gemini-3.8-flash: [0.75, 3.75]
+  gemini-3.5-flash-lite: [0.30, 2.50, 0.03]
+  gemini-3.8-flash: [0.75, 3.75, 0.075]
+  gemini-decision-1: [0.10, 0.0]
+price_changes:
+  - {model: gemini-3.8-flash, starts: 2027-01-01, price: [1.50, 7.50, 0.15]}

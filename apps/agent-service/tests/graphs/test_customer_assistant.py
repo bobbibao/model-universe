@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from shop_agent import auth as customer_auth
 from shop_agent import decision, llm
-from shop_agent.agents.shopping import decisions, prompts, routing
+from shop_agent.agents.shopping import code_answers, decisions, prompts
 from shop_agent.graphs.shopping import customer_assistant
 
 
@@ -175,7 +175,7 @@ async def test_a_routed_greeting_needs_no_planner_call(monkeypatch: pytest.Monke
     _route(monkeypatch, "greeting")
     model = _planner(monkeypatch, None)
     result = await customer_assistant.graph.ainvoke({"request": {"message": "Xin chào", "locale": "vi"}})
-    assert result["decision"]["answer"] == routing.GREETINGS["vi"]
+    assert result["decision"]["answer"] == code_answers.GREETINGS["vi"]
     assert result["decision"]["reads"] == [] and result["decision"]["actions"] == []
     model.with_structured_output.assert_not_called()
 

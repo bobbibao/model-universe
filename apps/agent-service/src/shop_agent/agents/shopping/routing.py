@@ -9,6 +9,9 @@ from __future__ import annotations
 from typing import Any
 
 from shop_agent import decision as decision_model
+from shop_agent.agents.shopping import code_answers
+from shop_agent.domain.customer.settings import AssistantSettings
+from shop_agent.domain.model_calls import Tier
 
 INTENTS: dict[str, str] = {
     "greeting": "Only a greeting, thanks or small talk, with no question or request",
@@ -18,17 +21,12 @@ INTENTS: dict[str, str] = {
     "policy": "Shop policies: payment, deposit, shipping, returns, warranty, how ordering works",
     "orders": "The customer's own orders: status, cancellation, returns",
     "cart": "Change the cart or wishlist, apply a coupon, or check out",
+    "human": "Talk to the shop's staff or a real person instead of the assistant",
     "account": "Profile, sign in or out, contacting the shop, or writing a review",
     "other": "Anything else",
 }
 INFO_INTENTS = {"greeting", "search", "compare", "policy"}
 ROUTE_CONFIDENCE = 0.8
-GREETINGS = {
-    "vi": "Chào bạn! Mình là trợ lý Model Universe. Mình có thể tìm kit theo ngân sách, so sánh mẫu, xem đơn hàng hoặc "
-    "chuẩn bị giỏ hàng giúp bạn. Bạn đang tìm mẫu nào?",
-    "en": "Hi! I'm the Model Universe assistant. I can find kits for your budget, compare models, check your orders or "
-    "prepare your bag. What are you looking for?",
-}
 
 
 def _current_product(request: dict[str, Any]) -> int | None:
@@ -53,10 +51,12 @@ def accepted_route(request: dict[str, Any]) -> str | None:
     return None
 
 
-async def classify(request: dict[str, Any]) -> dict[str, Any] | None:
+async def classify(request: dict[str, Any], metadata: dict[str, Any] | None = None) -> dict[str, Any] | None:
     """Classify the first round of a turn; the web echoes the route back on later rounds."""
     if request.get("route") or not _first_round(request) or request.get("readsAllowed") is False:
         return None
+    if code_answers.answer(request) is not None:
+        return None  # no model needed
     raw_history = request.get("history")
     history: list[Any] = raw_history if isinstance(raw_history, list) else []
     answers = await decision_model.decide(
@@ -66,6 +66,7 @@ async def classify(request: dict[str, Any]) -> dict[str, Any] | None:
                 instructions="What does the customer want in their latest message?", criteria=INTENTS
             )
         },
+        metadata=metadata,
     )
     answer = (answers or {}).get("intent")
     if not answer or answer.choice not in INTENTS:
@@ -79,9 +80,11 @@ def shortcut(request: dict[str, Any]) -> dict[str, Any] | None:
     intent = accepted_route(request)
     if not intent or not _first_round(request):
         return None
-    locale = "en" if request.get("locale") == "en" else "vi"
+    locale = code_answers.locale_of(request)
     if intent == "greeting" and not request.get("history"):
-        return {"reads": [], "actions": [], "productIds": [], "answer": GREETINGS[locale]}
+        return code_answers.reply(code_answers.GREETINGS[locale])
+    if intent == "human":
+        return {**code_answers.reply(code_answers.STAFF[locale]), "handoff": True}
     reads: list[dict[str, Any]] = []
     if intent == "policy":
         reads = [{"kind": "store_policies"}]
@@ -90,3 +93,11 @@ def shortcut(request: dict[str, Any]) -> dict[str, Any] | None:
     elif intent == "product" and (product_id := _current_product(request)):
         reads = [{"kind": "product_reviews", "productId": product_id}]  # its details are already observed
     return {"reads": reads, "actions": [], "productIds": [], "answer": ""} if reads else None
+
+
+def chat_tier(request: dict[str, Any], settings: AssistantSettings) -> Tier:
+    """Advice and comparisons go to the large model; over the owner's daily budget every turn takes the fast one."""
+    if settings.over_budget:
+        return Tier.FAST
+    wants_advice = request.get("research") is True or accepted_route(request) == "compare"
+    return Tier.LARGE if wants_advice else Tier.FAST

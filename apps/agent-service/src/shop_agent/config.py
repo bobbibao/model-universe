@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     # Models (shop_agent.llm): a profile file in config/llm/, optionally overridden per role.
     llm_profile: str = "local"
     llm_model_shopper: str | None = None
+    llm_model_advisor: str | None = None
     llm_model_planner: str | None = None
     llm_model_writer: str | None = None
     llm_model_judge: str | None = None
@@ -46,6 +47,8 @@ class Settings(BaseSettings):
     llm_embedding_profile: str | None = None
     ollama_base_url: str = "http://localhost:11434"
     llm_daily_budget_usd: float = 2.0
+    # What one USD costs the shop, to record model calls in VND: at or above the bank's selling rate, never below.
+    llm_usd_vnd: int = 26_500
     # Provider keys. Chat and embedding clients read them from here, so a key in `.env` works without exporting it.
     anthropic_api_key: str | None = None
     openai_api_key: str | None = None  # also the OpenRouter key for the `openrouter-*` profiles
@@ -121,7 +124,7 @@ class Settings(BaseSettings):
                 )
             if self.llm_embedding_profile == "scripted":
                 raise ValueError("LLM_EMBEDDING_PROFILE cannot use a development provider in production")
-            for role in ("shopper", "planner", "writer", "judge", "worker"):
+            for role in ("shopper", "advisor", "planner", "writer", "judge", "worker"):
                 if (getattr(self, f"llm_model_{role}") or "").split(":", 1)[0] == "scripted":
                     raise ValueError(f"LLM_MODEL_{role.upper()} cannot use a development provider in production")
             if self.shop_adapter != "sql":
@@ -140,6 +143,8 @@ class Settings(BaseSettings):
             raise ValueError("APPROVAL_TTL_HOURS must be at least 1 and SIGNAL_COOLDOWN_HOURS not negative")
         if self.llm_daily_budget_usd < 0:
             raise ValueError("LLM_DAILY_BUDGET_USD must not be negative")
+        if self.llm_usd_vnd <= 0:
+            raise ValueError("LLM_USD_VND must be positive")
         return self
 
     @property

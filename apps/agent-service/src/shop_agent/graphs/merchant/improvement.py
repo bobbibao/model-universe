@@ -34,7 +34,7 @@ from langgraph.store.base import BaseStore
 from langgraph.types import Command, RetryPolicy, interrupt
 from pydantic import BaseModel, Field, ValidationError
 
-from shop_agent import llm, wiring
+from shop_agent import llm, usage, wiring
 from shop_agent.adapters.growth_files import BASE_PRIORS, BRAND_POLICY, GROWTH_DEFAULTS
 from shop_agent.agents.merchant.investigator import (
     OptionChoice,
@@ -803,4 +803,4 @@ def build() -> StateGraph[State, Any, State, State]:
     return builder
 
 
-graph = wiring.traced(build().compile(name="improvement"), "improvement")
+graph = wiring.traced(usage.labelled(build().compile(name="improvement"), "improvement"), "improvement")
