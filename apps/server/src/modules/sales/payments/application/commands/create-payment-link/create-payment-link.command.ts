@@ -1,0 +1,14 @@
+import { Command } from '@nestjs/cqrs';
+import type { IPayableRef, Locale } from '../../../domain/payable.js';
+import type { IPaymentLinkView } from '../../views/payment-link.view.js';
+
+/** The customer opens the QR for the upfront amount; an open one for the same amount is shown again. */
+export class CreatePaymentLinkCommand extends Command<IPaymentLinkView> {
+  constructor(
+    readonly payable: IPayableRef,
+    readonly ownerUserId: number,
+    readonly locale: Locale,
+  ) {
+    super();
+  }
+}

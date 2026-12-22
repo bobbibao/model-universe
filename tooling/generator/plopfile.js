@@ -69,7 +69,7 @@ export default function generators(plop) {
             base: `templates/${kind}`,
             templateFiles: `templates/${kind}/**/*.hbs`,
           },
-          ...register('{{pascalCase name}}Handler', `application/${folder}/{{name}}.handler`),
+          ...register('{{pascalCase name}}Handler', `application/${folder}/{{name}}/{{name}}.handler`),
           format,
         ];
       },
@@ -98,7 +98,7 @@ export default function generators(plop) {
         },
         ...register(
           '{{pascalCase name}}On{{event}}Handler',
-          'application/handlers/{{name}}-on-{{kebabCase event}}.handler',
+          'application/event-handlers/{{name}}-on-{{kebabCase event}}.handler',
         ),
         format,
       ];

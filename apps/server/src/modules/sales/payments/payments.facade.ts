@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
-import { ReconcileOpenPaymentLinksCommand } from './application/commands/reconcile-open-payment-links.command.js';
-import { PayableRegistry } from './application/payable.registry.js';
+import { ReconcileOpenPaymentLinksCommand } from './application/commands/reconcile-open-payment-links/reconcile-open-payment-links.command.js';
+import { PayableRegistry } from './application/services/payable.registry.js';
 import type { IPayableSource } from './application/ports/payable-source.interface.js';
 
 /** What other modules and the worker may ask of payments. */
