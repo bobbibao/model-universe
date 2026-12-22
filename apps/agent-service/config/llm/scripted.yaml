@@ -7,5 +7,5 @@ roles:
   judge: *scripted
   worker: *scripted
 embeddings: {provider: scripted, model: hashing, dims: 1024}
-prices_usd_per_mtok:
-  scripted: [1.0, 1.0]
+prices:
+  scripted: {usd_per_mtok: [1.0, 1.0]}
