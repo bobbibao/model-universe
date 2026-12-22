@@ -1,0 +1,34 @@
+import { getQueueToken } from '@nestjs/bullmq';
+import { Injectable, type OnApplicationBootstrap } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { ModuleRef } from '@nestjs/core';
+import type { Queue } from 'bullmq';
+import type { Env } from '../platform/config/env.schema.js';
+import type { QueueName } from '../platform/queue/queues.js';
+
+interface ISchedule {
+  /** Also the job name. Fixed, so a restart updates the schedule instead of adding a second one. */
+  readonly id: string;
+  readonly queue: QueueName;
+  readonly everySeconds: number;
+}
+
+const SCHEDULES: readonly ISchedule[] = [{ id: 'prune-expired-records', queue: 'maintenance', everySeconds: 3600 }];
+
+/** Repeats the background jobs, or stops them in a test copy of the shop (`DISABLE_BACKGROUND_JOBS`). */
+@Injectable()
+export class SchedulesService implements OnApplicationBootstrap {
+  constructor(
+    private readonly moduleRef: ModuleRef,
+    private readonly config: ConfigService<Env, true>,
+  ) {}
+
+  async onApplicationBootstrap(): Promise<void> {
+    const isDisabled = this.config.get('DISABLE_BACKGROUND_JOBS', { infer: true });
+    for (const { id, queue: name, everySeconds } of SCHEDULES) {
+      const queue = this.moduleRef.get<Queue>(getQueueToken(name), { strict: false });
+      if (isDisabled) await queue.removeJobScheduler(id);
+      else await queue.upsertJobScheduler(id, { every: everySeconds * 1000 }, { name: id });
+    }
+  }
+}
