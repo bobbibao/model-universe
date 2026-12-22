@@ -145,8 +145,6 @@ const MORE_ROWS = [
   insertRow('partner_guarantee_payment', { kind: `'refund'`, amountVnd: '50', externalReference: `'bank-7'` }),
   insertRow('order_payment_link', { reservationId: '1', orderId: '1', providerOrderCode: '2', status: `'PAID'` }),
   insertRow('order_payment_link', { checkoutSessionId: '404', providerOrderCode: '3', status: `'EXPIRED'` }),
-  insertRow('config', { configKey: `'twice'` }),
-  insertRow('config', { configKey: `'twice'` }),
   insertRow('checkout_session', { requestKey: `'2'`, orderId: '404' }),
   // Two ids were used by orders that are gone.
   `select setval('order_id_seq', 4)`,
@@ -159,6 +157,9 @@ beforeAll(async () => {
     sourceUrl,
     [
       'create table "SequelizeMeta" (name text)',
+      ...['finance_fixture_manifest', 'ci_event', 'ci_notification'].map(
+        (table) => `create table ${table} (id int); insert into ${table} values (1)`,
+      ),
       `insert into "SequelizeMeta" select '2020-' || n from generate_series(2, ${OLD_MIGRATION_COUNT}) n`,
       `insert into "SequelizeMeta" values ('${LAST_OLD_MIGRATION}')`,
       ...OLD_TABLES.map(createTable),
@@ -249,7 +250,6 @@ describe('loading the old shop database', () => {
   it('lists what was already wrong in the old data', () => {
     expect(first.warnings).toEqual([
       { name: 'Payment links for something that is gone', count: '1', examples: '{3}' },
-      { name: 'Config keys that exist more than once', count: '1', examples: '{twice}' },
       { name: 'checkout_session.order_id without its order', count: '1', examples: '{404}' },
       { name: 'Sequences behind the newest id', count: '1', examples: '{product}' },
     ]);
@@ -320,6 +320,11 @@ describe('a load that would lose or change something', () => {
          select 2, "confirmedByUserId", 1, 'ft-a', reason, "createdAt" from order_receipt;
        update order_receipt set "externalReference" = 'FT-A' where "orderId" = 1`,
       'order_receipt_reference_key',
+    ],
+    [
+      'a config key that exists twice',
+      `insert into config ("configKey", "createdAt", "updatedAt") values ('twice', now(), now()), ('twice', now(), now())`,
+      'config_config_key_key',
     ],
     ['a missing parent', 'delete from supplier', 'violates foreign key constraint'],
   ])('stops at %s', async (_, sql, message) => {

@@ -156,6 +156,8 @@ export const RESHAPED: Readonly<Record<string, IReshapedTable>> = {
 export const IGNORED_TABLES: Readonly<Record<string, string>> = {
   SequelizeMeta: 'log of the old migrations; the new database keeps its own in public.schema_migration',
   finance_fixture_manifest: 'marker of the finance development fixture',
+  ci_event: 'left over from the first agent version; the old database is kept as an archive',
+  ci_notification: 'left over from the first agent version; the old database is kept as an archive',
 };
 
 const SCHEMA_OF = new Map<string, ModuleSchema>(

@@ -40,7 +40,7 @@ it('compares by name and notices what only one side has', () => {
 
 describe('what the load knows about the old shop', () => {
   it('reports the figures docs/MAPPING.md promises', () => {
-    const table = page.slice(page.indexOf('## Money the load report compares'), page.indexOf('## Open questions'));
+    const table = page.slice(page.indexOf('## Money the load report compares'), page.indexOf('## Decisions'));
     const figures = [...table.matchAll(/^\| (.+?) +\|/gm)].map(([, figure]) => figure).slice(2);
     expect(Object.keys(FIGURES)).toEqual(figures);
   });

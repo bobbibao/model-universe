@@ -19,20 +19,20 @@ Where every table and column of today's shop goes. The tables below were generat
   included, is not touched.
 - **Ids.** The position of every sequence is carried over, not restarted at `max(id) + 1`: ids are printed in transfer
   memos (`MU<order id>`, `MUC<checkout id>`), so an id that was used once must never come back.
-- **Constraints.** All 120 foreign keys, 17 checks and 97 indexes move with snake_case names, but for the
-  money coming in (below). Two unique indexes that
+- **Constraints.** All 120 foreign keys, 17 checks and 97 indexes move with snake_case names; those of the
+  money coming in are named by its module (below). Two unique indexes that
   exist twice today are kept once: `order_direct_sale_key` and `user_google_subject_key`. References without a foreign
-  key today are marked "no FK today" below; adding one is question D2.
+  key today are marked "no FK today" below; adding one is decision D2.
 - **Triggers.** All 26 tables stay protected. Three functions with the same job (`commerce_reject_ledger_mutation`,
   `finance_immutable_record`, `protect_payment_source`) become one, `platform.reject_mutation(message)`, with today's
   messages. `protect_money_operation` and `commerce_protect_reward_terms` keep their own rules. Append-only tables are
   only ever inserted into: the load never updates them and never turns a trigger off.
-- **Not copied:** `SequelizeMeta` (the log of the old migrations) and `finance_fixture_manifest` (marker of a test
-  fixture). Any other unknown table or column stops the load.
+- **Not copied:** `SequelizeMeta` (the log of the old migrations), `finance_fixture_manifest` (marker of a test
+  fixture), and `ci_event` and `ci_notification` (left over from the first agent version; today's app no longer creates
+  them, and the old database is kept as an archive). Any other unknown table or column stops the load.
 - **Money coming in follows the `sales/payments` module** (`0003-payments.ts`): `payment_link`, `payment_source`,
-  `order_prepayment` and `order_receipt` have its names and checks, `text` instead of `varchar`, and no foreign keys to
-  orders and users, which today's ledgers do have. The load refuses a row whose old value could not be told from the new
-  one.
+  `order_prepayment` and `order_receipt` have its names and checks, and `text` instead of `varchar`. The load refuses a
+  row whose old value could not be told from the new one.
 
 ## Money the load report compares
 
@@ -40,7 +40,7 @@ Each figure is computed once on the old and once on the new database and must be
 
 | Figure                        | Definition                                                                                       |
 | ----------------------------- | ------------------------------------------------------------------------------------------------ |
-| Received before delivery      | `order_prepayment` receipts and top-ups, with `HOLD-*` rows shown apart (question M1)            |
+| Received before delivery      | `order_prepayment` receipts and top-ups, with `HOLD-*` rows shown apart (decision M1)            |
 | Received on delivery          | `order_receipt`                                                                                  |
 | Paid back                     | `order_prepayment` refunds and `order_refund`                                                    |
 | Reservation money held        | receipts, unallocated ones included, - refunds - reversals - forfeits - amount moved to an order |
@@ -53,49 +53,45 @@ Each figure is computed once on the old and once on the new database and must be
 | Points                        | sums of `loyalty_ledger` per customer, never clamped                                             |
 | Stock                         | sum of `product.stock` and of allocated reservations                                             |
 
-## Open questions
+## Decisions
 
-Until they are answered the load copies the data as it is, so none of them blocks the baseline or the script.
+Decided on 22 December 2026. Only M5 and the periods of S3 are still open, and neither blocks the load.
 
 **Money**
 
 - **M1.** When a reservation becomes an order its deposit is recorded in two tables, and today's finance cash report adds
-  both. Proposal: the new ledger and all totals count it once.
-- **M2.** Delivered, paid orders without any receipt row exist. Proposal: leave them as they are and list them; invent no
-  receipts.
-- **M3.** Money of failed, underpaid or overpaid checkouts is in no ledger. Proposal: an opening balance "customer money
+  both. The new ledger and all totals count it once.
+- **M2.** A delivered, paid order without any receipt row stays as it is and is listed; no receipt is invented.
+- **M3.** Money of failed, underpaid or overpaid checkouts is in no ledger. It becomes an opening balance "customer money
   to clear", one line per case.
-- **M4.** `order.cancellation_fee_vnd`: the customer message subtracts the fee, the refund balance does not. Which is right
-  for old orders that have one?
-- **M5.** Opening entries of the double-entry ledger: who approves them, and what are the real bank and cash balances at
-  cutover?
-- **M6.** There is no table or rule for what the shop owes a seller after a sale; commission is configured but never
-  applied. Were there such sales, and how are they settled?
-
-- **M7.** The journal has an account for what the shop pays carriers, none for the shipping fees customers pay. Proposal:
-  add an income account, so that the gain or loss on shipping can be seen.
+- **M4.** Today's rule is a cancellation fee of 0%. `order.cancellation_fee_vnd` is copied; the refund is the full prepaid
+  amount.
+- **M5, open.** The owner names who approves the opening entries of the journal, and the real bank and cash balances, at
+  cutover.
+- **M6.** There is no table or rule for what the shop owes a seller after a sale. The `marketplace` module defines it; the
+  load computes nothing.
+- **M7.** The journal has an income account `shipping_income` for the shipping fees customers pay, next to `shipping` for
+  what carriers cost.
 
 **Data and constraints**
 
-- **D1.** Deleting a category or supplier in SQL deletes its products (`cascade`), while the shop's code refuses it.
-  Proposal: `restrict`.
-- **D2.** Add foreign keys where none exist today and append-only triggers to history tables that have none
-  (`catalog_intake`, `agent_approval`, `agent_setting_audit`, `marketing_budget_entry`)? Proposal: yes, after a load of
-  real data shows no orphan rows. The same goes for the orders and users of `payment_link`, `order_prepayment` and
-  `order_receipt`: the last two have these keys today, and the payments module left them out.
-- **D3.** Make `config.config_key` unique? Proposal: yes, if the real data has no duplicates.
+- **D1.** A category or supplier with products cannot be deleted (`restrict`). Today SQL would delete the products too
+  (`cascade`), although the shop's code refuses it.
+- **D2.** References without a foreign key get one, the order of `payment_link` included, and history tables without
+  protection (`catalog_intake`, `agent_approval`, `agent_setting_audit`, `marketing_budget_entry`) get append-only
+  triggers, but only after a load of real data shows no orphan rows.
+- **D3.** `config.config_key` is unique. The load stops at a duplicate.
 
 **Values**
 
-- **V1.** Pawn and reservation statuses mix two spellings. Proposal: copy now; the modules normalise when they are moved.
+- **V1.** Pawn and reservation statuses mix two spellings. They are copied; the modules normalise when they are moved.
 
 **Scope**
 
-- **S1.** Demo and fixture rows (`DEV-FIN-*`, `[DEV]`, seeded sellers, trend source `seed`) may be in the live database.
-  They change revenue figures and sit in append-only tables. Copy and mark, or leave out?
+- **S1.** Everything is copied. The load report warns about demo and fixture rows (`DEV-FIN-*`, `[DEV]`).
 - **S2.** Staff-right changes in `commerce_policy` and idempotency records in `promotion_audit` are not what their table
-  says. Proposal: copy now; move them when those modules are written.
-- **S3.** How long are mail bodies, private evidence and old notification rows kept?
+  says. They are copied and move when those modules are written.
+- **S3.** Mail bodies, private evidence and old notification rows are all kept. The owner sets the periods later.
 
 ## products
 
@@ -165,8 +161,8 @@ Until they are answered the load copies the data as it is, so none of them block
 | dimensions                  | dimensions                       | varchar(255)                                                               | yes  |                                                                                                   |
 | packaging                   | packaging                        | jsonb                                                                      | yes  |                                                                                                   |
 | socialOverlay               | social_overlay                   | jsonb                                                                      | yes  |                                                                                                   |
-| categoryId                  | category_id                      | integer                                                                    | yes  | FK categories.category, delete cascade                                                            |
-| supplierId                  | supplier_id                      | integer                                                                    | yes  | FK inventory.supplier, delete cascade                                                             |
+| categoryId                  | category_id                      | integer                                                                    | yes  | FK categories.category, delete restrict (cascade today)                                           |
+| supplierId                  | supplier_id                      | integer                                                                    | yes  | FK inventory.supplier, delete restrict (cascade today)                                            |
 | createdAt                   | created_at                       | timestamptz                                                                | no   |                                                                                                   |
 | updatedAt                   | updated_at                       | timestamptz                                                                | no   |                                                                                                   |
 
@@ -276,7 +272,7 @@ Until they are answered the load copies the data as it is, so none of them block
 ### `catalog_intake` -> `products.catalog_intake`
 
 - `(source_type, source_id)` is unique; `source_id` is text: `supplier` -> inventory.stock_import_item, `buyback` and `pawn` -> the request or contract, `return` -> returns.return_item, `migration_*` -> a product id, `condition_transfer_*` and `stock_adjustment` -> a request UUID.
-- Only inserted by today's code, but no trigger protects it (question D2).
+- Only inserted by today's code, but no trigger protects it (decision D2).
 
 | Old column  | New column    | Type                        | Null | Constraints and notes                |
 | ----------- | ------------- | --------------------------- | ---- | ------------------------------------ |
@@ -313,7 +309,7 @@ Until they are answered the load copies the data as it is, so none of them block
 
 ### `category` -> `categories.category`
 
-- `product.category_id` cascades today: deleting a category in SQL deletes its products (question D1).
+- Deleting a category in SQL deletes its products today; the new database refuses it (decision D1).
 
 | Old column | New column | Type                        | Null | Constraints and notes |
 | ---------- | ---------- | --------------------------- | ---- | --------------------- |
@@ -416,7 +412,7 @@ Until they are answered the load copies the data as it is, so none of them block
 
 ### `supplier` -> `inventory.supplier`
 
-- `product.supplier_id` cascades today (question D1).
+- Deleting a supplier in SQL deletes its products today; the new database refuses it (decision D1).
 
 | Old column   | New column    | Type                        | Null | Constraints and notes |
 | ------------ | ------------- | --------------------------- | ---- | --------------------- |
@@ -435,7 +431,7 @@ Until they are answered the load copies the data as it is, so none of them block
 
 ### `checkout_session` -> `checkout.checkout_session`
 
-- A paid session that failed, or was paid too little or too much, holds customer money that is in no ledger table: only here and in `payments.payment_source` (question M3).
+- A paid session that failed, or was paid too little or too much, holds customer money that is in no ledger table: only here and in `payments.payment_source` (decision M3).
 - `payload` and `stock_holds` contain product, address and coupon ids: every id is preserved.
 
 | Old column       | New column         | Type                        | Null | Constraints and notes                                       |
@@ -591,34 +587,34 @@ Until they are answered the load copies the data as it is, so none of them block
 
 Trigger: `order_prepayment_append_only`.
 
-- A reservation that becomes an order adds a `HOLD-<reservation id>` receipt for money that `reservations.reservation_payment` already holds: totals must count it once (question M1).
+- A reservation that becomes an order adds a `HOLD-<reservation id>` receipt for money that `reservations.reservation_payment` already holds: totals must count it once (decision M1).
 
-| Old column        | New column         | Type                        | Null | Constraints and notes                                                          |
-| ----------------- | ------------------ | --------------------------- | ---- | ------------------------------------------------------------------------------ |
-| id                | id                 | integer, serial -> identity | no   | PK                                                                             |
-| orderId           | order_id           | integer                     | no   | FK orders.order today; the new table has none; unique (order_id, kind) partial |
-| actorUserId       | actor_user_id      | integer                     | no   | FK identity.user today; the new table has none; may be empty                   |
-| kind              | kind               | varchar(255)                | no   | check `order_prepayment_kind_check`; unique (order_id, kind) partial           |
-| amountVnd         | amount_vnd         | integer                     | no   | check `order_prepayment_amount_check`                                          |
-| externalReference | external_reference | varchar(255)                | no   | unique, upper and lower case alike                                             |
-| reason            | reason             | text                        | no   |                                                                                |
-| createdAt         | created_at         | timestamptz                 | no   |                                                                                |
+| Old column        | New column         | Type                        | Null | Constraints and notes                                                |
+| ----------------- | ------------------ | --------------------------- | ---- | -------------------------------------------------------------------- |
+| id                | id                 | integer, serial -> identity | no   | PK                                                                   |
+| orderId           | order_id           | integer                     | no   | FK orders.order, delete restrict; unique (order_id, kind) partial    |
+| actorUserId       | actor_user_id      | integer                     | no   | FK identity.user, delete restrict; may be empty                      |
+| kind              | kind               | varchar(255)                | no   | check `order_prepayment_kind_check`; unique (order_id, kind) partial |
+| amountVnd         | amount_vnd         | integer                     | no   | check `order_prepayment_amount_check`                                |
+| externalReference | external_reference | varchar(255)                | no   | unique, upper and lower case alike                                   |
+| reason            | reason             | text                        | no   |                                                                      |
+| createdAt         | created_at         | timestamptz                 | no   |                                                                      |
 
 ### `order_receipt` -> `payments.order_receipt`
 
 Trigger: `order_receipt_append_only`.
 
-- Cash on delivery and remaining balances verified as received. Delivered and paid orders without a row exist (question M2).
+- Cash on delivery and remaining balances verified as received. Delivered and paid orders without a row exist (decision M2).
 
-| Old column        | New column         | Type                        | Null | Constraints and notes                                 |
-| ----------------- | ------------------ | --------------------------- | ---- | ----------------------------------------------------- |
-| id                | id                 | integer, serial -> identity | no   | PK                                                    |
-| orderId           | order_id           | integer                     | no   | FK orders.order today; the new table has none; unique |
-| confirmedByUserId | actor_user_id      | integer                     | no   | FK identity.user today; the new table has none        |
-| amountVnd         | amount_vnd         | integer                     | no   | check `order_receipt_amount_check`                    |
-| externalReference | external_reference | varchar(255)                | no   | unique, upper and lower case alike                    |
-| reason            | reason             | text                        | no   |                                                       |
-| createdAt         | created_at         | timestamptz                 | no   |                                                       |
+| Old column        | New column         | Type                        | Null | Constraints and notes                    |
+| ----------------- | ------------------ | --------------------------- | ---- | ---------------------------------------- |
+| id                | id                 | integer, serial -> identity | no   | PK                                       |
+| orderId           | order_id           | integer                     | no   | FK orders.order, delete restrict; unique |
+| confirmedByUserId | actor_user_id      | integer                     | no   | FK identity.user, delete restrict        |
+| amountVnd         | amount_vnd         | integer                     | no   | check `order_receipt_amount_check`       |
+| externalReference | external_reference | varchar(255)                | no   | unique, upper and lower case alike       |
+| reason            | reason             | text                        | no   |                                          |
+| createdAt         | created_at         | timestamptz                 | no   |                                          |
 
 ### `order_refund` -> `payments.order_refund`
 
@@ -688,7 +684,7 @@ Trigger kept: `money_operation_protected`.
 
 ### `reservation` -> `reservations.reservation`
 
-- `status`: legacy `fully_paid` rows may stand next to `PAID_IN_FULL` (question V1).
+- `status`: legacy `fully_paid` rows may stand next to `PAID_IN_FULL` (decision V1).
 
 | Old column             | New column               | Type                        | Null | Constraints and notes                                            |
 | ---------------------- | ------------------------ | --------------------------- | ---- | ---------------------------------------------------------------- |
@@ -1164,7 +1160,7 @@ Trigger kept: `coupon_reward_terms_immutable`.
 
 Trigger kept: `promotion_audit_immutable`.
 
-- `(entity_type, entity_id)` has nine targets. For `product_bulk_request` and `stock_import_request` the id is the acting user and the row is an idempotency record, not history (question S2).
+- `(entity_type, entity_id)` has nine targets. For `product_bulk_request` and `stock_import_request` the id is the acting user and the row is an idempotency record, not history (decision S2).
 
 | Old column  | New column    | Type                        | Null | Constraints and notes        |
 | ----------- | ------------- | --------------------------- | ---- | ---------------------------- |
@@ -1335,7 +1331,7 @@ Trigger kept: `buyback_payout_immutable`.
 
 ### `pawn_contract` -> `trade_in.pawn_contract`
 
-- `status` mixes cases (`active`, `DUE_GRACE`); values are copied as they are (question V1).
+- `status` mixes cases (`active`, `DUE_GRACE`); values are copied as they are (decision V1).
 
 | Old column              | New column                 | Type                        | Null | Constraints and notes                                            |
 | ----------------------- | -------------------------- | --------------------------- | ---- | ---------------------------------------------------------------- |
@@ -1781,7 +1777,7 @@ Trigger kept: `partner_guarantee_payment_immutable`.
 
 ### `market_trend_point` -> `market.market_trend_point`
 
-- Seeded rows have the source `seed`, which is not a known source name: demo data must not reach the new database (question S1).
+- Seeded rows have the source `seed`, which is not a known source name: it is copied like the rest (decision S1).
 
 | Old column | New column | Type                        | Null | Constraints and notes       |
 | ---------- | ---------- | --------------------------- | ---- | --------------------------- |
@@ -1897,7 +1893,7 @@ Trigger kept: `partner_guarantee_payment_immutable`.
 
 Trigger kept: `finance_expense_immutable`.
 
-- The finance development fixture writes `DEV-FIN-*` rows here (question S1).
+- The finance development fixture writes `DEV-FIN-*` rows here (decision S1).
 
 | Old column       | New column        | Type                        | Null | Constraints and notes                               |
 | ---------------- | ----------------- | --------------------------- | ---- | --------------------------------------------------- |
@@ -1953,7 +1949,7 @@ Trigger kept: `finance_config_audit_immutable`.
 
 Trigger kept: `commerce_policy_immutable`.
 
-- `staff_access:<user id>` rows log changes of staff rights; they are not policies (question S2).
+- `staff_access:<user id>` rows log changes of staff rights; they are not policies (decision S2).
 
 | Old column       | New column          | Type                        | Null | Constraints and notes             |
 | ---------------- | ------------------- | --------------------------- | ---- | --------------------------------- |
@@ -2057,12 +2053,12 @@ Trigger kept: `commerce_policy_immutable`.
 
 ### `config` -> `settings.config`
 
-- JSON stored as text. `config_key` is not unique (question D3).
+- JSON stored as text. `config_key` is not unique today; it is now (decision D3).
 
 | Old column  | New column   | Type                        | Null | Constraints and notes |
 | ----------- | ------------ | --------------------------- | ---- | --------------------- |
 | id          | id           | integer, serial -> identity | no   | PK                    |
-| configKey   | config_key   | varchar(255)                | yes  |                       |
+| configKey   | config_key   | varchar(255)                | yes  | unique (new)          |
 | configValue | config_value | text                        | yes  |                       |
 | createdAt   | created_at   | timestamptz                 | no   |                       |
 | updatedAt   | updated_at   | timestamptz                 | no   |                       |

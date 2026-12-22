@@ -69,8 +69,6 @@ const WARNINGS: Readonly<Record<string, string>> = {
       when 'reservation' then exists (select from reservation where id = link.payable_id)
       when 'checkout_session' then exists (select from checkout_session where id = link.payable_id)
       else exists (select from "order" where id = link.payable_id) end`,
-  'Config keys that exist more than once': `
-    select config_key from config group by config_key having count(*) > 1`,
 };
 
 const ORPHANS = Object.fromEntries(
