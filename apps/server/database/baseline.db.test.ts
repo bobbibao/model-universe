@@ -1,7 +1,7 @@
 import { QueryTypes, Sequelize } from 'sequelize';
-import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createDatabase } from '../test/support/test-environment.js';
 import { MAPPED_TABLES, schemaOf } from './load/mapping.js';
-import { createMigrator } from './migrator.js';
 
 const LEDGER = 'Commerce ledger entries are append-only';
 const FINANCE = 'Finance history is append-only; post a reversal or a new revision.';
@@ -57,7 +57,6 @@ const CHECKED_VALUES: Readonly<Record<string, Readonly<Record<string, string>>>>
 
 const nameOf = (table: string): string => `${schemaOf(table)}."${table}"`;
 
-let server: Sequelize;
 let sequelize: Sequelize;
 
 const run = (sql: string) => sequelize.query(sql);
@@ -89,20 +88,10 @@ const insertOneRowPerTable = async () => {
 };
 
 beforeAll(async () => {
-  // A database of its own: other tests run the migrations again at the same time.
-  server = new Sequelize(inject('databaseUrl'), { logging: false });
-  await server.query('create database baseline');
-  const url = new URL(inject('databaseUrl'));
-  url.pathname = '/baseline';
-  sequelize = new Sequelize(url.href, { logging: false });
-  await createMigrator(sequelize).up();
+  sequelize = new Sequelize(await createDatabase(), { logging: false });
   await insertOneRowPerTable();
 });
-afterAll(async () => {
-  await sequelize.close();
-  await server.query('drop database baseline');
-  await server.close();
-});
+afterAll(() => sequelize.close());
 
 it('has every mapped table in the schema of its module', async () => {
   const tables = await sequelize.query<{ name: string }>(

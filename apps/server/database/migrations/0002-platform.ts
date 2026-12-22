@@ -15,6 +15,12 @@ export const up: IMigration['up'] = async ({ sequelize, transaction }) => {
      );
      CREATE INDEX IF NOT EXISTS idempotency_key_expires_at ON platform.idempotency_key (expires_at);
 
+     -- For append-only tables: BEFORE UPDATE OR DELETE ... EXECUTE FUNCTION platform.reject_mutation('<message>').
+     CREATE OR REPLACE FUNCTION platform.reject_mutation() RETURNS trigger LANGUAGE plpgsql AS $$
+     BEGIN
+       RAISE EXCEPTION '%', TG_ARGV[0];
+     END $$;
+
      -- The version table of the outbox library, so that its own SQL can be asked for what is missing.
      CREATE SCHEMA IF NOT EXISTS outbox;
      CREATE TABLE IF NOT EXISTS outbox.migrations (
