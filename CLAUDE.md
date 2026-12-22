@@ -11,6 +11,8 @@ Monorepo: `apps/web-ecommerce` (Next.js 15 + Express + Sequelize shop; conventio
   growth: `uv run shop-agent simulate growth --scenario data/growth/scenarios/q4.yaml --days 30 --assert`.
 - Server + Studio: `uv run poe dev`. Local model check: `uv run shop-agent doctor --profile local --live`.
 - Web: `cd apps/web-ecommerce && corepack enable && yarn lint && yarn type-check && yarn test && yarn build`.
+- New platform (`apps/server`, `packages/*`, `tooling/*`; Node 26, pnpm; rules in `AGENTS.md`):
+  `pnpm install --frozen-lockfile && pnpm check && pnpm test:db`.
 - Phase gates: `python scripts/gate.py --phase <n>`.
 
 ## Invariants (each is proved by a named test; never weaken the test)
@@ -41,7 +43,7 @@ Monorepo: `apps/web-ecommerce` (Next.js 15 + Express + Sequelize shop; conventio
   add-shop-tool, add-knowledge-source, add-market-source, add-ad-platform, add-subagent, run-evals, debug-thread).
   Graphs, gateway and console do not change for a new capability.
 - Tools get dependencies from `ToolRuntime.context` or `tools/deps.py`; concrete wiring lives in `shop_agent/wiring.py`.
-- Every new Sequelize model defines `static async seedData()`; every column is declared on its model; migrations are
+- Every new Sequelize model of `apps/web-ecommerce` defines `static async seedData()`; every column is declared on its model; migrations are
   idempotent.
 - Unit tests do no I/O (FakeShop, FakeWorld, scripted model, in-memory saver/store). DB tests are `-m db`.
 - Look up LangChain / LangGraph / Deep Agents APIs in the `docs-langchain` MCP before writing them; versions are pinned.
