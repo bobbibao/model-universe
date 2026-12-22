@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { APIError, PayOS, type Webhook } from '@payos/node';
 import { circuitBreaker, ConsecutiveBreaker, ExponentialBackoff, handleWhen, retry, wrap } from 'cockatiel';
-import { UnavailableError } from '../../../../../common/domain/errors/unavailable.error.js';
+import { UnavailableError } from '#common/domain/errors.js';
 import type {
   CreateLinkOutcome,
   ICreateLinkRequest,

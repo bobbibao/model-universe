@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Sequelize } from 'sequelize-typescript';
-import type { ITransaction, IUnitOfWork } from '../../common/application/unit-of-work.interface.js';
+import type { ITransaction, IUnitOfWork } from '#common/application/unit-of-work.interface.js';
 
 @Injectable()
 export class SequelizeUnitOfWork implements IUnitOfWork {

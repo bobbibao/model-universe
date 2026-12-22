@@ -1,4 +1,4 @@
-import { ConflictError } from '../../../../common/domain/errors/conflict.error.js';
+import { ConflictError } from '#common/domain/errors.js';
 import type { ReceiptKind } from './ledger-entry.js';
 import type { IPayableSnapshot } from './payable-snapshot.interface.js';
 import type { PayableType } from './payable.js';

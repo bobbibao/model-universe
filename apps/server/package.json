@@ -3,6 +3,21 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#common/*.js": {
+      "mu-source": "./src/common/*.ts",
+      "default": "./dist/src/common/*.js"
+    },
+    "#events/*.js": {
+      "mu-source": "./src/events/*.ts",
+      "default": "./dist/src/events/*.js"
+    },
+    "#platform/*.js": {
+      "mu-source": "./src/platform/*.ts",
+      "default": "./dist/src/platform/*.js"
+    },
+    "#test/*.js": "./test/*.ts"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "start:api": "node dist/src/main.js",

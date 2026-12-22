@@ -1,10 +1,10 @@
 import { Inject } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
-import type { IDomainEvent } from '../../../../../common/application/events/domain-event.interface.js';
-import { DomainEventHandler } from '../../../../../common/application/events/domain-event-handler.decorator.js';
-import type { IEventHandler } from '../../../../../common/application/events/event-handler.interface.js';
-import { type IInbox, INBOX } from '../../../../../common/application/events/inbox.interface.js';
-import { {{camelCase event}}Event, type {{event}}Payload } from '../../../../../events/{{source}}.events.js';
+import type { IDomainEvent } from '#common/application/events/domain-event.interface.js';
+import { DomainEventHandler } from '#common/application/events/domain-event-handler.decorator.js';
+import type { IEventHandler } from '#common/application/events/event-handler.interface.js';
+import { type IInbox, INBOX } from '#common/application/events/inbox.interface.js';
+import { {{camelCase event}}Event, type {{event}}Payload } from '#events/{{source}}.events.js';
 import { {{pascalCase name}}Command } from '../commands/{{name}}/{{name}}.command.js';
 
 @DomainEventHandler({{camelCase event}}Event)

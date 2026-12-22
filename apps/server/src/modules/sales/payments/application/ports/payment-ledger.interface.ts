@@ -1,4 +1,4 @@
-import type { ITransaction } from '../../../../../common/application/unit-of-work.interface.js';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { ILedgerEntry, ReceiptKind } from '../../domain/ledger-entry.js';
 import type { IProviderPayment, IProviderTransaction } from './payment-gateway.interface.js';
 

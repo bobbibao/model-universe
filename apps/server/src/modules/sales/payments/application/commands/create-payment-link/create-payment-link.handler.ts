@@ -1,12 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import {
-  type ITransaction,
-  type IUnitOfWork,
-  UNIT_OF_WORK,
-} from '../../../../../../common/application/unit-of-work.interface.js';
-import { ConflictError } from '../../../../../../common/domain/errors/conflict.error.js';
-import { UnavailableError } from '../../../../../../common/domain/errors/unavailable.error.js';
+import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
+import { ConflictError, UnavailableError } from '#common/domain/errors.js';
 import type { IBuyer, IPayableSnapshot } from '../../../domain/payable-snapshot.interface.js';
 import { maxPaymentAttempts, paymentLabel, returnPath } from '../../../domain/payable.js';
 import { type IPaymentLinkDetails, PaymentLink } from '../../../domain/payment-link.js';

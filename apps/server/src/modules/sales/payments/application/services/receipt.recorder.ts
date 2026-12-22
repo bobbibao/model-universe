@@ -1,10 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  EVENT_PUBLISHER,
-  type IEventPublisher,
-} from '../../../../../common/application/events/event-publisher.interface.js';
-import type { ITransaction } from '../../../../../common/application/unit-of-work.interface.js';
-import { paymentConfirmedEvent } from '../../../../../events/payments.events.js';
+import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { paymentConfirmedEvent } from '#events/payments.events.js';
 import type { IPayableSnapshot } from '../../domain/payable-snapshot.interface.js';
 import type { IPayableRef } from '../../domain/payable.js';
 import { PayableRegistry } from './payable.registry.js';

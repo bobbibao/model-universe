@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { OutboxInbox } from '@nestjs/outbox';
-import type { IInbox } from '../../common/application/events/inbox.interface.js';
+import type { IInbox } from '#common/application/events/inbox.interface.js';
 
 @Injectable()
 export class EventInbox implements IInbox {

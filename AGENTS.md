@@ -1,7 +1,7 @@
 # Code guidelines
 
 For `apps/server`, `packages/*` and `tooling/*`. `apps/web-ecommerce` and `apps/agent-service` keep the conventions in
-`CLAUDE.md` and their own docs.
+`CLAUDE.md` and their own docs. New to the server? Start with `apps/server/README.md`.
 
 These are defaults, not laws: follow them unless the situation calls for something else, and then say why in the pull
 request. Judgement beats blind rule-following.
@@ -84,7 +84,10 @@ modules/<area>/<module>/
 | Pure rule | `function` in `@mu/domain`, or in the module's `domain/` when only it needs the rule |
 | Business error | `class XxxError extends DomainError` with a contract error code |
 
-- Named exports only; one exported class per file, named like the file.
+- Named exports only; one exported class per file, named like the file. Exception: the general business errors share
+  `common/domain/errors.ts`, because each is one line.
+- In `apps/server`, import another top folder as `#common/...`, `#platform/...`, `#events/...` or `#test/...`; use
+  relative paths inside one module or folder.
 - `readonly` data by default; `unknown` instead of `any`; `satisfies` for config; no `!` outside tests; `undefined` for
   optional fields, `null` only for nullable columns. Generics only with two real uses.
 

@@ -1,5 +1,5 @@
 import { Sequelize } from 'sequelize';
-import { loadDatabaseUrl } from '../src/platform/config/load-database-url.js';
+import { loadDatabaseUrl } from '#platform/config/load-database-url.js';
 import { createMigrator } from './migrator.js';
 
 // Runs once per deploy, before the api and worker processes start.

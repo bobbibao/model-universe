@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
-import type { ITransaction } from '../../../../../common/application/unit-of-work.interface.js';
-import { toSequelizeTransaction } from '../../../../../platform/database/sequelize-transaction.js';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { toSequelizeTransaction } from '#platform/database/sequelize-transaction.js';
 import type { IProviderPayment, IProviderTransaction } from '../../application/ports/payment-gateway.interface.js';
 import type { INewLedgerEntry, IPaymentLedger } from '../../application/ports/payment-ledger.interface.js';
 import { equivalentReferences } from '../../domain/external-reference.js';

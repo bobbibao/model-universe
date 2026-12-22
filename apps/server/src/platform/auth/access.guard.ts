@@ -1,7 +1,6 @@
 import { type CanActivate, type ExecutionContext, Inject, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { ForbiddenError } from '../../common/domain/errors/forbidden.error.js';
-import { UnauthorizedError } from '../../common/domain/errors/unauthorized.error.js';
+import { ForbiddenError, UnauthorizedError } from '#common/domain/errors.js';
 import { type Access, ACCESS_METADATA } from './access.decorator.js';
 import type { IActorRequest } from './actor-request.interface.js';
 import { ACTOR_RESOLVER, type IActorResolver } from './actor-resolver.interface.js';

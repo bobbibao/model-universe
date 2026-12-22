@@ -3,6 +3,8 @@ import { defineConfig } from 'vitest/config';
 // `unit` does no I/O; `db` starts a disposable PostgreSQL (and Redis) in containers.
 export default defineConfig({
   resolve: { tsconfigPaths: true },
+  // `#common/...` is the source here and `dist` in the built app: "imports" in package.json.
+  ssr: { resolve: { conditions: ['mu-source', 'module', 'node', 'development|production'] } },
   test: {
     projects: [
       {

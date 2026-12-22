@@ -1,0 +1,4 @@
+# Generated files: GitHub collapses them in a pull request.
+packages/api-client/src/shop-api.ts linguist-generated
+packages/contracts/openapi/shop-api.yaml linguist-generated
+pnpm-lock.yaml linguist-generated

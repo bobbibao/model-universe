@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { ITransaction } from '../../../../../common/application/unit-of-work.interface.js';
-import { NotFoundError } from '../../../../../common/domain/errors/not-found.error.js';
-import { UnavailableError } from '../../../../../common/domain/errors/unavailable.error.js';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { NotFoundError, UnavailableError } from '#common/domain/errors.js';
 import type { IPayableSnapshot } from '../../domain/payable-snapshot.interface.js';
 import type { IPayableRef, PayableType } from '../../domain/payable.js';
 import type { IPayableSource } from '../ports/payable-source.interface.js';

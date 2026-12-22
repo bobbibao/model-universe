@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { Op, QueryTypes, type WhereOptions } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
-import type { ITransaction } from '../../../../../common/application/unit-of-work.interface.js';
-import { toSequelizeTransaction } from '../../../../../platform/database/sequelize-transaction.js';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { toSequelizeTransaction } from '#platform/database/sequelize-transaction.js';
 import type { IPaymentLinkRepository } from '../../application/ports/payment-link.repository.interface.js';
 import type { IPayableRef } from '../../domain/payable.js';
 import { OPEN_LINK_STATUSES, PaymentLink, type PaymentLinkStatus } from '../../domain/payment-link.js';

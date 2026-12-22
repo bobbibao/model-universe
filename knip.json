@@ -17,9 +17,6 @@
       "project": ["{src,database,test}/**/*.ts"],
       "ignoreDependencies": ["pg-hstore"]
     },
-    "tooling/eslint": {
-      "ignoreDependencies": ["eslint-import-resolver-typescript"]
-    },
     "packages/api-client": {
       "ignoreDependencies": ["@mu/contracts"]
     }

@@ -3,13 +3,13 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { PaymentLinkReconciler } from '../../services/payment-link.reconciler.js';
 import { type IPaymentGateway, PAYMENT_GATEWAY } from '../../ports/payment-gateway.interface.js';
 import { type IPaymentLinkRepository, PAYMENT_LINK_REPOSITORY } from '../../ports/payment-link.repository.interface.js';
-import { ReconcileOpenPaymentLinksCommand } from './reconcile-open-payment-links.command.js';
+import { ReconcileAllOpenLinksCommand } from './reconcile-all-open-links.command.js';
 
 const MINUTE_MS = 60_000;
 const BATCH_SIZE = 20;
 
-@CommandHandler(ReconcileOpenPaymentLinksCommand)
-export class ReconcileOpenPaymentLinksHandler implements ICommandHandler<ReconcileOpenPaymentLinksCommand> {
+@CommandHandler(ReconcileAllOpenLinksCommand)
+export class ReconcileAllOpenLinksHandler implements ICommandHandler<ReconcileAllOpenLinksCommand> {
   constructor(
     @Inject(PAYMENT_GATEWAY) private readonly gateway: IPaymentGateway,
     @Inject(PAYMENT_LINK_REPOSITORY) private readonly links: IPaymentLinkRepository,

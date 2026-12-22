@@ -1,4 +1,4 @@
-import { ConflictError } from '../../../../common/domain/errors/conflict.error.js';
+import { ConflictError } from '#common/domain/errors.js';
 
 /** Money staff or payOS verified: the upfront transfer, one more before shipping, or the cash on delivery. */
 export type ReceiptKind = 'receipt' | 'topup' | 'collection';
