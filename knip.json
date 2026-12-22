@@ -1,0 +1,36 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [],
+      "project": [
+        "*.js"
+      ],
+      "ignoreDependencies": [
+        "@commitlint/cli"
+      ]
+    },
+    "apps/server": {
+      "entry": [
+        "src/main.ts",
+        "src/worker.ts",
+        "database/migrate.ts",
+        "database/migrations/*.ts"
+      ],
+      "project": [
+        "{src,database,test}/**/*.ts"
+      ],
+      "ignoreDependencies": [
+        "pg",
+        "pg-hstore",
+        "@types/pg",
+        "@types/validator"
+      ]
+    },
+    "tooling/eslint": {
+      "ignoreDependencies": [
+        "eslint-import-resolver-typescript"
+      ]
+    }
+  }
+}

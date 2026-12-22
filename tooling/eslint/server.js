@@ -1,0 +1,115 @@
+import boundaries from 'eslint-plugin-boundaries';
+import { defineConfig } from 'eslint/config';
+import { baseConfig } from './index.js';
+
+const MODULE = 'src/modules/*/*';
+const shared = (...types) => ({ to: { element: { types } } });
+/** A layer of the same business module; other modules are reachable only through their `index.ts`. */
+const own = (...types) => ({
+  to: {
+    element: {
+      types,
+      captured: { area: '{{ from.element.captured.area }}', module: '{{ from.element.captured.module }}' },
+    },
+  },
+});
+const layer = (type) => ({ type, pattern: `${MODULE}/${type}`, capture: ['area', 'module'] });
+
+/** Databases, queues, HTTP and providers belong to `infrastructure` and `presentation`. */
+const frameworks = [
+  'sequelize',
+  'sequelize-typescript',
+  '@nestjs/sequelize',
+  'bullmq',
+  '@nestjs/bullmq',
+  'express',
+  '@payos/*',
+];
+
+/** apps/server: the base rules, `process.env` only in the config module, and the layers of a business module. */
+export const serverConfig = (tsconfigRootDir) =>
+  defineConfig(
+    baseConfig(tsconfigRootDir),
+    {
+      files: ['src/**/*.ts', 'database/**/*.ts'],
+      ignores: ['src/platform/config/**'],
+      rules: {
+        'no-restricted-properties': [
+          'error',
+          { object: 'process', property: 'env', message: 'Read configuration through the config module.' },
+        ],
+      },
+    },
+    {
+      files: ['src/modules/*/*/domain/**/*.ts', 'src/common/domain/**/*.ts'],
+      rules: { 'no-restricted-imports': ['error', { patterns: [...frameworks, '@nestjs/*'] }] },
+    },
+    {
+      files: ['src/modules/*/*/application/**/*.ts', 'src/common/application/**/*.ts'],
+      rules: { 'no-restricted-imports': ['error', { patterns: frameworks }] },
+    },
+    {
+      files: ['src/**/*.ts'],
+      plugins: { boundaries },
+      settings: {
+        'import/resolver': { typescript: { project: tsconfigRootDir } },
+        'boundaries/include': ['src/**/*.ts'],
+        'boundaries/elements': [
+          { type: 'common', pattern: 'src/common' },
+          { type: 'platform', pattern: 'src/platform' },
+          { type: 'events', pattern: 'src/events' },
+          { type: 'worker', pattern: 'src/worker' },
+          layer('domain'),
+          layer('application'),
+          layer('infrastructure'),
+          layer('presentation'),
+          { type: 'module', pattern: MODULE, capture: ['area', 'module'] },
+        ],
+      },
+      rules: {
+        'boundaries/no-unknown': 'off',
+        'boundaries/dependencies': [
+          'error',
+          {
+            default: 'disallow',
+            message: '{{ from.element.type }} must not import {{ to.element.type }} (AGENTS.md, layers).',
+            policies: [
+              // Entry points and the app module wire everything together.
+              { from: { file: { path: 'src/*.ts' } }, allow: { to: { element: { type: '*' } } } },
+              { from: { element: { type: '*' } }, allow: { to: { file: { path: 'src/*.ts' } } } },
+              { from: { element: { type: 'platform' } }, allow: shared('common', 'platform', 'events') },
+              {
+                from: { element: { type: 'worker' } },
+                allow: shared('common', 'platform', 'events', 'worker', 'module'),
+              },
+              { from: { element: { type: 'common' } }, allow: shared('common') },
+              { from: { element: { type: 'events' } }, allow: shared('common', 'events') },
+              { from: { element: { type: 'domain' } }, allow: [shared('common'), own('domain')] },
+              {
+                from: { element: { type: 'application' } },
+                allow: [shared('common', 'events', 'module'), own('application', 'domain')],
+              },
+              {
+                from: { element: { type: 'infrastructure' } },
+                allow: [
+                  shared('common', 'platform', 'events', 'module'),
+                  own('infrastructure', 'application', 'domain'),
+                ],
+              },
+              {
+                from: { element: { type: 'presentation' } },
+                allow: [shared('common', 'platform', 'module'), own('presentation', 'application', 'domain')],
+              },
+              {
+                from: { element: { type: 'module' } },
+                allow: [
+                  shared('common', 'platform', 'events', 'module'),
+                  own('presentation', 'application', 'infrastructure', 'domain'),
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    },
+  );
