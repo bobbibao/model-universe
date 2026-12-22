@@ -7,12 +7,15 @@
       "ignoreDependencies": ["@commitlint/cli"]
     },
     "apps/server": {
-      "entry": ["src/main.ts", "src/worker.ts", "database/migrate.ts", "database/migrations/*.ts"],
+      "entry": ["src/main.ts", "src/worker.ts", "src/openapi.ts", "database/migrate.ts", "database/migrations/*.ts"],
       "project": ["{src,database,test}/**/*.ts"],
       "ignoreDependencies": ["pg", "pg-hstore", "@types/pg", "@types/validator"]
     },
     "tooling/eslint": {
       "ignoreDependencies": ["eslint-import-resolver-typescript"]
+    },
+    "packages/api-client": {
+      "ignoreDependencies": ["@mu/contracts"]
     }
   }
 }

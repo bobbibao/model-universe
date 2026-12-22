@@ -12,16 +12,20 @@ export const MIN_DEPOSIT_PERCENT = 10;
 export const isPaymentPlan = (value: unknown): value is PaymentPlan =>
   typeof value === 'string' && (PAYMENT_PLANS as readonly string[]).includes(value);
 
-// The smallest deposit for an order total: 10% rounded up to the next whole VND (ceil(total * 10 / 100)).
+/** The smallest deposit for an order total: 10% rounded up to the next whole VND (ceil(total * 10 / 100)). */
 export const minimumDepositVnd = (totalVnd: number): number => Math.floor((totalVnd * MIN_DEPOSIT_PERCENT + 99) / 100);
 
-// The deposit: 10% of `basisVnd` (the merchandise after the voucher), at least `floorVnd` (the shipping fee, or what the
-// carrier cannot collect on delivery: total − COD limit), at most the total.
+/**
+ * The deposit: 10% of `basisVnd` (the merchandise after the voucher), at least `floorVnd` (the shipping fee, or what the
+ * carrier cannot collect on delivery: total − COD limit), at most the total.
+ */
 export const depositDueVnd = (totalVnd: number, basisVnd = totalVnd, floorVnd = 0): number =>
   Math.min(totalVnd, Math.max(minimumDepositVnd(basisVnd), floorVnd));
 
-// The amount the customer must transfer before the order ships, or null when the choice is invalid. The deposit is a
-// single amount (depositDueVnd); a request may omit it or must name exactly that amount.
+/**
+ * The amount the customer must transfer before the order ships, or null when the choice is invalid. The deposit is a
+ * single amount (depositDueVnd); a request may omit it or must name exactly that amount.
+ */
 export const upfrontDueVnd = (
   plan: PaymentPlan,
   totalVnd: number,
@@ -35,5 +39,5 @@ export const upfrontDueVnd = (
   return depositVnd === deposit ? deposit : null;
 };
 
-// The bank transfer memo customers use, so staff can match the incoming transfer to the order.
+/** The bank transfer memo customers use, so staff can match the incoming transfer to the order. */
 export const transferMemo = (orderId: number): string => `MU${orderId}`;
