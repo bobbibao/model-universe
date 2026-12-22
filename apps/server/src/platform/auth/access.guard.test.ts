@@ -31,6 +31,12 @@ class RoutesController {
     return {};
   }
 
+  @RequirePermission('refunds:manage')
+  @Get('finance')
+  finance() {
+    return {};
+  }
+
   @Get('forgotten')
   forgotten() {
     return {};
@@ -60,12 +66,21 @@ it.each<[string, IActor | null, number]>([
   ['staff', null, 401],
   ['staff', customer, 403],
   ['staff', admin, 200],
+  ['finance', { userId: 8, role: 'STAFF', scopes: ['finance'] }, 403],
+  ['finance', admin, 403],
+  ['finance', { ...admin, scopes: ['compliance'] }, 403],
+  ['finance', { ...admin, scopes: ['finance'] }, 200],
   ['forgotten', admin, 403],
 ])('/%s for %o answers %i', async (route, actor, status) => {
   const response = await request(app.getHttpServer())
     .get(`/${route}`)
     .set(actor ? signedInAs(actor) : {});
   expect(response.status).toBe(status);
+});
+
+it('tells an admin which scope is missing', async () => {
+  const response = await request(app.getHttpServer()).get('/finance').set(signedInAs(admin));
+  expect(response.body).toMatchObject({ code: 'forbidden', reason: 'FINANCE_SCOPE_REQUIRED' });
 });
 
 it('gives the handler the signed-in person', async () => {
