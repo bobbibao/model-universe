@@ -24,6 +24,7 @@ x-server-env: &server-env
   PAYOS_API_KEY: ${PAYOS_API_KEY:-}
   PAYOS_CHECKSUM_KEY: ${PAYOS_CHECKSUM_KEY:-}
   PAYOS_LINK_MINUTES: ${PAYOS_LINK_MINUTES:-30}
+  BANK_EVENT_SIGNING_SECRET: ${BANK_EVENT_SIGNING_SECRET:-}
 
 x-after-migrate: &after-migrate
   migrate: { condition: service_completed_successfully }

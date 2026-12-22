@@ -4,6 +4,7 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { SequelizeModule } from '@nestjs/sequelize';
 import type { Env } from '#platform/config/env.schema.js';
 import { CancelPaymentLinksHandler } from './application/commands/cancel-payment-links/cancel-payment-links.handler.js';
+import { ConfirmRefundHandler } from './application/commands/confirm-refund/confirm-refund.handler.js';
 import { CreatePaymentLinkHandler } from './application/commands/create-payment-link/create-payment-link.handler.js';
 import { ReconcileAllOpenLinksHandler } from './application/commands/reconcile-all-open-links/reconcile-all-open-links.handler.js';
 import { ReconcilePayableHandler } from './application/commands/reconcile-payable/reconcile-payable.handler.js';
@@ -11,6 +12,10 @@ import { RecordCollectionHandler } from './application/commands/record-collectio
 import { RecordProviderPaymentHandler } from './application/commands/record-provider-payment/record-provider-payment.handler.js';
 import { RecordVerifiedTransferHandler } from './application/commands/record-verified-transfer/record-verified-transfer.handler.js';
 import { CancelPaymentLinksOnOrderCancelledHandler } from './application/event-handlers/cancel-payment-links-on-order-cancelled.handler.js';
+import { BANK_CONFIRMATION_VERIFIER } from './application/ports/bank-confirmation.verifier.interface.js';
+import { REFUND_REPOSITORY } from './application/ports/refund.repository.interface.js';
+import { OrderRefundSource } from './application/services/order-refund.source.js';
+import { RefundSourceRegistry } from './application/services/refund-source.registry.js';
 import { PayableRegistry } from './application/services/payable.registry.js';
 import { PaymentLinkReconciler } from './application/services/payment-link.reconciler.js';
 import { PaymentLinkUpdater } from './application/services/payment-link.updater.js';
@@ -23,29 +28,57 @@ import {
 } from './application/commands/create-payment-link/payment-options.interface.js';
 import { GetPaymentStatusHandler } from './application/queries/get-payment-status/get-payment-status.handler.js';
 import { ReceiptRecorder } from './application/services/receipt.recorder.js';
+import {
+  BANK_CONFIRMATION_OPTIONS,
+  type IBankConfirmationOptions,
+} from './infrastructure/bank/bank-confirmation-options.interface.js';
+import { HmacBankConfirmationVerifier } from './infrastructure/bank/hmac-bank-confirmation.verifier.js';
 import { type IPayosOptions, PAYOS_OPTIONS } from './infrastructure/payos/payos-options.interface.js';
 import { PayosGateway } from './infrastructure/payos/payos.gateway.js';
+import { MoneyOperationModel } from './infrastructure/persistence/money-operation.model.js';
 import { OrderPrepaymentModel } from './infrastructure/persistence/order-prepayment.model.js';
 import { OrderReceiptModel } from './infrastructure/persistence/order-receipt.model.js';
 import { PaymentLinkModel } from './infrastructure/persistence/payment-link.model.js';
 import { PaymentSourceModel } from './infrastructure/persistence/payment-source.model.js';
 import { SequelizePaymentLinkRepository } from './infrastructure/persistence/sequelize-payment-link.repository.js';
 import { SequelizePaymentLedger } from './infrastructure/persistence/sequelize-payment.ledger.js';
+import { SequelizeRefundRepository } from './infrastructure/persistence/sequelize-refund.repository.js';
 import { PaymentsFacade } from './payments.facade.js';
 import { AdminOrderPaymentController } from './presentation/admin/admin-order-payment.controller.js';
 import { OrderPaymentController } from './presentation/customer/order-payment.controller.js';
+import { BankConfirmationController } from './presentation/webhooks/bank-confirmation.controller.js';
 import { PayosWebhookController } from './presentation/webhooks/payos-webhook.controller.js';
 
 @Module({
   imports: [
     CqrsModule,
-    SequelizeModule.forFeature([PaymentLinkModel, PaymentSourceModel, OrderPrepaymentModel, OrderReceiptModel]),
+    SequelizeModule.forFeature([
+      PaymentLinkModel,
+      PaymentSourceModel,
+      OrderPrepaymentModel,
+      OrderReceiptModel,
+      MoneyOperationModel,
+    ]),
   ],
-  controllers: [PayosWebhookController, OrderPaymentController, AdminOrderPaymentController],
+  controllers: [
+    PayosWebhookController,
+    BankConfirmationController,
+    OrderPaymentController,
+    AdminOrderPaymentController,
+  ],
   providers: [
     { provide: PAYMENT_GATEWAY, useClass: PayosGateway },
     { provide: PAYMENT_LINK_REPOSITORY, useClass: SequelizePaymentLinkRepository },
     { provide: PAYMENT_LEDGER, useClass: SequelizePaymentLedger },
+    { provide: REFUND_REPOSITORY, useClass: SequelizeRefundRepository },
+    { provide: BANK_CONFIRMATION_VERIFIER, useClass: HmacBankConfirmationVerifier },
+    {
+      provide: BANK_CONFIRMATION_OPTIONS,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>): IBankConfirmationOptions => ({
+        signingSecret: config.get('BANK_EVENT_SIGNING_SECRET', { infer: true }),
+      }),
+    },
     {
       provide: PAYMENT_OPTIONS,
       inject: [ConfigService],
@@ -68,6 +101,9 @@ import { PayosWebhookController } from './presentation/webhooks/payos-webhook.co
     PaymentLinkUpdater,
     PaymentLinkReconciler,
     ReceiptRecorder,
+    OrderRefundSource,
+    RefundSourceRegistry,
+    ConfirmRefundHandler,
     CreatePaymentLinkHandler,
     RecordProviderPaymentHandler,
     RecordVerifiedTransferHandler,

@@ -52,6 +52,46 @@ info:
   version: "1"
 openapi: 3.0.0
 paths:
+  /api/payments/bank/confirmation:
+    post:
+      operationId: BankConfirmationController_receive
+      parameters:
+        - description: HMAC SHA-256 of the confirmation, in hex
+          in: header
+          name: x-bank-signature
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  recorded:
+                    enum:
+                      - true
+                    type: boolean
+                  replay:
+                    enum:
+                      - true
+                    type: boolean
+                required:
+                  - recorded
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: The bank adapter reports that a refund was paid out
+      tags:
+        - payments
   /api/payments/payos/webhook:
     post:
       operationId: PayosWebhookController_receive

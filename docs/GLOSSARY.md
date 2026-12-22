@@ -28,6 +28,15 @@ One word for one thing, in code, comments and conversation. Text for customers a
 | ledger | sổ tiền | Append-only rows of real money: entries are added, never changed or deleted | |
 | reconciliation | đối soát | Asking the provider about payment links that are still open, for confirmations that never arrived | `sync`, `orderPayments` |
 
+## Money given back
+
+| Word | Vietnamese | Meaning | Today |
+|---|---|---|---|
+| refund | khoản hoàn tiền | Money the shop owes a customer: requested, approved by a second person or by the policy, completed only when the bank or payOS confirms the transfer | `money_operation` |
+| refund purpose | loại khoản hoàn | What the money is given back for: a cancelled order, a cancelled hold, pawn credit or the surplus of a pawn sale | `purpose` |
+| refund source | nơi ghi khoản hoàn | The module that owes the money and records in its ledger that it was paid | |
+| bank confirmation | xác nhận của ngân hàng | The signed report that a payout really left the shop's account | `bankConfirmation` |
+
 ## Events
 
 | Word | Vietnamese | Meaning | Today |

@@ -1,0 +1,28 @@
+import { Column, DataType, Model, Table } from 'sequelize-typescript';
+import type { IRefundHistoryEntry, RefundPurpose, RefundStatus } from '../../domain/refund.js';
+
+/** The stored parts of `details` this module reads; the payout and the refunded account stay as they are. */
+interface IMoneyOperationDetails {
+  readonly reason: string;
+  readonly accountHash: string;
+  readonly history: readonly IRefundHistoryEntry[];
+}
+
+/** Refunds, under the table name of today's shop. The database refuses to change their terms or to delete one. */
+@Table({ schema: 'payments', tableName: 'money_operation', underscored: true })
+export class MoneyOperationModel extends Model {
+  @Column({ type: DataType.INTEGER, allowNull: false }) declare version: number;
+  @Column({ type: DataType.TEXT, allowNull: false }) declare purpose: RefundPurpose;
+  @Column({ type: DataType.INTEGER, allowNull: false }) declare entityId: number;
+  /** The driver returns a bigint as text. */
+  @Column({ type: DataType.BIGINT, allowNull: false }) declare amountVnd: number | string;
+  @Column({ type: DataType.INTEGER, allowNull: false }) declare requestedByUserId: number;
+  @Column(DataType.INTEGER) declare approvedByUserId: number | null;
+  @Column({ type: DataType.TEXT, allowNull: false }) declare requestKey: string;
+  @Column({ type: DataType.TEXT, allowNull: false }) declare requestDigest: string;
+  @Column({ type: DataType.TEXT, allowNull: false }) declare status: RefundStatus;
+  @Column({ type: DataType.JSONB, allowNull: false }) declare details: IMoneyOperationDetails;
+  @Column(DataType.TEXT) declare providerReference: string | null;
+  @Column(DataType.TEXT) declare providerEventKey: string | null;
+  @Column(DataType.DATE) declare completedAt: Date | null;
+}

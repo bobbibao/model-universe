@@ -23,6 +23,7 @@ describe('envSchema', () => {
     ['a wrong port', { PORT: 'http' }],
     ['a QR that lives too long', { PAYOS_LINK_MINUTES: '1441' }],
     ['a part of the payOS credentials', { PAYOS_CLIENT_ID: 'id' }],
+    ['a short signing key', { BANK_EVENT_SIGNING_SECRET: 'x'.repeat(31) }],
   ])('refuses %s', (_, wrong) => {
     expect(envSchema.safeParse({ ...valid, ...wrong }).success).toBe(false);
   });

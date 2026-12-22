@@ -28,6 +28,10 @@ export const envSchema = z
     PAYOS_CHECKSUM_KEY: optionalSecret,
     /** How long a payment QR stays valid: the checkout countdown. */
     PAYOS_LINK_MINUTES: z.coerce.number().int().min(5).max(1440).default(30),
+    /** Shared with the optional bank adapter that confirms refunds. */
+    BANK_EVENT_SIGNING_SECRET: optionalSecret.refine((secret) => secret === undefined || secret.length >= 32, {
+      error: 'Use at least 32 characters.',
+    }),
   })
   .refine((env) => new Set([env.PAYOS_CLIENT_ID, env.PAYOS_API_KEY, env.PAYOS_CHECKSUM_KEY].map(Boolean)).size === 1, {
     error: 'Set all three PAYOS_* credentials, or none to keep the manual bank transfer.',
