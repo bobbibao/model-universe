@@ -13,6 +13,9 @@
     },
     "tooling/eslint": {
       "ignoreDependencies": ["eslint-import-resolver-typescript"]
+    },
+    "packages/api-client": {
+      "ignoreDependencies": ["@mu/contracts"]
     }
   }
 }
