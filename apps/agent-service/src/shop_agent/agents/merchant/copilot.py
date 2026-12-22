@@ -2,7 +2,8 @@
 copilot page) and by the daily-briefing cron.
 
 It has the read, estimator and knowledge tools and the write tools; a write that changes the shop pauses for a person
-(`agents/approval.py`). Three subagents isolate context and privilege, and none can write to the shop or to a file:
+(`agents/shared/approval.py`). Three subagents isolate context and privilege, and none can write to the shop or to a
+file:
 
 - `analyst`: exploratory SQL over the analytics views, and the competitor and market reads (text written by others);
 - `customer_voice`: the only reader of what customers tell the shop, with emails and phone numbers redacted;
@@ -25,47 +26,39 @@ from deepagents import (
     register_harness_profile,
 )
 from deepagents.backends import CompositeBackend, FilesystemBackend, StateBackend, StoreBackend
-from langchain.agents.middleware import PIIMiddleware
 from langchain_core.language_models import BaseChatModel
 from langgraph.store.base import BaseStore
 from langgraph.types import Checkpointer
 
-from shop_agent import llm, wiring
-from shop_agent.agents.approval import ApprovalMiddleware, approval_policy
-from shop_agent.agents.investigator import PROMPTS_DIR, language_name
-from shop_agent.agents.kinds import SKILLS_DIR
-from shop_agent.agents.middleware import role_middleware
+from shop_agent import llm
+from shop_agent.agents.merchant.investigator import PROMPTS_DIR
+from shop_agent.agents.merchant.kinds import SKILLS_DIR
+from shop_agent.agents.shared.approval import ApprovalMiddleware, approval_policy
+from shop_agent.agents.shared.language import language_name
+from shop_agent.agents.shared.middleware import role_middleware
+from shop_agent.agents.shared.pii import redact
 from shop_agent.config import get_settings
 from shop_agent.domain.pii import VN_PHONE
-from shop_agent.tools.brand import check_copy
-from shop_agent.tools.deps import configure
-from shop_agent.tools.estimators import (
-    estimate_bundle,
-    estimate_discount,
-    estimate_donation,
-    estimate_outlet,
-    estimate_recycle,
-    estimate_repackage,
-)
-from shop_agent.tools.growth_reads import (
-    get_active_promotions,
-    get_campaign_performance,
+from shop_agent.tools.propose.writes import WRITE_TOOLS
+from shop_agent.tools.read.brand import check_copy
+from shop_agent.tools.read.catalog import find_dead_stock, get_stock
+from shop_agent.tools.read.estimators import ESTIMATOR_TOOLS
+from shop_agent.tools.read.knowledge import KNOWLEDGE_TOOLS, search_knowledge, search_products
+from shop_agent.tools.read.market import (
     get_competitor_campaigns,
     get_competitor_prices,
-    get_goal_pacing,
     get_market_trends,
-    get_policy_limits,
-    get_sales_summary,
-    get_sku_performance,
     get_upcoming_events,
+)
+from shop_agent.tools.read.marketing import (
+    get_active_promotions,
+    get_campaign_performance,
+    get_policy_limits,
     list_marketing_assets,
 )
-from shop_agent.tools.knowledge import search_cases, search_knowledge, search_products
-from shop_agent.tools.metrics import find_dead_stock, find_high_return_skus, get_kpis, get_stock
-from shop_agent.tools.sql import SQL_TOOLS
-from shop_agent.tools.writes import WRITE_TOOLS
-
-configure(wiring.default_deps)
+from shop_agent.tools.read.metrics import get_goal_pacing, get_kpis
+from shop_agent.tools.read.orders import find_high_return_skus, get_sales_summary, get_sku_performance
+from shop_agent.tools.read.sql import SQL_TOOLS
 
 PROMPTS = {
     name: (PROMPTS_DIR / f"{name}.md").read_text(encoding="utf-8")
@@ -77,14 +70,6 @@ MEMORY_NAMESPACE = ("memories",)
 # Subagents read files (skills, memory) and write none: only the main agent learns, and only with approval.
 READ_ONLY_FILES = [FilesystemPermission(operations=["write"], paths=["/**"], mode="deny")]
 
-ESTIMATOR_TOOLS = [
-    estimate_discount,
-    estimate_outlet,
-    estimate_bundle,
-    estimate_donation,
-    estimate_recycle,
-    estimate_repackage,
-]
 # Every read tool except those returning text written by others (competitors: the analyst; customers: customer_voice).
 READ_TOOLS = [
     find_dead_stock,
@@ -101,7 +86,6 @@ READ_TOOLS = [
     list_marketing_assets,
     check_copy,
 ]
-KNOWLEDGE_TOOLS = [search_knowledge, search_products, search_cases]
 
 
 def prompt(name: str) -> str:
@@ -111,13 +95,6 @@ def prompt(name: str) -> str:
 
         text += "\nMandatory owner template for Facebook posts (examples are not current offers):\n" + POST_TEMPLATE
     return text
-
-
-def redact(pii_type: str, detector: str | None = None) -> PIIMiddleware:
-    """Redact this kind of personal data in what the agent reads (input, tool results) and writes."""
-    return PIIMiddleware(
-        pii_type, strategy="redact", detector=detector, apply_to_tool_results=True, apply_to_output=True
-    )
 
 
 def subagents() -> list[SubAgent]:
@@ -200,6 +177,3 @@ def build(checkpointer: Checkpointer = None, store: BaseStore | None = None) -> 
         store=store,
         name="assistant",
     )
-
-
-graph = wiring.traced(build(), "assistant")

@@ -6,27 +6,27 @@
   ],
   "graphs": {
     "customer_assistant": {
-      "path": "./src/shop_agent/graphs/customer_assistant.py:graph",
+      "path": "./src/shop_agent/graphs/shopping/customer_assistant.py:graph",
       "description": "Customer shopping and in-store product research planner; no writes."
     },
     "marketing_copy": {
-      "path": "./src/shop_agent/graphs/marketing_copy.py:graph",
+      "path": "./src/shop_agent/graphs/merchant/marketing_copy.py:graph",
       "description": "Read-only editable marketing copy for admin drafts."
     },
     "improvement": {
-      "path": "./src/shop_agent/graphs/improvement.py:graph",
+      "path": "./src/shop_agent/graphs/merchant/improvement.py:graph",
       "description": "Closed loop for one opportunity."
     },
     "monitor": {
-      "path": "./src/shop_agent/graphs/monitor.py:graph",
+      "path": "./src/shop_agent/graphs/merchant/monitor.py:graph",
       "description": "Scheduled: sync, guard, sweep, detect, prioritize, open threads."
     },
     "collect": {
-      "path": "./src/shop_agent/graphs/collect.py:graph",
+      "path": "./src/shop_agent/graphs/merchant/collect.py:graph",
       "description": "Scheduled: read market sources, post observations."
     },
     "assistant": {
-      "path": "./src/shop_agent/graphs/assistant.py:graph",
+      "path": "./src/shop_agent/graphs/merchant/copilot.py:graph",
       "description": "Shop operations copilot."
     }
   },

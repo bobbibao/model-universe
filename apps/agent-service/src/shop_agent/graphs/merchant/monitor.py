@@ -26,7 +26,7 @@ from langgraph.store.base import BaseStore
 
 from shop_agent import wiring
 from shop_agent.adapters.growth_files import GROWTH_DEFAULTS
-from shop_agent.agents.kinds import KINDS
+from shop_agent.agents.merchant.kinds import KINDS
 from shop_agent.config import get_settings
 from shop_agent.domain.actions import to_spec
 from shop_agent.domain.detectors import default_detectors
@@ -37,8 +37,8 @@ from shop_agent.domain.growth.prioritize import Ranked, prioritize
 from shop_agent.domain.growth.snapshot import VN, GrowthSnapshot
 from shop_agent.domain.growth.strategies import GrowthFacts, opportunity_value
 from shop_agent.domain.models import Opportunity, Severity, make_fingerprint
-from shop_agent.graphs.improvement import FOLLOWUPS, GROWTH, SIGNALS, current_priors
-from shop_agent.graphs.launchers import SdkLauncher, ThreadLauncher
+from shop_agent.graphs.merchant.improvement import FOLLOWUPS, GROWTH, SIGNALS, current_priors
+from shop_agent.graphs.merchant.launchers import SdkLauncher, ThreadLauncher
 from shop_agent.logging import get_logger
 from shop_agent.tools.deps import ShopDeps, configure, get_deps
 

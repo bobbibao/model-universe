@@ -17,15 +17,15 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 from pydantic import BaseModel, Field
 
 from shop_agent import llm
-from shop_agent.agents.kinds import KindSpec
-from shop_agent.agents.middleware import role_middleware
+from shop_agent.agents.merchant.kinds import KindSpec
+from shop_agent.agents.shared.language import language_name
+from shop_agent.agents.shared.middleware import role_middleware
 from shop_agent.config import get_settings
 from shop_agent.domain.models import Opportunity
 from shop_agent.domain.options import OptionPlan
 
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
 INVESTIGATE_PROMPT = (PROMPTS_DIR / "investigate.md").read_text(encoding="utf-8")
-LANGUAGES = {"vi": "Vietnamese", "en": "English"}
 PARAM_FIELDS = (
     "percent",
     "duration_days",
@@ -84,10 +84,6 @@ class Proposal(BaseModel):
     options: list[OptionChoice]
     recommended_option_id: str
     confidence: float
-
-
-def language_name(code: str) -> str:
-    return LANGUAGES.get(code, code)
 
 
 def system_prompt(spec: KindSpec) -> str:

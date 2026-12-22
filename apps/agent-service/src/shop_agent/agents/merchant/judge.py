@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 
 from shop_agent import llm
 from shop_agent.adapters.growth_files import BRAND_GUIDE, POST_TEMPLATE
-from shop_agent.agents.investigator import language_name
+from shop_agent.agents.shared.language import language_name
 from shop_agent.config import get_settings
 
 JUDGE_PROMPT = (Path(__file__).resolve().parent / "prompts" / "brand_judge.md").read_text(encoding="utf-8")

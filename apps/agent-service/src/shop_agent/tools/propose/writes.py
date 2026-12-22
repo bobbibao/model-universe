@@ -1,5 +1,5 @@
-"""Write tools for the copilot. Each one is gated by human-in-the-loop approval (`agents/approval.py`) and, like every
-write:
+"""Write tools for the copilot. Each one is gated by human-in-the-loop approval (`agents/shared/approval.py`)
+and, like every write:
 
 1. builds the exact Agent API request from its arguments (`write_request`: the arguments are the body, except a path
    parameter such as an ad's `ref`; empty ones are left out; a value the request would write differently, such as a

@@ -3,18 +3,15 @@
 from __future__ import annotations
 
 import json
-from typing import Annotated, Any, Literal, TypedDict
+from typing import Annotated, Any, Literal
 
 from langchain_core.messages import HumanMessage, SystemMessage
-from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
 from shop_agent import llm
 from shop_agent.adapters.growth_files import BRAND_GUIDE, BRAND_POLICY, POST_TEMPLATE
 from shop_agent.domain.growth.brand import TextKind, claims, lint_copy
 from shop_agent.domain.growth.post_template import post_template_problems
-
-llm.preload(llm.ModelRole.WRITER)
 
 
 class CopyRequest(BaseModel):
@@ -63,13 +60,9 @@ CHANNEL_COPY: dict[str, type[BaseModel]] = {
 }
 
 
-class State(TypedDict, total=False):
-    request: dict[str, Any]
-    copy: dict[str, Any]
-
-
-async def write_copy(state: State) -> State:
-    request = CopyRequest.model_validate(state.get("request"))
+async def write_copy(data: Any) -> dict[str, Any]:
+    """The checked copy for one `CopyRequest`; raises when the writer returns unusable or unsafe copy."""
+    request = CopyRequest.model_validate(data)
     schema = CHANNEL_COPY[request.channel]
     model = llm.chat_model(llm.ModelRole.WRITER).with_structured_output(
         schema, method=llm.structured_output_method(llm.ModelRole.WRITER)
@@ -184,11 +177,4 @@ async def write_copy(state: State) -> State:
         problems = post_template_problems(result.message, request.facts, request.locale)
         if problems:
             raise ValueError("The writer did not follow the post template: " + "; ".join(problems))
-    return {"copy": result.model_dump()}
-
-
-builder = StateGraph(State)
-builder.add_node("write_copy", write_copy)
-builder.add_edge(START, "write_copy")
-builder.add_edge("write_copy", END)
-graph = builder.compile()
+    return result.model_dump()

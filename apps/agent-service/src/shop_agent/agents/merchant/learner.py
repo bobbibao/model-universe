@@ -14,8 +14,8 @@ from langchain_core.messages import HumanMessage
 from pydantic import BaseModel, Field
 
 from shop_agent import llm
-from shop_agent.agents.investigator import language_name
-from shop_agent.agents.middleware import role_middleware
+from shop_agent.agents.shared.language import language_name
+from shop_agent.agents.shared.middleware import role_middleware
 from shop_agent.config import get_settings
 
 LEARN_PROMPT = (Path(__file__).resolve().parent / "prompts" / "learn.md").read_text(encoding="utf-8")

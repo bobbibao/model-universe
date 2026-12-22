@@ -9,7 +9,7 @@ The check needs a fresh snapshot, which the synchronous `when` predicate cannot 
 after each model call and records the call ids that need no person; `when` reads them. Its state also carries the
 grants: the web gateway resumes an interrupt with
 `Command(resume={"decisions": [...]}, update={"approval_grants": {tool_call_id: grant}})`, and each write tool
-forwards its own call's grant (`tools/writes.py`).
+forwards its own call's grant (`tools/propose/writes.py`).
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from langgraph.types import Command
 from pydantic import BaseModel
 
 from shop_agent.tools.deps import get_deps
-from shop_agent.tools.writes import WRITE_TOOLS, WRITES, describe_call, refusal, thread_id_of, write_request
+from shop_agent.tools.propose.writes import WRITE_TOOLS, WRITES, describe_call, refusal, thread_id_of, write_request
 
 NEEDS_NO_PERSON_KEY = "approval_not_needed"
 GATED_TOOLS = tuple(name for name, entry in WRITES.items() if not entry.protective)

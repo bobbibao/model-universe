@@ -37,8 +37,9 @@ from shop_agent.domain.policies.autonomy import AutonomySettings
 from shop_agent.domain.policies.limits import Limits
 from shop_agent.domain.policies.tiers import option_tier
 from shop_agent.domain.shop import ShopSnapshot
-from shop_agent.tools.brand import check_copy
-from shop_agent.tools.estimators import (
+from shop_agent.tools.read.brand import check_copy
+from shop_agent.tools.read.catalog import find_dead_stock, get_stock
+from shop_agent.tools.read.estimators import (
     estimate_bundle,
     estimate_discount,
     estimate_donation,
@@ -46,23 +47,23 @@ from shop_agent.tools.estimators import (
     estimate_recycle,
     estimate_repackage,
 )
-from shop_agent.tools.growth_reads import (
-    get_active_promotions,
-    get_campaign_performance,
+from shop_agent.tools.read.knowledge import search_cases, search_knowledge, search_products
+from shop_agent.tools.read.market import (
     get_competitor_campaigns,
     get_competitor_prices,
-    get_goal_pacing,
     get_market_trends,
-    get_policy_limits,
-    get_sales_summary,
-    get_sku_performance,
     get_upcoming_events,
+)
+from shop_agent.tools.read.marketing import (
+    get_active_promotions,
+    get_campaign_performance,
+    get_policy_limits,
     list_marketing_assets,
 )
-from shop_agent.tools.knowledge import search_cases, search_knowledge, search_products
-from shop_agent.tools.metrics import find_dead_stock, find_high_return_skus, get_kpis, get_stock
+from shop_agent.tools.read.metrics import get_goal_pacing, get_kpis
+from shop_agent.tools.read.orders import find_high_return_skus, get_sales_summary, get_sku_performance
 
-SKILLS_DIR = Path(__file__).resolve().parents[3] / "skills"
+SKILLS_DIR = Path(__file__).resolve().parents[4] / "skills"
 Params = dict[str, Any]
 
 

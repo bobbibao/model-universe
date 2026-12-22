@@ -28,7 +28,10 @@ from shop_agent.config import Settings, get_settings
 
 PROMPT_SHARE_LIMIT = 0.70  # a rendered prompt may use at most 70% of num_ctx
 CHARS_PER_TOKEN = 3.0  # conservative for Vietnamese text
-PROMPT_DIRS = (Path(__file__).resolve().parent / "agents" / "prompts", Path(__file__).resolve().parents[2] / "skills")
+PROMPT_DIRS = (
+    Path(__file__).resolve().parent / "agents" / "merchant" / "prompts",
+    Path(__file__).resolve().parents[2] / "skills",
+)
 BENCHMARK_MODEL = "qwen3.5:9b"
 
 

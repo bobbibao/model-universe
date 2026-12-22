@@ -9,16 +9,17 @@ from pydantic import ValidationError
 
 from shop_agent import auth as customer_auth
 from shop_agent import decision, llm
-from shop_agent.graphs import customer_assistant
+from shop_agent.agents.shopping import decisions, prompts, routing
+from shop_agent.graphs.shopping import customer_assistant
 
 
 async def test_planner_proposes_customer_actions_without_write_tools(monkeypatch: pytest.MonkeyPatch) -> None:
     invoke = AsyncMock(
-        return_value=customer_assistant.Decision(
+        return_value=decisions.Decision(
             answer="Choose this model to add to your bag.",
             reads=[],
             productIds=[],
-            actions=[customer_assistant.ActionProposal(kind="cart_add", productId=3, quantity=1)],
+            actions=[decisions.ActionProposal(kind="cart_add", productId=3, quantity=1)],
         )
     )
     model = Mock()
@@ -38,35 +39,33 @@ async def test_planner_proposes_customer_actions_without_write_tools(monkeypatch
 
 def test_customer_schema_rejects_admin_and_external_tools() -> None:
     with pytest.raises(ValidationError):
-        customer_assistant.Decision.model_validate({})
+        decisions.Decision.model_validate({})
     with pytest.raises(ValidationError):
-        customer_assistant.Decision(answer="", reads=[], actions=[], productIds=[])
+        decisions.Decision(answer="", reads=[], actions=[], productIds=[])
     with pytest.raises(ValidationError):
-        customer_assistant.Decision.model_validate({"answer": "Incomplete answer-only native response"})
+        decisions.Decision.model_validate({"answer": "Incomplete answer-only native response"})
     # A read round may leave the answer empty (the reply is written once, after the reads); the last round may not.
-    assert set(customer_assistant.Decision.model_json_schema()["required"]) == {"reads", "actions", "productIds"}
-    assert customer_assistant.Decision(
-        reads=[customer_assistant.StoreRead(kind="store_policies")], actions=[], productIds=[]
-    )
-    assert "answer" in customer_assistant.FinalDecision.model_json_schema()["required"]
+    assert set(decisions.Decision.model_json_schema()["required"]) == {"reads", "actions", "productIds"}
+    assert decisions.Decision(reads=[decisions.StoreRead(kind="store_policies")], actions=[], productIds=[])
+    assert "answer" in decisions.FinalDecision.model_json_schema()["required"]
     with pytest.raises(ValidationError):
-        customer_assistant.FinalDecision(actions=[], productIds=[], answer="")
-    assert "reads" not in customer_assistant.FinalDecision.model_json_schema()["properties"]
+        decisions.FinalDecision(actions=[], productIds=[], answer="")
+    assert "reads" not in decisions.FinalDecision.model_json_schema()["properties"]
     with pytest.raises(ValidationError):
-        customer_assistant.StoreRead(kind="sql")
+        decisions.StoreRead(kind="sql")
     with pytest.raises(ValidationError):
-        customer_assistant.ActionProposal(kind="marketing_publish")
+        decisions.ActionProposal(kind="marketing_publish")
 
 
 def test_return_items_and_shipping_expose_their_fields_to_the_model() -> None:
     # An untyped dict let a live model send returnItems=[{}], which the web then dropped silently.
-    defs = customer_assistant.Decision.model_json_schema()["$defs"]
+    defs = decisions.Decision.model_json_schema()["$defs"]
     assert set(defs["ReturnItemDraft"]["required"]) == {"orderItemId", "quantity", "reason"}
     assert {"address", "ward", "district", "city"} <= set(defs["ShippingDraft"]["properties"])
     with pytest.raises(ValidationError):
-        customer_assistant.ActionProposal(kind="return_request", orderId=885, returnItems=[{}])
+        decisions.ActionProposal(kind="return_request", orderId=885, returnItems=[{}])
     with pytest.raises(ValidationError):
-        customer_assistant.ActionProposal(
+        decisions.ActionProposal(
             kind="return_request", orderId=885, returnItems=[{"orderItemId": 1, "quantity": 1, "reason": "x"}]
         )
 
@@ -74,7 +73,7 @@ def test_return_items_and_shipping_expose_their_fields_to_the_model() -> None:
 async def test_order_and_wishlist_ids_never_become_product_recommendations(monkeypatch: pytest.MonkeyPatch) -> None:
     model = Mock()
     model.with_structured_output.return_value.ainvoke = AsyncMock(
-        return_value=customer_assistant.Decision(
+        return_value=decisions.Decision(
             reads=[], actions=[], productIds=[501, 502, 701, 801, 601], answer="Review your order before confirming."
         )
     )
@@ -93,12 +92,12 @@ async def test_order_and_wishlist_ids_never_become_product_recommendations(monke
 
 @pytest.mark.parametrize("reads_allowed", [False, True])
 async def test_model_cannot_reopen_the_web_read_budget(monkeypatch: pytest.MonkeyPatch, reads_allowed: bool) -> None:
-    proposed_read = customer_assistant.StoreRead(kind="my_orders")
+    proposed_read = decisions.StoreRead(kind="my_orders")
     model = Mock()
     model.with_structured_output.return_value.ainvoke = AsyncMock(
-        return_value=customer_assistant.Decision(
+        return_value=decisions.Decision(
             reads=[proposed_read],
-            actions=[customer_assistant.ActionProposal(kind="apply_coupon", code="MUDEMO10")],
+            actions=[decisions.ActionProposal(kind="apply_coupon", code="MUDEMO10")],
             productIds=[],
             answer="Review the coupon draft before confirming.",
         )
@@ -176,7 +175,7 @@ async def test_a_routed_greeting_needs_no_planner_call(monkeypatch: pytest.Monke
     _route(monkeypatch, "greeting")
     model = _planner(monkeypatch, None)
     result = await customer_assistant.graph.ainvoke({"request": {"message": "Xin chào", "locale": "vi"}})
-    assert result["decision"]["answer"] == customer_assistant.GREETINGS["vi"]
+    assert result["decision"]["answer"] == routing.GREETINGS["vi"]
     assert result["decision"]["reads"] == [] and result["decision"]["actions"] == []
     model.with_structured_output.assert_not_called()
 
@@ -191,7 +190,7 @@ async def test_argument_free_reads_skip_a_planner_round(monkeypatch: pytest.Monk
 
     # A guest has no orders to read: the planner explains instead of a shortcut read.
     _route(monkeypatch, "orders")
-    model = _planner(monkeypatch, customer_assistant.Decision(reads=[], actions=[], productIds=[], answer="Sign in."))
+    model = _planner(monkeypatch, decisions.Decision(reads=[], actions=[], productIds=[], answer="Sign in."))
     guest = await customer_assistant.graph.ainvoke({"request": {"message": "My orders?", "loggedIn": False}})
     assert guest["decision"]["reads"] == [] and guest["decision"]["answer"] == "Sign in."
     model.with_structured_output.assert_called_once()
@@ -213,15 +212,13 @@ async def test_information_intents_use_the_prompt_and_schema_without_actions(mon
     decide = _route(monkeypatch, "search")
     model = _planner(
         monkeypatch,
-        customer_assistant.ReadDecision(
-            reads=[customer_assistant.StoreRead(kind="search_products", maxPrice=1000000)], productIds=[]
-        ),
+        decisions.ReadDecision(reads=[decisions.StoreRead(kind="search_products", maxPrice=1000000)], productIds=[]),
     )
     result = await customer_assistant.graph.ainvoke({"request": {"message": "Kits under 1 million"}})
     schema = model.with_structured_output.call_args.args[0]
-    assert schema is customer_assistant.ReadDecision
+    assert schema is decisions.ReadDecision
     prompt = model.with_structured_output.return_value.ainvoke.call_args.args[0][0].content
-    assert prompt == customer_assistant.INFO_PROMPT and "cart_add" not in prompt
+    assert prompt == prompts.INFO_PROMPT and "cart_add" not in prompt
     assert result["decision"]["reads"] == [{"kind": "search_products", "maxPrice": 1000000}]
     assert result["decision"]["actions"] == []
     assert result["decision"]["usage"] == {"input": 1200, "output": 80, "cached": 1024}
@@ -229,7 +226,7 @@ async def test_information_intents_use_the_prompt_and_schema_without_actions(mon
 
     # Later rounds reuse the route the web echoed back: no second classification, and the final schema has no reads.
     decide.reset_mock()
-    model = _planner(monkeypatch, customer_assistant.FinalReadDecision(productIds=[], answer="Two kits fit."))
+    model = _planner(monkeypatch, decisions.FinalReadDecision(productIds=[], answer="Two kits fit."))
     request = {
         "message": "Kits under 1 million",
         "readsAllowed": False,
@@ -237,7 +234,7 @@ async def test_information_intents_use_the_prompt_and_schema_without_actions(mon
         "observations": [{"tool": {"kind": "search_products"}, "data": {}}],
     }
     result = await customer_assistant.graph.ainvoke({"request": request})
-    assert model.with_structured_output.call_args.args[0] is customer_assistant.FinalReadDecision
+    assert model.with_structured_output.call_args.args[0] is decisions.FinalReadDecision
     assert result["decision"]["answer"] == "Two kits fit."
     decide.assert_not_awaited()
 
@@ -247,8 +244,8 @@ async def test_unrouted_uncertain_or_action_turns_get_the_full_planner(
     monkeypatch: pytest.MonkeyPatch, intent: str | None, confidence: float
 ) -> None:
     _route(monkeypatch, intent, confidence)
-    model = _planner(monkeypatch, customer_assistant.Decision(reads=[], actions=[], productIds=[], answer="Sure."))
+    model = _planner(monkeypatch, decisions.Decision(reads=[], actions=[], productIds=[], answer="Sure."))
     await customer_assistant.graph.ainvoke({"request": {"message": "Add kit 3 to my bag"}})
-    assert model.with_structured_output.call_args.args[0] is customer_assistant.Decision
+    assert model.with_structured_output.call_args.args[0] is decisions.Decision
     prompt = model.with_structured_output.return_value.ainvoke.call_args.args[0][0].content
-    assert prompt == customer_assistant.FULL_PROMPT
+    assert prompt == prompts.FULL_PROMPT

@@ -36,8 +36,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from shop_agent import llm, wiring
 from shop_agent.adapters.growth_files import BASE_PRIORS, BRAND_POLICY, GROWTH_DEFAULTS
-from shop_agent.agents.brand_judge import judge_copy
-from shop_agent.agents.investigator import (
+from shop_agent.agents.merchant.investigator import (
     OptionChoice,
     Proposal,
     facts_message,
@@ -45,8 +44,9 @@ from shop_agent.agents.investigator import (
     menu_entry,
     tools_called,
 )
-from shop_agent.agents.kinds import Facts, get_kind
-from shop_agent.agents.learner import write_lessons
+from shop_agent.agents.merchant.judge import judge_copy
+from shop_agent.agents.merchant.kinds import Facts, get_kind
+from shop_agent.agents.merchant.learner import write_lessons
 from shop_agent.config import get_settings
 from shop_agent.domain.actions import ActionSpec, apply_edits, to_spec
 from shop_agent.domain.capabilities import Capability, RiskTier
