@@ -1,0 +1,105 @@
+import { type ITable, type Row, withTables } from './catalog.js';
+
+/** Columns marked "no FK today" in docs/MAPPING.md, by the table they point at. */
+export const UNENFORCED_REFERENCES: Readonly<Record<string, readonly string[]>> = {
+  user: [
+    'product.target_price_approved_by_user_id',
+    'product_condition_type.created_by_user_id',
+    'catalog_intake.actor_user_id',
+    'product_price_approval.proposed_by_user_id',
+    'product_price_approval.approved_by_user_id',
+    'product_price_approval.retired_by_user_id',
+    'product_cost_profile.proposed_by_user_id',
+    'product_cost_profile.approved_by_user_id',
+    'product_cost_profile.retired_by_user_id',
+    'checkout_session.user_id',
+    'order.confirmed_by_user_id',
+    'order_shipment.created_by_user_id',
+    'order_shipment_event.actor_user_id',
+    'order_package_plan.created_by_user_id',
+    'shipment_print_batch.created_by_user_id',
+    'voucher_claim.user_id',
+    'sale_campaign.created_by_user_id',
+    'promotion_audit.actor_user_id',
+    'recommendation_event.user_id',
+    'marketing_asset.uploaded_by_user_id',
+    'admin_marketing_draft.created_by_user_id',
+    'agent_action.approver_user_id',
+    'agent_approval.approver_user_id',
+    'agent_setting.updated_by_user_id',
+    'agent_setting_audit.changed_by_user_id',
+    'admin_alert.resolved_by_user_id',
+  ],
+  partner_profile: ['model_family.partner_id'],
+  product: [
+    'product_price_approval.product_id',
+    'product_cost_profile.product_id',
+    'recommendation_event.product_id',
+    'recommendation_event.source_product_id',
+    'buyback_request.reference_product_id',
+    'pawn_contract.reference_product_id',
+  ],
+  order: [
+    'checkout_session.order_id',
+    'order_payment_link.order_id',
+    'order_shipment.order_id',
+    'order_package_plan.order_id',
+    'conversion_event.order_id',
+    'admin_alert.order_id',
+  ],
+  reservation: ['order_payment_link.reservation_id', 'coupon.reserved_hold_id'],
+  checkout_session: ['order_payment_link.checkout_session_id'],
+  coupon: ['reservation.coupon_id', 'coupon.template_id', 'voucher_claim.coupon_id'],
+  shipment_print_batch: ['order_shipment.print_batch_id'],
+  order_package_plan: ['order_shipment.package_plan_id'],
+  order_shipment: ['order_shipment_event.shipment_id'],
+  category: ['recommendation_event.category_id'],
+};
+
+/** What already looks wrong in the old data. Each query lists what to look at, by id; nothing is repaired. */
+const WARNINGS: Readonly<Record<string, string>> = {
+  'Order totals that do not add up': `
+    select id from "order"
+    where total_vnd <> subtotal_vnd - discount_vnd + shipping_fee_vnd - shipping_discount_vnd + tax_vnd`,
+  'Delivered, paid orders without a receipt': `
+    select id from "order" delivered where status = 'DELIVERED' and payment_status = 'PAID' and total_vnd > 0
+      and not exists (select from order_receipt where order_id = delivered.id)
+      and not exists (select from order_prepayment where order_id = delivered.id and kind <> 'refund')`,
+  'Config keys that exist more than once': `
+    select config_key from config group by config_key having count(*) > 1`,
+};
+
+const ORPHANS = Object.fromEntries(
+  Object.entries(UNENFORCED_REFERENCES).flatMap(([parent, references]) =>
+    references.map((reference) => {
+      const [table = '', column = ''] = reference.split('.');
+      const sql = `
+        select ${column} from "${table}" child
+        where ${column} is not null and not exists (select from "${parent}" where id = child.${column})`;
+      return [`${reference} without its ${parent}`, sql];
+    }),
+  ),
+);
+
+export function warningsSql(tables: readonly ITable[], sequences: readonly Row[]): string {
+  const queries = {
+    ...WARNINGS,
+    ...ORPHANS,
+    'Development or fixture rows': tables
+      .map(({ name }) => `select '${name}' from "${name}" entry where entry::text like any ('{%DEV-FIN-%,%[DEV]%}')`)
+      .join(' union all '),
+    'Sequences behind the newest id': sequences
+      .map(({ name, last_value, is_called }) => {
+        const [, table = '', column = ''] = name?.split('.') ?? [];
+        return `select '${table}' from "${table}" having max(${column}) > ${last_value} - ${is_called === 't' ? 0 : 1}`;
+      })
+      .join(' union all '),
+  };
+  return `${withTables(tables, 'source')}\n${Object.entries(queries)
+    .map(
+      ([warning, sql]) => `
+        select '${warning}' as name, count(*), (array_agg(distinct example))[1:10]::text as examples
+        from (select id::text from (${sql}) as found(id)) as rows(example) having count(*) > 0`,
+    )
+    .join('\nunion all ')}`;
+}

@@ -125,7 +125,7 @@ const COLUMN_NAMES: Readonly<Record<string, Readonly<Record<string, string>>>> =
 
 /** Tables of the old database that hold no shop data. Any other unknown table stops the load. */
 export const IGNORED_TABLES: Readonly<Record<string, string>> = {
-  SequelizeMeta: 'log of the old migrations; the new database keeps its own in platform.migration',
+  SequelizeMeta: 'log of the old migrations; the new database keeps its own in public.schema_migration',
   finance_fixture_manifest: 'marker of the finance development fixture',
 };
 
