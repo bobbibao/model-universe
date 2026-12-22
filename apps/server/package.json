@@ -31,7 +31,6 @@
     "@payos/node": "^2.0.6",
     "bullmq": "^6.9.0",
     "cockatiel": "^4.0.0",
-    "cookie": "^2.0.2",
     "helmet": "^9.0.0",
     "ioredis": "^6.2.0",
     "nestjs-cls": "^7.1.0",
