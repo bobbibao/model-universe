@@ -30,6 +30,10 @@ export interface IShopTarget {
   readonly startedAt: Date;
 }
 
+/** Requests that open a payment QR. */
+const OPENS_QR = /\/checkout\/sessions$|\/payment-link$/;
+const QR_GAP_MS = 1100;
+
 /** Answers carry these besides their body: caching decides what a proxy may keep, cookies who is signed in. */
 const headersOf = (response: ApiResponse): Record<string, string> => {
   const kept: Record<string, string> = {};
@@ -49,6 +53,7 @@ export class ShopUnderTest {
   private readonly target: IShopTarget;
   private readonly clients = new Map<Visitor, ApiClient>();
   private readonly began = Date.now();
+  private lastQrAt = 0;
 
   constructor(target: IShopTarget) {
     this.target = target;
@@ -81,6 +86,7 @@ export class ShopUnderTest {
   }
 
   async send(as: Visitor, method: Method, path: string, options: IRequestOptions = {}): Promise<ApiResponse> {
+    if (method === 'POST' && OPENS_QR.test(path)) await this.waitForNextQr();
     const response = await this.quietly(as, method, path, options);
     const clean = (value: unknown) =>
       normalize(value, { baseUrl: this.target.baseUrl, startedAt: this.target.startedAt, now: this.now() });
@@ -94,6 +100,15 @@ export class ShopUnderTest {
       response: previous !== undefined && isDeepStrictEqual(answer, previous) ? SAME_ANSWER : answer,
     });
     return response;
+  }
+
+  /**
+   * Today's shop numbers a payment by the second plus a small random part, and answers 500 when two of one second get
+   * the same number. That is a bug of its own, not a difference between two servers.
+   */
+  private async waitForNextQr(): Promise<void> {
+    await setTimeout(Math.max(0, this.lastQrAt + QR_GAP_MS - Date.now()));
+    this.lastQrAt = Date.now();
   }
 
   /** A request that only prepares the next ones, such as a lookup; it is not part of the recording. */
