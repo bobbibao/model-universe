@@ -3,7 +3,7 @@ import { Logger } from '@nestjs/common';
 import { EventEmitter2, EventEmitterReadinessWatcher } from '@nestjs/event-emitter';
 import { type Job, UnrecoverableError } from 'bullmq';
 import { CLS_ID, ClsService } from 'nestjs-cls';
-import type { IDomainEvent } from '../../common/application/domain-event.interface.js';
+import type { IDomainEvent } from '../../common/application/events/domain-event.interface.js';
 import { eventDefinition } from '../../platform/events/event-definitions.js';
 import { type EventJob, eventJobSchema } from '../../platform/events/event-job.schema.js';
 import { QUEUES } from '../../platform/queue/queues.js';

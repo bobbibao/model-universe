@@ -47,13 +47,23 @@ modules/<area>/<module>/
   <module>.module.ts   wiring: interfaces -> classes
   index.ts             facade and types: the only import other modules may use
   domain/              business objects and policies; no Nest, Sequelize or fetch
-  application/         commands/, queries/, handlers/ (domain events), ports/
-  infrastructure/      adapters of outside services, persistence/ (models, repositories)
-  presentation/        controllers and zod dto
-  tests/
+  application/
+    commands/<action>/     <action>.command.ts + <action>.handler.ts
+    queries/<question>/    <question>.query.ts + <question>.handler.ts
+    event-handlers/        <action>-on-<event>.handler.ts
+    ports/                 interfaces that other code implements for this module
+    services/              steps that several handlers share
+    views/                 answers that several handlers share
+  infrastructure/      one folder per outside system: payos/, persistence/ (models, repositories)
+  presentation/        admin/, customer/, webhooks/ controllers; dto/ (zod)
+  tests/               unit/, db/
 ```
 
 - `presentation -> application -> domain`; `infrastructure` implements `application/ports`.
+- Adapters live in `infrastructure/`, in the folder of the system they talk to; there is no `adapters/` folder.
+- An interface lives with its owner: a port in `ports/`, options next to the only class that takes them, the shape of a
+  business object in `domain/`. No general `interfaces/` folder.
+- Create a folder when its first file arrives.
 - Read another module's data: its facade. React to a change in another module: a domain event through the outbox.
   Change several modules atomically: the owning use case passes its transaction along.
 - Simple modules use `controller + service + model + index.ts` only.

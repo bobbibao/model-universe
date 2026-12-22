@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { Outbox } from '@nestjs/outbox';
 import { ClsService } from 'nestjs-cls';
-import type { INewDomainEvent } from '../../common/application/domain-event.interface.js';
-import type { IEventPublisher } from '../../common/application/event-publisher.interface.js';
+import type { INewDomainEvent } from '../../common/application/events/domain-event.interface.js';
+import type { IEventPublisher } from '../../common/application/events/event-publisher.interface.js';
 import type { ITransaction } from '../../common/application/unit-of-work.interface.js';
 import { eventDefinition } from './event-definitions.js';
 
