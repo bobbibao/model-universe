@@ -1,0 +1,9 @@
+import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
+import { type I{{pascalCase name}}View, {{pascalCase name}}Query } from './{{name}}.query.js';
+
+@QueryHandler({{pascalCase name}}Query)
+export class {{pascalCase name}}Handler implements IQueryHandler<{{pascalCase name}}Query> {
+  execute(): Promise<I{{pascalCase name}}View> {
+    return Promise.reject(new Error('{{pascalCase name}}Handler is not written yet.'));
+  }
+}
