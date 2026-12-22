@@ -23,6 +23,7 @@
     "@mu/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
+    "fast-check": "^5.0.1",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

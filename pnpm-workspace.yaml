@@ -18,6 +18,13 @@ minimumReleaseAgeStrict: true
 
 # Install scripts of dependencies do not run unless they are listed as true. These are optional native speed-ups.
 allowBuilds:
+  '@scarf/scarf': false
   cpu-features: false
+  msgpackr-extract: false
   protobufjs: false
   ssh2: false
+
+peerDependencyRules:
+  allowedVersions:
+    # openapi-typescript 7 declares TypeScript 5; the generated client is type-checked with 6 in CI.
+    openapi-typescript>typescript: '6'
