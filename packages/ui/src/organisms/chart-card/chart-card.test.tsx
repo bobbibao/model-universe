@@ -1,0 +1,179 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  BarChartCard,
+  CHART_COLORS,
+  CHART_FONT,
+  ChartCard,
+  DonutChartCard,
+  LineChartCard,
+  type IChartRendererProps,
+} from './chart-card';
+
+const captureChartProps = vi.fn<(props: IChartRendererProps) => void>();
+
+const MockApexChart = (props: IChartRendererProps) => {
+  captureChartProps(props);
+  return <div data-testid="mock-apex-chart" data-chart-type={props.type} data-height={String(props.height ?? '')} />;
+};
+
+describe('ChartCard', () => {
+  it('renders title, subtitle, headerAction, and children', () => {
+    render(
+      <ChartCard
+        title="Doanh thu tháng"
+        subtitle="Tổng đơn hoàn tất"
+        headerAction={<button type="button">Xuất</button>}
+      >
+        <div>Chart content</div>
+      </ChartCard>,
+    );
+
+    expect(screen.getByRole('heading', { level: 3, name: 'Doanh thu tháng' })).toBeInTheDocument();
+    expect(screen.getByText('Tổng đơn hoàn tất')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Xuất' })).toBeInTheDocument();
+    expect(screen.getByText('Chart content')).toBeInTheDocument();
+  });
+
+  it('renders loading Spinner and custom empty state', () => {
+    const { rerender } = render(
+      <ChartCard title="Biểu đồ" isLoading loadingLabel="Đang tải">
+        <div>Hidden</div>
+      </ChartCard>,
+    );
+
+    expect(screen.getByRole('status', { name: 'Đang tải' })).toBeInTheDocument();
+    expect(screen.queryByText('Hidden')).not.toBeInTheDocument();
+
+    rerender(
+      <ChartCard title="Biểu đồ" isEmpty emptyLabel="Chưa có giao dịch">
+        <div>Hidden</div>
+      </ChartCard>,
+    );
+
+    expect(screen.getByText('Chưa có giao dịch')).toBeInTheDocument();
+    expect(screen.queryByText('Hidden')).not.toBeInTheDocument();
+  });
+});
+
+describe('LineChartCard', () => {
+  it('configures smooth gradient area options and locale-aware default formatters', () => {
+    captureChartProps.mockReset();
+
+    render(
+      <LineChartCard
+        title="Xu hướng doanh thu"
+        categories={['T1', 'T2']}
+        seriesName="Doanh thu"
+        values={[1000, 2500]}
+        locale="en"
+        chartComponent={MockApexChart}
+      />,
+    );
+
+    const chart = screen.getByTestId('mock-apex-chart');
+    expect(chart).toHaveAttribute('data-chart-type', 'area');
+    expect(chart).toHaveAttribute('data-height', '300');
+
+    const call = captureChartProps.mock.calls[0]?.[0];
+    expect(call).toBeDefined();
+    expect(call?.options.chart?.fontFamily).toBe(CHART_FONT);
+    expect(call?.options.colors).toEqual([CHART_COLORS[0]]);
+    expect(call?.options.stroke?.curve).toBe('smooth');
+    expect(call?.options.fill?.type).toBe('gradient');
+    expect(call?.series).toEqual([{ name: 'Doanh thu', data: [1000, 2500] }]);
+
+    const tooltipFormatter = call?.options.tooltip?.y;
+    expect(tooltipFormatter && !Array.isArray(tooltipFormatter) ? tooltipFormatter.formatter?.(1200) : '').toBe(
+      (1200).toLocaleString('en-GB'),
+    );
+  });
+
+  it('renders empty state when values are empty', () => {
+    render(
+      <LineChartCard
+        title="Xu hướng"
+        categories={[]}
+        seriesName="Doanh thu"
+        values={[]}
+        emptyLabel="Trống"
+        chartComponent={MockApexChart}
+      />,
+    );
+
+    expect(screen.getByText('Trống')).toBeInTheDocument();
+    expect(screen.queryByTestId('mock-apex-chart')).not.toBeInTheDocument();
+  });
+});
+
+describe('BarChartCard', () => {
+  it('supports horizontal layout and shouldShowValues dataLabels', () => {
+    captureChartProps.mockReset();
+
+    render(
+      <BarChartCard
+        title="Top sản phẩm"
+        categories={['HG', 'RG']}
+        seriesName="Số lượng"
+        values={[12, 24]}
+        isHorizontal
+        shouldShowValues
+        color={CHART_COLORS[2]}
+        height={360}
+        formatValue={(value) => `${value} hộp`}
+        chartComponent={MockApexChart}
+      />,
+    );
+
+    const chart = screen.getByTestId('mock-apex-chart');
+    expect(chart).toHaveAttribute('data-chart-type', 'bar');
+    expect(chart).toHaveAttribute('data-height', '360');
+
+    const call = captureChartProps.mock.calls[0]?.[0];
+    expect(call?.options.plotOptions?.bar?.horizontal).toBe(true);
+    expect(call?.options.dataLabels?.enabled).toBe(true);
+    expect(
+      call?.options.dataLabels?.formatter?.(24, {
+        seriesIndex: 0,
+        dataPointIndex: 0,
+        w: { config: {}, globals: {} },
+      }),
+    ).toBe('24 hộp');
+    expect(call?.options.colors).toEqual([CHART_COLORS[2]]);
+  });
+});
+
+describe('DonutChartCard', () => {
+  it('renders donut/pie chart and treats all-zero values as empty', () => {
+    captureChartProps.mockReset();
+
+    const { rerender } = render(
+      <DonutChartCard
+        title="Trạng thái"
+        labels={['Đã giao', 'Đang giao']}
+        values={[80, 20]}
+        type="pie"
+        chartComponent={MockApexChart}
+      />,
+    );
+
+    const chart = screen.getByTestId('mock-apex-chart');
+    expect(chart).toHaveAttribute('data-chart-type', 'pie');
+    const call = captureChartProps.mock.calls[0]?.[0];
+    expect(call?.options.colors).toEqual([...CHART_COLORS]);
+    expect(call?.series).toEqual([80, 20]);
+
+    rerender(
+      <DonutChartCard
+        title="Trạng thái"
+        labels={['Đã giao', 'Đang giao']}
+        values={[0, 0]}
+        emptyLabel="Không có đơn"
+        chartComponent={MockApexChart}
+      />,
+    );
+
+    expect(screen.getByText('Không có đơn')).toBeInTheDocument();
+    expect(screen.queryByTestId('mock-apex-chart')).not.toBeInTheDocument();
+  });
+});
