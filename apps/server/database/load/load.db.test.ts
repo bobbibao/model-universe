@@ -34,7 +34,7 @@ const OLD_TABLES = readFileSync(join(import.meta.dirname, '../docs/MAPPING.md'),
   .slice(1)
   .map((section) => ({
     table: section.split('`')[1]!,
-    columns: [...section.matchAll(/^\| (\w+) +\| \w+ +\| (.+?) +\| (yes|no) +\|/gm)].map(
+    columns: [...section.matchAll(/^\| (\w+) +\| [^|]+ \| (.+?) +\| (yes|no) +\|/gm)].map(
       ([, name, type, nullable]) => ({
         name: name!,
         type: type!,
@@ -76,6 +76,7 @@ const insertRow = (table: string, values: Readonly<Record<string, string>> = {})
 
 /** The first row of every table that needs more than the samples: for a check of the new tables, or for the figures. */
 const FIRST_ROWS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  order_payment_link: { orderId: '1', status: `'PENDING'` },
   order_prepayment: { kind: `'receipt'`, amountVnd: '50', externalReference: `'HOLD-1'` },
   order_receipt: { amountVnd: '70' },
   payment_source: { verifiedBy: `'payos_api'` },
@@ -142,6 +143,8 @@ const MORE_ROWS = [
     externalReference: `'bank-6'`,
   }),
   insertRow('partner_guarantee_payment', { kind: `'refund'`, amountVnd: '50', externalReference: `'bank-7'` }),
+  insertRow('order_payment_link', { reservationId: '1', orderId: '1', providerOrderCode: '2', status: `'PAID'` }),
+  insertRow('order_payment_link', { checkoutSessionId: '404', providerOrderCode: '3', status: `'EXPIRED'` }),
   insertRow('config', { configKey: `'twice'` }),
   insertRow('config', { configKey: `'twice'` }),
   insertRow('checkout_session', { requestKey: `'2'`, orderId: '404' }),
@@ -202,6 +205,15 @@ describe('loading the old shop database', () => {
     ]);
   });
 
+  it('names what a payment link pays for', async () => {
+    const links = 'select payable_type, payable_id, order_id from payments.payment_link order by id';
+    expect(await query(targetUrl, links)).toEqual([
+      { payable_type: 'order', payable_id: 1, order_id: 1 },
+      { payable_type: 'reservation', payable_id: 1, order_id: 1 },
+      { payable_type: 'checkout_session', payable_id: 404, order_id: null },
+    ]);
+  });
+
   it('continues the ids after the last one that was used', async () => {
     const next = `select nextval(pg_get_serial_sequence('orders."order"', 'id'))::int as id`;
     expect(await query(await loaded(), next)).toEqual([{ id: 5 }]);
@@ -236,6 +248,7 @@ describe('loading the old shop database', () => {
 
   it('lists what was already wrong in the old data', () => {
     expect(first.warnings).toEqual([
+      { name: 'Payment links for something that is gone', count: '1', examples: '{3}' },
       { name: 'Config keys that exist more than once', count: '1', examples: '{twice}' },
       { name: 'checkout_session.order_id without its order', count: '1', examples: '{404}' },
       { name: 'Sequences behind the newest id', count: '1', examples: '{product}' },
@@ -289,6 +302,11 @@ describe('a load that would lose or change something', () => {
       'a value the new checks refuse',
       `update order_receipt set "amountVnd" = 0`,
       'order_receipt: 1 rows break the check',
+    ],
+    [
+      'a payment link with two owners',
+      'update order_payment_link set "reservationId" = 1, "checkoutSessionId" = 1 where id = 1',
+      'order_payment_link: 1 rows would lose a value',
     ],
     ['a missing parent', 'delete from supplier', 'violates foreign key constraint'],
   ])('stops at %s', async (_, sql, message) => {

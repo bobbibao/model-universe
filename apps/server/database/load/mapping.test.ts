@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { IGNORED_TABLES, MAPPED_TABLES, newColumnName, schemaOf } from './mapping.js';
+import { IGNORED_TABLES, MAPPED_TABLES, newColumnName, newTableName, schemaOf } from './mapping.js';
 
 const page = readFileSync(join(import.meta.dirname, '../docs/MAPPING.md'), 'utf8');
 const sections = page.split('\n### ').slice(1);
@@ -15,7 +15,9 @@ describe('the table and column mapping', () => {
 
   it('is what docs/MAPPING.md shows, table by table', () => {
     const headings = sections.map((section) => section.slice(0, section.indexOf('\n')));
-    expect(headings).toEqual(MAPPED_TABLES.map((table) => `\`${table}\` -> \`${schemaOf(table)}.${table}\``));
+    expect(headings).toEqual(
+      MAPPED_TABLES.map((table) => `\`${table}\` -> \`${schemaOf(table)}.${newTableName(table)}\``),
+    );
   });
 
   it.each(sections.map((section) => [section.split('`')[1]!, section]))('names the columns of %s', (table, section) => {

@@ -2,8 +2,8 @@
  * Where every table and column of today's shop database goes in the new one: the single source for the load script,
  * its checks and `docs/MAPPING.md`.
  *
- * Tables keep their names and move from `public` into their module's schema. Columns become snake_case; only the names
- * below are not the plain conversion. Every column is copied: nothing is dropped, merged or recomputed.
+ * Tables move from `public` into their module's schema and columns become snake_case; `TABLE_NAMES`, `COLUMN_NAMES` and
+ * `RESHAPED` hold the exceptions. No value is lost: the load stops where a reshaped table would lose one.
  */
 
 const TABLES_BY_SCHEMA = {
@@ -101,6 +101,9 @@ const TABLES_BY_SCHEMA = {
 
 export type ModuleSchema = keyof typeof TABLES_BY_SCHEMA;
 
+/** Tables with another name in the new database. */
+const TABLE_NAMES: Readonly<Record<string, string>> = { order_payment_link: 'payment_link' };
+
 /** Column names that are not the plain snake_case conversion: money ends in `_vnd`, user references in `_user_id`. */
 const COLUMN_NAMES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   product: { price: 'price_vnd', importPrice: 'import_price_vnd' },
@@ -114,6 +117,8 @@ const COLUMN_NAMES: Readonly<Record<string, Readonly<Record<string, string>>>> =
     total: 'total_vnd',
   },
   order_item: { unitPrice: 'unit_price_vnd' },
+  order_payment_link: { paymentLinkId: 'provider_link_id', reference: 'external_reference' },
+  order_receipt: { confirmedByUserId: 'actor_user_id' },
   return_item: { refundAmount: 'refund_amount_vnd' },
   return_request: { processedBy: 'processed_by_user_id' },
   money_operation: { requestedBy: 'requested_by_user_id', approvedBy: 'approved_by_user_id' },
@@ -121,6 +126,30 @@ const COLUMN_NAMES: Readonly<Record<string, Readonly<Record<string, string>>>> =
   agent_setting_audit: { changedBy: 'changed_by_user_id' },
   marketing_asset: { uploadedBy: 'uploaded_by_user_id' },
   admin_marketing_draft: { createdBy: 'created_by_user_id' },
+};
+
+interface IReshapedTable {
+  /** Old columns without a new column of their own. */
+  readonly replaced: readonly string[];
+  /** New columns, as SQL over the old ones. */
+  readonly computed: Readonly<Record<string, string>>;
+  /** SQL that is true for every old row whose replaced values can be told from the new row. */
+  readonly keepsEveryValue: string;
+}
+
+export const RESHAPED: Readonly<Record<string, IReshapedTable>> = {
+  order_payment_link: {
+    replaced: ['reservationId', 'checkoutSessionId'],
+    computed: {
+      payable_type: `case when "reservationId" is not null then 'reservation'
+        when "checkoutSessionId" is not null then 'checkout_session' else 'order' end`,
+      payable_id: 'coalesce("reservationId", "checkoutSessionId", "orderId")',
+    },
+    keepsEveryValue: `num_nonnulls("reservationId", "checkoutSessionId") <= 1
+      and num_nonnulls("reservationId", "checkoutSessionId", "orderId") >= 1`,
+  },
+  // Rows never change, so both times are the same.
+  payment_source: { replaced: ['updatedAt'], computed: {}, keepsEveryValue: '"updatedAt" = "createdAt"' },
 };
 
 /** Tables of the old database that hold no shop data. Any other unknown table stops the load. */
@@ -142,6 +171,8 @@ export function schemaOf(table: string): ModuleSchema {
   if (!schema) throw new Error(`Table "${table}" has no place in the new database: add it to TABLES_BY_SCHEMA.`);
   return schema;
 }
+
+export const newTableName = (table: string): string => TABLE_NAMES[table] ?? table;
 
 export function newColumnName(table: string, column: string): string {
   return COLUMN_NAMES[table]?.[column] ?? column.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);

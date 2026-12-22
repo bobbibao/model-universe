@@ -8,7 +8,8 @@ Where every table and column of today's shop goes. The tables below were generat
 
 - **Copy, do not improve.** Every row, id, timestamp and value arrives unchanged. Nothing is merged, recomputed or
   repaired by the load; what looks wrong in the old data is reported, not fixed.
-- **Schemas.** Each table moves from `public` into the schema of the module that owns it and keeps its name. `platform`,
+- **Schemas.** Each table moves from `public` into the schema of the module that owns it and, but for
+  `payment_link`, keeps its name. `platform`,
   `audit`, `media` and `mcp` start empty. The reporting views stay in `analytics` with the same names and columns,
   because `ci_reader` and the agent service read them.
 - **Columns** become `snake_case`; money ends in `_vnd` and a reference to a user in `_user_id`.
@@ -17,17 +18,20 @@ Where every table and column of today's shop goes. The tables below were generat
   included, is not touched.
 - **Ids.** The position of every sequence is carried over, not restarted at `max(id) + 1`: ids are printed in transfer
   memos (`MU<order id>`, `MUC<checkout id>`), so an id that was used once must never come back.
-- **Constraints.** All 120 foreign keys, 17 checks and 97 indexes move with snake_case names. Two unique indexes that
+- **Constraints.** All 120 foreign keys, 17 checks and 97 indexes move with snake_case names, but for the
+  money coming in (below). Two unique indexes that
   exist twice today are kept once: `order_direct_sale_key` and `user_google_subject_key`. References without a foreign
   key today are marked "no FK today" below; adding one is question D2.
-- **Triggers.** All 26 stay. Three functions with the same job (`commerce_reject_ledger_mutation`,
+- **Triggers.** All 26 tables stay protected. Three functions with the same job (`commerce_reject_ledger_mutation`,
   `finance_immutable_record`, `protect_payment_source`) become one, `platform.reject_mutation(message)`, with today's
   messages. `protect_money_operation` and `commerce_protect_reward_terms` keep their own rules. Append-only tables are
   only ever inserted into: the load never updates them and never turns a trigger off.
 - **Not copied:** `SequelizeMeta` (the log of the old migrations) and `finance_fixture_manifest` (marker of a test
   fixture). Any other unknown table or column stops the load.
-- **Payments tables are provisional.** They follow the `sales/payments` reference module: when it names a table or
-  column differently (such as `payment_link`), `load/mapping.ts` and this page change to match.
+- **Money coming in follows the `sales/payments` module** (`0003-payments.ts`): `payment_link`, `payment_source`,
+  `order_prepayment` and `order_receipt` have its names and checks, `text` instead of `varchar`, and no foreign keys to
+  orders and users, which today's ledgers do have. The load refuses a row whose old value could not be told from the new
+  one.
 
 ## Money the load report compares
 
@@ -66,6 +70,9 @@ Until they are answered the load copies the data as it is, so none of them block
   cutover?
 - **M6.** There is no table or rule for what the shop owes a seller after a sale; commission is configured but never
   applied. Were there such sales, and how are they settled?
+
+- **M7.** The journal has an account for what the shop pays carriers, none for the shipping fees customers pay. Proposal:
+  add an income account, so that the gain or loss on shipping can be seen.
 
 **Data and constraints**
 
@@ -550,65 +557,66 @@ Until they are answered the load copies the data as it is, so none of them block
 
 ## payments
 
-### `order_payment_link` -> `payments.order_payment_link`
+### `order_payment_link` -> `payments.payment_link`
 
-- Points to one of three owners without a foreign key.
+- `payable_type` and `payable_id` say what the link pays for: `reservation`, `checkout_session` or else `order`. The load
+  stops if a link has both a reservation and a checkout session, or nothing to pay for.
 
-| Old column        | New column          | Type                        | Null | Constraints and notes                    |
-| ----------------- | ------------------- | --------------------------- | ---- | ---------------------------------------- |
-| id                | id                  | integer, serial -> identity | no   | PK                                       |
-| reservationId     | reservation_id      | integer                     | yes  | no FK today -> reservations.reservation  |
-| orderId           | order_id            | integer                     | yes  | no FK today -> orders.order              |
-| checkoutSessionId | checkout_session_id | integer                     | yes  | no FK today -> checkout.checkout_session |
-| provider          | provider            | varchar(255)                | no   |                                          |
-| providerOrderCode | provider_order_code | bigint                      | no   | unique                                   |
-| amountVnd         | amount_vnd          | integer                     | no   |                                          |
-| paymentLinkId     | payment_link_id     | varchar(255)                | yes  |                                          |
-| checkoutUrl       | checkout_url        | text                        | yes  |                                          |
-| qrCode            | qr_code             | text                        | yes  |                                          |
-| bankBin           | bank_bin            | varchar(255)                | yes  |                                          |
-| accountNumber     | account_number      | varchar(255)                | yes  |                                          |
-| accountName       | account_name        | varchar(255)                | yes  |                                          |
-| description       | description         | varchar(255)                | yes  |                                          |
-| status            | status              | varchar(255)                | no   |                                          |
-| expiresAt         | expires_at          | timestamptz                 | yes  |                                          |
-| paidAt            | paid_at             | timestamptz                 | yes  |                                          |
-| reference         | reference           | varchar(255)                | yes  |                                          |
-| createdAt         | created_at          | timestamptz                 | no   |                                          |
-| updatedAt         | updated_at          | timestamptz                 | no   |                                          |
+| Old column        | New column               | Type                        | Null | Constraints and notes                                     |
+| ----------------- | ------------------------ | --------------------------- | ---- | --------------------------------------------------------- |
+| id                | id                       | integer, serial -> identity | no   | PK                                                        |
+| reservationId     | payable_type, payable_id | integer                     | yes  | the payable, when set                                     |
+| orderId           | order_id                 | integer                     | yes  | no FK today -> orders.order; the payable of an order link |
+| checkoutSessionId | payable_type, payable_id | integer                     | yes  | the payable, when set                                     |
+| provider          | provider                 | varchar(255)                | no   |                                                           |
+| providerOrderCode | provider_order_code      | bigint                      | no   | unique                                                    |
+| amountVnd         | amount_vnd               | integer                     | no   | new check: more than 0                                    |
+| paymentLinkId     | provider_link_id         | varchar(255)                | yes  |                                                           |
+| checkoutUrl       | checkout_url             | text                        | yes  |                                                           |
+| qrCode            | qr_code                  | text                        | yes  |                                                           |
+| bankBin           | bank_bin                 | varchar(255)                | yes  |                                                           |
+| accountNumber     | account_number           | varchar(255)                | yes  |                                                           |
+| accountName       | account_name             | varchar(255)                | yes  |                                                           |
+| description       | description              | varchar(255)                | yes  |                                                           |
+| status            | status                   | varchar(255)                | no   | new check: the statuses of the payments module            |
+| expiresAt         | expires_at               | timestamptz                 | yes  |                                                           |
+| paidAt            | paid_at                  | timestamptz                 | yes  |                                                           |
+| reference         | external_reference       | varchar(255)                | yes  |                                                           |
+| createdAt         | created_at               | timestamptz                 | no   |                                                           |
+| updatedAt         | updated_at               | timestamptz                 | no   |                                                           |
 
 ### `order_prepayment` -> `payments.order_prepayment`
 
-Trigger kept: `order_prepayment_immutable`.
+Trigger: `order_prepayment_append_only`.
 
 - A reservation that becomes an order adds a `HOLD-<reservation id>` receipt for money that `reservations.reservation_payment` already holds: totals must count it once (question M1).
 
-| Old column        | New column         | Type                        | Null | Constraints and notes                                                     |
-| ----------------- | ------------------ | --------------------------- | ---- | ------------------------------------------------------------------------- |
-| id                | id                 | integer, serial -> identity | no   | PK                                                                        |
-| orderId           | order_id           | integer                     | no   | FK orders.order, delete restrict; unique (order_id, kind) partial         |
-| actorUserId       | actor_user_id      | integer                     | no   | FK identity.user, delete restrict                                         |
-| kind              | kind               | varchar(255)                | no   | check `order_prepayment_amount_valid_v2`; unique (order_id, kind) partial |
-| amountVnd         | amount_vnd         | integer                     | no   | check `order_prepayment_amount_valid_v2`                                  |
-| externalReference | external_reference | varchar(255)                | no   | unique                                                                    |
-| reason            | reason             | text                        | no   |                                                                           |
-| createdAt         | created_at         | timestamptz                 | no   |                                                                           |
+| Old column        | New column         | Type                        | Null | Constraints and notes                                                          |
+| ----------------- | ------------------ | --------------------------- | ---- | ------------------------------------------------------------------------------ |
+| id                | id                 | integer, serial -> identity | no   | PK                                                                             |
+| orderId           | order_id           | integer                     | no   | FK orders.order today; the new table has none; unique (order_id, kind) partial |
+| actorUserId       | actor_user_id      | integer                     | no   | FK identity.user today; the new table has none; may be empty                   |
+| kind              | kind               | varchar(255)                | no   | check `order_prepayment_kind_check`; unique (order_id, kind) partial           |
+| amountVnd         | amount_vnd         | integer                     | no   | check `order_prepayment_amount_check`                                          |
+| externalReference | external_reference | varchar(255)                | no   | unique, upper and lower case alike                                             |
+| reason            | reason             | text                        | no   |                                                                                |
+| createdAt         | created_at         | timestamptz                 | no   |                                                                                |
 
 ### `order_receipt` -> `payments.order_receipt`
 
-Trigger kept: `order_receipt_immutable`.
+Trigger: `order_receipt_append_only`.
 
 - Cash on delivery and remaining balances verified as received. Delivered and paid orders without a row exist (question M2).
 
-| Old column        | New column           | Type                        | Null | Constraints and notes                    |
-| ----------------- | -------------------- | --------------------------- | ---- | ---------------------------------------- |
-| id                | id                   | integer, serial -> identity | no   | PK                                       |
-| orderId           | order_id             | integer                     | no   | FK orders.order, delete restrict; unique |
-| confirmedByUserId | confirmed_by_user_id | integer                     | no   | FK identity.user, delete restrict        |
-| amountVnd         | amount_vnd           | integer                     | no   | check `order_receipt_amount_valid`       |
-| externalReference | external_reference   | varchar(255)                | no   | unique                                   |
-| reason            | reason               | text                        | no   |                                          |
-| createdAt         | created_at           | timestamptz                 | no   |                                          |
+| Old column        | New column         | Type                        | Null | Constraints and notes                                 |
+| ----------------- | ------------------ | --------------------------- | ---- | ----------------------------------------------------- |
+| id                | id                 | integer, serial -> identity | no   | PK                                                    |
+| orderId           | order_id           | integer                     | no   | FK orders.order today; the new table has none; unique |
+| confirmedByUserId | actor_user_id      | integer                     | no   | FK identity.user today; the new table has none        |
+| amountVnd         | amount_vnd         | integer                     | no   | check `order_receipt_amount_check`                    |
+| externalReference | external_reference | varchar(255)                | no   | unique, upper and lower case alike                    |
+| reason            | reason             | text                        | no   |                                                       |
+| createdAt         | created_at         | timestamptz                 | no   |                                                       |
 
 ### `order_refund` -> `payments.order_refund`
 
@@ -629,24 +637,24 @@ Trigger kept: `order_refund_immutable`.
 
 ### `payment_source` -> `payments.payment_source`
 
-Trigger kept: `payment_source_protected`.
+Trigger: `payment_source_append_only`.
 
-- Append-only through its own trigger today; it now uses the shared `platform.reject_mutation` with the same message.
+- `updatedAt` is not copied: rows never change, so it equals `created_at`. The load stops if one differs.
 
-| Old column    | New column     | Type                        | Null | Constraints and notes                           |
-| ------------- | -------------- | --------------------------- | ---- | ----------------------------------------------- |
-| id            | id             | integer, serial -> identity | no   | PK                                              |
-| provider      | provider       | varchar(255)                | no   | unique (provider, reference)                    |
-| linkId        | link_id        | integer                     | no   | FK payments.order_payment_link, delete restrict |
-| reference     | reference      | varchar(255)                | no   | unique (provider, reference)                    |
-| amountVnd     | amount_vnd     | integer                     | no   | check `payment_source_valid`                    |
-| bankBin       | bank_bin       | varchar(255)                | yes  |                                                 |
-| bankName      | bank_name      | varchar(255)                | yes  |                                                 |
-| accountNumber | account_number | varchar(255)                | yes  |                                                 |
-| accountName   | account_name   | varchar(255)                | yes  |                                                 |
-| verifiedBy    | verified_by    | varchar(255)                | no   | check `payment_source_valid`                    |
-| createdAt     | created_at     | timestamptz                 | no   |                                                 |
-| updatedAt     | updated_at     | timestamptz                 | no   |                                                 |
+| Old column    | New column     | Type                        | Null | Constraints and notes                     |
+| ------------- | -------------- | --------------------------- | ---- | ----------------------------------------- |
+| id            | id             | integer, serial -> identity | no   | PK                                        |
+| provider      | provider       | varchar(255)                | no   | unique (provider, reference)              |
+| linkId        | link_id        | integer                     | no   | FK payments.payment_link, delete restrict |
+| reference     | reference      | varchar(255)                | no   | unique (provider, reference)              |
+| amountVnd     | amount_vnd     | integer                     | no   | check `payment_source_amount_check`       |
+| bankBin       | bank_bin       | varchar(255)                | yes  |                                           |
+| bankName      | bank_name      | varchar(255)                | yes  |                                           |
+| accountNumber | account_number | varchar(255)                | yes  |                                           |
+| accountName   | account_name   | varchar(255)                | yes  |                                           |
+| verifiedBy    | verified_by    | varchar(255)                | no   | check `payment_source_verified_by_check`  |
+| createdAt     | created_at     | timestamptz                 | no   |                                           |
+| updatedAt     | not copied     | timestamptz                 | no   |                                           |
 
 ### `money_operation` -> `payments.money_operation`
 

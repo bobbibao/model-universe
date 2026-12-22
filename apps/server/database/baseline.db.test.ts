@@ -1,7 +1,7 @@
 import { QueryTypes, Sequelize } from 'sequelize';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDatabase } from '../test/support/test-environment.js';
-import { MAPPED_TABLES, schemaOf } from './load/mapping.js';
+import { MAPPED_TABLES, newTableName, schemaOf } from './load/mapping.js';
 
 const LEDGER = 'Commerce ledger entries are append-only';
 const FINANCE = 'Finance history is append-only; post a reversal or a new revision.';
@@ -13,8 +13,8 @@ const APPEND_ONLY: readonly (readonly [table: string, message: string])[] = [
   ['finance_expense', FINANCE],
   ['finance_order_review', FINANCE],
   ['loyalty_ledger', LEDGER],
-  ['order_prepayment', LEDGER],
-  ['order_receipt', LEDGER],
+  ['order_prepayment', 'payments.order_prepayment is append-only'],
+  ['order_receipt', 'payments.order_receipt is append-only'],
   ['order_refund', LEDGER],
   ['order_shipment_event', LEDGER],
   ['partner_event', LEDGER],
@@ -25,7 +25,7 @@ const APPEND_ONLY: readonly (readonly [table: string, message: string])[] = [
   ['pawn_disposal_entry', LEDGER],
   ['pawn_event', LEDGER],
   ['pawn_payment', LEDGER],
-  ['payment_source', 'Payment sources are append-only'],
+  ['payment_source', 'payments.payment_source is append-only'],
   ['promotion_audit', LEDGER],
   ['reservation_event', LEDGER],
   ['reservation_payment', LEDGER],
@@ -50,12 +50,15 @@ const CHECKED_VALUES: Readonly<Record<string, Readonly<Record<string, string>>>>
   partner_guarantee_payment: { kind: `'receipt'` },
   pawn_disposal_entry: { kind: `'repayment'`, external_reference: `'x'` },
   pawn_payment: { kind: `'disbursement'`, interest_vnd: '0' },
+  payment_link: { payable_type: `'order'` },
   payment_source: { verified_by: `'payos_api'` },
   product_source: { image_status: `'verified'` },
   return_item: { reason: `'other'` },
 };
 
-const nameOf = (table: string): string => `${schemaOf(table)}."${table}"`;
+const SCHEMA_OF = new Map(MAPPED_TABLES.map((table) => [newTableName(table), schemaOf(table)]));
+const TABLES = [...SCHEMA_OF.keys()];
+const nameOf = (table: string): string => `${SCHEMA_OF.get(table)!}."${table}"`;
 
 let sequelize: Sequelize;
 
@@ -84,7 +87,7 @@ const insertOneRowPerTable = async () => {
     const row: Record<string, string> = { ...Object.fromEntries(columns), ...CHECKED_VALUES[table] };
     await run(`insert into ${nameOf(table)} (${Object.keys(row).join()}) values (${Object.values(row).join()})`);
   };
-  for (const table of MAPPED_TABLES) await insert(table);
+  for (const table of TABLES) await insert(table);
 };
 
 beforeAll(async () => {
@@ -98,7 +101,7 @@ it('has every mapped table in the schema of its module', async () => {
     `select format('%s."%s"', schemaname, tablename) as name from pg_tables`,
     { type: QueryTypes.SELECT },
   );
-  expect(tables.map(({ name }) => name)).toEqual(expect.arrayContaining(MAPPED_TABLES.map(nameOf)));
+  expect(tables.map(({ name }) => name)).toEqual(expect.arrayContaining(TABLES.map(nameOf)));
 });
 
 it('accepts explicit ids, so that the load can keep the old ones', async () => {
@@ -106,9 +109,9 @@ it('accepts explicit ids, so that the load can keep the old ones', async () => {
     `select table_schema as "schema", table_name as "table" from information_schema.columns where is_identity = 'YES'`,
     { type: QueryTypes.SELECT },
   );
-  const mapped = identities.filter(({ table }) => MAPPED_TABLES.includes(table));
+  const mapped = identities.filter(({ table }) => TABLES.includes(table));
   // `agent_setting` and `market_source` have a text key.
-  expect(mapped).toHaveLength(MAPPED_TABLES.length - 2);
+  expect(mapped).toHaveLength(TABLES.length - 2);
   for (const { schema, table } of mapped) {
     const rows = await sequelize.query(`select id from ${schema}."${table}"`, { type: QueryTypes.SELECT });
     expect(rows, table).toEqual([{ id: ID }]);

@@ -41,14 +41,13 @@ export const UNENFORCED_REFERENCES: Readonly<Record<string, readonly string[]>> 
   ],
   order: [
     'checkout_session.order_id',
-    'order_payment_link.order_id',
+    'payment_link.order_id',
     'order_shipment.order_id',
     'order_package_plan.order_id',
     'conversion_event.order_id',
     'admin_alert.order_id',
   ],
-  reservation: ['order_payment_link.reservation_id', 'coupon.reserved_hold_id'],
-  checkout_session: ['order_payment_link.checkout_session_id'],
+  reservation: ['coupon.reserved_hold_id'],
   coupon: ['reservation.coupon_id', 'coupon.template_id', 'voucher_claim.coupon_id'],
   shipment_print_batch: ['order_shipment.print_batch_id'],
   order_package_plan: ['order_shipment.package_plan_id'],
@@ -65,6 +64,11 @@ const WARNINGS: Readonly<Record<string, string>> = {
     select id from "order" delivered where status = 'DELIVERED' and payment_status = 'PAID' and total_vnd > 0
       and not exists (select from order_receipt where order_id = delivered.id)
       and not exists (select from order_prepayment where order_id = delivered.id and kind <> 'refund')`,
+  'Payment links for something that is gone': `
+    select id from payment_link link where not case payable_type
+      when 'reservation' then exists (select from reservation where id = link.payable_id)
+      when 'checkout_session' then exists (select from checkout_session where id = link.payable_id)
+      else exists (select from "order" where id = link.payable_id) end`,
   'Config keys that exist more than once': `
     select config_key from config group by config_key having count(*) > 1`,
 };

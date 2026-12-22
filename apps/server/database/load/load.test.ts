@@ -50,7 +50,7 @@ describe('what the load knows about the old shop', () => {
       .split('\n### ')
       .flatMap((section) =>
         [...section.matchAll(/^\| \w+ +\| (\w+) +\|.*no FK today -> \w+\.(\w+)/gm)].map(
-          ([, column, parent]) => `${section.split('`')[1]!}.${column!} -> ${parent!}`,
+          ([, column, parent]) => `${section.split('`')[3]!.split('.')[1]!}.${column!} -> ${parent!}`,
         ),
       );
     const checked = Object.entries(UNENFORCED_REFERENCES).flatMap(([parent, references]) =>

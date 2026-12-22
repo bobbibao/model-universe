@@ -1,5 +1,5 @@
 import { type Client, escapeIdentifier } from 'pg';
-import { MAPPED_TABLES, newColumnName, schemaOf } from './mapping.js';
+import { MAPPED_TABLES, newColumnName, newTableName, RESHAPED, schemaOf } from './mapping.js';
 
 export type Side = 'source' | 'target';
 /** Every value is read as PostgreSQL's own text: nothing passes through a JavaScript number or date. */
@@ -15,7 +15,8 @@ export interface ICatalogColumn {
 }
 
 interface IColumn {
-  readonly oldName: string;
+  /** The value as SQL over the old table. */
+  readonly source: string;
   readonly newName: string;
   /** Type in the new database. */
   readonly type: string;
@@ -23,6 +24,7 @@ interface IColumn {
 }
 
 export interface ITable {
+  readonly oldName: string;
   readonly name: string;
   readonly schema: string;
   /** `<schema>.<table>` in the new database: how checks, messages and the report name it. */
@@ -31,18 +33,16 @@ export interface ITable {
 }
 
 export const locationOf = (table: ITable, side: Side): string =>
-  `${side === 'source' ? 'public' : table.schema}.${escapeIdentifier(table.name)}`;
+  side === 'source' ? `public.${escapeIdentifier(table.oldName)}` : `${table.schema}.${escapeIdentifier(table.name)}`;
 
 /**
- * A `with` clause that offers the tables of either database under their plain names and new column names, so every
+ * A `with` clause that offers the tables of either database under their new names, without schema, and new column names, so every
  * check is written once and runs on both.
  */
 export function withTables(tables: readonly ITable[], side: Side): string {
   const relations = tables.map((table) => {
-    const columns = table.columns.map(({ oldName, newName, type }) =>
-      side === 'source'
-        ? `${escapeIdentifier(oldName)}::${type} as ${escapeIdentifier(newName)}`
-        : escapeIdentifier(newName),
+    const columns = table.columns.map(({ source, newName, type }) =>
+      side === 'source' ? `(${source})::${type} as ${escapeIdentifier(newName)}` : escapeIdentifier(newName),
     );
     return `${escapeIdentifier(table.name)} as (select ${columns.join(', ')} from ${locationOf(table, side)})`;
   });
@@ -68,23 +68,38 @@ export function matchTables(
   target: readonly ICatalogColumn[],
 ): { tables: ITable[]; problems: string[] } {
   const problems: string[] = [];
-  const tables = MAPPED_TABLES.map((name): ITable => {
-    const schema = schemaOf(name);
-    const table = { name, schema, newName: `${schema}.${name}` };
-    const oldColumns = source.filter((column) => column.schema === 'public' && column.table === name);
+  const tables = MAPPED_TABLES.map((oldName): ITable => {
+    const [name, schema, reshaped] = [newTableName(oldName), schemaOf(oldName), RESHAPED[oldName]];
+    const table = { oldName, name, schema, newName: `${schema}.${name}` };
+    const oldColumns = source.filter((column) => column.schema === 'public' && column.table === oldName);
     const newColumns = target.filter((column) => column.schema === schema && column.table === name);
-    if (!oldColumns.length) problems.push(`The source has no table ${name}.`);
+    if (!oldColumns.length) problems.push(`The source has no table ${oldName}.`);
     if (!newColumns.length) problems.push(`The target has no table ${table.newName}.`);
     if (!oldColumns.length || !newColumns.length) return { ...table, columns: [] };
 
-    const columns = oldColumns.map(({ column, type, kind }): IColumn => {
-      const newName = newColumnName(name, column);
-      const match = newColumns.find((candidate) => candidate.column === newName);
-      if (!match) problems.push(`Column ${name}.${column} is unknown: the target has no ${table.newName}.${newName}.`);
-      else if (match.type !== (kind === 'e' ? 'character varying' : type))
-        problems.push(`Column ${name}.${column} is ${type}, but ${table.newName}.${newName} is ${match.type}.`);
-      return { oldName: column, newName, type: match?.type ?? type, enumType: kind === 'e' ? type : undefined };
+    const typeOf = (newName: string) => newColumns.find(({ column }) => column === newName)?.type;
+    const moved = oldColumns
+      .filter(({ column }) => !reshaped?.replaced.includes(column))
+      .map(({ column, type, kind }): IColumn => {
+        const newName = newColumnName(oldName, column);
+        const newType = typeOf(newName);
+        if (!newType)
+          problems.push(`Column ${oldName}.${column} is unknown: the target has no ${table.newName}.${newName}.`);
+        else if (!holds(newType, kind === 'e' ? 'character varying' : type))
+          problems.push(`Column ${oldName}.${column} is ${type}, but ${table.newName}.${newName} is ${newType}.`);
+        return {
+          source: escapeIdentifier(column),
+          newName,
+          type: newType ?? type,
+          enumType: kind === 'e' ? type : undefined,
+        };
+      });
+    const computed = Object.entries(reshaped?.computed ?? {}).map(([newName, sql]): IColumn => {
+      const type = typeOf(newName);
+      if (!type) problems.push(`The target has no column ${table.newName}.${newName}.`);
+      return { source: sql, newName, type: type ?? 'text', enumType: undefined };
     });
+    const columns = [...moved, ...computed];
     for (const { column } of newColumns)
       if (!columns.some(({ newName }) => newName === column))
         problems.push(`Column ${table.newName}.${column} has no counterpart in the source.`);
@@ -92,3 +107,6 @@ export function matchTables(
   });
   return { tables, problems };
 }
+
+const holds = (newType: string, oldType: string) =>
+  newType === oldType || (newType === 'text' && oldType === 'character varying');

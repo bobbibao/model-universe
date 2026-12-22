@@ -73,7 +73,9 @@ export async function readSequences(client: Client, tables: readonly ITable[], s
     where s.relkind = 'S'`);
   const positions = sequences.flatMap(({ sequence, schema, table: name, column }) => {
     const table = tables.find(
-      (mapped) => mapped.name === name && schema === (side === 'source' ? 'public' : mapped.schema),
+      (mapped) =>
+        name === (side === 'source' ? mapped.oldName : mapped.name) &&
+        schema === (side === 'source' ? 'public' : mapped.schema),
     );
     if (!table) return [];
     const newName = `${table.newName}.${side === 'source' ? newColumnName(name, column) : column}`;

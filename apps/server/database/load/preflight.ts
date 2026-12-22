@@ -1,6 +1,6 @@
 import { type Client, escapeIdentifier } from 'pg';
 import { type ITable, locationOf, matchTables, readColumns, withTables } from './catalog.js';
-import { IGNORED_TABLES, MAPPED_TABLES } from './mapping.js';
+import { IGNORED_TABLES, MAPPED_TABLES, RESHAPED } from './mapping.js';
 
 /** The last of the old shop's migrations this mapping was written for, and how many there are up to it. */
 export const LAST_OLD_MIGRATION = '2026-12-13-70-checkout-breakdown';
@@ -35,7 +35,11 @@ export async function preflight(source: Client, target: Client, pending: readonl
       : ['The source has no SequelizeMeta: it is not a copy of the live shop.']),
     ...problems,
   ]);
-  refuse([...(await filledTables(target, tables)), ...(await refusedValues(source, target, tables))]);
+  refuse([
+    ...(await filledTables(target, tables)),
+    ...(await lostValues(source)),
+    ...(await refusedValues(source, target, tables)),
+  ]);
   return tables;
 }
 
@@ -59,6 +63,19 @@ async function filledTables(target: Client, tables: readonly ITable[]): Promise<
       .map((table) => locationOf(table, 'target'))
       .map(
         (table) => `select 'The target already has rows in ${table}.' as problem where exists (select from ${table})`,
+      )
+      .join(' union all '),
+  );
+  return rows.map(({ problem }) => problem);
+}
+
+async function lostValues(source: Client): Promise<string[]> {
+  const { rows } = await source.query<{ problem: string }>(
+    Object.entries(RESHAPED)
+      .map(
+        ([table, { replaced, keepsEveryValue }]) => `
+          select '${table}: ' || count(*) || ' rows would lose a value of ${replaced.join(' or ')}.' as problem
+          from public.${escapeIdentifier(table)} where (${keepsEveryValue}) is not true having count(*) > 0`,
       )
       .join(' union all '),
   );
