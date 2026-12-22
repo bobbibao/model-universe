@@ -309,6 +309,18 @@ describe('a load that would lose or change something', () => {
       'update order_payment_link set "reservationId" = 1, "checkoutSessionId" = 1 where id = 1',
       'order_payment_link: 1 rows would lose a value',
     ],
+    [
+      'an unknown payment status',
+      `update order_payment_link set status = 'LOST' where id = 1`,
+      'payment_link: 1 rows break the check payment_link_status_check',
+    ],
+    [
+      'bank references that differ only in case',
+      `insert into order_receipt ("orderId", "confirmedByUserId", "amountVnd", "externalReference", reason, "createdAt")
+         select 2, "confirmedByUserId", 1, 'ft-a', reason, "createdAt" from order_receipt;
+       update order_receipt set "externalReference" = 'FT-A' where "orderId" = 1`,
+      'order_receipt_reference_key',
+    ],
     ['a missing parent', 'delete from supplier', 'violates foreign key constraint'],
   ])('stops at %s', async (_, sql, message) => {
     const changedUrl = await createCopyOf(new URL(sourceUrl).pathname.slice(1));
