@@ -1,8 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { envSchema } from '../../src/platform/config/env.schema.js';
-import { loadDatabaseUrl } from '../../src/platform/config/load-database-url.js';
+import { envSchema } from '#platform/config/env.schema.js';
+import { loadDatabaseUrl } from '#platform/config/load-database-url.js';
 import { loadShop } from './load-shop.js';
 import { toMarkdown } from './report.js';
 

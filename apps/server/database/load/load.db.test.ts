@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { Client } from 'pg';
 import { beforeAll, describe, expect, inject, it } from 'vitest';
-import { createDatabase } from '../../test/support/test-environment.js';
+import { createDatabase } from '#test/support/test-environment.js';
 import { loadShop } from './load-shop.js';
 import { MAPPED_TABLES } from './mapping.js';
 import { LAST_OLD_MIGRATION, OLD_MIGRATION_COUNT } from './preflight.js';

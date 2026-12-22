@@ -1,6 +1,6 @@
 import { QueryTypes, Sequelize } from 'sequelize';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createDatabase } from '../test/support/test-environment.js';
+import { createDatabase } from '#test/support/test-environment.js';
 import { up } from './migrations/0050-analytics-views.js';
 
 /** The contract with the agent service, taken from the views of the old shop: names, order and types of the columns. */

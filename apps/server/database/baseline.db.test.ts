@@ -1,6 +1,6 @@
 import { QueryTypes, Sequelize } from 'sequelize';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createDatabase } from '../test/support/test-environment.js';
+import { createDatabase } from '#test/support/test-environment.js';
 import { MAPPED_TABLES, newTableName, schemaOf } from './load/mapping.js';
 
 const LEDGER = 'Commerce ledger entries are append-only';
