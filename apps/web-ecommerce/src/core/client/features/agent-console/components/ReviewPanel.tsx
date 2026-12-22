@@ -136,13 +136,13 @@ const ReviewPanel = ({ review, busy, onDecide }: ReviewPanelProps) => {
   };
 
   return (
-    <section className="rounded-sm border border-warning bg-white p-6 shadow-default dark:bg-boxdark">
+    <section className="rounded-sm border border-warning bg-white p-6 shadow-default max-[640px]:p-4 dark:bg-boxdark">
       <h3 className="mb-4 text-lg font-semibold text-black dark:text-white">Cần bạn quyết định</h3>
       {review.error && <p className="mb-3 rounded bg-danger/10 p-3 text-sm text-danger">{review.error}</p>}
       <fieldset className="mb-4 flex flex-col gap-2">
         <legend className="mb-2 text-sm text-body">Chọn phương án</legend>
         {review.options.map((item) => (
-          <label key={item.option_id} className="flex items-center gap-2">
+          <label key={item.option_id} className="flex items-center gap-2 max-[640px]:min-h-11">
             <input
               type="radio"
               name="option"
@@ -222,14 +222,14 @@ const ReviewPanel = ({ review, busy, onDecide }: ReviewPanelProps) => {
         <button
           disabled={busy}
           onClick={() => request('approve')}
-          className="rounded-md bg-brand px-4 py-2 font-semibold text-brand-ink hover:bg-brand-hover disabled:opacity-60"
+          className="rounded-md bg-brand px-4 py-2 font-semibold max-[640px]:min-h-11 text-brand-ink hover:bg-brand-hover disabled:opacity-60"
         >
           Duyệt phương án đã chọn
         </button>
         <button
           disabled={busy}
           onClick={() => request('reject')}
-          className="rounded-md border border-danger px-4 py-2 font-medium text-danger disabled:opacity-60"
+          className="rounded-md border border-danger px-4 py-2 font-medium max-[640px]:min-h-11 text-danger disabled:opacity-60"
         >
           Từ chối
         </button>
@@ -237,7 +237,7 @@ const ReviewPanel = ({ review, busy, onDecide }: ReviewPanelProps) => {
           <button
             disabled={busy}
             onClick={() => request('respond')}
-            className="rounded-md border border-stroke px-4 py-2 font-medium disabled:opacity-60 dark:border-strokedark"
+            className="rounded-md border border-stroke px-4 py-2 font-medium max-[640px]:min-h-11 disabled:opacity-60 dark:border-strokedark"
           >
             Yêu cầu phân tích thêm
           </button>

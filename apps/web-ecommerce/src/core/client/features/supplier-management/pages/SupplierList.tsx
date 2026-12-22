@@ -125,13 +125,14 @@ const SupplierList = () => {
           <>
             <input
               className={`${inputClassName} !py-2 sm:w-64`}
+              aria-label="Tìm nhà cung cấp"
               placeholder="Tìm theo tên, người liên hệ..."
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
             />
             <select
+              aria-label="Lọc theo trạng thái"
               className={`${inputClassName} !py-2 sm:w-44`}
-              aria-label="Trạng thái"
               value={status}
               onChange={(event) => {
                 setStatus(event.target.value as SupplierListParams['status']);

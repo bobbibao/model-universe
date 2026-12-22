@@ -13,6 +13,7 @@ import { COPILOT_TOOLS, copilotRequest } from '@/shared/server/utils/CopilotTool
 import type { CopilotThread, ToolApprovalRequest, ToolDecision } from '@/shared/types/agent';
 import ActionView from '../components/ActionView';
 import { fieldLabel, formatDateTime, parseFieldValue, showFieldValue } from '../components/agentLabels';
+import { loadCopilotDraft, saveCopilotDraft } from '../utils/copilotDraft';
 
 const MEMORY_TOOLS = ['write_file', 'edit_file'];
 
@@ -100,7 +101,7 @@ const ApprovalCard = ({
                   />
                 </ul>
               ) : MEMORY_TOOLS.includes(action.name) ? (
-                <pre className="whitespace-pre-wrap rounded bg-gray-2 p-2 text-sm dark:bg-meta-4">
+                <pre className="whitespace-pre-wrap rounded bg-gray-2 p-2 text-sm [overflow-wrap:anywhere] dark:bg-meta-4">
                   {t('memoryTitle')} · {t('memoryFile')}: {String(action.args.file_path ?? action.args.path ?? '')}
                   {action.name === 'edit_file' && `${t('memoryBefore')}: ${String(action.args.old_string ?? '')}\n`}
                   {t('memoryAfter')}: {String(action.args.content ?? action.args.new_string ?? '')}
@@ -184,7 +185,13 @@ const Chat = ({
   const t = useTranslations('adminCopilot');
   const messages = useRef<HTMLDivElement>(null),
     input = useRef<HTMLInputElement>(null);
-  const [draft, setDraft] = useState('');
+  const [draft, setDraftState] = useState('');
+  // Restored after mount (not in the initial state) so the server render and the first client render agree.
+  useEffect(() => setDraftState(loadCopilotDraft()), []);
+  const setDraft = useCallback((value: string) => {
+    setDraftState(value);
+    saveCopilotDraft(value);
+  }, []);
   const stream = useStream<{ messages: Message[] }>({
     apiUrl,
     apiKey: null,
@@ -255,7 +262,7 @@ const Chat = ({
           return (
             <div key={message.id ?? i} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
               <div
-                className={`max-w-[80%] rounded-lg px-4 py-2 text-sm ${
+                className={`min-w-0 max-w-[80%] rounded-lg px-4 py-2 text-sm [overflow-wrap:anywhere] ${
                   mine ? 'bg-primary text-white' : 'bg-gray-2 text-black dark:bg-meta-4 dark:text-white'
                 }`}
               >

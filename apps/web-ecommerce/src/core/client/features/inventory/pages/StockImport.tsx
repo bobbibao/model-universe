@@ -99,7 +99,7 @@ const StockImport = () => {
   return (
     <>
       <Breadcrumb pageName="Nhập kho" />
-      <div className="mb-8 rounded-sm border border-stroke bg-white p-6 shadow-default dark:border-strokedark dark:bg-boxdark sm:p-8">
+      <div className="mb-8 rounded-sm border border-stroke bg-white p-6 max-[640px]:p-4 shadow-default dark:border-strokedark dark:bg-boxdark sm:p-8">
         <div className="mb-4">
           <Stepper steps={STEPS} currentStep={step} />
         </div>
@@ -108,9 +108,12 @@ const StockImport = () => {
         {step === 0 && (
           <div className="flex flex-col gap-4">
             {lines.map((line, index) => (
-              <div key={line.key} className="grid grid-cols-1 items-end gap-3 md:grid-cols-12">
-                <div className="md:col-span-6">
-                  <label className={`mb-2 block text-sm font-medium ${index === 0 ? '' : 'md:hidden'}`}>Sản phẩm</label>
+              <div
+                key={line.key}
+                className="grid grid-cols-1 items-end gap-3 max-[767px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px] max-[767px]:border-b max-[767px]:border-stroke max-[767px]:pb-4 md:grid-cols-12 max-[767px]:dark:border-strokedark"
+              >
+                <div className="max-[767px]:col-span-3 md:col-span-6">
+                  <label className={`mb-2 block text-sm font-medium ${index > 0 ? 'md:hidden' : ''}`}>Sản phẩm</label>
                   <ProductPicker
                     value={line.product}
                     excludeIds={lines.flatMap((other) =>
@@ -125,21 +128,21 @@ const StockImport = () => {
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className={`mb-2 block text-sm font-medium ${index === 0 ? '' : 'md:hidden'}`}>Số lượng</label>
+                  <label className={`mb-2 block text-sm font-medium ${index > 0 ? 'md:hidden' : ''}`}>Số lượng</label>
                   <input
+                    aria-label={`Số lượng, dòng ${index + 1}`}
                     className={inputClassName}
                     inputMode="numeric"
-                    aria-label={`Số lượng dòng ${index + 1}`}
                     value={line.quantity}
                     onChange={(event) => updateLine(line.key, { quantity: event.target.value.replace(/\D/g, '') })}
                   />
                 </div>
                 <div className="md:col-span-3">
-                  <label className={`mb-2 block text-sm font-medium ${index === 0 ? '' : 'md:hidden'}`}>Giá nhập (VND)</label>
+                  <label className={`mb-2 block text-sm font-medium ${index > 0 ? 'md:hidden' : ''}`}>Giá nhập (VND)</label>
                   <input
+                    aria-label={`Giá nhập (VND), dòng ${index + 1}`}
                     className={inputClassName}
                     inputMode="numeric"
-                    aria-label={`Giá nhập dòng ${index + 1}`}
                     value={line.importPrice}
                     onChange={(event) => updateLine(line.key, { importPrice: event.target.value.replace(/\D/g, '') })}
                   />
@@ -148,7 +151,7 @@ const StockImport = () => {
                   type="button"
                   disabled={lines.length === 1}
                   onClick={() => setLines(lines.filter((other) => other.key !== line.key))}
-                  className="rounded border border-danger px-3 py-3 text-danger hover:bg-danger hover:text-white disabled:cursor-not-allowed disabled:opacity-40 md:col-span-1"
+                  className="rounded border border-danger px-3 py-3 text-danger max-[767px]:h-11 max-[767px]:px-0 hover:bg-danger hover:text-white disabled:cursor-not-allowed disabled:opacity-40 md:col-span-1"
                   aria-label={`Xoá dòng ${index + 1}`}
                 >
                   ✕

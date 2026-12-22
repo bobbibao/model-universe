@@ -279,7 +279,7 @@ export default function AdminRecommendations() {
                 </label>
                 <input
                   id="rec-default-limit"
-                  type="number"
+                  type="number" inputMode="numeric"
                   min={1}
                   max={12}
                   value={config.defaultLimit}
@@ -295,7 +295,7 @@ export default function AdminRecommendations() {
                 </label>
                 <input
                   id="rec-diversity-cap"
-                  type="number"
+                  type="number" inputMode="numeric"
                   min={1}
                   max={8}
                   value={config.maxPerBrandScale}
