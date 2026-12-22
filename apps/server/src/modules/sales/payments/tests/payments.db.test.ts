@@ -541,6 +541,18 @@ describe('what the customer sees', () => {
 });
 
 describe('the database', () => {
+  it("takes rows of today's shop without a deadline or memo, and money for them still counts", async () => {
+    const id = await bed.orders.add();
+    const code = await openLink(orderRef(id));
+    await bed.sequelize.query(
+      'UPDATE payments.payment_link SET expires_at = NULL, description = NULL WHERE provider_order_code = :code',
+      { replacements: { code } },
+    );
+    await webhook(code, 200_000, newReference());
+    expect(await linkStatus(code)).toBe('PAID');
+    expect(await prepaidVnd(id)).toBe(200_000);
+  });
+
   it.each(['payment_source', 'order_prepayment', 'order_receipt'])('refuses to change or delete %s', async (table) => {
     const id = await bed.orders.add();
     await webhook(await openLink(orderRef(id)), 200_000, newReference());
