@@ -155,7 +155,7 @@ describe('refusals', () => {
   it('an unknown order, and a type nobody registered', async () => {
     await expect(create({ payable: { type: 'order', id: 8 } })).rejects.toMatchObject({ code: 'not_found' });
     const session = { type: 'checkout_session', id: 7 } as const;
-    await expect(create({ payable: session })).rejects.toMatchObject({ code: 'not_found' });
+    await expect(create({ payable: session })).rejects.toMatchObject({ code: 'unavailable' });
   });
 
   it('payOS is not configured', async () => {

@@ -50,7 +50,7 @@ describe('money properties', () => {
         if (prepaymentRefusal(payable, kind, amountVnd)) return;
         const prepaidVnd = payable.prepaidVnd + amountVnd;
         expect(payable.isOpen).toBe(true);
-        expect(kind).toBe(nextPrepaymentKind(payable));
+        expect(kind).toBe(nextPrepaymentKind('order', payable));
         expect(prepaidVnd).toBeLessThanOrEqual(payable.totalVnd);
         expect(isUpfrontPaid({ ...payable, prepaidVnd })).toBe(true);
       }),

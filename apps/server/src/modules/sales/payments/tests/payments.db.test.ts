@@ -1,9 +1,11 @@
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { QueryTypes } from 'sequelize';
-import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { orderIdOfSession } from '../../../../../test/fakes/fake-payable-source.js';
 import { providerTransaction } from '../../../../../test/fakes/fake-payment-gateway.js';
 import { createPaymentsTestbed } from '../../../../../test/fakes/payments-testbed.js';
+import { ConflictError } from '../../../../common/domain/errors/conflict.error.js';
+import { UnavailableError } from '../../../../common/domain/errors/unavailable.error.js';
 import { CancelPaymentLinksCommand } from '../application/commands/cancel-payment-links.command.js';
 import { CreatePaymentLinkCommand } from '../application/commands/create-payment-link.command.js';
 import { ReconcileOpenPaymentLinksCommand } from '../application/commands/reconcile-open-payment-links.command.js';
@@ -20,16 +22,15 @@ const ADMIN = 9;
 let bed: Awaited<ReturnType<typeof createPaymentsTestbed>>;
 let commandBus: CommandBus;
 beforeAll(async () => {
-  bed = await createPaymentsTestbed(inject('databaseUrl'));
-  // Registers the command and query handlers.
-  await bed.module.init();
-  commandBus = bed.module.get(CommandBus);
+  bed = await createPaymentsTestbed();
+  commandBus = bed.app.get(CommandBus);
 });
-afterAll(() => bed.module.close());
-beforeEach(() => {
-  bed.events.committed.length = 0;
+afterAll(() => bed.app.close());
+beforeEach(async () => {
+  await bed.sequelize.query('TRUNCATE outbox.messages');
   bed.gateway.duringCancel = () => Promise.resolve();
   bed.orders.failure = null;
+  bed.sessions.failure = null;
 });
 
 let sequence = Date.now();
@@ -74,7 +75,6 @@ const sources = (code: number) =>
     code,
   );
 const prepaidVnd = async (orderId: number) => (await bed.orders.find(orderId))?.prepaidVnd;
-const published = () => bed.events.committed.map(({ type, payload }) => ({ type, ...(payload as object) }));
 const PROBLEM = 'payments.PaymentProblemDetected.v1';
 const CONFIRMED = 'payments.PaymentConfirmed.v1';
 
@@ -92,7 +92,7 @@ describe('a payment payOS confirms', () => {
       { kind: 'receipt', amount_vnd: 200_000, external_reference: `PAYOS-${reference}` },
     ]);
     expect(await sources(code)).toEqual([{ reference, account_number: '0123456789', verified_by: 'payos_webhook' }]);
-    expect(published()).toEqual([
+    expect(await bed.publishedEvents()).toEqual([
       {
         type: CONFIRMED,
         orderId: id,
@@ -108,7 +108,7 @@ describe('a payment payOS confirms', () => {
 
   it('is ignored when no link of this shop has the code', async () => {
     expect(await webhook(123, 3000, newReference())).toBe(false);
-    expect(published()).toEqual([]);
+    expect(await bed.publishedEvents()).toEqual([]);
   });
 
   it('counts once, however often and however close together payOS repeats it', async () => {
@@ -119,7 +119,7 @@ describe('a payment payOS confirms', () => {
     expect(answers).toEqual(Array(8).fill(true));
     expect(await prepaidVnd(id)).toBe(200_000);
     expect(await ledger(id)).toHaveLength(1);
-    expect(published()).toHaveLength(1);
+    expect(await bed.publishedEvents()).toHaveLength(1);
   });
 
   it('belongs to the order a checkout session becomes', async () => {
@@ -127,7 +127,12 @@ describe('a payment payOS confirms', () => {
     const code = await openLink({ type: 'checkout_session', id });
     await webhook(code, 1_000_000, newReference());
     expect(await ledger(orderIdOfSession(id))).toHaveLength(1);
-    expect(published()).toMatchObject([{ type: CONFIRMED, orderId: orderIdOfSession(id), isSettled: true }]);
+    expect(await select('SELECT order_id FROM payments.payment_link WHERE provider_order_code = :id', code)).toEqual([
+      { order_id: orderIdOfSession(id) },
+    ]);
+    expect(await bed.publishedEvents()).toMatchObject([
+      { type: CONFIRMED, orderId: orderIdOfSession(id), isSettled: true },
+    ]);
   });
 
   it('for a session that is already an order is reported, not lost', async () => {
@@ -143,7 +148,7 @@ describe('a payment payOS confirms', () => {
     await webhook(first, 200_000, newReference());
     await webhook(second, 200_000, newReference());
     expect(await ledger(orderIdOfSession(id))).toHaveLength(1);
-    expect(published()).toMatchObject([
+    expect(await bed.publishedEvents()).toMatchObject([
       { type: CONFIRMED },
       { type: PROBLEM, payable: { type: 'checkout_session', id }, problem: 'not_applicable', unappliedVnd: 200_000 },
     ]);
@@ -176,7 +181,7 @@ describe('two different payments at once', () => {
     await Promise.all([webhook(first, 1_000_000, newReference()), webhook(second, 1_000_000, newReference())]);
     expect(await prepaidVnd(id)).toBe(1_000_000);
     expect(await ledger(id)).toHaveLength(1);
-    expect(published()).toMatchObject([
+    expect(await bed.publishedEvents()).toMatchObject([
       { type: CONFIRMED, isSettled: true },
       { type: PROBLEM, problem: 'not_applicable', unappliedVnd: 1_000_000 },
     ]);
@@ -190,7 +195,7 @@ describe('two different payments at once', () => {
     await webhook(code, 200_000, reference);
     await webhook(code, 200_000, reference);
     expect(await prepaidVnd(id)).toBe(200_000);
-    expect(published()).toMatchObject([
+    expect(await bed.publishedEvents()).toMatchObject([
       { type: CONFIRMED },
       { type: PROBLEM, reason: 'ALREADY_PAID', unappliedVnd: 200_000, externalReference: `PAYOS-${reference}` },
     ]);
@@ -206,7 +211,7 @@ describe('too little, too much, too late', () => {
     await webhook(code, 150_000, first);
     expect(await linkStatus(code)).toBe('UNDERPAID');
     expect(await prepaidVnd(id)).toBe(0);
-    expect(published()).toMatchObject([
+    expect(await bed.publishedEvents()).toMatchObject([
       { type: PROBLEM, problem: 'underpaid', transferredVnd: 150_000, expectedVnd: 200_000, unappliedVnd: 150_000 },
     ]);
 
@@ -220,14 +225,14 @@ describe('too little, too much, too late', () => {
     expect(await sources(code)).toHaveLength(2);
     // The late webhook of the second part is already known.
     await webhook(code, 50_000, second);
-    expect(published()).toHaveLength(2);
+    expect(await bed.publishedEvents()).toHaveLength(2);
   });
 
   it('too much: the order takes its total and the rest is reported', async () => {
     const id = await bed.orders.add();
     await webhook(await openLink(orderRef(id)), 1_300_000, newReference());
     expect(await prepaidVnd(id)).toBe(1_000_000);
-    expect(published()).toMatchObject([
+    expect(await bed.publishedEvents()).toMatchObject([
       { type: CONFIRMED, amountVnd: 1_000_000, isSettled: true },
       { type: PROBLEM, problem: 'overpaid', transferredVnd: 1_300_000, unappliedVnd: 300_000 },
     ]);
@@ -244,27 +249,106 @@ describe('too little, too much, too late', () => {
     await webhook(code, 200_000, newReference());
     expect(await linkStatus(code)).toBe('PAID');
     expect(await ledger(id)).toEqual([]);
-    expect(published()).toMatchObject([{ type: PROBLEM, problem: 'not_applicable', unappliedVnd: 200_000 }]);
+    expect(await bed.publishedEvents()).toMatchObject([
+      { type: PROBLEM, problem: 'not_applicable', unappliedVnd: 200_000 },
+    ]);
+  });
+});
+
+describe('a checkout session', () => {
+  const session = (id: number): IPayableRef => ({ type: 'checkout_session', id });
+
+  it('takes the amount of the QR the customer paid, also after they chose another plan', async () => {
+    const id = await bed.sessions.add({ upfrontDueVnd: 200_000 });
+    const code = await openLink(session(id));
+    await bed.sessions.change(id, { upfrontDueVnd: 1_000_000 });
+    await webhook(code, 200_000, newReference());
+    expect(bed.sessions.received.at(-1)).toMatchObject({ amountVnd: 200_000, agreedUpfrontVnd: 200_000 });
+    expect(await bed.publishedEvents()).toMatchObject([
+      { type: CONFIRMED, orderId: orderIdOfSession(id), amountVnd: 200_000 },
+    ]);
+  });
+
+  it('while an order keeps to what is due now', async () => {
+    const id = await bed.orders.add({ upfrontDueVnd: 200_000 });
+    const code = await openLink(orderRef(id));
+    await bed.orders.change(id, { upfrontDueVnd: 1_000_000 });
+    await webhook(code, 200_000, newReference());
+    expect(await ledger(id)).toEqual([]);
+    expect(await bed.publishedEvents()).toMatchObject([
+      { type: PROBLEM, reason: 'PREPAYMENT_AMOUNT', unappliedVnd: 200_000 },
+    ]);
+  });
+
+  it('is paid once: a second QR is money to give back, also when the session still looks open', async () => {
+    const id = await bed.sessions.add();
+    const first = await openLink(session(id));
+    await bed.sessions.change(id, { upfrontDueVnd: 300_000 });
+    const second = await openLink(session(id));
+    await webhook(first, 200_000, newReference());
+    await bed.sessions.change(id, { isOpen: true });
+    await webhook(second, 300_000, newReference());
+    expect(await linkStatus(second)).toBe('PAID');
+    expect(await ledger(orderIdOfSession(id))).toHaveLength(1);
+    expect(await bed.publishedEvents()).toMatchObject([
+      { type: CONFIRMED, amountVnd: 200_000 },
+      { type: PROBLEM, problem: 'not_applicable', transferredVnd: 300_000, unappliedVnd: 300_000 },
+    ]);
+  });
+
+  it('whose order cannot be created: the payment is kept and reported once', async () => {
+    const id = await bed.sessions.add();
+    const code = await openLink(session(id));
+    const reference = newReference();
+    bed.sessions.failure = new ConflictError('The model is sold out.', { reason: 'OUT_OF_STOCK' });
+
+    expect(await webhook(code, 200_000, reference)).toBe(true);
+    expect(await webhook(code, 200_000, reference)).toBe(true);
+
+    expect(await bed.sessions.find(id)).toMatchObject({ prepaidVnd: 0, isOpen: true });
+    expect(await ledger(orderIdOfSession(id))).toEqual([]);
+    expect(await sources(code)).toHaveLength(1);
+    const [link] = await select(
+      'SELECT status, external_reference, order_id FROM payments.payment_link WHERE provider_order_code = :id',
+      code,
+    );
+    expect(link).toEqual({ status: 'PAID', external_reference: `PAYOS-${reference}`, order_id: null });
+    expect(await bed.publishedEvents()).toEqual([
+      {
+        type: PROBLEM,
+        payable: session(id),
+        problem: 'not_applicable',
+        transferredVnd: 200_000,
+        expectedVnd: 200_000,
+        unappliedVnd: 200_000,
+        externalReference: `PAYOS-${reference}`,
+        reason: 'OUT_OF_STOCK',
+      },
+    ]);
   });
 });
 
 describe('a failure in the middle', () => {
-  it('leaves nothing behind, and the next webhook records the payment', async () => {
+  it.each([
+    new Error('connection lost'),
+    new UnavailableError('connection lost'),
+    new ConflictError('connection lost', { isRetryable: true }),
+  ])('leaves nothing behind, and the next webhook records the payment (%s)', async (failure) => {
     const id = await bed.orders.add();
     const code = await openLink(orderRef(id));
     const reference = newReference();
-    bed.orders.failure = new Error('connection lost');
+    bed.orders.failure = failure;
     await expect(webhook(code, 200_000, reference)).rejects.toThrow('connection lost');
     expect(await prepaidVnd(id)).toBe(0);
     expect(await linkStatus(code)).toBe('PENDING');
     expect(await ledger(id)).toEqual([]);
     expect(await sources(code)).toEqual([]);
-    expect(published()).toEqual([]);
+    expect(await bed.publishedEvents()).toEqual([]);
 
     bed.orders.failure = null;
     await webhook(code, 200_000, reference);
     expect(await prepaidVnd(id)).toBe(200_000);
-    expect(published()).toHaveLength(1);
+    expect(await bed.publishedEvents()).toHaveLength(1);
   });
 });
 
@@ -274,7 +358,7 @@ describe('transfers staff verify', () => {
     await staffTransfer(id, 'receipt', 200_000, newReference());
     await staffTransfer(id, 'topup', 800_000, newReference());
     expect(await prepaidVnd(id)).toBe(1_000_000);
-    expect(published()).toMatchObject([
+    expect(await bed.publishedEvents()).toMatchObject([
       { type: CONFIRMED, kind: 'receipt', verifiedBy: 'staff', isSettled: false },
       { type: CONFIRMED, kind: 'topup', receivedVnd: 1_000_000, isSettled: true },
     ]);
@@ -286,7 +370,7 @@ describe('transfers staff verify', () => {
     const reference = newReference();
     await Promise.all(Array.from({ length: 4 }, () => staffTransfer(id, 'receipt', 200_000, reference)));
     expect(await ledger(id)).toHaveLength(1);
-    expect(published()).toHaveLength(1);
+    expect(await bed.publishedEvents()).toHaveLength(1);
 
     const reused = { code: 'conflict', reason: 'PAYMENT_REFERENCE_REUSED' };
     await expect(staffTransfer(id, 'receipt', 300_000, reference)).rejects.toMatchObject(reused);
@@ -317,7 +401,7 @@ describe('transfers staff verify', () => {
       expect(await ledger(id)).toHaveLength(1);
       expect(await linkStatus(code)).toBe('PAID');
     }
-    expect(published()).toHaveLength(10);
+    expect(await bed.publishedEvents()).toHaveLength(10);
   });
 });
 
@@ -329,7 +413,7 @@ describe('cash on delivery', () => {
     await collect(id, 800_000, reference);
     await collect(id, 800_000, reference);
     await expect(collect(id, 800_000, newReference())).rejects.toMatchObject({ code: 'conflict' });
-    expect(published()).toMatchObject([
+    expect(await bed.publishedEvents()).toMatchObject([
       { type: CONFIRMED, kind: 'collection', amountVnd: 800_000, receivedVnd: 1_000_000, isSettled: true },
     ]);
   });
@@ -364,7 +448,7 @@ describe('links nobody pays any more', () => {
       calls++;
       return Promise.reject(new Error('down'));
     };
-    const handler = bed.module.get(CancelPaymentLinksOnOrderCancelledHandler);
+    const handler = bed.app.get(CancelPaymentLinksOnOrderCancelledHandler);
     const event = {
       id: `event-${id}`,
       type: 'orders.OrderCancelled.v1',
@@ -430,7 +514,7 @@ describe('the minute job', () => {
 
 describe('what the customer sees', () => {
   const status = (id: number, userId?: number) =>
-    bed.module.get(QueryBus).execute(new GetPaymentStatusQuery(orderRef(id), userId));
+    bed.app.get(QueryBus).execute(new GetPaymentStatusQuery(orderRef(id), userId));
 
   it('the open QR until the money arrives', async () => {
     const id = await bed.orders.add();

@@ -14,7 +14,7 @@ export interface IPaymentLinkView {
 }
 
 /** `null` while the provider has not created the link. */
-export const toPaymentLinkView = ({ props }: PaymentLink): IPaymentLinkView | null => {
+export const toPaymentLinkView = ({ props, description }: PaymentLink): IPaymentLinkView | null => {
   if (!props.details) return null;
   const { checkoutUrl, qrCode, bankBin, accountNumber, accountName } = props.details;
   return {
@@ -26,6 +26,6 @@ export const toPaymentLinkView = ({ props }: PaymentLink): IPaymentLinkView | nu
     bankBin,
     accountNumber,
     accountName,
-    description: props.description,
+    description,
   };
 };

@@ -8,7 +8,6 @@ const newLink = () =>
     payable: { type: 'order', id: 7 },
     providerOrderCode: 17_000_000_000_001,
     amountVnd: 200_000,
-    description: 'MU7',
     expiresAt: new Date(),
   });
 const details = {

@@ -8,7 +8,7 @@ import {
 import { ConflictError } from '../../../../../common/domain/errors/conflict.error.js';
 import { UnavailableError } from '../../../../../common/domain/errors/unavailable.error.js';
 import type { IBuyer, IPayableSnapshot } from '../../domain/payable-snapshot.interface.js';
-import { maxPaymentAttempts, paymentLabel, paymentMemo, returnPath } from '../../domain/payable.js';
+import { maxPaymentAttempts, paymentLabel, returnPath } from '../../domain/payable.js';
 import { type IPaymentLinkDetails, PaymentLink } from '../../domain/payment-link.js';
 import { generateProviderOrderCode } from '../../domain/provider-order-code.js';
 import { isUpfrontPaid } from '../../domain/receipt.policy.js';
@@ -60,7 +60,6 @@ export class CreatePaymentLinkHandler implements ICommandHandler<CreatePaymentLi
       payable,
       providerOrderCode: generateProviderOrderCode(id),
       amountVnd,
-      description: paymentMemo(payable),
       expiresAt: new Date(Math.min(now + this.options.linkMinutes * MINUTE_MS, paymentDueAt.getTime())),
     });
     await this.links.add(link, transaction);
@@ -103,7 +102,7 @@ export class CreatePaymentLinkHandler implements ICommandHandler<CreatePaymentLi
   }
 
   private async createAtProvider(
-    { props }: PaymentLink,
+    { props, description }: PaymentLink,
     buyer: IBuyer,
     { payable, locale }: CreatePaymentLinkCommand,
   ): Promise<IPaymentLinkDetails> {
@@ -112,7 +111,7 @@ export class CreatePaymentLinkHandler implements ICommandHandler<CreatePaymentLi
       const result = await this.gateway.createLink({
         providerOrderCode,
         amountVnd: props.amountVnd,
-        description: props.description,
+        description,
         itemName: paymentLabel(payable),
         expiresAt: props.expiresAt,
         returnUrl: this.options.shopPublicUrl + returnPath(payable, locale, 'return'),

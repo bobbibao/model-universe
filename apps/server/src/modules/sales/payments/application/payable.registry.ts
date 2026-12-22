@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { ITransaction } from '../../../../common/application/unit-of-work.interface.js';
 import { NotFoundError } from '../../../../common/domain/errors/not-found.error.js';
+import { UnavailableError } from '../../../../common/domain/errors/unavailable.error.js';
 import type { IPayableSnapshot } from '../domain/payable-snapshot.interface.js';
 import type { IPayableRef, PayableType } from '../domain/payable.js';
 import type { IPayableSource } from './ports/payable-source.interface.js';
@@ -16,7 +17,7 @@ export class PayableRegistry {
 
   source(type: PayableType): IPayableSource {
     const source = this.sources.get(type);
-    if (!source) throw new NotFoundError(`No module sells anything of type ${type}.`);
+    if (!source) throw new UnavailableError(`No module offers payables of type ${type}.`);
     return source;
   }
 

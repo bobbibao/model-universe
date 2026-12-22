@@ -30,6 +30,7 @@ export const orderIdOfSession = (sessionId: number): number => 1_000_000 + sessi
 export class FakePayableSource implements IPayableSource {
   /** Set it to make `applyReceipt` fail after it wrote its change. */
   failure: Error | null = null;
+  readonly received: IAppliedReceipt[] = [];
 
   constructor(
     readonly type: PayableType,
@@ -93,6 +94,7 @@ export class FakePayableSource implements IPayableSource {
         : { prepaidVnd: receipt.receivedVnd, ...(isSession && { isOpen: false }) };
     await this.change(id, facts, toSequelizeTransaction(transaction));
     if (this.failure) throw this.failure;
+    this.received.push(receipt);
     return isSession ? orderIdOfSession(id) : id;
   }
 }

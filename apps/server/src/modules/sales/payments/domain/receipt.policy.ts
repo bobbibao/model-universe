@@ -1,6 +1,7 @@
 import { ConflictError } from '../../../../common/domain/errors/conflict.error.js';
 import type { ReceiptKind } from './ledger-entry.js';
 import type { IPayableSnapshot } from './payable-snapshot.interface.js';
+import type { PayableType } from './payable.js';
 
 export type PrepaymentKind = Exclude<ReceiptKind, 'collection'>;
 type Amounts = Pick<IPayableSnapshot, 'totalVnd' | 'prepaidVnd' | 'upfrontDueVnd'>;
@@ -8,8 +9,12 @@ type Amounts = Pick<IPayableSnapshot, 'totalVnd' | 'prepaidVnd' | 'upfrontDueVnd
 export const isUpfrontPaid = ({ prepaidVnd, upfrontDueVnd }: Amounts): boolean =>
   prepaidVnd > 0 && prepaidVnd >= upfrontDueVnd;
 
-/** The first verified transfer is the receipt; any later one is a top-up. */
-export const nextPrepaymentKind = ({ prepaidVnd }: Amounts): PrepaymentKind => (prepaidVnd > 0 ? 'topup' : 'receipt');
+/**
+ * The first verified transfer is the receipt; any later one is a top-up. A checkout session is paid once: money from a
+ * second QR is refused as a second receipt and goes back to the customer.
+ */
+export const nextPrepaymentKind = (type: PayableType, { prepaidVnd }: Amounts): PrepaymentKind =>
+  type === 'order' && prepaidVnd > 0 ? 'topup' : 'receipt';
 
 /** What the payable can still take, and the customer's money above it that must go back. */
 export const splitTransfer = ({ totalVnd, prepaidVnd }: Amounts, transferredVnd: number) => {

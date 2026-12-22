@@ -22,13 +22,17 @@ export class ReceiptRecorder {
     @Inject(EVENT_PUBLISHER) private readonly events: IEventPublisher,
   ) {}
 
-  async record(accepted: IAcceptedReceipt, transaction: ITransaction): Promise<void> {
+  /** Answers with the order the money belongs to. */
+  async record(accepted: IAcceptedReceipt, transaction: ITransaction): Promise<number> {
     const { payable, snapshot, verifiedBy, ...entry } = accepted;
     const { kind, amountVnd, externalReference } = entry;
     const receivedVnd = snapshot.prepaidVnd + amountVnd;
     const receipt = { kind, amountVnd, receivedVnd, isSettled: receivedVnd === snapshot.totalVnd, externalReference };
-    const orderId = await this.payables.source(payable.type).applyReceipt(payable.id, receipt, transaction);
+    const orderId = await this.payables
+      .source(payable.type)
+      .applyReceipt(payable.id, { ...receipt, agreedUpfrontVnd: snapshot.upfrontDueVnd }, transaction);
     await this.ledger.add({ ...entry, orderId }, transaction);
     await this.events.publish([paymentConfirmedEvent.of({ orderId, ...receipt, verifiedBy })], { transaction });
+    return orderId;
   }
 }
