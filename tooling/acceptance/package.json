@@ -11,7 +11,8 @@
     "test": "vitest run",
     "record": "node src/recording/record.ts && prettier --write recordings",
     "compare": "node src/recording/compare.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "seo": "node src/seo/compare-seo.ts"
   },
   "devDependencies": {
     "@mu/eslint-config": "workspace:*",
