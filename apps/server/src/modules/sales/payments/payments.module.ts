@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { CqrsModule } from '@nestjs/cqrs';
 import { SequelizeModule } from '@nestjs/sequelize';
 import type { Env } from '../../../platform/config/env.schema.js';
 import { CancelPaymentLinksHandler } from './application/commands/cancel-payment-links.handler.js';
@@ -34,6 +35,7 @@ import { PayosWebhookController } from './presentation/payos-webhook.controller.
 
 @Module({
   imports: [
+    CqrsModule,
     SequelizeModule.forFeature([PaymentLinkModel, PaymentSourceModel, OrderPrepaymentModel, OrderReceiptModel]),
   ],
   controllers: [PayosWebhookController, OrderPaymentController, AdminOrderPaymentController],
