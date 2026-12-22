@@ -4,7 +4,7 @@
   ("Run now"), resume `improvement` reviews and chat with `assistant`.
 - `system` (the agent itself: the loopback client inside `monitor`, `sync-crons`, Claude Code's MCP entry) creates
   threads and runs on `monitor`, `improvement`, `collect` and `assistant` (the daily briefing), manages crons, and
-  writes the Store.
+  writes the Store. The shop's worker runs `customer_memory` with it.
 - Everything else is denied.
 Customers run only the read-only customer assistant and can read/delete only threads tagged with their signed
 identity. The read permission is also required by the runtime to join a stateless run's response stream.
@@ -32,7 +32,7 @@ auth = Auth()
 
 SHOP_IDENTITY = "shop"
 ADMIN_ROLES = frozenset({"staff", "manager", "owner"})
-SYSTEM_GRAPHS = frozenset({"monitor", "improvement", "collect", "assistant", "marketing_copy"})
+SYSTEM_GRAPHS = frozenset({"monitor", "improvement", "collect", "assistant", "marketing_copy", "customer_memory"})
 ADMIN_GRAPHS = frozenset({"monitor", "improvement", "assistant", "marketing_copy"})
 CUSTOMER_GRAPHS = frozenset({"customer_assistant"})
 # The Agent Server names a graph's default assistant uuid5(NAMESPACE_GRAPH, graph id) (langgraph_api.graph).

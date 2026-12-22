@@ -23,7 +23,15 @@ def graph_paths(name: str) -> dict[str, str]:
 
 def test_every_runtime_serves_the_same_graphs_with_the_same_auth() -> None:
     reference = graph_paths("langgraph.json")
-    assert set(reference) == {"customer_assistant", "marketing_copy", "improvement", "monitor", "collect", "assistant"}
+    assert set(reference) == {
+        "customer_assistant",
+        "customer_memory",
+        "marketing_copy",
+        "improvement",
+        "monitor",
+        "collect",
+        "assistant",
+    }
     for name in ("aegra.json", "aegra.hosted.json"):
         assert graph_paths(name) == reference, name
         assert manifest(name)["auth"] == manifest("langgraph.json")["auth"], name

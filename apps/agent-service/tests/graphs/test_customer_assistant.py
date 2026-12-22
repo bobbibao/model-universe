@@ -127,7 +127,7 @@ async def test_customer_role_cannot_access_shop_threads_store_or_admin_graphs() 
     assert not await _authorize(customer_auth.search_assistants, ctx, {})
     with pytest.raises(Auth.exceptions.HTTPException):
         await _authorize(customer_auth.use_store, ctx, {})
-    for graph in ["assistant", "monitor", "improvement", "collect", "marketing_copy"]:
+    for graph in ["assistant", "monitor", "improvement", "collect", "marketing_copy", "customer_memory"]:
         with pytest.raises(Auth.exceptions.HTTPException):
             await _authorize(customer_auth.create_run, ctx, {"assistant_id": graph})
     request: dict[str, Any] = {"assistant_id": "customer_assistant", "metadata": {"customer_owner": "shop"}}

@@ -8,16 +8,18 @@ from __future__ import annotations
 
 import asyncio
 import json
+from datetime import UTC, datetime
 from typing import Any
 
 from langchain_core.messages import HumanMessage, SystemMessage
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from shop_agent import llm
 from shop_agent.agents.shopping import code_answers
 from shop_agent.agents.shopping.decisions import Decision, FinalDecision, FinalReadDecision, ReadDecision
-from shop_agent.agents.shopping.prompts import FULL_PROMPT, INFO_PROMPT
+from shop_agent.agents.shopping.prompts import FULL_PROMPT, INFO_PROMPT, PROFILE_PROMPT
 from shop_agent.agents.shopping.routing import INFO_INTENTS, accepted_route, chat_tier, shortcut
+from shop_agent.domain.customer.memory import CustomerProfile, profile_block
 from shop_agent.domain.customer.settings import AssistantSettings, assistant_settings
 from shop_agent.domain.model_calls import Tier
 from shop_agent.logging import get_logger
@@ -25,8 +27,8 @@ from shop_agent.logging import get_logger
 logger = get_logger(__name__)
 
 TIER_ROLES = {Tier.FAST: llm.ModelRole.SHOPPER, Tier.LARGE: llm.ModelRole.ADVISOR}
-# What the server sends for the agent's own use; the model never sees it.
-CONTROL_FIELDS = {"settings"}
+# What the server sends for the agent's own use. The model never sees it: the profile reaches it as a filtered block.
+CONTROL_FIELDS = {"settings", "profile", "customerProfile"}
 
 
 def _usage(raw: object) -> dict[str, int]:
@@ -37,6 +39,17 @@ def _usage(raw: object) -> dict[str, int]:
         "output": int(usage.get("output_tokens") or 0),
         "cached": int(details.get("cache_read") or 0),
     }
+
+
+def _profile_block(request: dict[str, Any], settings: AssistantSettings) -> str:
+    if not request.get("loggedIn") or not request.get("profile"):
+        return ""
+    try:
+        profile = CustomerProfile.model_validate(request["profile"])
+    except ValidationError:
+        logger.warning("customer profile is invalid, answering without it")
+        return ""
+    return profile_block(profile, settings.memory, datetime.now(UTC))
 
 
 def _schema(info_only: bool, reads_allowed: bool) -> type[BaseModel]:
@@ -80,6 +93,7 @@ async def plan(request: dict[str, Any], route: dict[str, Any] | None = None) -> 
     settings, valid = assistant_settings(request)
     if not valid:
         logger.warning("assistant settings are invalid, using the defaults")
+    profile = _profile_block(request, settings)
     request = {key: value for key, value in request.items() if key not in CONTROL_FIELDS}
     if len(json.dumps(request, ensure_ascii=False)) > 100000:
         raise ValueError("Customer context is too large")
@@ -94,8 +108,12 @@ async def plan(request: dict[str, Any], route: dict[str, Any] | None = None) -> 
         return {**quick, **routed, "tier": Tier.DECISION.value}
 
     info_only = accepted_route(request) in INFO_INTENTS
+    prompt = INFO_PROMPT if info_only else FULL_PROMPT
+    if profile:
+        request["customerProfile"] = profile
+        prompt += PROFILE_PROMPT
     messages = [
-        SystemMessage(INFO_PROMPT if info_only else FULL_PROMPT),
+        SystemMessage(prompt),
         HumanMessage(json.dumps(request, ensure_ascii=False)),
     ]
     tier, parsed, raw = await _answer(
