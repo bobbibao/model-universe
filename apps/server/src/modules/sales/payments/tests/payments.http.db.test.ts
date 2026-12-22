@@ -16,6 +16,7 @@ beforeAll(async () => {
 });
 afterAll(() => bed.app.close());
 const http = () => request(bed.app.getHttpServer());
+const call = (method: 'get' | 'post', url: string) => (method === 'get' ? http().get(url) : http().post(url).send({}));
 
 let sequence = 0;
 const recordMoney = (path: string, body: object, headers: object = { 'Idempotency-Key': `key-${sequence++}` }) =>
@@ -84,11 +85,7 @@ describe('access', () => {
 
   it.each(customerRoutes)('%s /orders/:id/%s is for the owner only', async (method, path) => {
     const id = await bed.orders.add();
-    const send = (headers: Record<string, string>) =>
-      http()
-        [method](`/api/v1/orders/${id}/${path}`)
-        .set(headers)
-        .send(method === 'post' ? {} : undefined);
+    const send = (headers: Record<string, string>) => call(method, `/api/v1/orders/${id}/${path}`).set(headers);
     expect((await send({})).status).toBe(401);
     expect((await send(stranger)).status).toBe(404);
     expect((await send(customer)).status).toBe(200);
@@ -97,9 +94,7 @@ describe('access', () => {
   it.each(adminRoutes)('%s /admin/orders/:id/%s is closed to customers', async (method, path) => {
     const id = await bed.orders.add();
     const send = (headers: Record<string, string>) =>
-      http()
-        [method](`/api/v1/admin/orders/${id}/${path}`)
-        .set({ 'Idempotency-Key': 'access', ...headers });
+      call(method, `/api/v1/admin/orders/${id}/${path}`).set({ 'Idempotency-Key': 'access', ...headers });
     expect((await send({})).status).toBe(401);
     expect((await send(customer)).status).toBe(403);
     // Staff see payments but never handle money.
