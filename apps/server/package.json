@@ -9,6 +9,7 @@
     "start:worker": "node dist/src/worker.js",
     "contracts": "tsc -p tsconfig.build.json && DATABASE_URL=postgres://unused REDIS_URL=redis://unused SHOP_PUBLIC_URL=https://unused.example node dist/src/openapi.js",
     "migrate": "node dist/database/migrate.js",
+    "load": "node dist/database/load/load.js",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit",
