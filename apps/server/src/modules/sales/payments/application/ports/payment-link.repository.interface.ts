@@ -1,6 +1,6 @@
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { IPayableRef } from '../../domain/payable.js';
-import type { PaymentLink, PaymentLinkStatus } from '../../domain/payment-link.js';
+import type { PaymentLink, PaymentLinkStatus } from '../../domain/payment-link.entity.js';
 
 export interface IPaymentLinkRepository {
   nextId(transaction: ITransaction): Promise<number>;

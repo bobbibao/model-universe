@@ -20,6 +20,7 @@ minimumReleaseAgeStrict: true
 allowBuilds:
   '@scarf/scarf': false
   cpu-features: false
+  esbuild: true # its binary is a dependency already; Vite and Storybook do not start without this step
   msgpackr-extract: false
   protobufjs: false
   ssh2: false

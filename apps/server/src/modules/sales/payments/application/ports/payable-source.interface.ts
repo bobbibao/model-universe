@@ -1,7 +1,6 @@
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { ReceiptKind } from '../../domain/ledger-entry.js';
-import type { IPayableSnapshot } from '../../domain/payable-snapshot.interface.js';
-import type { PayableType } from '../../domain/payable.js';
+import type { IPayableSnapshot, PayableType } from '../../domain/payable.js';
 
 export interface IAppliedReceipt {
   readonly kind: ReceiptKind;

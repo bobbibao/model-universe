@@ -4,11 +4,14 @@ import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type { IProviderPayment, IProviderTransaction } from '../../application/ports/payment-gateway.interface.js';
-import type { INewLedgerEntry, IPaymentLedger } from '../../application/ports/payment-ledger.interface.js';
+import type {
+  INewLedgerEntry,
+  IPaidRecord,
+  IPaymentLedger,
+  IPaymentSource,
+} from '../../application/ports/payment-ledger.interface.js';
 import { equivalentReferences } from '../../domain/external-reference.js';
 import type { IRecordedTransfer } from '../../domain/ledger-entry.js';
-import type { SourceRefundPurpose } from '../../domain/refund.js';
-import type { IPaymentSource } from '../../domain/source-account.js';
 import { OrderPrepaymentModel } from './order-prepayment.model.js';
 import { OrderReceiptModel } from './order-receipt.model.js';
 import { PaymentLinkModel } from './payment-link.model.js';
@@ -75,15 +78,10 @@ export class SequelizePaymentLedger implements IPaymentLedger {
     return added;
   }
 
-  async listSources(
-    purpose: SourceRefundPurpose,
-    entityId: number,
-    transaction: ITransaction,
-  ): Promise<IPaymentSource[]> {
+  async listSources({ type, id }: IPaidRecord, transaction: ITransaction): Promise<IPaymentSource[]> {
     const inTransaction = toSequelizeTransaction(transaction);
     const links = await PaymentLinkModel.findAll({
-      where:
-        purpose === 'purchase_refund' ? { orderId: entityId } : { payableType: 'reservation', payableId: entityId },
+      where: type === 'order' ? { orderId: id } : { payableType: type, payableId: id },
       attributes: ['id'],
       transaction: inTransaction,
     });

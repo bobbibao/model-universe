@@ -1,13 +1,22 @@
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { ILedgerEntry, IRecordedTransfer } from '../../domain/ledger-entry.js';
-import type { SourceRefundPurpose } from '../../domain/refund.js';
-import type { IPaymentSource } from '../../domain/source-account.js';
 import type { IProviderPayment, IProviderTransaction } from './payment-gateway.interface.js';
 
 export interface INewLedgerEntry extends ILedgerEntry {
   /** Who verified the money; for payOS, the customer who paid. */
   readonly actorUserId: number | null;
   readonly reason: string;
+}
+
+/** What a payment was for: an order, also when a checkout session became it, or a hold. */
+export interface IPaidRecord {
+  readonly type: 'order' | 'reservation';
+  readonly id: number;
+}
+
+/** One payment as payOS confirmed it, with the account that paid. */
+export interface IPaymentSource extends Omit<IProviderTransaction, 'reference'> {
+  readonly id: number;
 }
 
 /** Append-only: the database refuses to change or delete an entry. */
@@ -26,7 +35,7 @@ export interface IPaymentLedger {
     transaction: ITransaction,
   ): Promise<IProviderTransaction[]>;
   /** Every payment payOS confirmed for this record, the oldest first. */
-  listSources(purpose: SourceRefundPurpose, entityId: number, transaction: ITransaction): Promise<IPaymentSource[]>;
+  listSources(record: IPaidRecord, transaction: ITransaction): Promise<IPaymentSource[]>;
 }
 
 export const PAYMENT_LEDGER = Symbol('PAYMENT_LEDGER');

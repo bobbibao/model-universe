@@ -5,7 +5,7 @@ import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/appli
 import { type PaymentProblemDetectedPayload, paymentProblemDetectedEvent } from '#events/payments.events.js';
 import { DomainError } from '#common/domain/domain.error.js';
 import { providerReference } from '../../../domain/external-reference.js';
-import type { PaymentLink } from '../../../domain/payment-link.js';
+import type { PaymentLink } from '../../../domain/payment-link.entity.js';
 import { nextPrepaymentKind, prepaymentRefusal, splitTransfer } from '../../../domain/receipt.policy.js';
 import { PayableRegistry } from '../../services/payable.registry.js';
 import type { IProviderPayment, IProviderTransaction } from '../../ports/payment-gateway.interface.js';

@@ -15,6 +15,11 @@
       "dependsOn": ["^build"],
       "env": ["CI"]
     },
+    "@mu/acceptance#test": {
+      "dependsOn": ["^build"],
+      "env": ["CI"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/web-ecommerce/src/**"]
+    },
     "test:db": {
       "dependsOn": ["^build"],
       "cache": false,

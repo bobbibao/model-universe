@@ -6,7 +6,7 @@ import { nextId } from '#database/next-id.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type { IPaymentLinkRepository } from '../../application/ports/payment-link.repository.interface.js';
 import type { IPayableRef } from '../../domain/payable.js';
-import { OPEN_LINK_STATUSES, PaymentLink, type PaymentLinkStatus } from '../../domain/payment-link.js';
+import { OPEN_LINK_STATUSES, PaymentLink, type PaymentLinkStatus } from '../../domain/payment-link.entity.js';
 import { PaymentLinkModel } from './payment-link.model.js';
 
 const toRow = ({ props, description }: PaymentLink) => {

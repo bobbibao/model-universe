@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
-import { CLOSED_LINK_STATUSES, type PaymentLink } from '../../domain/payment-link.js';
+import { CLOSED_LINK_STATUSES, type PaymentLink } from '../../domain/payment-link.entity.js';
 import { RecordProviderPaymentCommand } from '../commands/record-provider-payment/record-provider-payment.command.js';
 import { PaymentLinkUpdater } from './payment-link.updater.js';
 import { type IPaymentGateway, PAYMENT_GATEWAY } from '../ports/payment-gateway.interface.js';

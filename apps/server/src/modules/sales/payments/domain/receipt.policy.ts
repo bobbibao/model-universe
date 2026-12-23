@@ -1,7 +1,6 @@
 import { ConflictError } from '#common/domain/errors.js';
 import type { ReceiptKind } from './ledger-entry.js';
-import type { IPayableSnapshot } from './payable-snapshot.interface.js';
-import type { PayableType } from './payable.js';
+import type { IPayableSnapshot, PayableType } from './payable.js';
 
 export type PrepaymentKind = Exclude<ReceiptKind, 'collection'>;
 type Amounts = Pick<IPayableSnapshot, 'totalVnd' | 'prepaidVnd' | 'upfrontDueVnd'>;

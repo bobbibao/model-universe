@@ -3,8 +3,7 @@ import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/event
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { paymentConfirmedEvent } from '#events/payments.events.js';
 import type { ReceiptKind } from '../../domain/ledger-entry.js';
-import type { IPayableSnapshot } from '../../domain/payable-snapshot.interface.js';
-import type { IPayableRef } from '../../domain/payable.js';
+import type { IPayableRef, IPayableSnapshot } from '../../domain/payable.js';
 import { PayableRegistry } from './payable.registry.js';
 import { type INewLedgerEntry, type IPaymentLedger, PAYMENT_LEDGER } from '../ports/payment-ledger.interface.js';
 

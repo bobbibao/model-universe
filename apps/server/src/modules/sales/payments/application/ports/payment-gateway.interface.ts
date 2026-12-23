@@ -1,5 +1,5 @@
-import type { IBuyer } from '../../domain/payable-snapshot.interface.js';
-import type { IPaymentLinkDetails, PaymentLinkStatus } from '../../domain/payment-link.js';
+import type { IBuyer } from '../../domain/payable.js';
+import type { IPaymentLinkDetails, PaymentLinkStatus } from '../../domain/payment-link.entity.js';
 
 export interface ICreateLinkRequest {
   readonly providerOrderCode: number;
