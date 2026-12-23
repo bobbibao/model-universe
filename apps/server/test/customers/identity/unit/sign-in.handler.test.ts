@@ -34,6 +34,8 @@ const setUp = (credentials: ICredentials | null = { account, passwordHash: 'hash
     changePassword: vi.fn(),
     resetPassword: vi.fn(),
     hasAdmin: vi.fn(),
+    lockById: vi.fn(),
+    save: vi.fn(),
     endSessions: vi.fn(),
   };
   const sessions = {

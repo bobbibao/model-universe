@@ -9,18 +9,20 @@ import { idSchema } from '#platform/http/request.schema.js';
 import { ResetSecondFactorCommand } from '../../application/commands/reset-second-factor/reset-second-factor.command.js';
 
 @ApiTags('identity')
-@Controller({ path: 'admin/users/:id/second-factor', version: '1' })
+@Controller({ path: 'admin/users/:userId/second-factor', version: '1' })
 export class AdminSecondFactorController {
   constructor(private readonly commandBus: CommandBus) {}
 
-  @RequirePermission('accounts:manage')
+  @RequirePermission('accounts:reset-second-factor')
   @Delete()
   @HttpCode(204)
   @ApiOperation({ summary: 'Owner only: remove a lost authenticator app and sign the person out everywhere' })
   @ApiNoContentResponse()
-  reset(@Param('id', { schema: idSchema }) id: number, @CurrentActor() { isOwner, hasStepUp }: IActor): Promise<void> {
-    if (!isOwner) throw new ForbiddenError('Only the shop owner may do this.', { reason: 'OWNER_REQUIRED' });
+  reset(
+    @Param('userId', { schema: idSchema }) userId: number,
+    @CurrentActor() { userId: actorUserId, hasStepUp }: IActor,
+  ): Promise<void> {
     if (!hasStepUp) throw new ForbiddenError('Enter the password again first.', { reason: 'STEP_UP_REQUIRED' });
-    return this.commandBus.execute(new ResetSecondFactorCommand(id));
+    return this.commandBus.execute(new ResetSecondFactorCommand(userId, actorUserId));
   }
 }

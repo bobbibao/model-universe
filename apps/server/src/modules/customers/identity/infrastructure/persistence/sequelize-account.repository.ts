@@ -65,4 +65,22 @@ export class SequelizeAccountRepository implements IAccountRepository {
     );
     return changed === 1;
   }
+
+  async lockById(id: number, transaction: ITransaction): Promise<Account | null> {
+    const inTransaction = toSequelizeTransaction(transaction);
+    // Weaker than FOR UPDATE, which would wait for every open transaction that added a row of this user: two orders of
+    // one customer at the same moment would wait for each other.
+    const row = await UserModel.findByPk(id, { transaction: inTransaction, lock: inTransaction.LOCK.NO_KEY_UPDATE });
+    return row && toAccount(row);
+  }
+
+  async save({ props }: Account, transaction: ITransaction): Promise<Account> {
+    const { id, firstName, lastName, phone, address, role, commerceScopes, isActive } = props;
+    const [, [row]] = await UserModel.update(
+      { firstName, lastName, phone, address, role, commerceScopes, isActive },
+      { where: { id }, returning: true, transaction: toSequelizeTransaction(transaction) },
+    );
+    if (!row) throw new Error(`Account ${id} does not exist.`);
+    return toAccount(row);
+  }
 }

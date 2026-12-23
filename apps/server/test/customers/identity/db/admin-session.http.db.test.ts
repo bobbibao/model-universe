@@ -234,6 +234,11 @@ describe('a lost phone', () => {
     expect((await post('step-up', { password: OWNER.password }, { cookie })).status).toBe(200);
     expect((await reset(lost.id, cookie)).status).toBe(204);
     expect((await reset(lost.id, cookie)).status).toBe(204);
+    const entries = await testbed.sequelize.query(
+      `SELECT actor_user_id FROM audit.audit_event WHERE action = 'identity.reset_second_factor' AND entity_id = :id`,
+      { type: QueryTypes.SELECT, replacements: { id: String(lost.id) } },
+    );
+    expect(entries).toEqual([{ actor_user_id: await ownerId() }]);
     expect((await actorOf(lost.cookie)).status).toBe(401);
     expect((await post('login', lost.login)).body).toMatchObject({ reason: 'SECOND_FACTOR_SETUP_REQUIRED' });
   });

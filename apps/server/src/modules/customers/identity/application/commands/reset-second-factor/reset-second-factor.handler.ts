@@ -1,5 +1,6 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
+import { AUDIT_LOG, type IAuditLog } from '#common/application/audit-log.interface.js';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../ports/account.repository.interface.js';
 import {
@@ -13,13 +14,19 @@ export class ResetSecondFactorHandler implements ICommandHandler<ResetSecondFact
   constructor(
     @Inject(ACCOUNT_REPOSITORY) private readonly accounts: IAccountRepository,
     @Inject(SECOND_FACTOR_REPOSITORY) private readonly factors: ISecondFactorRepository,
+    @Inject(AUDIT_LOG) private readonly auditLog: IAuditLog,
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
   ) {}
 
   /** Also ends every session, because the lost phone may be signed in. A second call changes nothing. */
-  execute({ userId }: ResetSecondFactorCommand): Promise<void> {
+  execute({ userId, actorUserId }: ResetSecondFactorCommand): Promise<void> {
     return this.unitOfWork.run(async (transaction) => {
-      if (await this.factors.remove(userId, transaction)) await this.accounts.endSessions(userId, transaction);
+      if (!(await this.factors.remove(userId, transaction))) return;
+      await this.accounts.endSessions(userId, transaction);
+      await this.auditLog.record(
+        { actorUserId, action: 'identity.reset_second_factor', entityType: 'user', entityId: userId, details: {} },
+        transaction,
+      );
     });
   }
 }
