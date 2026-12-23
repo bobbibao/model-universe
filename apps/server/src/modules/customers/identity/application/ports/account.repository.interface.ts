@@ -1,7 +1,7 @@
-import type { IAccount } from '../../domain/account.js';
+import type { Account } from '../../domain/account.entity.js';
 
 export interface ICredentials {
-  readonly account: IAccount;
+  readonly account: Account;
   readonly passwordHash: string;
   /** Raised to end every session of the account at once. */
   readonly sessionVersion: number;

@@ -1,5 +1,5 @@
 import { BelongsTo, Column, DataType, ForeignKey, Model, Table } from 'sequelize-typescript';
-import type { SessionAudience } from '../../domain/session.js';
+import type { SessionAudience } from '../../domain/session.policy.js';
 import { UserModel } from './user.model.js';
 
 @Table({ schema: 'identity', tableName: 'session', underscored: true, updatedAt: false })

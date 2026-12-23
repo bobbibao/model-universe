@@ -6,8 +6,8 @@ import type { IActor } from '#platform/auth/actor.interface.js';
 import type { IActorResolver } from '#platform/auth/actor-resolver.interface.js';
 import type { Env } from '#platform/config/env.schema.js';
 import { GetSessionAccountQuery } from '../application/queries/get-session-account/get-session-account.query.js';
-import { grantedScopes, type IAccount } from '../domain/account.js';
-import type { SessionAudience } from '../domain/session.js';
+import type { Account } from '../domain/account.entity.js';
+import type { SessionAudience } from '../domain/session.policy.js';
 import { SessionCookies } from './session.cookies.js';
 
 /**
@@ -24,15 +24,15 @@ export class SessionActorResolver implements IActorResolver {
 
   async resolve(request: Request): Promise<IActor | null> {
     const backOffice = await this.findAccount(request, 'admin');
-    if (backOffice && backOffice.role !== 'USER') {
-      const scopes = grantedScopes(backOffice, this.config.get('ADMIN_EMAIL', { infer: true }));
-      return { userId: backOffice.id, role: backOffice.role, scopes };
+    if (backOffice && backOffice.props.role !== 'USER') {
+      const scopes = backOffice.grantedScopes(this.config.get('ADMIN_EMAIL', { infer: true }));
+      return { userId: backOffice.props.id, role: backOffice.props.role, scopes };
     }
     const customer = await this.findAccount(request, 'shop');
-    return customer && { userId: customer.id, role: 'USER' };
+    return customer && { userId: customer.props.id, role: 'USER' };
   }
 
-  private async findAccount(request: Request, audience: SessionAudience): Promise<IAccount | null> {
+  private async findAccount(request: Request, audience: SessionAudience): Promise<Account | null> {
     const token = this.cookies.read(request, audience);
     return token ? this.queryBus.execute(new GetSessionAccountQuery(token, audience)) : null;
   }

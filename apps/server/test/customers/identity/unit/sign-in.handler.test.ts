@@ -2,10 +2,10 @@ import { expect, it, vi } from 'vitest';
 import type { ICredentials } from '#modules/customers/identity/application/ports/account.repository.interface.js';
 import { SignInCommand } from '#modules/customers/identity/application/commands/sign-in/sign-in.command.js';
 import { SignInHandler } from '#modules/customers/identity/application/commands/sign-in/sign-in.handler.js';
-import type { IAccount } from '#modules/customers/identity/domain/account.js';
-import { hashSessionToken } from '#modules/customers/identity/domain/session.js';
+import { Account } from '#modules/customers/identity/domain/account.entity.js';
+import { hashSessionToken } from '#modules/customers/identity/domain/session.policy.js';
 
-const account: IAccount = {
+const account = Account.restore({
   id: 7,
   email: 'khach@example.com',
   firstName: 'Khách',
@@ -19,8 +19,8 @@ const account: IAccount = {
   isActive: true,
   createdAt: new Date(),
   updatedAt: new Date(),
-};
-const command = new SignInCommand(account.email, 'right', '203.0.113.9');
+});
+const command = new SignInCommand(account.props.email, 'right', '203.0.113.9');
 
 const setUp = (credentials: ICredentials | null = { account, passwordHash: 'hash', sessionVersion: 3 }) => {
   const accounts = { findCredentials: vi.fn(() => Promise.resolve(credentials)) };

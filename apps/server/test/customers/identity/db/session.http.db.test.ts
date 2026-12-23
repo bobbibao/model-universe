@@ -6,12 +6,12 @@ import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { AccountRole, CommerceScope } from '#modules/customers/identity/domain/account.js';
+import type { AccountRole, CommerceScope } from '#modules/customers/identity/domain/account.entity.js';
 import {
   createSessionToken,
   hashSessionToken,
   type SessionAudience,
-} from '#modules/customers/identity/domain/session.js';
+} from '#modules/customers/identity/domain/session.policy.js';
 import { IdentityFacade } from '#modules/customers/identity/index.js';
 import { RequirePermission, SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';

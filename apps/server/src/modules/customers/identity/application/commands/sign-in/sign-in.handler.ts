@@ -3,7 +3,7 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { DomainError } from '#common/domain/domain.error.js';
 import { ForbiddenError, InvalidRequestError } from '#common/domain/errors.js';
 import { RateLimitedError } from '#common/domain/rate-limited.error.js';
-import { createSessionToken, hashSessionToken, sessionExpiry } from '../../../domain/session.js';
+import { createSessionToken, hashSessionToken, sessionExpiry } from '../../../domain/session.policy.js';
 import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../ports/account.repository.interface.js';
 import { type IPasswordHasher, PASSWORD_HASHER } from '../../ports/password-hasher.interface.js';
 import { type ISessionRepository, SESSION_REPOSITORY } from '../../ports/session.repository.interface.js';
@@ -43,14 +43,14 @@ export class SignInHandler implements ICommandHandler<SignInCommand> {
       throw new InvalidRequestError('The email address or the password is wrong.', { reason: 'INVALID_CREDENTIALS' });
     }
     const { account, sessionVersion } = credentials;
-    if (!account.isActive) throw new ForbiddenError('This account is locked.', { reason: 'ACCOUNT_LOCKED' });
+    if (!account.props.isActive) throw new ForbiddenError('This account is locked.', { reason: 'ACCOUNT_LOCKED' });
 
     const sessionToken = createSessionToken();
     const expiresAt = sessionExpiry(new Date());
     await this.sessions.add({
       tokenHash: hashSessionToken(sessionToken),
       audience: 'shop',
-      userId: account.id,
+      userId: account.props.id,
       sessionVersion,
       expiresAt,
     });

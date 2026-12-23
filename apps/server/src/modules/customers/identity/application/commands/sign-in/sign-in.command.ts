@@ -1,8 +1,8 @@
 import { Command } from '@nestjs/cqrs';
-import type { IAccount } from '../../../domain/account.js';
+import type { Account } from '../../../domain/account.entity.js';
 
 export interface ISignedIn {
-  readonly account: IAccount;
+  readonly account: Account;
   readonly sessionToken: string;
   readonly expiresAt: Date;
 }

@@ -6,7 +6,7 @@ import { Public } from '#platform/auth/access.decorator.js';
 import { SignInCommand } from '../../application/commands/sign-in/sign-in.command.js';
 import { SignOutCommand } from '../../application/commands/sign-out/sign-out.command.js';
 import { GetSessionAccountQuery } from '../../application/queries/get-session-account/get-session-account.query.js';
-import type { IAccount } from '../../domain/account.js';
+import type { IAccountProps } from '../../domain/account.entity.js';
 import {
   currentSessionResponseSchema,
   signedInResponseSchema,
@@ -33,12 +33,12 @@ export class SessionController {
     @Body({ schema: signInSchema }) { email, password }: SignInDto,
     @Ip() sourceIp: string,
     @Res({ passthrough: true }) response: Response,
-  ): Promise<{ readonly user: IAccount }> {
+  ): Promise<{ readonly user: IAccountProps }> {
     const { account, sessionToken, expiresAt } = await this.commandBus.execute(
       new SignInCommand(email, password, sourceIp),
     );
     this.cookies.writeShop(response, sessionToken, expiresAt);
-    return { user: account };
+    return { user: account.props };
   }
 
   @Post('logout')
@@ -58,10 +58,10 @@ export class SessionController {
   async me(
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
-  ): Promise<{ readonly user: IAccount | null }> {
+  ): Promise<{ readonly user: IAccountProps | null }> {
     const token = this.cookies.read(request, 'shop');
-    const user = token ? await this.queryBus.execute(new GetSessionAccountQuery(token, 'shop')) : null;
-    if (token && !user) this.cookies.clearShop(response);
-    return { user };
+    const account = token ? await this.queryBus.execute(new GetSessionAccountQuery(token, 'shop')) : null;
+    if (token && !account) this.cookies.clearShop(response);
+    return { user: account?.props ?? null };
   }
 }

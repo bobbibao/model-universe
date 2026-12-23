@@ -1,5 +1,5 @@
-import type { IAccount } from '../../domain/account.js';
-import type { SessionAudience } from '../../domain/session.js';
+import type { Account } from '../../domain/account.entity.js';
+import type { SessionAudience } from '../../domain/session.policy.js';
 
 export interface INewSession {
   readonly tokenHash: string;
@@ -13,7 +13,7 @@ export interface INewSession {
 export interface ISessionRepository {
   add(session: INewSession): Promise<void>;
   /** The active account behind a session that is neither expired nor ended. */
-  findAccount(tokenHash: string, audience: SessionAudience): Promise<IAccount | null>;
+  findAccount(tokenHash: string, audience: SessionAudience): Promise<Account | null>;
   remove(tokenHash: string): Promise<void>;
   removeExpired(): Promise<void>;
 }

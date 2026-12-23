@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { Op } from 'sequelize';
 import type { INewSession, ISessionRepository } from '../../application/ports/session.repository.interface.js';
-import type { IAccount } from '../../domain/account.js';
-import type { SessionAudience } from '../../domain/session.js';
+import type { Account } from '../../domain/account.entity.js';
+import type { SessionAudience } from '../../domain/session.policy.js';
 import { SessionModel } from './session.model.js';
 import { toAccount } from './to-account.js';
 import { UserModel } from './user.model.js';
@@ -13,7 +13,7 @@ export class SequelizeSessionRepository implements ISessionRepository {
     await SessionModel.create({ ...session });
   }
 
-  async findAccount(tokenHash: string, audience: SessionAudience): Promise<IAccount | null> {
+  async findAccount(tokenHash: string, audience: SessionAudience): Promise<Account | null> {
     const session = await SessionModel.findOne({
       where: { tokenHash, audience, expiresAt: { [Op.gt]: new Date() } },
       include: [{ model: UserModel, required: true, where: { isActive: true } }],

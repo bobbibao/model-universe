@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { COMMERCE_SCOPES } from '../../domain/account.js';
+import { COMMERCE_SCOPES } from '../../domain/account.entity.js';
 
 /** An address nobody can have is a wrong email address or password, like any other. */
 export const signInSchema = z.object({
