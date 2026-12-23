@@ -41,7 +41,8 @@ it('finds a route without an access decorator', async () => {
   ]);
 });
 
-it('gives every route of the api an access decorator', async () => {
+// Loads the whole api, which takes a while next to the other checks of `pnpm check`.
+it('gives every route of the api an access decorator', { timeout: 30_000 }, async () => {
   vi.stubEnv('DATABASE_URL', 'postgres://unused');
   vi.stubEnv('REDIS_URL', 'redis://unused');
   vi.stubEnv('SHOP_PUBLIC_URL', 'https://shop.example');
