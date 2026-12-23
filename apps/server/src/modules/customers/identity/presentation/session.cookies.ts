@@ -10,22 +10,26 @@ const COOKIE_NAMES = { shop: SHOP_COOKIE, admin: ADMIN_COOKIE } as const satisfi
 
 @Injectable()
 export class SessionCookies {
-  private readonly shopOptions: CookieOptions;
+  private readonly options: Record<SessionAudience, CookieOptions>;
 
   constructor(config: ConfigService<Env, true>) {
     const isHttps = config.get('SHOP_PUBLIC_URL', { infer: true }).startsWith('https:');
-    this.shopOptions = { httpOnly: true, sameSite: 'lax', path: '/', secure: isHttps };
+    this.options = {
+      shop: { httpOnly: true, sameSite: 'lax', path: '/', secure: isHttps },
+      // Browsers accept the `__Host-` prefix only with `secure`; they allow that on http://localhost too.
+      admin: { httpOnly: true, sameSite: 'strict', path: '/', secure: true },
+    };
   }
 
   read(request: Request, audience: SessionAudience): string | undefined {
     return parseCookie(request.headers.cookie ?? '')[COOKIE_NAMES[audience]];
   }
 
-  writeShop(response: Response, token: string, expires: Date): void {
-    response.cookie(COOKIE_NAMES.shop, token, { ...this.shopOptions, expires });
+  write(response: Response, audience: SessionAudience, token: string, expires: Date): void {
+    response.cookie(COOKIE_NAMES[audience], token, { ...this.options[audience], expires });
   }
 
-  clearShop(response: Response): void {
-    response.clearCookie(COOKIE_NAMES.shop, this.shopOptions);
+  clear(response: Response, audience: SessionAudience): void {
+    response.clearCookie(COOKIE_NAMES[audience], this.options[audience]);
   }
 }

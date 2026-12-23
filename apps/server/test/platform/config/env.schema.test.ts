@@ -34,6 +34,7 @@ describe('envSchema', () => {
     ['a missing database', { DATABASE_URL: undefined }],
     ['a wrong port', { PORT: 'http' }],
     ['a QR that lives too long', { PAYOS_LINK_MINUTES: '1441' }],
+    ['a part of the Google credentials', { GOOGLE_CLIENT_ID: 'id' }],
     ['a part of the payOS credentials', { PAYOS_CLIENT_ID: 'id' }],
     ['a part of the payout credentials', { PAYOS_PAYOUT_API_KEY: 'key' }],
     ['a part of the file storage', { R2_ENDPOINT: 'https://account.r2.cloudflarestorage.com' }],

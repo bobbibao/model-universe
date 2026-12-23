@@ -1,0 +1,36 @@
+import type { Account, AccountRole } from '../../domain/account.entity.js';
+
+export const ACCOUNT_SORTS = ['id', 'email', 'firstName', 'lastName', 'createdAt'] as const;
+
+/** Accounts that match everything that is given. */
+export interface IAccountFilter {
+  /** A part of the email address, phone or name; names in either order, with or without Vietnamese marks. */
+  readonly search?: string | undefined;
+  readonly roles?: readonly AccountRole[] | undefined;
+  readonly isActive?: boolean | undefined;
+  readonly createdSince?: Date | undefined;
+  readonly ids?: readonly number[] | undefined;
+}
+
+export interface IAccountPageRequest {
+  readonly sort: (typeof ACCOUNT_SORTS)[number];
+  readonly direction: 'asc' | 'desc';
+  /** From 1. */
+  readonly page: number;
+  readonly perPage: number;
+}
+
+export interface IPage<T> {
+  readonly items: readonly T[];
+  readonly page: number;
+  readonly perPage: number;
+  readonly total: number;
+}
+
+/** Reads many accounts, for the admin site. */
+export interface IAccountDirectory {
+  search(filter: IAccountFilter, page: IAccountPageRequest): Promise<IPage<Account>>;
+  count(filter: IAccountFilter): Promise<number>;
+}
+
+export const ACCOUNT_DIRECTORY = Symbol('ACCOUNT_DIRECTORY');
