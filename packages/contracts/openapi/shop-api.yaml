@@ -124,6 +124,453 @@ paths:
       summary: payOS reports a payment; its test call and unknown codes are acknowledged
       tags:
         - payments
+  /api/v1/admin/auth/login:
+    post:
+      operationId: AdminSessionController_signIn_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                code:
+                  maxLength: 32
+                  type: string
+                email:
+                  maxLength: 255
+                  type: string
+                password:
+                  maxLength: 1024
+                  type: string
+              required:
+                - email
+                - password
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  user:
+                    additionalProperties: false
+                    properties:
+                      address:
+                        nullable: true
+                        type: string
+                      avatar:
+                        nullable: true
+                        type: string
+                      commerceScopes:
+                        items:
+                          enum:
+                            - finance
+                            - compliance
+                          type: string
+                        type: array
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      email:
+                        type: string
+                      firstName:
+                        type: string
+                      gender:
+                        enum:
+                          - M
+                          - F
+                        nullable: true
+                        type: string
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      isActive:
+                        type: boolean
+                      lastName:
+                        type: string
+                      phone:
+                        nullable: true
+                        type: string
+                      role:
+                        enum:
+                          - USER
+                          - STAFF
+                          - ADMIN
+                        type: string
+                      updatedAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                    required:
+                      - id
+                      - email
+                      - firstName
+                      - lastName
+                      - phone
+                      - address
+                      - gender
+                      - avatar
+                      - role
+                      - commerceScopes
+                      - isActive
+                      - createdAt
+                      - updatedAt
+                    type: object
+                required:
+                  - user
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: Sign in; 403 SECOND_FACTOR_REQUIRED asks for the code, SECOND_FACTOR_SETUP_REQUIRED for an app
+      tags:
+        - identity
+  /api/v1/admin/auth/logout:
+    post:
+      operationId: AdminSessionController_signOut_v1
+      parameters: []
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: End this session; the same answer when there is none
+      tags:
+        - identity
+  /api/v1/admin/auth/me:
+    get:
+      operationId: AdminSessionController_me_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  isOwner:
+                    type: boolean
+                  scopes:
+                    items:
+                      enum:
+                        - finance
+                        - compliance
+                      type: string
+                    type: array
+                  user:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      address:
+                        nullable: true
+                        type: string
+                      avatar:
+                        nullable: true
+                        type: string
+                      commerceScopes:
+                        items:
+                          enum:
+                            - finance
+                            - compliance
+                          type: string
+                        type: array
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      email:
+                        type: string
+                      firstName:
+                        type: string
+                      gender:
+                        enum:
+                          - M
+                          - F
+                        nullable: true
+                        type: string
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      isActive:
+                        type: boolean
+                      lastName:
+                        type: string
+                      phone:
+                        nullable: true
+                        type: string
+                      role:
+                        enum:
+                          - USER
+                          - STAFF
+                          - ADMIN
+                        type: string
+                      updatedAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                    required:
+                      - id
+                      - email
+                      - firstName
+                      - lastName
+                      - phone
+                      - address
+                      - gender
+                      - avatar
+                      - role
+                      - commerceScopes
+                      - isActive
+                      - createdAt
+                      - updatedAt
+                    type: object
+                required:
+                  - user
+                  - isOwner
+                  - scopes
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: Who is signed in to the admin site; null for nobody
+      tags:
+        - identity
+  /api/v1/admin/auth/second-factor/confirm:
+    post:
+      operationId: AdminSessionController_confirmSetup_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                code:
+                  maxLength: 32
+                  type: string
+                email:
+                  maxLength: 255
+                  type: string
+                password:
+                  maxLength: 1024
+                  type: string
+              required:
+                - email
+                - password
+                - code
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  recoveryCodes:
+                    items:
+                      type: string
+                    type: array
+                  user:
+                    additionalProperties: false
+                    properties:
+                      address:
+                        nullable: true
+                        type: string
+                      avatar:
+                        nullable: true
+                        type: string
+                      commerceScopes:
+                        items:
+                          enum:
+                            - finance
+                            - compliance
+                          type: string
+                        type: array
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      email:
+                        type: string
+                      firstName:
+                        type: string
+                      gender:
+                        enum:
+                          - M
+                          - F
+                        nullable: true
+                        type: string
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      isActive:
+                        type: boolean
+                      lastName:
+                        type: string
+                      phone:
+                        nullable: true
+                        type: string
+                      role:
+                        enum:
+                          - USER
+                          - STAFF
+                          - ADMIN
+                        type: string
+                      updatedAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                    required:
+                      - id
+                      - email
+                      - firstName
+                      - lastName
+                      - phone
+                      - address
+                      - gender
+                      - avatar
+                      - role
+                      - commerceScopes
+                      - isActive
+                      - createdAt
+                      - updatedAt
+                    type: object
+                required:
+                  - user
+                  - recoveryCodes
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: "Turn the new app on with its first code: signs in and gives the recovery codes, once"
+      tags:
+        - identity
+  /api/v1/admin/auth/second-factor/setup:
+    post:
+      operationId: AdminSessionController_beginSetup_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                code:
+                  maxLength: 32
+                  type: string
+                email:
+                  maxLength: 255
+                  type: string
+                password:
+                  maxLength: 1024
+                  type: string
+              required:
+                - email
+                - password
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  secret:
+                    type: string
+                  uri:
+                    type: string
+                required:
+                  - secret
+                  - uri
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: Add an authenticator app, or replace the current one with a code of it
+      tags:
+        - identity
+  /api/v1/admin/auth/step-up:
+    post:
+      operationId: AdminSessionController_stepUp_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                password:
+                  maxLength: 1024
+                  type: string
+              required:
+                - password
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  steppedUpAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  validSeconds:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - steppedUpAt
+                  - validSeconds
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: Enter the password again before something that needs it
+      tags:
+        - identity
   /api/v1/admin/orders/{orderId}/collection:
     post:
       operationId: AdminOrderPaymentController_recordCollection_v1
@@ -1946,6 +2393,31 @@ paths:
       summary: Ask payOS what became of the payout; sends nothing
       tags:
         - payments
+  /api/v1/admin/users/{id}/second-factor:
+    delete:
+      operationId: AdminSecondFactorController_reset_v1
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: "Owner only: remove a lost authenticator app and sign the person out everywhere"
+      tags:
+        - identity
   /api/v1/auth/change-password:
     post:
       operationId: PasswordController_change_v1

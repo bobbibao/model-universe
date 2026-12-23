@@ -1,3 +1,5 @@
+import { ForbiddenError } from '#common/domain/errors.js';
+
 export type AccountRole = 'USER' | 'STAFF' | 'ADMIN';
 
 /** What the owner may allow an admin besides the everyday work. */
@@ -27,6 +29,17 @@ export class Account {
   /** For repositories only. */
   static restore(props: IAccountProps): Account {
     return new Account(props);
+  }
+
+  /** Staff and admins may use the admin site. */
+  get isBackOffice(): boolean {
+    return this.props.role !== 'USER';
+  }
+
+  assertBackOffice(): void {
+    if (!this.isBackOffice) {
+      throw new ForbiddenError('This account may not use the admin site.', { reason: 'BACK_OFFICE_ONLY' });
+    }
   }
 
   /** The admin with the configured email address; nobody is when none is configured. */

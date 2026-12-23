@@ -5,7 +5,7 @@ import type { Request, Response } from 'express';
 import { Public } from '#platform/auth/access.decorator.js';
 import { SignInCommand } from '../../application/commands/sign-in/sign-in.command.js';
 import { SignOutCommand } from '../../application/commands/sign-out/sign-out.command.js';
-import { GetSessionAccountQuery } from '../../application/queries/get-session-account/get-session-account.query.js';
+import { GetActiveSessionQuery } from '../../application/queries/get-active-session/get-active-session.query.js';
 import type { IAccountProps } from '../../domain/account.entity.js';
 import {
   currentSessionResponseSchema,
@@ -37,7 +37,7 @@ export class SessionController {
     const { account, sessionToken, expiresAt } = await this.commandBus.execute(
       new SignInCommand(email, password, sourceIp),
     );
-    this.cookies.writeShop(response, sessionToken, expiresAt);
+    this.cookies.write(response, 'shop', sessionToken, expiresAt);
     return { user: account.props };
   }
 
@@ -48,7 +48,7 @@ export class SessionController {
   async signOut(@Req() request: Request, @Res({ passthrough: true }) response: Response): Promise<void> {
     const token = this.cookies.read(request, 'shop');
     if (token) await this.commandBus.execute(new SignOutCommand(token));
-    this.cookies.clearShop(response);
+    this.cookies.clear(response, 'shop');
   }
 
   @Get('me')
@@ -60,8 +60,8 @@ export class SessionController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<{ readonly user: IAccountProps | null }> {
     const token = this.cookies.read(request, 'shop');
-    const account = token ? await this.queryBus.execute(new GetSessionAccountQuery(token, 'shop')) : null;
-    if (token && !account) this.cookies.clearShop(response);
-    return { user: account?.props ?? null };
+    const session = token ? await this.queryBus.execute(new GetActiveSessionQuery(token, 'shop')) : null;
+    if (token && !session) this.cookies.clear(response, 'shop');
+    return { user: session?.account.props ?? null };
   }
 }

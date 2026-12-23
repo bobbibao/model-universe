@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { COMMERCE_SCOPES } from '../../domain/account.entity.js';
 
+export const accountIdSchema = z.object({ id: z.coerce.number().int().min(1).max(2_147_483_647) });
+export type AccountIdDto = z.output<typeof accountIdSchema>;
+
 export const emailSchema = z
   .string()
   .trim()

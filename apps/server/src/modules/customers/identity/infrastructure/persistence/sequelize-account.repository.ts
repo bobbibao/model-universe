@@ -35,6 +35,17 @@ export class SequelizeAccountRepository implements IAccountRepository {
     return row?.id ? toAccount(row) : null;
   }
 
+  async hasAdmin(): Promise<boolean> {
+    return (await UserModel.count({ where: { role: 'ADMIN' } })) > 0;
+  }
+
+  async endSessions(id: number, transaction: ITransaction): Promise<void> {
+    await UserModel.update(
+      { sessionVersion: this.sequelize.literal('session_version + 1') },
+      { where: { id }, transaction: toSequelizeTransaction(transaction) },
+    );
+  }
+
   async changePassword(id: number, passwordHash: string): Promise<void> {
     await UserModel.update({ passwordHash }, { where: { id } });
   }

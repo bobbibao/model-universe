@@ -26,6 +26,15 @@ export const envSchema = z
     SHOP_PUBLIC_URL: z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, '')),
     /** The owner: the admin account with every scope, who gives scopes to the other admins. */
     ADMIN_EMAIL: optionalSecret.transform((email) => email?.toLowerCase()),
+    /** Of the owner's account in a new installation; read only while there is no admin. */
+    ADMIN_PASSWORD: optionalSecret,
+    /** Encrypts the secrets of the authenticator apps; without it nobody signs in at the admin site. */
+    SECOND_FACTOR_KEY: optionalSecret
+      .refine((key) => key === undefined || Buffer.from(key, 'base64').length === 32, {
+        error: 'Use 32 random bytes in base64.',
+      }),
+    /** How long entering the password again allows what asks for it. */
+    STEP_UP_MAX_AGE_SECONDS: z.coerce.number().int().min(1).max(3600).default(300),
     /** The mail server; without one no email is sent. */
     SMTP_HOST: optionalSecret,
     SMTP_PORT: port.default(587),

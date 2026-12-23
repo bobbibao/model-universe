@@ -48,7 +48,7 @@ export class PasswordController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<void> {
     await this.commandBus.execute(new ResetPasswordCommand(token, password));
-    this.cookies.clearShop(response);
+    this.cookies.clear(response, 'shop');
   }
 
   @SignedIn()

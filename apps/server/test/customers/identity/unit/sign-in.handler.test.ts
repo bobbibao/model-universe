@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest';
 import type { ICredentials } from '#modules/customers/identity/application/ports/account.repository.interface.js';
 import { SignInCommand } from '#modules/customers/identity/application/commands/sign-in/sign-in.command.js';
 import { SignInHandler } from '#modules/customers/identity/application/commands/sign-in/sign-in.handler.js';
+import { PasswordGate } from '#modules/customers/identity/application/services/password.gate.js';
 import { SessionOpener } from '#modules/customers/identity/application/services/session.opener.js';
 import { Account } from '#modules/customers/identity/domain/account.entity.js';
 import { hashSessionToken } from '#modules/customers/identity/domain/session.policy.js';
@@ -30,10 +31,13 @@ const setUp = (credentials: ICredentials | null = { account, passwordHash: 'hash
     add: vi.fn(),
     changePassword: vi.fn(),
     resetPassword: vi.fn(),
+    hasAdmin: vi.fn(),
+    endSessions: vi.fn(),
   };
   const sessions = {
     add: vi.fn(() => Promise.resolve()),
-    findAccount: vi.fn(),
+    find: vi.fn(),
+    stepUp: vi.fn(),
     remove: vi.fn(),
     removeExpired: vi.fn(),
   };
@@ -51,7 +55,7 @@ const setUp = (credentials: ICredentials | null = { account, passwordHash: 'hash
     sessions,
     passwords,
     limiter,
-    handler: new SignInHandler(accounts, new SessionOpener(sessions), passwords, limiter),
+    handler: new SignInHandler(new PasswordGate(accounts, passwords, limiter), new SessionOpener(sessions)),
   };
 };
 

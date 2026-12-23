@@ -217,6 +217,7 @@ describe('permissions', () => {
       role: 'ADMIN',
       isOwner: false,
       scopes: [],
+      hasStepUp: false,
     });
     expect((await probe('staff')).status).toBe(401);
   });
@@ -243,12 +244,12 @@ describe('permissions', () => {
       },
     );
     const asOwner = await probe('own', await openSession(owner!.id, 'admin'));
-    expect(asOwner.body).toEqual({ userId: owner!.id, role: 'ADMIN', isOwner: true, scopes });
+    expect(asOwner.body).toEqual({ userId: owner!.id, role: 'ADMIN', isOwner: true, scopes, hasStepUp: false });
 
     const { id } = await addUser({ role: 'ADMIN', scopes });
     const cookie = await openSession(id, 'admin');
     const asAdmin = await http().get('/api/v1/probe/own?isOwner=true').set({ Cookie: cookie, 'X-Is-Owner': 'true' });
-    expect(asAdmin.body).toEqual({ userId: id, role: 'ADMIN', isOwner: false, scopes });
+    expect(asAdmin.body).toEqual({ userId: id, role: 'ADMIN', isOwner: false, scopes, hasStepUp: false });
     // In the shop the owner is a customer like anyone else.
     expect((await probe('own', await openSession(owner!.id, 'shop'))).body).toEqual({
       userId: owner!.id,
