@@ -1,4 +1,4 @@
-import type { ItemType } from './condition-tree.js';
+import type { ItemType } from './item-type.policy.js';
 
 /** The retail box as shipped; `null` on a product means its grade's typical box is used. */
 interface IPackaging {
