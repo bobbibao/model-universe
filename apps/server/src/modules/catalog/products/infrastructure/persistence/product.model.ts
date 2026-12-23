@@ -7,6 +7,7 @@ export class ProductModel extends Model {
   @Column({ type: DataType.TEXT, allowNull: false }) declare sku: string;
   @Column({ type: DataType.TEXT, allowNull: false }) declare slug: string;
   @Column({ type: DataType.TEXT, allowNull: false }) declare name: string;
+  @Column(DataType.INTEGER) declare categoryId: number | null;
   @Column({ type: DataType.TEXT, allowNull: false }) declare brandName: string;
   @Column({ type: DataType.TEXT, allowNull: false }) declare imageUrl: string;
   @Column(DataType.TEXT) declare scale: string | null;
