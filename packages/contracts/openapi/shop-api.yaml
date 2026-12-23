@@ -1421,7 +1421,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Listings of all sellers, those that wait for a review first
       tags:
         - marketplace
@@ -1695,7 +1695,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: One listing with its photos, its history and who offers it
       tags:
         - marketplace
@@ -2022,7 +2022,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Approve or reject what a seller wrote, or take a listing down
       tags:
         - marketplace
@@ -2288,7 +2288,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: The guarantees of a listing and the money the shop holds
       tags:
         - marketplace
@@ -2594,7 +2594,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: "Record a bank transfer staff verified: the guarantee arrived or went back"
       tags:
         - marketplace
@@ -2741,7 +2741,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Sellers and applications, the newest first, without private data
       tags:
         - marketplace
@@ -3036,7 +3036,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: One seller with the private application and its history
       tags:
         - marketplace
@@ -3466,7 +3466,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Decide about an application, a payout account, or how much a seller may sell
       tags:
         - marketplace
@@ -5529,7 +5529,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: The own seller profile, if there is one
       tags:
         - marketplace
@@ -5871,7 +5872,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Apply to sell in the shop
       tags:
         - marketplace
@@ -6301,7 +6303,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Correct the application, ask for another payout account, or stop selling
       tags:
         - marketplace
@@ -6402,7 +6405,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: The own listings, the last changed first
       tags:
         - marketplace
@@ -6732,7 +6736,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Write a new listing, as a draft
       tags:
         - marketplace
@@ -6796,7 +6801,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Upload up to 10 pictures of the goods, with the consent to publish them
       tags:
         - marketplace
@@ -7016,7 +7022,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: One own listing with its photos and history
       tags:
         - marketplace
@@ -7378,7 +7385,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Correct a listing, send it to the review, or take it back
       tags:
         - marketplace
@@ -7644,7 +7652,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: What the seller must leave for a listing, and what the shop holds
       tags:
         - marketplace
@@ -7956,7 +7965,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Accept the exact terms, or withdraw terms that are not paid
       tags:
         - marketplace
