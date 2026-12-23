@@ -2,7 +2,7 @@ import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { isUpfrontPaid } from '../../../domain/receipt.policy.js';
 import { PayableRegistry } from '../../services/payable.registry.js';
-import { toPaymentLinkView } from '../../views/payment-link.view.js';
+import { toPaymentLinkView } from '../payment-link.view.js';
 import { type IPaymentGateway, PAYMENT_GATEWAY } from '../../ports/payment-gateway.interface.js';
 import { type IPaymentLinkRepository, PAYMENT_LINK_REPOSITORY } from '../../ports/payment-link.repository.interface.js';
 import { GetPaymentStatusQuery, type IPaymentStatusView } from './get-payment-status.query.js';

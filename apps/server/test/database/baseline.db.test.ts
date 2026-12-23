@@ -12,7 +12,8 @@ const TABLES_BY_SCHEMA: Readonly<Record<string, string>> = {
   inventory: 'stock_import stock_import_item supplier',
   checkout: 'checkout_session',
   orders: 'order order_item',
-  payments: 'payment_link order_prepayment order_receipt order_refund payment_source money_operation',
+  payments: 'payment_link order_prepayment order_receipt order_refund payment_source',
+  refunds: 'money_operation',
   reservations: 'reservation reservation_event reservation_payment',
   returns: 'return_request return_item return_event',
   shipping: `
@@ -183,25 +184,25 @@ describe('money operations', () => {
     `details = '{"accountHash": "other"}'`,
     `details = '{"reason": "other"}'`,
   ])('refuses to change the refund terms: %s', async (change) => {
-    await expect(run(`update payments.money_operation set ${change}`)).rejects.toThrow('Refund terms are immutable');
+    await expect(run(`update refunds.money_operation set ${change}`)).rejects.toThrow('Refund terms are immutable');
   });
 
   it('lets an operation move on: approval, payout and other details', async () => {
     await run(
-      `update payments.money_operation set status = 'approved', approved_by_user_id = ${String(ID)}, version = 1`,
+      `update refunds.money_operation set status = 'approved', approved_by_user_id = ${String(ID)}, version = 1`,
     );
     await run(
-      `update payments.money_operation set status = 'completed', completed_at = now(), provider_reference = 'FT1',
+      `update refunds.money_operation set status = 'completed', completed_at = now(), provider_reference = 'FT1',
        provider_event_key = 'event-1', details = details || '{"payoutId": "1"}'`,
     );
-    const [operation] = await sequelize.query(`select status, details from payments.money_operation`, {
+    const [operation] = await sequelize.query(`select status, details from refunds.money_operation`, {
       type: QueryTypes.SELECT,
     });
     expect(operation).toEqual({ status: 'completed', details: { payoutId: '1' } });
   });
 
   it('refuses to remove an operation', async () => {
-    await expect(run('delete from payments.money_operation')).rejects.toThrow('Refund records are append-only');
+    await expect(run('delete from refunds.money_operation')).rejects.toThrow('Refund records are append-only');
   });
 });
 

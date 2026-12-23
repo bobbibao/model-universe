@@ -45,14 +45,16 @@ pnpm contracts      # writes the OpenAPI document and the typed client; commit t
 modules/<area>/<module>/
   <module>.module.ts   wiring: interfaces -> classes
   index.ts             facade and types: the only import other modules may use
-  domain/              business objects and policies; no Nest, Sequelize or fetch
+  domain/              no Nest, Sequelize or fetch
+    <name>.entity.ts       the main object: a class with its rules
+    <name>.policy.ts       a rule of its own; small types that belong to one of these have no suffix
   application/
     commands/<action>/     <action>.command.ts + <action>.handler.ts
     queries/<question>/    <question>.query.ts + <question>.handler.ts
+    queries/<name>.view.ts an answer several handlers share
     event-handlers/        <action>-on-<event>.handler.ts
     ports/                 interfaces that other code implements for this module
     services/              steps that several handlers share
-    views/                 answers that several handlers share
   infrastructure/      one folder per outside system: payos/, persistence/ (models, repositories)
   presentation/        admin/, customer/, webhooks/ controllers; dto/ (zod)
 ```
@@ -63,7 +65,10 @@ modules/<area>/<module>/
 - Adapters live in `infrastructure/`, in the folder of the system they talk to; there is no `adapters/` folder.
 - An interface lives with its owner: a port in `ports/`, options next to the only class that takes them, the shape of a
   business object in `domain/`. No general `interfaces/` folder.
-- Create a folder when its first file arrives.
+- Create a folder when its first file arrives. A file of a few lines belongs in the file it serves; `domain/` has a
+  handful of files.
+- When `domain/` or `commands/` grows long, ask first whether the module holds two businesses: money that comes in is
+  `sales/payments`, money that goes back is `sales/refunds`.
 - Tests live in `apps/server/test/`, which mirrors `src/`: `test/<area>/<module>/{unit,db}/`. Packages keep theirs in
   `tests/`.
 - Read another module's data: its facade. React to a change in another module: a domain event through the outbox.
@@ -97,7 +102,7 @@ modules/<area>/<module>/
 
 | Thing | Convention | Example |
 |---|---|---|
-| Files | kebab-case + role suffix | `create-payment-link.command.ts`, `payos.gateway.ts` |
+| Files | kebab-case + role suffix | `create-payment-link.command.ts`, `payment-link.entity.ts`, `payos.gateway.ts` |
 | Classes | PascalCase, end with the role of the file suffix | `PayosGateway`, `SequelizePaymentLinkRepository` |
 | Interfaces | start with `I` | `IPaymentGateway` |
 | Functions, variables | camelCase; verbs for functions | `minimumDepositVnd()` |

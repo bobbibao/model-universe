@@ -1,4 +1,4 @@
-import { UnavailableError } from '#common/domain/errors.js';
+import { UnauthorizedError, UnavailableError } from '#common/domain/errors.js';
 import type {
   CreateLinkOutcome,
   ICreateLinkRequest,
@@ -7,7 +7,6 @@ import type {
   IProviderPayment,
   IProviderTransaction,
 } from '#modules/sales/payments/application/ports/payment-gateway.interface.js';
-import { InvalidPaymentSignatureError } from '#modules/sales/payments/domain/invalid-payment-signature.error.js';
 
 export const providerTransaction = (reference: string, amountVnd: number): IProviderTransaction => ({
   reference,
@@ -65,7 +64,7 @@ export class FakePaymentGateway implements IPaymentGateway {
   /** The body is the payment itself, signed with the word `valid`. */
   verifyWebhook(body: unknown): Promise<IProviderPayment | null> {
     const { signature, payment } = body as { signature?: string; payment?: IProviderPayment };
-    if (signature !== 'valid') return Promise.reject(new InvalidPaymentSignatureError('Invalid payment signature.'));
+    if (signature !== 'valid') return Promise.reject(new UnauthorizedError('Invalid payment signature.'));
     return Promise.resolve(payment ?? null);
   }
 }

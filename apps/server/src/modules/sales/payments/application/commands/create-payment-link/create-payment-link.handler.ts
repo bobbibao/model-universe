@@ -2,14 +2,22 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, UnavailableError } from '#common/domain/errors.js';
-import type { IBuyer, IPayableSnapshot } from '../../../domain/payable-snapshot.interface.js';
-import { maxPaymentAttempts, paymentLabel, returnPath } from '../../../domain/payable.js';
-import { type IPaymentLinkDetails, PaymentLink } from '../../../domain/payment-link.js';
-import { generateProviderOrderCode } from '../../../domain/provider-order-code.js';
+import {
+  type IBuyer,
+  type IPayableSnapshot,
+  maxPaymentAttempts,
+  paymentLabel,
+  returnPath,
+} from '../../../domain/payable.js';
+import {
+  generateProviderOrderCode,
+  type IPaymentLinkDetails,
+  PaymentLink,
+} from '../../../domain/payment-link.entity.js';
 import { isUpfrontPaid } from '../../../domain/receipt.policy.js';
 import { PayableRegistry } from '../../services/payable.registry.js';
 import { PaymentLinkUpdater } from '../../services/payment-link.updater.js';
-import { type IPaymentLinkView, toPaymentLinkView } from '../../views/payment-link.view.js';
+import { type IPaymentLinkView, toPaymentLinkView } from '../../queries/payment-link.view.js';
 import { type IPaymentGateway, PAYMENT_GATEWAY } from '../../ports/payment-gateway.interface.js';
 import { type IPaymentLinkRepository, PAYMENT_LINK_REPOSITORY } from '../../ports/payment-link.repository.interface.js';
 import { type IPaymentOptions, PAYMENT_OPTIONS } from './payment-options.interface.js';

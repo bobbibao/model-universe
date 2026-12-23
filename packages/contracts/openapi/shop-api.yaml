@@ -95,7 +95,7 @@ paths:
         - {}
       summary: The bank adapter reports that a refund was paid out
       tags:
-        - payments
+        - refunds
   /api/payments/payos/webhook:
     post:
       operationId: PayosWebhookController_receive
@@ -1104,7 +1104,7 @@ paths:
         - __Host-mu_admin: []
       summary: What a refund to the account that paid would do now
       tags:
-        - payments
+        - refunds
     post:
       operationId: AdminRefundController_refundToSource_v1
       parameters:
@@ -1302,7 +1302,7 @@ paths:
         - __Host-mu_admin: []
       summary: "Give everything back to the account that paid: at once within the limits, else after a second approval"
       tags:
-        - payments
+        - refunds
   /api/v1/admin/orders/{orderId}/refunds:
     post:
       operationId: AdminRefundController_request_v1
@@ -1542,7 +1542,7 @@ paths:
         - __Host-mu_admin: []
       summary: Request the refund of a cancelled order for its customer, such as a guest
       tags:
-        - payments
+        - refunds
   /api/v1/admin/refunds:
     get:
       operationId: AdminRefundController_list_v1
@@ -1761,7 +1761,7 @@ paths:
         - __Host-mu_admin: []
       summary: Refunds, the newest first
       tags:
-        - payments
+        - refunds
   /api/v1/admin/refunds/{refundId}/decision:
     post:
       operationId: AdminRefundController_decide_v1
@@ -1981,7 +1981,7 @@ paths:
         - __Host-mu_admin: []
       summary: Approve or reject a refund somebody else requested
       tags:
-        - payments
+        - refunds
   /api/v1/admin/refunds/{refundId}/payout:
     post:
       operationId: AdminRefundController_sendPayout_v1
@@ -2193,7 +2193,7 @@ paths:
         - __Host-mu_admin: []
       summary: Pay an approved refund through payOS; sending it again never pays twice
       tags:
-        - payments
+        - refunds
   /api/v1/admin/refunds/{refundId}/payout/check:
     post:
       operationId: AdminRefundController_checkPayout_v1
@@ -2392,7 +2392,7 @@ paths:
         - __Host-mu_admin: []
       summary: Ask payOS what became of the payout; sends nothing
       tags:
-        - payments
+        - refunds
   /api/v1/admin/users/{id}/second-factor:
     delete:
       operationId: AdminSecondFactorController_reset_v1
@@ -3334,7 +3334,7 @@ paths:
         - __Host-mu_admin: []
       summary: Ask for the money of a cancelled order back, to an account the customer names
       tags:
-        - payments
+        - refunds
 servers:
   - url: /
 tags: []

@@ -1,6 +1,6 @@
 import { Inject, Logger } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import { OPEN_LINK_STATUSES } from '../../../domain/payment-link.js';
+import { OPEN_LINK_STATUSES } from '../../../domain/payment-link.entity.js';
 import { PaymentLinkUpdater } from '../../services/payment-link.updater.js';
 import { type IPaymentGateway, PAYMENT_GATEWAY } from '../../ports/payment-gateway.interface.js';
 import { type IPaymentLinkRepository, PAYMENT_LINK_REPOSITORY } from '../../ports/payment-link.repository.interface.js';
