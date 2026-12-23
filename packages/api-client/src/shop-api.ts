@@ -226,6 +226,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/buyback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All requests, the newest first */
+        get: operations["AdminBuybackController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/buyback/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One request with its customer, review and listing */
+        get: operations["AdminBuybackController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/buyback/{requestId}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask for photos, offer a price, receive the unit, or send it back */
+        post: operations["AdminBuybackController_act_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/buyback/{requestId}/condition-case": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide which product of the shop the unit is priced as */
+        post: operations["AdminBuybackController_decideCondition_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/buyback/{requestId}/intake": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take the unit into stock, still hidden; safe to repeat */
+        post: operations["AdminBuybackController_takeIn_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/buyback/{requestId}/payout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record the transfer that settled an accepted offer; safe to repeat */
+        post: operations["AdminBuybackController_settle_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/buyback/{requestId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put the unit on sale */
+        post: operations["AdminBuybackController_publish_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/buyback/{requestId}/qc": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record the checks before the unit may go into stock */
+        post: operations["AdminBuybackController_review_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/categories": {
         parameters: {
             query?: never;
@@ -546,6 +682,347 @@ export interface paths {
         /** Move on an order without a delivery workflow, or cancel any order (admins only) */
         put: operations["AdminOrderController_changeStatus_v1"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/partner-listings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listings of all sellers, those that wait for a review first */
+        get: operations["AdminPartnerListingController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/partner-listings/{listingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One listing with its photos, its history and who offers it */
+        get: operations["AdminPartnerListingController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/partner-listings/{listingId}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or reject what a seller wrote, or take a listing down */
+        post: operations["AdminPartnerListingController_moderate_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/partner-listings/{listingId}/guarantee": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The guarantees of a listing and the money the shop holds */
+        get: operations["AdminPartnerListingController_guarantee_v1"];
+        put?: never;
+        /** Record a bank transfer staff verified: the guarantee arrived or went back */
+        post: operations["AdminPartnerListingController_recordTransfer_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/partners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sellers and applications, the newest first, without private data */
+        get: operations["AdminPartnerController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/partners/{partnerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One seller with the private application and its history */
+        get: operations["AdminPartnerController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/partners/{partnerId}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide about an application, a payout account, or how much a seller may sell */
+        post: operations["AdminPartnerController_decide_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pawn": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All contracts, the newest first */
+        get: operations["AdminPawnController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pawn/{contractId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One contract with its customer, balance and history */
+        get: operations["AdminPawnController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pawn/{contractId}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a step of the contract that moves no money; some need the finance or compliance scope */
+        post: operations["AdminPawnController_act_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pawn/{contractId}/condition-case": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide which product of the shop the unit is priced as */
+        post: operations["AdminPawnController_decideCondition_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pawn/{contractId}/credit-refund-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask for unused prepaid interest to go back to the customer */
+        post: operations["AdminPawnController_requestCreditRefund_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pawn/{contractId}/disbursement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record that the loan was paid out; safe to repeat */
+        post: operations["AdminPawnController_disburse_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pawn/{contractId}/disposal/execute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Use the proceeds as the customer signed for */
+        post: operations["AdminPawnDisposalController_apply_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pawn/{contractId}/disposal/offer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Show the customer the proceeds of the sale, the costs and what is left */
+        post: operations["AdminPawnDisposalController_offer_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pawn/{contractId}/disposal/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a repayment of the debt that is left, or ask for the surplus to go to the customer */
+        post: operations["AdminPawnDisposalController_pay_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pawn/{contractId}/extension-credit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record interest the customer prepaid for an extension; safe to repeat */
+        post: operations["AdminPawnController_prepayExtension_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pawn/{contractId}/intake": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a unit the shop owns now into stock, still hidden; safe to repeat */
+        post: operations["AdminPawnController_takeIn_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pawn/{contractId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put the unit on sale */
+        post: operations["AdminPawnController_publish_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pawn/{contractId}/redemption": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a repayment of the loan; safe to repeat */
+        post: operations["AdminPawnController_redeem_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1099,6 +1576,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/buyback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The own requests, the newest first */
+        get: operations["BuybackController_list_v1"];
+        put?: never;
+        /** Offer a unit to the shop, for money or in a trade */
+        post: operations["BuybackController_submit_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/buyback/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What the shop would pay for a unit, before anything is sent */
+        post: operations["BuybackController_estimate_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/buyback/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One own request with its offers and history */
+        get: operations["BuybackController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/buyback/{requestId}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send more photos, send the unit, or decide about an offer */
+        post: operations["BuybackController_act_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/categories": {
         parameters: {
             query?: never;
@@ -1303,6 +1849,231 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/partners/application": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The own seller profile, if there is one */
+        get: operations["PartnerController_own_v1"];
+        put?: never;
+        /** Apply to sell in the shop */
+        post: operations["PartnerController_apply_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/partners/application/{partnerId}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Correct the application, ask for another payout account, or stop selling */
+        post: operations["PartnerController_act_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/partners/listings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The own listings, the last changed first */
+        get: operations["PartnerListingController_list_v1"];
+        put?: never;
+        /** Write a new listing, as a draft */
+        post: operations["PartnerListingController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/partners/listings/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload up to 10 pictures of the goods, with the consent to publish them */
+        post: operations["PartnerListingController_upload_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/partners/listings/{listingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One own listing with its photos and history */
+        get: operations["PartnerListingController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/partners/listings/{listingId}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Correct a listing, send it to the review, or take it back */
+        post: operations["PartnerListingController_act_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/partners/listings/{listingId}/guarantee": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the seller must leave for a listing, and what the shop holds */
+        get: operations["ListingGuaranteeController_get_v1"];
+        put?: never;
+        /** Accept the exact terms, or withdraw terms that are not paid */
+        post: operations["ListingGuaranteeController_act_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pawn": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The own contracts, the newest first */
+        get: operations["PawnController_list_v1"];
+        put?: never;
+        /** Ask for a loan on a unit */
+        post: operations["PawnController_submit_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pawn/{contractId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One own contract with its balance, payments and history */
+        get: operations["PawnController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pawn/{contractId}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept the terms, send the signed agreement, or ask for another due date */
+        post: operations["PawnController_act_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pawn/{contractId}/condition-evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the photos the shop asked for to decide about the conditions */
+        post: operations["PawnController_addEvidence_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pawn/{contractId}/credit-refund-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask for prepaid interest back that no interest used */
+        post: operations["PawnController_requestCreditRefund_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pawn/{contractId}/disposal/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign or refuse the statement about the sale of the unit */
+        post: operations["PawnController_decideDisposal_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/uploads": {
         parameters: {
             query?: never;
@@ -1371,6 +2142,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/valuation/{productId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the shop pays for a product, and lends on it */
+        get: operations["ValuationController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1388,6 +2176,1285 @@ export interface components {
             reason?: string;
             /** @description The same request can succeed later without a change. */
             retryable?: boolean;
+        };
+        Buyback: {
+            asset: {
+                accessories: string;
+                /** @enum {string} */
+                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                boxCondition: string;
+                defects: string;
+                modelCode: string;
+                name: string;
+                repairHistory: string;
+                version: string;
+            };
+            code: string;
+            comparison: {
+                declaredIssueCount: number;
+                deductionDifferenceVnd: number;
+                finalDeductionVnd: number;
+                initialDeductionVnd: number;
+                inspectedIssueCount: number;
+                newIssueCount: number;
+                resolvedIssueCount: number;
+            } | null;
+            conditionCase: {
+                /** Format: date-time */
+                approvedAt: string | null;
+                /** Format: date-time */
+                capturedAt: string;
+                conditionNodeIds: number[];
+                /** @enum {string} */
+                itemTypeKey: "new" | "preowned";
+                labels: string[];
+                modelFamilyId: number | null;
+                otherCondition: string;
+                productId: number | null;
+                salePriceVnd: number | null;
+            } | null;
+            conditionCaseReviewNote: string | null;
+            /** @enum {string|null} */
+            conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
+            /** Format: date-time */
+            createdAt: string;
+            declaredIssues: {
+                description: string;
+                quantity: number;
+                /** @enum {string} */
+                type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
+            }[];
+            differenceTransfer: {
+                account: {
+                    accountHolder: string;
+                    accountNumber: string;
+                    bankName: string;
+                } | null;
+                amountVnd: number;
+                memo: string;
+            } | null;
+            estimate: {
+                baseDeductionVnd: number | null;
+                deductionPerIssueVnd: number;
+                estimateVnd: number | null;
+                issueCount: number;
+                issueDeductionVnd: number;
+                /** @enum {string|null} */
+                manualReview: "no_reference_price" | "reference_not_approved" | "price_too_low" | "issues_declared" | "above_tier_table" | "zero_estimate" | "serious_damage" | null;
+                referencePriceVnd: number | null;
+                ruleVersion: string;
+            } | null;
+            events: {
+                action: string;
+                actorUserId: number | null;
+                /** Format: date-time */
+                createdAt: string;
+                details: {
+                    [key: string]: unknown;
+                };
+                id: number;
+                requestId: number;
+            }[];
+            evidence: {
+                /** Format: date-time */
+                createdAt: string;
+                id: number;
+                mimeType: string;
+                originalName: string;
+                /** @enum {string} */
+                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
+                sha256: string;
+                sizeBytes: number;
+            }[];
+            evidenceRequest: string | null;
+            finalOffer: {
+                amountVnd: number;
+                /** @enum {string} */
+                basis?: "formula" | "manual";
+                details: string;
+            } | null;
+            id: number;
+            inboundReference: string | null;
+            inspectedIssues: {
+                description: string;
+                quantity: number;
+                /** @enum {string} */
+                type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
+            }[] | null;
+            inspection: string | null;
+            inspectionEvidence: {
+                /** Format: date-time */
+                createdAt: string;
+                id: number;
+                mimeType: string;
+                originalName: string;
+                /** @enum {string} */
+                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
+                sha256: string;
+                sizeBytes: number;
+            }[];
+            /** Format: date-time */
+            ownershipTransferredAt: string | null;
+            payout: {
+                actorUserId: number;
+                amountVnd: number;
+                buybackRequestId: number;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                direction: "shop_pays" | "customer_pays";
+                externalReference: string;
+                id: number;
+                reason: string;
+            } | null;
+            policyVersion: number | null;
+            preliminaryOffer: {
+                amountVnd: number;
+                /** @enum {string} */
+                basis?: "formula" | "manual";
+                details: string;
+            } | null;
+            productId: number | null;
+            /** @enum {string} */
+            referenceCondition: "new" | "preowned";
+            referenceProduct: {
+                id: number;
+                name: string;
+                priceVnd: number;
+                sku: string;
+            } | null;
+            referenceProductId: number | null;
+            returnTerms: {
+                accepted: boolean;
+                details: string;
+                tracking: string | null;
+            } | null;
+            reviewRequest: string | null;
+            /** @enum {string} */
+            status: "submitted" | "need_more_evidence" | "quoted" | "awaiting_item" | "inspecting" | "awaiting_acceptance" | "reinspection_requested" | "awaiting_payout" | "completed" | "returning" | "cancelled";
+            tradeProduct: {
+                id: number;
+                name: string;
+                priceVnd: number;
+                sku: string;
+                stock: number;
+            } | null;
+            tradeProductId: number | null;
+            tradeQuote: {
+                buybackVnd: number | null;
+                differenceVnd: number | null;
+                itemPriceVnd: number;
+                productId: number;
+                refundApprovedByUserId: number | null;
+                revision: number;
+                /** @enum {string} */
+                status: "incomplete" | "ready" | "accepted" | "settled";
+            } | null;
+            userId: number;
+            version: number;
+        };
+        BuybackForAdmin: {
+            asset: {
+                accessories: string;
+                /** @enum {string} */
+                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                boxCondition: string;
+                defects: string;
+                modelCode: string;
+                name: string;
+                repairHistory: string;
+                version: string;
+            };
+            code: string;
+            comparison: {
+                declaredIssueCount: number;
+                deductionDifferenceVnd: number;
+                finalDeductionVnd: number;
+                initialDeductionVnd: number;
+                inspectedIssueCount: number;
+                newIssueCount: number;
+                resolvedIssueCount: number;
+            } | null;
+            conditionCase: {
+                /** Format: date-time */
+                approvedAt: string | null;
+                /** Format: date-time */
+                capturedAt: string;
+                conditionNodeIds: number[];
+                /** @enum {string} */
+                itemTypeKey: "new" | "preowned";
+                labels: string[];
+                modelFamilyId: number | null;
+                otherCondition: string;
+                productId: number | null;
+                salePriceVnd: number | null;
+            } | null;
+            conditionCaseReviewNote: string | null;
+            /** @enum {string|null} */
+            conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
+            /** Format: date-time */
+            createdAt: string;
+            customer: {
+                email: string;
+                id: number;
+                name: string;
+                phone: string | null;
+            } | null;
+            declaredIssues: {
+                description: string;
+                quantity: number;
+                /** @enum {string} */
+                type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
+            }[];
+            differenceTransfer: {
+                account: {
+                    accountHolder: string;
+                    accountNumber: string;
+                    bankName: string;
+                } | null;
+                amountVnd: number;
+                memo: string;
+            } | null;
+            estimate: {
+                baseDeductionVnd: number | null;
+                deductionPerIssueVnd: number;
+                estimateVnd: number | null;
+                issueCount: number;
+                issueDeductionVnd: number;
+                /** @enum {string|null} */
+                manualReview: "no_reference_price" | "reference_not_approved" | "price_too_low" | "issues_declared" | "above_tier_table" | "zero_estimate" | "serious_damage" | null;
+                referencePriceVnd: number | null;
+                ruleVersion: string;
+            } | null;
+            events: {
+                action: string;
+                actorUserId: number | null;
+                /** Format: date-time */
+                createdAt: string;
+                details: {
+                    [key: string]: unknown;
+                };
+                id: number;
+                requestId: number;
+            }[];
+            evidence: {
+                /** Format: date-time */
+                createdAt: string;
+                id: number;
+                mimeType: string;
+                originalName: string;
+                /** @enum {string} */
+                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
+                sha256: string;
+                sizeBytes: number;
+            }[];
+            evidenceRequest: string | null;
+            finalOffer: {
+                amountVnd: number;
+                /** @enum {string} */
+                basis?: "formula" | "manual";
+                details: string;
+            } | null;
+            id: number;
+            inboundReference: string | null;
+            inspectedIssues: {
+                description: string;
+                quantity: number;
+                /** @enum {string} */
+                type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
+            }[] | null;
+            inspection: string | null;
+            inspectionEvidence: {
+                /** Format: date-time */
+                createdAt: string;
+                id: number;
+                mimeType: string;
+                originalName: string;
+                /** @enum {string} */
+                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
+                sha256: string;
+                sizeBytes: number;
+            }[];
+            listing: {
+                id: number;
+                isArchived: boolean;
+                sku: string;
+                stock: number;
+            } | null;
+            /** Format: date-time */
+            ownershipTransferredAt: string | null;
+            payout: {
+                actorUserId: number;
+                amountVnd: number;
+                buybackRequestId: number;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                direction: "shop_pays" | "customer_pays";
+                externalReference: string;
+                id: number;
+                reason: string;
+            } | null;
+            policyVersion: number | null;
+            preliminaryOffer: {
+                amountVnd: number;
+                /** @enum {string} */
+                basis?: "formula" | "manual";
+                details: string;
+            } | null;
+            productId: number | null;
+            /** @enum {string} */
+            referenceCondition: "new" | "preowned";
+            referenceProduct: {
+                id: number;
+                name: string;
+                priceVnd: number;
+                sku: string;
+            } | null;
+            referenceProductId: number | null;
+            returnTerms: {
+                accepted: boolean;
+                details: string;
+                tracking: string | null;
+            } | null;
+            review: {
+                buybackRequestId: number;
+                checks: {
+                    [key: string]: boolean;
+                };
+                failed: ("QC01" | "QC02" | "QC03" | "QC04" | "QC05" | "QC06" | "QC07" | "QC08" | "QC09" | "QC10" | "QC11" | "QC12" | "QC13" | "QC14" | "QC15" | "QC16")[];
+                id: number;
+                /** Format: date-time */
+                invalidatedAt: string | null;
+                invalidatedReason: string | null;
+                listingDigest: string;
+                notes: string;
+                productId: number;
+                /** @enum {string} */
+                result: "passed" | "failed";
+                /** Format: date-time */
+                reviewedAt: string;
+                reviewerUserId: number;
+            } | null;
+            reviewRequest: string | null;
+            /** @enum {string} */
+            status: "submitted" | "need_more_evidence" | "quoted" | "awaiting_item" | "inspecting" | "awaiting_acceptance" | "reinspection_requested" | "awaiting_payout" | "completed" | "returning" | "cancelled";
+            tradeProduct: {
+                id: number;
+                name: string;
+                priceVnd: number;
+                sku: string;
+                stock: number;
+            } | null;
+            tradeProductId: number | null;
+            tradeQuote: {
+                buybackVnd: number | null;
+                differenceVnd: number | null;
+                itemPriceVnd: number;
+                productId: number;
+                refundApprovedByUserId: number | null;
+                revision: number;
+                /** @enum {string} */
+                status: "incomplete" | "ready" | "accepted" | "settled";
+            } | null;
+            userId: number;
+            version: number;
+        };
+        Pawn: {
+            asset: {
+                accessories: string;
+                /** @enum {string} */
+                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                boxCondition: string;
+                defects: string;
+                modelCode: string;
+                name: string;
+                repairHistory: string;
+                version: string;
+            };
+            balance: {
+                /** Format: date-time */
+                asOf: string;
+                availableCreditVnd?: number;
+                capped: boolean;
+                collectedVnd: number;
+                creditAppliedVnd?: number;
+                days: number;
+                interestOutstandingVnd?: number;
+                interestVnd: number;
+                principalOutstandingVnd?: number;
+                remainingVnd: number;
+                surplusCreditVnd?: number;
+            };
+            code: string;
+            conditionCase: {
+                /** Format: date-time */
+                approvedAt: string | null;
+                /** Format: date-time */
+                capturedAt: string;
+                conditionNodeIds: number[];
+                /** @enum {string} */
+                itemTypeKey: "new" | "preowned";
+                labels: string[];
+                modelFamilyId: number | null;
+                otherCondition: string;
+                productId: number | null;
+                salePriceVnd: number | null;
+            } | null;
+            conditionCaseReviewNote: string | null;
+            /** @enum {string|null} */
+            conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
+            contractEvidenceIds: number[];
+            contractReference: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            custodyAt: string | null;
+            custodyReference: string | null;
+            /** Format: date-time */
+            disbursedAt: string | null;
+            disposal: {
+                costsVnd: number;
+                entries: {
+                    amountVnd: number;
+                    costsVnd: number;
+                    /** Format: date-time */
+                    createdAt: string;
+                    externalReference: string | null;
+                    id: number;
+                    /** @enum {string} */
+                    kind: "sale" | "sale_revision" | "repayment" | "surplus";
+                    orderItemId: number | null;
+                    pawnContractId: number;
+                    statement: {
+                        accrualAcknowledged?: boolean;
+                        agreementText: string;
+                        /** Format: date-time */
+                        asOf: string;
+                        costs: {
+                            amountVnd: number;
+                            description: string;
+                            evidenceId: number;
+                            evidenceSha256: string;
+                        }[];
+                        interestAppliedVnd: number;
+                        interestVnd: number;
+                        netProceedsVnd: number;
+                        orderId: number;
+                        orderItemId: number;
+                        payoutAccount: {
+                            accountNumber: string;
+                            bankName: string;
+                            holderName: string;
+                        } | null;
+                        prepaymentId?: number | null;
+                        previousProceedsVnd: number;
+                        principalAppliedVnd: number;
+                        receiptId: number | null;
+                        receiptReference: string;
+                        refundIds: number[];
+                        remainingVnd: number;
+                        /** @enum {string} */
+                        rule: "documented_costs_principal_interest_surplus_v1";
+                        signatureEvidenceIds: number[];
+                        /** @enum {string} */
+                        status: "offered" | "accepted";
+                        surplusVnd: number;
+                    } | null;
+                }[];
+                evidence: {
+                    /** Format: date-time */
+                    createdAt: string;
+                    id: number;
+                    mimeType: string;
+                    originalName: string;
+                    /** @enum {string} */
+                    purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
+                    sha256: string;
+                    sizeBytes: number;
+                }[];
+                interestAppliedVnd: number;
+                interestVnd: number;
+                principalAppliedVnd: number;
+                proceedsVnd: number;
+                reconciliationRequired: boolean;
+                remainingVnd: number;
+                repaymentsVnd: number;
+                sales: {
+                    netProceedsVnd: number;
+                    orderId: number;
+                    orderItemId: number;
+                    prepaymentId?: number | null;
+                    receiptId: number | null;
+                    receiptReference: string;
+                    recorded: boolean;
+                    refundIds: number[];
+                }[];
+                surplusPaidVnd: number;
+                surplusVnd: number;
+            } | null;
+            /** Format: date-time */
+            disposalSettledAt: string | null;
+            disposalStatement: {
+                accrualAcknowledged?: boolean;
+                agreementText: string;
+                /** Format: date-time */
+                asOf: string;
+                costs: {
+                    amountVnd: number;
+                    description: string;
+                    evidenceId: number;
+                    evidenceSha256: string;
+                }[];
+                interestAppliedVnd: number;
+                interestVnd: number;
+                netProceedsVnd: number;
+                orderId: number;
+                orderItemId: number;
+                payoutAccount: {
+                    accountNumber: string;
+                    bankName: string;
+                    holderName: string;
+                } | null;
+                prepaymentId?: number | null;
+                previousProceedsVnd: number;
+                principalAppliedVnd: number;
+                receiptId: number | null;
+                receiptReference: string;
+                refundIds: number[];
+                remainingVnd: number;
+                /** @enum {string} */
+                rule: "documented_costs_principal_interest_surplus_v1";
+                signatureEvidenceIds: number[];
+                /** @enum {string} */
+                status: "offered" | "accepted";
+                surplusVnd: number;
+            } | null;
+            /** Format: date-time */
+            disposedAt: string | null;
+            /** Format: date-time */
+            dueAt: string | null;
+            events: {
+                action: string;
+                actorUserId: number | null;
+                /** Format: date-time */
+                createdAt: string;
+                details: {
+                    [key: string]: unknown;
+                };
+                id: number;
+                requestId: number;
+            }[];
+            evidence: {
+                /** Format: date-time */
+                createdAt: string;
+                id: number;
+                mimeType: string;
+                originalName: string;
+                /** @enum {string} */
+                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
+                sha256: string;
+                sizeBytes: number;
+            }[];
+            extensionRequest: {
+                ceilingVnd?: number;
+                creditDueVnd?: number;
+                creditReceivedVnd: number;
+                eligible?: boolean;
+                id?: string;
+                /** Format: date-time */
+                oldDueAt?: string;
+                principalOutstandingVnd?: number;
+                projectedDebtVnd?: number;
+                projectedInterestVnd?: number;
+                /** Format: date-time */
+                proposedDueAt: string;
+                reason: string;
+            } | null;
+            governance: {
+                complianceApproval?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    evidenceIds?: number[];
+                    reference: string;
+                    settlement?: {
+                        /** Format: date-time */
+                        asOf: string;
+                        availableCreditVnd?: number;
+                        capped: boolean;
+                        collectedVnd: number;
+                        creditAppliedVnd?: number;
+                        days: number;
+                        interestOutstandingVnd?: number;
+                        interestVnd: number;
+                        principalOutstandingVnd?: number;
+                        remainingVnd: number;
+                        surplusCreditVnd?: number;
+                    };
+                } | null;
+                dispute?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    reason: string;
+                };
+                disputed?: boolean;
+                documents?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    evidenceIds?: number[];
+                    reference: string;
+                    settlement?: {
+                        /** Format: date-time */
+                        asOf: string;
+                        availableCreditVnd?: number;
+                        capped: boolean;
+                        collectedVnd: number;
+                        creditAppliedVnd?: number;
+                        days: number;
+                        interestOutstandingVnd?: number;
+                        interestVnd: number;
+                        principalOutstandingVnd?: number;
+                        remainingVnd: number;
+                        surplusCreditVnd?: number;
+                    };
+                };
+                financeApproval?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    evidenceIds?: number[];
+                    reference: string;
+                    settlement?: {
+                        /** Format: date-time */
+                        asOf: string;
+                        availableCreditVnd?: number;
+                        capped: boolean;
+                        collectedVnd: number;
+                        creditAppliedVnd?: number;
+                        days: number;
+                        interestOutstandingVnd?: number;
+                        interestVnd: number;
+                        principalOutstandingVnd?: number;
+                        remainingVnd: number;
+                        surplusCreditVnd?: number;
+                    };
+                } | null;
+                identityVerified?: boolean;
+                notice?: {
+                    by: number;
+                    /** Format: date-time */
+                    dueAt?: string;
+                    /** Format: date-time */
+                    eligibleAt: string;
+                    evidenceIds?: number[];
+                    reference: string;
+                    /** Format: date-time */
+                    servedAt: string;
+                };
+                ownershipVerified?: boolean;
+                resolution?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    evidenceIds?: number[];
+                    reference: string;
+                    settlement?: {
+                        /** Format: date-time */
+                        asOf: string;
+                        availableCreditVnd?: number;
+                        capped: boolean;
+                        collectedVnd: number;
+                        creditAppliedVnd?: number;
+                        days: number;
+                        interestOutstandingVnd?: number;
+                        interestVnd: number;
+                        principalOutstandingVnd?: number;
+                        remainingVnd: number;
+                        surplusCreditVnd?: number;
+                    };
+                };
+                titleTransfer?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    evidenceIds?: number[];
+                    reference: string;
+                    settlement?: {
+                        /** Format: date-time */
+                        asOf: string;
+                        availableCreditVnd?: number;
+                        capped: boolean;
+                        collectedVnd: number;
+                        creditAppliedVnd?: number;
+                        days: number;
+                        interestOutstandingVnd?: number;
+                        interestVnd: number;
+                        principalOutstandingVnd?: number;
+                        remainingVnd: number;
+                        surplusCreditVnd?: number;
+                    };
+                } | null;
+            };
+            /** Format: date-time */
+            handbackAt: string | null;
+            id: number;
+            isOverdue: boolean;
+            /** Format: date-time */
+            paidAt: string | null;
+            payments: {
+                actorUserId: number;
+                amountVnd: number;
+                /** Format: date-time */
+                createdAt: string;
+                creditAppliedVnd: number;
+                extensionRequestId: string | null;
+                externalReference: string;
+                id: number;
+                interestVnd: number;
+                /** @enum {string} */
+                kind: "disbursement" | "redemption" | "extension_credit" | "credit_refund";
+                pawnContractId: number;
+                principalVnd: number;
+                reason: string;
+            }[];
+            productId: number | null;
+            redeemTransfer: {
+                account: {
+                    accountHolder: string;
+                    accountNumber: string;
+                    bankName: string;
+                } | null;
+                amountVnd: number;
+                memo: string;
+            } | null;
+            /** @enum {string} */
+            referenceCondition: "new" | "preowned";
+            referenceProductId: number | null;
+            refunds: {
+                amountVnd: number;
+                /** Format: date-time */
+                createdAt: string;
+                id: number;
+                /** @enum {string} */
+                status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+            }[];
+            simulation: {
+                days: number;
+                interestVnd: number;
+                owedVnd: number;
+                principalVnd: number;
+                rateDailyBasisPoints: number;
+            } | null;
+            /** @enum {string} */
+            status: "submitted" | "quoted" | "accepted" | "contract_confirmed" | "in_custody" | "active" | "DUE_GRACE" | "OVERDUE_REVIEW" | "repaid" | "returned" | "cancelled" | "disposed";
+            terms: {
+                appraisalVnd: number;
+                conditionCase?: {
+                    /** Format: date-time */
+                    approvedAt: string | null;
+                    /** Format: date-time */
+                    capturedAt: string;
+                    conditionNodeIds: number[];
+                    /** @enum {string} */
+                    itemTypeKey: "new" | "preowned";
+                    labels: string[];
+                    modelFamilyId: number | null;
+                    otherCondition: string;
+                    productId: number | null;
+                    salePriceVnd: number | null;
+                } | null;
+                contractText: string;
+                disposalAfterGrace: boolean;
+                policy: {
+                    /** @enum {string} */
+                    approvalType?: "owner_operational" | "owner_rate_0_3";
+                    /** @enum {string} */
+                    calculation?: "compound_0_3_v2";
+                    /** @enum {string} */
+                    cashFlowClock?: "elapsed_24h_periods";
+                    /** @enum {number} */
+                    dailyRateBasisPoints: 0 | 3 | 30;
+                    /** @enum {string} */
+                    dayCount: "started_days" | "completed_days";
+                    graceDays: number;
+                    /** @enum {string} */
+                    interestStopEvent: "verified_repayment" | "asset_handback";
+                    legalApprovedBy?: number;
+                    /** @enum {string} */
+                    legalMode?: "simulation" | "approved";
+                    legalReference?: string;
+                    /** @enum {string} */
+                    rounding: "ceil" | "floor" | "nearest";
+                };
+                policyVersion: number;
+                principalVnd: number;
+                termDays: number;
+            } | null;
+            userId: number;
+            version: number;
+            webQuote: {
+                amountVnd: number | null;
+                /** @enum {boolean} */
+                legalReviewRequired: true;
+                /** @enum {string|null} */
+                manualReview: "no_reference_price" | "reference_not_approved" | null;
+                referencePriceVnd: number | null;
+                ruleVersion: string;
+            } | null;
+        };
+        PawnForAdmin: {
+            asset: {
+                accessories: string;
+                /** @enum {string} */
+                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                boxCondition: string;
+                defects: string;
+                modelCode: string;
+                name: string;
+                repairHistory: string;
+                version: string;
+            };
+            balance: {
+                /** Format: date-time */
+                asOf: string;
+                availableCreditVnd?: number;
+                capped: boolean;
+                collectedVnd: number;
+                creditAppliedVnd?: number;
+                days: number;
+                interestOutstandingVnd?: number;
+                interestVnd: number;
+                principalOutstandingVnd?: number;
+                remainingVnd: number;
+                surplusCreditVnd?: number;
+            };
+            code: string;
+            conditionCase: {
+                /** Format: date-time */
+                approvedAt: string | null;
+                /** Format: date-time */
+                capturedAt: string;
+                conditionNodeIds: number[];
+                /** @enum {string} */
+                itemTypeKey: "new" | "preowned";
+                labels: string[];
+                modelFamilyId: number | null;
+                otherCondition: string;
+                productId: number | null;
+                salePriceVnd: number | null;
+            } | null;
+            conditionCaseReviewNote: string | null;
+            /** @enum {string|null} */
+            conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
+            contractEvidenceIds: number[];
+            contractReference: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            custodyAt: string | null;
+            custodyReference: string | null;
+            customer: {
+                email: string;
+                id: number;
+                name: string;
+                phone: string | null;
+            } | null;
+            /** Format: date-time */
+            disbursedAt: string | null;
+            disposal: {
+                costsVnd: number;
+                entries: {
+                    amountVnd: number;
+                    costsVnd: number;
+                    /** Format: date-time */
+                    createdAt: string;
+                    externalReference: string | null;
+                    id: number;
+                    /** @enum {string} */
+                    kind: "sale" | "sale_revision" | "repayment" | "surplus";
+                    orderItemId: number | null;
+                    pawnContractId: number;
+                    statement: {
+                        accrualAcknowledged?: boolean;
+                        agreementText: string;
+                        /** Format: date-time */
+                        asOf: string;
+                        costs: {
+                            amountVnd: number;
+                            description: string;
+                            evidenceId: number;
+                            evidenceSha256: string;
+                        }[];
+                        interestAppliedVnd: number;
+                        interestVnd: number;
+                        netProceedsVnd: number;
+                        orderId: number;
+                        orderItemId: number;
+                        payoutAccount: {
+                            accountNumber: string;
+                            bankName: string;
+                            holderName: string;
+                        } | null;
+                        prepaymentId?: number | null;
+                        previousProceedsVnd: number;
+                        principalAppliedVnd: number;
+                        receiptId: number | null;
+                        receiptReference: string;
+                        refundIds: number[];
+                        remainingVnd: number;
+                        /** @enum {string} */
+                        rule: "documented_costs_principal_interest_surplus_v1";
+                        signatureEvidenceIds: number[];
+                        /** @enum {string} */
+                        status: "offered" | "accepted";
+                        surplusVnd: number;
+                    } | null;
+                }[];
+                evidence: {
+                    /** Format: date-time */
+                    createdAt: string;
+                    id: number;
+                    mimeType: string;
+                    originalName: string;
+                    /** @enum {string} */
+                    purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
+                    sha256: string;
+                    sizeBytes: number;
+                }[];
+                interestAppliedVnd: number;
+                interestVnd: number;
+                principalAppliedVnd: number;
+                proceedsVnd: number;
+                reconciliationRequired: boolean;
+                remainingVnd: number;
+                repaymentsVnd: number;
+                sales: {
+                    netProceedsVnd: number;
+                    orderId: number;
+                    orderItemId: number;
+                    prepaymentId?: number | null;
+                    receiptId: number | null;
+                    receiptReference: string;
+                    recorded: boolean;
+                    refundIds: number[];
+                }[];
+                surplusPaidVnd: number;
+                surplusVnd: number;
+            } | null;
+            /** Format: date-time */
+            disposalSettledAt: string | null;
+            disposalStatement: {
+                accrualAcknowledged?: boolean;
+                agreementText: string;
+                /** Format: date-time */
+                asOf: string;
+                costs: {
+                    amountVnd: number;
+                    description: string;
+                    evidenceId: number;
+                    evidenceSha256: string;
+                }[];
+                interestAppliedVnd: number;
+                interestVnd: number;
+                netProceedsVnd: number;
+                orderId: number;
+                orderItemId: number;
+                payoutAccount: {
+                    accountNumber: string;
+                    bankName: string;
+                    holderName: string;
+                } | null;
+                prepaymentId?: number | null;
+                previousProceedsVnd: number;
+                principalAppliedVnd: number;
+                receiptId: number | null;
+                receiptReference: string;
+                refundIds: number[];
+                remainingVnd: number;
+                /** @enum {string} */
+                rule: "documented_costs_principal_interest_surplus_v1";
+                signatureEvidenceIds: number[];
+                /** @enum {string} */
+                status: "offered" | "accepted";
+                surplusVnd: number;
+            } | null;
+            /** Format: date-time */
+            disposedAt: string | null;
+            /** Format: date-time */
+            dueAt: string | null;
+            events: {
+                action: string;
+                actorUserId: number | null;
+                /** Format: date-time */
+                createdAt: string;
+                details: {
+                    [key: string]: unknown;
+                };
+                id: number;
+                requestId: number;
+            }[];
+            evidence: {
+                /** Format: date-time */
+                createdAt: string;
+                id: number;
+                mimeType: string;
+                originalName: string;
+                /** @enum {string} */
+                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
+                sha256: string;
+                sizeBytes: number;
+            }[];
+            extensionRequest: {
+                ceilingVnd?: number;
+                creditDueVnd?: number;
+                creditReceivedVnd: number;
+                eligible?: boolean;
+                id?: string;
+                /** Format: date-time */
+                oldDueAt?: string;
+                principalOutstandingVnd?: number;
+                projectedDebtVnd?: number;
+                projectedInterestVnd?: number;
+                /** Format: date-time */
+                proposedDueAt: string;
+                reason: string;
+            } | null;
+            governance: {
+                complianceApproval?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    evidenceIds?: number[];
+                    reference: string;
+                    settlement?: {
+                        /** Format: date-time */
+                        asOf: string;
+                        availableCreditVnd?: number;
+                        capped: boolean;
+                        collectedVnd: number;
+                        creditAppliedVnd?: number;
+                        days: number;
+                        interestOutstandingVnd?: number;
+                        interestVnd: number;
+                        principalOutstandingVnd?: number;
+                        remainingVnd: number;
+                        surplusCreditVnd?: number;
+                    };
+                } | null;
+                dispute?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    reason: string;
+                };
+                disputed?: boolean;
+                documents?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    evidenceIds?: number[];
+                    reference: string;
+                    settlement?: {
+                        /** Format: date-time */
+                        asOf: string;
+                        availableCreditVnd?: number;
+                        capped: boolean;
+                        collectedVnd: number;
+                        creditAppliedVnd?: number;
+                        days: number;
+                        interestOutstandingVnd?: number;
+                        interestVnd: number;
+                        principalOutstandingVnd?: number;
+                        remainingVnd: number;
+                        surplusCreditVnd?: number;
+                    };
+                };
+                financeApproval?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    evidenceIds?: number[];
+                    reference: string;
+                    settlement?: {
+                        /** Format: date-time */
+                        asOf: string;
+                        availableCreditVnd?: number;
+                        capped: boolean;
+                        collectedVnd: number;
+                        creditAppliedVnd?: number;
+                        days: number;
+                        interestOutstandingVnd?: number;
+                        interestVnd: number;
+                        principalOutstandingVnd?: number;
+                        remainingVnd: number;
+                        surplusCreditVnd?: number;
+                    };
+                } | null;
+                identityVerified?: boolean;
+                notice?: {
+                    by: number;
+                    /** Format: date-time */
+                    dueAt?: string;
+                    /** Format: date-time */
+                    eligibleAt: string;
+                    evidenceIds?: number[];
+                    reference: string;
+                    /** Format: date-time */
+                    servedAt: string;
+                };
+                ownershipVerified?: boolean;
+                resolution?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    evidenceIds?: number[];
+                    reference: string;
+                    settlement?: {
+                        /** Format: date-time */
+                        asOf: string;
+                        availableCreditVnd?: number;
+                        capped: boolean;
+                        collectedVnd: number;
+                        creditAppliedVnd?: number;
+                        days: number;
+                        interestOutstandingVnd?: number;
+                        interestVnd: number;
+                        principalOutstandingVnd?: number;
+                        remainingVnd: number;
+                        surplusCreditVnd?: number;
+                    };
+                };
+                titleTransfer?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    evidenceIds?: number[];
+                    reference: string;
+                    settlement?: {
+                        /** Format: date-time */
+                        asOf: string;
+                        availableCreditVnd?: number;
+                        capped: boolean;
+                        collectedVnd: number;
+                        creditAppliedVnd?: number;
+                        days: number;
+                        interestOutstandingVnd?: number;
+                        interestVnd: number;
+                        principalOutstandingVnd?: number;
+                        remainingVnd: number;
+                        surplusCreditVnd?: number;
+                    };
+                } | null;
+            };
+            /** Format: date-time */
+            handbackAt: string | null;
+            id: number;
+            isOverdue: boolean;
+            /** Format: date-time */
+            paidAt: string | null;
+            payments: {
+                actorUserId: number;
+                amountVnd: number;
+                /** Format: date-time */
+                createdAt: string;
+                creditAppliedVnd: number;
+                extensionRequestId: string | null;
+                externalReference: string;
+                id: number;
+                interestVnd: number;
+                /** @enum {string} */
+                kind: "disbursement" | "redemption" | "extension_credit" | "credit_refund";
+                pawnContractId: number;
+                principalVnd: number;
+                reason: string;
+            }[];
+            productId: number | null;
+            redeemTransfer: {
+                account: {
+                    accountHolder: string;
+                    accountNumber: string;
+                    bankName: string;
+                } | null;
+                amountVnd: number;
+                memo: string;
+            } | null;
+            /** @enum {string} */
+            referenceCondition: "new" | "preowned";
+            referenceProductId: number | null;
+            refunds: {
+                amountVnd: number;
+                /** Format: date-time */
+                createdAt: string;
+                id: number;
+                /** @enum {string} */
+                status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+            }[];
+            simulation: {
+                days: number;
+                interestVnd: number;
+                owedVnd: number;
+                principalVnd: number;
+                rateDailyBasisPoints: number;
+            } | null;
+            /** @enum {string} */
+            status: "submitted" | "quoted" | "accepted" | "contract_confirmed" | "in_custody" | "active" | "DUE_GRACE" | "OVERDUE_REVIEW" | "repaid" | "returned" | "cancelled" | "disposed";
+            terms: {
+                appraisalVnd: number;
+                conditionCase?: {
+                    /** Format: date-time */
+                    approvedAt: string | null;
+                    /** Format: date-time */
+                    capturedAt: string;
+                    conditionNodeIds: number[];
+                    /** @enum {string} */
+                    itemTypeKey: "new" | "preowned";
+                    labels: string[];
+                    modelFamilyId: number | null;
+                    otherCondition: string;
+                    productId: number | null;
+                    salePriceVnd: number | null;
+                } | null;
+                contractText: string;
+                disposalAfterGrace: boolean;
+                policy: {
+                    /** @enum {string} */
+                    approvalType?: "owner_operational" | "owner_rate_0_3";
+                    /** @enum {string} */
+                    calculation?: "compound_0_3_v2";
+                    /** @enum {string} */
+                    cashFlowClock?: "elapsed_24h_periods";
+                    /** @enum {number} */
+                    dailyRateBasisPoints: 0 | 3 | 30;
+                    /** @enum {string} */
+                    dayCount: "started_days" | "completed_days";
+                    graceDays: number;
+                    /** @enum {string} */
+                    interestStopEvent: "verified_repayment" | "asset_handback";
+                    legalApprovedBy?: number;
+                    /** @enum {string} */
+                    legalMode?: "simulation" | "approved";
+                    legalReference?: string;
+                    /** @enum {string} */
+                    rounding: "ceil" | "floor" | "nearest";
+                };
+                policyVersion: number;
+                principalVnd: number;
+                termDays: number;
+            } | null;
+            userId: number;
+            version: number;
+            webQuote: {
+                amountVnd: number | null;
+                /** @enum {boolean} */
+                legalReviewRequired: true;
+                /** @enum {string|null} */
+                manualReview: "no_reference_price" | "reference_not_approved" | null;
+                referencePriceVnd: number | null;
+                ruleVersion: string;
+            } | null;
         };
     };
     responses: never;
@@ -2046,6 +4113,464 @@ export interface operations {
                         steppedUpAt: string;
                         validSeconds: number;
                     };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminBuybackController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        asset: {
+                            accessories: string;
+                            /** @enum {string} */
+                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                            boxCondition: string;
+                            defects: string;
+                            modelCode: string;
+                            name: string;
+                            repairHistory: string;
+                            version: string;
+                        };
+                        code: string;
+                        comparison: {
+                            declaredIssueCount: number;
+                            deductionDifferenceVnd: number;
+                            finalDeductionVnd: number;
+                            initialDeductionVnd: number;
+                            inspectedIssueCount: number;
+                            newIssueCount: number;
+                            resolvedIssueCount: number;
+                        } | null;
+                        conditionCase: {
+                            /** Format: date-time */
+                            approvedAt: string | null;
+                            /** Format: date-time */
+                            capturedAt: string;
+                            conditionNodeIds: number[];
+                            /** @enum {string} */
+                            itemTypeKey: "new" | "preowned";
+                            labels: string[];
+                            modelFamilyId: number | null;
+                            otherCondition: string;
+                            productId: number | null;
+                            salePriceVnd: number | null;
+                        } | null;
+                        conditionCaseReviewNote: string | null;
+                        /** @enum {string|null} */
+                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        declaredIssues: {
+                            description: string;
+                            quantity: number;
+                            /** @enum {string} */
+                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
+                        }[];
+                        estimate: {
+                            baseDeductionVnd: number | null;
+                            deductionPerIssueVnd: number;
+                            estimateVnd: number | null;
+                            issueCount: number;
+                            issueDeductionVnd: number;
+                            /** @enum {string|null} */
+                            manualReview: "no_reference_price" | "reference_not_approved" | "price_too_low" | "issues_declared" | "above_tier_table" | "zero_estimate" | "serious_damage" | null;
+                            referencePriceVnd: number | null;
+                            ruleVersion: string;
+                        } | null;
+                        evidenceRequest: string | null;
+                        finalOffer: {
+                            amountVnd: number;
+                            /** @enum {string} */
+                            basis?: "formula" | "manual";
+                            details: string;
+                        } | null;
+                        id: number;
+                        inboundReference: string | null;
+                        inspectedIssues: {
+                            description: string;
+                            quantity: number;
+                            /** @enum {string} */
+                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
+                        }[] | null;
+                        inspection: string | null;
+                        /** Format: date-time */
+                        ownershipTransferredAt: string | null;
+                        policyVersion: number | null;
+                        preliminaryOffer: {
+                            amountVnd: number;
+                            /** @enum {string} */
+                            basis?: "formula" | "manual";
+                            details: string;
+                        } | null;
+                        productId: number | null;
+                        /** @enum {string} */
+                        referenceCondition: "new" | "preowned";
+                        referenceProductId: number | null;
+                        returnTerms: {
+                            accepted: boolean;
+                            details: string;
+                            tracking: string | null;
+                        } | null;
+                        reviewRequest: string | null;
+                        /** @enum {string} */
+                        status: "submitted" | "need_more_evidence" | "quoted" | "awaiting_item" | "inspecting" | "awaiting_acceptance" | "reinspection_requested" | "awaiting_payout" | "completed" | "returning" | "cancelled";
+                        tradeProductId: number | null;
+                        tradeQuote: {
+                            buybackVnd: number | null;
+                            differenceVnd: number | null;
+                            itemPriceVnd: number;
+                            productId: number;
+                            refundApprovedByUserId: number | null;
+                            revision: number;
+                            /** @enum {string} */
+                            status: "incomplete" | "ready" | "accepted" | "settled";
+                        } | null;
+                        userId: number;
+                        version: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminBuybackController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuybackForAdmin"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminBuybackController_act_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "request_evidence" | "return_offer";
+                    details: string;
+                    expectedVersion: number;
+                } | {
+                    /** @enum {string} */
+                    action: "preliminary_offer";
+                    amountVnd?: number | null;
+                    details: string;
+                    expectedVersion: number;
+                } | {
+                    /** @enum {string} */
+                    action: "received";
+                    details: string;
+                    expectedVersion: number;
+                    /** @enum {boolean} */
+                    handoverVerified: true;
+                } | {
+                    /** @enum {string} */
+                    action: "final_offer";
+                    amountVnd?: number | null;
+                    /** @default false */
+                    conditionMatchesApproved?: boolean;
+                    details: string;
+                    expectedVersion: number;
+                    /** @default [] */
+                    inspectedIssues?: {
+                        /** @default  */
+                        description?: string;
+                        quantity: number;
+                        /** @enum {string} */
+                        type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
+                    }[];
+                    /** @default [] */
+                    inspectionEvidenceIds?: number[];
+                    /** @default false */
+                    seriousDamage?: boolean;
+                } | {
+                    /** @enum {string} */
+                    action: "approve_trade_refund";
+                    expectedVersion: number;
+                } | {
+                    /** @enum {string} */
+                    action: "return_dispatched";
+                    expectedVersion: number;
+                    /** @enum {boolean} */
+                    handoverVerified: true;
+                    inboundReference: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuybackForAdmin"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminBuybackController_decideCondition_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "approve";
+                    baseProductId?: number;
+                    conditionNodeIds?: number[];
+                    details: string;
+                    expectedVersion: number;
+                    /** @enum {string} */
+                    itemTypeKey?: "new" | "preowned";
+                    modelFamilyId?: number;
+                    salePriceVnd?: number;
+                } | {
+                    /** @enum {string} */
+                    action: "request_evidence" | "reject";
+                    details: string;
+                    expectedVersion: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuybackForAdmin"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminBuybackController_takeIn_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {boolean} */
+                    actualPhotosVerified: true;
+                    details: string;
+                    expectedVersion: number;
+                    productId: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuybackForAdmin"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminBuybackController_settle_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amountVnd: 0 | number;
+                    details: string;
+                    expectedVersion: number;
+                    externalReference: string;
+                    /** @enum {boolean} */
+                    moneyVerified: true;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuybackForAdmin"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminBuybackController_publish_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedVersion: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuybackForAdmin"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminBuybackController_review_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default {} */
+                    checks?: {
+                        [key: string]: boolean;
+                    };
+                    details: string;
+                    expectedVersion: number;
+                    productId: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuybackForAdmin"];
                 };
             };
             /** @description Any error. */
@@ -3464,6 +5989,1688 @@ export interface operations {
                         userId: number | null;
                         ward: string | null;
                     };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartnerListingController_list_v1: {
+        parameters: {
+            query: {
+                offset: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        count: number;
+                        rows: {
+                            /** @enum {string} */
+                            condition: "new" | "preowned";
+                            dispatchDays: number;
+                            id: number;
+                            imageUrl: string;
+                            name: string;
+                            partnerId: number;
+                            partnerName: string | null;
+                            priceVnd: number;
+                            sku: string;
+                            /** @enum {string} */
+                            status: "draft" | "review" | "rejected" | "approved" | "published" | "hidden";
+                            stock: number;
+                            version: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartnerListingController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listingId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                        boxCondition: string;
+                        brandName: string;
+                        categoryId: number | null;
+                        /** @enum {string} */
+                        condition: "new" | "preowned";
+                        defects: string[];
+                        description: string;
+                        descriptionEn: string | null;
+                        descriptionVi: string | null;
+                        dimensions: string | null;
+                        dispatchDays: number;
+                        events: {
+                            action: string;
+                            actorUserId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            details: {
+                                [key: string]: unknown;
+                            };
+                            id: number;
+                            listingId: number;
+                            partnerId: number;
+                            version: number;
+                        }[];
+                        id: number;
+                        imageUrl: string;
+                        includedAccessories: string[];
+                        modelCode: string;
+                        name: string;
+                        partnerId: number;
+                        photos: {
+                            id: number;
+                            originalName: string;
+                            ownerUserId: number;
+                            /** Format: date-time */
+                            publicationConsentAt: string;
+                            sha256: string;
+                            url: string;
+                        }[];
+                        priceVnd: number;
+                        scale: string | null;
+                        seller: {
+                            account: {
+                                email: string;
+                                id: number;
+                                name: string;
+                                phone: string | null;
+                            } | null;
+                            maxListingValueVnd: number;
+                            maxListings: number;
+                            partnerId: number;
+                            /** @enum {string} */
+                            status: "submitted" | "changes_requested" | "verified" | "rejected" | "restricted" | "suspended" | "closed";
+                        };
+                        sku: string;
+                        /** @enum {string} */
+                        status: "draft" | "review" | "rejected" | "approved" | "published" | "hidden";
+                        stock: number;
+                        version: number;
+                        weight: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartnerListingController_moderate_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listingId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "approve";
+                    /** @enum {boolean} */
+                    actualPhotosVerified: true;
+                    /** @enum {boolean} */
+                    descriptionVerified: true;
+                    expectedVersion: number;
+                    reason: string;
+                } | {
+                    /** @enum {string} */
+                    action: "reject" | "hide";
+                    expectedVersion: number;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                        boxCondition: string;
+                        brandName: string;
+                        categoryId: number | null;
+                        /** @enum {string} */
+                        condition: "new" | "preowned";
+                        defects: string[];
+                        description: string;
+                        descriptionEn: string | null;
+                        descriptionVi: string | null;
+                        dimensions: string | null;
+                        dispatchDays: number;
+                        events: {
+                            action: string;
+                            actorUserId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            details: {
+                                [key: string]: unknown;
+                            };
+                            id: number;
+                            listingId: number;
+                            partnerId: number;
+                            version: number;
+                        }[];
+                        id: number;
+                        imageUrl: string;
+                        includedAccessories: string[];
+                        modelCode: string;
+                        name: string;
+                        partnerId: number;
+                        photos: {
+                            id: number;
+                            originalName: string;
+                            ownerUserId: number;
+                            /** Format: date-time */
+                            publicationConsentAt: string;
+                            sha256: string;
+                            url: string;
+                        }[];
+                        priceVnd: number;
+                        scale: string | null;
+                        seller: {
+                            account: {
+                                email: string;
+                                id: number;
+                                name: string;
+                                phone: string | null;
+                            } | null;
+                            maxListingValueVnd: number;
+                            maxListings: number;
+                            partnerId: number;
+                            /** @enum {string} */
+                            status: "submitted" | "changes_requested" | "verified" | "rejected" | "restricted" | "suspended" | "closed";
+                        };
+                        sku: string;
+                        /** @enum {string} */
+                        status: "draft" | "review" | "rejected" | "approved" | "published" | "hidden";
+                        stock: number;
+                        version: number;
+                        weight: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartnerListingController_guarantee_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listingId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        guarantees: {
+                            acceptedByUserId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            heldVnd: number;
+                            id: number;
+                            isCancelled: boolean;
+                            listingId: number;
+                            listingVersion: number;
+                            partnerId: number;
+                            terms: {
+                                /** Format: date-time */
+                                acceptedAt: string;
+                                bank: {
+                                    accountHolder: string;
+                                    bankAccount: string;
+                                    bankName: string;
+                                };
+                                policyId: number;
+                                policyVersion: number;
+                                priceVnd: number;
+                                productValueVnd: number;
+                                quantity: number;
+                                requiredVnd: number;
+                                settings: {
+                                    [key: string]: unknown;
+                                };
+                                sku: string;
+                            };
+                            transfers: {
+                                actorUserId: number;
+                                amountVnd: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                externalReference: string;
+                                guaranteeId: number;
+                                id: number;
+                                /** @enum {string} */
+                                kind: "receipt" | "refund";
+                                reason: string;
+                            }[];
+                        }[];
+                        isPolicyRequired: boolean;
+                        listingId: number;
+                        listingVersion: number;
+                        quote: {
+                            policyId: number;
+                            policyVersion: number;
+                            productValueVnd: number;
+                            requiredVnd: number;
+                            settings: {
+                                [key: string]: unknown;
+                            };
+                        } | null;
+                        transfer: {
+                            account: {
+                                accountHolder: string;
+                                accountNumber: string;
+                                bankName: string;
+                            } | null;
+                            amountVnd: number;
+                            guaranteeId: number;
+                            memo: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartnerListingController_recordTransfer_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listingId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amountVnd: number;
+                    /** @default false */
+                    bankVerified?: boolean;
+                    externalReference: string;
+                    guaranteeId: number;
+                    /** @enum {string} */
+                    kind: "receipt" | "refund";
+                    /** @enum {boolean} */
+                    moneyVerified: true;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        guarantees: {
+                            acceptedByUserId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            heldVnd: number;
+                            id: number;
+                            isCancelled: boolean;
+                            listingId: number;
+                            listingVersion: number;
+                            partnerId: number;
+                            terms: {
+                                /** Format: date-time */
+                                acceptedAt: string;
+                                bank: {
+                                    accountHolder: string;
+                                    bankAccount: string;
+                                    bankName: string;
+                                };
+                                policyId: number;
+                                policyVersion: number;
+                                priceVnd: number;
+                                productValueVnd: number;
+                                quantity: number;
+                                requiredVnd: number;
+                                settings: {
+                                    [key: string]: unknown;
+                                };
+                                sku: string;
+                            };
+                            transfers: {
+                                actorUserId: number;
+                                amountVnd: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                externalReference: string;
+                                guaranteeId: number;
+                                id: number;
+                                /** @enum {string} */
+                                kind: "receipt" | "refund";
+                                reason: string;
+                            }[];
+                        }[];
+                        isPolicyRequired: boolean;
+                        listingId: number;
+                        listingVersion: number;
+                        quote: {
+                            policyId: number;
+                            policyVersion: number;
+                            productValueVnd: number;
+                            requiredVnd: number;
+                            settings: {
+                                [key: string]: unknown;
+                            };
+                        } | null;
+                        transfer: {
+                            account: {
+                                accountHolder: string;
+                                accountNumber: string;
+                                bankName: string;
+                            } | null;
+                            amountVnd: number;
+                            guaranteeId: number;
+                            memo: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartnerController_list_v1: {
+        parameters: {
+            query: {
+                offset: number;
+                status: "submitted" | "changes_requested" | "verified" | "rejected" | "restricted" | "suspended" | "closed";
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        count: number;
+                        listings: {
+                            [key: string]: {
+                                [key: string]: number;
+                            };
+                        };
+                        rows: {
+                            /** Format: date-time */
+                            bankVerifiedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            displayName: string;
+                            id: number;
+                            /** Format: date-time */
+                            identityVerifiedAt: string | null;
+                            isBankChangePending: boolean;
+                            maxListingValueVnd: number | null;
+                            maxListings: number | null;
+                            /** @enum {string} */
+                            status: "submitted" | "changes_requested" | "verified" | "rejected" | "restricted" | "suspended" | "closed";
+                            /** Format: date-time */
+                            updatedAt: string;
+                            userId: number;
+                            version: number;
+                        }[];
+                        summary: {
+                            [key: string]: number;
+                        };
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartnerController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partnerId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        account: {
+                            email: string;
+                            id: number;
+                            name: string;
+                            phone: string | null;
+                        } | null;
+                        application: {
+                            accountHolder: string;
+                            bankAccount: string;
+                            bankName: string;
+                            displayName: string;
+                            experience: string;
+                            legalName: string;
+                            phone: string;
+                            pickupAddress: string;
+                        };
+                        bankEvidence: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                            ownerUserId: number;
+                            sha256: string;
+                            sizeBytes: number;
+                        }[];
+                        /** Format: date-time */
+                        bankVerifiedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        events: {
+                            action: string;
+                            actorUserId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            details: {
+                                [key: string]: unknown;
+                            };
+                            id: number;
+                            partnerId: number;
+                        }[];
+                        evidence: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                            ownerUserId: number;
+                            sha256: string;
+                            sizeBytes: number;
+                        }[];
+                        id: number;
+                        /** Format: date-time */
+                        identityVerifiedAt: string | null;
+                        maxListingValueVnd: number | null;
+                        maxListings: number | null;
+                        pendingBankChange: {
+                            bank: {
+                                accountHolder: string;
+                                bankAccount: string;
+                                bankName: string;
+                            };
+                            evidenceIds: number[];
+                            /** Format: date-time */
+                            previousVerifiedAt: string;
+                            reason: string;
+                            /** Format: date-time */
+                            requestedAt: string;
+                        } | null;
+                        /** @enum {string} */
+                        status: "submitted" | "changes_requested" | "verified" | "rejected" | "restricted" | "suspended" | "closed";
+                        /** Format: date-time */
+                        updatedAt: string;
+                        userId: number;
+                        version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPartnerController_decide_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partnerId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "verify";
+                    /** @enum {boolean} */
+                    bankVerified: true;
+                    expectedVersion: number;
+                    /** @enum {boolean} */
+                    identityVerified: true;
+                    maxListingValueVnd: number;
+                    maxListings: number;
+                    reason: string;
+                } | {
+                    /** @enum {string} */
+                    action: "restrict" | "restore";
+                    expectedVersion: number;
+                    maxListingValueVnd: number;
+                    maxListings: number;
+                    reason: string;
+                } | {
+                    /** @enum {string} */
+                    action: "request_changes" | "reject" | "suspend" | "close";
+                    expectedVersion: number;
+                    reason: string;
+                } | {
+                    /** @enum {string} */
+                    action: "verify_bank_change";
+                    /** @enum {boolean} */
+                    bankVerified: true;
+                    expectedVersion: number;
+                    reason: string;
+                } | {
+                    /** @enum {string} */
+                    action: "reject_bank_change";
+                    expectedVersion: number;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        account: {
+                            email: string;
+                            id: number;
+                            name: string;
+                            phone: string | null;
+                        } | null;
+                        application: {
+                            accountHolder: string;
+                            bankAccount: string;
+                            bankName: string;
+                            displayName: string;
+                            experience: string;
+                            legalName: string;
+                            phone: string;
+                            pickupAddress: string;
+                        };
+                        bankEvidence: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                            ownerUserId: number;
+                            sha256: string;
+                            sizeBytes: number;
+                        }[];
+                        /** Format: date-time */
+                        bankVerifiedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        events: {
+                            action: string;
+                            actorUserId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            details: {
+                                [key: string]: unknown;
+                            };
+                            id: number;
+                            partnerId: number;
+                        }[];
+                        evidence: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                            ownerUserId: number;
+                            sha256: string;
+                            sizeBytes: number;
+                        }[];
+                        id: number;
+                        /** Format: date-time */
+                        identityVerifiedAt: string | null;
+                        maxListingValueVnd: number | null;
+                        maxListings: number | null;
+                        pendingBankChange: {
+                            bank: {
+                                accountHolder: string;
+                                bankAccount: string;
+                                bankName: string;
+                            };
+                            evidenceIds: number[];
+                            /** Format: date-time */
+                            previousVerifiedAt: string;
+                            reason: string;
+                            /** Format: date-time */
+                            requestedAt: string;
+                        } | null;
+                        /** @enum {string} */
+                        status: "submitted" | "changes_requested" | "verified" | "rejected" | "restricted" | "suspended" | "closed";
+                        /** Format: date-time */
+                        updatedAt: string;
+                        userId: number;
+                        version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPawnController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        asset: {
+                            accessories: string;
+                            /** @enum {string} */
+                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                            boxCondition: string;
+                            defects: string;
+                            modelCode: string;
+                            name: string;
+                            repairHistory: string;
+                            version: string;
+                        };
+                        code: string;
+                        conditionCase: {
+                            /** Format: date-time */
+                            approvedAt: string | null;
+                            /** Format: date-time */
+                            capturedAt: string;
+                            conditionNodeIds: number[];
+                            /** @enum {string} */
+                            itemTypeKey: "new" | "preowned";
+                            labels: string[];
+                            modelFamilyId: number | null;
+                            otherCondition: string;
+                            productId: number | null;
+                            salePriceVnd: number | null;
+                        } | null;
+                        conditionCaseReviewNote: string | null;
+                        /** @enum {string|null} */
+                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
+                        contractEvidenceIds: number[];
+                        contractReference: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        custodyAt: string | null;
+                        custodyReference: string | null;
+                        /** Format: date-time */
+                        disbursedAt: string | null;
+                        /** Format: date-time */
+                        disposalSettledAt: string | null;
+                        disposalStatement: {
+                            accrualAcknowledged?: boolean;
+                            agreementText: string;
+                            /** Format: date-time */
+                            asOf: string;
+                            costs: {
+                                amountVnd: number;
+                                description: string;
+                                evidenceId: number;
+                                evidenceSha256: string;
+                            }[];
+                            interestAppliedVnd: number;
+                            interestVnd: number;
+                            netProceedsVnd: number;
+                            orderId: number;
+                            orderItemId: number;
+                            payoutAccount: {
+                                accountNumber: string;
+                                bankName: string;
+                                holderName: string;
+                            } | null;
+                            prepaymentId?: number | null;
+                            previousProceedsVnd: number;
+                            principalAppliedVnd: number;
+                            receiptId: number | null;
+                            receiptReference: string;
+                            refundIds: number[];
+                            remainingVnd: number;
+                            /** @enum {string} */
+                            rule: "documented_costs_principal_interest_surplus_v1";
+                            signatureEvidenceIds: number[];
+                            /** @enum {string} */
+                            status: "offered" | "accepted";
+                            surplusVnd: number;
+                        } | null;
+                        /** Format: date-time */
+                        disposedAt: string | null;
+                        /** Format: date-time */
+                        dueAt: string | null;
+                        extensionRequest: {
+                            ceilingVnd?: number;
+                            creditDueVnd?: number;
+                            eligible?: boolean;
+                            id?: string;
+                            /** Format: date-time */
+                            oldDueAt?: string;
+                            principalOutstandingVnd?: number;
+                            projectedDebtVnd?: number;
+                            projectedInterestVnd?: number;
+                            /** Format: date-time */
+                            proposedDueAt: string;
+                            reason: string;
+                        } | null;
+                        governance: {
+                            complianceApproval?: {
+                                /** Format: date-time */
+                                at: string;
+                                by: number;
+                                evidenceIds?: number[];
+                                reference: string;
+                                settlement?: {
+                                    /** Format: date-time */
+                                    asOf: string;
+                                    availableCreditVnd?: number;
+                                    capped: boolean;
+                                    collectedVnd: number;
+                                    creditAppliedVnd?: number;
+                                    days: number;
+                                    interestOutstandingVnd?: number;
+                                    interestVnd: number;
+                                    principalOutstandingVnd?: number;
+                                    remainingVnd: number;
+                                    surplusCreditVnd?: number;
+                                };
+                            } | null;
+                            dispute?: {
+                                /** Format: date-time */
+                                at: string;
+                                by: number;
+                                reason: string;
+                            };
+                            disputed?: boolean;
+                            documents?: {
+                                /** Format: date-time */
+                                at: string;
+                                by: number;
+                                evidenceIds?: number[];
+                                reference: string;
+                                settlement?: {
+                                    /** Format: date-time */
+                                    asOf: string;
+                                    availableCreditVnd?: number;
+                                    capped: boolean;
+                                    collectedVnd: number;
+                                    creditAppliedVnd?: number;
+                                    days: number;
+                                    interestOutstandingVnd?: number;
+                                    interestVnd: number;
+                                    principalOutstandingVnd?: number;
+                                    remainingVnd: number;
+                                    surplusCreditVnd?: number;
+                                };
+                            };
+                            financeApproval?: {
+                                /** Format: date-time */
+                                at: string;
+                                by: number;
+                                evidenceIds?: number[];
+                                reference: string;
+                                settlement?: {
+                                    /** Format: date-time */
+                                    asOf: string;
+                                    availableCreditVnd?: number;
+                                    capped: boolean;
+                                    collectedVnd: number;
+                                    creditAppliedVnd?: number;
+                                    days: number;
+                                    interestOutstandingVnd?: number;
+                                    interestVnd: number;
+                                    principalOutstandingVnd?: number;
+                                    remainingVnd: number;
+                                    surplusCreditVnd?: number;
+                                };
+                            } | null;
+                            identityVerified?: boolean;
+                            notice?: {
+                                by: number;
+                                /** Format: date-time */
+                                dueAt?: string;
+                                /** Format: date-time */
+                                eligibleAt: string;
+                                evidenceIds?: number[];
+                                reference: string;
+                                /** Format: date-time */
+                                servedAt: string;
+                            };
+                            ownershipVerified?: boolean;
+                            resolution?: {
+                                /** Format: date-time */
+                                at: string;
+                                by: number;
+                                evidenceIds?: number[];
+                                reference: string;
+                                settlement?: {
+                                    /** Format: date-time */
+                                    asOf: string;
+                                    availableCreditVnd?: number;
+                                    capped: boolean;
+                                    collectedVnd: number;
+                                    creditAppliedVnd?: number;
+                                    days: number;
+                                    interestOutstandingVnd?: number;
+                                    interestVnd: number;
+                                    principalOutstandingVnd?: number;
+                                    remainingVnd: number;
+                                    surplusCreditVnd?: number;
+                                };
+                            };
+                            titleTransfer?: {
+                                /** Format: date-time */
+                                at: string;
+                                by: number;
+                                evidenceIds?: number[];
+                                reference: string;
+                                settlement?: {
+                                    /** Format: date-time */
+                                    asOf: string;
+                                    availableCreditVnd?: number;
+                                    capped: boolean;
+                                    collectedVnd: number;
+                                    creditAppliedVnd?: number;
+                                    days: number;
+                                    interestOutstandingVnd?: number;
+                                    interestVnd: number;
+                                    principalOutstandingVnd?: number;
+                                    remainingVnd: number;
+                                    surplusCreditVnd?: number;
+                                };
+                            } | null;
+                        };
+                        /** Format: date-time */
+                        handbackAt: string | null;
+                        id: number;
+                        isOverdue: boolean;
+                        /** Format: date-time */
+                        paidAt: string | null;
+                        productId: number | null;
+                        /** @enum {string} */
+                        referenceCondition: "new" | "preowned";
+                        referenceProductId: number | null;
+                        /** @enum {string} */
+                        status: "submitted" | "quoted" | "accepted" | "contract_confirmed" | "in_custody" | "active" | "DUE_GRACE" | "OVERDUE_REVIEW" | "repaid" | "returned" | "cancelled" | "disposed";
+                        terms: {
+                            appraisalVnd: number;
+                            conditionCase?: {
+                                /** Format: date-time */
+                                approvedAt: string | null;
+                                /** Format: date-time */
+                                capturedAt: string;
+                                conditionNodeIds: number[];
+                                /** @enum {string} */
+                                itemTypeKey: "new" | "preowned";
+                                labels: string[];
+                                modelFamilyId: number | null;
+                                otherCondition: string;
+                                productId: number | null;
+                                salePriceVnd: number | null;
+                            } | null;
+                            contractText: string;
+                            disposalAfterGrace: boolean;
+                            policy: {
+                                /** @enum {string} */
+                                approvalType?: "owner_operational" | "owner_rate_0_3";
+                                /** @enum {string} */
+                                calculation?: "compound_0_3_v2";
+                                /** @enum {string} */
+                                cashFlowClock?: "elapsed_24h_periods";
+                                /** @enum {number} */
+                                dailyRateBasisPoints: 0 | 3 | 30;
+                                /** @enum {string} */
+                                dayCount: "started_days" | "completed_days";
+                                graceDays: number;
+                                /** @enum {string} */
+                                interestStopEvent: "verified_repayment" | "asset_handback";
+                                legalApprovedBy?: number;
+                                /** @enum {string} */
+                                legalMode?: "simulation" | "approved";
+                                legalReference?: string;
+                                /** @enum {string} */
+                                rounding: "ceil" | "floor" | "nearest";
+                            };
+                            policyVersion: number;
+                            principalVnd: number;
+                            termDays: number;
+                        } | null;
+                        userId: number;
+                        version: number;
+                        webQuote: {
+                            amountVnd: number | null;
+                            /** @enum {boolean} */
+                            legalReviewRequired: true;
+                            /** @enum {string|null} */
+                            manualReview: "no_reference_price" | "reference_not_approved" | null;
+                            referencePriceVnd: number | null;
+                            ruleVersion: string;
+                        } | null;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPawnController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contractId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PawnForAdmin"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPawnController_act_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contractId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "quote";
+                    appraisalVnd: number;
+                    details: string;
+                    disposalAfterGrace: boolean;
+                    expectedVersion: number;
+                    principalVnd: number;
+                    termDays: number;
+                } | {
+                    /** @enum {string} */
+                    action: "confirm_contract";
+                    /** @enum {boolean} */
+                    bilateralSignatureVerified: true;
+                    contractReference: string;
+                    expectedVersion: number;
+                } | {
+                    /** @enum {string} */
+                    action: "receive_asset";
+                    /** @enum {boolean} */
+                    conditionMatchesAgreement: true;
+                    custodyReference: string;
+                    details: string;
+                    expectedVersion: number;
+                    /** @enum {boolean} */
+                    handoverVerified: true;
+                } | {
+                    accepted: boolean;
+                    /** @enum {string} */
+                    action: "extension_decision";
+                    details: string;
+                    expectedVersion: number;
+                } | {
+                    /** @enum {string} */
+                    action: "handback";
+                    details: string;
+                    expectedVersion: number;
+                    /** @enum {boolean} */
+                    handoverVerified: true;
+                } | {
+                    /** @enum {string} */
+                    action: "verify_documents";
+                    details: string;
+                    evidenceIds: number[];
+                    expectedVersion: number;
+                    /** @enum {boolean} */
+                    identityVerified: true;
+                    /** @enum {boolean} */
+                    ownershipVerified: true;
+                } | {
+                    /** @enum {string} */
+                    action: "mark_dispute";
+                    details: string;
+                    expectedVersion: number;
+                } | {
+                    /** @enum {string} */
+                    action: "resolve_dispute";
+                    details: string;
+                    evidenceIds: number[];
+                    expectedVersion: number;
+                } | {
+                    /** @enum {string} */
+                    action: "record_notice";
+                    details: string;
+                    /** Format: date-time */
+                    eligibleAt: string;
+                    evidenceIds: number[];
+                    expectedVersion: number;
+                    /** @enum {boolean} */
+                    noticeValidityVerified: true;
+                    /** Format: date-time */
+                    servedAt: string;
+                } | {
+                    /** @enum {string} */
+                    action: "compliance_disposal" | "finance_disposal";
+                    details: string;
+                    expectedVersion: number;
+                } | {
+                    /** @enum {string} */
+                    action: "dispose";
+                    /** @enum {boolean} */
+                    authorized: true;
+                    /** @enum {boolean} */
+                    contractEligibilityVerified: true;
+                    details: string;
+                    disposalReference: string;
+                    expectedVersion: number;
+                } | {
+                    /** @enum {string} */
+                    action: "title_transfer";
+                    details: string;
+                    evidenceIds: number[];
+                    expectedVersion: number;
+                    /** @enum {boolean} */
+                    ownershipTransferVerified: true;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PawnForAdmin"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPawnController_decideCondition_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contractId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "approve";
+                    baseProductId?: number;
+                    conditionNodeIds?: number[];
+                    details: string;
+                    expectedVersion: number;
+                    /** @enum {string} */
+                    itemTypeKey?: "new" | "preowned";
+                    modelFamilyId?: number;
+                    salePriceVnd?: number;
+                } | {
+                    /** @enum {string} */
+                    action: "request_evidence" | "reject";
+                    details: string;
+                    expectedVersion: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PawnForAdmin"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPawnController_requestCreditRefund_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                contractId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    account: {
+                        bank: string;
+                        holder: string;
+                        number: string;
+                    };
+                    amountVnd: number;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        amountVnd: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        /** @enum {string} */
+                        status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPawnController_disburse_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contractId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amountVnd: number;
+                    details: string;
+                    expectedVersion: number;
+                    externalReference: string;
+                    /** @enum {boolean} */
+                    moneyVerified: true;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PawnForAdmin"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPawnDisposalController_apply_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contractId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amendmentReference: string;
+                    /** @enum {boolean} */
+                    bilateralSignatureVerified: true;
+                    expectedVersion: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PawnForAdmin"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPawnDisposalController_offer_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contractId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    agreementText: string;
+                    costs: {
+                        amountVnd: number;
+                        description: string;
+                        evidenceId: number;
+                    }[];
+                    expectedVersion: number;
+                    orderItemId: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PawnForAdmin"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPawnDisposalController_pay_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                contractId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amountVnd: number;
+                    details: string;
+                    expectedVersion: number;
+                    externalReference: string;
+                    /** @enum {string} */
+                    kind: "repayment";
+                    /** @enum {boolean} */
+                    moneyVerified: true;
+                } | {
+                    account: {
+                        bank: string;
+                        holder: string;
+                        number: string;
+                    };
+                    amountVnd: number;
+                    /** @enum {string} */
+                    kind: "surplus";
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PawnForAdmin"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPawnController_prepayExtension_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contractId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amountVnd: number;
+                    details: string;
+                    expectedVersion: number;
+                    externalReference: string;
+                    /** @enum {boolean} */
+                    moneyVerified: true;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PawnForAdmin"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPawnController_takeIn_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contractId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {boolean} */
+                    actualPhotosVerified: true;
+                    details: string;
+                    expectedVersion: number;
+                    productId: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PawnForAdmin"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPawnController_publish_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contractId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {boolean} */
+                    actualPhotosVerified: true;
+                    expectedVersion: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PawnForAdmin"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPawnController_redeem_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contractId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amountVnd: number;
+                    details: string;
+                    expectedVersion: number;
+                    externalReference: string;
+                    /** @enum {boolean} */
+                    moneyVerified: true;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PawnForAdmin"];
                 };
             };
             /** @description Any error. */
@@ -5320,6 +9527,379 @@ export interface operations {
             };
         };
     };
+    BuybackController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        asset: {
+                            accessories: string;
+                            /** @enum {string} */
+                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                            boxCondition: string;
+                            defects: string;
+                            modelCode: string;
+                            name: string;
+                            repairHistory: string;
+                            version: string;
+                        };
+                        code: string;
+                        comparison: {
+                            declaredIssueCount: number;
+                            deductionDifferenceVnd: number;
+                            finalDeductionVnd: number;
+                            initialDeductionVnd: number;
+                            inspectedIssueCount: number;
+                            newIssueCount: number;
+                            resolvedIssueCount: number;
+                        } | null;
+                        conditionCase: {
+                            /** Format: date-time */
+                            approvedAt: string | null;
+                            /** Format: date-time */
+                            capturedAt: string;
+                            conditionNodeIds: number[];
+                            /** @enum {string} */
+                            itemTypeKey: "new" | "preowned";
+                            labels: string[];
+                            modelFamilyId: number | null;
+                            otherCondition: string;
+                            productId: number | null;
+                            salePriceVnd: number | null;
+                        } | null;
+                        conditionCaseReviewNote: string | null;
+                        /** @enum {string|null} */
+                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        declaredIssues: {
+                            description: string;
+                            quantity: number;
+                            /** @enum {string} */
+                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
+                        }[];
+                        estimate: {
+                            baseDeductionVnd: number | null;
+                            deductionPerIssueVnd: number;
+                            estimateVnd: number | null;
+                            issueCount: number;
+                            issueDeductionVnd: number;
+                            /** @enum {string|null} */
+                            manualReview: "no_reference_price" | "reference_not_approved" | "price_too_low" | "issues_declared" | "above_tier_table" | "zero_estimate" | "serious_damage" | null;
+                            referencePriceVnd: number | null;
+                            ruleVersion: string;
+                        } | null;
+                        evidenceRequest: string | null;
+                        finalOffer: {
+                            amountVnd: number;
+                            /** @enum {string} */
+                            basis?: "formula" | "manual";
+                            details: string;
+                        } | null;
+                        id: number;
+                        inboundReference: string | null;
+                        inspectedIssues: {
+                            description: string;
+                            quantity: number;
+                            /** @enum {string} */
+                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
+                        }[] | null;
+                        inspection: string | null;
+                        /** Format: date-time */
+                        ownershipTransferredAt: string | null;
+                        policyVersion: number | null;
+                        preliminaryOffer: {
+                            amountVnd: number;
+                            /** @enum {string} */
+                            basis?: "formula" | "manual";
+                            details: string;
+                        } | null;
+                        productId: number | null;
+                        /** @enum {string} */
+                        referenceCondition: "new" | "preowned";
+                        referenceProductId: number | null;
+                        returnTerms: {
+                            accepted: boolean;
+                            details: string;
+                            tracking: string | null;
+                        } | null;
+                        reviewRequest: string | null;
+                        /** @enum {string} */
+                        status: "submitted" | "need_more_evidence" | "quoted" | "awaiting_item" | "inspecting" | "awaiting_acceptance" | "reinspection_requested" | "awaiting_payout" | "completed" | "returning" | "cancelled";
+                        tradeProductId: number | null;
+                        tradeQuote: {
+                            buybackVnd: number | null;
+                            differenceVnd: number | null;
+                            itemPriceVnd: number;
+                            productId: number;
+                            refundApprovedByUserId: number | null;
+                            revision: number;
+                            /** @enum {string} */
+                            status: "incomplete" | "ready" | "accepted" | "settled";
+                        } | null;
+                        userId: number;
+                        version: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    BuybackController_submit_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    asset: {
+                        accessories: string;
+                        /** @enum {string} */
+                        assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                        boxCondition: string;
+                        defects: string;
+                        modelCode: string;
+                        name: string;
+                        repairHistory: string;
+                        version: string;
+                    };
+                    conditionNodeIds?: number[];
+                    /** @enum {boolean} */
+                    confirmations: true;
+                    /** @default [] */
+                    declaredIssues?: {
+                        /** @default  */
+                        description?: string;
+                        quantity: number;
+                        /** @enum {string} */
+                        type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
+                    }[];
+                    evidenceIds: number[];
+                    /** @enum {string} */
+                    itemTypeKey?: "new" | "preowned";
+                    modelFamilyId?: number;
+                    otherCondition?: string;
+                    /** @enum {string} */
+                    referenceCondition?: "new" | "preowned";
+                    referenceProductId?: number;
+                    /** @default false */
+                    seriousDamage?: boolean;
+                    tradeProductId?: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Buyback"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    BuybackController_estimate_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    conditionNodeIds?: number[];
+                    /** @default [] */
+                    declaredIssues?: {
+                        /** @default  */
+                        description?: string;
+                        quantity: number;
+                        /** @enum {string} */
+                        type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
+                    }[];
+                    /** @enum {string} */
+                    itemTypeKey?: "new" | "preowned";
+                    modelFamilyId?: number;
+                    otherCondition?: string;
+                    /** @enum {string} */
+                    referenceCondition?: "new" | "preowned";
+                    referenceProductId?: number;
+                    /** @default false */
+                    seriousDamage?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        conditionCase: {
+                            /** Format: date-time */
+                            approvedAt: string | null;
+                            /** Format: date-time */
+                            capturedAt: string;
+                            conditionNodeIds: number[];
+                            /** @enum {string} */
+                            itemTypeKey: "new" | "preowned";
+                            labels: string[];
+                            modelFamilyId: number | null;
+                            otherCondition: string;
+                            productId: number | null;
+                            salePriceVnd: number | null;
+                        };
+                        estimate: {
+                            baseDeductionVnd: number | null;
+                            deductionPerIssueVnd: number;
+                            estimateVnd: number | null;
+                            issueCount: number;
+                            issueDeductionVnd: number;
+                            /** @enum {string|null} */
+                            manualReview: "no_reference_price" | "reference_not_approved" | "price_too_low" | "issues_declared" | "above_tier_table" | "zero_estimate" | "serious_damage" | null;
+                            referencePriceVnd: number | null;
+                            ruleVersion: string;
+                        };
+                        referenceProduct: {
+                            id: number;
+                            name: string;
+                            priceVnd: number | null;
+                            sku: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    BuybackController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Buyback"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    BuybackController_act_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "add_evidence";
+                    details?: string;
+                    evidenceIds: number[];
+                    expectedVersion: number;
+                } | {
+                    /** @enum {string} */
+                    action: "send_item";
+                    expectedVersion: number;
+                    /** @enum {boolean} */
+                    inboundCod: false;
+                    inboundReference: string;
+                } | {
+                    /** @enum {string} */
+                    action: "request_review" | "reject" | "cancel";
+                    details: string;
+                    expectedVersion: number;
+                } | {
+                    /** @enum {string} */
+                    action: "accept" | "accept_return";
+                    expectedVersion: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Buyback"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     CategoriesController_list_v1: {
         parameters: {
             query?: never;
@@ -6143,6 +10723,1574 @@ export interface operations {
             };
         };
     };
+    PartnerController_own_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        partner: {
+                            application: {
+                                accountHolder: string;
+                                bankAccount: string;
+                                bankName: string;
+                                displayName: string;
+                                experience: string;
+                                legalName: string;
+                                phone: string;
+                                pickupAddress: string;
+                            };
+                            bankEvidence: {
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                mimeType: string;
+                                originalName: string;
+                                ownerUserId: number;
+                                sha256: string;
+                                sizeBytes: number;
+                            }[];
+                            /** Format: date-time */
+                            bankVerifiedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            events: {
+                                action: string;
+                                actorUserId: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                                id: number;
+                                partnerId: number;
+                            }[];
+                            evidence: {
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                mimeType: string;
+                                originalName: string;
+                                ownerUserId: number;
+                                sha256: string;
+                                sizeBytes: number;
+                            }[];
+                            id: number;
+                            /** Format: date-time */
+                            identityVerifiedAt: string | null;
+                            maxListingValueVnd: number | null;
+                            maxListings: number | null;
+                            pendingBankChange: {
+                                bank: {
+                                    accountHolder: string;
+                                    bankAccount: string;
+                                    bankName: string;
+                                };
+                                evidenceIds: number[];
+                                /** Format: date-time */
+                                previousVerifiedAt: string;
+                                reason: string;
+                                /** Format: date-time */
+                                requestedAt: string;
+                            } | null;
+                            /** @enum {string} */
+                            status: "submitted" | "changes_requested" | "verified" | "rejected" | "restricted" | "suspended" | "closed";
+                            /** Format: date-time */
+                            updatedAt: string;
+                            userId: number;
+                            version: number;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PartnerController_apply_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    application: {
+                        accountHolder: string;
+                        bankAccount: string;
+                        bankName: string;
+                        displayName: string;
+                        experience: string;
+                        legalName: string;
+                        phone: string;
+                        pickupAddress: string;
+                    };
+                    evidenceIds: number[];
+                    /** @enum {boolean} */
+                    termsAccepted: true;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        partner: {
+                            application: {
+                                accountHolder: string;
+                                bankAccount: string;
+                                bankName: string;
+                                displayName: string;
+                                experience: string;
+                                legalName: string;
+                                phone: string;
+                                pickupAddress: string;
+                            };
+                            bankEvidence: {
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                mimeType: string;
+                                originalName: string;
+                                ownerUserId: number;
+                                sha256: string;
+                                sizeBytes: number;
+                            }[];
+                            /** Format: date-time */
+                            bankVerifiedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            events: {
+                                action: string;
+                                actorUserId: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                                id: number;
+                                partnerId: number;
+                            }[];
+                            evidence: {
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                mimeType: string;
+                                originalName: string;
+                                ownerUserId: number;
+                                sha256: string;
+                                sizeBytes: number;
+                            }[];
+                            id: number;
+                            /** Format: date-time */
+                            identityVerifiedAt: string | null;
+                            maxListingValueVnd: number | null;
+                            maxListings: number | null;
+                            pendingBankChange: {
+                                bank: {
+                                    accountHolder: string;
+                                    bankAccount: string;
+                                    bankName: string;
+                                };
+                                evidenceIds: number[];
+                                /** Format: date-time */
+                                previousVerifiedAt: string;
+                                reason: string;
+                                /** Format: date-time */
+                                requestedAt: string;
+                            } | null;
+                            /** @enum {string} */
+                            status: "submitted" | "changes_requested" | "verified" | "rejected" | "restricted" | "suspended" | "closed";
+                            /** Format: date-time */
+                            updatedAt: string;
+                            userId: number;
+                            version: number;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PartnerController_act_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partnerId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "revise";
+                    application: {
+                        accountHolder: string;
+                        bankAccount: string;
+                        bankName: string;
+                        displayName: string;
+                        experience: string;
+                        legalName: string;
+                        phone: string;
+                        pickupAddress: string;
+                    };
+                    evidenceIds: number[];
+                    expectedVersion: number;
+                    /** @enum {boolean} */
+                    termsAccepted: true;
+                } | {
+                    /** @enum {string} */
+                    action: "request_bank_change";
+                    bank: {
+                        accountHolder: string;
+                        bankAccount: string;
+                        bankName: string;
+                    };
+                    evidenceIds: number[];
+                    expectedVersion: number;
+                    reason: string;
+                    /** @enum {boolean} */
+                    termsAccepted: true;
+                } | {
+                    /** @enum {string} */
+                    action: "request_close";
+                    expectedVersion: number;
+                    reason: string;
+                    /** @enum {boolean} */
+                    termsAccepted: true;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        partner: {
+                            application: {
+                                accountHolder: string;
+                                bankAccount: string;
+                                bankName: string;
+                                displayName: string;
+                                experience: string;
+                                legalName: string;
+                                phone: string;
+                                pickupAddress: string;
+                            };
+                            bankEvidence: {
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                mimeType: string;
+                                originalName: string;
+                                ownerUserId: number;
+                                sha256: string;
+                                sizeBytes: number;
+                            }[];
+                            /** Format: date-time */
+                            bankVerifiedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            events: {
+                                action: string;
+                                actorUserId: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                                id: number;
+                                partnerId: number;
+                            }[];
+                            evidence: {
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                mimeType: string;
+                                originalName: string;
+                                ownerUserId: number;
+                                sha256: string;
+                                sizeBytes: number;
+                            }[];
+                            id: number;
+                            /** Format: date-time */
+                            identityVerifiedAt: string | null;
+                            maxListingValueVnd: number | null;
+                            maxListings: number | null;
+                            pendingBankChange: {
+                                bank: {
+                                    accountHolder: string;
+                                    bankAccount: string;
+                                    bankName: string;
+                                };
+                                evidenceIds: number[];
+                                /** Format: date-time */
+                                previousVerifiedAt: string;
+                                reason: string;
+                                /** Format: date-time */
+                                requestedAt: string;
+                            } | null;
+                            /** @enum {string} */
+                            status: "submitted" | "changes_requested" | "verified" | "rejected" | "restricted" | "suspended" | "closed";
+                            /** Format: date-time */
+                            updatedAt: string;
+                            userId: number;
+                            version: number;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PartnerListingController_list_v1: {
+        parameters: {
+            query: {
+                offset: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        count: number;
+                        rows: {
+                            /** @enum {string} */
+                            condition: "new" | "preowned";
+                            dispatchDays: number;
+                            id: number;
+                            imageUrl: string;
+                            name: string;
+                            partnerId: number;
+                            priceVnd: number;
+                            sku: string;
+                            /** @enum {string} */
+                            status: "draft" | "review" | "rejected" | "approved" | "published" | "hidden";
+                            stock: number;
+                            version: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PartnerListingController_create_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                    boxCondition: string;
+                    brandName: string;
+                    categoryId?: number | null;
+                    /** @enum {string} */
+                    condition: "new" | "preowned";
+                    /** @enum {boolean} */
+                    conditionConfirmed: true;
+                    /** @default [] */
+                    defects?: string[];
+                    description: string;
+                    descriptionEn?: string | null;
+                    descriptionVi?: string | null;
+                    dimensions?: string | null;
+                    dispatchDays: number;
+                    /** @default [] */
+                    includedAccessories?: string[];
+                    modelCode: string;
+                    name: string;
+                    photoIds: number[];
+                    priceVnd: number;
+                    scale?: string | null;
+                    stock: number;
+                    weight?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                        boxCondition: string;
+                        brandName: string;
+                        categoryId: number | null;
+                        /** @enum {string} */
+                        condition: "new" | "preowned";
+                        defects: string[];
+                        description: string;
+                        descriptionEn: string | null;
+                        descriptionVi: string | null;
+                        dimensions: string | null;
+                        dispatchDays: number;
+                        events: {
+                            action: string;
+                            actorUserId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            details: {
+                                [key: string]: unknown;
+                            };
+                            id: number;
+                            listingId: number;
+                            partnerId: number;
+                            version: number;
+                        }[];
+                        id: number;
+                        imageUrl: string;
+                        includedAccessories: string[];
+                        modelCode: string;
+                        name: string;
+                        partnerId: number;
+                        photos: {
+                            id: number;
+                            originalName: string;
+                            ownerUserId: number;
+                            /** Format: date-time */
+                            publicationConsentAt: string;
+                            sha256: string;
+                            url: string;
+                        }[];
+                        priceVnd: number;
+                        scale: string | null;
+                        sku: string;
+                        /** @enum {string} */
+                        status: "draft" | "review" | "rejected" | "approved" | "published" | "hidden";
+                        stock: number;
+                        version: number;
+                        weight: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PartnerListingController_upload_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** @enum {string} */
+                    publicationConsent: "true";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        originalName: string;
+                        ownerUserId: number;
+                        /** Format: date-time */
+                        publicationConsentAt: string;
+                        sha256: string;
+                        url: string;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PartnerListingController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listingId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                        boxCondition: string;
+                        brandName: string;
+                        categoryId: number | null;
+                        /** @enum {string} */
+                        condition: "new" | "preowned";
+                        defects: string[];
+                        description: string;
+                        descriptionEn: string | null;
+                        descriptionVi: string | null;
+                        dimensions: string | null;
+                        dispatchDays: number;
+                        events: {
+                            action: string;
+                            actorUserId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            details: {
+                                [key: string]: unknown;
+                            };
+                            id: number;
+                            listingId: number;
+                            partnerId: number;
+                            version: number;
+                        }[];
+                        id: number;
+                        imageUrl: string;
+                        includedAccessories: string[];
+                        modelCode: string;
+                        name: string;
+                        partnerId: number;
+                        photos: {
+                            id: number;
+                            originalName: string;
+                            ownerUserId: number;
+                            /** Format: date-time */
+                            publicationConsentAt: string;
+                            sha256: string;
+                            url: string;
+                        }[];
+                        priceVnd: number;
+                        scale: string | null;
+                        sku: string;
+                        /** @enum {string} */
+                        status: "draft" | "review" | "rejected" | "approved" | "published" | "hidden";
+                        stock: number;
+                        version: number;
+                        weight: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PartnerListingController_act_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listingId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "edit";
+                    /** @enum {string} */
+                    assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                    boxCondition: string;
+                    brandName: string;
+                    categoryId?: number | null;
+                    /** @enum {string} */
+                    condition: "new" | "preowned";
+                    /** @enum {boolean} */
+                    conditionConfirmed: true;
+                    /** @default [] */
+                    defects?: string[];
+                    description: string;
+                    descriptionEn?: string | null;
+                    descriptionVi?: string | null;
+                    dimensions?: string | null;
+                    dispatchDays: number;
+                    expectedStock?: number;
+                    expectedVersion: number;
+                    /** @default [] */
+                    includedAccessories?: string[];
+                    modelCode: string;
+                    name: string;
+                    photoIds: number[];
+                    priceVnd: number;
+                    scale?: string | null;
+                    stock: number;
+                    weight?: string | null;
+                } | {
+                    /** @enum {string} */
+                    action: "submit" | "hide";
+                    expectedVersion: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                        boxCondition: string;
+                        brandName: string;
+                        categoryId: number | null;
+                        /** @enum {string} */
+                        condition: "new" | "preowned";
+                        defects: string[];
+                        description: string;
+                        descriptionEn: string | null;
+                        descriptionVi: string | null;
+                        dimensions: string | null;
+                        dispatchDays: number;
+                        events: {
+                            action: string;
+                            actorUserId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            details: {
+                                [key: string]: unknown;
+                            };
+                            id: number;
+                            listingId: number;
+                            partnerId: number;
+                            version: number;
+                        }[];
+                        id: number;
+                        imageUrl: string;
+                        includedAccessories: string[];
+                        modelCode: string;
+                        name: string;
+                        partnerId: number;
+                        photos: {
+                            id: number;
+                            originalName: string;
+                            ownerUserId: number;
+                            /** Format: date-time */
+                            publicationConsentAt: string;
+                            sha256: string;
+                            url: string;
+                        }[];
+                        priceVnd: number;
+                        scale: string | null;
+                        sku: string;
+                        /** @enum {string} */
+                        status: "draft" | "review" | "rejected" | "approved" | "published" | "hidden";
+                        stock: number;
+                        version: number;
+                        weight: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ListingGuaranteeController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listingId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        guarantees: {
+                            acceptedByUserId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            heldVnd: number;
+                            id: number;
+                            isCancelled: boolean;
+                            listingId: number;
+                            listingVersion: number;
+                            partnerId: number;
+                            terms: {
+                                /** Format: date-time */
+                                acceptedAt: string;
+                                bank: {
+                                    accountHolder: string;
+                                    bankAccount: string;
+                                    bankName: string;
+                                };
+                                policyId: number;
+                                policyVersion: number;
+                                priceVnd: number;
+                                productValueVnd: number;
+                                quantity: number;
+                                requiredVnd: number;
+                                settings: {
+                                    [key: string]: unknown;
+                                };
+                                sku: string;
+                            };
+                            transfers: {
+                                actorUserId: number;
+                                amountVnd: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                externalReference: string;
+                                guaranteeId: number;
+                                id: number;
+                                /** @enum {string} */
+                                kind: "receipt" | "refund";
+                                reason: string;
+                            }[];
+                        }[];
+                        isPolicyRequired: boolean;
+                        listingId: number;
+                        listingVersion: number;
+                        quote: {
+                            policyId: number;
+                            policyVersion: number;
+                            productValueVnd: number;
+                            requiredVnd: number;
+                            settings: {
+                                [key: string]: unknown;
+                            };
+                        } | null;
+                        transfer: {
+                            account: {
+                                accountHolder: string;
+                                accountNumber: string;
+                                bankName: string;
+                            } | null;
+                            amountVnd: number;
+                            guaranteeId: number;
+                            memo: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ListingGuaranteeController_act_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listingId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "accept";
+                    expectedVersion: number;
+                    policyVersion: number;
+                    requiredVnd: number;
+                    /** @enum {boolean} */
+                    termsAccepted: true;
+                } | {
+                    /** @enum {string} */
+                    action: "cancel";
+                    guaranteeId: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        guarantees: {
+                            acceptedByUserId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            heldVnd: number;
+                            id: number;
+                            isCancelled: boolean;
+                            listingId: number;
+                            listingVersion: number;
+                            partnerId: number;
+                            terms: {
+                                /** Format: date-time */
+                                acceptedAt: string;
+                                bank: {
+                                    accountHolder: string;
+                                    bankAccount: string;
+                                    bankName: string;
+                                };
+                                policyId: number;
+                                policyVersion: number;
+                                priceVnd: number;
+                                productValueVnd: number;
+                                quantity: number;
+                                requiredVnd: number;
+                                settings: {
+                                    [key: string]: unknown;
+                                };
+                                sku: string;
+                            };
+                            transfers: {
+                                actorUserId: number;
+                                amountVnd: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                externalReference: string;
+                                guaranteeId: number;
+                                id: number;
+                                /** @enum {string} */
+                                kind: "receipt" | "refund";
+                                reason: string;
+                            }[];
+                        }[];
+                        isPolicyRequired: boolean;
+                        listingId: number;
+                        listingVersion: number;
+                        quote: {
+                            policyId: number;
+                            policyVersion: number;
+                            productValueVnd: number;
+                            requiredVnd: number;
+                            settings: {
+                                [key: string]: unknown;
+                            };
+                        } | null;
+                        transfer: {
+                            account: {
+                                accountHolder: string;
+                                accountNumber: string;
+                                bankName: string;
+                            } | null;
+                            amountVnd: number;
+                            guaranteeId: number;
+                            memo: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PawnController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        asset: {
+                            accessories: string;
+                            /** @enum {string} */
+                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                            boxCondition: string;
+                            defects: string;
+                            modelCode: string;
+                            name: string;
+                            repairHistory: string;
+                            version: string;
+                        };
+                        code: string;
+                        conditionCase: {
+                            /** Format: date-time */
+                            approvedAt: string | null;
+                            /** Format: date-time */
+                            capturedAt: string;
+                            conditionNodeIds: number[];
+                            /** @enum {string} */
+                            itemTypeKey: "new" | "preowned";
+                            labels: string[];
+                            modelFamilyId: number | null;
+                            otherCondition: string;
+                            productId: number | null;
+                            salePriceVnd: number | null;
+                        } | null;
+                        conditionCaseReviewNote: string | null;
+                        /** @enum {string|null} */
+                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
+                        contractEvidenceIds: number[];
+                        contractReference: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        custodyAt: string | null;
+                        custodyReference: string | null;
+                        /** Format: date-time */
+                        disbursedAt: string | null;
+                        /** Format: date-time */
+                        disposalSettledAt: string | null;
+                        disposalStatement: {
+                            accrualAcknowledged?: boolean;
+                            agreementText: string;
+                            /** Format: date-time */
+                            asOf: string;
+                            costs: {
+                                amountVnd: number;
+                                description: string;
+                                evidenceId: number;
+                                evidenceSha256: string;
+                            }[];
+                            interestAppliedVnd: number;
+                            interestVnd: number;
+                            netProceedsVnd: number;
+                            orderId: number;
+                            orderItemId: number;
+                            payoutAccount: {
+                                accountNumber: string;
+                                bankName: string;
+                                holderName: string;
+                            } | null;
+                            prepaymentId?: number | null;
+                            previousProceedsVnd: number;
+                            principalAppliedVnd: number;
+                            receiptId: number | null;
+                            receiptReference: string;
+                            refundIds: number[];
+                            remainingVnd: number;
+                            /** @enum {string} */
+                            rule: "documented_costs_principal_interest_surplus_v1";
+                            signatureEvidenceIds: number[];
+                            /** @enum {string} */
+                            status: "offered" | "accepted";
+                            surplusVnd: number;
+                        } | null;
+                        /** Format: date-time */
+                        disposedAt: string | null;
+                        /** Format: date-time */
+                        dueAt: string | null;
+                        extensionRequest: {
+                            ceilingVnd?: number;
+                            creditDueVnd?: number;
+                            eligible?: boolean;
+                            id?: string;
+                            /** Format: date-time */
+                            oldDueAt?: string;
+                            principalOutstandingVnd?: number;
+                            projectedDebtVnd?: number;
+                            projectedInterestVnd?: number;
+                            /** Format: date-time */
+                            proposedDueAt: string;
+                            reason: string;
+                        } | null;
+                        governance: {
+                            complianceApproval?: {
+                                /** Format: date-time */
+                                at: string;
+                                by: number;
+                                evidenceIds?: number[];
+                                reference: string;
+                                settlement?: {
+                                    /** Format: date-time */
+                                    asOf: string;
+                                    availableCreditVnd?: number;
+                                    capped: boolean;
+                                    collectedVnd: number;
+                                    creditAppliedVnd?: number;
+                                    days: number;
+                                    interestOutstandingVnd?: number;
+                                    interestVnd: number;
+                                    principalOutstandingVnd?: number;
+                                    remainingVnd: number;
+                                    surplusCreditVnd?: number;
+                                };
+                            } | null;
+                            dispute?: {
+                                /** Format: date-time */
+                                at: string;
+                                by: number;
+                                reason: string;
+                            };
+                            disputed?: boolean;
+                            documents?: {
+                                /** Format: date-time */
+                                at: string;
+                                by: number;
+                                evidenceIds?: number[];
+                                reference: string;
+                                settlement?: {
+                                    /** Format: date-time */
+                                    asOf: string;
+                                    availableCreditVnd?: number;
+                                    capped: boolean;
+                                    collectedVnd: number;
+                                    creditAppliedVnd?: number;
+                                    days: number;
+                                    interestOutstandingVnd?: number;
+                                    interestVnd: number;
+                                    principalOutstandingVnd?: number;
+                                    remainingVnd: number;
+                                    surplusCreditVnd?: number;
+                                };
+                            };
+                            financeApproval?: {
+                                /** Format: date-time */
+                                at: string;
+                                by: number;
+                                evidenceIds?: number[];
+                                reference: string;
+                                settlement?: {
+                                    /** Format: date-time */
+                                    asOf: string;
+                                    availableCreditVnd?: number;
+                                    capped: boolean;
+                                    collectedVnd: number;
+                                    creditAppliedVnd?: number;
+                                    days: number;
+                                    interestOutstandingVnd?: number;
+                                    interestVnd: number;
+                                    principalOutstandingVnd?: number;
+                                    remainingVnd: number;
+                                    surplusCreditVnd?: number;
+                                };
+                            } | null;
+                            identityVerified?: boolean;
+                            notice?: {
+                                by: number;
+                                /** Format: date-time */
+                                dueAt?: string;
+                                /** Format: date-time */
+                                eligibleAt: string;
+                                evidenceIds?: number[];
+                                reference: string;
+                                /** Format: date-time */
+                                servedAt: string;
+                            };
+                            ownershipVerified?: boolean;
+                            resolution?: {
+                                /** Format: date-time */
+                                at: string;
+                                by: number;
+                                evidenceIds?: number[];
+                                reference: string;
+                                settlement?: {
+                                    /** Format: date-time */
+                                    asOf: string;
+                                    availableCreditVnd?: number;
+                                    capped: boolean;
+                                    collectedVnd: number;
+                                    creditAppliedVnd?: number;
+                                    days: number;
+                                    interestOutstandingVnd?: number;
+                                    interestVnd: number;
+                                    principalOutstandingVnd?: number;
+                                    remainingVnd: number;
+                                    surplusCreditVnd?: number;
+                                };
+                            };
+                            titleTransfer?: {
+                                /** Format: date-time */
+                                at: string;
+                                by: number;
+                                evidenceIds?: number[];
+                                reference: string;
+                                settlement?: {
+                                    /** Format: date-time */
+                                    asOf: string;
+                                    availableCreditVnd?: number;
+                                    capped: boolean;
+                                    collectedVnd: number;
+                                    creditAppliedVnd?: number;
+                                    days: number;
+                                    interestOutstandingVnd?: number;
+                                    interestVnd: number;
+                                    principalOutstandingVnd?: number;
+                                    remainingVnd: number;
+                                    surplusCreditVnd?: number;
+                                };
+                            } | null;
+                        };
+                        /** Format: date-time */
+                        handbackAt: string | null;
+                        id: number;
+                        isOverdue: boolean;
+                        /** Format: date-time */
+                        paidAt: string | null;
+                        productId: number | null;
+                        /** @enum {string} */
+                        referenceCondition: "new" | "preowned";
+                        referenceProductId: number | null;
+                        /** @enum {string} */
+                        status: "submitted" | "quoted" | "accepted" | "contract_confirmed" | "in_custody" | "active" | "DUE_GRACE" | "OVERDUE_REVIEW" | "repaid" | "returned" | "cancelled" | "disposed";
+                        terms: {
+                            appraisalVnd: number;
+                            conditionCase?: {
+                                /** Format: date-time */
+                                approvedAt: string | null;
+                                /** Format: date-time */
+                                capturedAt: string;
+                                conditionNodeIds: number[];
+                                /** @enum {string} */
+                                itemTypeKey: "new" | "preowned";
+                                labels: string[];
+                                modelFamilyId: number | null;
+                                otherCondition: string;
+                                productId: number | null;
+                                salePriceVnd: number | null;
+                            } | null;
+                            contractText: string;
+                            disposalAfterGrace: boolean;
+                            policy: {
+                                /** @enum {string} */
+                                approvalType?: "owner_operational" | "owner_rate_0_3";
+                                /** @enum {string} */
+                                calculation?: "compound_0_3_v2";
+                                /** @enum {string} */
+                                cashFlowClock?: "elapsed_24h_periods";
+                                /** @enum {number} */
+                                dailyRateBasisPoints: 0 | 3 | 30;
+                                /** @enum {string} */
+                                dayCount: "started_days" | "completed_days";
+                                graceDays: number;
+                                /** @enum {string} */
+                                interestStopEvent: "verified_repayment" | "asset_handback";
+                                legalApprovedBy?: number;
+                                /** @enum {string} */
+                                legalMode?: "simulation" | "approved";
+                                legalReference?: string;
+                                /** @enum {string} */
+                                rounding: "ceil" | "floor" | "nearest";
+                            };
+                            policyVersion: number;
+                            principalVnd: number;
+                            termDays: number;
+                        } | null;
+                        userId: number;
+                        version: number;
+                        webQuote: {
+                            amountVnd: number | null;
+                            /** @enum {boolean} */
+                            legalReviewRequired: true;
+                            /** @enum {string|null} */
+                            manualReview: "no_reference_price" | "reference_not_approved" | null;
+                            referencePriceVnd: number | null;
+                            ruleVersion: string;
+                        } | null;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PawnController_submit_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    asset: {
+                        accessories: string;
+                        /** @enum {string} */
+                        assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                        boxCondition: string;
+                        defects: string;
+                        modelCode: string;
+                        name: string;
+                        repairHistory: string;
+                        version: string;
+                    };
+                    conditionNodeIds?: number[];
+                    evidenceIds: number[];
+                    /** @enum {string} */
+                    itemTypeKey?: "new" | "preowned";
+                    modelFamilyId?: number;
+                    otherCondition?: string;
+                    /** @enum {string} */
+                    referenceCondition?: "new" | "preowned";
+                    referenceProductId?: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pawn"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PawnController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contractId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pawn"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PawnController_act_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contractId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "accept";
+                    disposalTermsAccepted: boolean;
+                    expectedVersion: number;
+                    /** @enum {boolean} */
+                    termsAccepted: true;
+                } | {
+                    /** @enum {string} */
+                    action: "attach_contract";
+                    evidenceIds: number[];
+                    expectedVersion: number;
+                } | {
+                    /** @enum {string} */
+                    action: "request_extension";
+                    details: string;
+                    expectedVersion: number;
+                    /** Format: date-time */
+                    proposedDueAt: string;
+                } | {
+                    /** @enum {string} */
+                    action: "raise_dispute" | "cancel";
+                    details: string;
+                    expectedVersion: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pawn"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PawnController_addEvidence_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contractId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    evidenceIds: number[];
+                    expectedVersion: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pawn"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PawnController_requestCreditRefund_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                contractId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    account: {
+                        bank: string;
+                        holder: string;
+                        number: string;
+                    };
+                    amountVnd: number;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        amountVnd: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        /** @enum {string} */
+                        status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PawnController_decideDisposal_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contractId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    decision: "withdraw";
+                    details: string;
+                    expectedVersion: number;
+                } | {
+                    /** @default false */
+                    accrualAcknowledged?: boolean;
+                    /** @enum {boolean} */
+                    costsAccepted: true;
+                    /** @enum {string} */
+                    decision: "accept";
+                    evidenceIds: number[];
+                    expectedVersion: number;
+                    payoutAccount?: {
+                        accountNumber: string;
+                        bankName: string;
+                        holderName: string;
+                    } | null;
+                    /** @enum {boolean} */
+                    termsAccepted: true;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pawn"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     UploadController_start_v1: {
         parameters: {
             query?: never;
@@ -6328,6 +12476,127 @@ export interface operations {
                 content: {
                     "application/json": {
                         saved: ("phone" | "address")[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ValuationController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        buyback: {
+                            baseDeductionVnd: number | null;
+                            deductionPerIssueVnd: number;
+                            estimateVnd: number | null;
+                            issueCount: number;
+                            issueDeductionVnd: number;
+                            /** @enum {string|null} */
+                            manualReview: "no_reference_price" | "reference_not_approved" | "price_too_low" | "issues_declared" | "above_tier_table" | "zero_estimate" | "serious_damage" | null;
+                            referencePriceVnd: number | null;
+                            ruleVersion: string;
+                        };
+                        conditions: {
+                            new: {
+                                buyback: {
+                                    baseDeductionVnd: number | null;
+                                    deductionPerIssueVnd: number;
+                                    estimateVnd: number | null;
+                                    issueCount: number;
+                                    issueDeductionVnd: number;
+                                    /** @enum {string|null} */
+                                    manualReview: "no_reference_price" | "reference_not_approved" | "price_too_low" | "issues_declared" | "above_tier_table" | "zero_estimate" | "serious_damage" | null;
+                                    referencePriceVnd: number | null;
+                                    ruleVersion: string;
+                                };
+                                pawn: {
+                                    amountVnd: number | null;
+                                    /** @enum {boolean} */
+                                    legalReviewRequired: true;
+                                    /** @enum {string|null} */
+                                    manualReview: "no_reference_price" | "reference_not_approved" | null;
+                                    referencePriceVnd: number | null;
+                                    ruleVersion: string;
+                                    simulation: {
+                                        days: number;
+                                        owedVnd: number;
+                                    }[];
+                                };
+                            };
+                            preowned: {
+                                buyback: {
+                                    baseDeductionVnd: number | null;
+                                    deductionPerIssueVnd: number;
+                                    estimateVnd: number | null;
+                                    issueCount: number;
+                                    issueDeductionVnd: number;
+                                    /** @enum {string|null} */
+                                    manualReview: "no_reference_price" | "reference_not_approved" | "price_too_low" | "issues_declared" | "above_tier_table" | "zero_estimate" | "serious_damage" | null;
+                                    referencePriceVnd: number | null;
+                                    ruleVersion: string;
+                                };
+                                pawn: {
+                                    amountVnd: number | null;
+                                    /** @enum {boolean} */
+                                    legalReviewRequired: true;
+                                    /** @enum {string|null} */
+                                    manualReview: "no_reference_price" | "reference_not_approved" | null;
+                                    referencePriceVnd: number | null;
+                                    ruleVersion: string;
+                                    simulation: {
+                                        days: number;
+                                        owedVnd: number;
+                                    }[];
+                                };
+                            };
+                        };
+                        pawn: {
+                            amountVnd: number | null;
+                            /** @enum {boolean} */
+                            legalReviewRequired: true;
+                            /** @enum {string|null} */
+                            manualReview: "no_reference_price" | "reference_not_approved" | null;
+                            referencePriceVnd: number | null;
+                            ruleVersion: string;
+                            simulation: {
+                                days: number;
+                                owedVnd: number;
+                            }[];
+                        };
+                        product: {
+                            brandName: string;
+                            condition: string;
+                            id: number;
+                            imageUrl: string;
+                            listPriceVnd: number;
+                            memberPriceVnd: number;
+                            modelCode: string | null;
+                            name: string;
+                            sku: string;
+                            slug: string;
+                        };
                     };
                 };
             };

@@ -56,7 +56,7 @@ const select = (sql: string, replacements: object = {}) =>
   bed.sequelize.query<Record<string, unknown>>(sql, { replacements: { ...replacements }, type: QueryTypes.SELECT });
 
 interface INewRefund {
-  readonly purpose?: RefundPurpose;
+  readonly purpose?: RefundPurpose | 'forgotten_refund';
   readonly status?: RefundStatus;
   /** `null`: approved by the policy, without a reviewer. */
   readonly approvedBy?: number | null;
@@ -179,7 +179,7 @@ describe('a refund the bank confirmed', () => {
   });
 
   it('waits when no module offers its purpose', async () => {
-    const refundId = await addRefund(1, { purpose: 'pawn_credit_refund' });
+    const refundId = await addRefund(1, { purpose: 'forgotten_refund' });
     await expect(confirm(refundId, payout(newReference()))).rejects.toMatchObject({ code: 'unavailable' });
     expect(await stored(refundId)).toMatchObject({ status: 'approved' });
   });

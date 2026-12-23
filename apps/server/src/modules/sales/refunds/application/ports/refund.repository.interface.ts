@@ -8,6 +8,8 @@ export interface IRefundRepository {
   findByRequestKey(requestKey: string, transaction: ITransaction): Promise<Refund | null>;
   /** The newest first, only older ones than `before`. */
   list(filter: { readonly before?: number | undefined; readonly limit: number }): Promise<Refund[]>;
+  /** Every refund of this record, the newest first. */
+  listOf(purpose: RefundPurpose, entityId: number): Promise<Refund[]>;
   /** The states of every refund of this record, whoever asked for it. */
   listStatuses(purpose: RefundPurpose, entityId: number, transaction: ITransaction): Promise<RefundStatus[]>;
   /** Those of these records that never had a refund, in the same order. */
