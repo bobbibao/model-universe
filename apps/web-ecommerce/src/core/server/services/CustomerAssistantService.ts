@@ -15,6 +15,7 @@ import HttpError from '../../../shared/server/utils/HttpError';
 import Logger from '../../../shared/server/utils/logger';
 import { customerPath, parseCustomerAction } from '../../../shared/customer-assistant-policy';
 import { CONDITION_KEY_PATTERN } from '../../../shared/product-conditions';
+import { productPath } from '../../../shared/slug';
 import { MIN_DEPOSIT_PERCENT } from '../../../shared/payment';
 import type { AuthUser } from '../../../shared/server/types/express';
 import type {
@@ -245,7 +246,7 @@ export default class CustomerAssistantService {
 
   private async run(
     user: AuthUser | undefined,
-    { message, locale, history, path, cart, research }: ChatInput,
+    { message, locale, history, path: pagePath, cart, research }: ChatInput,
     cancellation?: AbortSignal,
     onProgress?: (step: AssistantProgress) => void,
   ): Promise<AssistantReply> {
@@ -260,17 +261,21 @@ export default class CustomerAssistantService {
     const remember = (p: ProductSummary) => {
       known.delete(p.id); // most recent last, so the catalog window keeps what the planner just read
       known.set(p.id, p);
-      source(p.name, `/shop/product/${p.id}`);
+      source(p.name, productPath(p));
     };
-    const currentProduct = path.match(/^\/shop\/product\/(\d+)$/);
-    if (currentProduct) {
+    let path = pagePath;
+    const productId = pagePath.match(/^\/shop\/product\/(\d+)$/)?.[1];
+    const productSlug = pagePath.match(/^\/san-pham\/([^/]+)$/)?.[1];
+    if (productId || productSlug) {
       try {
-        const product = (await this.read(
-          user,
-          { kind: 'product_details', productId: Number(currentProduct[1]) },
-          cart,
-        )) as ProductDetail;
+        const product = (
+          productSlug
+            ? await this.products.getPublicById(productSlug)
+            : await this.read(user, { kind: 'product_details', productId: Number(productId) }, cart)
+        ) as ProductDetail;
         remember(product);
+        // The agent reads the product id from this form of the path.
+        path = `/shop/product/${product.id}`;
         // The facts are in the catalog projection below; the observation only says which product the page shows.
         observations.push({ kind: 'current_product', data: { productId: product.id } });
       } catch {
@@ -348,7 +353,10 @@ export default class CustomerAssistantService {
             observed = { productId: (data as ProductDetail).id };
           }
           if (read.kind === 'product_reviews')
-            source(labels.reviews.replace('{id}', String(read.productId)), `/shop/product/${read.productId}`);
+            source(
+              labels.reviews.replace('{id}', String(read.productId)),
+              productPath(known.get(Number(read.productId)) ?? { id: Number(read.productId) }),
+            );
           if (read.kind === 'store_policies') source(labels.policies, '/contact');
           if (['my_orders', 'my_order', 'return_options'].includes(String(read.kind)))
             source(labels.orders, '/order-history');
