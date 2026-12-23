@@ -9,7 +9,7 @@ export const points: IScenario = {
   run: async (shop) => {
     const found = await shop.quietly('admin', 'GET', `/api/admin/users?q=${ACCOUNTS.stranger.email}&per_page=1`);
     const adjustment = {
-      userId: found.number('payload.data.0.id'),
+      userId: found.number('items.0.id'),
       pointsDelta: 5000,
       reason: 'Cộng điểm để kiểm thử',
       requestKey: 'acceptance-points-1',
@@ -40,8 +40,8 @@ export const points: IScenario = {
       titleEn: 'Acceptance gift',
       titleVi: 'Quà kiểm thử',
     });
-    const redeemed = await redeem('stranger', `gift-${gift.number('data.id')}`, 'acceptance-redeem-gift');
-    const delivery = `/api/loyalty/gifts/${redeemed.number('data.id')}/delivery`;
+    const redeemed = await redeem('stranger', `gift-${gift.number('id')}`, 'acceptance-redeem-gift');
+    const delivery = `/api/loyalty/gifts/${redeemed.number('id')}/delivery`;
     const shipping = { shipping: RECIPIENT, deliveryAddress: ADDRESS };
     await shop.post('customer', delivery, shipping);
     await shop.post('stranger', delivery, shipping);

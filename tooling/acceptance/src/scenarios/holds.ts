@@ -27,8 +27,8 @@ export const holds: IScenario = {
     await create('acceptance-hold', { productId: await shop.productId(SKU.full) });
     const hold = await create('acceptance-hold');
     await create('acceptance-hold');
-    const mine = `/api/reservations/${hold.number('data.id')}`;
-    const admin = `/api/admin/reservations/${hold.number('data.id')}`;
+    const mine = `/api/reservations/${hold.number('id')}`;
+    const admin = `/api/admin/reservations/${hold.number('id')}`;
     for (const visitor of ['guest', 'stranger', 'customer'] as const) await shop.get(visitor, mine);
 
     const minimum = Math.ceil(request.expectedTotal / 5);
@@ -60,12 +60,10 @@ export const holds: IScenario = {
     await shop.post('customer', `${mine}/delivery`, delivery);
     const confirmed = await shop.post('admin', `${admin}/confirm-delivery`);
     await shop.post('admin', `${admin}/confirm-delivery`);
-    await shop.get('customer', `/api/orders/${confirmed.number('data.orderId')}`);
+    await shop.get('customer', `/api/orders/${confirmed.number('orderId')}`);
 
     const second = await create('acceptance-hold-refunded');
-    const [customerView, adminView] = ['', '/admin'].map(
-      (part) => `/api${part}/reservations/${second.number('data.id')}`,
-    );
+    const [customerView, adminView] = ['', '/admin'].map((part) => `/api${part}/reservations/${second.number('id')}`);
     await shop.post('admin', `${adminView}/payment`, {
       ...payment,
       amountVnd: minimum,

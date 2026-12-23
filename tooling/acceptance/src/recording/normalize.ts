@@ -74,6 +74,8 @@ export const normalize = (value: unknown, { baseUrl, startedAt, now }: IRecorded
     // Whole, but not `...Key: value`, which the secret scan of the repository takes for a credential.
     if (key === 'catalogKey' && typeof value === 'string') return `<${value}>`;
     if (key === 'otp' && /^\d{6}$/.test(String(value))) return '<mailed code>';
+    // Too short ones are part of a test; the others belong to one run.
+    if (/password$/i.test(key) && String(value).length >= 8) return '<password>';
     if (typeof value === 'string')
       return ID_KEY.test(key) && /^\d+$/.test(value) ? id(key, Number(value)) : text(value);
     if (key === 'timestamp') return '<now>';

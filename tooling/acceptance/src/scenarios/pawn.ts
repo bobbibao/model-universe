@@ -20,14 +20,14 @@ export const pawn: IScenario = {
     await shop.post('stranger', '/api/pawn', request);
     const created = await shop.post('customer', '/api/pawn', request);
     await shop.post('customer', '/api/pawn', request);
-    const id = created.number('data.id');
+    const id = created.number('id');
     const [mine, admin] = [`/api/pawn/${id}`, `/api/admin/pawn/${id}`];
     for (const visitor of ['guest', 'stranger', 'customer'] as const) await shop.get(visitor, mine);
 
-    let version = created.number('data.version');
+    let version = created.number('version');
     const send = async (as: 'customer' | 'admin', path: string, body: object) => {
       const answer = await shop.post(as, path, { expectedVersion: version, ...body });
-      if (answer.status === 200) version = answer.number('data.version');
+      if (answer.status === 200) version = answer.number('version');
       return answer;
     };
     const act = (as: 'customer' | 'admin', body: object) => send(as, `${as === 'admin' ? admin : mine}/actions`, body);
@@ -87,21 +87,21 @@ export const pawn: IScenario = {
     const paidOut = await money('disbursement', 600_000);
     await shop.get('customer', mine);
 
-    const due = Date.parse(paidOut.text('data.dueAt'));
+    const due = Date.parse(paidOut.text('dueAt'));
     const extended = await act('customer', {
       action: 'request_extension',
       proposedDueAt: new Date(due + 5 * DAY).toISOString(),
       details: 'Xin thêm 5 ngày',
     });
     await act('admin', { action: 'extension_decision', accepted: true, details: 'Chưa nhận tiền' });
-    await money('extension-credit', extended.number('data.extensionRequest.creditDueVnd'));
+    await money('extension-credit', extended.number('extensionRequest.creditDueVnd'));
     const agreed = await act('admin', {
       action: 'extension_decision',
       accepted: true,
       details: 'Đã nhận tiền gia hạn',
     });
     await act('admin', { action: 'handback', handoverVerified: true, details: 'Chưa trả nợ' });
-    const remaining = agreed.number('data.estimate.remainingVnd');
+    const remaining = agreed.number('estimate.remainingVnd');
     await money('redemption', remaining + 1);
     await money('redemption', remaining);
     await act('admin', { action: 'handback', handoverVerified: true, details: 'Đã trả lại mô hình' });

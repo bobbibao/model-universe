@@ -34,8 +34,8 @@ export const returns: IScenario = {
     await open(orderId, 'missing_accessories', [still, clip], 'stranger');
     const refund = await open(orderId, 'missing_accessories', [still, clip]);
     await open(orderId, 'missing_accessories', [still, clip]);
-    const mine = `/api/returns/${refund.number('data.id')}`;
-    const admin = `/api/admin/returns/${refund.number('data.id')}`;
+    const mine = `/api/returns/${refund.number('id')}`;
+    const admin = `/api/admin/returns/${refund.number('id')}`;
     for (const visitor of ['guest', 'stranger', 'customer'] as const) await shop.get(visitor, mine);
 
     const offer = { expectedVersion: 0, outcome: 'partial_refund', refundVnd: 40_000, details: 'Bù phụ kiện thiếu' };
@@ -60,7 +60,7 @@ export const returns: IScenario = {
 
     const exchanged = await buyDelivered(shop, 'return-exchange');
     const exchange = await open(exchanged, 'wrong_item', [await shop.upload('customer', 'return', video())]);
-    const exchangePath = `returns/${exchange.number('data.id')}`;
+    const exchangePath = `returns/${exchange.number('id')}`;
     await shop.post('admin', `/api/admin/${exchangePath}/resolution`, {
       expectedVersion: 0,
       outcome: 'exchange',
@@ -78,7 +78,7 @@ export const returns: IScenario = {
 
     const received = await buyDelivered(shop, 'return-received');
     const back = await open(received, 'defective', [await shop.upload('customer', 'return', video())]);
-    const backPath = `/api/admin/returns/${back.number('data.id')}`;
+    const backPath = `/api/admin/returns/${back.number('id')}`;
     const item = (await shop.get('admin', backPath)).number('items.0.id');
     const intake = {
       decision: 'RECEIVED',

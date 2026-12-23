@@ -1,7 +1,7 @@
 /**
  * Asks a freshly started server the recorded questions and reports every answer that differs:
  *
- *   pnpm compare --base-url http://localhost:4000 --outside-url http://localhost:4001
+ *   pnpm compare --base-url http://localhost:4000 --outside-url http://localhost:4001 --server new
  *
  * Exits with 1 when anything differs. `.artifacts/api.json` keeps the full list.
  */
@@ -10,20 +10,26 @@ import path from 'node:path';
 import { SCENARIOS } from '../scenarios/index.ts';
 import { RECORDED_AT } from '../shop/environment.ts';
 import { differences } from './differences.ts';
+import { answerOfNewServer, expectedOfNewServer } from './new-server.ts';
 import { RECORDINGS_DIR, readTarget } from './options.ts';
 import { runScenario } from './run-scenario.ts';
-import { type IStep } from './shop-under-test.ts';
+import { inFull } from './shop-under-test.ts';
+import { type IStep } from './step.interface.ts';
 
 const SHOWN_PER_SCENARIO = 20;
 
-const { baseUrl, outsideUrl } = readTarget();
+const { baseUrl, outsideUrl, server } = readTarget();
 const report: Record<string, { request: string; differences: string[] }[]> = {};
 let failed = 0;
 for (const scenario of SCENARIOS) {
   const recorded = JSON.parse(readFileSync(path.join(RECORDINGS_DIR, `${scenario.name}.json`), 'utf8')) as IStep[];
-  const { steps, stoppedBy } = await runScenario(scenario, { baseUrl, outsideUrl, startedAt: RECORDED_AT });
-  const wrong = recorded.slice(0, steps.length).flatMap((step, index) => {
-    const found = differences(step, steps[index]);
+  const { steps, stoppedBy } = await runScenario(scenario, { baseUrl, outsideUrl, server, startedAt: RECORDED_AT });
+  const answers = inFull(steps);
+  const wrong = inFull(recorded).flatMap((step, index) => {
+    const sent = answers[index];
+    if (sent === undefined) return [];
+    const expected = server === 'new' ? expectedOfNewServer(step) : step;
+    const found = differences(expected, server === 'new' ? answerOfNewServer(sent, expected) : sent);
     return found.length > 0 ? [{ request: `${index + 1}. ${step.request}`, differences: found }] : [];
   });
   if (steps.length !== recorded.length)

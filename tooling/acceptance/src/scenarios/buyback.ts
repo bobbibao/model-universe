@@ -24,17 +24,17 @@ export const buyback: IScenario = {
     await shop.post('stranger', '/api/buyback', request);
     const created = await shop.post('customer', '/api/buyback', request);
     await shop.post('customer', '/api/buyback', request);
-    const id = created.number('data.id');
+    const id = created.number('id');
     const [mine, admin] = [`/api/buyback/${id}`, `/api/admin/buyback/${id}`];
     for (const visitor of ['guest', 'stranger', 'customer'] as const) await shop.get(visitor, mine);
     for (const visitor of ['guest', 'stranger', 'staff', 'customer', 'admin'] as const)
       await shop.get(visitor, `/api/evidence/${photos[0] ?? 0}`);
 
-    let version = created.number('data.version');
+    let version = created.number('version');
     const act = async (as: 'customer' | 'admin', body: object) => {
       const path = `${as === 'admin' ? admin : mine}/actions`;
       const answer = await shop.post(as, path, { expectedVersion: version, ...body });
-      if (answer.status === 200) version = answer.number('data.version');
+      if (answer.status === 200) version = answer.number('version');
     };
     const offer = { action: 'preliminary_offer', amountVnd: 400_000, details: 'Báo giá theo ảnh' };
     await shop.post('staff', `${admin}/actions`, { ...offer, expectedVersion: version });

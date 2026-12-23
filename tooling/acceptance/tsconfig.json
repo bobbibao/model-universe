@@ -4,7 +4,6 @@
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,
-    "resolveJsonModule": true,
     "lib": ["ES2024"],
     "types": ["node"]
   },

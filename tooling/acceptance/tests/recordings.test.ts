@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import routes from '../inventory/routes.json' with { type: 'json' };
+import { readShopRoutes } from '../src/inventory/shop-routes.ts';
 import { RECORDINGS_DIR } from '../src/recording/options.ts';
-import { type IStep } from '../src/recording/shop-under-test.ts';
+import { type IStep } from '../src/recording/step.interface.ts';
 import { SCENARIOS } from '../src/scenarios/index.ts';
 
 const recordingOf = (name: string) =>
@@ -27,8 +27,9 @@ describe('recorded answers', () => {
     expect(answersTo('staff', [403])).toEqual([]);
   });
 
-  it('cover every route that is not open to everyone', () => {
-    const protectedRoutes = routes.filter((route) => !route.access.includes('guest'));
+  // Reads the code of the whole shop, which takes some seconds.
+  it('cover every route that is not open to everyone', { timeout: 60_000 }, () => {
+    const protectedRoutes = readShopRoutes().filter((route) => !route.access.includes('guest'));
     const agentRoutes = protectedRoutes.filter((route) => route.access.includes('agent'));
     expect(access.filter(({ request }) => request.startsWith('guest '))).toHaveLength(
       protectedRoutes.length + agentRoutes.length,

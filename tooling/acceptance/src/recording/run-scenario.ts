@@ -1,5 +1,6 @@
 import { type IScenario } from '../scenarios/scenario.interface.ts';
-import { type IShopTarget, type IStep, ShopUnderTest } from './shop-under-test.ts';
+import { type IShopTarget, ShopUnderTest } from './shop-under-test.ts';
+import { type IStep } from './step.interface.ts';
 
 export interface IRecording {
   readonly steps: readonly IStep[];

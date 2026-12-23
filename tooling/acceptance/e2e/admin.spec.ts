@@ -1,6 +1,6 @@
 import { runScenario } from '../src/recording/run-scenario.ts';
 import { buy, SKU } from '../src/scenarios/fixtures.ts';
-import { ADMIN_URL, OUTSIDE_URL, STORE_URL } from './targets.ts';
+import { ADMIN_URL, OUTSIDE_URL, SERVER, STORE_URL } from './targets.ts';
 import { expect, open, signIn, test } from './test.ts';
 
 const ADMIN_PAGES = [
@@ -62,7 +62,7 @@ test.describe('admin', () => {
           orderId = await buy(shop, 'finance', { sku: SKU.full, key, plan: 'full' });
         },
       },
-      { baseUrl: STORE_URL, outsideUrl: OUTSIDE_URL, startedAt: new Date() },
+      { baseUrl: STORE_URL, outsideUrl: OUTSIDE_URL, server: SERVER, startedAt: new Date() },
     );
     expect(stoppedBy).toBeUndefined();
 

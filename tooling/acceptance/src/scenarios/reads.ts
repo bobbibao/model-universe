@@ -1,4 +1,4 @@
-import routes from '../../inventory/routes.json' with { type: 'json' };
+import { readShopRoutes } from '../inventory/shop-routes.ts';
 import { type Visitor } from '../recording/shop-under-test.ts';
 import { SKU } from './fixtures.ts';
 import { type IScenario } from './scenario.interface.ts';
@@ -27,7 +27,7 @@ export const reads: IScenario = {
   name: '13-reads',
   visitors: ['admin', 'staff', 'customer', 'stranger'],
   run: async (shop) => {
-    for (const { method, path, access } of routes) {
+    for (const { method, path, access } of readShopRoutes()) {
       if (method !== 'GET' || /[:*]/.test(path)) continue;
       for (const reader of access.includes('agent') ? [] : readersOf(access)) await shop.get(reader, path);
     }

@@ -1,7 +1,7 @@
 [
   {
     "request": "newcomer POST /api/auth/login",
-    "body": { "email": "nguoi.moi@example.com", "password": "Mat-khau-kiem-thu-1" },
+    "body": { "email": "nguoi.moi@example.com", "password": "<password>" },
     "status": 400,
     "headers": { "content-type": "application/json; charset=utf-8" },
     "response": {
@@ -76,11 +76,11 @@
     "request": "newcomer POST /api/auth/register",
     "body": {
       "address": "12 Lê Lợi",
-      "confirmPassword": "Mat-khau-kiem-thu-1",
+      "confirmPassword": "<password>",
       "firstName": "Mới",
       "gender": "F",
       "lastName": "Người",
-      "password": "Mat-khau-kiem-thu-1",
+      "password": "<password>",
       "phone": "0901234567",
       "registrationToken": "forged"
     },
@@ -118,11 +118,11 @@
     "request": "newcomer POST /api/auth/register",
     "body": {
       "address": "12 Lê Lợi",
-      "confirmPassword": "Mat-khau-kiem-thu-1",
+      "confirmPassword": "<password>",
       "firstName": "Mới",
       "gender": "F",
       "lastName": "Người",
-      "password": "Mat-khau-kiem-thu-1",
+      "password": "<password>",
       "phone": "0901234567",
       "registrationToken": "<token>"
     },
@@ -152,7 +152,7 @@
   },
   {
     "request": "newcomer POST /api/auth/login",
-    "body": { "email": "nguoi.moi@example.com", "password": "Mat-khau-kiem-thu-1" },
+    "body": { "email": "nguoi.moi@example.com", "password": "<password>" },
     "status": 200,
     "headers": {
       "content-type": "application/json; charset=utf-8",
@@ -218,11 +218,11 @@
     "request": "newcomer PUT /api/users/me",
     "body": {
       "address": "12 Lê Lợi",
-      "confirmPassword": "Mat-khau-kiem-thu-1",
+      "confirmPassword": "<password>",
       "firstName": "Rất Mới",
       "gender": "F",
       "lastName": "Người",
-      "password": "Mat-khau-kiem-thu-1",
+      "password": "<password>",
       "phone": "0901234567",
       "registrationToken": "<token>"
     },
@@ -705,7 +705,7 @@
   },
   {
     "request": "newcomer POST /api/auth/change-password",
-    "body": { "confirmPassword": "Mat-khau-kiem-thu-12", "newPassword": "Mat-khau-kiem-thu-12", "oldPassword": "sai" },
+    "body": { "confirmPassword": "<password>", "newPassword": "<password>", "oldPassword": "sai" },
     "status": 400,
     "headers": { "content-type": "application/json; charset=utf-8" },
     "response": {
@@ -717,11 +717,7 @@
   },
   {
     "request": "newcomer POST /api/auth/change-password",
-    "body": {
-      "confirmPassword": "Mat-khau-kiem-thu-12",
-      "newPassword": "Mat-khau-kiem-thu-12",
-      "oldPassword": "Mat-khau-kiem-thu-1"
-    },
+    "body": { "confirmPassword": "<password>", "newPassword": "<password>", "oldPassword": "<password>" },
     "status": 200,
     "headers": { "content-type": "application/json; charset=utf-8" },
     "response": {
@@ -752,7 +748,7 @@
   },
   {
     "request": "guest POST /api/auth/reset-password",
-    "body": { "confirmPassword": "Mat-khau-kiem-thu-1", "password": "Mat-khau-kiem-thu-1", "token": "forged" },
+    "body": { "confirmPassword": "<password>", "password": "<password>", "token": "forged" },
     "status": 400,
     "headers": { "content-type": "application/json; charset=utf-8" },
     "response": {
@@ -878,7 +874,7 @@
   },
   {
     "request": "newcomer POST /api/auth/login",
-    "body": { "email": "nguoi.moi@example.com", "password": "Mat-khau-kiem-thu-12" },
+    "body": { "email": "nguoi.moi@example.com", "password": "<password>" },
     "status": 403,
     "headers": { "content-type": "application/json; charset=utf-8" },
     "response": {

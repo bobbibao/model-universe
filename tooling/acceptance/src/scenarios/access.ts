@@ -1,5 +1,4 @@
-import routes from '../../inventory/routes.json' with { type: 'json' };
-import { type Method } from '../recording/api-client.ts';
+import { readShopRoutes } from '../inventory/shop-routes.ts';
 import { type IScenario } from './scenario.interface.ts';
 
 /** An id that no record has: a request that is let through by mistake finds nothing to change. */
@@ -10,8 +9,8 @@ export const access: IScenario = {
   name: '12-access',
   visitors: ['customer', 'staff'],
   run: async (shop) => {
-    for (const route of routes) {
-      const method = route.method as Method;
+    for (const route of readShopRoutes()) {
+      const { method } = route;
       const path = route.path.replaceAll(/:\w+/g, NO_RECORD).replace('*', 'threads');
       const options = method === 'GET' ? {} : { body: {} };
       if (route.access.includes('agent')) {

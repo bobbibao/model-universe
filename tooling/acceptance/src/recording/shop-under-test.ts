@@ -4,26 +4,31 @@ import { ACCOUNTS } from '../shop/environment.ts';
 import { ApiClient, type IRequestOptions, type Method } from './api-client.ts';
 import { type ApiResponse } from './api-response.ts';
 import { normalize } from './normalize.ts';
+import { type Server } from './options.ts';
 import { settleTies } from './settle-ties.ts';
+import { type IStep } from './step.interface.ts';
 
 export type Visitor = 'guest' | 'customer' | 'stranger' | 'staff' | 'admin' | 'finance' | 'newcomer';
 
 /** Visitors who already have an account when the shop opens. */
 export type Account = Exclude<Visitor, 'guest' | 'newcomer'>;
 
-export interface IStep {
-  readonly request: string;
-  readonly body?: unknown;
-  readonly status: number;
-  readonly headers: Readonly<Record<string, string>>;
-  readonly response: unknown;
-}
-
 /** Stands for the last answer written out, so a page that several visitors see is recorded once. */
 const SAME_ANSWER = '<same as above>';
 
+/** The steps with every answer written out. */
+export const inFull = (steps: readonly IStep[]): IStep[] => {
+  let last: unknown;
+  return steps.map((step) => {
+    if (step.response !== SAME_ANSWER) last = step.response;
+    return { ...step, response: last };
+  });
+};
+
 export interface IShopTarget {
   readonly baseUrl: string;
+  /** Which API the server has: today's shop, or the new server. */
+  readonly server: Server;
   /** The local stand-in for payOS and mail that the shop was started with (`src/shop/outside-world.ts`). */
   readonly outsideUrl: string;
   /** When the shop's data was seeded, on the shop's clock. */
@@ -66,7 +71,7 @@ export class ShopUnderTest {
 
   async signIn(...visitors: Account[]): Promise<void> {
     for (const visitor of visitors) {
-      const client = new ApiClient(this.target.baseUrl);
+      const client = new ApiClient(this.target.baseUrl, this.target.server);
       const { status } = await client.request('POST', '/api/auth/login', { body: ACCOUNTS[visitor] });
       if (status !== 200) throw new Error(`${visitor} cannot sign in (${status}).`);
       this.clients.set(visitor, client);
@@ -102,10 +107,7 @@ export class ShopUnderTest {
     return response;
   }
 
-  /**
-   * Today's shop numbers a payment by the second plus a small random part, and answers 500 when two of one second get
-   * the same number. That is a bug of its own, not a difference between two servers.
-   */
+  /** Payment codes hold the time in seconds: one code a second keeps every recording the same. */
   private async waitForNextQr(): Promise<void> {
     await setTimeout(Math.max(0, this.lastQrAt + QR_GAP_MS - Date.now()));
     this.lastQrAt = Date.now();
@@ -113,7 +115,7 @@ export class ShopUnderTest {
 
   /** A request that only prepares the next ones, such as a lookup; it is not part of the recording. */
   quietly(as: Visitor, method: Method, path: string, options: IRequestOptions = {}): Promise<ApiResponse> {
-    const client = this.clients.get(as) ?? new ApiClient(this.target.baseUrl);
+    const client = this.clients.get(as) ?? new ApiClient(this.target.baseUrl, this.target.server);
     this.clients.set(as, client);
     return client.request(method, path, options);
   }
@@ -121,7 +123,7 @@ export class ShopUnderTest {
   /** The id of a product by its stock number: the one name that both shops share. */
   async productId(sku: string): Promise<number> {
     const found = await this.quietly('admin', 'GET', `/api/admin/products?q=${encodeURIComponent(sku)}&per_page=50`);
-    const product = found.list('payload.data').find((candidate) => candidate.sku === sku);
+    const product = found.list('items').find((candidate) => candidate.sku === sku);
     if (typeof product?.id !== 'number') throw new Error(`No product ${sku}.`);
     return product.id;
   }
@@ -140,7 +142,7 @@ export class ShopUnderTest {
     const form = new FormData();
     form.set('purpose', purpose);
     form.set('file', file);
-    return (await this.post(as, '/api/evidence', form)).number('data.id');
+    return (await this.post(as, '/api/evidence', form)).number('id');
   }
 
   /** The text of the newest mail the shop sent to an address. */

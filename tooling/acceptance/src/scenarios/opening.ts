@@ -9,7 +9,7 @@ export const opening: IScenario = {
   run: async (shop) => {
     const accountId = async (email: string) => {
       const found = await shop.quietly('admin', 'GET', `/api/admin/users?q=${email}&per_page=1`);
-      return found.number('payload.data.0.id');
+      return found.number('items.0.id');
     };
     const finance = await accountId(ACCOUNTS.finance.email);
     await shop.put('admin', `/api/admin/users/${await accountId(ACCOUNTS.staff.email)}/role`, { role: 'STAFF' });

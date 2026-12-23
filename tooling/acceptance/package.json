@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "shop": "node src/shop/start-shop.ts",
-    "inventory": "node src/inventory/write-inventory.ts && prettier --write inventory",
+    "inventory": "node src/inventory/write-inventory.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

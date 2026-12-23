@@ -38,7 +38,7 @@ export const vouchers: IScenario = {
       await shop.get('customer', `/api/coupons/${code}/validate?subtotal=3000000`);
     await shop.get('guest', '/api/coupons/GIAM5/validate?subtotal=3000000');
     for (const visitor of ['guest', 'customer', 'customer', 'stranger'] as const)
-      await shop.post(visitor, `/api/promotions/vouchers/${claimed.number('data.id')}/claim`);
+      await shop.post(visitor, `/api/promotions/vouchers/${claimed.number('id')}/claim`);
 
     const attempt = async (key: string, couponCode: string) =>
       shop.post('customer', '/api/checkout/sessions', {
@@ -52,9 +52,9 @@ export const vouchers: IScenario = {
     const paid = await shop.get('customer', `/api/checkout/sessions/${session.number('id')}`);
     await shop.get('customer', `/api/orders/${paid.number('orderId')}`);
 
-    const coupon = `/api/admin/coupons/${percent.number('data.id')}`;
+    const coupon = `/api/admin/coupons/${percent.number('id')}`;
     await shop.get('admin', '/api/admin/coupons?q=GIAM');
-    await shop.get('admin', `/api/admin/pricing/coupons/${percent.number('data.id')}/simulate`);
+    await shop.get('admin', `/api/admin/pricing/coupons/${percent.number('id')}/simulate`);
     await shop.put('admin', coupon, { ...base, code: 'GIAM5', discountPercent: 4 });
     await shop.put('customer', `/api/orders/${paid.number('orderId')}/cancel`, { reason: 'changed_mind' });
     await shop.get('admin', '/api/admin/coupons?q=GIAM');
