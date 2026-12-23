@@ -1,8 +1,17 @@
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import type { INewLedgerEntry, IOrderLedgerEntry } from '../../domain/ledger-entry.js';
 
 export interface IPointLedger {
   /** Every point the member ever earned, less those of returned goods; the tier follows them. */
   lifetimePoints(userId: number, transaction?: ITransaction): Promise<number>;
+  /** The points the member can spend. */
+  availablePoints(userId: number, transaction?: ITransaction): Promise<number>;
+  /** Nobody else changes the points of the member until the transaction ends. */
+  lockMember(userId: number, transaction: ITransaction): Promise<void>;
+  /** The points the member got, or lost again, for this order. */
+  listOrderEntries(userId: number, orderId: number, transaction: ITransaction): Promise<IOrderLedgerEntry[]>;
+  /** `false`, and nothing written, when the ledger has this source already. */
+  add(entry: INewLedgerEntry, transaction: ITransaction): Promise<boolean>;
 }
 
 export const POINT_LEDGER = Symbol('POINT_LEDGER');

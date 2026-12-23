@@ -10,6 +10,7 @@ import {
   orderShippedEvent,
 } from '#events/orders.events.js';
 import { profileCompletedEvent } from '#events/identity.events.js';
+import { pointsEarnedEvent } from '#events/loyalty.events.js';
 import { stockReceivedEvent } from '#events/inventory.events.js';
 import { paymentConfirmedEvent, paymentProblemDetectedEvent } from '#events/payments.events.js';
 import {
@@ -34,6 +35,7 @@ const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
   refundNeedsAttentionEvent,
   refundCompletedEvent,
   profileCompletedEvent,
+  pointsEarnedEvent,
   stockReceivedEvent,
 ];
 
