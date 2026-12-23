@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 const port = z.coerce.number().int().min(1).max(65_535);
 const isTrue = z.stringbool().default(false);
+const areAllOrNone = (values: readonly unknown[]): boolean => new Set(values.map(Boolean)).size === 1;
 /** Compose passes an unset variable as an empty string. */
 const optionalSecret = z
   .string()
@@ -28,10 +29,27 @@ export const envSchema = z
     PAYOS_CHECKSUM_KEY: optionalSecret,
     /** How long a payment QR stays valid: the checkout countdown. */
     PAYOS_LINK_MINUTES: z.coerce.number().int().min(5).max(1440).default(30),
+    /** The payOS account that pays refunds; its keys are not those of the payment links. */
+    PAYOS_PAYOUT_CLIENT_ID: optionalSecret,
+    PAYOS_PAYOUT_API_KEY: optionalSecret,
+    PAYOS_PAYOUT_CHECKSUM_KEY: optionalSecret,
+    /** The owner's switch: off, a person decides and sends every refund. */
+    REFUND_TO_SOURCE_AUTO: z.stringbool().default(true),
+    /** Shared with the optional bank adapter that confirms refunds. */
+    BANK_EVENT_SIGNING_SECRET: optionalSecret.refine((secret) => secret === undefined || secret.length >= 32, {
+      error: 'Use at least 32 characters.',
+    }),
   })
-  .refine((env) => new Set([env.PAYOS_CLIENT_ID, env.PAYOS_API_KEY, env.PAYOS_CHECKSUM_KEY].map(Boolean)).size === 1, {
+  .refine((env) => areAllOrNone([env.PAYOS_CLIENT_ID, env.PAYOS_API_KEY, env.PAYOS_CHECKSUM_KEY]), {
     error: 'Set all three PAYOS_* credentials, or none to keep the manual bank transfer.',
     path: ['PAYOS_CLIENT_ID'],
-  });
+  })
+  .refine(
+    (env) => areAllOrNone([env.PAYOS_PAYOUT_CLIENT_ID, env.PAYOS_PAYOUT_API_KEY, env.PAYOS_PAYOUT_CHECKSUM_KEY]),
+    {
+      error: 'Set all three PAYOS_PAYOUT_* credentials, or none to pay refunds by bank transfer.',
+      path: ['PAYOS_PAYOUT_CLIENT_ID'],
+    },
+  );
 
 export type Env = z.infer<typeof envSchema>;

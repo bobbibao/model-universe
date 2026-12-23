@@ -6,8 +6,8 @@ import { outboxInboxStoreContract, outboxStoreContract } from '@nestjs/outbox/te
 import { sqlExecutorContract } from '@nestjs/store-kit/testing';
 import { Sequelize } from 'sequelize-typescript';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { SequelizeSqlExecutor } from '../../src/platform/events/sequelize-sql.executor.js';
-import { PostgresIdempotencyStore } from '../../src/platform/idempotency/postgres-idempotency.store.js';
+import { SequelizeSqlExecutor } from '#platform/events/sequelize-sql.executor.js';
+import { PostgresIdempotencyStore } from '#platform/idempotency/postgres-idempotency.store.js';
 import { createDatabase } from '../support/test-environment.js';
 
 let sequelize: Sequelize;

@@ -28,7 +28,10 @@ from shop_agent.config import Settings, get_settings
 
 PROMPT_SHARE_LIMIT = 0.70  # a rendered prompt may use at most 70% of num_ctx
 CHARS_PER_TOKEN = 3.0  # conservative for Vietnamese text
-PROMPT_DIRS = (Path(__file__).resolve().parent / "agents" / "prompts", Path(__file__).resolve().parents[2] / "skills")
+PROMPT_DIRS = (
+    Path(__file__).resolve().parent / "agents" / "merchant" / "prompts",
+    Path(__file__).resolve().parents[2] / "skills",
+)
 BENCHMARK_MODEL = "qwen3.5:9b"
 
 
@@ -217,7 +220,7 @@ def benchmark_tokens_per_second(base_url: str, model: str = BENCHMARK_MODEL) -> 
 
 
 def suggest_profile(vram_gb: float | None, tokens_per_second: float | None) -> tuple[str, str]:
-    """(profile, reason) from the measurements (docs/LOCAL_LLM.md)."""
+    """(profile, reason) from the measurements (docs/RUNBOOK.md section 12)."""
     if vram_gb is not None and vram_gb >= 20:
         return "local-large", f"{vram_gb:.0f} GB VRAM fits qwen3.6:35b"
     if vram_gb is not None and vram_gb < 6:

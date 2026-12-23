@@ -26,7 +26,7 @@ limit in the change that adds the capability (CLAUDE.md invariant 4).
    - its undo kind in `agent/AgentWrites.ts` and `AgentActionService.applyUndo`;
    - the route in `src/app/api/AgentApi.Controller.ts` (`HANDLERS` in `AgentActionService`).
    Ingestion writes (no grant, no undo) go in `agent/IngestionActions.ts` and `INGESTION_ROUTES`.
-4. **Tools and graphs**: a copilot write tool in `tools/writes.py` (`_write`, key `{thread_id}:{tool_call_id}`); the
+4. **Tools and graphs**: a copilot write tool in `tools/propose/writes.py` (`_write`, key `{thread_id}:{tool_call_id}`); the
    loop picks the action up from the playbook and `validate` without graph changes.
 5. **Console**: an inbox renderer with the action's `editable_fields`.
 6. **Tests**:

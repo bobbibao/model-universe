@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { INewDomainEvent } from '../common/application/domain-event.interface.js';
+import type { INewDomainEvent } from '#common/application/events/domain-event.interface.js';
 
 export interface IEventDefinition<TSchema extends z.ZodType> {
   readonly type: string;

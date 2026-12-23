@@ -5,16 +5,16 @@ import type { TestingModule } from '@nestjs/testing';
 import type { Queue } from 'bullmq';
 import { ClsService } from 'nestjs-cls';
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import type { z } from 'zod';
-import type { IDomainEvent } from '../../src/common/application/domain-event.interface.js';
-import { DomainEventHandler } from '../../src/common/application/domain-event-handler.decorator.js';
-import type { IEventHandler } from '../../src/common/application/event-handler.interface.js';
-import { EVENT_PUBLISHER, type IEventPublisher } from '../../src/common/application/event-publisher.interface.js';
-import { type IInbox, INBOX } from '../../src/common/application/inbox.interface.js';
-import { type IUnitOfWork, UNIT_OF_WORK } from '../../src/common/application/unit-of-work.interface.js';
-import { orderCancelledEvent } from '../../src/events/orders.events.js';
-import { Public } from '../../src/platform/auth/access.decorator.js';
+import type { IDomainEvent } from '#common/application/events/domain-event.interface.js';
+import { DomainEventHandler } from '#common/application/events/domain-event-handler.decorator.js';
+import type { IEventHandler } from '#common/application/events/event-handler.interface.js';
+import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
+import { type IInbox, INBOX } from '#common/application/events/inbox.interface.js';
+import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
+import { orderCancelledEvent } from '#events/orders.events.js';
+import { Public } from '#platform/auth/access.decorator.js';
 import { startApi, startWorker } from '../support/test-apps.js';
 
 type OrderCancelled = z.infer<typeof orderCancelledEvent.schema>;
@@ -93,6 +93,16 @@ beforeEach(() => {
 const cancel = (requestId: string, path = '') =>
   request(app.getHttpServer()).post(`/api/v1/cancellations${path}`).set('X-Request-Id', requestId);
 const timeout = 10_000;
+
+// A handler that is still running would use up the mocks of the next test.
+afterEach(async () => {
+  await vi.waitFor(
+    async () => {
+      expect(await queue.getJobCountByTypes('active', 'waiting', 'delayed')).toBe(0);
+    },
+    { timeout },
+  );
+});
 
 it('delivers a committed event to every handler with the id of the request', async () => {
   await cancel('request-1').expect(201);

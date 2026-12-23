@@ -5,9 +5,9 @@ from typing import Any
 import pytest
 
 from shop_agent.domain.growth.marketing import METRICS_SYNC_ENDPOINT
-from shop_agent.graphs import monitor
-from shop_agent.graphs.improvement import SIGNALS
-from shop_agent.graphs.launchers import InProcessLauncher
+from shop_agent.graphs.merchant import monitor
+from shop_agent.graphs.merchant.improvement import SIGNALS
+from shop_agent.graphs.merchant.launchers import InProcessLauncher
 from tests.graphs.conftest import World
 
 

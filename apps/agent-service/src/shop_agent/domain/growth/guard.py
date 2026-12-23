@@ -1,4 +1,4 @@
-"""The in-flight guard (docs/GROWTH_AGENT.md section 1): protective actions on live ads and promotions. No model.
+"""The in-flight guard (docs/AGENT.md section 1): protective actions on live ads and promotions. No model.
 
 An ad is paused when today's spend is above `overspend_ratio` x its daily budget, when the month's spend has reached
 the cap, or when its ROAS is under `roas_floor` after `roas_min_spend_vnd` of spend. A campaign's agent promotions end

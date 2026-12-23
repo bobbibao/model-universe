@@ -4,8 +4,8 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { NativeLogger } from 'nestjs-pino';
 import { AppModule } from './app.module.js';
-import type { Env } from './platform/config/env.schema.js';
-import { configureHttpApp } from './platform/http/configure-http-app.js';
+import type { Env } from '#platform/config/env.schema.js';
+import { configureHttpApp } from '#platform/http/configure-http-app.js';
 
 // payOS payouts accept only an allowlisted IPv4 address.
 setDefaultResultOrder('ipv4first');

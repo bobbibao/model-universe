@@ -1,7 +1,2323 @@
-openapi: 3.1.0
+components:
+  schemas:
+    ApiError:
+      additionalProperties: false
+      properties:
+        code:
+          enum:
+            - invalid_request
+            - unauthorized
+            - forbidden
+            - not_found
+            - conflict
+            - rate_limited
+            - unavailable
+            - internal
+          type: string
+        details:
+          items:
+            additionalProperties: false
+            properties:
+              message:
+                type: string
+              path:
+                type: string
+            required:
+              - path
+              - message
+            type: object
+          type: array
+        error:
+          description: What went wrong, in English.
+          type: string
+        reason:
+          description: A stable name clients can translate, such as PAYMENT_EXPIRED.
+          type: string
+        retryable:
+          description: The same request can succeed later without a change.
+          type: boolean
+      required:
+        - error
+        - code
+      type: object
+  securitySchemes:
+    cookie:
+      in: cookie
+      name: access_token
+      type: apiKey
 info:
+  contact: {}
+  description: ""
   title: Model Universe shop API
-  version: v1
+  version: "1"
+openapi: 3.0.0
+paths:
+  /api/payments/bank/confirmation:
+    post:
+      operationId: BankConfirmationController_receive
+      parameters:
+        - description: HMAC SHA-256 of the confirmation, in hex
+          in: header
+          name: x-bank-signature
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  recorded:
+                    enum:
+                      - true
+                    type: boolean
+                  replay:
+                    enum:
+                      - true
+                    type: boolean
+                required:
+                  - recorded
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: The bank adapter reports that a refund was paid out
+      tags:
+        - payments
+  /api/payments/payos/webhook:
+    post:
+      operationId: PayosWebhookController_receive
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  recorded:
+                    type: boolean
+                required:
+                  - recorded
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: payOS reports a payment; its test call and unknown codes are acknowledged
+      tags:
+        - payments
+  /api/v1/admin/orders/{orderId}/collection:
+    post:
+      operationId: AdminOrderPaymentController_recordCollection_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                amountVnd:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                externalReference:
+                  pattern: ^[A-Z0-9:_.-]{8,128}$
+                  type: string
+                moneyVerified:
+                  enum:
+                    - true
+                  type: boolean
+                reason:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+              required:
+                - amountVnd
+                - externalReference
+                - reason
+                - moneyVerified
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  link:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      accountName:
+                        nullable: true
+                        type: string
+                      accountNumber:
+                        nullable: true
+                        type: string
+                      amountVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      bankBin:
+                        nullable: true
+                        type: string
+                      checkoutUrl:
+                        format: uri
+                        type: string
+                      description:
+                        type: string
+                      expiresAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      qrCode:
+                        nullable: true
+                        type: string
+                      serverTime:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                    required:
+                      - checkoutUrl
+                      - amountVnd
+                      - expiresAt
+                      - serverTime
+                      - qrCode
+                      - bankBin
+                      - accountNumber
+                      - accountName
+                      - description
+                    type: object
+                  onlinePayment:
+                    type: boolean
+                  paid:
+                    type: boolean
+                  paymentDueAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  prepaidVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  upfrontDueVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - onlinePayment
+                  - paid
+                  - prepaidVnd
+                  - upfrontDueVnd
+                  - paymentDueAt
+                  - link
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - cookie: []
+      summary: Confirm the cash on delivery of a delivered order
+      tags:
+        - payments
+  /api/v1/admin/orders/{orderId}/payment:
+    get:
+      operationId: AdminOrderPaymentController_status_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  link:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      accountName:
+                        nullable: true
+                        type: string
+                      accountNumber:
+                        nullable: true
+                        type: string
+                      amountVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      bankBin:
+                        nullable: true
+                        type: string
+                      checkoutUrl:
+                        format: uri
+                        type: string
+                      description:
+                        type: string
+                      expiresAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      qrCode:
+                        nullable: true
+                        type: string
+                      serverTime:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                    required:
+                      - checkoutUrl
+                      - amountVnd
+                      - expiresAt
+                      - serverTime
+                      - qrCode
+                      - bankBin
+                      - accountNumber
+                      - accountName
+                      - description
+                    type: object
+                  onlinePayment:
+                    type: boolean
+                  paid:
+                    type: boolean
+                  paymentDueAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  prepaidVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  upfrontDueVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - onlinePayment
+                  - paid
+                  - prepaidVnd
+                  - upfrontDueVnd
+                  - paymentDueAt
+                  - link
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - cookie: []
+      summary: What the order still needs, and its open QR
+      tags:
+        - payments
+  /api/v1/admin/orders/{orderId}/payment/reconcile:
+    post:
+      operationId: AdminOrderPaymentController_reconcile_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  link:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      accountName:
+                        nullable: true
+                        type: string
+                      accountNumber:
+                        nullable: true
+                        type: string
+                      amountVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      bankBin:
+                        nullable: true
+                        type: string
+                      checkoutUrl:
+                        format: uri
+                        type: string
+                      description:
+                        type: string
+                      expiresAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      qrCode:
+                        nullable: true
+                        type: string
+                      serverTime:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                    required:
+                      - checkoutUrl
+                      - amountVnd
+                      - expiresAt
+                      - serverTime
+                      - qrCode
+                      - bankBin
+                      - accountNumber
+                      - accountName
+                      - description
+                    type: object
+                  onlinePayment:
+                    type: boolean
+                  paid:
+                    type: boolean
+                  paymentDueAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  prepaidVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  upfrontDueVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - onlinePayment
+                  - paid
+                  - prepaidVnd
+                  - upfrontDueVnd
+                  - paymentDueAt
+                  - link
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - cookie: []
+      summary: Ask the provider about the open QRs of the order
+      tags:
+        - payments
+  /api/v1/admin/orders/{orderId}/prepayments:
+    post:
+      operationId: AdminOrderPaymentController_recordPrepayment_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                amountVnd:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                externalReference:
+                  pattern: ^[A-Z0-9:_.-]{8,128}$
+                  type: string
+                kind:
+                  enum:
+                    - receipt
+                    - topup
+                  type: string
+                moneyVerified:
+                  enum:
+                    - true
+                  type: boolean
+                reason:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+              required:
+                - amountVnd
+                - externalReference
+                - reason
+                - moneyVerified
+                - kind
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  link:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      accountName:
+                        nullable: true
+                        type: string
+                      accountNumber:
+                        nullable: true
+                        type: string
+                      amountVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      bankBin:
+                        nullable: true
+                        type: string
+                      checkoutUrl:
+                        format: uri
+                        type: string
+                      description:
+                        type: string
+                      expiresAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      qrCode:
+                        nullable: true
+                        type: string
+                      serverTime:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                    required:
+                      - checkoutUrl
+                      - amountVnd
+                      - expiresAt
+                      - serverTime
+                      - qrCode
+                      - bankBin
+                      - accountNumber
+                      - accountName
+                      - description
+                    type: object
+                  onlinePayment:
+                    type: boolean
+                  paid:
+                    type: boolean
+                  paymentDueAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  prepaidVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  upfrontDueVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - onlinePayment
+                  - paid
+                  - prepaidVnd
+                  - upfrontDueVnd
+                  - paymentDueAt
+                  - link
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - cookie: []
+      summary: "Record a bank transfer staff verified: the upfront amount or a top-up"
+      tags:
+        - payments
+  /api/v1/admin/orders/{orderId}/refund-to-source:
+    get:
+      operationId: AdminRefundController_previewToSource_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  account:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      accountName:
+                        nullable: true
+                        type: string
+                      bankName:
+                        nullable: true
+                        type: string
+                      maskedAccount:
+                        type: string
+                    required:
+                      - bankName
+                      - maskedAccount
+                      - accountName
+                    type: object
+                  amountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  dailyLeftVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  isAutomatic:
+                    type: boolean
+                  obstacle:
+                    enum:
+                      - no_source
+                      - missing_account
+                      - several_accounts
+                      - paid_less_than_refund
+                      - no_customer
+                      - nothing_owed
+                      - cancellation_fee
+                      - existing_refund
+                    nullable: true
+                    type: string
+                  perRefundCapVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - amountVnd
+                  - obstacle
+                  - account
+                  - isAutomatic
+                  - perRefundCapVnd
+                  - dailyLeftVnd
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - cookie: []
+      summary: What a refund to the account that paid would do now
+      tags:
+        - payments
+    post:
+      operationId: AdminRefundController_refundToSource_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  account:
+                    additionalProperties: false
+                    properties:
+                      bank:
+                        type: string
+                      holder:
+                        type: string
+                      number:
+                        type: string
+                    required:
+                      - bank
+                      - number
+                      - holder
+                    type: object
+                  accountHash:
+                    type: string
+                  amountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  approvedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  completedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  entityId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  externalReference:
+                    nullable: true
+                    type: string
+                  history:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        action:
+                          type: string
+                        at:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        by:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reason:
+                          type: string
+                        reference:
+                          type: string
+                      required:
+                        - action
+                        - at
+                      type: object
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isAutomatic:
+                    type: boolean
+                  paidFrom:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      bankName:
+                        nullable: true
+                        type: string
+                      maskedAccount:
+                        type: string
+                      paidVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      paymentSourceIds:
+                        items:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        type: array
+                    required:
+                      - paymentSourceIds
+                      - bankName
+                      - maskedAccount
+                      - paidVnd
+                    type: object
+                  payout:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      checkedAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      providerId:
+                        type: string
+                      referenceId:
+                        type: string
+                      state:
+                        enum:
+                          - SUBMITTING
+                          - RECEIVED
+                          - PROCESSING
+                          - CANCELLED
+                          - SUCCEEDED
+                          - ON_HOLD
+                          - REVERSED
+                          - FAILED
+                        type: string
+                      transactionId:
+                        type: string
+                    required:
+                      - referenceId
+                      - state
+                    type: object
+                  purpose:
+                    enum:
+                      - purchase_refund
+                      - hold_refund
+                      - pawn_credit_refund
+                      - pawn_disposal_surplus
+                    type: string
+                  reason:
+                    type: string
+                  requestedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - requested
+                      - approved
+                      - completed
+                      - rejected
+                      - reconciliation
+                    type: string
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - status
+                  - amountVnd
+                  - createdAt
+                  - version
+                  - purpose
+                  - entityId
+                  - reason
+                  - account
+                  - accountHash
+                  - requestedByUserId
+                  - approvedByUserId
+                  - externalReference
+                  - completedAt
+                  - history
+                  - isAutomatic
+                  - paidFrom
+                  - payout
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - cookie: []
+      summary: "Give everything back to the account that paid: at once within the limits, else after a second approval"
+      tags:
+        - payments
+  /api/v1/admin/orders/{orderId}/refunds:
+    post:
+      operationId: AdminRefundController_request_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                account:
+                  properties:
+                    bank:
+                      pattern: ^\d{6}$
+                      type: string
+                    holder:
+                      maxLength: 150
+                      minLength: 1
+                      type: string
+                    number:
+                      pattern: ^\d{4,34}$
+                      type: string
+                  required:
+                    - bank
+                    - number
+                    - holder
+                  type: object
+                amountVnd:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                reason:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+              required:
+                - amountVnd
+                - reason
+                - account
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  account:
+                    additionalProperties: false
+                    properties:
+                      bank:
+                        type: string
+                      holder:
+                        type: string
+                      number:
+                        type: string
+                    required:
+                      - bank
+                      - number
+                      - holder
+                    type: object
+                  accountHash:
+                    type: string
+                  amountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  approvedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  completedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  entityId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  externalReference:
+                    nullable: true
+                    type: string
+                  history:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        action:
+                          type: string
+                        at:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        by:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reason:
+                          type: string
+                        reference:
+                          type: string
+                      required:
+                        - action
+                        - at
+                      type: object
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isAutomatic:
+                    type: boolean
+                  paidFrom:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      bankName:
+                        nullable: true
+                        type: string
+                      maskedAccount:
+                        type: string
+                      paidVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      paymentSourceIds:
+                        items:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        type: array
+                    required:
+                      - paymentSourceIds
+                      - bankName
+                      - maskedAccount
+                      - paidVnd
+                    type: object
+                  payout:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      checkedAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      providerId:
+                        type: string
+                      referenceId:
+                        type: string
+                      state:
+                        enum:
+                          - SUBMITTING
+                          - RECEIVED
+                          - PROCESSING
+                          - CANCELLED
+                          - SUCCEEDED
+                          - ON_HOLD
+                          - REVERSED
+                          - FAILED
+                        type: string
+                      transactionId:
+                        type: string
+                    required:
+                      - referenceId
+                      - state
+                    type: object
+                  purpose:
+                    enum:
+                      - purchase_refund
+                      - hold_refund
+                      - pawn_credit_refund
+                      - pawn_disposal_surplus
+                    type: string
+                  reason:
+                    type: string
+                  requestedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - requested
+                      - approved
+                      - completed
+                      - rejected
+                      - reconciliation
+                    type: string
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - status
+                  - amountVnd
+                  - createdAt
+                  - version
+                  - purpose
+                  - entityId
+                  - reason
+                  - account
+                  - accountHash
+                  - requestedByUserId
+                  - approvedByUserId
+                  - externalReference
+                  - completedAt
+                  - history
+                  - isAutomatic
+                  - paidFrom
+                  - payout
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - cookie: []
+      summary: Request the refund of a cancelled order for its customer, such as a guest
+      tags:
+        - payments
+  /api/v1/admin/refunds:
+    get:
+      operationId: AdminRefundController_list_v1
+      parameters:
+        - in: query
+          name: before
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  isAutomatic:
+                    type: boolean
+                  isPayoutEnabled:
+                    type: boolean
+                  nextBefore:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  refunds:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        account:
+                          additionalProperties: false
+                          properties:
+                            bank:
+                              type: string
+                            holder:
+                              type: string
+                            number:
+                              type: string
+                          required:
+                            - bank
+                            - number
+                            - holder
+                          type: object
+                        accountHash:
+                          type: string
+                        amountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        approvedByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        completedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        entityId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        externalReference:
+                          nullable: true
+                          type: string
+                        history:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              action:
+                                type: string
+                              at:
+                                format: date-time
+                                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                type: string
+                              by:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              reason:
+                                type: string
+                              reference:
+                                type: string
+                            required:
+                              - action
+                              - at
+                            type: object
+                          type: array
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        isAutomatic:
+                          type: boolean
+                        paidFrom:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            bankName:
+                              nullable: true
+                              type: string
+                            maskedAccount:
+                              type: string
+                            paidVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            paymentSourceIds:
+                              items:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              type: array
+                          required:
+                            - paymentSourceIds
+                            - bankName
+                            - maskedAccount
+                            - paidVnd
+                          type: object
+                        payout:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            checkedAt:
+                              format: date-time
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                              type: string
+                            providerId:
+                              type: string
+                            referenceId:
+                              type: string
+                            state:
+                              enum:
+                                - SUBMITTING
+                                - RECEIVED
+                                - PROCESSING
+                                - CANCELLED
+                                - SUCCEEDED
+                                - ON_HOLD
+                                - REVERSED
+                                - FAILED
+                              type: string
+                            transactionId:
+                              type: string
+                          required:
+                            - referenceId
+                            - state
+                          type: object
+                        purpose:
+                          enum:
+                            - purchase_refund
+                            - hold_refund
+                            - pawn_credit_refund
+                            - pawn_disposal_surplus
+                          type: string
+                        reason:
+                          type: string
+                        requestedByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        status:
+                          enum:
+                            - requested
+                            - approved
+                            - completed
+                            - rejected
+                            - reconciliation
+                          type: string
+                        version:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - status
+                        - amountVnd
+                        - createdAt
+                        - version
+                        - purpose
+                        - entityId
+                        - reason
+                        - account
+                        - accountHash
+                        - requestedByUserId
+                        - approvedByUserId
+                        - externalReference
+                        - completedAt
+                        - history
+                        - isAutomatic
+                        - paidFrom
+                        - payout
+                      type: object
+                    type: array
+                required:
+                  - refunds
+                  - nextBefore
+                  - isPayoutEnabled
+                  - isAutomatic
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - cookie: []
+      summary: Refunds, the newest first
+      tags:
+        - payments
+  /api/v1/admin/refunds/{refundId}/decision:
+    post:
+      operationId: AdminRefundController_decide_v1
+      parameters:
+        - in: path
+          name: refundId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                expectedVersion:
+                  maximum: 9007199254740991
+                  minimum: 0
+                  type: integer
+                isApproved:
+                  type: boolean
+                reason:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+              required:
+                - isApproved
+                - reason
+                - expectedVersion
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  account:
+                    additionalProperties: false
+                    properties:
+                      bank:
+                        type: string
+                      holder:
+                        type: string
+                      number:
+                        type: string
+                    required:
+                      - bank
+                      - number
+                      - holder
+                    type: object
+                  accountHash:
+                    type: string
+                  amountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  approvedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  completedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  entityId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  externalReference:
+                    nullable: true
+                    type: string
+                  history:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        action:
+                          type: string
+                        at:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        by:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reason:
+                          type: string
+                        reference:
+                          type: string
+                      required:
+                        - action
+                        - at
+                      type: object
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isAutomatic:
+                    type: boolean
+                  paidFrom:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      bankName:
+                        nullable: true
+                        type: string
+                      maskedAccount:
+                        type: string
+                      paidVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      paymentSourceIds:
+                        items:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        type: array
+                    required:
+                      - paymentSourceIds
+                      - bankName
+                      - maskedAccount
+                      - paidVnd
+                    type: object
+                  payout:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      checkedAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      providerId:
+                        type: string
+                      referenceId:
+                        type: string
+                      state:
+                        enum:
+                          - SUBMITTING
+                          - RECEIVED
+                          - PROCESSING
+                          - CANCELLED
+                          - SUCCEEDED
+                          - ON_HOLD
+                          - REVERSED
+                          - FAILED
+                        type: string
+                      transactionId:
+                        type: string
+                    required:
+                      - referenceId
+                      - state
+                    type: object
+                  purpose:
+                    enum:
+                      - purchase_refund
+                      - hold_refund
+                      - pawn_credit_refund
+                      - pawn_disposal_surplus
+                    type: string
+                  reason:
+                    type: string
+                  requestedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - requested
+                      - approved
+                      - completed
+                      - rejected
+                      - reconciliation
+                    type: string
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - status
+                  - amountVnd
+                  - createdAt
+                  - version
+                  - purpose
+                  - entityId
+                  - reason
+                  - account
+                  - accountHash
+                  - requestedByUserId
+                  - approvedByUserId
+                  - externalReference
+                  - completedAt
+                  - history
+                  - isAutomatic
+                  - paidFrom
+                  - payout
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - cookie: []
+      summary: Approve or reject a refund somebody else requested
+      tags:
+        - payments
+  /api/v1/admin/refunds/{refundId}/payout:
+    post:
+      operationId: AdminRefundController_sendPayout_v1
+      parameters:
+        - in: path
+          name: refundId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                expectedVersion:
+                  maximum: 9007199254740991
+                  minimum: 0
+                  type: integer
+              required:
+                - expectedVersion
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  account:
+                    additionalProperties: false
+                    properties:
+                      bank:
+                        type: string
+                      holder:
+                        type: string
+                      number:
+                        type: string
+                    required:
+                      - bank
+                      - number
+                      - holder
+                    type: object
+                  accountHash:
+                    type: string
+                  amountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  approvedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  completedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  entityId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  externalReference:
+                    nullable: true
+                    type: string
+                  history:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        action:
+                          type: string
+                        at:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        by:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reason:
+                          type: string
+                        reference:
+                          type: string
+                      required:
+                        - action
+                        - at
+                      type: object
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isAutomatic:
+                    type: boolean
+                  paidFrom:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      bankName:
+                        nullable: true
+                        type: string
+                      maskedAccount:
+                        type: string
+                      paidVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      paymentSourceIds:
+                        items:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        type: array
+                    required:
+                      - paymentSourceIds
+                      - bankName
+                      - maskedAccount
+                      - paidVnd
+                    type: object
+                  payout:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      checkedAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      providerId:
+                        type: string
+                      referenceId:
+                        type: string
+                      state:
+                        enum:
+                          - SUBMITTING
+                          - RECEIVED
+                          - PROCESSING
+                          - CANCELLED
+                          - SUCCEEDED
+                          - ON_HOLD
+                          - REVERSED
+                          - FAILED
+                        type: string
+                      transactionId:
+                        type: string
+                    required:
+                      - referenceId
+                      - state
+                    type: object
+                  purpose:
+                    enum:
+                      - purchase_refund
+                      - hold_refund
+                      - pawn_credit_refund
+                      - pawn_disposal_surplus
+                    type: string
+                  reason:
+                    type: string
+                  requestedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - requested
+                      - approved
+                      - completed
+                      - rejected
+                      - reconciliation
+                    type: string
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - status
+                  - amountVnd
+                  - createdAt
+                  - version
+                  - purpose
+                  - entityId
+                  - reason
+                  - account
+                  - accountHash
+                  - requestedByUserId
+                  - approvedByUserId
+                  - externalReference
+                  - completedAt
+                  - history
+                  - isAutomatic
+                  - paidFrom
+                  - payout
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - cookie: []
+      summary: Pay an approved refund through payOS; sending it again never pays twice
+      tags:
+        - payments
+  /api/v1/admin/refunds/{refundId}/payout/check:
+    post:
+      operationId: AdminRefundController_checkPayout_v1
+      parameters:
+        - in: path
+          name: refundId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  account:
+                    additionalProperties: false
+                    properties:
+                      bank:
+                        type: string
+                      holder:
+                        type: string
+                      number:
+                        type: string
+                    required:
+                      - bank
+                      - number
+                      - holder
+                    type: object
+                  accountHash:
+                    type: string
+                  amountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  approvedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  completedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  entityId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  externalReference:
+                    nullable: true
+                    type: string
+                  history:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        action:
+                          type: string
+                        at:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        by:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reason:
+                          type: string
+                        reference:
+                          type: string
+                      required:
+                        - action
+                        - at
+                      type: object
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isAutomatic:
+                    type: boolean
+                  paidFrom:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      bankName:
+                        nullable: true
+                        type: string
+                      maskedAccount:
+                        type: string
+                      paidVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      paymentSourceIds:
+                        items:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        type: array
+                    required:
+                      - paymentSourceIds
+                      - bankName
+                      - maskedAccount
+                      - paidVnd
+                    type: object
+                  payout:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      checkedAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      providerId:
+                        type: string
+                      referenceId:
+                        type: string
+                      state:
+                        enum:
+                          - SUBMITTING
+                          - RECEIVED
+                          - PROCESSING
+                          - CANCELLED
+                          - SUCCEEDED
+                          - ON_HOLD
+                          - REVERSED
+                          - FAILED
+                        type: string
+                      transactionId:
+                        type: string
+                    required:
+                      - referenceId
+                      - state
+                    type: object
+                  purpose:
+                    enum:
+                      - purchase_refund
+                      - hold_refund
+                      - pawn_credit_refund
+                      - pawn_disposal_surplus
+                    type: string
+                  reason:
+                    type: string
+                  requestedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - requested
+                      - approved
+                      - completed
+                      - rejected
+                      - reconciliation
+                    type: string
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - status
+                  - amountVnd
+                  - createdAt
+                  - version
+                  - purpose
+                  - entityId
+                  - reason
+                  - account
+                  - accountHash
+                  - requestedByUserId
+                  - approvedByUserId
+                  - externalReference
+                  - completedAt
+                  - history
+                  - isAutomatic
+                  - paidFrom
+                  - payout
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - cookie: []
+      summary: Ask payOS what became of the payout; sends nothing
+      tags:
+        - payments
+  /api/v1/orders/{orderId}/payment:
+    get:
+      operationId: OrderPaymentController_status_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  link:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      accountName:
+                        nullable: true
+                        type: string
+                      accountNumber:
+                        nullable: true
+                        type: string
+                      amountVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      bankBin:
+                        nullable: true
+                        type: string
+                      checkoutUrl:
+                        format: uri
+                        type: string
+                      description:
+                        type: string
+                      expiresAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      qrCode:
+                        nullable: true
+                        type: string
+                      serverTime:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                    required:
+                      - checkoutUrl
+                      - amountVnd
+                      - expiresAt
+                      - serverTime
+                      - qrCode
+                      - bankBin
+                      - accountNumber
+                      - accountName
+                      - description
+                    type: object
+                  onlinePayment:
+                    type: boolean
+                  paid:
+                    type: boolean
+                  paymentDueAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  prepaidVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  upfrontDueVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - onlinePayment
+                  - paid
+                  - prepaidVnd
+                  - upfrontDueVnd
+                  - paymentDueAt
+                  - link
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - cookie: []
+      summary: What the order still needs, and the QR that can be paid now
+      tags:
+        - payments
+  /api/v1/orders/{orderId}/payment-link:
+    post:
+      operationId: OrderPaymentController_createLink_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                locale:
+                  default: vi
+                  enum:
+                    - vi
+                    - en
+                  type: string
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  accountName:
+                    nullable: true
+                    type: string
+                  accountNumber:
+                    nullable: true
+                    type: string
+                  amountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  bankBin:
+                    nullable: true
+                    type: string
+                  checkoutUrl:
+                    format: uri
+                    type: string
+                  description:
+                    type: string
+                  expiresAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  qrCode:
+                    nullable: true
+                    type: string
+                  serverTime:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                required:
+                  - checkoutUrl
+                  - amountVnd
+                  - expiresAt
+                  - serverTime
+                  - qrCode
+                  - bankBin
+                  - accountNumber
+                  - accountName
+                  - description
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - cookie: []
+      summary: Open the QR for the upfront amount
+      tags:
+        - payments
+  /api/v1/orders/{orderId}/payment/reconcile:
+    post:
+      operationId: OrderPaymentController_reconcile_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  link:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      accountName:
+                        nullable: true
+                        type: string
+                      accountNumber:
+                        nullable: true
+                        type: string
+                      amountVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      bankBin:
+                        nullable: true
+                        type: string
+                      checkoutUrl:
+                        format: uri
+                        type: string
+                      description:
+                        type: string
+                      expiresAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      qrCode:
+                        nullable: true
+                        type: string
+                      serverTime:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                    required:
+                      - checkoutUrl
+                      - amountVnd
+                      - expiresAt
+                      - serverTime
+                      - qrCode
+                      - bankBin
+                      - accountNumber
+                      - accountName
+                      - description
+                    type: object
+                  onlinePayment:
+                    type: boolean
+                  paid:
+                    type: boolean
+                  paymentDueAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  prepaidVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  upfrontDueVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - onlinePayment
+                  - paid
+                  - prepaidVnd
+                  - upfrontDueVnd
+                  - paymentDueAt
+                  - link
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - cookie: []
+      summary: Ask the provider whether the money arrived, after coming back from the bank
+      tags:
+        - payments
+  /api/v1/orders/{orderId}/refunds:
+    post:
+      operationId: OrderRefundController_request_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                account:
+                  properties:
+                    bank:
+                      pattern: ^\d{6}$
+                      type: string
+                    holder:
+                      maxLength: 150
+                      minLength: 1
+                      type: string
+                    number:
+                      pattern: ^\d{4,34}$
+                      type: string
+                  required:
+                    - bank
+                    - number
+                    - holder
+                  type: object
+                amountVnd:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                reason:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+              required:
+                - amountVnd
+                - reason
+                - account
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  amountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - requested
+                      - approved
+                      - completed
+                      - rejected
+                      - reconciliation
+                    type: string
+                required:
+                  - id
+                  - status
+                  - amountVnd
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - cookie: []
+      summary: Ask for the money of a cancelled order back, to an account the customer names
+      tags:
+        - payments
 servers:
   - url: /
-paths: {}
+tags: []

@@ -7,7 +7,8 @@ from pydantic import ValidationError
 
 from shop_agent import llm
 from shop_agent.adapters.growth_files import POST_TEMPLATE
-from shop_agent.graphs import marketing_copy
+from shop_agent.agents.merchant import copywriter
+from shop_agent.graphs.merchant import marketing_copy
 
 
 def templated(text: str, locale: str = "vi") -> str:
@@ -19,7 +20,7 @@ def templated(text: str, locale: str = "vi") -> str:
 
 
 async def test_writes_editable_copy_without_tools(monkeypatch: pytest.MonkeyPatch) -> None:
-    invoke = AsyncMock(return_value=marketing_copy.MarketingCopy(message=templated("Khám phá bộ sưu tập mới")))
+    invoke = AsyncMock(return_value=copywriter.MarketingCopy(message=templated("Khám phá bộ sưu tập mới")))
     model = Mock()
     model.with_structured_output.return_value.ainvoke = invoke
     factory = Mock(return_value=model)
@@ -41,15 +42,15 @@ async def test_rejects_invalid_request_before_calling_model(monkeypatch: pytest.
 
 def test_google_copy_enforces_platform_character_limits() -> None:
     with pytest.raises(ValidationError):
-        marketing_copy.MarketingCopy(headlines=["x" * 31])
+        copywriter.MarketingCopy(headlines=["x" * 31])
     with pytest.raises(ValidationError):
-        marketing_copy.MarketingCopy(descriptions=["x" * 91])
+        copywriter.MarketingCopy(descriptions=["x" * 91])
 
 
 @pytest.mark.parametrize("channel", ["facebook", "meta", "google", "tiktok"])
 async def test_empty_native_copy_is_rejected(channel: str, monkeypatch: pytest.MonkeyPatch) -> None:
     model = Mock()
-    model.with_structured_output.return_value.ainvoke = AsyncMock(return_value=marketing_copy.MarketingCopy())
+    model.with_structured_output.return_value.ainvoke = AsyncMock(return_value=copywriter.MarketingCopy())
     monkeypatch.setattr(llm, "chat_model", Mock(return_value=model))
     with pytest.raises(ValueError, match="empty required"):
         await marketing_copy.graph.ainvoke({"request": {"channel": channel, "brief": "Introduce the Gunpla catalog"}})
@@ -58,9 +59,7 @@ async def test_empty_native_copy_is_rejected(channel: str, monkeypatch: pytest.M
 async def test_incomplete_google_copy_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
     model = Mock()
     model.with_structured_output.return_value.ainvoke = AsyncMock(
-        return_value=marketing_copy.MarketingCopy(
-            headlines=["Gunpla"], descriptions=["Model kits"], keywords=["Gundam"]
-        )
+        return_value=copywriter.MarketingCopy(headlines=["Gunpla"], descriptions=["Model kits"], keywords=["Gundam"])
     )
     monkeypatch.setattr(llm, "chat_model", Mock(return_value=model))
     with pytest.raises(ValueError, match="at least three"):
@@ -70,7 +69,7 @@ async def test_incomplete_google_copy_is_rejected(monkeypatch: pytest.MonkeyPatc
 @pytest.mark.parametrize("locale,language", [("en", "English"), ("vi", "Vietnamese")])
 async def test_requested_locale_reaches_the_writer(locale: str, language: str, monkeypatch: pytest.MonkeyPatch) -> None:
     text = "Explore the Model Universe catalog" if locale == "en" else "Khám phá catalog Model Universe"
-    invoke = AsyncMock(return_value=marketing_copy.MarketingCopy(message=templated(text, locale)))
+    invoke = AsyncMock(return_value=copywriter.MarketingCopy(message=templated(text, locale)))
     model = Mock()
     model.with_structured_output.return_value.ainvoke = invoke
     monkeypatch.setattr(llm, "chat_model", Mock(return_value=model))
@@ -83,12 +82,12 @@ async def test_requested_locale_reaches_the_writer(locale: str, language: str, m
 @pytest.mark.parametrize("channel", ["facebook", "meta", "google", "tiktok"])
 def test_channel_schema_cannot_accept_an_empty_native_object(channel: str) -> None:
     with pytest.raises(ValidationError):
-        marketing_copy.CHANNEL_COPY[channel].model_validate({})
+        copywriter.CHANNEL_COPY[channel].model_validate({})
 
 
 def test_google_native_schema_requires_complete_content() -> None:
     with pytest.raises(ValidationError):
-        marketing_copy.GoogleCopy(headlines=["Gunpla"], descriptions=["Model kits"], keywords=["Gundam"])
+        copywriter.GoogleCopy(headlines=["Gunpla"], descriptions=["Model kits"], keywords=["Gundam"])
 
 
 @pytest.mark.parametrize("copy", ["Save 99% today", "The best kit costs 100000 VND", "Explore https://other.example"])
@@ -96,9 +95,7 @@ async def test_unsupported_claims_and_links_never_leave_the_draft_graph(
     copy: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     model = Mock()
-    model.with_structured_output.return_value.ainvoke = AsyncMock(
-        return_value=marketing_copy.FacebookCopy(message=copy)
-    )
+    model.with_structured_output.return_value.ainvoke = AsyncMock(return_value=copywriter.FacebookCopy(message=copy))
     monkeypatch.setattr(llm, "chat_model", Mock(return_value=model))
     with pytest.raises(ValueError, match="unsafe marketing copy"):
         await marketing_copy.graph.ainvoke(
@@ -116,7 +113,7 @@ async def test_unsupported_claims_and_links_never_leave_the_draft_graph(
 async def test_only_authoritative_facts_can_allow_a_numeric_offer(monkeypatch: pytest.MonkeyPatch) -> None:
     model = Mock()
     model.with_structured_output.return_value.ainvoke = AsyncMock(
-        return_value=marketing_copy.FacebookCopy(
+        return_value=copywriter.FacebookCopy(
             message=templated("Explore the MG catalog with the approved 10% offer.", "en")
         )
     )
@@ -137,7 +134,7 @@ async def test_only_authoritative_facts_can_allow_a_numeric_offer(monkeypatch: p
 async def test_owner_template_is_loaded_in_full_and_unformatted_copy_is_rejected(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    invoke = AsyncMock(return_value=marketing_copy.FacebookCopy(message="Khám phá bộ sưu tập mới"))
+    invoke = AsyncMock(return_value=copywriter.FacebookCopy(message="Khám phá bộ sưu tập mới"))
     model = Mock()
     model.with_structured_output.return_value.ainvoke = invoke
     monkeypatch.setattr(llm, "chat_model", Mock(return_value=model))
@@ -150,5 +147,5 @@ async def test_owner_template_is_loaded_in_full_and_unformatted_copy_is_rejected
 
 def test_no_selected_product_or_defect_is_lost_to_a_fact_length_limit() -> None:
     facts = "verified " * 2000
-    request = marketing_copy.CopyRequest(channel="facebook", brief="Giới thiệu tất cả", facts=facts)
+    request = copywriter.CopyRequest(channel="facebook", brief="Giới thiệu tất cả", facts=facts)
     assert request.facts == facts

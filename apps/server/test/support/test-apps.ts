@@ -15,8 +15,8 @@ interface ITestAppOptions {
 export const startApi = async ({ imports = [], override = (builder) => builder }: ITestAppOptions = {}) => {
   await prepareEnvironment();
   const { AppModule } = await import('../../src/app.module.js');
-  const { ACTOR_RESOLVER } = await import('../../src/platform/auth/actor-resolver.interface.js');
-  const { configureHttpApp } = await import('../../src/platform/http/configure-http-app.js');
+  const { ACTOR_RESOLVER } = await import('#platform/auth/actor-resolver.interface.js');
+  const { configureHttpApp } = await import('#platform/http/configure-http-app.js');
   const builder = Test.createTestingModule({ imports: [AppModule, ...imports] })
     .overrideProvider(ACTOR_RESOLVER)
     .useClass(FakeActorResolver);

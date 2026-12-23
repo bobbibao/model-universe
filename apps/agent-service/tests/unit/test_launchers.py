@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import Any
 
-from shop_agent.graphs.launchers import SdkLauncher
+from shop_agent.graphs.merchant.launchers import SdkLauncher
 
 NOW = datetime(2026, 10, 2, 12, 0, tzinfo=UTC)
 VALUES = {

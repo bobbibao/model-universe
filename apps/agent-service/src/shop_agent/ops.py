@@ -1,7 +1,4 @@
-"""`shop-agent` command line: development server, simulations, checks and operations.
-
-Subcommands are added phase by phase (docs/ROADMAP.md).
-"""
+"""`shop-agent` command line: development server, simulations, checks and operations."""
 
 from __future__ import annotations
 
@@ -86,7 +83,7 @@ def _cmd_sync_crons(args: argparse.Namespace) -> int:
 
     from langgraph_sdk import get_client
 
-    from shop_agent.graphs.launchers import system_headers
+    from shop_agent.graphs.merchant.launchers import system_headers
 
     client = get_client(url=args.url or get_settings().agent_server_url or DEV_SERVER_URL, headers=system_headers())
     changes = asyncio.run(sync_crons(client, get_settings().app_env))
@@ -152,7 +149,7 @@ def _cmd_dev(args: argparse.Namespace) -> int:
 
 
 def _cmd_doctor(args: argparse.Namespace) -> int:
-    """Check that the configured models can drive the agents (docs/LOCAL_LLM.md)."""
+    """Check that the configured models can drive the agents (docs/RUNBOOK.md section 12)."""
     from shop_agent import doctor
 
     return doctor.run(args.profile, live=args.live, suggest=args.suggest_profile)
@@ -196,7 +193,7 @@ def _cmd_collect(args: argparse.Namespace) -> int:
     import json
 
     from shop_agent import wiring
-    from shop_agent.graphs import collect
+    from shop_agent.graphs.merchant import collect
     from shop_agent.tools.deps import ShopDeps
 
     settings = get_settings()
@@ -300,9 +297,9 @@ async def simulate_loop(scenario: str, *, auto_approve: bool, rounds: int, days_
 
     from shop_agent import llm
     from shop_agent.adapters.fake_shop import FakeShop
-    from shop_agent.agents.kinds import get_kind
-    from shop_agent.graphs import improvement, monitor
-    from shop_agent.graphs.launchers import InProcessLauncher
+    from shop_agent.agents.merchant.kinds import get_kind
+    from shop_agent.graphs.merchant import improvement, monitor
+    from shop_agent.graphs.merchant.launchers import InProcessLauncher
     from shop_agent.testing.grants import approval_test_secret
     from shop_agent.tools.deps import ShopDeps
 
@@ -385,6 +382,9 @@ def _detected(report: dict[str, Any], launcher: Any) -> set[str]:
     return {f.split(":")[0] for f in fingerprints} | {launcher.metadata[t]["kind"] for t in report.get("opened", [])}
 
 
+SIMULATED_GROWTH_THREADS = 3
+
+
 async def simulate_growth(scenario: str, *, days: int, seed: int, auto_approve_tier: str | None, check: bool) -> int:
     """The growth agent on FakeShop for `days` days: a monitor tick each morning, the owner (this command) approving
     options up to a tier and rejecting the rest, then the day's sales (FakeWorld, with the levers' true response)."""
@@ -394,10 +394,10 @@ async def simulate_growth(scenario: str, *, days: int, seed: int, auto_approve_t
     from shop_agent import llm
     from shop_agent.adapters.fake_shop import FakeShop
     from shop_agent.adapters.growth_files import GROWTH_DEFAULTS
-    from shop_agent.agents.kinds import KINDS
+    from shop_agent.agents.merchant.kinds import KINDS
     from shop_agent.domain.growth.snapshot import vn_date
-    from shop_agent.graphs import improvement, monitor
-    from shop_agent.graphs.launchers import InProcessLauncher
+    from shop_agent.graphs.merchant import improvement, monitor
+    from shop_agent.graphs.merchant.launchers import InProcessLauncher
     from shop_agent.testing.grants import approval_test_secret
     from shop_agent.tools.deps import ShopDeps
 
@@ -409,9 +409,10 @@ async def simulate_growth(scenario: str, *, days: int, seed: int, auto_approve_t
     store = InMemoryStore(index={"embed": llm.embeddings(), "dims": spec.dims, "fields": ["text"]})
     launcher = InProcessLauncher(improvement.build().compile(checkpointer=InMemorySaver(), store=store), deps)
     tick = monitor.build().compile(store=store)
-    context = monitor.MonitorContext(deps, launcher)
+    # The committed value may be 0 (growth proposals paused); a simulation of them needs room to open some.
+    limits = GROWTH_DEFAULTS.prioritize.model_copy(update={"max_open_growth_threads": SIMULATED_GROWTH_THREADS})
+    context = monitor.MonitorContext(deps, launcher, limits)
     world = await shop._world(clock.now())
-    limits = GROWTH_DEFAULTS.prioritize
     problems: list[str] = []
     pending: list[tuple[int, str, str]] = []  # injected (day, kind, name) not detected yet
     shadow_threads: set[str] = set()

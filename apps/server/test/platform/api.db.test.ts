@@ -3,7 +3,7 @@ import { Idempotent } from '@nestjs/idempotency';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
-import { SignedIn } from '../../src/platform/auth/access.decorator.js';
+import { SignedIn } from '#platform/auth/access.decorator.js';
 import { signedInAs } from '../support/fake-actor.resolver.js';
 import { startApi } from '../support/test-apps.js';
 

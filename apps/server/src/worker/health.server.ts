@@ -2,8 +2,8 @@ import { once } from 'node:events';
 import { createServer, type Server, type ServerResponse } from 'node:http';
 import { Injectable, type OnApplicationBootstrap, type OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { Env } from '../platform/config/env.schema.js';
-import { ReadinessService } from '../platform/health/readiness.service.js';
+import type { Env } from '#platform/config/env.schema.js';
+import { ReadinessService } from '#platform/health/readiness.service.js';
 
 /** The worker's only port: `/health/live` and `/health/ready`, no API route. */
 @Injectable()

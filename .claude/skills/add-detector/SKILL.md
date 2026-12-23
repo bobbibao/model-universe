@@ -12,7 +12,7 @@ Paths are relative to `apps/agent-service/`. Example: `src/shop_agent/domain/det
 2. Fingerprint: `make_fingerprint(kind, scope, bucket)` - the same situation must give the same fingerprint (the
    monitor's thread id is `uuid5(fingerprint)`), and a new period that should open a new thread gets a new bucket.
 3. Register it in `default_detectors()` (`domain/detectors/base.py`). The monitor only opens threads for kinds that
-   have a `KindSpec`, so register the kind in `src/shop_agent/agents/kinds.py`: playbook (`add-playbook`), read and
+   have a `KindSpec`, so register the kind in `src/shop_agent/agents/merchant/kinds.py`: playbook (`add-playbook`), read and
    estimator tools, allowed action types, `validate` (usually `domain.options.plan_option` plus strategies in
    `domain/options.py`), measurement plan (`domain/measurement.py`) and risk tier (`domain/policies/tiers.py`).
 4. Scripted answers for the new kind: `src/shop_agent/testing/scripts/improvement.yaml`

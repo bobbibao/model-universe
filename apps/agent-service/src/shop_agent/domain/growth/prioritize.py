@@ -1,4 +1,4 @@
-"""Which growth opportunities open a thread now (docs/GROWTH_AGENT.md section 1, `prioritize`).
+"""Which growth opportunities open a thread now (docs/AGENT.md section 1, `prioritize`).
 
 Score = expected incremental gross profit x confidence (`GrowthEstimate.value`). Then the limits: no thread on a
 blackout day, a kind waits `cooldown_days` after its last thread, at most `max_open_growth_threads` open at once and

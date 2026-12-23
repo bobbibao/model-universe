@@ -14,7 +14,7 @@ from shop_agent.adapters.fake_marketing import AdRecord
 from shop_agent.adapters.fake_shop import FakeShop
 from shop_agent.domain.approval import request_hash
 from shop_agent.domain.growth.snapshot import GrowthSnapshot
-from shop_agent.tools.writes import WRITES, write_request
+from shop_agent.tools.propose.writes import WRITES, write_request
 from tests.support.factories import NOW, item
 
 VECTORS = json.loads(

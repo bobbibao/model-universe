@@ -1,0 +1,32 @@
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import type { ILedgerEntry, IRecordedTransfer } from '../../domain/ledger-entry.js';
+import type { SourceRefundPurpose } from '../../domain/refund.js';
+import type { IPaymentSource } from '../../domain/source-account.js';
+import type { IProviderPayment, IProviderTransaction } from './payment-gateway.interface.js';
+
+export interface INewLedgerEntry extends ILedgerEntry {
+  /** Who verified the money; for payOS, the customer who paid. */
+  readonly actorUserId: number | null;
+  readonly reason: string;
+}
+
+/** Append-only: the database refuses to change or delete an entry. */
+export interface IPaymentLedger {
+  /** Serializes everyone who records the same transfer, until the transaction ends. Take it before the payable's row. */
+  lockReference(externalReference: string, transaction: ITransaction): Promise<void>;
+  /** The entry of this transfer in any ledger of the shop, however its reference was written. */
+  findByReference(externalReference: string, transaction: ITransaction): Promise<IRecordedTransfer | null>;
+  /** The upfront money of the order that went back to the customer. */
+  refundedVnd(orderId: number, transaction: ITransaction): Promise<number>;
+  add(entry: INewLedgerEntry, transaction: ITransaction): Promise<void>;
+  /** Keeps the paying accounts and answers with the transactions that were not known yet. */
+  addSources(
+    linkId: number,
+    payment: Pick<IProviderPayment, 'transactions' | 'verifiedBy'>,
+    transaction: ITransaction,
+  ): Promise<IProviderTransaction[]>;
+  /** Every payment payOS confirmed for this record, the oldest first. */
+  listSources(purpose: SourceRefundPurpose, entityId: number, transaction: ITransaction): Promise<IPaymentSource[]>;
+}
+
+export const PAYMENT_LEDGER = Symbol('PAYMENT_LEDGER');

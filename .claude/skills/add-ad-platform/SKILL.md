@@ -24,6 +24,6 @@ capability and the Agent API, never a token (`tests/architecture/test_no_platfor
    `marketing/ConversionService.ts`, gated by its browser tag id and `CONVERSIONS_MODE`.
 5. **Tests**: `tests/unit/platform-mapping.<name>.test.ts` with nock and `nock.disableNetConnect()` (or `jest.mock` of
    the library for gRPC clients, like Google); no live call in tests. Extend `tests/unit/marketing-config.test.ts`.
-6. **Docs**: the go-live steps in `docs/MARKETING_LIVE_CHECKLIST.md`, the variables in both `.env.example` files and
-   the web service of `infra/docker-compose.yml`, and the row in `docs/GROWTH_AGENT.md` section 3.
+6. **Docs**: the go-live steps in `docs/RUNBOOK.md` section 13, the variables in both `.env.example` files and
+   the web service of `infra/docker-compose.yml`, and the row in `docs/AGENT.md` section 3.
 7. Run `yarn lint && yarn type-check && yarn test` and `python scripts/gate.py --phase 6`.
