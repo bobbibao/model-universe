@@ -10,6 +10,7 @@ const TABLES_BY_SCHEMA: Readonly<Record<string, string>> = {
   categories: 'category',
   pricing: 'product_price_approval product_cost_profile product_discount',
   inventory: 'stock_import stock_import_item supplier stock_movement',
+  media: 'media_object',
   checkout: 'checkout_session',
   orders: 'order order_item',
   payments: 'payment_link order_prepayment order_receipt order_refund payment_source',

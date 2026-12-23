@@ -2,6 +2,7 @@ import type { ModuleMetadata } from '@nestjs/common';
 import { IdentityModule } from './modules/customers/identity/index.js';
 import { CategoriesModule } from './modules/catalog/categories/index.js';
 import { InventoryModule } from './modules/catalog/inventory/index.js';
+import { MediaModule } from './modules/catalog/media/index.js';
 import { PricingModule } from './modules/catalog/pricing/index.js';
 import { ProductsModule } from './modules/catalog/products/index.js';
 import { OrdersModule } from './modules/sales/orders/index.js';
@@ -16,6 +17,7 @@ export const FEATURE_MODULES: NonNullable<ModuleMetadata['imports']> = [
   InventoryModule,
   PricingModule,
   OrdersModule,
+  MediaModule,
   PaymentsModule,
   RefundsModule,
 ];

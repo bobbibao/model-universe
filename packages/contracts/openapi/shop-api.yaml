@@ -2730,6 +2730,32 @@ paths:
       summary: The categories by name, with the number of products in each
       tags:
         - categories
+  /api/v1/files/{fileId}:
+    get:
+      operationId: UploadController_read_v1
+      parameters:
+        - in: path
+          name: fileId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "302":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: "Read a private file: sends the browser to an address that works for a minute"
+      tags:
+        - media
   /api/v1/orders/{orderId}/payment:
     get:
       operationId: OrderPaymentController_status_v1
@@ -3110,6 +3136,204 @@ paths:
       summary: Ask for the money of a cancelled order back, to an account the customer names
       tags:
         - refunds
+  /api/v1/uploads:
+    post:
+      operationId: UploadController_start_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                mimeType:
+                  enum:
+                    - image/jpeg
+                    - image/png
+                    - image/webp
+                    - video/mp4
+                    - video/webm
+                    - video/quicktime
+                  type: string
+                purpose:
+                  enum:
+                    - reservation_payment
+                    - buyback
+                    - buyback_inspection
+                    - pawn
+                    - pawn_settlement
+                    - partner_verification
+                    - partner_bank
+                    - loyalty_claim
+                    - return
+                    - refund_transfer
+                  type: string
+                sizeBytes:
+                  maximum: 9007199254740991
+                  minimum: 1
+                  type: integer
+              required:
+                - purpose
+                - mimeType
+                - sizeBytes
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  expiresAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  headers:
+                    additionalProperties:
+                      type: string
+                    type: object
+                  uploadId:
+                    format: uuid
+                    pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                    type: string
+                  url:
+                    description: Send the file there with PUT and exactly these headers.
+                    format: uri
+                    type: string
+                required:
+                  - uploadId
+                  - url
+                  - headers
+                  - expiresAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Where to send a private file of this type and size; the address works for five minutes
+      tags:
+        - media
+  /api/v1/uploads/{uploadId}/complete:
+    post:
+      operationId: UploadController_complete_v1
+      parameters:
+        - in: path
+          name: uploadId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                originalName:
+                  maxLength: 1000
+                  type: string
+                purpose:
+                  enum:
+                    - reservation_payment
+                    - buyback
+                    - buyback_inspection
+                    - pawn
+                    - pawn_settlement
+                    - partner_verification
+                    - partner_bank
+                    - loyalty_claim
+                    - return
+                    - refund_transfer
+                  type: string
+              required:
+                - purpose
+                - originalName
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  mimeType:
+                    enum:
+                      - image/jpeg
+                      - image/png
+                      - image/webp
+                      - video/mp4
+                      - video/webm
+                      - video/quicktime
+                    type: string
+                  originalName:
+                    type: string
+                  purpose:
+                    enum:
+                      - reservation_payment
+                      - buyback
+                      - buyback_inspection
+                      - pawn
+                      - pawn_settlement
+                      - partner_verification
+                      - partner_bank
+                      - loyalty_claim
+                      - return
+                      - refund_transfer
+                    type: string
+                  recordId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  sha256:
+                    type: string
+                  sizeBytes:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  uploadedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - purpose
+                  - recordId
+                  - uploadedByUserId
+                  - originalName
+                  - mimeType
+                  - sizeBytes
+                  - sha256
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Check the content that was sent and keep it; the same upload is always the same file
+      tags:
+        - media
 servers:
   - url: /
 tags: []
