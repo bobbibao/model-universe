@@ -14,9 +14,11 @@ const TIMEOUT_MS = 20_000;
  */
 @Injectable()
 export class PayosPayoutGateway implements IPayoutGateway {
+  readonly canSend: boolean;
   private readonly client: PayOS | null;
 
-  constructor(@Inject(PAYOS_PAYOUT_OPTIONS) { credentials, baseUrl }: IPayosPayoutOptions) {
+  constructor(@Inject(PAYOS_PAYOUT_OPTIONS) { credentials, canSend, baseUrl }: IPayosPayoutOptions) {
+    this.canSend = canSend && credentials !== null;
     this.client =
       credentials &&
       new PayOS({
@@ -32,7 +34,8 @@ export class PayosPayoutGateway implements IPayoutGateway {
     return this.client !== null;
   }
 
-  create(request: IPayoutRequest): Promise<IProviderPayout> {
+  async create(request: IPayoutRequest): Promise<IProviderPayout> {
+    if (!this.canSend) throw this.notConfigured();
     return this.ask(async ({ payouts }) => {
       const { id } = await payouts.create(
         {
@@ -64,8 +67,7 @@ export class PayosPayoutGateway implements IPayoutGateway {
   }
 
   private async ask<T>(question: (client: PayOS) => Promise<T>): Promise<T> {
-    if (!this.client)
-      throw new UnavailableError('Payouts through payOS are not configured.', { reason: 'PAYOUT_NOT_CONFIGURED' });
+    if (!this.client) throw this.notConfigured();
     try {
       return await question(this.client);
     } catch (error) {
@@ -75,5 +77,9 @@ export class PayosPayoutGateway implements IPayoutGateway {
         cause: error,
       });
     }
+  }
+
+  private notConfigured(): UnavailableError {
+    return new UnavailableError('Payouts through payOS are not configured.', { reason: 'PAYOUT_NOT_CONFIGURED' });
   }
 }

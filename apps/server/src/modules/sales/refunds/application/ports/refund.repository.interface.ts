@@ -4,7 +4,7 @@ import type { IBankPayout, Refund, RefundPurpose, RefundStatus } from '../../dom
 export interface IRefundRepository {
   nextId(transaction: ITransaction): Promise<number>;
   add(refund: Refund, transaction: ITransaction): Promise<void>;
-  find(id: number): Promise<Refund | null>;
+  find(id: number, transaction?: ITransaction): Promise<Refund | null>;
   findByRequestKey(requestKey: string, transaction: ITransaction): Promise<Refund | null>;
   /** The newest first, only older ones than `before`. */
   list(filter: { readonly before?: number | undefined; readonly limit: number }): Promise<Refund[]>;

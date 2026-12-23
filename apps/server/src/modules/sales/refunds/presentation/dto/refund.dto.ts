@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { idSchema, vndSchema } from '#platform/http/request.schema.js';
+import { externalReferenceSchema } from '../../../payments/index.js';
 import { ACCOUNT_NUMBER_PATTERN, BANK_BIN_PATTERN } from '../../domain/bank-account.js';
 import { PAYOUT_STATES } from '../../domain/payout.js';
 
@@ -29,6 +30,17 @@ export type DecideRefundDto = z.output<typeof decideRefundSchema>;
 export const sendPayoutSchema = z.object({ expectedVersion: z.int().min(0) });
 export type SendPayoutDto = z.output<typeof sendPayoutSchema>;
 
+/** No amount: it is always the whole refund. */
+export const confirmManualRefundSchema = z.object({
+  externalReference: externalReferenceSchema,
+  photoIds: z
+    .array(idSchema)
+    .min(1, 'Add at least one photo of the transfer.')
+    .max(12)
+    .refine((ids) => new Set(ids).size === ids.length, 'Send each photo once.'),
+});
+export type ConfirmManualRefundDto = z.output<typeof confirmManualRefundSchema>;
+
 const status = z.enum(['requested', 'approved', 'completed', 'rejected', 'reconciliation']);
 
 /** What the customer sees of their own request. */
@@ -57,6 +69,7 @@ export const refundResponseSchema = requestedRefundResponseSchema.extend({
       by: z.int().optional(),
       reason: z.string().optional(),
       reference: z.string().optional(),
+      photos: z.array(z.object({ id: z.int(), sha256: z.string() })).optional(),
     }),
   ),
   isAutomatic: z.boolean(),
@@ -82,6 +95,7 @@ export const refundResponseSchema = requestedRefundResponseSchema.extend({
 export const refundPageResponseSchema = z.object({
   refunds: z.array(refundResponseSchema),
   nextBefore: z.int().nullable(),
+  isManual: z.boolean(),
   isPayoutEnabled: z.boolean(),
   isAutomatic: z.boolean(),
 });

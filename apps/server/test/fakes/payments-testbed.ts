@@ -3,16 +3,22 @@ import { Sequelize } from 'sequelize-typescript';
 import { PAYMENT_GATEWAY } from '#modules/sales/payments/application/ports/payment-gateway.interface.js';
 import { PAYOUT_GATEWAY } from '#modules/sales/refunds/application/ports/payout-gateway.interface.js';
 import { PaymentsFacade, PaymentsModule } from '#modules/sales/payments/index.js';
+import { TRANSFER_PHOTO_STORE } from '#modules/sales/refunds/application/ports/transfer-photo.store.interface.js';
+import {
+  type IPayosPayoutOptions,
+  PAYOS_PAYOUT_OPTIONS,
+} from '#modules/sales/refunds/infrastructure/payos/payos-payout-options.interface.js';
 import { RefundsModule } from '#modules/sales/refunds/index.js';
 import { startApi } from '../support/test-apps.js';
 import { FakePayableSource } from './fake-payable-source.js';
 import { FakePayoutGateway } from './fake-payout-gateway.js';
+import { FakeTransferPhotoStore } from './fake-transfer-photo.store.js';
 import { FakePaymentGateway } from './fake-payment-gateway.js';
 
 /** The api on a real database, with payOS and the modules that sell something replaced by fakes. */
 export const createPaymentsTestbed = async () => {
   const gateway = new FakePaymentGateway();
-  const payoutGateway = new FakePayoutGateway();
+  const photos = new FakeTransferPhotoStore();
   const app = await startApi({
     imports: [PaymentsModule, RefundsModule],
     override: (builder) =>
@@ -20,8 +26,14 @@ export const createPaymentsTestbed = async () => {
         .overrideProvider(PAYMENT_GATEWAY)
         .useValue(gateway)
         .overrideProvider(PAYOUT_GATEWAY)
-        .useValue(payoutGateway),
+        .useFactory({
+          inject: [PAYOS_PAYOUT_OPTIONS],
+          factory: ({ canSend }: IPayosPayoutOptions) => new FakePayoutGateway(canSend),
+        })
+        .overrideProvider(TRANSFER_PHOTO_STORE)
+        .useValue(photos),
   });
+  const payoutGateway = app.get<FakePayoutGateway>(PAYOUT_GATEWAY);
   const sequelize = app.get(Sequelize);
   await FakePayableSource.createTable(sequelize);
   const orders = new FakePayableSource('order', sequelize);
@@ -37,5 +49,5 @@ export const createPaymentsTestbed = async () => {
     );
     return rows.map(({ topic, payload }) => ({ type: topic, ...payload }));
   };
-  return { app, sequelize, gateway, payoutGateway, orders, sessions, publishedEvents };
+  return { app, sequelize, gateway, payoutGateway, photos, orders, sessions, publishedEvents };
 };

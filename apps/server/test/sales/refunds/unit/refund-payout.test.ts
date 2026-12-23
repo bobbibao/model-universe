@@ -196,3 +196,26 @@ describe('Refund.returnToReview', () => {
     }
   });
 });
+
+describe('Refund.confirmByOwner', () => {
+  const OWNER = 11;
+  const transfer = { ownerUserId: OWNER, externalReference: 'FT26120001', eventId: 'owner:12', photos: [] };
+
+  it.each([
+    ['nobody approved', manual, OWNER],
+    ['the policy approved', automatic, OWNER],
+    ['a reviewer approved', () => approve(manual()), REVIEWER],
+  ])('completes a refund %s', (_, create, approvedByUserId) => {
+    const refund = create();
+    expect(refund.confirmByOwner(transfer, NOW)).toBe(true);
+    expect(refund.props).toMatchObject({ status: 'completed', approvedByUserId, externalReference: 'FT26120001' });
+    expect(refund.confirmByOwner(transfer, NOW)).toBe(false);
+  });
+
+  it('leaves a refund alone that payOS may have paid', () => {
+    const refund = submitted();
+    const before = refund.props;
+    expect(() => refund.confirmByOwner(transfer, NOW)).toThrow('may have left already');
+    expect(refund.props).toBe(before);
+  });
+});

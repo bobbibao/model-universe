@@ -5,14 +5,17 @@ import { EXTERNAL_REFERENCE_PATTERN } from '../../domain/external-reference.js';
 export const createPaymentLinkSchema = z.object({ locale: z.enum(['vi', 'en']).default('vi') });
 export type CreatePaymentLinkDto = z.output<typeof createPaymentLinkSchema>;
 
+/** The bank's reference of a transfer, as a person reads it in the bank app. */
+export const externalReferenceSchema = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .regex(EXTERNAL_REFERENCE_PATTERN, 'Use the bank reference: 8 to 128 letters, digits, ":", "_", "." or "-".');
+
 /** Staff write down money they saw on the bank statement, never money the customer says they sent. */
 export const recordCollectionSchema = z.object({
   amountVnd: vndSchema,
-  externalReference: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(EXTERNAL_REFERENCE_PATTERN, 'Use the bank reference: 8 to 128 letters, digits, ":", "_", "." or "-".'),
+  externalReference: externalReferenceSchema,
   reason: z.string().trim().min(1).max(1000),
   moneyVerified: z.literal(true),
 });
