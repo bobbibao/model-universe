@@ -25,8 +25,13 @@ export class SessionActorResolver implements IActorResolver {
   async resolve(request: Request): Promise<IActor | null> {
     const backOffice = await this.findAccount(request, 'admin');
     if (backOffice && backOffice.props.role !== 'USER') {
-      const scopes = backOffice.grantedScopes(this.config.get('ADMIN_EMAIL', { infer: true }));
-      return { userId: backOffice.props.id, role: backOffice.props.role, scopes };
+      const ownerEmail = this.config.get('ADMIN_EMAIL', { infer: true });
+      return {
+        userId: backOffice.props.id,
+        role: backOffice.props.role,
+        isOwner: backOffice.isOwner(ownerEmail),
+        scopes: backOffice.grantedScopes(ownerEmail),
+      };
     }
     const customer = await this.findAccount(request, 'shop');
     return customer && { userId: customer.props.id, role: 'USER' };

@@ -212,7 +212,12 @@ describe('permissions', () => {
     expect((await probe('staff', shopCookie.replace('access_token', '__Host-mu_admin'))).status).toBe(401);
 
     const adminCookie = await openSession(admin.id, 'admin');
-    expect((await probe('staff', adminCookie)).body).toEqual({ userId: admin.id, role: 'ADMIN', scopes: [] });
+    expect((await probe('staff', adminCookie)).body).toEqual({
+      userId: admin.id,
+      role: 'ADMIN',
+      isOwner: false,
+      scopes: [],
+    });
     expect((await probe('staff')).status).toBe(401);
   });
 
@@ -226,6 +231,26 @@ describe('permissions', () => {
     const cookie = await openSession((await addUser(facts)).id, 'admin');
     expect((await probe('staff', cookie)).status).toBe(daily);
     expect((await probe('finance', cookie)).status).toBe(finance);
+  });
+
+  it('tell the owner from an admin with every scope, whatever the request claims', async () => {
+    const scopes = ['finance', 'compliance'] as const;
+    const [owner] = await sequelize.query<{ id: number }>('SELECT id FROM identity."user" WHERE email = :email', {
+      type: QueryTypes.SELECT,
+      replacements: { email: OWNER_EMAIL },
+    });
+    const asOwner = await probe('own', await openSession(owner!.id, 'admin'));
+    expect(asOwner.body).toEqual({ userId: owner!.id, role: 'ADMIN', isOwner: true, scopes });
+
+    const { id } = await addUser({ role: 'ADMIN', scopes });
+    const cookie = await openSession(id, 'admin');
+    const asAdmin = await http().get('/api/v1/probe/own?isOwner=true').set({ Cookie: cookie, 'X-Is-Owner': 'true' });
+    expect(asAdmin.body).toEqual({ userId: id, role: 'ADMIN', isOwner: false, scopes });
+    // In the shop the owner is a customer like anyone else.
+    expect((await probe('own', await openSession(owner!.id, 'shop'))).body).toEqual({
+      userId: owner!.id,
+      role: 'USER',
+    });
   });
 
   it('follow a change of the role at once', async () => {

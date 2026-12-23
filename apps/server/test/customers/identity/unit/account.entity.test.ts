@@ -13,3 +13,17 @@ it.each<[string, Partial<IAccountProps>, string | undefined, string[]]>([
 ])('%s', (_, facts, ownerEmail, scopes) => {
   expect(account(facts).grantedScopes(ownerEmail)).toEqual(scopes);
 });
+
+it.each<[string, Partial<IAccountProps>, string | undefined, boolean]>([
+  ['the admin with the configured address is the owner', { role: 'ADMIN' }, 'a@example.com', true],
+  [
+    'another admin with every scope is not',
+    { role: 'ADMIN', commerceScopes: ['finance', 'compliance'] },
+    'b@example.com',
+    false,
+  ],
+  ['nobody is when no owner is configured', { role: 'ADMIN' }, undefined, false],
+  ['staff with the address of the owner are not', { role: 'STAFF' }, 'a@example.com', false],
+])('%s', (_, facts, ownerEmail, isOwner) => {
+  expect(account(facts).isOwner(ownerEmail)).toBe(isOwner);
+});
