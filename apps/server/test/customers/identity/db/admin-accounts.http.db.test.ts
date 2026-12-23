@@ -337,3 +337,18 @@ describe('two admins at the same moment', () => {
     }
   });
 });
+
+it('tells other modules the names of people', async () => {
+  const named = await testbed.addUser({ email: 'named@names.example' });
+  const nameless = await testbed.addUser({ email: 'nameless@names.example' });
+  await testbed.updateUser(named.id, `first_name = 'An', last_name = 'Nguyễn'`);
+  await testbed.updateUser(nameless.id, `first_name = '', last_name = ''`);
+  const facade = testbed.app.get(IdentityFacade);
+  expect(await facade.namesOf([named.id, nameless.id, named.id, 999_999])).toEqual(
+    new Map([
+      [named.id, 'An Nguyễn'],
+      [nameless.id, 'nameless@names.example'],
+    ]),
+  );
+  expect(await facade.namesOf([])).toEqual(new Map());
+});

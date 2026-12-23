@@ -1,4 +1,5 @@
 import { discountedPriceVnd, isSafeSalePercent } from '@mu/domain';
+import { InvalidRequestError } from '#common/domain/errors.js';
 
 /** Marks the discounts of the shop's own sale events, followed by the id of the event. */
 const SALE_EVENT_REF = 'store-sale:';
@@ -9,6 +10,23 @@ export interface IPricedItem {
   readonly listPriceVnd: number;
   readonly importPriceVnd: number;
 }
+
+const MAX_DISCOUNT_PERCENT = 90;
+
+/** Prices of one campaign. They run by themselves from `startsAt` to `endsAt`. */
+export interface ICampaignDiscounts {
+  /** Ends them together; `store-sale:<id>` for a sale event. */
+  readonly campaignRef: string;
+  readonly startsAt: Date;
+  readonly endsAt: Date;
+  readonly items: readonly { readonly productId: number; readonly percent: number }[];
+}
+
+export const assertDiscounts = ({ startsAt, endsAt, items }: ICampaignDiscounts): void => {
+  if (startsAt >= endsAt) throw new InvalidRequestError('A discount ends after it starts.');
+  if (items.some(({ percent }) => !(percent > 0 && percent <= MAX_DISCOUNT_PERCENT)))
+    throw new InvalidRequestError(`A discount is above 0% and at most ${MAX_DISCOUNT_PERCENT}%.`);
+};
 
 export interface IDiscount {
   readonly percent: number;
