@@ -4,12 +4,12 @@ import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/event
 import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, NotFoundError } from '#common/domain/errors.js';
 import { guaranteeTransferRecordedEvent } from '#events/marketplace.events.js';
+import { OrdersFacade } from '../../../../../sales/orders/index.js';
 import { PaymentsFacade } from '../../../../../sales/payments/index.js';
 import { type Guarantee, isGuaranteeReplay } from '../../../domain/guarantee.entity.js';
 import { isSamePayoutAccount } from '../../../domain/partner-application.js';
 import { GUARANTEE_REPOSITORY, type IGuaranteeRepository } from '../../ports/guarantee.repository.interface.js';
 import { type IListingRepository, LISTING_REPOSITORY } from '../../ports/listing.repository.interface.js';
-import { type IShopRecords, SHOP_RECORDS } from '../../ports/shop-records.interface.js';
 import { type ILockedListing, ListingLocker } from '../../services/listing.locker.js';
 import { RecordGuaranteeTransferCommand } from './record-guarantee-transfer.command.js';
 
@@ -20,8 +20,8 @@ export class RecordGuaranteeTransferHandler implements ICommandHandler<RecordGua
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
     @Inject(GUARANTEE_REPOSITORY) private readonly guarantees: IGuaranteeRepository,
     @Inject(LISTING_REPOSITORY) private readonly listings: IListingRepository,
-    @Inject(SHOP_RECORDS) private readonly records: IShopRecords,
     @Inject(EVENT_PUBLISHER) private readonly events: IEventPublisher,
+    private readonly orders: OrdersFacade,
     private readonly payments: PaymentsFacade,
     private readonly locker: ListingLocker,
   ) {}
@@ -64,7 +64,7 @@ export class RecordGuaranteeTransferHandler implements ICommandHandler<RecordGua
         reason: 'PARTNER_GUARANTEE_TRANSFER',
       });
     if (
-      (await this.records.hasSales([listingId], transaction)) ||
+      (await this.orders.hasSales([listingId], transaction)) ||
       (await this.listings.wasPublished(listingId, transaction))
     )
       throw new ConflictError('Resolve sale and dispute obligations before returning this guarantee.', {

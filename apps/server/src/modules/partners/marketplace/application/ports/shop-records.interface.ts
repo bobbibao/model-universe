@@ -18,8 +18,6 @@ export interface IShopRecords {
   hasCategory(id: number, transaction: ITransaction): Promise<boolean>;
   /** Whether the shop sells products in this condition at the moment. */
   isConditionOffered(condition: ListingCondition, transaction: ITransaction): Promise<boolean>;
-  /** Whether any of these products was ever ordered, whatever became of the order. */
-  hasSales(listingIds: readonly number[], transaction: ITransaction): Promise<boolean>;
 }
 
 export const SHOP_RECORDS = Symbol('SHOP_RECORDS');

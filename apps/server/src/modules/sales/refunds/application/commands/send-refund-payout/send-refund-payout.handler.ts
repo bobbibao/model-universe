@@ -22,7 +22,7 @@ export class SendRefundPayoutHandler implements ICommandHandler<SendRefundPayout
   ) {}
 
   async execute(command: SendRefundPayoutCommand): Promise<IRefundView> {
-    if (!this.gateway.isEnabled)
+    if (!this.gateway.canSend)
       throw new UnavailableError('Payouts through payOS are not configured.', { reason: 'PAYOUT_NOT_CONFIGURED' });
     const refund = await this.submit(command);
     if (refund.props.status === 'completed') return toRefundView(refund);

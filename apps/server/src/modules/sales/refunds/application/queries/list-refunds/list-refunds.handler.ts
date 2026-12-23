@@ -22,8 +22,9 @@ export class ListRefundsHandler implements IQueryHandler<ListRefundsQuery> {
     return {
       refunds,
       nextBefore: found.length > PAGE_SIZE ? (refunds.at(-1)?.id ?? null) : null,
-      isPayoutEnabled: this.payouts.isEnabled,
-      isAutomatic: this.options.isAutomatic && this.payouts.isEnabled,
+      isManual: this.options.isManual,
+      isPayoutEnabled: this.payouts.canSend,
+      isAutomatic: this.options.isAutomatic && this.payouts.canSend,
     };
   }
 }

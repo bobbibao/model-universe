@@ -4,6 +4,7 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { SequelizeModule } from '@nestjs/sequelize';
 import type { Env } from '#platform/config/env.schema.js';
 import { receivingAccount } from '#platform/config/receiving-account.js';
+import { OrdersModule } from '../../sales/orders/index.js';
 import { PaymentsModule } from '../../sales/payments/index.js';
 import { AcceptGuaranteeHandler } from './application/commands/accept-guarantee/accept-guarantee.handler.js';
 import { ApplyAsPartnerHandler } from './application/commands/apply-as-partner/apply-as-partner.handler.js';
@@ -65,6 +66,7 @@ import { PartnerController } from './presentation/customer/partner.controller.js
 @Module({
   imports: [
     CqrsModule,
+    OrdersModule,
     PaymentsModule,
     SequelizeModule.forFeature([
       PartnerProfileModel,
