@@ -1,10 +1,6 @@
 import { z } from 'zod';
+import { vndSchema } from '#platform/http/request.schema.js';
 import { EXTERNAL_REFERENCE_PATTERN } from '../../domain/external-reference.js';
-
-const POSTGRES_INTEGER_MAX = 2_147_483_647;
-export const vndSchema = z.int().min(1).max(POSTGRES_INTEGER_MAX);
-
-export const orderIdSchema = z.coerce.number().int().min(1).max(POSTGRES_INTEGER_MAX);
 
 export const createPaymentLinkSchema = z.object({ locale: z.enum(['vi', 'en']).default('vi') });
 export type CreatePaymentLinkDto = z.output<typeof createPaymentLinkSchema>;

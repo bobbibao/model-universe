@@ -1,9 +1,9 @@
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { PAYMENT_GATEWAY } from '#modules/sales/payments/application/ports/payment-gateway.interface.js';
-import { PAYOUT_GATEWAY } from '#modules/sales/payments/application/ports/payout-gateway.interface.js';
-import { PaymentsFacade } from '#modules/sales/payments/index.js';
-import { PaymentsModule } from '#modules/sales/payments/payments.module.js';
+import { PAYOUT_GATEWAY } from '#modules/sales/refunds/application/ports/payout-gateway.interface.js';
+import { PaymentsFacade, PaymentsModule } from '#modules/sales/payments/index.js';
+import { RefundsModule } from '#modules/sales/refunds/index.js';
 import { startApi } from '../support/test-apps.js';
 import { FakePayableSource } from './fake-payable-source.js';
 import { FakePayoutGateway } from './fake-payout-gateway.js';
@@ -14,7 +14,7 @@ export const createPaymentsTestbed = async () => {
   const gateway = new FakePaymentGateway();
   const payoutGateway = new FakePayoutGateway();
   const app = await startApi({
-    imports: [PaymentsModule],
+    imports: [PaymentsModule, RefundsModule],
     override: (builder) =>
       builder
         .overrideProvider(PAYMENT_GATEWAY)

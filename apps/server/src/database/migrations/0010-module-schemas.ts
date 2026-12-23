@@ -11,6 +11,7 @@ const SCHEMAS = [
   'checkout',
   'orders',
   'payments',
+  'refunds',
   'reservations',
   'returns',
   'shipping',

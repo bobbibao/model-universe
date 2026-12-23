@@ -5,6 +5,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
+import { idSchema } from '#platform/http/request.schema.js';
 import { ReconcilePayableCommand } from '../../application/commands/reconcile-payable/reconcile-payable.command.js';
 import { RecordCollectionCommand } from '../../application/commands/record-collection/record-collection.command.js';
 import { RecordVerifiedTransferCommand } from '../../application/commands/record-verified-transfer/record-verified-transfer.command.js';
@@ -13,7 +14,6 @@ import {
   type IPaymentStatusView,
 } from '../../application/queries/get-payment-status/get-payment-status.query.js';
 import {
-  orderIdSchema,
   type RecordCollectionDto,
   recordCollectionSchema,
   type RecordPrepaymentDto,
@@ -33,7 +33,7 @@ export class AdminOrderPaymentController {
   @RequirePermission('payments:read')
   @ApiOperation({ summary: 'What the order still needs, and its open QR' })
   @ApiOkResponse({ standardSchema: paymentStatusResponseSchema })
-  status(@Param('orderId', { schema: orderIdSchema }) id: number): Promise<IPaymentStatusView> {
+  status(@Param('orderId', { schema: idSchema }) id: number): Promise<IPaymentStatusView> {
     return this.queryBus.execute(new GetPaymentStatusQuery({ type: 'order', id }));
   }
 
@@ -44,7 +44,7 @@ export class AdminOrderPaymentController {
   @ApiOperation({ summary: 'Record a bank transfer staff verified: the upfront amount or a top-up' })
   @ApiOkResponse({ standardSchema: paymentStatusResponseSchema })
   async recordPrepayment(
-    @Param('orderId', { schema: orderIdSchema }) id: number,
+    @Param('orderId', { schema: idSchema }) id: number,
     @Body({ schema: recordPrepaymentSchema }) { kind, amountVnd, externalReference, reason }: RecordPrepaymentDto,
     @CurrentActor() { userId }: IActor,
   ): Promise<IPaymentStatusView> {
@@ -60,7 +60,7 @@ export class AdminOrderPaymentController {
   @ApiOperation({ summary: 'Confirm the cash on delivery of a delivered order' })
   @ApiOkResponse({ standardSchema: paymentStatusResponseSchema })
   async recordCollection(
-    @Param('orderId', { schema: orderIdSchema }) id: number,
+    @Param('orderId', { schema: idSchema }) id: number,
     @Body({ schema: recordCollectionSchema }) { amountVnd, externalReference, reason }: RecordCollectionDto,
     @CurrentActor() { userId }: IActor,
   ): Promise<IPaymentStatusView> {
@@ -73,7 +73,7 @@ export class AdminOrderPaymentController {
   @RequirePermission('payments:record')
   @ApiOperation({ summary: 'Ask the provider about the open QRs of the order' })
   @ApiOkResponse({ standardSchema: paymentStatusResponseSchema })
-  async reconcile(@Param('orderId', { schema: orderIdSchema }) id: number): Promise<IPaymentStatusView> {
+  async reconcile(@Param('orderId', { schema: idSchema }) id: number): Promise<IPaymentStatusView> {
     await this.commandBus.execute(new ReconcilePayableCommand({ type: 'order', id }));
     return this.status(id);
   }
