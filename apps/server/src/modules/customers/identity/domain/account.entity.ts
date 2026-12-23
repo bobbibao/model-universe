@@ -29,10 +29,14 @@ export class Account {
     return new Account(props);
   }
 
-  /** The owner is the admin with the configured email address and holds every scope. */
+  /** The admin with the configured email address; nobody is when none is configured. */
+  isOwner(ownerEmail: string | undefined): boolean {
+    return this.props.role === 'ADMIN' && this.props.email === ownerEmail;
+  }
+
+  /** The owner holds every scope. */
   grantedScopes(ownerEmail: string | undefined): readonly CommerceScope[] {
-    const { role, email, commerceScopes } = this.props;
-    if (role !== 'ADMIN') return [];
-    return email === ownerEmail ? COMMERCE_SCOPES : commerceScopes;
+    if (this.isOwner(ownerEmail)) return COMMERCE_SCOPES;
+    return this.props.role === 'ADMIN' ? this.props.commerceScopes : [];
   }
 }
