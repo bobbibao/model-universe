@@ -1,5 +1,6 @@
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
+import { OrderPayableSource } from '#modules/sales/orders/application/services/order.payable-source.js';
 import { PAYMENT_GATEWAY } from '#modules/sales/payments/application/ports/payment-gateway.interface.js';
 import { PAYOUT_GATEWAY } from '#modules/sales/refunds/application/ports/payout-gateway.interface.js';
 import { PaymentsFacade, PaymentsModule } from '#modules/sales/payments/index.js';
@@ -30,15 +31,16 @@ export const createPaymentsTestbed = async () => {
           inject: [PAYOS_PAYOUT_OPTIONS],
           factory: ({ canSend }: IPayosPayoutOptions) => new FakePayoutGateway(canSend),
         })
+        .overrideProvider(OrderPayableSource)
+        .useFactory({ inject: [Sequelize], factory: (database: Sequelize) => new FakePayableSource('order', database) })
         .overrideProvider(TRANSFER_PHOTO_STORE)
         .useValue(photos),
   });
   const payoutGateway = app.get<FakePayoutGateway>(PAYOUT_GATEWAY);
   const sequelize = app.get(Sequelize);
   await FakePayableSource.createTable(sequelize);
-  const orders = new FakePayableSource('order', sequelize);
+  const orders = app.get<FakePayableSource>(OrderPayableSource);
   const sessions = new FakePayableSource('checkout_session', sequelize);
-  app.get(PaymentsFacade).registerPayable(orders);
   app.get(PaymentsFacade).registerPayable(sessions);
 
   /** The events in the outbox: only what was committed, the oldest first. */

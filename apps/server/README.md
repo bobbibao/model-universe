@@ -28,6 +28,7 @@ in `package.json`).
 
 | Module           | Business                                                                                         |
 | ---------------- | ------------------------------------------------------------------------------------------------ |
+| `sales/orders`   | Orders and their lines: what other modules ask of them, and the money they still wait for        |
 | `sales/payments` | Money that comes in: QR links, payOS and its webhook, transfers staff verified, the ledger       |
 | `sales/refunds`  | Money that goes back: requests, decisions, payouts and their confirmation; asks `PaymentsFacade` |
 

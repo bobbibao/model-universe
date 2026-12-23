@@ -29,6 +29,7 @@ const STAFF_PERMISSIONS = [
 /** Only for an admin. A module adds its own here. */
 type AdminPermission =
   | 'payments:record'
+  | 'products:manage'
   | 'refunds:manage'
   | 'refunds:confirm'
   | 'accounts:read'
@@ -39,6 +40,7 @@ type AdminPermission =
 export type Permission = (typeof STAFF_PERMISSIONS)[number] | AdminPermission;
 
 const STAFF_MAY: ReadonlySet<Permission> = new Set<Permission>(STAFF_PERMISSIONS);
+
 /** An admin may do everything else, but these only with a scope the owner gave them. */
 const REQUIRED_SCOPES: Partial<Record<Permission, AdminScope>> = { 'refunds:manage': 'finance' };
 
