@@ -1532,7 +1532,41 @@ export interface components {
                     kind: "sale" | "sale_revision" | "repayment" | "surplus";
                     orderItemId: number | null;
                     pawnContractId: number;
-                    statement: components["schemas"]["PawnDisposalStatement"] | null;
+                    statement: {
+                        accrualAcknowledged?: boolean;
+                        agreementText: string;
+                        /** Format: date-time */
+                        asOf: string;
+                        costs: {
+                            amountVnd: number;
+                            description: string;
+                            evidenceId: number;
+                            evidenceSha256: string;
+                        }[];
+                        interestAppliedVnd: number;
+                        interestVnd: number;
+                        netProceedsVnd: number;
+                        orderId: number;
+                        orderItemId: number;
+                        payoutAccount: {
+                            accountNumber: string;
+                            bankName: string;
+                            holderName: string;
+                        } | null;
+                        prepaymentId?: number | null;
+                        previousProceedsVnd: number;
+                        principalAppliedVnd: number;
+                        receiptId: number | null;
+                        receiptReference: string;
+                        refundIds: number[];
+                        remainingVnd: number;
+                        /** @enum {string} */
+                        rule: "documented_costs_principal_interest_surplus_v1";
+                        signatureEvidenceIds: number[];
+                        /** @enum {string} */
+                        status: "offered" | "accepted";
+                        surplusVnd: number;
+                    } | null;
                 }[];
                 evidence: {
                     /** Format: date-time */
@@ -1567,7 +1601,41 @@ export interface components {
             } | null;
             /** Format: date-time */
             disposalSettledAt: string | null;
-            disposalStatement: components["schemas"]["PawnDisposalStatement"] | null;
+            disposalStatement: {
+                accrualAcknowledged?: boolean;
+                agreementText: string;
+                /** Format: date-time */
+                asOf: string;
+                costs: {
+                    amountVnd: number;
+                    description: string;
+                    evidenceId: number;
+                    evidenceSha256: string;
+                }[];
+                interestAppliedVnd: number;
+                interestVnd: number;
+                netProceedsVnd: number;
+                orderId: number;
+                orderItemId: number;
+                payoutAccount: {
+                    accountNumber: string;
+                    bankName: string;
+                    holderName: string;
+                } | null;
+                prepaymentId?: number | null;
+                previousProceedsVnd: number;
+                principalAppliedVnd: number;
+                receiptId: number | null;
+                receiptReference: string;
+                refundIds: number[];
+                remainingVnd: number;
+                /** @enum {string} */
+                rule: "documented_costs_principal_interest_surplus_v1";
+                signatureEvidenceIds: number[];
+                /** @enum {string} */
+                status: "offered" | "accepted";
+                surplusVnd: number;
+            } | null;
             /** Format: date-time */
             disposedAt: string | null;
             /** Format: date-time */
@@ -1843,41 +1911,6 @@ export interface components {
                 ruleVersion: string;
             } | null;
         };
-        PawnDisposalStatement: {
-            accrualAcknowledged?: boolean;
-            agreementText: string;
-            /** Format: date-time */
-            asOf: string;
-            costs: {
-                amountVnd: number;
-                description: string;
-                evidenceId: number;
-                evidenceSha256: string;
-            }[];
-            interestAppliedVnd: number;
-            interestVnd: number;
-            netProceedsVnd: number;
-            orderId: number;
-            orderItemId: number;
-            payoutAccount: {
-                accountNumber: string;
-                bankName: string;
-                holderName: string;
-            } | null;
-            prepaymentId?: number | null;
-            previousProceedsVnd: number;
-            principalAppliedVnd: number;
-            receiptId: number | null;
-            receiptReference: string;
-            refundIds: number[];
-            remainingVnd: number;
-            /** @enum {string} */
-            rule: "documented_costs_principal_interest_surplus_v1";
-            signatureEvidenceIds: number[];
-            /** @enum {string} */
-            status: "offered" | "accepted";
-            surplusVnd: number;
-        };
         PawnForAdmin: {
             asset: {
                 accessories: string;
@@ -1950,7 +1983,41 @@ export interface components {
                     kind: "sale" | "sale_revision" | "repayment" | "surplus";
                     orderItemId: number | null;
                     pawnContractId: number;
-                    statement: components["schemas"]["PawnDisposalStatement"] | null;
+                    statement: {
+                        accrualAcknowledged?: boolean;
+                        agreementText: string;
+                        /** Format: date-time */
+                        asOf: string;
+                        costs: {
+                            amountVnd: number;
+                            description: string;
+                            evidenceId: number;
+                            evidenceSha256: string;
+                        }[];
+                        interestAppliedVnd: number;
+                        interestVnd: number;
+                        netProceedsVnd: number;
+                        orderId: number;
+                        orderItemId: number;
+                        payoutAccount: {
+                            accountNumber: string;
+                            bankName: string;
+                            holderName: string;
+                        } | null;
+                        prepaymentId?: number | null;
+                        previousProceedsVnd: number;
+                        principalAppliedVnd: number;
+                        receiptId: number | null;
+                        receiptReference: string;
+                        refundIds: number[];
+                        remainingVnd: number;
+                        /** @enum {string} */
+                        rule: "documented_costs_principal_interest_surplus_v1";
+                        signatureEvidenceIds: number[];
+                        /** @enum {string} */
+                        status: "offered" | "accepted";
+                        surplusVnd: number;
+                    } | null;
                 }[];
                 evidence: {
                     /** Format: date-time */
@@ -1985,7 +2052,41 @@ export interface components {
             } | null;
             /** Format: date-time */
             disposalSettledAt: string | null;
-            disposalStatement: components["schemas"]["PawnDisposalStatement"] | null;
+            disposalStatement: {
+                accrualAcknowledged?: boolean;
+                agreementText: string;
+                /** Format: date-time */
+                asOf: string;
+                costs: {
+                    amountVnd: number;
+                    description: string;
+                    evidenceId: number;
+                    evidenceSha256: string;
+                }[];
+                interestAppliedVnd: number;
+                interestVnd: number;
+                netProceedsVnd: number;
+                orderId: number;
+                orderItemId: number;
+                payoutAccount: {
+                    accountNumber: string;
+                    bankName: string;
+                    holderName: string;
+                } | null;
+                prepaymentId?: number | null;
+                previousProceedsVnd: number;
+                principalAppliedVnd: number;
+                receiptId: number | null;
+                receiptReference: string;
+                refundIds: number[];
+                remainingVnd: number;
+                /** @enum {string} */
+                rule: "documented_costs_principal_interest_surplus_v1";
+                signatureEvidenceIds: number[];
+                /** @enum {string} */
+                status: "offered" | "accepted";
+                surplusVnd: number;
+            } | null;
             /** Format: date-time */
             disposedAt: string | null;
             /** Format: date-time */
@@ -4054,7 +4155,41 @@ export interface operations {
                         disbursedAt: string | null;
                         /** Format: date-time */
                         disposalSettledAt: string | null;
-                        disposalStatement: components["schemas"]["PawnDisposalStatement"] | null;
+                        disposalStatement: {
+                            accrualAcknowledged?: boolean;
+                            agreementText: string;
+                            /** Format: date-time */
+                            asOf: string;
+                            costs: {
+                                amountVnd: number;
+                                description: string;
+                                evidenceId: number;
+                                evidenceSha256: string;
+                            }[];
+                            interestAppliedVnd: number;
+                            interestVnd: number;
+                            netProceedsVnd: number;
+                            orderId: number;
+                            orderItemId: number;
+                            payoutAccount: {
+                                accountNumber: string;
+                                bankName: string;
+                                holderName: string;
+                            } | null;
+                            prepaymentId?: number | null;
+                            previousProceedsVnd: number;
+                            principalAppliedVnd: number;
+                            receiptId: number | null;
+                            receiptReference: string;
+                            refundIds: number[];
+                            remainingVnd: number;
+                            /** @enum {string} */
+                            rule: "documented_costs_principal_interest_surplus_v1";
+                            signatureEvidenceIds: number[];
+                            /** @enum {string} */
+                            status: "offered" | "accepted";
+                            surplusVnd: number;
+                        } | null;
                         /** Format: date-time */
                         disposedAt: string | null;
                         /** Format: date-time */
@@ -6806,7 +6941,41 @@ export interface operations {
                         disbursedAt: string | null;
                         /** Format: date-time */
                         disposalSettledAt: string | null;
-                        disposalStatement: components["schemas"]["PawnDisposalStatement"] | null;
+                        disposalStatement: {
+                            accrualAcknowledged?: boolean;
+                            agreementText: string;
+                            /** Format: date-time */
+                            asOf: string;
+                            costs: {
+                                amountVnd: number;
+                                description: string;
+                                evidenceId: number;
+                                evidenceSha256: string;
+                            }[];
+                            interestAppliedVnd: number;
+                            interestVnd: number;
+                            netProceedsVnd: number;
+                            orderId: number;
+                            orderItemId: number;
+                            payoutAccount: {
+                                accountNumber: string;
+                                bankName: string;
+                                holderName: string;
+                            } | null;
+                            prepaymentId?: number | null;
+                            previousProceedsVnd: number;
+                            principalAppliedVnd: number;
+                            receiptId: number | null;
+                            receiptReference: string;
+                            refundIds: number[];
+                            remainingVnd: number;
+                            /** @enum {string} */
+                            rule: "documented_costs_principal_interest_surplus_v1";
+                            signatureEvidenceIds: number[];
+                            /** @enum {string} */
+                            status: "offered" | "accepted";
+                            surplusVnd: number;
+                        } | null;
                         /** Format: date-time */
                         disposedAt: string | null;
                         /** Format: date-time */

@@ -1834,9 +1834,145 @@ components:
                     minimum: -9007199254740991
                     type: integer
                   statement:
-                    allOf:
-                      - $ref: "#/components/schemas/PawnDisposalStatement"
+                    additionalProperties: false
                     nullable: true
+                    properties:
+                      accrualAcknowledged:
+                        type: boolean
+                      agreementText:
+                        type: string
+                      asOf:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      costs:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            amountVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            description:
+                              type: string
+                            evidenceId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            evidenceSha256:
+                              type: string
+                          required:
+                            - description
+                            - amountVnd
+                            - evidenceId
+                            - evidenceSha256
+                          type: object
+                        type: array
+                      interestAppliedVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      interestVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      netProceedsVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      orderId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      orderItemId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      payoutAccount:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          accountNumber:
+                            type: string
+                          bankName:
+                            type: string
+                          holderName:
+                            type: string
+                        required:
+                          - bankName
+                          - accountNumber
+                          - holderName
+                        type: object
+                      prepaymentId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                      previousProceedsVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      principalAppliedVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      receiptId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                      receiptReference:
+                        type: string
+                      refundIds:
+                        items:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        type: array
+                      remainingVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      rule:
+                        enum:
+                          - documented_costs_principal_interest_surplus_v1
+                        type: string
+                      signatureEvidenceIds:
+                        items:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        type: array
+                      status:
+                        enum:
+                          - offered
+                          - accepted
+                        type: string
+                      surplusVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - orderItemId
+                      - orderId
+                      - receiptId
+                      - receiptReference
+                      - refundIds
+                      - netProceedsVnd
+                      - status
+                      - rule
+                      - previousProceedsVnd
+                      - costs
+                      - asOf
+                      - interestVnd
+                      - principalAppliedVnd
+                      - interestAppliedVnd
+                      - remainingVnd
+                      - surplusVnd
+                      - agreementText
+                      - signatureEvidenceIds
+                      - payoutAccount
+                    type: object
                 required:
                   - id
                   - pawnContractId
@@ -1989,9 +2125,145 @@ components:
           pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
           type: string
         disposalStatement:
-          allOf:
-            - $ref: "#/components/schemas/PawnDisposalStatement"
+          additionalProperties: false
           nullable: true
+          properties:
+            accrualAcknowledged:
+              type: boolean
+            agreementText:
+              type: string
+            asOf:
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+              type: string
+            costs:
+              items:
+                additionalProperties: false
+                properties:
+                  amountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  description:
+                    type: string
+                  evidenceId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  evidenceSha256:
+                    type: string
+                required:
+                  - description
+                  - amountVnd
+                  - evidenceId
+                  - evidenceSha256
+                type: object
+              type: array
+            interestAppliedVnd:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            interestVnd:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            netProceedsVnd:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            orderId:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            orderItemId:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            payoutAccount:
+              additionalProperties: false
+              nullable: true
+              properties:
+                accountNumber:
+                  type: string
+                bankName:
+                  type: string
+                holderName:
+                  type: string
+              required:
+                - bankName
+                - accountNumber
+                - holderName
+              type: object
+            prepaymentId:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              nullable: true
+              type: integer
+            previousProceedsVnd:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            principalAppliedVnd:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            receiptId:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              nullable: true
+              type: integer
+            receiptReference:
+              type: string
+            refundIds:
+              items:
+                maximum: 9007199254740991
+                minimum: -9007199254740991
+                type: integer
+              type: array
+            remainingVnd:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            rule:
+              enum:
+                - documented_costs_principal_interest_surplus_v1
+              type: string
+            signatureEvidenceIds:
+              items:
+                maximum: 9007199254740991
+                minimum: -9007199254740991
+                type: integer
+              type: array
+            status:
+              enum:
+                - offered
+                - accepted
+              type: string
+            surplusVnd:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+          required:
+            - orderItemId
+            - orderId
+            - receiptId
+            - receiptReference
+            - refundIds
+            - netProceedsVnd
+            - status
+            - rule
+            - previousProceedsVnd
+            - costs
+            - asOf
+            - interestVnd
+            - principalAppliedVnd
+            - interestAppliedVnd
+            - remainingVnd
+            - surplusVnd
+            - agreementText
+            - signatureEvidenceIds
+            - payoutAccount
+          type: object
         disposedAt:
           format: date-time
           nullable: true
@@ -3004,145 +3276,6 @@ components:
         - disposal
         - refunds
       type: object
-    PawnDisposalStatement:
-      additionalProperties: false
-      properties:
-        accrualAcknowledged:
-          type: boolean
-        agreementText:
-          type: string
-        asOf:
-          format: date-time
-          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-          type: string
-        costs:
-          items:
-            additionalProperties: false
-            properties:
-              amountVnd:
-                maximum: 9007199254740991
-                minimum: -9007199254740991
-                type: integer
-              description:
-                type: string
-              evidenceId:
-                maximum: 9007199254740991
-                minimum: -9007199254740991
-                type: integer
-              evidenceSha256:
-                type: string
-            required:
-              - description
-              - amountVnd
-              - evidenceId
-              - evidenceSha256
-            type: object
-          type: array
-        interestAppliedVnd:
-          maximum: 9007199254740991
-          minimum: -9007199254740991
-          type: integer
-        interestVnd:
-          maximum: 9007199254740991
-          minimum: -9007199254740991
-          type: integer
-        netProceedsVnd:
-          maximum: 9007199254740991
-          minimum: -9007199254740991
-          type: integer
-        orderId:
-          maximum: 9007199254740991
-          minimum: -9007199254740991
-          type: integer
-        orderItemId:
-          maximum: 9007199254740991
-          minimum: -9007199254740991
-          type: integer
-        payoutAccount:
-          additionalProperties: false
-          nullable: true
-          properties:
-            accountNumber:
-              type: string
-            bankName:
-              type: string
-            holderName:
-              type: string
-          required:
-            - bankName
-            - accountNumber
-            - holderName
-          type: object
-        prepaymentId:
-          maximum: 9007199254740991
-          minimum: -9007199254740991
-          nullable: true
-          type: integer
-        previousProceedsVnd:
-          maximum: 9007199254740991
-          minimum: -9007199254740991
-          type: integer
-        principalAppliedVnd:
-          maximum: 9007199254740991
-          minimum: -9007199254740991
-          type: integer
-        receiptId:
-          maximum: 9007199254740991
-          minimum: -9007199254740991
-          nullable: true
-          type: integer
-        receiptReference:
-          type: string
-        refundIds:
-          items:
-            maximum: 9007199254740991
-            minimum: -9007199254740991
-            type: integer
-          type: array
-        remainingVnd:
-          maximum: 9007199254740991
-          minimum: -9007199254740991
-          type: integer
-        rule:
-          enum:
-            - documented_costs_principal_interest_surplus_v1
-          type: string
-        signatureEvidenceIds:
-          items:
-            maximum: 9007199254740991
-            minimum: -9007199254740991
-            type: integer
-          type: array
-        status:
-          enum:
-            - offered
-            - accepted
-          type: string
-        surplusVnd:
-          maximum: 9007199254740991
-          minimum: -9007199254740991
-          type: integer
-      required:
-        - orderItemId
-        - orderId
-        - receiptId
-        - receiptReference
-        - refundIds
-        - netProceedsVnd
-        - status
-        - rule
-        - previousProceedsVnd
-        - costs
-        - asOf
-        - interestVnd
-        - principalAppliedVnd
-        - interestAppliedVnd
-        - remainingVnd
-        - surplusVnd
-        - agreementText
-        - signatureEvidenceIds
-        - payoutAccount
-      type: object
     PawnForAdmin:
       additionalProperties: false
       properties:
@@ -3397,9 +3530,145 @@ components:
                     minimum: -9007199254740991
                     type: integer
                   statement:
-                    allOf:
-                      - $ref: "#/components/schemas/PawnDisposalStatement"
+                    additionalProperties: false
                     nullable: true
+                    properties:
+                      accrualAcknowledged:
+                        type: boolean
+                      agreementText:
+                        type: string
+                      asOf:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      costs:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            amountVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            description:
+                              type: string
+                            evidenceId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            evidenceSha256:
+                              type: string
+                          required:
+                            - description
+                            - amountVnd
+                            - evidenceId
+                            - evidenceSha256
+                          type: object
+                        type: array
+                      interestAppliedVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      interestVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      netProceedsVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      orderId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      orderItemId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      payoutAccount:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          accountNumber:
+                            type: string
+                          bankName:
+                            type: string
+                          holderName:
+                            type: string
+                        required:
+                          - bankName
+                          - accountNumber
+                          - holderName
+                        type: object
+                      prepaymentId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                      previousProceedsVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      principalAppliedVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      receiptId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                      receiptReference:
+                        type: string
+                      refundIds:
+                        items:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        type: array
+                      remainingVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      rule:
+                        enum:
+                          - documented_costs_principal_interest_surplus_v1
+                        type: string
+                      signatureEvidenceIds:
+                        items:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        type: array
+                      status:
+                        enum:
+                          - offered
+                          - accepted
+                        type: string
+                      surplusVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - orderItemId
+                      - orderId
+                      - receiptId
+                      - receiptReference
+                      - refundIds
+                      - netProceedsVnd
+                      - status
+                      - rule
+                      - previousProceedsVnd
+                      - costs
+                      - asOf
+                      - interestVnd
+                      - principalAppliedVnd
+                      - interestAppliedVnd
+                      - remainingVnd
+                      - surplusVnd
+                      - agreementText
+                      - signatureEvidenceIds
+                      - payoutAccount
+                    type: object
                 required:
                   - id
                   - pawnContractId
@@ -3552,9 +3821,145 @@ components:
           pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
           type: string
         disposalStatement:
-          allOf:
-            - $ref: "#/components/schemas/PawnDisposalStatement"
+          additionalProperties: false
           nullable: true
+          properties:
+            accrualAcknowledged:
+              type: boolean
+            agreementText:
+              type: string
+            asOf:
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+              type: string
+            costs:
+              items:
+                additionalProperties: false
+                properties:
+                  amountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  description:
+                    type: string
+                  evidenceId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  evidenceSha256:
+                    type: string
+                required:
+                  - description
+                  - amountVnd
+                  - evidenceId
+                  - evidenceSha256
+                type: object
+              type: array
+            interestAppliedVnd:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            interestVnd:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            netProceedsVnd:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            orderId:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            orderItemId:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            payoutAccount:
+              additionalProperties: false
+              nullable: true
+              properties:
+                accountNumber:
+                  type: string
+                bankName:
+                  type: string
+                holderName:
+                  type: string
+              required:
+                - bankName
+                - accountNumber
+                - holderName
+              type: object
+            prepaymentId:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              nullable: true
+              type: integer
+            previousProceedsVnd:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            principalAppliedVnd:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            receiptId:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              nullable: true
+              type: integer
+            receiptReference:
+              type: string
+            refundIds:
+              items:
+                maximum: 9007199254740991
+                minimum: -9007199254740991
+                type: integer
+              type: array
+            remainingVnd:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            rule:
+              enum:
+                - documented_costs_principal_interest_surplus_v1
+              type: string
+            signatureEvidenceIds:
+              items:
+                maximum: 9007199254740991
+                minimum: -9007199254740991
+                type: integer
+              type: array
+            status:
+              enum:
+                - offered
+                - accepted
+              type: string
+            surplusVnd:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+          required:
+            - orderItemId
+            - orderId
+            - receiptId
+            - receiptReference
+            - refundIds
+            - netProceedsVnd
+            - status
+            - rule
+            - previousProceedsVnd
+            - costs
+            - asOf
+            - interestVnd
+            - principalAppliedVnd
+            - interestAppliedVnd
+            - remainingVnd
+            - surplusVnd
+            - agreementText
+            - signatureEvidenceIds
+            - payoutAccount
+          type: object
         disposedAt:
           format: date-time
           nullable: true
@@ -8959,9 +9364,145 @@ paths:
                       pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
                       type: string
                     disposalStatement:
-                      allOf:
-                        - $ref: "#/components/schemas/PawnDisposalStatement"
+                      additionalProperties: false
                       nullable: true
+                      properties:
+                        accrualAcknowledged:
+                          type: boolean
+                        agreementText:
+                          type: string
+                        asOf:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        costs:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              amountVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              description:
+                                type: string
+                              evidenceId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              evidenceSha256:
+                                type: string
+                            required:
+                              - description
+                              - amountVnd
+                              - evidenceId
+                              - evidenceSha256
+                            type: object
+                          type: array
+                        interestAppliedVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        interestVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        netProceedsVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        orderId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        orderItemId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        payoutAccount:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            accountNumber:
+                              type: string
+                            bankName:
+                              type: string
+                            holderName:
+                              type: string
+                          required:
+                            - bankName
+                            - accountNumber
+                            - holderName
+                          type: object
+                        prepaymentId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        previousProceedsVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        principalAppliedVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        receiptId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        receiptReference:
+                          type: string
+                        refundIds:
+                          items:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          type: array
+                        remainingVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        rule:
+                          enum:
+                            - documented_costs_principal_interest_surplus_v1
+                          type: string
+                        signatureEvidenceIds:
+                          items:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          type: array
+                        status:
+                          enum:
+                            - offered
+                            - accepted
+                          type: string
+                        surplusVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - orderItemId
+                        - orderId
+                        - receiptId
+                        - receiptReference
+                        - refundIds
+                        - netProceedsVnd
+                        - status
+                        - rule
+                        - previousProceedsVnd
+                        - costs
+                        - asOf
+                        - interestVnd
+                        - principalAppliedVnd
+                        - interestAppliedVnd
+                        - remainingVnd
+                        - surplusVnd
+                        - agreementText
+                        - signatureEvidenceIds
+                        - payoutAccount
+                      type: object
                     disposedAt:
                       format: date-time
                       nullable: true
@@ -15975,9 +16516,145 @@ paths:
                       pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
                       type: string
                     disposalStatement:
-                      allOf:
-                        - $ref: "#/components/schemas/PawnDisposalStatement"
+                      additionalProperties: false
                       nullable: true
+                      properties:
+                        accrualAcknowledged:
+                          type: boolean
+                        agreementText:
+                          type: string
+                        asOf:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        costs:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              amountVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              description:
+                                type: string
+                              evidenceId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              evidenceSha256:
+                                type: string
+                            required:
+                              - description
+                              - amountVnd
+                              - evidenceId
+                              - evidenceSha256
+                            type: object
+                          type: array
+                        interestAppliedVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        interestVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        netProceedsVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        orderId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        orderItemId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        payoutAccount:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            accountNumber:
+                              type: string
+                            bankName:
+                              type: string
+                            holderName:
+                              type: string
+                          required:
+                            - bankName
+                            - accountNumber
+                            - holderName
+                          type: object
+                        prepaymentId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        previousProceedsVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        principalAppliedVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        receiptId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        receiptReference:
+                          type: string
+                        refundIds:
+                          items:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          type: array
+                        remainingVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        rule:
+                          enum:
+                            - documented_costs_principal_interest_surplus_v1
+                          type: string
+                        signatureEvidenceIds:
+                          items:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          type: array
+                        status:
+                          enum:
+                            - offered
+                            - accepted
+                          type: string
+                        surplusVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - orderItemId
+                        - orderId
+                        - receiptId
+                        - receiptReference
+                        - refundIds
+                        - netProceedsVnd
+                        - status
+                        - rule
+                        - previousProceedsVnd
+                        - costs
+                        - asOf
+                        - interestVnd
+                        - principalAppliedVnd
+                        - interestAppliedVnd
+                        - remainingVnd
+                        - surplusVnd
+                        - agreementText
+                        - signatureEvidenceIds
+                        - payoutAccount
+                      type: object
                     disposedAt:
                       format: date-time
                       nullable: true
