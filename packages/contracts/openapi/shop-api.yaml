@@ -41,7 +41,11 @@ components:
         - code
       type: object
   securitySchemes:
-    cookie:
+    __Host-mu_admin:
+      in: cookie
+      name: __Host-mu_admin
+      type: apiKey
+    access_token:
       in: cookie
       name: access_token
       type: apiKey
@@ -241,7 +245,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Confirm the cash on delivery of a delivered order
       tags:
         - payments
@@ -339,7 +343,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: What the order still needs, and its open QR
       tags:
         - payments
@@ -437,7 +441,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Ask the provider about the open QRs of the order
       tags:
         - payments
@@ -568,7 +572,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: "Record a bank transfer staff verified: the upfront amount or a top-up"
       tags:
         - payments
@@ -650,7 +654,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: What a refund to the account that paid would do now
       tags:
         - refunds
@@ -863,7 +867,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: "Give everything back to the account that paid: at once within the limits, else after a second approval"
       tags:
         - refunds
@@ -1118,7 +1122,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Request the refund of a cancelled order for its customer, such as a guest
       tags:
         - refunds
@@ -1355,7 +1359,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Refunds, the newest first
       tags:
         - refunds
@@ -1590,7 +1594,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: The owner paid the whole refund in the bank app; approves it too when nobody did
       tags:
         - refunds
@@ -1825,7 +1829,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Approve or reject a refund somebody else requested
       tags:
         - refunds
@@ -2052,7 +2056,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Pay an approved refund through payOS; sending it again never pays twice
       tags:
         - refunds
@@ -2266,10 +2270,229 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Ask payOS what became of the payout; sends nothing
       tags:
         - refunds
+  /api/v1/auth/login:
+    post:
+      operationId: SessionController_signIn_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                email:
+                  maxLength: 255
+                  type: string
+                password:
+                  maxLength: 1024
+                  type: string
+              required:
+                - email
+                - password
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  user:
+                    additionalProperties: false
+                    properties:
+                      address:
+                        nullable: true
+                        type: string
+                      avatar:
+                        nullable: true
+                        type: string
+                      commerceScopes:
+                        items:
+                          enum:
+                            - finance
+                            - compliance
+                          type: string
+                        type: array
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      email:
+                        type: string
+                      firstName:
+                        type: string
+                      gender:
+                        enum:
+                          - M
+                          - F
+                        nullable: true
+                        type: string
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      isActive:
+                        type: boolean
+                      lastName:
+                        type: string
+                      phone:
+                        nullable: true
+                        type: string
+                      role:
+                        enum:
+                          - USER
+                          - STAFF
+                          - ADMIN
+                        type: string
+                      updatedAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                    required:
+                      - id
+                      - email
+                      - firstName
+                      - lastName
+                      - phone
+                      - address
+                      - gender
+                      - avatar
+                      - role
+                      - commerceScopes
+                      - isActive
+                      - createdAt
+                      - updatedAt
+                    type: object
+                required:
+                  - user
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: Sign in to the shop with email and password; sets the session cookie
+      tags:
+        - identity
+  /api/v1/auth/logout:
+    post:
+      operationId: SessionController_signOut_v1
+      parameters: []
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: End this session; the same answer when there is none
+      tags:
+        - identity
+  /api/v1/auth/me:
+    get:
+      operationId: SessionController_me_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  user:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      address:
+                        nullable: true
+                        type: string
+                      avatar:
+                        nullable: true
+                        type: string
+                      commerceScopes:
+                        items:
+                          enum:
+                            - finance
+                            - compliance
+                          type: string
+                        type: array
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      email:
+                        type: string
+                      firstName:
+                        type: string
+                      gender:
+                        enum:
+                          - M
+                          - F
+                        nullable: true
+                        type: string
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      isActive:
+                        type: boolean
+                      lastName:
+                        type: string
+                      phone:
+                        nullable: true
+                        type: string
+                      role:
+                        enum:
+                          - USER
+                          - STAFF
+                          - ADMIN
+                        type: string
+                      updatedAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                    required:
+                      - id
+                      - email
+                      - firstName
+                      - lastName
+                      - phone
+                      - address
+                      - gender
+                      - avatar
+                      - role
+                      - commerceScopes
+                      - isActive
+                      - createdAt
+                      - updatedAt
+                    type: object
+                required:
+                  - user
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: Who is signed in to the shop; null for a guest
+      tags:
+        - identity
   /api/v1/orders/{orderId}/payment:
     get:
       operationId: OrderPaymentController_status_v1
@@ -2364,7 +2587,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: What the order still needs, and the QR that can be paid now
       tags:
         - payments
@@ -2447,7 +2671,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Open the QR for the upfront amount
       tags:
         - payments
@@ -2545,7 +2770,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Ask the provider whether the money arrived, after coming back from the bank
       tags:
         - payments
@@ -2642,7 +2868,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Ask for the money of a cancelled order back, to an account the customer names
       tags:
         - refunds

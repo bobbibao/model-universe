@@ -2,6 +2,7 @@ import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, HttpSta
 import type { Response } from 'express';
 import { z } from 'zod';
 import { DomainError, type ErrorCode } from '#common/domain/domain.error.js';
+import { RateLimitedError } from '#common/domain/rate-limited.error.js';
 import { type ApiError, apiErrorSchema } from './api-error.schema.js';
 
 const DOMAIN_STATUS: Record<ErrorCode, HttpStatus> = {
@@ -10,12 +11,12 @@ const DOMAIN_STATUS: Record<ErrorCode, HttpStatus> = {
   forbidden: HttpStatus.FORBIDDEN,
   not_found: HttpStatus.NOT_FOUND,
   conflict: HttpStatus.CONFLICT,
+  rate_limited: HttpStatus.TOO_MANY_REQUESTS,
   unavailable: HttpStatus.SERVICE_UNAVAILABLE,
 };
-const HTTP_CODES = new Map<number, ApiError['code']>([
-  ...Object.entries(DOMAIN_STATUS).map(([code, status]) => [status, apiErrorSchema.shape.code.parse(code)] as const),
-  [HttpStatus.TOO_MANY_REQUESTS, 'rate_limited'],
-]);
+const HTTP_CODES = new Map<number, ApiError['code']>(
+  Object.entries(DOMAIN_STATUS).map(([code, status]) => [status, apiErrorSchema.shape.code.parse(code)]),
+);
 const RETRYABLE_STATUS = new Set<number>([HttpStatus.TOO_MANY_REQUESTS, HttpStatus.SERVICE_UNAVAILABLE]);
 const INTERNAL_ERROR: ApiError = { error: 'Something went wrong. Please try again.', code: 'internal' };
 
@@ -42,6 +43,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
       response.destroy();
       return;
     }
+    if (exception instanceof RateLimitedError) response.setHeader('Retry-After', exception.retryAfterSeconds);
     response.status(status).json(body);
   }
 
