@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import type { IEventDefinition } from '#events/define-event.js';
+import { stockReceivedEvent } from '#events/inventory.events.js';
 import { orderCancelledEvent, orderCompletedEvent } from '#events/orders.events.js';
 import { paymentConfirmedEvent, paymentProblemDetectedEvent } from '#events/payments.events.js';
 import {
@@ -10,6 +11,7 @@ import {
 } from '#events/refunds.events.js';
 
 const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
+  stockReceivedEvent,
   orderCancelledEvent,
   orderCompletedEvent,
   paymentConfirmedEvent,

@@ -1,8 +1,7 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ProductsFacade } from '../products/index.js';
-import { type IStockLedger, STOCK_LEDGER } from './application/ports/stock.ledger.interface.js';
-import { OutOfStockError } from './domain/out-of-stock.error.js';
+import { StockMover } from './application/services/stock.mover.js';
 import { type IStockCause, type IStockItem, mergeStockItems } from './domain/stock-movement.js';
 
 /**
@@ -13,18 +12,18 @@ import { type IStockCause, type IStockItem, mergeStockItems } from './domain/sto
 export class StockFacade {
   constructor(
     private readonly products: ProductsFacade,
-    @Inject(STOCK_LEDGER) private readonly ledger: IStockLedger,
+    private readonly mover: StockMover,
   ) {}
 
   /** Takes all of it or throws `OutOfStockError`; let that error roll the transaction back. */
   async take(items: readonly IStockItem[], cause: IStockCause, transaction: ITransaction): Promise<void> {
     for (const { productId, quantity } of mergeStockItems(items))
-      await this.move({ productId, quantityChange: -quantity }, cause, transaction);
+      await this.mover.move({ productId, quantityChange: -quantity }, cause, transaction);
   }
 
   async giveBack(items: readonly IStockItem[], cause: IStockCause, transaction: ITransaction): Promise<void> {
     for (const { productId, quantity } of mergeStockItems(items))
-      await this.move({ productId, quantityChange: quantity }, cause, transaction);
+      await this.mover.move({ productId, quantityChange: quantity }, cause, transaction);
   }
 
   /** Adds to the number sold that the shop shows and sorts by. */
@@ -37,15 +36,5 @@ export class StockFacade {
   async undoSold(items: readonly IStockItem[], transaction: ITransaction): Promise<void> {
     for (const { productId, quantity } of mergeStockItems(items))
       await this.products.changeStock({ productId, sold: -quantity }, transaction);
-  }
-
-  private async move(
-    { productId, quantityChange }: { readonly productId: number; readonly quantityChange: number },
-    cause: IStockCause,
-    transaction: ITransaction,
-  ): Promise<void> {
-    const stockAfter = await this.products.changeStock({ productId, stock: quantityChange }, transaction);
-    if (stockAfter === null) throw new OutOfStockError(productId);
-    await this.ledger.record({ productId, quantityChange, stockAfter, cause }, transaction);
   }
 }
