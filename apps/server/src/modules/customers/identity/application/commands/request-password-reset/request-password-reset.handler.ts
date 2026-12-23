@@ -7,8 +7,8 @@ import {
   RESET_LINK_MINUTES,
   resetLinkExpiry,
   secondsUntilResend,
-} from '../../../domain/email-proof.js';
-import { ACCOUNT_MAILER, type IAccountMailer } from '../../ports/account-mailer.interface.js';
+} from '../../../domain/email-proof.policy.js';
+import { ACCOUNT_MAILER, type IAccountMailer, type MailLocale } from '../../ports/account-mailer.interface.js';
 import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../ports/account.repository.interface.js';
 import {
   EMAIL_VERIFICATION_REPOSITORY,
@@ -34,19 +34,18 @@ export class RequestPasswordResetHandler implements ICommandHandler<RequestPassw
       const now = new Date();
       const latest = await this.verifications.lock(email, 'RESET_PASSWORD', transaction);
       const credentials = await this.accounts.findCredentials(email);
-      if (!credentials?.account.isActive || secondsUntilResend(latest?.sentAt, now) > 0) return null;
+      if (!credentials?.account.props.isActive || secondsUntilResend(latest?.sentAt, now) > 0) return null;
       return this.verifications.replace(
         { email, purpose: 'RESET_PASSWORD', secretHash: hashEmailToken(token), expiresAt: resetLinkExpiry(now) },
         transaction,
       );
     });
-    if (id !== null)
-      void this.send(id, () => this.mailer.sendPasswordResetLink(email, token, RESET_LINK_MINUTES, locale));
+    if (id !== null) void this.sendLink(id, email, token, locale);
   }
 
-  private async send(id: number, send: () => Promise<void>): Promise<void> {
+  private async sendLink(id: number, email: string, token: string, locale: MailLocale): Promise<void> {
     try {
-      await send();
+      await this.mailer.sendPasswordResetLink(email, token, RESET_LINK_MINUTES, locale);
     } catch (error) {
       this.logger.error('The email with a password reset link was not sent.', error);
       // The link never arrived: without it the person may ask again at once.

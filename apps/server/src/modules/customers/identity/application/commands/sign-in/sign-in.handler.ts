@@ -42,7 +42,7 @@ export class SignInHandler implements ICommandHandler<SignInCommand> {
       throw new InvalidRequestError('The email address or the password is wrong.', { reason: 'INVALID_CREDENTIALS' });
     }
     const { account, sessionVersion } = credentials;
-    if (!account.isActive) throw new ForbiddenError('This account is locked.', { reason: 'ACCOUNT_LOCKED' });
+    if (!account.props.isActive) throw new ForbiddenError('This account is locked.', { reason: 'ACCOUNT_LOCKED' });
 
     return this.sessions.open(account, sessionVersion, 'shop');
   }

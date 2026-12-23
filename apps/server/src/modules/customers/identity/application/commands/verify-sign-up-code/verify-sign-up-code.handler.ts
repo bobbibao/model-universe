@@ -6,7 +6,7 @@ import {
   hashEmailToken,
   SIGN_UP_CODE_MAX_ATTEMPTS,
   signUpTokenExpiry,
-} from '../../../domain/email-proof.js';
+} from '../../../domain/email-proof.policy.js';
 import {
   EMAIL_VERIFICATION_REPOSITORY,
   type IEmailVerificationRepository,

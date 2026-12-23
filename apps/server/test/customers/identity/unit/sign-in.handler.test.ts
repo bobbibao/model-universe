@@ -2,10 +2,11 @@ import { expect, it, vi } from 'vitest';
 import type { ICredentials } from '#modules/customers/identity/application/ports/account.repository.interface.js';
 import { SignInCommand } from '#modules/customers/identity/application/commands/sign-in/sign-in.command.js';
 import { SignInHandler } from '#modules/customers/identity/application/commands/sign-in/sign-in.handler.js';
-import type { Account } from '#modules/customers/identity/domain/account.entity.js';
+import { SessionOpener } from '#modules/customers/identity/application/services/session.opener.js';
+import { Account } from '#modules/customers/identity/domain/account.entity.js';
 import { hashSessionToken } from '#modules/customers/identity/domain/session.policy.js';
 
-const account: Account = {
+const account = Account.restore({
   id: 7,
   email: 'khach@example.com',
   firstName: 'Khách',
@@ -19,11 +20,17 @@ const account: Account = {
   isActive: true,
   createdAt: new Date(),
   updatedAt: new Date(),
-};
-const command = new SignInCommand(account.email, 'right', '203.0.113.9');
+});
+const command = new SignInCommand(account.props.email, 'right', '203.0.113.9');
 
 const setUp = (credentials: ICredentials | null = { account, passwordHash: 'hash', sessionVersion: 3 }) => {
-  const accounts = { findCredentials: vi.fn(() => Promise.resolve(credentials)) };
+  const accounts = {
+    findCredentials: vi.fn(() => Promise.resolve(credentials)),
+    findCredentialsById: vi.fn(),
+    add: vi.fn(),
+    changePassword: vi.fn(),
+    resetPassword: vi.fn(),
+  };
   const sessions = {
     add: vi.fn(() => Promise.resolve()),
     findAccount: vi.fn(),
@@ -31,6 +38,7 @@ const setUp = (credentials: ICredentials | null = { account, passwordHash: 'hash
     removeExpired: vi.fn(),
   };
   const passwords = {
+    hash: vi.fn(),
     verify: vi.fn((password: string, hash?: string) => Promise.resolve(hash === 'hash' && password === 'right')),
   };
   const limiter = {
@@ -38,7 +46,13 @@ const setUp = (credentials: ICredentials | null = { account, passwordHash: 'hash
     giveBack: vi.fn(() => Promise.resolve()),
     clear: vi.fn(() => Promise.resolve()),
   };
-  return { accounts, sessions, passwords, limiter, handler: new SignInHandler(accounts, sessions, passwords, limiter) };
+  return {
+    accounts,
+    sessions,
+    passwords,
+    limiter,
+    handler: new SignInHandler(accounts, new SessionOpener(sessions), passwords, limiter),
+  };
 };
 
 it('opens a shop session for a week and stores only the hash of its token', async () => {

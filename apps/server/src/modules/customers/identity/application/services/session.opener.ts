@@ -1,6 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Account } from '../../domain/account.entity.js';
-import { createSessionToken, hashSessionToken, type SessionAudience, sessionExpiry } from '../../domain/session.policy.js';
+import {
+  createSessionToken,
+  hashSessionToken,
+  type SessionAudience,
+  sessionExpiry,
+} from '../../domain/session.policy.js';
 import { type ISessionRepository, SESSION_REPOSITORY } from '../ports/session.repository.interface.js';
 
 export interface IOpenedSession {
@@ -21,7 +26,7 @@ export class SessionOpener {
     await this.sessions.add({
       tokenHash: hashSessionToken(sessionToken),
       audience,
-      userId: account.id,
+      userId: account.props.id,
       sessionVersion,
       expiresAt,
     });

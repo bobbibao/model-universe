@@ -3,7 +3,7 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
 import type { Account } from '../../../domain/account.entity.js';
-import { hashEmailToken } from '../../../domain/email-proof.js';
+import { hashEmailToken } from '../../../domain/email-proof.policy.js';
 import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../ports/account.repository.interface.js';
 import {
   EMAIL_VERIFICATION_REPOSITORY,

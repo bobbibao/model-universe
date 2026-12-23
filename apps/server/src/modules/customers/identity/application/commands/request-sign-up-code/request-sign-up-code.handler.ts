@@ -8,7 +8,7 @@ import {
   secondsUntilResend,
   SIGN_UP_CODE_MINUTES,
   signUpCodeExpiry,
-} from '../../../domain/email-proof.js';
+} from '../../../domain/email-proof.policy.js';
 import { ACCOUNT_MAILER, type IAccountMailer } from '../../ports/account-mailer.interface.js';
 import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../ports/account.repository.interface.js';
 import {

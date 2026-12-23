@@ -1,24 +1,13 @@
-import { randomBytes } from 'node:crypto';
 import { Controller, Get, Module } from '@nestjs/common';
-import type { NestExpressApplication } from '@nestjs/platform-express';
-import { hash } from 'bcryptjs';
 import { QueryTypes } from 'sequelize';
-import { Sequelize } from 'sequelize-typescript';
-import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { AccountRole, CommerceScope } from '#modules/customers/identity/domain/account.entity.js';
-import {
-  createSessionToken,
-  hashSessionToken,
-  type SessionAudience,
-} from '#modules/customers/identity/domain/session.policy.js';
+import type { SessionAudience } from '#modules/customers/identity/domain/session.policy.js';
 import { IdentityFacade } from '#modules/customers/identity/index.js';
 import { RequirePermission, SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
-import { startApi } from '#test/support/test-apps.js';
+import { cookieOf, createIdentityTestbed, type IUserFacts, PASSWORD } from '#test/fakes/identity-testbed.js';
 
-const PASSWORD = randomBytes(12).toString('base64url');
 const OWNER_EMAIL = 'owner@example.com';
 
 @Controller({ path: 'probe', version: '1' })
@@ -45,56 +34,23 @@ class ProbeController {
 @Module({ controllers: [ProbeController] })
 class ProbeModule {}
 
-let app: NestExpressApplication;
-let sequelize: Sequelize;
-let passwordHash: string;
+let testbed: Awaited<ReturnType<typeof createIdentityTestbed>>;
 beforeAll(async () => {
   // Read by the configuration, in upper case as someone may type it.
   vi.stubEnv('ADMIN_EMAIL', OWNER_EMAIL.toUpperCase());
-  passwordHash = await hash(PASSWORD, 4);
-  app = await startApi({ hasRealSessions: true, imports: [ProbeModule] });
-  sequelize = app.get(Sequelize);
+  testbed = await createIdentityTestbed([ProbeModule]);
 });
 afterAll(async () => {
-  await app.close();
+  await testbed.app.close();
   vi.unstubAllEnvs();
 });
 
-const http = () => request(app.getHttpServer());
-
-interface IUserFacts {
-  readonly email?: string;
-  readonly role?: AccountRole;
-  readonly scopes?: readonly CommerceScope[];
-}
-let sequence = 0;
-const addUser = async ({ email = `u${sequence++}@example.com`, role = 'USER', scopes = [] }: IUserFacts = {}) => {
-  const [row] = await sequelize.query<{ id: number }>(
-    `INSERT INTO identity."user"
-       (email, password_hash, first_name, last_name, role, commerce_scopes, created_at, updated_at)
-     VALUES (:email, :passwordHash, 'Mới', 'Người', :role, :scopes, now(), now()) RETURNING id`,
-    { type: QueryTypes.SELECT, replacements: { email, passwordHash, role, scopes: JSON.stringify(scopes) } },
-  );
-  return { id: row!.id, email };
-};
-const updateUser = (id: number, change: string) =>
-  sequelize.query(`UPDATE identity."user" SET ${change} WHERE id = :id`, { replacements: { id } });
-
-/** Every caller has its own address, so that the limits of one test do not touch another. */
-const signIn = (email: string, password = PASSWORD, address = `203.0.113.${sequence++}`) =>
-  http().post('/api/v1/auth/login').set('X-Forwarded-For', address).send({ email, password });
-const cookieOf = (response: request.Response) => response.get('Set-Cookie')?.[0]?.split(';')[0] ?? '';
-
-/** The admin site signs people in with a second factor; until then its sessions are written here. */
-const openSession = async (userId: number, audience: SessionAudience, expiresIn = '1 hour') => {
-  const token = createSessionToken();
-  await sequelize.query(
-    `INSERT INTO identity.session (token_hash, audience, user_id, session_version, expires_at, created_at)
-     VALUES (:tokenHash, :audience, :userId, 0, now() + CAST(:expiresIn AS interval), now())`,
-    { replacements: { tokenHash: hashSessionToken(token), audience, userId, expiresIn } },
-  );
-  return `${audience === 'admin' ? '__Host-mu_admin' : 'access_token'}=${token}`;
-};
+const http = () => testbed.http();
+const addUser = (facts?: IUserFacts) => testbed.addUser(facts);
+const updateUser = (id: number, change: string) => testbed.updateUser(id, change);
+const signIn = (email: string, password?: string, address?: string) => testbed.signIn(email, password, address);
+const openSession = (userId: number, audience: SessionAudience, expiresIn?: string) =>
+  testbed.openSession(userId, audience, expiresIn);
 const probe = (route: string, ...cookies: string[]) =>
   http()
     .get(`/api/v1/probe/${route}`)
@@ -112,7 +68,7 @@ describe('signing in', () => {
     expect(cookie).not.toContain('Domain');
 
     expect((await probe('own', cookieOf(response))).body).toEqual({ userId: id, role: 'USER' });
-    const [stored] = await sequelize.query<{ token_hash: string }>(
+    const [stored] = await testbed.sequelize.query<{ token_hash: string }>(
       'SELECT token_hash FROM identity.session WHERE user_id = :id',
       { type: QueryTypes.SELECT, replacements: { id } },
     );
@@ -236,8 +192,8 @@ describe('the current session', () => {
     const old = await openSession(id, 'shop', '-1 second');
     const live = await openSession(id, 'shop');
     expect((await probe('own', old)).status).toBe(401);
-    await app.get(IdentityFacade).removeExpiredSessions();
-    const rows = await sequelize.query('SELECT 1 FROM identity.session WHERE user_id = :id', {
+    await testbed.app.get(IdentityFacade).removeExpiredSessions();
+    const rows = await testbed.sequelize.query('SELECT 1 FROM identity.session WHERE user_id = :id', {
       type: QueryTypes.SELECT,
       replacements: { id },
     });

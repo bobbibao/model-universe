@@ -4,8 +4,7 @@ export type AccountRole = 'USER' | 'STAFF' | 'ADMIN';
 export const COMMERCE_SCOPES = ['finance', 'compliance'] as const;
 export type CommerceScope = (typeof COMMERCE_SCOPES)[number];
 
-/** A customer, staff member or admin, without the password hash. */
-export interface IAccount {
+export interface IAccountProps {
   readonly id: number;
   readonly email: string;
   readonly firstName: string;
@@ -21,11 +20,19 @@ export interface IAccount {
   readonly updatedAt: Date;
 }
 
-/** The owner is the admin with the configured email address and holds every scope. */
-export const grantedScopes = (
-  { email, role, commerceScopes }: IAccount,
-  ownerEmail: string | undefined,
-): readonly CommerceScope[] => {
-  if (role !== 'ADMIN') return [];
-  return email === ownerEmail ? COMMERCE_SCOPES : commerceScopes;
-};
+/** A customer, staff member or admin. The password hash is not part of it. */
+export class Account {
+  private constructor(readonly props: IAccountProps) {}
+
+  /** For repositories only. */
+  static restore(props: IAccountProps): Account {
+    return new Account(props);
+  }
+
+  /** The owner is the admin with the configured email address and holds every scope. */
+  grantedScopes(ownerEmail: string | undefined): readonly CommerceScope[] {
+    const { role, email, commerceScopes } = this.props;
+    if (role !== 'ADMIN') return [];
+    return email === ownerEmail ? COMMERCE_SCOPES : commerceScopes;
+  }
+}

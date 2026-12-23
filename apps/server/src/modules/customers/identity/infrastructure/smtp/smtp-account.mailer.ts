@@ -89,6 +89,12 @@ export class SmtpAccountMailer implements IAccountMailer {
 
   private async send(to: string, subject: string, text: string, html: string): Promise<void> {
     if (!this.transporter) throw new Error('Email is not configured (SMTP_HOST).');
-    await this.transporter.sendMail({ ...this.sender, to, subject, text, html });
+    try {
+      await this.transporter.sendMail({ ...this.sender, to, subject, text, html });
+    } catch (error) {
+      // The original error names the recipient, which must not reach the logs.
+      const code = error instanceof Error && 'code' in error ? String(error.code) : 'unknown';
+      throw new Error(`The mail server did not take the message (${code}).`);
+    }
   }
 }

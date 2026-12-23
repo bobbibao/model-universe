@@ -1,5 +1,5 @@
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
-import type { Account } from '../../domain/account.entity.js';
+import type { Account, IAccountProps } from '../../domain/account.entity.js';
 
 export interface ICredentials {
   readonly account: Account;
@@ -9,7 +9,7 @@ export interface ICredentials {
 }
 
 export interface INewAccount extends Pick<
-  Account,
+  IAccountProps,
   'email' | 'firstName' | 'lastName' | 'gender' | 'phone' | 'address'
 > {
   readonly passwordHash: string;
