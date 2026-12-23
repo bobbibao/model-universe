@@ -1,5 +1,14 @@
 import type { z } from 'zod';
 import type { IEventDefinition } from '#events/define-event.js';
+import {
+  guaranteeAcceptedEvent,
+  guaranteeTransferRecordedEvent,
+  listingModeratedEvent,
+  listingSubmittedEvent,
+  listingWithdrawnEvent,
+  partnerDecidedEvent,
+  partnerReviewRequestedEvent,
+} from '#events/marketplace.events.js';
 import { orderCancelledEvent } from '#events/orders.events.js';
 import {
   paymentConfirmedEvent,
@@ -18,6 +27,13 @@ const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
   refundDecidedEvent,
   refundNeedsAttentionEvent,
   refundCompletedEvent,
+  partnerReviewRequestedEvent,
+  partnerDecidedEvent,
+  listingSubmittedEvent,
+  listingModeratedEvent,
+  listingWithdrawnEvent,
+  guaranteeAcceptedEvent,
+  guaranteeTransferRecordedEvent,
 ];
 
 /** Throws for a type nobody defined, both when it is published and when it is delivered. */
