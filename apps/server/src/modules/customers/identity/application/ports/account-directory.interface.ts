@@ -31,6 +31,8 @@ export interface IPage<T> {
 export interface IAccountDirectory {
   search(filter: IAccountFilter, page: IAccountPageRequest): Promise<IPage<Account>>;
   count(filter: IAccountFilter): Promise<number>;
+  /** By id; an unknown id is missing, and somebody without a name has the email address instead. */
+  namesOf(userIds: readonly number[]): Promise<ReadonlyMap<number, string>>;
 }
 
 export const ACCOUNT_DIRECTORY = Symbol('ACCOUNT_DIRECTORY');

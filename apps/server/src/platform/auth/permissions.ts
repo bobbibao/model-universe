@@ -36,6 +36,7 @@ type AdminPermission =
   | 'marketplace:manage'
   | 'orders:cancel'
   | 'payments:record'
+  | 'pricing:manage'
   | 'products:manage'
   | 'refunds:confirm'
   | 'refunds:manage'

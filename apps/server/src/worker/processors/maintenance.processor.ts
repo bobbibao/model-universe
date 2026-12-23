@@ -4,6 +4,7 @@ import { OutboxInbox } from '@nestjs/outbox';
 import { TradeInFacade } from '../../modules/partners/trade-in/index.js';
 import { PostgresIdempotencyStore } from '#platform/idempotency/postgres-idempotency.store.js';
 import { IdentityFacade } from '../../modules/customers/identity/index.js';
+import { LoyaltyFacade } from '../../modules/customers/loyalty/index.js';
 import { QUEUES } from '#platform/queue/queues.js';
 
 /** Longer than a failed event stays in its queue, so a replay from there is still recognised. */
@@ -16,6 +17,7 @@ export class MaintenanceProcessor extends WorkerHost {
     private readonly idempotencyKeys: PostgresIdempotencyStore,
     private readonly inbox: OutboxInbox,
     private readonly identity: IdentityFacade,
+    private readonly loyalty: LoyaltyFacade,
     private readonly tradeIn: TradeInFacade,
   ) {
     super();
@@ -27,6 +29,7 @@ export class MaintenanceProcessor extends WorkerHost {
       await this.idempotencyKeys.prune();
       await this.inbox.prune(INBOX_RETENTION);
       await this.identity.removeExpiredSessions();
+      await this.loyalty.creditMaturedOrders();
     } else throw new Error(`Unknown maintenance job ${name}.`);
   }
 }
