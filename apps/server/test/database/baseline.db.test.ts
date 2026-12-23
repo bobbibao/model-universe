@@ -19,7 +19,7 @@ const TABLES_BY_SCHEMA: Readonly<Record<string, string>> = {
   shipping: `
     order_shipment order_shipment_event order_package_plan shipping_carton shipment_print_batch
     sop_checklist_item`,
-  identity: 'user email_verification customer_address consent_log',
+  identity: 'user email_verification customer_address consent_log session',
   loyalty: `
     loyalty_ledger loyalty_claim loyalty_gift loyalty_redemption coupon voucher_claim sale_campaign
     promotion_audit promotion_reconciliation`,
@@ -94,6 +94,7 @@ const CHECKED_VALUES: Readonly<Record<string, Readonly<Record<string, string>>>>
   payment_source: { verified_by: `'payos_api'` },
   product_source: { image_status: `'verified'` },
   return_item: { reason: `'other'` },
+  session: { audience: `'shop'` },
 };
 
 const SCHEMA_OF = new Map(

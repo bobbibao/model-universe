@@ -5,6 +5,7 @@ import { expect, it } from 'vitest';
 import * as legacyAllocation from '../../../apps/web-ecommerce/src/shared/money-allocation.js';
 import * as legacyPayment from '../../../apps/web-ecommerce/src/shared/payment.js';
 import * as legacyPricing from '../../../apps/web-ecommerce/src/shared/pricing.js';
+import { toSlug } from '../../../apps/web-ecommerce/src/shared/client/utils/toSlug.js';
 import * as domain from '../src/index.js';
 import { allocationLines, vnd } from './arbitraries.js';
 
@@ -82,5 +83,15 @@ it('prices and limits sales like the shop does today', async () => {
       expect(domain.isSafeSalePercent(listVnd, costVnd, percent)).toBe(isSafeInShop(listVnd, costVnd, percent));
     }),
     { numRuns: 5000 },
+  );
+});
+
+it('writes web addresses like the shop does today', async () => {
+  const letters = fc.constantFrom(...'Đđaáàảãạăắâấeêếiíoôơớuưứyý 1/-—·★AB'.split(''));
+  await fc.assert(
+    fc.property(fc.oneof(fc.string({ unit: letters }), fc.string({ unit: 'grapheme' })), (text) => {
+      expect(domain.slugify(text)).toBe(toSlug(text));
+    }),
+    { numRuns: 2000 },
   );
 });

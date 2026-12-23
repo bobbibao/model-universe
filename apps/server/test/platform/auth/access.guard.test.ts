@@ -1,4 +1,4 @@
-import { Controller, Get, type INestApplication } from '@nestjs/common';
+import { Controller, Get, type INestApplication, Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
@@ -43,16 +43,16 @@ class RoutesController {
   }
 }
 
-const createApp = async (hasSessions: boolean) => {
-  const builder = Test.createTestingModule({ imports: [HttpModule, AuthModule], controllers: [RoutesController] });
-  if (hasSessions) builder.overrideProvider(ACTOR_RESOLVER).useClass(FakeActorResolver);
-  const app = (await builder.compile()).createNestApplication<INestApplication<App>>();
-  return app.init();
-};
+@Module({ providers: [{ provide: ACTOR_RESOLVER, useClass: FakeActorResolver }], exports: [ACTOR_RESOLVER] })
+class FakeIdentityModule {}
 
 let app: INestApplication<App>;
 beforeAll(async () => {
-  app = await createApp(true);
+  const module = await Test.createTestingModule({
+    imports: [HttpModule, AuthModule.register(FakeIdentityModule)],
+    controllers: [RoutesController],
+  }).compile();
+  app = await module.createNestApplication<INestApplication<App>>().init();
 });
 afterAll(() => app.close());
 
@@ -86,11 +86,4 @@ it('tells an admin which scope is missing', async () => {
 it('gives the handler the signed-in person', async () => {
   const response = await request(app.getHttpServer()).get('/signed-in').set(signedInAs(customer));
   expect(response.body).toEqual(customer);
-});
-
-it('signs nobody in until the identity module exists', async () => {
-  const closed = await createApp(false);
-  const response = await request(closed.getHttpServer()).get('/signed-in').set(signedInAs(admin));
-  expect(response.status).toBe(401);
-  await closed.close();
 });
