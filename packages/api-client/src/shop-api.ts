@@ -398,6 +398,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/files/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a private file: sends the browser to an address that works for a minute */
+        get: operations["UploadController_read_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/{orderId}": {
         parameters: {
             query?: never;
@@ -494,6 +511,40 @@ export interface paths {
         put?: never;
         /** Ask for the money of a cancelled order back, to an account the customer names */
         post: operations["OrderRefundController_request_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Where to send a private file of this type and size; the address works for five minutes */
+        post: operations["UploadController_start_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/uploads/{uploadId}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check the content that was sent and keep it; the same upload is always the same file */
+        post: operations["UploadController_complete_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2225,6 +2276,34 @@ export interface operations {
             };
         };
     };
+    UploadController_read_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     OrderController_get_v1: {
         parameters: {
             query?: never;
@@ -2670,6 +2749,108 @@ export interface operations {
                         id: number;
                         /** @enum {string} */
                         status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    UploadController_start_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    mimeType: "image/jpeg" | "image/png" | "image/webp" | "video/mp4" | "video/webm" | "video/quicktime";
+                    /** @enum {string} */
+                    purpose: "reservation_payment" | "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement" | "partner_verification" | "partner_bank" | "loyalty_claim" | "return" | "refund_transfer";
+                    sizeBytes: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        expiresAt: string;
+                        headers: {
+                            [key: string]: string;
+                        };
+                        /** Format: uuid */
+                        uploadId: string;
+                        /**
+                         * Format: uri
+                         * @description Send the file there with PUT and exactly these headers.
+                         */
+                        url: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    UploadController_complete_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                uploadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    originalName: string;
+                    /** @enum {string} */
+                    purpose: "reservation_payment" | "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement" | "partner_verification" | "partner_bank" | "loyalty_claim" | "return" | "refund_transfer";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        /** @enum {string} */
+                        mimeType: "image/jpeg" | "image/png" | "image/webp" | "video/mp4" | "video/webm" | "video/quicktime";
+                        originalName: string;
+                        /** @enum {string} */
+                        purpose: "reservation_payment" | "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement" | "partner_verification" | "partner_bank" | "loyalty_claim" | "return" | "refund_transfer";
+                        recordId: number | null;
+                        sha256: string;
+                        sizeBytes: number;
+                        uploadedByUserId: number;
                     };
                 };
             };

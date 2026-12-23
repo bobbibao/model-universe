@@ -4,7 +4,8 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   resolve: { tsconfigPaths: true },
   // `#common/...` is the source here and `dist` in the built app: "imports" in package.json.
-  ssr: { resolve: { conditions: ['mu-source', 'module', 'node', 'development|production'] } },
+  // Without 'module', which Node does not know: tests load the same files of a library as the server.
+  ssr: { resolve: { conditions: ['mu-source', 'node', 'development|production'] } },
   test: {
     projects: [
       {
