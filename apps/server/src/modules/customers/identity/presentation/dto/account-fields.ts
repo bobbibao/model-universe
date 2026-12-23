@@ -1,12 +1,12 @@
 import { z } from 'zod';
-import { COMMERCE_SCOPES } from '../../domain/account.entity.js';
+import { COMMERCE_SCOPES, EMAIL_PATTERN } from '../../domain/account.entity.js';
 
 export const emailSchema = z
   .string()
   .trim()
   .toLowerCase()
   .max(255)
-  .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Enter a valid email address.');
+  .regex(EMAIL_PATTERN, 'Enter a valid email address.');
 
 /** For a new password; an existing one may be older than this rule. */
 export const newPasswordSchema = z.string().min(6).max(128);

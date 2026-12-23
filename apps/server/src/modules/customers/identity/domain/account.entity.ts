@@ -1,5 +1,8 @@
 import { ForbiddenError } from '#common/domain/errors.js';
 
+/** The rule of the shop so far; only an email that arrives proves an address. */
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export type AccountRole = 'USER' | 'STAFF' | 'ADMIN';
 
 /** What the owner may allow an admin besides the everyday work. */

@@ -6,7 +6,12 @@ import { Public } from '#platform/auth/access.decorator.js';
 import { SignInCommand } from '../../application/commands/sign-in/sign-in.command.js';
 import { SignOutCommand } from '../../application/commands/sign-out/sign-out.command.js';
 import { GetActiveSessionQuery } from '../../application/queries/get-active-session/get-active-session.query.js';
+import {
+  GetSignInProvidersQuery,
+  type ISignInProviders,
+} from '../../application/queries/get-sign-in-providers/get-sign-in-providers.query.js';
 import type { IAccountProps } from '../../domain/account.entity.js';
+import { signInProvidersResponseSchema } from '../dto/google-sign-in.dto.js';
 import {
   currentSessionResponseSchema,
   signedInResponseSchema,
@@ -24,6 +29,14 @@ export class SessionController {
     private readonly queryBus: QueryBus,
     private readonly cookies: SessionCookies,
   ) {}
+
+  @Get('providers')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: 'The other ways to sign in that the sign-in page can offer' })
+  @ApiOkResponse({ standardSchema: signInProvidersResponseSchema })
+  providers(): Promise<ISignInProviders> {
+    return this.queryBus.execute(new GetSignInProvidersQuery());
+  }
 
   @Post('login')
   @HttpCode(200)

@@ -41,6 +41,9 @@ export const envSchema = z
     SMTP_PASS: optionalSecret,
     SMTP_FROM: optionalSecret,
     SMTP_REPLY_TO: optionalSecret,
+    /** The OAuth client for signing in with Google; its callback is `<SHOP_PUBLIC_URL>/api/auth/google/callback`. */
+    GOOGLE_CLIENT_ID: optionalSecret,
+    GOOGLE_CLIENT_SECRET: optionalSecret,
     PAYOS_CLIENT_ID: optionalSecret,
     PAYOS_API_KEY: optionalSecret,
     PAYOS_CHECKSUM_KEY: optionalSecret,
@@ -56,6 +59,10 @@ export const envSchema = z
     BANK_EVENT_SIGNING_SECRET: optionalSecret.refine((secret) => secret === undefined || secret.length >= 32, {
       error: 'Use at least 32 characters.',
     }),
+  })
+  .refine((env) => areAllOrNone([env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET]), {
+    error: 'Set both GOOGLE_* credentials, or none to turn signing in with Google off.',
+    path: ['GOOGLE_CLIENT_ID'],
   })
   .refine((env) => areAllOrNone([env.PAYOS_CLIENT_ID, env.PAYOS_API_KEY, env.PAYOS_CHECKSUM_KEY]), {
     error: 'Set all three PAYOS_* credentials, or none to keep the manual bank transfer.',

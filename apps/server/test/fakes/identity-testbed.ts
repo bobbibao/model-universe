@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import type { ModuleMetadata } from '@nestjs/common';
+import type { TestingModuleBuilder } from '@nestjs/testing';
 import { hash } from 'bcryptjs';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
@@ -26,12 +27,15 @@ export interface IUserFacts {
 export const cookieOf = (response: request.Response): string => response.get('Set-Cookie')?.[0]?.split(';')[0] ?? '';
 
 /** The api on a real database with real sessions; emails go to a fake. */
-export const createIdentityTestbed = async (imports: NonNullable<ModuleMetadata['imports']> = []) => {
+export const createIdentityTestbed = async (
+  imports: NonNullable<ModuleMetadata['imports']> = [],
+  override: (builder: TestingModuleBuilder) => TestingModuleBuilder = (builder) => builder,
+) => {
   const mailer = new FakeAccountMailer();
   const app = await startApi({
     hasRealSessions: true,
     imports,
-    override: (builder) => builder.overrideProvider(ACCOUNT_MAILER).useValue(mailer),
+    override: (builder) => override(builder.overrideProvider(ACCOUNT_MAILER).useValue(mailer)),
   });
   const sequelize = app.get(Sequelize);
   const passwordHash = await hash(PASSWORD, 4);

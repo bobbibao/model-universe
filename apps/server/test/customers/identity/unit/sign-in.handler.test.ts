@@ -28,6 +28,8 @@ const setUp = (credentials: ICredentials | null = { account, passwordHash: 'hash
   const accounts = {
     findCredentials: vi.fn(() => Promise.resolve(credentials)),
     findCredentialsById: vi.fn(),
+    findCredentialsByGoogleSubject: vi.fn(),
+    linkGoogleSubject: vi.fn(),
     add: vi.fn(),
     changePassword: vi.fn(),
     resetPassword: vi.fn(),

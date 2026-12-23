@@ -26,6 +26,10 @@ export class SequelizeAccountRepository implements IAccountRepository {
     return toCredentials(await UserModel.findByPk(id));
   }
 
+  async findCredentialsByGoogleSubject(googleSubject: string): Promise<ICredentials | null> {
+    return toCredentials(await UserModel.findOne({ where: { googleSubject } }));
+  }
+
   async add(account: INewAccount, transaction: ITransaction): Promise<Account | null> {
     const [row] = await UserModel.bulkCreate([{ ...account }], {
       ignoreDuplicates: true,
@@ -44,6 +48,10 @@ export class SequelizeAccountRepository implements IAccountRepository {
       { sessionVersion: this.sequelize.literal('session_version + 1') },
       { where: { id }, transaction: toSequelizeTransaction(transaction) },
     );
+  }
+
+  async linkGoogleSubject(id: number, googleSubject: string): Promise<void> {
+    await UserModel.update({ googleSubject }, { where: { id, googleSubject: null } });
   }
 
   async changePassword(id: number, passwordHash: string): Promise<void> {
