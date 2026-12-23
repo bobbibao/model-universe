@@ -38,6 +38,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The saved addresses, the last used first */
+        get: operations["AddressesController_list_v1"];
+        put?: never;
+        /** Save an address; one that is in the book already is updated */
+        post: operations["AddressesController_add_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/addresses/{addressId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change an address */
+        put: operations["AddressesController_change_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/addresses/{addressId}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove an address from the book; orders keep theirs */
+        post: operations["AddressesController_remove_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/categories": {
         parameters: {
             query?: never;
@@ -330,6 +382,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record the choice of a visitor in the cookie banner, without who it was */
+        post: operations["ConsentController_record_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/{orderId}/payment": {
         parameters: {
             query?: never;
@@ -477,6 +546,275 @@ export interface operations {
                 content: {
                     "application/json": {
                         recorded: boolean;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AddressesController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        delivery: {
+                            communeCode: string;
+                            communeName: string;
+                            districtCode: string;
+                            districtName: string;
+                            latitude: number | null;
+                            longitude: number | null;
+                            provinceCode: string;
+                            provinceName: string;
+                            street: string;
+                        } | null;
+                        id: number;
+                        label: string;
+                        shipping: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        };
+                        version: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AddressesController_add_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default null */
+                    delivery?: {
+                        communeCode: string;
+                        /** @default  */
+                        communeName?: string;
+                        /** @default  */
+                        districtCode?: string;
+                        /** @default  */
+                        districtName?: string;
+                        /** @default null */
+                        latitude?: number | null;
+                        /** @default null */
+                        longitude?: number | null;
+                        provinceCode: string;
+                        /** @default  */
+                        provinceName?: string;
+                        street: string;
+                    } | null;
+                    label: string;
+                    requestKey: string;
+                    shipping: {
+                        /** @default  */
+                        address?: string;
+                        /** @default  */
+                        city?: string;
+                        district?: string | null;
+                        note?: string | null;
+                        phone: string;
+                        recipientName: string;
+                        ward?: string | null;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        delivery: {
+                            communeCode: string;
+                            communeName: string;
+                            districtCode: string;
+                            districtName: string;
+                            latitude: number | null;
+                            longitude: number | null;
+                            provinceCode: string;
+                            provinceName: string;
+                            street: string;
+                        } | null;
+                        id: number;
+                        label: string;
+                        shipping: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        };
+                        version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AddressesController_change_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                addressId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default null */
+                    delivery?: {
+                        communeCode: string;
+                        /** @default  */
+                        communeName?: string;
+                        /** @default  */
+                        districtCode?: string;
+                        /** @default  */
+                        districtName?: string;
+                        /** @default null */
+                        latitude?: number | null;
+                        /** @default null */
+                        longitude?: number | null;
+                        provinceCode: string;
+                        /** @default  */
+                        provinceName?: string;
+                        street: string;
+                    } | null;
+                    expectedVersion: number;
+                    label: string;
+                    shipping: {
+                        /** @default  */
+                        address?: string;
+                        /** @default  */
+                        city?: string;
+                        district?: string | null;
+                        note?: string | null;
+                        phone: string;
+                        recipientName: string;
+                        ward?: string | null;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        delivery: {
+                            communeCode: string;
+                            communeName: string;
+                            districtCode: string;
+                            districtName: string;
+                            latitude: number | null;
+                            longitude: number | null;
+                            provinceCode: string;
+                            provinceName: string;
+                            street: string;
+                        } | null;
+                        id: number;
+                        label: string;
+                        shipping: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        };
+                        version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AddressesController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                addressId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedVersion: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        removed: true;
                     };
                 };
             };
@@ -1666,6 +2004,39 @@ export interface operations {
                         slug: string;
                     }[];
                 };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ConsentController_record_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    analytics: boolean;
+                    marketing: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Any error. */
             default: {

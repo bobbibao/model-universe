@@ -124,6 +124,581 @@ paths:
       summary: payOS reports a payment; its test call and unknown codes are acknowledged
       tags:
         - payments
+  /api/v1/addresses:
+    get:
+      operationId: AddressesController_list_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    delivery:
+                      additionalProperties: false
+                      nullable: true
+                      properties:
+                        communeCode:
+                          type: string
+                        communeName:
+                          type: string
+                        districtCode:
+                          type: string
+                        districtName:
+                          type: string
+                        latitude:
+                          nullable: true
+                          type: number
+                        longitude:
+                          nullable: true
+                          type: number
+                        provinceCode:
+                          type: string
+                        provinceName:
+                          type: string
+                        street:
+                          type: string
+                      required:
+                        - provinceCode
+                        - provinceName
+                        - districtCode
+                        - districtName
+                        - communeCode
+                        - communeName
+                        - street
+                        - latitude
+                        - longitude
+                      type: object
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    label:
+                      type: string
+                    shipping:
+                      additionalProperties: false
+                      properties:
+                        address:
+                          type: string
+                        city:
+                          type: string
+                        district:
+                          nullable: true
+                          type: string
+                        note:
+                          nullable: true
+                          type: string
+                        phone:
+                          type: string
+                        recipientName:
+                          type: string
+                        ward:
+                          nullable: true
+                          type: string
+                      required:
+                        - recipientName
+                        - phone
+                        - address
+                        - ward
+                        - district
+                        - city
+                        - note
+                      type: object
+                    version:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - id
+                    - label
+                    - shipping
+                    - delivery
+                    - version
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: The saved addresses, the last used first
+      tags:
+        - addresses
+    post:
+      operationId: AddressesController_add_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                delivery:
+                  default: null
+                  nullable: true
+                  properties:
+                    communeCode:
+                      maxLength: 16
+                      minLength: 1
+                      type: string
+                    communeName:
+                      default: ""
+                      maxLength: 500
+                      type: string
+                    districtCode:
+                      default: ""
+                      maxLength: 16
+                      type: string
+                    districtName:
+                      default: ""
+                      maxLength: 500
+                      type: string
+                    latitude:
+                      default: null
+                      maximum: 24
+                      minimum: 8
+                      nullable: true
+                      type: number
+                    longitude:
+                      default: null
+                      maximum: 110
+                      minimum: 102
+                      nullable: true
+                      type: number
+                    provinceCode:
+                      maxLength: 16
+                      minLength: 1
+                      type: string
+                    provinceName:
+                      default: ""
+                      maxLength: 500
+                      type: string
+                    street:
+                      maxLength: 255
+                      minLength: 4
+                      type: string
+                  required:
+                    - provinceCode
+                    - communeCode
+                    - street
+                  type: object
+                label:
+                  maxLength: 80
+                  minLength: 1
+                  type: string
+                requestKey:
+                  pattern: ^[A-Za-z0-9:_-]{8,128}$
+                  type: string
+                shipping:
+                  properties:
+                    address:
+                      default: ""
+                      maxLength: 500
+                      type: string
+                    city:
+                      default: ""
+                      maxLength: 500
+                      type: string
+                    district:
+                      maxLength: 500
+                      nullable: true
+                      type: string
+                    note:
+                      maxLength: 500
+                      nullable: true
+                      type: string
+                    phone:
+                      pattern: ^\+?[0-9\s.-]{8,15}$
+                      type: string
+                    recipientName:
+                      maxLength: 500
+                      minLength: 1
+                      type: string
+                    ward:
+                      maxLength: 500
+                      nullable: true
+                      type: string
+                  required:
+                    - recipientName
+                    - phone
+                  type: object
+              required:
+                - label
+                - shipping
+                - requestKey
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  delivery:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      communeCode:
+                        type: string
+                      communeName:
+                        type: string
+                      districtCode:
+                        type: string
+                      districtName:
+                        type: string
+                      latitude:
+                        nullable: true
+                        type: number
+                      longitude:
+                        nullable: true
+                        type: number
+                      provinceCode:
+                        type: string
+                      provinceName:
+                        type: string
+                      street:
+                        type: string
+                    required:
+                      - provinceCode
+                      - provinceName
+                      - districtCode
+                      - districtName
+                      - communeCode
+                      - communeName
+                      - street
+                      - latitude
+                      - longitude
+                    type: object
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  label:
+                    type: string
+                  shipping:
+                    additionalProperties: false
+                    properties:
+                      address:
+                        type: string
+                      city:
+                        type: string
+                      district:
+                        nullable: true
+                        type: string
+                      note:
+                        nullable: true
+                        type: string
+                      phone:
+                        type: string
+                      recipientName:
+                        type: string
+                      ward:
+                        nullable: true
+                        type: string
+                    required:
+                      - recipientName
+                      - phone
+                      - address
+                      - ward
+                      - district
+                      - city
+                      - note
+                    type: object
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - label
+                  - shipping
+                  - delivery
+                  - version
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Save an address; one that is in the book already is updated
+      tags:
+        - addresses
+  /api/v1/addresses/{addressId}:
+    put:
+      operationId: AddressesController_change_v1
+      parameters:
+        - in: path
+          name: addressId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                delivery:
+                  default: null
+                  nullable: true
+                  properties:
+                    communeCode:
+                      maxLength: 16
+                      minLength: 1
+                      type: string
+                    communeName:
+                      default: ""
+                      maxLength: 500
+                      type: string
+                    districtCode:
+                      default: ""
+                      maxLength: 16
+                      type: string
+                    districtName:
+                      default: ""
+                      maxLength: 500
+                      type: string
+                    latitude:
+                      default: null
+                      maximum: 24
+                      minimum: 8
+                      nullable: true
+                      type: number
+                    longitude:
+                      default: null
+                      maximum: 110
+                      minimum: 102
+                      nullable: true
+                      type: number
+                    provinceCode:
+                      maxLength: 16
+                      minLength: 1
+                      type: string
+                    provinceName:
+                      default: ""
+                      maxLength: 500
+                      type: string
+                    street:
+                      maxLength: 255
+                      minLength: 4
+                      type: string
+                  required:
+                    - provinceCode
+                    - communeCode
+                    - street
+                  type: object
+                expectedVersion:
+                  maximum: 9007199254740991
+                  minimum: -9007199254740991
+                  type: integer
+                label:
+                  maxLength: 80
+                  minLength: 1
+                  type: string
+                shipping:
+                  properties:
+                    address:
+                      default: ""
+                      maxLength: 500
+                      type: string
+                    city:
+                      default: ""
+                      maxLength: 500
+                      type: string
+                    district:
+                      maxLength: 500
+                      nullable: true
+                      type: string
+                    note:
+                      maxLength: 500
+                      nullable: true
+                      type: string
+                    phone:
+                      pattern: ^\+?[0-9\s.-]{8,15}$
+                      type: string
+                    recipientName:
+                      maxLength: 500
+                      minLength: 1
+                      type: string
+                    ward:
+                      maxLength: 500
+                      nullable: true
+                      type: string
+                  required:
+                    - recipientName
+                    - phone
+                  type: object
+              required:
+                - label
+                - shipping
+                - expectedVersion
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  delivery:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      communeCode:
+                        type: string
+                      communeName:
+                        type: string
+                      districtCode:
+                        type: string
+                      districtName:
+                        type: string
+                      latitude:
+                        nullable: true
+                        type: number
+                      longitude:
+                        nullable: true
+                        type: number
+                      provinceCode:
+                        type: string
+                      provinceName:
+                        type: string
+                      street:
+                        type: string
+                    required:
+                      - provinceCode
+                      - provinceName
+                      - districtCode
+                      - districtName
+                      - communeCode
+                      - communeName
+                      - street
+                      - latitude
+                      - longitude
+                    type: object
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  label:
+                    type: string
+                  shipping:
+                    additionalProperties: false
+                    properties:
+                      address:
+                        type: string
+                      city:
+                        type: string
+                      district:
+                        nullable: true
+                        type: string
+                      note:
+                        nullable: true
+                        type: string
+                      phone:
+                        type: string
+                      recipientName:
+                        type: string
+                      ward:
+                        nullable: true
+                        type: string
+                    required:
+                      - recipientName
+                      - phone
+                      - address
+                      - ward
+                      - district
+                      - city
+                      - note
+                    type: object
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - label
+                  - shipping
+                  - delivery
+                  - version
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Change an address
+      tags:
+        - addresses
+  /api/v1/addresses/{addressId}/remove:
+    post:
+      operationId: AddressesController_remove_v1
+      parameters:
+        - in: path
+          name: addressId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                expectedVersion:
+                  maximum: 9007199254740991
+                  minimum: -9007199254740991
+                  type: integer
+              required:
+                - expectedVersion
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  removed:
+                    enum:
+                      - true
+                    type: boolean
+                required:
+                  - removed
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Remove an address from the book; orders keep theirs
+      tags:
+        - addresses
   /api/v1/admin/categories:
     get:
       operationId: AdminCategoriesController_list_v1
@@ -2730,6 +3305,38 @@ paths:
       summary: The categories by name, with the number of products in each
       tags:
         - categories
+  /api/v1/consent:
+    post:
+      operationId: ConsentController_record_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                analytics:
+                  type: boolean
+                marketing:
+                  type: boolean
+              required:
+                - analytics
+                - marketing
+              type: object
+        required: true
+      responses:
+        "201":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: Record the choice of a visitor in the cookie banner, without who it was
+      tags:
+        - consent
   /api/v1/orders/{orderId}/payment:
     get:
       operationId: OrderPaymentController_status_v1
