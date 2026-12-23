@@ -24,6 +24,8 @@ export const envSchema = z
     DISABLE_BACKGROUND_JOBS: isTrue,
     /** Where customers return after paying, without a trailing slash. */
     SHOP_PUBLIC_URL: z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, '')),
+    /** The owner: the admin account with every scope, who gives scopes to the other admins. */
+    ADMIN_EMAIL: optionalSecret.transform((email) => email?.toLowerCase()),
     PAYOS_CLIENT_ID: optionalSecret,
     PAYOS_API_KEY: optionalSecret,
     PAYOS_CHECKSUM_KEY: optionalSecret,

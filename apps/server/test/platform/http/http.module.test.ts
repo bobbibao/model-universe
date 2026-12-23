@@ -21,6 +21,7 @@ import {
   UnauthorizedError,
   UnavailableError,
 } from '#common/domain/errors.js';
+import { RateLimitedError } from '#common/domain/rate-limited.error.js';
 import { HttpModule } from '#platform/http/http.module.js';
 
 const ERRORS: Record<string, Error> = {
@@ -30,6 +31,7 @@ const ERRORS: Record<string, Error> = {
   missing: new NotFoundError('Gone.'),
   conflict: new ConflictError('Already paid.', { reason: 'ALREADY_PAID' }),
   unavailable: new UnavailableError('payOS does not answer.', { isRetryable: true }),
+  limited: new RateLimitedError('Too many sign-ins.', 90, 'TOO_MANY_SIGN_INS'),
   throttled: new HttpException('Too many requests.', 429),
   'key-reused': new HttpException({ code: 'IDEMPOTENCY_KEY_REUSED', message: 'Another body.' }, 422),
   'bad-gateway': new BadGatewayException('secret upstream host'),
@@ -74,6 +76,13 @@ describe('error responses', () => {
     const response = await request(app.getHttpServer()).post(`/errors/${name}`);
     expect(response.status).toBe(status);
     expect(response.body).toEqual(body);
+  });
+
+  it('tells a client that is too fast how long to wait', async () => {
+    const response = await request(app.getHttpServer()).post('/errors/limited');
+    expect(response.status).toBe(429);
+    expect(response.headers['retry-after']).toBe('90');
+    expect(response.body).toMatchObject({ code: 'rate_limited', reason: 'TOO_MANY_SIGN_INS', retryable: true });
   });
 
   it.each(['crash', 'bad-gateway'])('logs %s and hides what happened', async (name) => {
