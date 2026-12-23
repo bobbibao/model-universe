@@ -1,9 +1,25 @@
 import { InvalidRequestError } from '#common/domain/errors.js';
 
+/** A unit the shop got from a customer: bought or traded in, or kept after a pawn. */
+export interface IUnitSource {
+  readonly type: 'buyback' | 'pawn';
+  /** The buyback request or the pawn contract. */
+  readonly id: number;
+}
+
 /** The record that moved the stock. */
 export interface IStockCause {
   readonly type:
-    'checkout_session' | 'order' | 'reservation' | 'return_item' | 'stock_adjustment' | 'stock_import' | 'support_case';
+    | IUnitSource['type']
+    /** The unit a customer took in a trade; the id is the buyback request. */
+    | 'buyback_trade'
+    | 'checkout_session'
+    | 'order'
+    | 'reservation'
+    | 'return_item'
+    | 'stock_adjustment'
+    | 'stock_import'
+    | 'support_case';
   readonly id: number;
 }
 

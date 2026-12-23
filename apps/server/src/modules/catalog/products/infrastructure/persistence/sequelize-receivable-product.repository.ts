@@ -2,7 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { Op } from 'sequelize';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import type { IReceivableProductRepository } from '../../application/ports/receivable-product.repository.interface.js';
+import type {
+  IReceivableProductRepository,
+  IUnitReceipt,
+} from '../../application/ports/receivable-product.repository.interface.js';
 import type { IReceivableProduct } from '../../domain/receiving.policy.js';
 import { ProductModel } from './product.model.js';
 
@@ -24,11 +27,23 @@ export class SequelizeReceivableProductRepository implements IReceivableProductR
       imageUrl: row.imageUrl,
       combinationKey: row.combinationKey,
       catalogReviewRequired: row.catalogReviewRequired,
+      inventoryStatus: row.inventoryStatus,
     }));
   }
 
   async saveImportPrice(id: number, importPriceVnd: number, transaction: ITransaction): Promise<void> {
     await ProductModel.update({ importPriceVnd }, { where: { id }, transaction: toSequelizeTransaction(transaction) });
+  }
+
+  async saveUnitReceipt(
+    { productId: id, unitCostVnd, ownershipReference }: IUnitReceipt,
+    transaction: ITransaction,
+  ): Promise<void> {
+    const proof = ownershipReference === null ? {} : { ownershipReference, ownershipVerifiedAt: new Date() };
+    await ProductModel.update(
+      { importPriceVnd: unitCostVnd, ...proof },
+      { where: { id }, transaction: toSequelizeTransaction(transaction) },
+    );
   }
 
   async hasAnyOfSupplier(supplierId: number, transaction: ITransaction): Promise<boolean> {
