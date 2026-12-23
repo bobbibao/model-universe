@@ -4974,7 +4974,11 @@ components:
         - customer
       type: object
   securitySchemes:
-    cookie:
+    __Host-mu_admin:
+      in: cookie
+      name: __Host-mu_admin
+      type: apiKey
+    access_token:
       in: cookie
       name: access_token
       type: apiKey
@@ -5538,7 +5542,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: All requests, the newest first
       tags:
         - trade-in
@@ -5567,7 +5571,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: One request with its customer, review and listing
       tags:
         - trade-in
@@ -5774,7 +5778,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Ask for photos, offer a price, receive the unit, or send it back
       tags:
         - trade-in
@@ -5870,7 +5874,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Decide which product of the shop the unit is priced as
       tags:
         - trade-in
@@ -5927,7 +5931,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Take the unit into stock, still hidden; safe to repeat
       tags:
         - trade-in
@@ -5992,7 +5996,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Record the transfer that settled an accepted offer; safe to repeat
       tags:
         - trade-in
@@ -6034,7 +6038,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Put the unit on sale
       tags:
         - trade-in
@@ -6091,10 +6095,204 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Record the checks before the unit may go into stock
       tags:
         - trade-in
+  /api/v1/admin/categories:
+    get:
+      operationId: AdminCategoriesController_list_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    createdAt:
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      type: string
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    name:
+                      type: string
+                    productCount:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    slug:
+                      type: string
+                  required:
+                    - id
+                    - name
+                    - slug
+                    - createdAt
+                    - productCount
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Every category with the number of its products, archived ones included
+      tags:
+        - categories
+    post:
+      operationId: AdminCategoriesController_create_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                name:
+                  maxLength: 255
+                  minLength: 1
+                  type: string
+                slug:
+                  default: ""
+                  maxLength: 255
+                  type: string
+              required:
+                - name
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  name:
+                    type: string
+                  slug:
+                    type: string
+                required:
+                  - id
+                  - name
+                  - slug
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Add a category
+      tags:
+        - categories
+  /api/v1/admin/categories/{categoryId}:
+    delete:
+      operationId: AdminCategoriesController_remove_v1
+      parameters:
+        - in: path
+          name: categoryId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Delete a category without products
+      tags:
+        - categories
+    put:
+      operationId: AdminCategoriesController_update_v1
+      parameters:
+        - in: path
+          name: categoryId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                name:
+                  maxLength: 255
+                  minLength: 1
+                  type: string
+                slug:
+                  default: ""
+                  maxLength: 255
+                  type: string
+              required:
+                - name
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  name:
+                    type: string
+                  slug:
+                    type: string
+                required:
+                  - id
+                  - name
+                  - slug
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Rename a category
+      tags:
+        - categories
   /api/v1/admin/orders/{orderId}/collection:
     post:
       operationId: AdminOrderPaymentController_recordCollection_v1
@@ -6216,7 +6414,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Confirm the cash on delivery of a delivered order
       tags:
         - payments
@@ -6314,7 +6512,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: What the order still needs, and its open QR
       tags:
         - payments
@@ -6412,7 +6610,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Ask the provider about the open QRs of the order
       tags:
         - payments
@@ -6543,7 +6741,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: "Record a bank transfer staff verified: the upfront amount or a top-up"
       tags:
         - payments
@@ -6625,7 +6823,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: What a refund to the account that paid would do now
       tags:
         - refunds
@@ -6838,7 +7036,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: "Give everything back to the account that paid: at once within the limits, else after a second approval"
       tags:
         - refunds
@@ -7093,7 +7291,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Request the refund of a cancelled order for its customer, such as a guest
       tags:
         - refunds
@@ -7198,7 +7396,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Listings of all sellers, those that wait for a review first
       tags:
         - marketplace
@@ -7472,7 +7670,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: One listing with its photos, its history and who offers it
       tags:
         - marketplace
@@ -7799,7 +7997,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Approve or reject what a seller wrote, or take a listing down
       tags:
         - marketplace
@@ -8065,7 +8263,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: The guarantees of a listing and the money the shop holds
       tags:
         - marketplace
@@ -8371,7 +8569,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: "Record a bank transfer staff verified: the guarantee arrived or went back"
       tags:
         - marketplace
@@ -8518,7 +8716,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Sellers and applications, the newest first, without private data
       tags:
         - marketplace
@@ -8813,7 +9011,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: One seller with the private application and its history
       tags:
         - marketplace
@@ -9243,7 +9441,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Decide about an application, a payout account, or how much a seller may sell
       tags:
         - marketplace
@@ -10310,7 +10508,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: All contracts, the newest first
       tags:
         - trade-in
@@ -10339,7 +10537,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: One contract with its customer, balance and history
       tags:
         - trade-in
@@ -10718,7 +10916,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Take a step of the contract that moves no money; some need the finance or compliance scope
       tags:
         - trade-in
@@ -10814,7 +11012,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Decide which product of the shop the unit is priced as
       tags:
         - trade-in
@@ -10911,7 +11109,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Ask for unused prepaid interest to go back to the customer
       tags:
         - trade-in
@@ -10972,8 +11170,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
-        - cookie: []
+        - __Host-mu_admin: []
+        - __Host-mu_admin: []
       summary: Record that the loan was paid out; safe to repeat
       tags:
         - trade-in
@@ -11025,7 +11223,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Use the proceeds as the customer signed for
       tags:
         - trade-in
@@ -11100,7 +11298,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Show the customer the proceeds of the sale, the costs and what is left
       tags:
         - trade-in
@@ -11210,8 +11408,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
-        - cookie: []
+        - __Host-mu_admin: []
+        - __Host-mu_admin: []
       summary: Record a repayment of the debt that is left, or ask for the surplus to go to the customer
       tags:
         - trade-in
@@ -11272,8 +11470,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
-        - cookie: []
+        - __Host-mu_admin: []
+        - __Host-mu_admin: []
       summary: Record interest the customer prepaid for an extension; safe to repeat
       tags:
         - trade-in
@@ -11330,7 +11528,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Take a unit the shop owns now into stock, still hidden; safe to repeat
       tags:
         - trade-in
@@ -11377,7 +11575,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Put the unit on sale
       tags:
         - trade-in
@@ -11438,8 +11636,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
-        - cookie: []
+        - __Host-mu_admin: []
+        - __Host-mu_admin: []
       summary: Record a repayment of the loan; safe to repeat
       tags:
         - trade-in
@@ -11676,7 +11874,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Refunds, the newest first
       tags:
         - refunds
@@ -11911,7 +12109,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: The owner paid the whole refund in the bank app; approves it too when nobody did
       tags:
         - refunds
@@ -12146,7 +12344,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Approve or reject a refund somebody else requested
       tags:
         - refunds
@@ -12373,7 +12571,7 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Pay an approved refund through payOS; sending it again never pays twice
       tags:
         - refunds
@@ -12587,10 +12785,229 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - __Host-mu_admin: []
       summary: Ask payOS what became of the payout; sends nothing
       tags:
         - refunds
+  /api/v1/auth/login:
+    post:
+      operationId: SessionController_signIn_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                email:
+                  maxLength: 255
+                  type: string
+                password:
+                  maxLength: 1024
+                  type: string
+              required:
+                - email
+                - password
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  user:
+                    additionalProperties: false
+                    properties:
+                      address:
+                        nullable: true
+                        type: string
+                      avatar:
+                        nullable: true
+                        type: string
+                      commerceScopes:
+                        items:
+                          enum:
+                            - finance
+                            - compliance
+                          type: string
+                        type: array
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      email:
+                        type: string
+                      firstName:
+                        type: string
+                      gender:
+                        enum:
+                          - M
+                          - F
+                        nullable: true
+                        type: string
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      isActive:
+                        type: boolean
+                      lastName:
+                        type: string
+                      phone:
+                        nullable: true
+                        type: string
+                      role:
+                        enum:
+                          - USER
+                          - STAFF
+                          - ADMIN
+                        type: string
+                      updatedAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                    required:
+                      - id
+                      - email
+                      - firstName
+                      - lastName
+                      - phone
+                      - address
+                      - gender
+                      - avatar
+                      - role
+                      - commerceScopes
+                      - isActive
+                      - createdAt
+                      - updatedAt
+                    type: object
+                required:
+                  - user
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: Sign in to the shop with email and password; sets the session cookie
+      tags:
+        - identity
+  /api/v1/auth/logout:
+    post:
+      operationId: SessionController_signOut_v1
+      parameters: []
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: End this session; the same answer when there is none
+      tags:
+        - identity
+  /api/v1/auth/me:
+    get:
+      operationId: SessionController_me_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  user:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      address:
+                        nullable: true
+                        type: string
+                      avatar:
+                        nullable: true
+                        type: string
+                      commerceScopes:
+                        items:
+                          enum:
+                            - finance
+                            - compliance
+                          type: string
+                        type: array
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      email:
+                        type: string
+                      firstName:
+                        type: string
+                      gender:
+                        enum:
+                          - M
+                          - F
+                        nullable: true
+                        type: string
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      isActive:
+                        type: boolean
+                      lastName:
+                        type: string
+                      phone:
+                        nullable: true
+                        type: string
+                      role:
+                        enum:
+                          - USER
+                          - STAFF
+                          - ADMIN
+                        type: string
+                      updatedAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                    required:
+                      - id
+                      - email
+                      - firstName
+                      - lastName
+                      - phone
+                      - address
+                      - gender
+                      - avatar
+                      - role
+                      - commerceScopes
+                      - isActive
+                      - createdAt
+                      - updatedAt
+                    type: object
+                required:
+                  - user
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: Who is signed in to the shop; null for a guest
+      tags:
+        - identity
   /api/v1/buyback:
     get:
       operationId: BuybackController_list_v1
@@ -13076,7 +13493,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: The own requests, the newest first
       tags:
         - trade-in
@@ -13240,7 +13658,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Offer a unit to the shop, for money or in a trade
       tags:
         - trade-in
@@ -13470,7 +13889,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: What the shop would pay for a unit, before anything is sent
       tags:
         - trade-in
@@ -13499,7 +13919,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: One own request with its offers and history
       tags:
         - trade-in
@@ -13617,10 +14038,54 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Send more photos, send the unit, or decide about an offer
       tags:
         - trade-in
+  /api/v1/categories:
+    get:
+      operationId: CategoriesController_list_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    name:
+                      type: string
+                    productCount:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    slug:
+                      type: string
+                  required:
+                    - id
+                    - name
+                    - slug
+                    - productCount
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: The categories by name, with the number of products in each
+      tags:
+        - categories
   /api/v1/orders/{orderId}/payment:
     get:
       operationId: OrderPaymentController_status_v1
@@ -13715,7 +14180,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: What the order still needs, and the QR that can be paid now
       tags:
         - payments
@@ -13798,7 +14264,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Open the QR for the upfront amount
       tags:
         - payments
@@ -13896,7 +14363,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Ask the provider whether the money arrived, after coming back from the bank
       tags:
         - payments
@@ -13993,7 +14461,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Ask for the money of a cancelled order back, to an account the customer names
       tags:
         - refunds
@@ -14266,7 +14735,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: The own seller profile, if there is one
       tags:
         - marketplace
@@ -14608,7 +15078,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Apply to sell in the shop
       tags:
         - marketplace
@@ -15038,7 +15509,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Correct the application, ask for another payout account, or stop selling
       tags:
         - marketplace
@@ -15139,7 +15611,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: The own listings, the last changed first
       tags:
         - marketplace
@@ -15469,7 +15942,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Write a new listing, as a draft
       tags:
         - marketplace
@@ -15533,7 +16007,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Upload up to 10 pictures of the goods, with the consent to publish them
       tags:
         - marketplace
@@ -15753,7 +16228,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: One own listing with its photos and history
       tags:
         - marketplace
@@ -16115,7 +16591,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Correct a listing, send it to the review, or take it back
       tags:
         - marketplace
@@ -16381,7 +16858,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: What the seller must leave for a listing, and what the shop holds
       tags:
         - marketplace
@@ -16693,7 +17171,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Accept the exact terms, or withdraw terms that are not paid
       tags:
         - marketplace
@@ -17760,7 +18239,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: The own contracts, the newest first
       tags:
         - trade-in
@@ -17879,7 +18359,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Ask for a loan on a unit
       tags:
         - trade-in
@@ -17908,7 +18389,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: One own contract with its balance, payments and history
       tags:
         - trade-in
@@ -18028,7 +18510,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Accept the terms, send the signed agreement, or ask for another due date
       tags:
         - trade-in
@@ -18079,7 +18562,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Send the photos the shop asked for to decide about the conditions
       tags:
         - trade-in
@@ -18176,7 +18660,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Ask for prepaid interest back that no interest used
       tags:
         - trade-in
@@ -18284,7 +18769,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: Sign or refuse the statement about the sale of the unit
       tags:
         - trade-in
@@ -18692,7 +19178,8 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - cookie: []
+        - access_token: []
+        - __Host-mu_admin: []
       summary: What the shop pays for a product, and lends on it
       tags:
         - trade-in
