@@ -1083,6 +1083,1184 @@ export interface components {
             /** @description The same request can succeed later without a change. */
             retryable?: boolean;
         };
+        Buyback: {
+            asset: {
+                accessories: string;
+                /** @enum {string} */
+                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                boxCondition: string;
+                defects: string;
+                modelCode: string;
+                name: string;
+                repairHistory: string;
+                version: string;
+            };
+            code: string;
+            comparison: {
+                declaredIssueCount: number;
+                deductionDifferenceVnd: number;
+                finalDeductionVnd: number;
+                initialDeductionVnd: number;
+                inspectedIssueCount: number;
+                newIssueCount: number;
+                resolvedIssueCount: number;
+            } | null;
+            conditionCase: {
+                /** Format: date-time */
+                approvedAt: string | null;
+                /** Format: date-time */
+                capturedAt: string;
+                conditionNodeIds: number[];
+                /** @enum {string} */
+                itemTypeKey: "new" | "preowned";
+                labels: string[];
+                modelFamilyId: number | null;
+                otherCondition: string;
+                productId: number | null;
+                salePriceVnd: number | null;
+            } | null;
+            conditionCaseReviewNote: string | null;
+            /** @enum {string|null} */
+            conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
+            /** Format: date-time */
+            createdAt: string;
+            declaredIssues: {
+                description: string;
+                quantity: number;
+                /** @enum {string} */
+                type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
+            }[];
+            differenceTransfer: {
+                account: {
+                    accountHolder: string;
+                    accountNumber: string;
+                    bankName: string;
+                } | null;
+                amountVnd: number;
+                memo: string;
+            } | null;
+            estimate: {
+                baseDeductionVnd: number | null;
+                deductionPerIssueVnd: number;
+                estimateVnd: number | null;
+                issueCount: number;
+                issueDeductionVnd: number;
+                /** @enum {string|null} */
+                manualReview: "no_reference_price" | "reference_not_approved" | "price_too_low" | "issues_declared" | "above_tier_table" | "zero_estimate" | "serious_damage" | null;
+                referencePriceVnd: number | null;
+                ruleVersion: string;
+            } | null;
+            events: {
+                action: string;
+                actorUserId: number | null;
+                /** Format: date-time */
+                createdAt: string;
+                details: {
+                    [key: string]: unknown;
+                };
+                id: number;
+                requestId: number;
+            }[];
+            evidence: {
+                /** Format: date-time */
+                createdAt: string;
+                id: number;
+                mimeType: string;
+                originalName: string;
+                /** @enum {string} */
+                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
+                sha256: string;
+                sizeBytes: number;
+            }[];
+            evidenceRequest: string | null;
+            finalOffer: {
+                amountVnd: number;
+                /** @enum {string} */
+                basis?: "formula" | "manual";
+                details: string;
+            } | null;
+            id: number;
+            inboundReference: string | null;
+            inspectedIssues: {
+                description: string;
+                quantity: number;
+                /** @enum {string} */
+                type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
+            }[] | null;
+            inspection: string | null;
+            inspectionEvidence: {
+                /** Format: date-time */
+                createdAt: string;
+                id: number;
+                mimeType: string;
+                originalName: string;
+                /** @enum {string} */
+                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
+                sha256: string;
+                sizeBytes: number;
+            }[];
+            /** Format: date-time */
+            ownershipTransferredAt: string | null;
+            payout: {
+                actorUserId: number;
+                amountVnd: number;
+                buybackRequestId: number;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                direction: "shop_pays" | "customer_pays";
+                externalReference: string;
+                id: number;
+                reason: string;
+            } | null;
+            policyVersion: number | null;
+            preliminaryOffer: {
+                amountVnd: number;
+                /** @enum {string} */
+                basis?: "formula" | "manual";
+                details: string;
+            } | null;
+            productId: number | null;
+            /** @enum {string} */
+            referenceCondition: "new" | "preowned";
+            referenceProduct: {
+                id: number;
+                name: string;
+                priceVnd: number;
+                sku: string;
+            } | null;
+            referenceProductId: number | null;
+            returnTerms: {
+                accepted: boolean;
+                details: string;
+                tracking: string | null;
+            } | null;
+            reviewRequest: string | null;
+            /** @enum {string} */
+            status: "submitted" | "need_more_evidence" | "quoted" | "awaiting_item" | "inspecting" | "awaiting_acceptance" | "reinspection_requested" | "awaiting_payout" | "completed" | "returning" | "cancelled";
+            tradeProduct: {
+                id: number;
+                name: string;
+                priceVnd: number;
+                sku: string;
+                stock: number;
+            } | null;
+            tradeProductId: number | null;
+            tradeQuote: {
+                buybackVnd: number | null;
+                differenceVnd: number | null;
+                itemPriceVnd: number;
+                productId: number;
+                refundApprovedByUserId: number | null;
+                revision: number;
+                /** @enum {string} */
+                status: "incomplete" | "ready" | "accepted" | "settled";
+            } | null;
+            userId: number;
+            version: number;
+        };
+        BuybackForAdmin: {
+            asset: {
+                accessories: string;
+                /** @enum {string} */
+                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                boxCondition: string;
+                defects: string;
+                modelCode: string;
+                name: string;
+                repairHistory: string;
+                version: string;
+            };
+            code: string;
+            comparison: {
+                declaredIssueCount: number;
+                deductionDifferenceVnd: number;
+                finalDeductionVnd: number;
+                initialDeductionVnd: number;
+                inspectedIssueCount: number;
+                newIssueCount: number;
+                resolvedIssueCount: number;
+            } | null;
+            conditionCase: {
+                /** Format: date-time */
+                approvedAt: string | null;
+                /** Format: date-time */
+                capturedAt: string;
+                conditionNodeIds: number[];
+                /** @enum {string} */
+                itemTypeKey: "new" | "preowned";
+                labels: string[];
+                modelFamilyId: number | null;
+                otherCondition: string;
+                productId: number | null;
+                salePriceVnd: number | null;
+            } | null;
+            conditionCaseReviewNote: string | null;
+            /** @enum {string|null} */
+            conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
+            /** Format: date-time */
+            createdAt: string;
+            customer: {
+                email: string;
+                id: number;
+                name: string;
+                phone: string | null;
+            } | null;
+            declaredIssues: {
+                description: string;
+                quantity: number;
+                /** @enum {string} */
+                type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
+            }[];
+            differenceTransfer: {
+                account: {
+                    accountHolder: string;
+                    accountNumber: string;
+                    bankName: string;
+                } | null;
+                amountVnd: number;
+                memo: string;
+            } | null;
+            estimate: {
+                baseDeductionVnd: number | null;
+                deductionPerIssueVnd: number;
+                estimateVnd: number | null;
+                issueCount: number;
+                issueDeductionVnd: number;
+                /** @enum {string|null} */
+                manualReview: "no_reference_price" | "reference_not_approved" | "price_too_low" | "issues_declared" | "above_tier_table" | "zero_estimate" | "serious_damage" | null;
+                referencePriceVnd: number | null;
+                ruleVersion: string;
+            } | null;
+            events: {
+                action: string;
+                actorUserId: number | null;
+                /** Format: date-time */
+                createdAt: string;
+                details: {
+                    [key: string]: unknown;
+                };
+                id: number;
+                requestId: number;
+            }[];
+            evidence: {
+                /** Format: date-time */
+                createdAt: string;
+                id: number;
+                mimeType: string;
+                originalName: string;
+                /** @enum {string} */
+                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
+                sha256: string;
+                sizeBytes: number;
+            }[];
+            evidenceRequest: string | null;
+            finalOffer: {
+                amountVnd: number;
+                /** @enum {string} */
+                basis?: "formula" | "manual";
+                details: string;
+            } | null;
+            id: number;
+            inboundReference: string | null;
+            inspectedIssues: {
+                description: string;
+                quantity: number;
+                /** @enum {string} */
+                type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
+            }[] | null;
+            inspection: string | null;
+            inspectionEvidence: {
+                /** Format: date-time */
+                createdAt: string;
+                id: number;
+                mimeType: string;
+                originalName: string;
+                /** @enum {string} */
+                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
+                sha256: string;
+                sizeBytes: number;
+            }[];
+            listing: {
+                id: number;
+                isArchived: boolean;
+                sku: string;
+                stock: number;
+            } | null;
+            /** Format: date-time */
+            ownershipTransferredAt: string | null;
+            payout: {
+                actorUserId: number;
+                amountVnd: number;
+                buybackRequestId: number;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                direction: "shop_pays" | "customer_pays";
+                externalReference: string;
+                id: number;
+                reason: string;
+            } | null;
+            policyVersion: number | null;
+            preliminaryOffer: {
+                amountVnd: number;
+                /** @enum {string} */
+                basis?: "formula" | "manual";
+                details: string;
+            } | null;
+            productId: number | null;
+            /** @enum {string} */
+            referenceCondition: "new" | "preowned";
+            referenceProduct: {
+                id: number;
+                name: string;
+                priceVnd: number;
+                sku: string;
+            } | null;
+            referenceProductId: number | null;
+            returnTerms: {
+                accepted: boolean;
+                details: string;
+                tracking: string | null;
+            } | null;
+            review: {
+                buybackRequestId: number;
+                checks: {
+                    [key: string]: boolean;
+                };
+                failed: ("QC01" | "QC02" | "QC03" | "QC04" | "QC05" | "QC06" | "QC07" | "QC08" | "QC09" | "QC10" | "QC11" | "QC12" | "QC13" | "QC14" | "QC15" | "QC16")[];
+                id: number;
+                /** Format: date-time */
+                invalidatedAt: string | null;
+                invalidatedReason: string | null;
+                listingDigest: string;
+                notes: string;
+                productId: number;
+                /** @enum {string} */
+                result: "passed" | "failed";
+                /** Format: date-time */
+                reviewedAt: string;
+                reviewerUserId: number;
+            } | null;
+            reviewRequest: string | null;
+            /** @enum {string} */
+            status: "submitted" | "need_more_evidence" | "quoted" | "awaiting_item" | "inspecting" | "awaiting_acceptance" | "reinspection_requested" | "awaiting_payout" | "completed" | "returning" | "cancelled";
+            tradeProduct: {
+                id: number;
+                name: string;
+                priceVnd: number;
+                sku: string;
+                stock: number;
+            } | null;
+            tradeProductId: number | null;
+            tradeQuote: {
+                buybackVnd: number | null;
+                differenceVnd: number | null;
+                itemPriceVnd: number;
+                productId: number;
+                refundApprovedByUserId: number | null;
+                revision: number;
+                /** @enum {string} */
+                status: "incomplete" | "ready" | "accepted" | "settled";
+            } | null;
+            userId: number;
+            version: number;
+        };
+        Pawn: {
+            asset: {
+                accessories: string;
+                /** @enum {string} */
+                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                boxCondition: string;
+                defects: string;
+                modelCode: string;
+                name: string;
+                repairHistory: string;
+                version: string;
+            };
+            balance: {
+                /** Format: date-time */
+                asOf: string;
+                availableCreditVnd?: number;
+                capped: boolean;
+                collectedVnd: number;
+                creditAppliedVnd?: number;
+                days: number;
+                interestOutstandingVnd?: number;
+                interestVnd: number;
+                principalOutstandingVnd?: number;
+                remainingVnd: number;
+                surplusCreditVnd?: number;
+            };
+            code: string;
+            conditionCase: {
+                /** Format: date-time */
+                approvedAt: string | null;
+                /** Format: date-time */
+                capturedAt: string;
+                conditionNodeIds: number[];
+                /** @enum {string} */
+                itemTypeKey: "new" | "preowned";
+                labels: string[];
+                modelFamilyId: number | null;
+                otherCondition: string;
+                productId: number | null;
+                salePriceVnd: number | null;
+            } | null;
+            conditionCaseReviewNote: string | null;
+            /** @enum {string|null} */
+            conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
+            contractEvidenceIds: number[];
+            contractReference: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            custodyAt: string | null;
+            custodyReference: string | null;
+            /** Format: date-time */
+            disbursedAt: string | null;
+            disposal: {
+                costsVnd: number;
+                entries: {
+                    amountVnd: number;
+                    costsVnd: number;
+                    /** Format: date-time */
+                    createdAt: string;
+                    externalReference: string | null;
+                    id: number;
+                    /** @enum {string} */
+                    kind: "sale" | "sale_revision" | "repayment" | "surplus";
+                    orderItemId: number | null;
+                    pawnContractId: number;
+                    statement: components["schemas"]["PawnDisposalStatement"] | null;
+                }[];
+                evidence: {
+                    /** Format: date-time */
+                    createdAt: string;
+                    id: number;
+                    mimeType: string;
+                    originalName: string;
+                    /** @enum {string} */
+                    purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
+                    sha256: string;
+                    sizeBytes: number;
+                }[];
+                interestAppliedVnd: number;
+                interestVnd: number;
+                principalAppliedVnd: number;
+                proceedsVnd: number;
+                reconciliationRequired: boolean;
+                remainingVnd: number;
+                repaymentsVnd: number;
+                sales: {
+                    netProceedsVnd: number;
+                    orderId: number;
+                    orderItemId: number;
+                    prepaymentId?: number | null;
+                    receiptId: number | null;
+                    receiptReference: string;
+                    recorded: boolean;
+                    refundIds: number[];
+                }[];
+                surplusPaidVnd: number;
+                surplusVnd: number;
+            } | null;
+            /** Format: date-time */
+            disposalSettledAt: string | null;
+            disposalStatement: components["schemas"]["PawnDisposalStatement"] | null;
+            /** Format: date-time */
+            disposedAt: string | null;
+            /** Format: date-time */
+            dueAt: string | null;
+            events: {
+                action: string;
+                actorUserId: number | null;
+                /** Format: date-time */
+                createdAt: string;
+                details: {
+                    [key: string]: unknown;
+                };
+                id: number;
+                requestId: number;
+            }[];
+            evidence: {
+                /** Format: date-time */
+                createdAt: string;
+                id: number;
+                mimeType: string;
+                originalName: string;
+                /** @enum {string} */
+                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
+                sha256: string;
+                sizeBytes: number;
+            }[];
+            extensionRequest: {
+                ceilingVnd?: number;
+                creditDueVnd?: number;
+                creditReceivedVnd: number;
+                eligible?: boolean;
+                id?: string;
+                /** Format: date-time */
+                oldDueAt?: string;
+                principalOutstandingVnd?: number;
+                projectedDebtVnd?: number;
+                projectedInterestVnd?: number;
+                /** Format: date-time */
+                proposedDueAt: string;
+                reason: string;
+            } | null;
+            governance: {
+                complianceApproval?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    evidenceIds?: number[];
+                    reference: string;
+                    settlement?: {
+                        /** Format: date-time */
+                        asOf: string;
+                        availableCreditVnd?: number;
+                        capped: boolean;
+                        collectedVnd: number;
+                        creditAppliedVnd?: number;
+                        days: number;
+                        interestOutstandingVnd?: number;
+                        interestVnd: number;
+                        principalOutstandingVnd?: number;
+                        remainingVnd: number;
+                        surplusCreditVnd?: number;
+                    };
+                } | null;
+                dispute?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    reason: string;
+                };
+                disputed?: boolean;
+                documents?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    evidenceIds?: number[];
+                    reference: string;
+                    settlement?: {
+                        /** Format: date-time */
+                        asOf: string;
+                        availableCreditVnd?: number;
+                        capped: boolean;
+                        collectedVnd: number;
+                        creditAppliedVnd?: number;
+                        days: number;
+                        interestOutstandingVnd?: number;
+                        interestVnd: number;
+                        principalOutstandingVnd?: number;
+                        remainingVnd: number;
+                        surplusCreditVnd?: number;
+                    };
+                };
+                financeApproval?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    evidenceIds?: number[];
+                    reference: string;
+                    settlement?: {
+                        /** Format: date-time */
+                        asOf: string;
+                        availableCreditVnd?: number;
+                        capped: boolean;
+                        collectedVnd: number;
+                        creditAppliedVnd?: number;
+                        days: number;
+                        interestOutstandingVnd?: number;
+                        interestVnd: number;
+                        principalOutstandingVnd?: number;
+                        remainingVnd: number;
+                        surplusCreditVnd?: number;
+                    };
+                } | null;
+                identityVerified?: boolean;
+                notice?: {
+                    by: number;
+                    /** Format: date-time */
+                    dueAt?: string;
+                    /** Format: date-time */
+                    eligibleAt: string;
+                    evidenceIds?: number[];
+                    reference: string;
+                    /** Format: date-time */
+                    servedAt: string;
+                };
+                ownershipVerified?: boolean;
+                resolution?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    evidenceIds?: number[];
+                    reference: string;
+                    settlement?: {
+                        /** Format: date-time */
+                        asOf: string;
+                        availableCreditVnd?: number;
+                        capped: boolean;
+                        collectedVnd: number;
+                        creditAppliedVnd?: number;
+                        days: number;
+                        interestOutstandingVnd?: number;
+                        interestVnd: number;
+                        principalOutstandingVnd?: number;
+                        remainingVnd: number;
+                        surplusCreditVnd?: number;
+                    };
+                };
+                titleTransfer?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    evidenceIds?: number[];
+                    reference: string;
+                    settlement?: {
+                        /** Format: date-time */
+                        asOf: string;
+                        availableCreditVnd?: number;
+                        capped: boolean;
+                        collectedVnd: number;
+                        creditAppliedVnd?: number;
+                        days: number;
+                        interestOutstandingVnd?: number;
+                        interestVnd: number;
+                        principalOutstandingVnd?: number;
+                        remainingVnd: number;
+                        surplusCreditVnd?: number;
+                    };
+                } | null;
+            };
+            /** Format: date-time */
+            handbackAt: string | null;
+            id: number;
+            isOverdue: boolean;
+            /** Format: date-time */
+            paidAt: string | null;
+            payments: {
+                actorUserId: number;
+                amountVnd: number;
+                /** Format: date-time */
+                createdAt: string;
+                creditAppliedVnd: number;
+                extensionRequestId: string | null;
+                externalReference: string;
+                id: number;
+                interestVnd: number;
+                /** @enum {string} */
+                kind: "disbursement" | "redemption" | "extension_credit" | "credit_refund";
+                pawnContractId: number;
+                principalVnd: number;
+                reason: string;
+            }[];
+            productId: number | null;
+            redeemTransfer: {
+                account: {
+                    accountHolder: string;
+                    accountNumber: string;
+                    bankName: string;
+                } | null;
+                amountVnd: number;
+                memo: string;
+            } | null;
+            /** @enum {string} */
+            referenceCondition: "new" | "preowned";
+            referenceProductId: number | null;
+            refunds: {
+                amountVnd: number;
+                /** Format: date-time */
+                createdAt: string;
+                id: number;
+                /** @enum {string} */
+                status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+            }[];
+            simulation: {
+                days: number;
+                interestVnd: number;
+                owedVnd: number;
+                principalVnd: number;
+                rateDailyBasisPoints: number;
+            } | null;
+            /** @enum {string} */
+            status: "submitted" | "quoted" | "accepted" | "contract_confirmed" | "in_custody" | "active" | "DUE_GRACE" | "OVERDUE_REVIEW" | "repaid" | "returned" | "cancelled" | "disposed";
+            terms: {
+                appraisalVnd: number;
+                conditionCase?: {
+                    /** Format: date-time */
+                    approvedAt: string | null;
+                    /** Format: date-time */
+                    capturedAt: string;
+                    conditionNodeIds: number[];
+                    /** @enum {string} */
+                    itemTypeKey: "new" | "preowned";
+                    labels: string[];
+                    modelFamilyId: number | null;
+                    otherCondition: string;
+                    productId: number | null;
+                    salePriceVnd: number | null;
+                } | null;
+                contractText: string;
+                disposalAfterGrace: boolean;
+                policy: {
+                    /** @enum {string} */
+                    approvalType?: "owner_operational" | "owner_rate_0_3";
+                    /** @enum {string} */
+                    calculation?: "compound_0_3_v2";
+                    /** @enum {string} */
+                    cashFlowClock?: "elapsed_24h_periods";
+                    /** @enum {number} */
+                    dailyRateBasisPoints: 0 | 3 | 30;
+                    /** @enum {string} */
+                    dayCount: "started_days" | "completed_days";
+                    graceDays: number;
+                    /** @enum {string} */
+                    interestStopEvent: "verified_repayment" | "asset_handback";
+                    legalApprovedBy?: number;
+                    /** @enum {string} */
+                    legalMode?: "simulation" | "approved";
+                    legalReference?: string;
+                    /** @enum {string} */
+                    rounding: "ceil" | "floor" | "nearest";
+                };
+                policyVersion: number;
+                principalVnd: number;
+                termDays: number;
+            } | null;
+            userId: number;
+            version: number;
+            webQuote: {
+                amountVnd: number | null;
+                /** @enum {boolean} */
+                legalReviewRequired: true;
+                /** @enum {string|null} */
+                manualReview: "no_reference_price" | "reference_not_approved" | null;
+                referencePriceVnd: number | null;
+                ruleVersion: string;
+            } | null;
+        };
+        PawnDisposalStatement: {
+            accrualAcknowledged?: boolean;
+            agreementText: string;
+            /** Format: date-time */
+            asOf: string;
+            costs: {
+                amountVnd: number;
+                description: string;
+                evidenceId: number;
+                evidenceSha256: string;
+            }[];
+            interestAppliedVnd: number;
+            interestVnd: number;
+            netProceedsVnd: number;
+            orderId: number;
+            orderItemId: number;
+            payoutAccount: {
+                accountNumber: string;
+                bankName: string;
+                holderName: string;
+            } | null;
+            prepaymentId?: number | null;
+            previousProceedsVnd: number;
+            principalAppliedVnd: number;
+            receiptId: number | null;
+            receiptReference: string;
+            refundIds: number[];
+            remainingVnd: number;
+            /** @enum {string} */
+            rule: "documented_costs_principal_interest_surplus_v1";
+            signatureEvidenceIds: number[];
+            /** @enum {string} */
+            status: "offered" | "accepted";
+            surplusVnd: number;
+        };
+        PawnForAdmin: {
+            asset: {
+                accessories: string;
+                /** @enum {string} */
+                assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                boxCondition: string;
+                defects: string;
+                modelCode: string;
+                name: string;
+                repairHistory: string;
+                version: string;
+            };
+            balance: {
+                /** Format: date-time */
+                asOf: string;
+                availableCreditVnd?: number;
+                capped: boolean;
+                collectedVnd: number;
+                creditAppliedVnd?: number;
+                days: number;
+                interestOutstandingVnd?: number;
+                interestVnd: number;
+                principalOutstandingVnd?: number;
+                remainingVnd: number;
+                surplusCreditVnd?: number;
+            };
+            code: string;
+            conditionCase: {
+                /** Format: date-time */
+                approvedAt: string | null;
+                /** Format: date-time */
+                capturedAt: string;
+                conditionNodeIds: number[];
+                /** @enum {string} */
+                itemTypeKey: "new" | "preowned";
+                labels: string[];
+                modelFamilyId: number | null;
+                otherCondition: string;
+                productId: number | null;
+                salePriceVnd: number | null;
+            } | null;
+            conditionCaseReviewNote: string | null;
+            /** @enum {string|null} */
+            conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
+            contractEvidenceIds: number[];
+            contractReference: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            custodyAt: string | null;
+            custodyReference: string | null;
+            customer: {
+                email: string;
+                id: number;
+                name: string;
+                phone: string | null;
+            } | null;
+            /** Format: date-time */
+            disbursedAt: string | null;
+            disposal: {
+                costsVnd: number;
+                entries: {
+                    amountVnd: number;
+                    costsVnd: number;
+                    /** Format: date-time */
+                    createdAt: string;
+                    externalReference: string | null;
+                    id: number;
+                    /** @enum {string} */
+                    kind: "sale" | "sale_revision" | "repayment" | "surplus";
+                    orderItemId: number | null;
+                    pawnContractId: number;
+                    statement: components["schemas"]["PawnDisposalStatement"] | null;
+                }[];
+                evidence: {
+                    /** Format: date-time */
+                    createdAt: string;
+                    id: number;
+                    mimeType: string;
+                    originalName: string;
+                    /** @enum {string} */
+                    purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
+                    sha256: string;
+                    sizeBytes: number;
+                }[];
+                interestAppliedVnd: number;
+                interestVnd: number;
+                principalAppliedVnd: number;
+                proceedsVnd: number;
+                reconciliationRequired: boolean;
+                remainingVnd: number;
+                repaymentsVnd: number;
+                sales: {
+                    netProceedsVnd: number;
+                    orderId: number;
+                    orderItemId: number;
+                    prepaymentId?: number | null;
+                    receiptId: number | null;
+                    receiptReference: string;
+                    recorded: boolean;
+                    refundIds: number[];
+                }[];
+                surplusPaidVnd: number;
+                surplusVnd: number;
+            } | null;
+            /** Format: date-time */
+            disposalSettledAt: string | null;
+            disposalStatement: components["schemas"]["PawnDisposalStatement"] | null;
+            /** Format: date-time */
+            disposedAt: string | null;
+            /** Format: date-time */
+            dueAt: string | null;
+            events: {
+                action: string;
+                actorUserId: number | null;
+                /** Format: date-time */
+                createdAt: string;
+                details: {
+                    [key: string]: unknown;
+                };
+                id: number;
+                requestId: number;
+            }[];
+            evidence: {
+                /** Format: date-time */
+                createdAt: string;
+                id: number;
+                mimeType: string;
+                originalName: string;
+                /** @enum {string} */
+                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
+                sha256: string;
+                sizeBytes: number;
+            }[];
+            extensionRequest: {
+                ceilingVnd?: number;
+                creditDueVnd?: number;
+                creditReceivedVnd: number;
+                eligible?: boolean;
+                id?: string;
+                /** Format: date-time */
+                oldDueAt?: string;
+                principalOutstandingVnd?: number;
+                projectedDebtVnd?: number;
+                projectedInterestVnd?: number;
+                /** Format: date-time */
+                proposedDueAt: string;
+                reason: string;
+            } | null;
+            governance: {
+                complianceApproval?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    evidenceIds?: number[];
+                    reference: string;
+                    settlement?: {
+                        /** Format: date-time */
+                        asOf: string;
+                        availableCreditVnd?: number;
+                        capped: boolean;
+                        collectedVnd: number;
+                        creditAppliedVnd?: number;
+                        days: number;
+                        interestOutstandingVnd?: number;
+                        interestVnd: number;
+                        principalOutstandingVnd?: number;
+                        remainingVnd: number;
+                        surplusCreditVnd?: number;
+                    };
+                } | null;
+                dispute?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    reason: string;
+                };
+                disputed?: boolean;
+                documents?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    evidenceIds?: number[];
+                    reference: string;
+                    settlement?: {
+                        /** Format: date-time */
+                        asOf: string;
+                        availableCreditVnd?: number;
+                        capped: boolean;
+                        collectedVnd: number;
+                        creditAppliedVnd?: number;
+                        days: number;
+                        interestOutstandingVnd?: number;
+                        interestVnd: number;
+                        principalOutstandingVnd?: number;
+                        remainingVnd: number;
+                        surplusCreditVnd?: number;
+                    };
+                };
+                financeApproval?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    evidenceIds?: number[];
+                    reference: string;
+                    settlement?: {
+                        /** Format: date-time */
+                        asOf: string;
+                        availableCreditVnd?: number;
+                        capped: boolean;
+                        collectedVnd: number;
+                        creditAppliedVnd?: number;
+                        days: number;
+                        interestOutstandingVnd?: number;
+                        interestVnd: number;
+                        principalOutstandingVnd?: number;
+                        remainingVnd: number;
+                        surplusCreditVnd?: number;
+                    };
+                } | null;
+                identityVerified?: boolean;
+                notice?: {
+                    by: number;
+                    /** Format: date-time */
+                    dueAt?: string;
+                    /** Format: date-time */
+                    eligibleAt: string;
+                    evidenceIds?: number[];
+                    reference: string;
+                    /** Format: date-time */
+                    servedAt: string;
+                };
+                ownershipVerified?: boolean;
+                resolution?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    evidenceIds?: number[];
+                    reference: string;
+                    settlement?: {
+                        /** Format: date-time */
+                        asOf: string;
+                        availableCreditVnd?: number;
+                        capped: boolean;
+                        collectedVnd: number;
+                        creditAppliedVnd?: number;
+                        days: number;
+                        interestOutstandingVnd?: number;
+                        interestVnd: number;
+                        principalOutstandingVnd?: number;
+                        remainingVnd: number;
+                        surplusCreditVnd?: number;
+                    };
+                };
+                titleTransfer?: {
+                    /** Format: date-time */
+                    at: string;
+                    by: number;
+                    evidenceIds?: number[];
+                    reference: string;
+                    settlement?: {
+                        /** Format: date-time */
+                        asOf: string;
+                        availableCreditVnd?: number;
+                        capped: boolean;
+                        collectedVnd: number;
+                        creditAppliedVnd?: number;
+                        days: number;
+                        interestOutstandingVnd?: number;
+                        interestVnd: number;
+                        principalOutstandingVnd?: number;
+                        remainingVnd: number;
+                        surplusCreditVnd?: number;
+                    };
+                } | null;
+            };
+            /** Format: date-time */
+            handbackAt: string | null;
+            id: number;
+            isOverdue: boolean;
+            /** Format: date-time */
+            paidAt: string | null;
+            payments: {
+                actorUserId: number;
+                amountVnd: number;
+                /** Format: date-time */
+                createdAt: string;
+                creditAppliedVnd: number;
+                extensionRequestId: string | null;
+                externalReference: string;
+                id: number;
+                interestVnd: number;
+                /** @enum {string} */
+                kind: "disbursement" | "redemption" | "extension_credit" | "credit_refund";
+                pawnContractId: number;
+                principalVnd: number;
+                reason: string;
+            }[];
+            productId: number | null;
+            redeemTransfer: {
+                account: {
+                    accountHolder: string;
+                    accountNumber: string;
+                    bankName: string;
+                } | null;
+                amountVnd: number;
+                memo: string;
+            } | null;
+            /** @enum {string} */
+            referenceCondition: "new" | "preowned";
+            referenceProductId: number | null;
+            refunds: {
+                amountVnd: number;
+                /** Format: date-time */
+                createdAt: string;
+                id: number;
+                /** @enum {string} */
+                status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+            }[];
+            simulation: {
+                days: number;
+                interestVnd: number;
+                owedVnd: number;
+                principalVnd: number;
+                rateDailyBasisPoints: number;
+            } | null;
+            /** @enum {string} */
+            status: "submitted" | "quoted" | "accepted" | "contract_confirmed" | "in_custody" | "active" | "DUE_GRACE" | "OVERDUE_REVIEW" | "repaid" | "returned" | "cancelled" | "disposed";
+            terms: {
+                appraisalVnd: number;
+                conditionCase?: {
+                    /** Format: date-time */
+                    approvedAt: string | null;
+                    /** Format: date-time */
+                    capturedAt: string;
+                    conditionNodeIds: number[];
+                    /** @enum {string} */
+                    itemTypeKey: "new" | "preowned";
+                    labels: string[];
+                    modelFamilyId: number | null;
+                    otherCondition: string;
+                    productId: number | null;
+                    salePriceVnd: number | null;
+                } | null;
+                contractText: string;
+                disposalAfterGrace: boolean;
+                policy: {
+                    /** @enum {string} */
+                    approvalType?: "owner_operational" | "owner_rate_0_3";
+                    /** @enum {string} */
+                    calculation?: "compound_0_3_v2";
+                    /** @enum {string} */
+                    cashFlowClock?: "elapsed_24h_periods";
+                    /** @enum {number} */
+                    dailyRateBasisPoints: 0 | 3 | 30;
+                    /** @enum {string} */
+                    dayCount: "started_days" | "completed_days";
+                    graceDays: number;
+                    /** @enum {string} */
+                    interestStopEvent: "verified_repayment" | "asset_handback";
+                    legalApprovedBy?: number;
+                    /** @enum {string} */
+                    legalMode?: "simulation" | "approved";
+                    legalReference?: string;
+                    /** @enum {string} */
+                    rounding: "ceil" | "floor" | "nearest";
+                };
+                policyVersion: number;
+                principalVnd: number;
+                termDays: number;
+            } | null;
+            userId: number;
+            version: number;
+            webQuote: {
+                amountVnd: number | null;
+                /** @enum {boolean} */
+                legalReviewRequired: true;
+                /** @enum {string|null} */
+                manualReview: "no_reference_price" | "reference_not_approved" | null;
+                referencePriceVnd: number | null;
+                ruleVersion: string;
+            } | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -1310,213 +2488,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        code: string;
-                        comparison: {
-                            declaredIssueCount: number;
-                            deductionDifferenceVnd: number;
-                            finalDeductionVnd: number;
-                            initialDeductionVnd: number;
-                            inspectedIssueCount: number;
-                            newIssueCount: number;
-                            resolvedIssueCount: number;
-                        } | null;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        customer: {
-                            email: string;
-                            id: number;
-                            name: string;
-                            phone: string | null;
-                        } | null;
-                        declaredIssues: {
-                            description: string;
-                            quantity: number;
-                            /** @enum {string} */
-                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
-                        }[];
-                        differenceTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        estimate: {
-                            baseDeductionVnd: number | null;
-                            deductionPerIssueVnd: number;
-                            estimateVnd: number | null;
-                            issueCount: number;
-                            issueDeductionVnd: number;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | "price_too_low" | "issues_declared" | "above_tier_table" | "zero_estimate" | "serious_damage" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        evidenceRequest: string | null;
-                        finalOffer: {
-                            amountVnd: number;
-                            /** @enum {string} */
-                            basis?: "formula" | "manual";
-                            details: string;
-                        } | null;
-                        id: number;
-                        inboundReference: string | null;
-                        inspectedIssues: {
-                            description: string;
-                            quantity: number;
-                            /** @enum {string} */
-                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
-                        }[] | null;
-                        inspection: string | null;
-                        inspectionEvidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        listing: {
-                            id: number;
-                            isArchived: boolean;
-                            sku: string;
-                            stock: number;
-                        } | null;
-                        /** Format: date-time */
-                        ownershipTransferredAt: string | null;
-                        payout: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            buybackRequestId: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** @enum {string} */
-                            direction: "shop_pays" | "customer_pays";
-                            externalReference: string;
-                            id: number;
-                            reason: string;
-                        } | null;
-                        policyVersion: number | null;
-                        preliminaryOffer: {
-                            amountVnd: number;
-                            /** @enum {string} */
-                            basis?: "formula" | "manual";
-                            details: string;
-                        } | null;
-                        productId: number | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProduct: {
-                            id: number;
-                            name: string;
-                            priceVnd: number;
-                            sku: string;
-                        } | null;
-                        referenceProductId: number | null;
-                        returnTerms: {
-                            accepted: boolean;
-                            details: string;
-                            tracking: string | null;
-                        } | null;
-                        review: {
-                            buybackRequestId: number;
-                            checks: {
-                                [key: string]: boolean;
-                            };
-                            failed: ("QC01" | "QC02" | "QC03" | "QC04" | "QC05" | "QC06" | "QC07" | "QC08" | "QC09" | "QC10" | "QC11" | "QC12" | "QC13" | "QC14" | "QC15" | "QC16")[];
-                            id: number;
-                            /** Format: date-time */
-                            invalidatedAt: string | null;
-                            invalidatedReason: string | null;
-                            listingDigest: string;
-                            notes: string;
-                            productId: number;
-                            /** @enum {string} */
-                            result: "passed" | "failed";
-                            /** Format: date-time */
-                            reviewedAt: string;
-                            reviewerUserId: number;
-                        } | null;
-                        reviewRequest: string | null;
-                        /** @enum {string} */
-                        status: "submitted" | "need_more_evidence" | "quoted" | "awaiting_item" | "inspecting" | "awaiting_acceptance" | "reinspection_requested" | "awaiting_payout" | "completed" | "returning" | "cancelled";
-                        tradeProduct: {
-                            id: number;
-                            name: string;
-                            priceVnd: number;
-                            sku: string;
-                            stock: number;
-                        } | null;
-                        tradeProductId: number | null;
-                        tradeQuote: {
-                            buybackVnd: number | null;
-                            differenceVnd: number | null;
-                            itemPriceVnd: number;
-                            productId: number;
-                            refundApprovedByUserId: number | null;
-                            revision: number;
-                            /** @enum {string} */
-                            status: "incomplete" | "ready" | "accepted" | "settled";
-                        } | null;
-                        userId: number;
-                        version: number;
-                    };
+                    "application/json": components["schemas"]["BuybackForAdmin"];
                 };
             };
             /** @description Any error. */
@@ -1599,213 +2571,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        code: string;
-                        comparison: {
-                            declaredIssueCount: number;
-                            deductionDifferenceVnd: number;
-                            finalDeductionVnd: number;
-                            initialDeductionVnd: number;
-                            inspectedIssueCount: number;
-                            newIssueCount: number;
-                            resolvedIssueCount: number;
-                        } | null;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        customer: {
-                            email: string;
-                            id: number;
-                            name: string;
-                            phone: string | null;
-                        } | null;
-                        declaredIssues: {
-                            description: string;
-                            quantity: number;
-                            /** @enum {string} */
-                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
-                        }[];
-                        differenceTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        estimate: {
-                            baseDeductionVnd: number | null;
-                            deductionPerIssueVnd: number;
-                            estimateVnd: number | null;
-                            issueCount: number;
-                            issueDeductionVnd: number;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | "price_too_low" | "issues_declared" | "above_tier_table" | "zero_estimate" | "serious_damage" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        evidenceRequest: string | null;
-                        finalOffer: {
-                            amountVnd: number;
-                            /** @enum {string} */
-                            basis?: "formula" | "manual";
-                            details: string;
-                        } | null;
-                        id: number;
-                        inboundReference: string | null;
-                        inspectedIssues: {
-                            description: string;
-                            quantity: number;
-                            /** @enum {string} */
-                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
-                        }[] | null;
-                        inspection: string | null;
-                        inspectionEvidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        listing: {
-                            id: number;
-                            isArchived: boolean;
-                            sku: string;
-                            stock: number;
-                        } | null;
-                        /** Format: date-time */
-                        ownershipTransferredAt: string | null;
-                        payout: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            buybackRequestId: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** @enum {string} */
-                            direction: "shop_pays" | "customer_pays";
-                            externalReference: string;
-                            id: number;
-                            reason: string;
-                        } | null;
-                        policyVersion: number | null;
-                        preliminaryOffer: {
-                            amountVnd: number;
-                            /** @enum {string} */
-                            basis?: "formula" | "manual";
-                            details: string;
-                        } | null;
-                        productId: number | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProduct: {
-                            id: number;
-                            name: string;
-                            priceVnd: number;
-                            sku: string;
-                        } | null;
-                        referenceProductId: number | null;
-                        returnTerms: {
-                            accepted: boolean;
-                            details: string;
-                            tracking: string | null;
-                        } | null;
-                        review: {
-                            buybackRequestId: number;
-                            checks: {
-                                [key: string]: boolean;
-                            };
-                            failed: ("QC01" | "QC02" | "QC03" | "QC04" | "QC05" | "QC06" | "QC07" | "QC08" | "QC09" | "QC10" | "QC11" | "QC12" | "QC13" | "QC14" | "QC15" | "QC16")[];
-                            id: number;
-                            /** Format: date-time */
-                            invalidatedAt: string | null;
-                            invalidatedReason: string | null;
-                            listingDigest: string;
-                            notes: string;
-                            productId: number;
-                            /** @enum {string} */
-                            result: "passed" | "failed";
-                            /** Format: date-time */
-                            reviewedAt: string;
-                            reviewerUserId: number;
-                        } | null;
-                        reviewRequest: string | null;
-                        /** @enum {string} */
-                        status: "submitted" | "need_more_evidence" | "quoted" | "awaiting_item" | "inspecting" | "awaiting_acceptance" | "reinspection_requested" | "awaiting_payout" | "completed" | "returning" | "cancelled";
-                        tradeProduct: {
-                            id: number;
-                            name: string;
-                            priceVnd: number;
-                            sku: string;
-                            stock: number;
-                        } | null;
-                        tradeProductId: number | null;
-                        tradeQuote: {
-                            buybackVnd: number | null;
-                            differenceVnd: number | null;
-                            itemPriceVnd: number;
-                            productId: number;
-                            refundApprovedByUserId: number | null;
-                            revision: number;
-                            /** @enum {string} */
-                            status: "incomplete" | "ready" | "accepted" | "settled";
-                        } | null;
-                        userId: number;
-                        version: number;
-                    };
+                    "application/json": components["schemas"]["BuybackForAdmin"];
                 };
             };
             /** @description Any error. */
@@ -1855,213 +2621,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        code: string;
-                        comparison: {
-                            declaredIssueCount: number;
-                            deductionDifferenceVnd: number;
-                            finalDeductionVnd: number;
-                            initialDeductionVnd: number;
-                            inspectedIssueCount: number;
-                            newIssueCount: number;
-                            resolvedIssueCount: number;
-                        } | null;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        customer: {
-                            email: string;
-                            id: number;
-                            name: string;
-                            phone: string | null;
-                        } | null;
-                        declaredIssues: {
-                            description: string;
-                            quantity: number;
-                            /** @enum {string} */
-                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
-                        }[];
-                        differenceTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        estimate: {
-                            baseDeductionVnd: number | null;
-                            deductionPerIssueVnd: number;
-                            estimateVnd: number | null;
-                            issueCount: number;
-                            issueDeductionVnd: number;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | "price_too_low" | "issues_declared" | "above_tier_table" | "zero_estimate" | "serious_damage" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        evidenceRequest: string | null;
-                        finalOffer: {
-                            amountVnd: number;
-                            /** @enum {string} */
-                            basis?: "formula" | "manual";
-                            details: string;
-                        } | null;
-                        id: number;
-                        inboundReference: string | null;
-                        inspectedIssues: {
-                            description: string;
-                            quantity: number;
-                            /** @enum {string} */
-                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
-                        }[] | null;
-                        inspection: string | null;
-                        inspectionEvidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        listing: {
-                            id: number;
-                            isArchived: boolean;
-                            sku: string;
-                            stock: number;
-                        } | null;
-                        /** Format: date-time */
-                        ownershipTransferredAt: string | null;
-                        payout: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            buybackRequestId: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** @enum {string} */
-                            direction: "shop_pays" | "customer_pays";
-                            externalReference: string;
-                            id: number;
-                            reason: string;
-                        } | null;
-                        policyVersion: number | null;
-                        preliminaryOffer: {
-                            amountVnd: number;
-                            /** @enum {string} */
-                            basis?: "formula" | "manual";
-                            details: string;
-                        } | null;
-                        productId: number | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProduct: {
-                            id: number;
-                            name: string;
-                            priceVnd: number;
-                            sku: string;
-                        } | null;
-                        referenceProductId: number | null;
-                        returnTerms: {
-                            accepted: boolean;
-                            details: string;
-                            tracking: string | null;
-                        } | null;
-                        review: {
-                            buybackRequestId: number;
-                            checks: {
-                                [key: string]: boolean;
-                            };
-                            failed: ("QC01" | "QC02" | "QC03" | "QC04" | "QC05" | "QC06" | "QC07" | "QC08" | "QC09" | "QC10" | "QC11" | "QC12" | "QC13" | "QC14" | "QC15" | "QC16")[];
-                            id: number;
-                            /** Format: date-time */
-                            invalidatedAt: string | null;
-                            invalidatedReason: string | null;
-                            listingDigest: string;
-                            notes: string;
-                            productId: number;
-                            /** @enum {string} */
-                            result: "passed" | "failed";
-                            /** Format: date-time */
-                            reviewedAt: string;
-                            reviewerUserId: number;
-                        } | null;
-                        reviewRequest: string | null;
-                        /** @enum {string} */
-                        status: "submitted" | "need_more_evidence" | "quoted" | "awaiting_item" | "inspecting" | "awaiting_acceptance" | "reinspection_requested" | "awaiting_payout" | "completed" | "returning" | "cancelled";
-                        tradeProduct: {
-                            id: number;
-                            name: string;
-                            priceVnd: number;
-                            sku: string;
-                            stock: number;
-                        } | null;
-                        tradeProductId: number | null;
-                        tradeQuote: {
-                            buybackVnd: number | null;
-                            differenceVnd: number | null;
-                            itemPriceVnd: number;
-                            productId: number;
-                            refundApprovedByUserId: number | null;
-                            revision: number;
-                            /** @enum {string} */
-                            status: "incomplete" | "ready" | "accepted" | "settled";
-                        } | null;
-                        userId: number;
-                        version: number;
-                    };
+                    "application/json": components["schemas"]["BuybackForAdmin"];
                 };
             };
             /** @description Any error. */
@@ -2101,213 +2661,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        code: string;
-                        comparison: {
-                            declaredIssueCount: number;
-                            deductionDifferenceVnd: number;
-                            finalDeductionVnd: number;
-                            initialDeductionVnd: number;
-                            inspectedIssueCount: number;
-                            newIssueCount: number;
-                            resolvedIssueCount: number;
-                        } | null;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        customer: {
-                            email: string;
-                            id: number;
-                            name: string;
-                            phone: string | null;
-                        } | null;
-                        declaredIssues: {
-                            description: string;
-                            quantity: number;
-                            /** @enum {string} */
-                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
-                        }[];
-                        differenceTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        estimate: {
-                            baseDeductionVnd: number | null;
-                            deductionPerIssueVnd: number;
-                            estimateVnd: number | null;
-                            issueCount: number;
-                            issueDeductionVnd: number;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | "price_too_low" | "issues_declared" | "above_tier_table" | "zero_estimate" | "serious_damage" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        evidenceRequest: string | null;
-                        finalOffer: {
-                            amountVnd: number;
-                            /** @enum {string} */
-                            basis?: "formula" | "manual";
-                            details: string;
-                        } | null;
-                        id: number;
-                        inboundReference: string | null;
-                        inspectedIssues: {
-                            description: string;
-                            quantity: number;
-                            /** @enum {string} */
-                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
-                        }[] | null;
-                        inspection: string | null;
-                        inspectionEvidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        listing: {
-                            id: number;
-                            isArchived: boolean;
-                            sku: string;
-                            stock: number;
-                        } | null;
-                        /** Format: date-time */
-                        ownershipTransferredAt: string | null;
-                        payout: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            buybackRequestId: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** @enum {string} */
-                            direction: "shop_pays" | "customer_pays";
-                            externalReference: string;
-                            id: number;
-                            reason: string;
-                        } | null;
-                        policyVersion: number | null;
-                        preliminaryOffer: {
-                            amountVnd: number;
-                            /** @enum {string} */
-                            basis?: "formula" | "manual";
-                            details: string;
-                        } | null;
-                        productId: number | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProduct: {
-                            id: number;
-                            name: string;
-                            priceVnd: number;
-                            sku: string;
-                        } | null;
-                        referenceProductId: number | null;
-                        returnTerms: {
-                            accepted: boolean;
-                            details: string;
-                            tracking: string | null;
-                        } | null;
-                        review: {
-                            buybackRequestId: number;
-                            checks: {
-                                [key: string]: boolean;
-                            };
-                            failed: ("QC01" | "QC02" | "QC03" | "QC04" | "QC05" | "QC06" | "QC07" | "QC08" | "QC09" | "QC10" | "QC11" | "QC12" | "QC13" | "QC14" | "QC15" | "QC16")[];
-                            id: number;
-                            /** Format: date-time */
-                            invalidatedAt: string | null;
-                            invalidatedReason: string | null;
-                            listingDigest: string;
-                            notes: string;
-                            productId: number;
-                            /** @enum {string} */
-                            result: "passed" | "failed";
-                            /** Format: date-time */
-                            reviewedAt: string;
-                            reviewerUserId: number;
-                        } | null;
-                        reviewRequest: string | null;
-                        /** @enum {string} */
-                        status: "submitted" | "need_more_evidence" | "quoted" | "awaiting_item" | "inspecting" | "awaiting_acceptance" | "reinspection_requested" | "awaiting_payout" | "completed" | "returning" | "cancelled";
-                        tradeProduct: {
-                            id: number;
-                            name: string;
-                            priceVnd: number;
-                            sku: string;
-                            stock: number;
-                        } | null;
-                        tradeProductId: number | null;
-                        tradeQuote: {
-                            buybackVnd: number | null;
-                            differenceVnd: number | null;
-                            itemPriceVnd: number;
-                            productId: number;
-                            refundApprovedByUserId: number | null;
-                            revision: number;
-                            /** @enum {string} */
-                            status: "incomplete" | "ready" | "accepted" | "settled";
-                        } | null;
-                        userId: number;
-                        version: number;
-                    };
+                    "application/json": components["schemas"]["BuybackForAdmin"];
                 };
             };
             /** @description Any error. */
@@ -2348,213 +2702,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        code: string;
-                        comparison: {
-                            declaredIssueCount: number;
-                            deductionDifferenceVnd: number;
-                            finalDeductionVnd: number;
-                            initialDeductionVnd: number;
-                            inspectedIssueCount: number;
-                            newIssueCount: number;
-                            resolvedIssueCount: number;
-                        } | null;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        customer: {
-                            email: string;
-                            id: number;
-                            name: string;
-                            phone: string | null;
-                        } | null;
-                        declaredIssues: {
-                            description: string;
-                            quantity: number;
-                            /** @enum {string} */
-                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
-                        }[];
-                        differenceTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        estimate: {
-                            baseDeductionVnd: number | null;
-                            deductionPerIssueVnd: number;
-                            estimateVnd: number | null;
-                            issueCount: number;
-                            issueDeductionVnd: number;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | "price_too_low" | "issues_declared" | "above_tier_table" | "zero_estimate" | "serious_damage" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        evidenceRequest: string | null;
-                        finalOffer: {
-                            amountVnd: number;
-                            /** @enum {string} */
-                            basis?: "formula" | "manual";
-                            details: string;
-                        } | null;
-                        id: number;
-                        inboundReference: string | null;
-                        inspectedIssues: {
-                            description: string;
-                            quantity: number;
-                            /** @enum {string} */
-                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
-                        }[] | null;
-                        inspection: string | null;
-                        inspectionEvidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        listing: {
-                            id: number;
-                            isArchived: boolean;
-                            sku: string;
-                            stock: number;
-                        } | null;
-                        /** Format: date-time */
-                        ownershipTransferredAt: string | null;
-                        payout: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            buybackRequestId: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** @enum {string} */
-                            direction: "shop_pays" | "customer_pays";
-                            externalReference: string;
-                            id: number;
-                            reason: string;
-                        } | null;
-                        policyVersion: number | null;
-                        preliminaryOffer: {
-                            amountVnd: number;
-                            /** @enum {string} */
-                            basis?: "formula" | "manual";
-                            details: string;
-                        } | null;
-                        productId: number | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProduct: {
-                            id: number;
-                            name: string;
-                            priceVnd: number;
-                            sku: string;
-                        } | null;
-                        referenceProductId: number | null;
-                        returnTerms: {
-                            accepted: boolean;
-                            details: string;
-                            tracking: string | null;
-                        } | null;
-                        review: {
-                            buybackRequestId: number;
-                            checks: {
-                                [key: string]: boolean;
-                            };
-                            failed: ("QC01" | "QC02" | "QC03" | "QC04" | "QC05" | "QC06" | "QC07" | "QC08" | "QC09" | "QC10" | "QC11" | "QC12" | "QC13" | "QC14" | "QC15" | "QC16")[];
-                            id: number;
-                            /** Format: date-time */
-                            invalidatedAt: string | null;
-                            invalidatedReason: string | null;
-                            listingDigest: string;
-                            notes: string;
-                            productId: number;
-                            /** @enum {string} */
-                            result: "passed" | "failed";
-                            /** Format: date-time */
-                            reviewedAt: string;
-                            reviewerUserId: number;
-                        } | null;
-                        reviewRequest: string | null;
-                        /** @enum {string} */
-                        status: "submitted" | "need_more_evidence" | "quoted" | "awaiting_item" | "inspecting" | "awaiting_acceptance" | "reinspection_requested" | "awaiting_payout" | "completed" | "returning" | "cancelled";
-                        tradeProduct: {
-                            id: number;
-                            name: string;
-                            priceVnd: number;
-                            sku: string;
-                            stock: number;
-                        } | null;
-                        tradeProductId: number | null;
-                        tradeQuote: {
-                            buybackVnd: number | null;
-                            differenceVnd: number | null;
-                            itemPriceVnd: number;
-                            productId: number;
-                            refundApprovedByUserId: number | null;
-                            revision: number;
-                            /** @enum {string} */
-                            status: "incomplete" | "ready" | "accepted" | "settled";
-                        } | null;
-                        userId: number;
-                        version: number;
-                    };
+                    "application/json": components["schemas"]["BuybackForAdmin"];
                 };
             };
             /** @description Any error. */
@@ -2590,213 +2738,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        code: string;
-                        comparison: {
-                            declaredIssueCount: number;
-                            deductionDifferenceVnd: number;
-                            finalDeductionVnd: number;
-                            initialDeductionVnd: number;
-                            inspectedIssueCount: number;
-                            newIssueCount: number;
-                            resolvedIssueCount: number;
-                        } | null;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        customer: {
-                            email: string;
-                            id: number;
-                            name: string;
-                            phone: string | null;
-                        } | null;
-                        declaredIssues: {
-                            description: string;
-                            quantity: number;
-                            /** @enum {string} */
-                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
-                        }[];
-                        differenceTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        estimate: {
-                            baseDeductionVnd: number | null;
-                            deductionPerIssueVnd: number;
-                            estimateVnd: number | null;
-                            issueCount: number;
-                            issueDeductionVnd: number;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | "price_too_low" | "issues_declared" | "above_tier_table" | "zero_estimate" | "serious_damage" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        evidenceRequest: string | null;
-                        finalOffer: {
-                            amountVnd: number;
-                            /** @enum {string} */
-                            basis?: "formula" | "manual";
-                            details: string;
-                        } | null;
-                        id: number;
-                        inboundReference: string | null;
-                        inspectedIssues: {
-                            description: string;
-                            quantity: number;
-                            /** @enum {string} */
-                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
-                        }[] | null;
-                        inspection: string | null;
-                        inspectionEvidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        listing: {
-                            id: number;
-                            isArchived: boolean;
-                            sku: string;
-                            stock: number;
-                        } | null;
-                        /** Format: date-time */
-                        ownershipTransferredAt: string | null;
-                        payout: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            buybackRequestId: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** @enum {string} */
-                            direction: "shop_pays" | "customer_pays";
-                            externalReference: string;
-                            id: number;
-                            reason: string;
-                        } | null;
-                        policyVersion: number | null;
-                        preliminaryOffer: {
-                            amountVnd: number;
-                            /** @enum {string} */
-                            basis?: "formula" | "manual";
-                            details: string;
-                        } | null;
-                        productId: number | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProduct: {
-                            id: number;
-                            name: string;
-                            priceVnd: number;
-                            sku: string;
-                        } | null;
-                        referenceProductId: number | null;
-                        returnTerms: {
-                            accepted: boolean;
-                            details: string;
-                            tracking: string | null;
-                        } | null;
-                        review: {
-                            buybackRequestId: number;
-                            checks: {
-                                [key: string]: boolean;
-                            };
-                            failed: ("QC01" | "QC02" | "QC03" | "QC04" | "QC05" | "QC06" | "QC07" | "QC08" | "QC09" | "QC10" | "QC11" | "QC12" | "QC13" | "QC14" | "QC15" | "QC16")[];
-                            id: number;
-                            /** Format: date-time */
-                            invalidatedAt: string | null;
-                            invalidatedReason: string | null;
-                            listingDigest: string;
-                            notes: string;
-                            productId: number;
-                            /** @enum {string} */
-                            result: "passed" | "failed";
-                            /** Format: date-time */
-                            reviewedAt: string;
-                            reviewerUserId: number;
-                        } | null;
-                        reviewRequest: string | null;
-                        /** @enum {string} */
-                        status: "submitted" | "need_more_evidence" | "quoted" | "awaiting_item" | "inspecting" | "awaiting_acceptance" | "reinspection_requested" | "awaiting_payout" | "completed" | "returning" | "cancelled";
-                        tradeProduct: {
-                            id: number;
-                            name: string;
-                            priceVnd: number;
-                            sku: string;
-                            stock: number;
-                        } | null;
-                        tradeProductId: number | null;
-                        tradeQuote: {
-                            buybackVnd: number | null;
-                            differenceVnd: number | null;
-                            itemPriceVnd: number;
-                            productId: number;
-                            refundApprovedByUserId: number | null;
-                            revision: number;
-                            /** @enum {string} */
-                            status: "incomplete" | "ready" | "accepted" | "settled";
-                        } | null;
-                        userId: number;
-                        version: number;
-                    };
+                    "application/json": components["schemas"]["BuybackForAdmin"];
                 };
             };
             /** @description Any error. */
@@ -2838,213 +2780,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        code: string;
-                        comparison: {
-                            declaredIssueCount: number;
-                            deductionDifferenceVnd: number;
-                            finalDeductionVnd: number;
-                            initialDeductionVnd: number;
-                            inspectedIssueCount: number;
-                            newIssueCount: number;
-                            resolvedIssueCount: number;
-                        } | null;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        customer: {
-                            email: string;
-                            id: number;
-                            name: string;
-                            phone: string | null;
-                        } | null;
-                        declaredIssues: {
-                            description: string;
-                            quantity: number;
-                            /** @enum {string} */
-                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
-                        }[];
-                        differenceTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        estimate: {
-                            baseDeductionVnd: number | null;
-                            deductionPerIssueVnd: number;
-                            estimateVnd: number | null;
-                            issueCount: number;
-                            issueDeductionVnd: number;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | "price_too_low" | "issues_declared" | "above_tier_table" | "zero_estimate" | "serious_damage" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        evidenceRequest: string | null;
-                        finalOffer: {
-                            amountVnd: number;
-                            /** @enum {string} */
-                            basis?: "formula" | "manual";
-                            details: string;
-                        } | null;
-                        id: number;
-                        inboundReference: string | null;
-                        inspectedIssues: {
-                            description: string;
-                            quantity: number;
-                            /** @enum {string} */
-                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
-                        }[] | null;
-                        inspection: string | null;
-                        inspectionEvidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        listing: {
-                            id: number;
-                            isArchived: boolean;
-                            sku: string;
-                            stock: number;
-                        } | null;
-                        /** Format: date-time */
-                        ownershipTransferredAt: string | null;
-                        payout: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            buybackRequestId: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** @enum {string} */
-                            direction: "shop_pays" | "customer_pays";
-                            externalReference: string;
-                            id: number;
-                            reason: string;
-                        } | null;
-                        policyVersion: number | null;
-                        preliminaryOffer: {
-                            amountVnd: number;
-                            /** @enum {string} */
-                            basis?: "formula" | "manual";
-                            details: string;
-                        } | null;
-                        productId: number | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProduct: {
-                            id: number;
-                            name: string;
-                            priceVnd: number;
-                            sku: string;
-                        } | null;
-                        referenceProductId: number | null;
-                        returnTerms: {
-                            accepted: boolean;
-                            details: string;
-                            tracking: string | null;
-                        } | null;
-                        review: {
-                            buybackRequestId: number;
-                            checks: {
-                                [key: string]: boolean;
-                            };
-                            failed: ("QC01" | "QC02" | "QC03" | "QC04" | "QC05" | "QC06" | "QC07" | "QC08" | "QC09" | "QC10" | "QC11" | "QC12" | "QC13" | "QC14" | "QC15" | "QC16")[];
-                            id: number;
-                            /** Format: date-time */
-                            invalidatedAt: string | null;
-                            invalidatedReason: string | null;
-                            listingDigest: string;
-                            notes: string;
-                            productId: number;
-                            /** @enum {string} */
-                            result: "passed" | "failed";
-                            /** Format: date-time */
-                            reviewedAt: string;
-                            reviewerUserId: number;
-                        } | null;
-                        reviewRequest: string | null;
-                        /** @enum {string} */
-                        status: "submitted" | "need_more_evidence" | "quoted" | "awaiting_item" | "inspecting" | "awaiting_acceptance" | "reinspection_requested" | "awaiting_payout" | "completed" | "returning" | "cancelled";
-                        tradeProduct: {
-                            id: number;
-                            name: string;
-                            priceVnd: number;
-                            sku: string;
-                            stock: number;
-                        } | null;
-                        tradeProductId: number | null;
-                        tradeQuote: {
-                            buybackVnd: number | null;
-                            differenceVnd: number | null;
-                            itemPriceVnd: number;
-                            productId: number;
-                            refundApprovedByUserId: number | null;
-                            revision: number;
-                            /** @enum {string} */
-                            status: "incomplete" | "ready" | "accepted" | "settled";
-                        } | null;
-                        userId: number;
-                        version: number;
-                    };
+                    "application/json": components["schemas"]["BuybackForAdmin"];
                 };
             };
             /** @description Any error. */
@@ -4318,41 +4054,7 @@ export interface operations {
                         disbursedAt: string | null;
                         /** Format: date-time */
                         disposalSettledAt: string | null;
-                        disposalStatement: {
-                            accrualAcknowledged?: boolean;
-                            agreementText: string;
-                            /** Format: date-time */
-                            asOf: string;
-                            costs: {
-                                amountVnd: number;
-                                description: string;
-                                evidenceId: number;
-                                evidenceSha256: string;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            netProceedsVnd: number;
-                            orderId: number;
-                            orderItemId: number;
-                            payoutAccount: {
-                                accountNumber: string;
-                                bankName: string;
-                                holderName: string;
-                            } | null;
-                            prepaymentId?: number | null;
-                            previousProceedsVnd: number;
-                            principalAppliedVnd: number;
-                            receiptId: number | null;
-                            receiptReference: string;
-                            refundIds: number[];
-                            remainingVnd: number;
-                            /** @enum {string} */
-                            rule: "documented_costs_principal_interest_surplus_v1";
-                            signatureEvidenceIds: number[];
-                            /** @enum {string} */
-                            status: "offered" | "accepted";
-                            surplusVnd: number;
-                        } | null;
+                        disposalStatement: components["schemas"]["PawnDisposalStatement"] | null;
                         /** Format: date-time */
                         disposedAt: string | null;
                         /** Format: date-time */
@@ -4594,457 +4296,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        balance: {
-                            /** Format: date-time */
-                            asOf: string;
-                            availableCreditVnd?: number;
-                            capped: boolean;
-                            collectedVnd: number;
-                            creditAppliedVnd?: number;
-                            days: number;
-                            interestOutstandingVnd?: number;
-                            interestVnd: number;
-                            principalOutstandingVnd?: number;
-                            remainingVnd: number;
-                            surplusCreditVnd?: number;
-                        };
-                        code: string;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        contractEvidenceIds: number[];
-                        contractReference: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** Format: date-time */
-                        custodyAt: string | null;
-                        custodyReference: string | null;
-                        customer: {
-                            email: string;
-                            id: number;
-                            name: string;
-                            phone: string | null;
-                        } | null;
-                        /** Format: date-time */
-                        disbursedAt: string | null;
-                        disposal: {
-                            costsVnd: number;
-                            entries: {
-                                amountVnd: number;
-                                costsVnd: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                externalReference: string | null;
-                                id: number;
-                                /** @enum {string} */
-                                kind: "sale" | "sale_revision" | "repayment" | "surplus";
-                                orderItemId: number | null;
-                                pawnContractId: number;
-                                statement: {
-                                    accrualAcknowledged?: boolean;
-                                    agreementText: string;
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    costs: {
-                                        amountVnd: number;
-                                        description: string;
-                                        evidenceId: number;
-                                        evidenceSha256: string;
-                                    }[];
-                                    interestAppliedVnd: number;
-                                    interestVnd: number;
-                                    netProceedsVnd: number;
-                                    orderId: number;
-                                    orderItemId: number;
-                                    payoutAccount: {
-                                        accountNumber: string;
-                                        bankName: string;
-                                        holderName: string;
-                                    } | null;
-                                    prepaymentId?: number | null;
-                                    previousProceedsVnd: number;
-                                    principalAppliedVnd: number;
-                                    receiptId: number | null;
-                                    receiptReference: string;
-                                    refundIds: number[];
-                                    remainingVnd: number;
-                                    /** @enum {string} */
-                                    rule: "documented_costs_principal_interest_surplus_v1";
-                                    signatureEvidenceIds: number[];
-                                    /** @enum {string} */
-                                    status: "offered" | "accepted";
-                                    surplusVnd: number;
-                                } | null;
-                            }[];
-                            evidence: {
-                                /** Format: date-time */
-                                createdAt: string;
-                                id: number;
-                                mimeType: string;
-                                originalName: string;
-                                /** @enum {string} */
-                                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                                sha256: string;
-                                sizeBytes: number;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            principalAppliedVnd: number;
-                            proceedsVnd: number;
-                            reconciliationRequired: boolean;
-                            remainingVnd: number;
-                            repaymentsVnd: number;
-                            sales: {
-                                netProceedsVnd: number;
-                                orderId: number;
-                                orderItemId: number;
-                                prepaymentId?: number | null;
-                                receiptId: number | null;
-                                receiptReference: string;
-                                recorded: boolean;
-                                refundIds: number[];
-                            }[];
-                            surplusPaidVnd: number;
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposalSettledAt: string | null;
-                        disposalStatement: {
-                            accrualAcknowledged?: boolean;
-                            agreementText: string;
-                            /** Format: date-time */
-                            asOf: string;
-                            costs: {
-                                amountVnd: number;
-                                description: string;
-                                evidenceId: number;
-                                evidenceSha256: string;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            netProceedsVnd: number;
-                            orderId: number;
-                            orderItemId: number;
-                            payoutAccount: {
-                                accountNumber: string;
-                                bankName: string;
-                                holderName: string;
-                            } | null;
-                            prepaymentId?: number | null;
-                            previousProceedsVnd: number;
-                            principalAppliedVnd: number;
-                            receiptId: number | null;
-                            receiptReference: string;
-                            refundIds: number[];
-                            remainingVnd: number;
-                            /** @enum {string} */
-                            rule: "documented_costs_principal_interest_surplus_v1";
-                            signatureEvidenceIds: number[];
-                            /** @enum {string} */
-                            status: "offered" | "accepted";
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposedAt: string | null;
-                        /** Format: date-time */
-                        dueAt: string | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        extensionRequest: {
-                            ceilingVnd?: number;
-                            creditDueVnd?: number;
-                            creditReceivedVnd: number;
-                            eligible?: boolean;
-                            id?: string;
-                            /** Format: date-time */
-                            oldDueAt?: string;
-                            principalOutstandingVnd?: number;
-                            projectedDebtVnd?: number;
-                            projectedInterestVnd?: number;
-                            /** Format: date-time */
-                            proposedDueAt: string;
-                            reason: string;
-                        } | null;
-                        governance: {
-                            complianceApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            dispute?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                reason: string;
-                            };
-                            disputed?: boolean;
-                            documents?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            financeApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            identityVerified?: boolean;
-                            notice?: {
-                                by: number;
-                                /** Format: date-time */
-                                dueAt?: string;
-                                /** Format: date-time */
-                                eligibleAt: string;
-                                evidenceIds?: number[];
-                                reference: string;
-                                /** Format: date-time */
-                                servedAt: string;
-                            };
-                            ownershipVerified?: boolean;
-                            resolution?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            titleTransfer?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                        };
-                        /** Format: date-time */
-                        handbackAt: string | null;
-                        id: number;
-                        isOverdue: boolean;
-                        /** Format: date-time */
-                        paidAt: string | null;
-                        payments: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            creditAppliedVnd: number;
-                            extensionRequestId: string | null;
-                            externalReference: string;
-                            id: number;
-                            interestVnd: number;
-                            /** @enum {string} */
-                            kind: "disbursement" | "redemption" | "extension_credit" | "credit_refund";
-                            pawnContractId: number;
-                            principalVnd: number;
-                            reason: string;
-                        }[];
-                        productId: number | null;
-                        redeemTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProductId: number | null;
-                        refunds: {
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            /** @enum {string} */
-                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
-                        }[];
-                        simulation: {
-                            days: number;
-                            interestVnd: number;
-                            owedVnd: number;
-                            principalVnd: number;
-                            rateDailyBasisPoints: number;
-                        } | null;
-                        /** @enum {string} */
-                        status: "submitted" | "quoted" | "accepted" | "contract_confirmed" | "in_custody" | "active" | "DUE_GRACE" | "OVERDUE_REVIEW" | "repaid" | "returned" | "cancelled" | "disposed";
-                        terms: {
-                            appraisalVnd: number;
-                            conditionCase?: {
-                                /** Format: date-time */
-                                approvedAt: string | null;
-                                /** Format: date-time */
-                                capturedAt: string;
-                                conditionNodeIds: number[];
-                                /** @enum {string} */
-                                itemTypeKey: "new" | "preowned";
-                                labels: string[];
-                                modelFamilyId: number | null;
-                                otherCondition: string;
-                                productId: number | null;
-                                salePriceVnd: number | null;
-                            } | null;
-                            contractText: string;
-                            disposalAfterGrace: boolean;
-                            policy: {
-                                /** @enum {string} */
-                                approvalType?: "owner_operational" | "owner_rate_0_3";
-                                /** @enum {string} */
-                                calculation?: "compound_0_3_v2";
-                                /** @enum {string} */
-                                cashFlowClock?: "elapsed_24h_periods";
-                                /** @enum {number} */
-                                dailyRateBasisPoints: 0 | 3 | 30;
-                                /** @enum {string} */
-                                dayCount: "started_days" | "completed_days";
-                                graceDays: number;
-                                /** @enum {string} */
-                                interestStopEvent: "verified_repayment" | "asset_handback";
-                                legalApprovedBy?: number;
-                                /** @enum {string} */
-                                legalMode?: "simulation" | "approved";
-                                legalReference?: string;
-                                /** @enum {string} */
-                                rounding: "ceil" | "floor" | "nearest";
-                            };
-                            policyVersion: number;
-                            principalVnd: number;
-                            termDays: number;
-                        } | null;
-                        userId: number;
-                        version: number;
-                        webQuote: {
-                            amountVnd: number | null;
-                            /** @enum {boolean} */
-                            legalReviewRequired: true;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                    };
+                    "application/json": components["schemas"]["PawnForAdmin"];
                 };
             };
             /** @description Any error. */
@@ -5173,457 +4425,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        balance: {
-                            /** Format: date-time */
-                            asOf: string;
-                            availableCreditVnd?: number;
-                            capped: boolean;
-                            collectedVnd: number;
-                            creditAppliedVnd?: number;
-                            days: number;
-                            interestOutstandingVnd?: number;
-                            interestVnd: number;
-                            principalOutstandingVnd?: number;
-                            remainingVnd: number;
-                            surplusCreditVnd?: number;
-                        };
-                        code: string;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        contractEvidenceIds: number[];
-                        contractReference: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** Format: date-time */
-                        custodyAt: string | null;
-                        custodyReference: string | null;
-                        customer: {
-                            email: string;
-                            id: number;
-                            name: string;
-                            phone: string | null;
-                        } | null;
-                        /** Format: date-time */
-                        disbursedAt: string | null;
-                        disposal: {
-                            costsVnd: number;
-                            entries: {
-                                amountVnd: number;
-                                costsVnd: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                externalReference: string | null;
-                                id: number;
-                                /** @enum {string} */
-                                kind: "sale" | "sale_revision" | "repayment" | "surplus";
-                                orderItemId: number | null;
-                                pawnContractId: number;
-                                statement: {
-                                    accrualAcknowledged?: boolean;
-                                    agreementText: string;
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    costs: {
-                                        amountVnd: number;
-                                        description: string;
-                                        evidenceId: number;
-                                        evidenceSha256: string;
-                                    }[];
-                                    interestAppliedVnd: number;
-                                    interestVnd: number;
-                                    netProceedsVnd: number;
-                                    orderId: number;
-                                    orderItemId: number;
-                                    payoutAccount: {
-                                        accountNumber: string;
-                                        bankName: string;
-                                        holderName: string;
-                                    } | null;
-                                    prepaymentId?: number | null;
-                                    previousProceedsVnd: number;
-                                    principalAppliedVnd: number;
-                                    receiptId: number | null;
-                                    receiptReference: string;
-                                    refundIds: number[];
-                                    remainingVnd: number;
-                                    /** @enum {string} */
-                                    rule: "documented_costs_principal_interest_surplus_v1";
-                                    signatureEvidenceIds: number[];
-                                    /** @enum {string} */
-                                    status: "offered" | "accepted";
-                                    surplusVnd: number;
-                                } | null;
-                            }[];
-                            evidence: {
-                                /** Format: date-time */
-                                createdAt: string;
-                                id: number;
-                                mimeType: string;
-                                originalName: string;
-                                /** @enum {string} */
-                                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                                sha256: string;
-                                sizeBytes: number;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            principalAppliedVnd: number;
-                            proceedsVnd: number;
-                            reconciliationRequired: boolean;
-                            remainingVnd: number;
-                            repaymentsVnd: number;
-                            sales: {
-                                netProceedsVnd: number;
-                                orderId: number;
-                                orderItemId: number;
-                                prepaymentId?: number | null;
-                                receiptId: number | null;
-                                receiptReference: string;
-                                recorded: boolean;
-                                refundIds: number[];
-                            }[];
-                            surplusPaidVnd: number;
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposalSettledAt: string | null;
-                        disposalStatement: {
-                            accrualAcknowledged?: boolean;
-                            agreementText: string;
-                            /** Format: date-time */
-                            asOf: string;
-                            costs: {
-                                amountVnd: number;
-                                description: string;
-                                evidenceId: number;
-                                evidenceSha256: string;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            netProceedsVnd: number;
-                            orderId: number;
-                            orderItemId: number;
-                            payoutAccount: {
-                                accountNumber: string;
-                                bankName: string;
-                                holderName: string;
-                            } | null;
-                            prepaymentId?: number | null;
-                            previousProceedsVnd: number;
-                            principalAppliedVnd: number;
-                            receiptId: number | null;
-                            receiptReference: string;
-                            refundIds: number[];
-                            remainingVnd: number;
-                            /** @enum {string} */
-                            rule: "documented_costs_principal_interest_surplus_v1";
-                            signatureEvidenceIds: number[];
-                            /** @enum {string} */
-                            status: "offered" | "accepted";
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposedAt: string | null;
-                        /** Format: date-time */
-                        dueAt: string | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        extensionRequest: {
-                            ceilingVnd?: number;
-                            creditDueVnd?: number;
-                            creditReceivedVnd: number;
-                            eligible?: boolean;
-                            id?: string;
-                            /** Format: date-time */
-                            oldDueAt?: string;
-                            principalOutstandingVnd?: number;
-                            projectedDebtVnd?: number;
-                            projectedInterestVnd?: number;
-                            /** Format: date-time */
-                            proposedDueAt: string;
-                            reason: string;
-                        } | null;
-                        governance: {
-                            complianceApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            dispute?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                reason: string;
-                            };
-                            disputed?: boolean;
-                            documents?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            financeApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            identityVerified?: boolean;
-                            notice?: {
-                                by: number;
-                                /** Format: date-time */
-                                dueAt?: string;
-                                /** Format: date-time */
-                                eligibleAt: string;
-                                evidenceIds?: number[];
-                                reference: string;
-                                /** Format: date-time */
-                                servedAt: string;
-                            };
-                            ownershipVerified?: boolean;
-                            resolution?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            titleTransfer?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                        };
-                        /** Format: date-time */
-                        handbackAt: string | null;
-                        id: number;
-                        isOverdue: boolean;
-                        /** Format: date-time */
-                        paidAt: string | null;
-                        payments: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            creditAppliedVnd: number;
-                            extensionRequestId: string | null;
-                            externalReference: string;
-                            id: number;
-                            interestVnd: number;
-                            /** @enum {string} */
-                            kind: "disbursement" | "redemption" | "extension_credit" | "credit_refund";
-                            pawnContractId: number;
-                            principalVnd: number;
-                            reason: string;
-                        }[];
-                        productId: number | null;
-                        redeemTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProductId: number | null;
-                        refunds: {
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            /** @enum {string} */
-                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
-                        }[];
-                        simulation: {
-                            days: number;
-                            interestVnd: number;
-                            owedVnd: number;
-                            principalVnd: number;
-                            rateDailyBasisPoints: number;
-                        } | null;
-                        /** @enum {string} */
-                        status: "submitted" | "quoted" | "accepted" | "contract_confirmed" | "in_custody" | "active" | "DUE_GRACE" | "OVERDUE_REVIEW" | "repaid" | "returned" | "cancelled" | "disposed";
-                        terms: {
-                            appraisalVnd: number;
-                            conditionCase?: {
-                                /** Format: date-time */
-                                approvedAt: string | null;
-                                /** Format: date-time */
-                                capturedAt: string;
-                                conditionNodeIds: number[];
-                                /** @enum {string} */
-                                itemTypeKey: "new" | "preowned";
-                                labels: string[];
-                                modelFamilyId: number | null;
-                                otherCondition: string;
-                                productId: number | null;
-                                salePriceVnd: number | null;
-                            } | null;
-                            contractText: string;
-                            disposalAfterGrace: boolean;
-                            policy: {
-                                /** @enum {string} */
-                                approvalType?: "owner_operational" | "owner_rate_0_3";
-                                /** @enum {string} */
-                                calculation?: "compound_0_3_v2";
-                                /** @enum {string} */
-                                cashFlowClock?: "elapsed_24h_periods";
-                                /** @enum {number} */
-                                dailyRateBasisPoints: 0 | 3 | 30;
-                                /** @enum {string} */
-                                dayCount: "started_days" | "completed_days";
-                                graceDays: number;
-                                /** @enum {string} */
-                                interestStopEvent: "verified_repayment" | "asset_handback";
-                                legalApprovedBy?: number;
-                                /** @enum {string} */
-                                legalMode?: "simulation" | "approved";
-                                legalReference?: string;
-                                /** @enum {string} */
-                                rounding: "ceil" | "floor" | "nearest";
-                            };
-                            policyVersion: number;
-                            principalVnd: number;
-                            termDays: number;
-                        } | null;
-                        userId: number;
-                        version: number;
-                        webQuote: {
-                            amountVnd: number | null;
-                            /** @enum {boolean} */
-                            legalReviewRequired: true;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                    };
+                    "application/json": components["schemas"]["PawnForAdmin"];
                 };
             };
             /** @description Any error. */
@@ -5673,457 +4475,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        balance: {
-                            /** Format: date-time */
-                            asOf: string;
-                            availableCreditVnd?: number;
-                            capped: boolean;
-                            collectedVnd: number;
-                            creditAppliedVnd?: number;
-                            days: number;
-                            interestOutstandingVnd?: number;
-                            interestVnd: number;
-                            principalOutstandingVnd?: number;
-                            remainingVnd: number;
-                            surplusCreditVnd?: number;
-                        };
-                        code: string;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        contractEvidenceIds: number[];
-                        contractReference: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** Format: date-time */
-                        custodyAt: string | null;
-                        custodyReference: string | null;
-                        customer: {
-                            email: string;
-                            id: number;
-                            name: string;
-                            phone: string | null;
-                        } | null;
-                        /** Format: date-time */
-                        disbursedAt: string | null;
-                        disposal: {
-                            costsVnd: number;
-                            entries: {
-                                amountVnd: number;
-                                costsVnd: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                externalReference: string | null;
-                                id: number;
-                                /** @enum {string} */
-                                kind: "sale" | "sale_revision" | "repayment" | "surplus";
-                                orderItemId: number | null;
-                                pawnContractId: number;
-                                statement: {
-                                    accrualAcknowledged?: boolean;
-                                    agreementText: string;
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    costs: {
-                                        amountVnd: number;
-                                        description: string;
-                                        evidenceId: number;
-                                        evidenceSha256: string;
-                                    }[];
-                                    interestAppliedVnd: number;
-                                    interestVnd: number;
-                                    netProceedsVnd: number;
-                                    orderId: number;
-                                    orderItemId: number;
-                                    payoutAccount: {
-                                        accountNumber: string;
-                                        bankName: string;
-                                        holderName: string;
-                                    } | null;
-                                    prepaymentId?: number | null;
-                                    previousProceedsVnd: number;
-                                    principalAppliedVnd: number;
-                                    receiptId: number | null;
-                                    receiptReference: string;
-                                    refundIds: number[];
-                                    remainingVnd: number;
-                                    /** @enum {string} */
-                                    rule: "documented_costs_principal_interest_surplus_v1";
-                                    signatureEvidenceIds: number[];
-                                    /** @enum {string} */
-                                    status: "offered" | "accepted";
-                                    surplusVnd: number;
-                                } | null;
-                            }[];
-                            evidence: {
-                                /** Format: date-time */
-                                createdAt: string;
-                                id: number;
-                                mimeType: string;
-                                originalName: string;
-                                /** @enum {string} */
-                                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                                sha256: string;
-                                sizeBytes: number;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            principalAppliedVnd: number;
-                            proceedsVnd: number;
-                            reconciliationRequired: boolean;
-                            remainingVnd: number;
-                            repaymentsVnd: number;
-                            sales: {
-                                netProceedsVnd: number;
-                                orderId: number;
-                                orderItemId: number;
-                                prepaymentId?: number | null;
-                                receiptId: number | null;
-                                receiptReference: string;
-                                recorded: boolean;
-                                refundIds: number[];
-                            }[];
-                            surplusPaidVnd: number;
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposalSettledAt: string | null;
-                        disposalStatement: {
-                            accrualAcknowledged?: boolean;
-                            agreementText: string;
-                            /** Format: date-time */
-                            asOf: string;
-                            costs: {
-                                amountVnd: number;
-                                description: string;
-                                evidenceId: number;
-                                evidenceSha256: string;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            netProceedsVnd: number;
-                            orderId: number;
-                            orderItemId: number;
-                            payoutAccount: {
-                                accountNumber: string;
-                                bankName: string;
-                                holderName: string;
-                            } | null;
-                            prepaymentId?: number | null;
-                            previousProceedsVnd: number;
-                            principalAppliedVnd: number;
-                            receiptId: number | null;
-                            receiptReference: string;
-                            refundIds: number[];
-                            remainingVnd: number;
-                            /** @enum {string} */
-                            rule: "documented_costs_principal_interest_surplus_v1";
-                            signatureEvidenceIds: number[];
-                            /** @enum {string} */
-                            status: "offered" | "accepted";
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposedAt: string | null;
-                        /** Format: date-time */
-                        dueAt: string | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        extensionRequest: {
-                            ceilingVnd?: number;
-                            creditDueVnd?: number;
-                            creditReceivedVnd: number;
-                            eligible?: boolean;
-                            id?: string;
-                            /** Format: date-time */
-                            oldDueAt?: string;
-                            principalOutstandingVnd?: number;
-                            projectedDebtVnd?: number;
-                            projectedInterestVnd?: number;
-                            /** Format: date-time */
-                            proposedDueAt: string;
-                            reason: string;
-                        } | null;
-                        governance: {
-                            complianceApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            dispute?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                reason: string;
-                            };
-                            disputed?: boolean;
-                            documents?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            financeApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            identityVerified?: boolean;
-                            notice?: {
-                                by: number;
-                                /** Format: date-time */
-                                dueAt?: string;
-                                /** Format: date-time */
-                                eligibleAt: string;
-                                evidenceIds?: number[];
-                                reference: string;
-                                /** Format: date-time */
-                                servedAt: string;
-                            };
-                            ownershipVerified?: boolean;
-                            resolution?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            titleTransfer?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                        };
-                        /** Format: date-time */
-                        handbackAt: string | null;
-                        id: number;
-                        isOverdue: boolean;
-                        /** Format: date-time */
-                        paidAt: string | null;
-                        payments: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            creditAppliedVnd: number;
-                            extensionRequestId: string | null;
-                            externalReference: string;
-                            id: number;
-                            interestVnd: number;
-                            /** @enum {string} */
-                            kind: "disbursement" | "redemption" | "extension_credit" | "credit_refund";
-                            pawnContractId: number;
-                            principalVnd: number;
-                            reason: string;
-                        }[];
-                        productId: number | null;
-                        redeemTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProductId: number | null;
-                        refunds: {
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            /** @enum {string} */
-                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
-                        }[];
-                        simulation: {
-                            days: number;
-                            interestVnd: number;
-                            owedVnd: number;
-                            principalVnd: number;
-                            rateDailyBasisPoints: number;
-                        } | null;
-                        /** @enum {string} */
-                        status: "submitted" | "quoted" | "accepted" | "contract_confirmed" | "in_custody" | "active" | "DUE_GRACE" | "OVERDUE_REVIEW" | "repaid" | "returned" | "cancelled" | "disposed";
-                        terms: {
-                            appraisalVnd: number;
-                            conditionCase?: {
-                                /** Format: date-time */
-                                approvedAt: string | null;
-                                /** Format: date-time */
-                                capturedAt: string;
-                                conditionNodeIds: number[];
-                                /** @enum {string} */
-                                itemTypeKey: "new" | "preowned";
-                                labels: string[];
-                                modelFamilyId: number | null;
-                                otherCondition: string;
-                                productId: number | null;
-                                salePriceVnd: number | null;
-                            } | null;
-                            contractText: string;
-                            disposalAfterGrace: boolean;
-                            policy: {
-                                /** @enum {string} */
-                                approvalType?: "owner_operational" | "owner_rate_0_3";
-                                /** @enum {string} */
-                                calculation?: "compound_0_3_v2";
-                                /** @enum {string} */
-                                cashFlowClock?: "elapsed_24h_periods";
-                                /** @enum {number} */
-                                dailyRateBasisPoints: 0 | 3 | 30;
-                                /** @enum {string} */
-                                dayCount: "started_days" | "completed_days";
-                                graceDays: number;
-                                /** @enum {string} */
-                                interestStopEvent: "verified_repayment" | "asset_handback";
-                                legalApprovedBy?: number;
-                                /** @enum {string} */
-                                legalMode?: "simulation" | "approved";
-                                legalReference?: string;
-                                /** @enum {string} */
-                                rounding: "ceil" | "floor" | "nearest";
-                            };
-                            policyVersion: number;
-                            principalVnd: number;
-                            termDays: number;
-                        } | null;
-                        userId: number;
-                        version: number;
-                        webQuote: {
-                            amountVnd: number | null;
-                            /** @enum {boolean} */
-                            legalReviewRequired: true;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                    };
+                    "application/json": components["schemas"]["PawnForAdmin"];
                 };
             };
             /** @description Any error. */
@@ -6215,457 +4567,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        balance: {
-                            /** Format: date-time */
-                            asOf: string;
-                            availableCreditVnd?: number;
-                            capped: boolean;
-                            collectedVnd: number;
-                            creditAppliedVnd?: number;
-                            days: number;
-                            interestOutstandingVnd?: number;
-                            interestVnd: number;
-                            principalOutstandingVnd?: number;
-                            remainingVnd: number;
-                            surplusCreditVnd?: number;
-                        };
-                        code: string;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        contractEvidenceIds: number[];
-                        contractReference: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** Format: date-time */
-                        custodyAt: string | null;
-                        custodyReference: string | null;
-                        customer: {
-                            email: string;
-                            id: number;
-                            name: string;
-                            phone: string | null;
-                        } | null;
-                        /** Format: date-time */
-                        disbursedAt: string | null;
-                        disposal: {
-                            costsVnd: number;
-                            entries: {
-                                amountVnd: number;
-                                costsVnd: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                externalReference: string | null;
-                                id: number;
-                                /** @enum {string} */
-                                kind: "sale" | "sale_revision" | "repayment" | "surplus";
-                                orderItemId: number | null;
-                                pawnContractId: number;
-                                statement: {
-                                    accrualAcknowledged?: boolean;
-                                    agreementText: string;
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    costs: {
-                                        amountVnd: number;
-                                        description: string;
-                                        evidenceId: number;
-                                        evidenceSha256: string;
-                                    }[];
-                                    interestAppliedVnd: number;
-                                    interestVnd: number;
-                                    netProceedsVnd: number;
-                                    orderId: number;
-                                    orderItemId: number;
-                                    payoutAccount: {
-                                        accountNumber: string;
-                                        bankName: string;
-                                        holderName: string;
-                                    } | null;
-                                    prepaymentId?: number | null;
-                                    previousProceedsVnd: number;
-                                    principalAppliedVnd: number;
-                                    receiptId: number | null;
-                                    receiptReference: string;
-                                    refundIds: number[];
-                                    remainingVnd: number;
-                                    /** @enum {string} */
-                                    rule: "documented_costs_principal_interest_surplus_v1";
-                                    signatureEvidenceIds: number[];
-                                    /** @enum {string} */
-                                    status: "offered" | "accepted";
-                                    surplusVnd: number;
-                                } | null;
-                            }[];
-                            evidence: {
-                                /** Format: date-time */
-                                createdAt: string;
-                                id: number;
-                                mimeType: string;
-                                originalName: string;
-                                /** @enum {string} */
-                                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                                sha256: string;
-                                sizeBytes: number;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            principalAppliedVnd: number;
-                            proceedsVnd: number;
-                            reconciliationRequired: boolean;
-                            remainingVnd: number;
-                            repaymentsVnd: number;
-                            sales: {
-                                netProceedsVnd: number;
-                                orderId: number;
-                                orderItemId: number;
-                                prepaymentId?: number | null;
-                                receiptId: number | null;
-                                receiptReference: string;
-                                recorded: boolean;
-                                refundIds: number[];
-                            }[];
-                            surplusPaidVnd: number;
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposalSettledAt: string | null;
-                        disposalStatement: {
-                            accrualAcknowledged?: boolean;
-                            agreementText: string;
-                            /** Format: date-time */
-                            asOf: string;
-                            costs: {
-                                amountVnd: number;
-                                description: string;
-                                evidenceId: number;
-                                evidenceSha256: string;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            netProceedsVnd: number;
-                            orderId: number;
-                            orderItemId: number;
-                            payoutAccount: {
-                                accountNumber: string;
-                                bankName: string;
-                                holderName: string;
-                            } | null;
-                            prepaymentId?: number | null;
-                            previousProceedsVnd: number;
-                            principalAppliedVnd: number;
-                            receiptId: number | null;
-                            receiptReference: string;
-                            refundIds: number[];
-                            remainingVnd: number;
-                            /** @enum {string} */
-                            rule: "documented_costs_principal_interest_surplus_v1";
-                            signatureEvidenceIds: number[];
-                            /** @enum {string} */
-                            status: "offered" | "accepted";
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposedAt: string | null;
-                        /** Format: date-time */
-                        dueAt: string | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        extensionRequest: {
-                            ceilingVnd?: number;
-                            creditDueVnd?: number;
-                            creditReceivedVnd: number;
-                            eligible?: boolean;
-                            id?: string;
-                            /** Format: date-time */
-                            oldDueAt?: string;
-                            principalOutstandingVnd?: number;
-                            projectedDebtVnd?: number;
-                            projectedInterestVnd?: number;
-                            /** Format: date-time */
-                            proposedDueAt: string;
-                            reason: string;
-                        } | null;
-                        governance: {
-                            complianceApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            dispute?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                reason: string;
-                            };
-                            disputed?: boolean;
-                            documents?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            financeApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            identityVerified?: boolean;
-                            notice?: {
-                                by: number;
-                                /** Format: date-time */
-                                dueAt?: string;
-                                /** Format: date-time */
-                                eligibleAt: string;
-                                evidenceIds?: number[];
-                                reference: string;
-                                /** Format: date-time */
-                                servedAt: string;
-                            };
-                            ownershipVerified?: boolean;
-                            resolution?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            titleTransfer?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                        };
-                        /** Format: date-time */
-                        handbackAt: string | null;
-                        id: number;
-                        isOverdue: boolean;
-                        /** Format: date-time */
-                        paidAt: string | null;
-                        payments: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            creditAppliedVnd: number;
-                            extensionRequestId: string | null;
-                            externalReference: string;
-                            id: number;
-                            interestVnd: number;
-                            /** @enum {string} */
-                            kind: "disbursement" | "redemption" | "extension_credit" | "credit_refund";
-                            pawnContractId: number;
-                            principalVnd: number;
-                            reason: string;
-                        }[];
-                        productId: number | null;
-                        redeemTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProductId: number | null;
-                        refunds: {
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            /** @enum {string} */
-                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
-                        }[];
-                        simulation: {
-                            days: number;
-                            interestVnd: number;
-                            owedVnd: number;
-                            principalVnd: number;
-                            rateDailyBasisPoints: number;
-                        } | null;
-                        /** @enum {string} */
-                        status: "submitted" | "quoted" | "accepted" | "contract_confirmed" | "in_custody" | "active" | "DUE_GRACE" | "OVERDUE_REVIEW" | "repaid" | "returned" | "cancelled" | "disposed";
-                        terms: {
-                            appraisalVnd: number;
-                            conditionCase?: {
-                                /** Format: date-time */
-                                approvedAt: string | null;
-                                /** Format: date-time */
-                                capturedAt: string;
-                                conditionNodeIds: number[];
-                                /** @enum {string} */
-                                itemTypeKey: "new" | "preowned";
-                                labels: string[];
-                                modelFamilyId: number | null;
-                                otherCondition: string;
-                                productId: number | null;
-                                salePriceVnd: number | null;
-                            } | null;
-                            contractText: string;
-                            disposalAfterGrace: boolean;
-                            policy: {
-                                /** @enum {string} */
-                                approvalType?: "owner_operational" | "owner_rate_0_3";
-                                /** @enum {string} */
-                                calculation?: "compound_0_3_v2";
-                                /** @enum {string} */
-                                cashFlowClock?: "elapsed_24h_periods";
-                                /** @enum {number} */
-                                dailyRateBasisPoints: 0 | 3 | 30;
-                                /** @enum {string} */
-                                dayCount: "started_days" | "completed_days";
-                                graceDays: number;
-                                /** @enum {string} */
-                                interestStopEvent: "verified_repayment" | "asset_handback";
-                                legalApprovedBy?: number;
-                                /** @enum {string} */
-                                legalMode?: "simulation" | "approved";
-                                legalReference?: string;
-                                /** @enum {string} */
-                                rounding: "ceil" | "floor" | "nearest";
-                            };
-                            policyVersion: number;
-                            principalVnd: number;
-                            termDays: number;
-                        } | null;
-                        userId: number;
-                        version: number;
-                        webQuote: {
-                            amountVnd: number | null;
-                            /** @enum {boolean} */
-                            legalReviewRequired: true;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                    };
+                    "application/json": components["schemas"]["PawnForAdmin"];
                 };
             };
             /** @description Any error. */
@@ -6704,457 +4606,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        balance: {
-                            /** Format: date-time */
-                            asOf: string;
-                            availableCreditVnd?: number;
-                            capped: boolean;
-                            collectedVnd: number;
-                            creditAppliedVnd?: number;
-                            days: number;
-                            interestOutstandingVnd?: number;
-                            interestVnd: number;
-                            principalOutstandingVnd?: number;
-                            remainingVnd: number;
-                            surplusCreditVnd?: number;
-                        };
-                        code: string;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        contractEvidenceIds: number[];
-                        contractReference: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** Format: date-time */
-                        custodyAt: string | null;
-                        custodyReference: string | null;
-                        customer: {
-                            email: string;
-                            id: number;
-                            name: string;
-                            phone: string | null;
-                        } | null;
-                        /** Format: date-time */
-                        disbursedAt: string | null;
-                        disposal: {
-                            costsVnd: number;
-                            entries: {
-                                amountVnd: number;
-                                costsVnd: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                externalReference: string | null;
-                                id: number;
-                                /** @enum {string} */
-                                kind: "sale" | "sale_revision" | "repayment" | "surplus";
-                                orderItemId: number | null;
-                                pawnContractId: number;
-                                statement: {
-                                    accrualAcknowledged?: boolean;
-                                    agreementText: string;
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    costs: {
-                                        amountVnd: number;
-                                        description: string;
-                                        evidenceId: number;
-                                        evidenceSha256: string;
-                                    }[];
-                                    interestAppliedVnd: number;
-                                    interestVnd: number;
-                                    netProceedsVnd: number;
-                                    orderId: number;
-                                    orderItemId: number;
-                                    payoutAccount: {
-                                        accountNumber: string;
-                                        bankName: string;
-                                        holderName: string;
-                                    } | null;
-                                    prepaymentId?: number | null;
-                                    previousProceedsVnd: number;
-                                    principalAppliedVnd: number;
-                                    receiptId: number | null;
-                                    receiptReference: string;
-                                    refundIds: number[];
-                                    remainingVnd: number;
-                                    /** @enum {string} */
-                                    rule: "documented_costs_principal_interest_surplus_v1";
-                                    signatureEvidenceIds: number[];
-                                    /** @enum {string} */
-                                    status: "offered" | "accepted";
-                                    surplusVnd: number;
-                                } | null;
-                            }[];
-                            evidence: {
-                                /** Format: date-time */
-                                createdAt: string;
-                                id: number;
-                                mimeType: string;
-                                originalName: string;
-                                /** @enum {string} */
-                                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                                sha256: string;
-                                sizeBytes: number;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            principalAppliedVnd: number;
-                            proceedsVnd: number;
-                            reconciliationRequired: boolean;
-                            remainingVnd: number;
-                            repaymentsVnd: number;
-                            sales: {
-                                netProceedsVnd: number;
-                                orderId: number;
-                                orderItemId: number;
-                                prepaymentId?: number | null;
-                                receiptId: number | null;
-                                receiptReference: string;
-                                recorded: boolean;
-                                refundIds: number[];
-                            }[];
-                            surplusPaidVnd: number;
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposalSettledAt: string | null;
-                        disposalStatement: {
-                            accrualAcknowledged?: boolean;
-                            agreementText: string;
-                            /** Format: date-time */
-                            asOf: string;
-                            costs: {
-                                amountVnd: number;
-                                description: string;
-                                evidenceId: number;
-                                evidenceSha256: string;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            netProceedsVnd: number;
-                            orderId: number;
-                            orderItemId: number;
-                            payoutAccount: {
-                                accountNumber: string;
-                                bankName: string;
-                                holderName: string;
-                            } | null;
-                            prepaymentId?: number | null;
-                            previousProceedsVnd: number;
-                            principalAppliedVnd: number;
-                            receiptId: number | null;
-                            receiptReference: string;
-                            refundIds: number[];
-                            remainingVnd: number;
-                            /** @enum {string} */
-                            rule: "documented_costs_principal_interest_surplus_v1";
-                            signatureEvidenceIds: number[];
-                            /** @enum {string} */
-                            status: "offered" | "accepted";
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposedAt: string | null;
-                        /** Format: date-time */
-                        dueAt: string | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        extensionRequest: {
-                            ceilingVnd?: number;
-                            creditDueVnd?: number;
-                            creditReceivedVnd: number;
-                            eligible?: boolean;
-                            id?: string;
-                            /** Format: date-time */
-                            oldDueAt?: string;
-                            principalOutstandingVnd?: number;
-                            projectedDebtVnd?: number;
-                            projectedInterestVnd?: number;
-                            /** Format: date-time */
-                            proposedDueAt: string;
-                            reason: string;
-                        } | null;
-                        governance: {
-                            complianceApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            dispute?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                reason: string;
-                            };
-                            disputed?: boolean;
-                            documents?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            financeApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            identityVerified?: boolean;
-                            notice?: {
-                                by: number;
-                                /** Format: date-time */
-                                dueAt?: string;
-                                /** Format: date-time */
-                                eligibleAt: string;
-                                evidenceIds?: number[];
-                                reference: string;
-                                /** Format: date-time */
-                                servedAt: string;
-                            };
-                            ownershipVerified?: boolean;
-                            resolution?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            titleTransfer?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                        };
-                        /** Format: date-time */
-                        handbackAt: string | null;
-                        id: number;
-                        isOverdue: boolean;
-                        /** Format: date-time */
-                        paidAt: string | null;
-                        payments: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            creditAppliedVnd: number;
-                            extensionRequestId: string | null;
-                            externalReference: string;
-                            id: number;
-                            interestVnd: number;
-                            /** @enum {string} */
-                            kind: "disbursement" | "redemption" | "extension_credit" | "credit_refund";
-                            pawnContractId: number;
-                            principalVnd: number;
-                            reason: string;
-                        }[];
-                        productId: number | null;
-                        redeemTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProductId: number | null;
-                        refunds: {
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            /** @enum {string} */
-                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
-                        }[];
-                        simulation: {
-                            days: number;
-                            interestVnd: number;
-                            owedVnd: number;
-                            principalVnd: number;
-                            rateDailyBasisPoints: number;
-                        } | null;
-                        /** @enum {string} */
-                        status: "submitted" | "quoted" | "accepted" | "contract_confirmed" | "in_custody" | "active" | "DUE_GRACE" | "OVERDUE_REVIEW" | "repaid" | "returned" | "cancelled" | "disposed";
-                        terms: {
-                            appraisalVnd: number;
-                            conditionCase?: {
-                                /** Format: date-time */
-                                approvedAt: string | null;
-                                /** Format: date-time */
-                                capturedAt: string;
-                                conditionNodeIds: number[];
-                                /** @enum {string} */
-                                itemTypeKey: "new" | "preowned";
-                                labels: string[];
-                                modelFamilyId: number | null;
-                                otherCondition: string;
-                                productId: number | null;
-                                salePriceVnd: number | null;
-                            } | null;
-                            contractText: string;
-                            disposalAfterGrace: boolean;
-                            policy: {
-                                /** @enum {string} */
-                                approvalType?: "owner_operational" | "owner_rate_0_3";
-                                /** @enum {string} */
-                                calculation?: "compound_0_3_v2";
-                                /** @enum {string} */
-                                cashFlowClock?: "elapsed_24h_periods";
-                                /** @enum {number} */
-                                dailyRateBasisPoints: 0 | 3 | 30;
-                                /** @enum {string} */
-                                dayCount: "started_days" | "completed_days";
-                                graceDays: number;
-                                /** @enum {string} */
-                                interestStopEvent: "verified_repayment" | "asset_handback";
-                                legalApprovedBy?: number;
-                                /** @enum {string} */
-                                legalMode?: "simulation" | "approved";
-                                legalReference?: string;
-                                /** @enum {string} */
-                                rounding: "ceil" | "floor" | "nearest";
-                            };
-                            policyVersion: number;
-                            principalVnd: number;
-                            termDays: number;
-                        } | null;
-                        userId: number;
-                        version: number;
-                        webQuote: {
-                            amountVnd: number | null;
-                            /** @enum {boolean} */
-                            legalReviewRequired: true;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                    };
+                    "application/json": components["schemas"]["PawnForAdmin"];
                 };
             };
             /** @description Any error. */
@@ -7197,457 +4649,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        balance: {
-                            /** Format: date-time */
-                            asOf: string;
-                            availableCreditVnd?: number;
-                            capped: boolean;
-                            collectedVnd: number;
-                            creditAppliedVnd?: number;
-                            days: number;
-                            interestOutstandingVnd?: number;
-                            interestVnd: number;
-                            principalOutstandingVnd?: number;
-                            remainingVnd: number;
-                            surplusCreditVnd?: number;
-                        };
-                        code: string;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        contractEvidenceIds: number[];
-                        contractReference: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** Format: date-time */
-                        custodyAt: string | null;
-                        custodyReference: string | null;
-                        customer: {
-                            email: string;
-                            id: number;
-                            name: string;
-                            phone: string | null;
-                        } | null;
-                        /** Format: date-time */
-                        disbursedAt: string | null;
-                        disposal: {
-                            costsVnd: number;
-                            entries: {
-                                amountVnd: number;
-                                costsVnd: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                externalReference: string | null;
-                                id: number;
-                                /** @enum {string} */
-                                kind: "sale" | "sale_revision" | "repayment" | "surplus";
-                                orderItemId: number | null;
-                                pawnContractId: number;
-                                statement: {
-                                    accrualAcknowledged?: boolean;
-                                    agreementText: string;
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    costs: {
-                                        amountVnd: number;
-                                        description: string;
-                                        evidenceId: number;
-                                        evidenceSha256: string;
-                                    }[];
-                                    interestAppliedVnd: number;
-                                    interestVnd: number;
-                                    netProceedsVnd: number;
-                                    orderId: number;
-                                    orderItemId: number;
-                                    payoutAccount: {
-                                        accountNumber: string;
-                                        bankName: string;
-                                        holderName: string;
-                                    } | null;
-                                    prepaymentId?: number | null;
-                                    previousProceedsVnd: number;
-                                    principalAppliedVnd: number;
-                                    receiptId: number | null;
-                                    receiptReference: string;
-                                    refundIds: number[];
-                                    remainingVnd: number;
-                                    /** @enum {string} */
-                                    rule: "documented_costs_principal_interest_surplus_v1";
-                                    signatureEvidenceIds: number[];
-                                    /** @enum {string} */
-                                    status: "offered" | "accepted";
-                                    surplusVnd: number;
-                                } | null;
-                            }[];
-                            evidence: {
-                                /** Format: date-time */
-                                createdAt: string;
-                                id: number;
-                                mimeType: string;
-                                originalName: string;
-                                /** @enum {string} */
-                                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                                sha256: string;
-                                sizeBytes: number;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            principalAppliedVnd: number;
-                            proceedsVnd: number;
-                            reconciliationRequired: boolean;
-                            remainingVnd: number;
-                            repaymentsVnd: number;
-                            sales: {
-                                netProceedsVnd: number;
-                                orderId: number;
-                                orderItemId: number;
-                                prepaymentId?: number | null;
-                                receiptId: number | null;
-                                receiptReference: string;
-                                recorded: boolean;
-                                refundIds: number[];
-                            }[];
-                            surplusPaidVnd: number;
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposalSettledAt: string | null;
-                        disposalStatement: {
-                            accrualAcknowledged?: boolean;
-                            agreementText: string;
-                            /** Format: date-time */
-                            asOf: string;
-                            costs: {
-                                amountVnd: number;
-                                description: string;
-                                evidenceId: number;
-                                evidenceSha256: string;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            netProceedsVnd: number;
-                            orderId: number;
-                            orderItemId: number;
-                            payoutAccount: {
-                                accountNumber: string;
-                                bankName: string;
-                                holderName: string;
-                            } | null;
-                            prepaymentId?: number | null;
-                            previousProceedsVnd: number;
-                            principalAppliedVnd: number;
-                            receiptId: number | null;
-                            receiptReference: string;
-                            refundIds: number[];
-                            remainingVnd: number;
-                            /** @enum {string} */
-                            rule: "documented_costs_principal_interest_surplus_v1";
-                            signatureEvidenceIds: number[];
-                            /** @enum {string} */
-                            status: "offered" | "accepted";
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposedAt: string | null;
-                        /** Format: date-time */
-                        dueAt: string | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        extensionRequest: {
-                            ceilingVnd?: number;
-                            creditDueVnd?: number;
-                            creditReceivedVnd: number;
-                            eligible?: boolean;
-                            id?: string;
-                            /** Format: date-time */
-                            oldDueAt?: string;
-                            principalOutstandingVnd?: number;
-                            projectedDebtVnd?: number;
-                            projectedInterestVnd?: number;
-                            /** Format: date-time */
-                            proposedDueAt: string;
-                            reason: string;
-                        } | null;
-                        governance: {
-                            complianceApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            dispute?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                reason: string;
-                            };
-                            disputed?: boolean;
-                            documents?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            financeApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            identityVerified?: boolean;
-                            notice?: {
-                                by: number;
-                                /** Format: date-time */
-                                dueAt?: string;
-                                /** Format: date-time */
-                                eligibleAt: string;
-                                evidenceIds?: number[];
-                                reference: string;
-                                /** Format: date-time */
-                                servedAt: string;
-                            };
-                            ownershipVerified?: boolean;
-                            resolution?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            titleTransfer?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                        };
-                        /** Format: date-time */
-                        handbackAt: string | null;
-                        id: number;
-                        isOverdue: boolean;
-                        /** Format: date-time */
-                        paidAt: string | null;
-                        payments: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            creditAppliedVnd: number;
-                            extensionRequestId: string | null;
-                            externalReference: string;
-                            id: number;
-                            interestVnd: number;
-                            /** @enum {string} */
-                            kind: "disbursement" | "redemption" | "extension_credit" | "credit_refund";
-                            pawnContractId: number;
-                            principalVnd: number;
-                            reason: string;
-                        }[];
-                        productId: number | null;
-                        redeemTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProductId: number | null;
-                        refunds: {
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            /** @enum {string} */
-                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
-                        }[];
-                        simulation: {
-                            days: number;
-                            interestVnd: number;
-                            owedVnd: number;
-                            principalVnd: number;
-                            rateDailyBasisPoints: number;
-                        } | null;
-                        /** @enum {string} */
-                        status: "submitted" | "quoted" | "accepted" | "contract_confirmed" | "in_custody" | "active" | "DUE_GRACE" | "OVERDUE_REVIEW" | "repaid" | "returned" | "cancelled" | "disposed";
-                        terms: {
-                            appraisalVnd: number;
-                            conditionCase?: {
-                                /** Format: date-time */
-                                approvedAt: string | null;
-                                /** Format: date-time */
-                                capturedAt: string;
-                                conditionNodeIds: number[];
-                                /** @enum {string} */
-                                itemTypeKey: "new" | "preowned";
-                                labels: string[];
-                                modelFamilyId: number | null;
-                                otherCondition: string;
-                                productId: number | null;
-                                salePriceVnd: number | null;
-                            } | null;
-                            contractText: string;
-                            disposalAfterGrace: boolean;
-                            policy: {
-                                /** @enum {string} */
-                                approvalType?: "owner_operational" | "owner_rate_0_3";
-                                /** @enum {string} */
-                                calculation?: "compound_0_3_v2";
-                                /** @enum {string} */
-                                cashFlowClock?: "elapsed_24h_periods";
-                                /** @enum {number} */
-                                dailyRateBasisPoints: 0 | 3 | 30;
-                                /** @enum {string} */
-                                dayCount: "started_days" | "completed_days";
-                                graceDays: number;
-                                /** @enum {string} */
-                                interestStopEvent: "verified_repayment" | "asset_handback";
-                                legalApprovedBy?: number;
-                                /** @enum {string} */
-                                legalMode?: "simulation" | "approved";
-                                legalReference?: string;
-                                /** @enum {string} */
-                                rounding: "ceil" | "floor" | "nearest";
-                            };
-                            policyVersion: number;
-                            principalVnd: number;
-                            termDays: number;
-                        } | null;
-                        userId: number;
-                        version: number;
-                        webQuote: {
-                            amountVnd: number | null;
-                            /** @enum {boolean} */
-                            legalReviewRequired: true;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                    };
+                    "application/json": components["schemas"]["PawnForAdmin"];
                 };
             };
             /** @description Any error. */
@@ -7702,457 +4704,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        balance: {
-                            /** Format: date-time */
-                            asOf: string;
-                            availableCreditVnd?: number;
-                            capped: boolean;
-                            collectedVnd: number;
-                            creditAppliedVnd?: number;
-                            days: number;
-                            interestOutstandingVnd?: number;
-                            interestVnd: number;
-                            principalOutstandingVnd?: number;
-                            remainingVnd: number;
-                            surplusCreditVnd?: number;
-                        };
-                        code: string;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        contractEvidenceIds: number[];
-                        contractReference: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** Format: date-time */
-                        custodyAt: string | null;
-                        custodyReference: string | null;
-                        customer: {
-                            email: string;
-                            id: number;
-                            name: string;
-                            phone: string | null;
-                        } | null;
-                        /** Format: date-time */
-                        disbursedAt: string | null;
-                        disposal: {
-                            costsVnd: number;
-                            entries: {
-                                amountVnd: number;
-                                costsVnd: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                externalReference: string | null;
-                                id: number;
-                                /** @enum {string} */
-                                kind: "sale" | "sale_revision" | "repayment" | "surplus";
-                                orderItemId: number | null;
-                                pawnContractId: number;
-                                statement: {
-                                    accrualAcknowledged?: boolean;
-                                    agreementText: string;
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    costs: {
-                                        amountVnd: number;
-                                        description: string;
-                                        evidenceId: number;
-                                        evidenceSha256: string;
-                                    }[];
-                                    interestAppliedVnd: number;
-                                    interestVnd: number;
-                                    netProceedsVnd: number;
-                                    orderId: number;
-                                    orderItemId: number;
-                                    payoutAccount: {
-                                        accountNumber: string;
-                                        bankName: string;
-                                        holderName: string;
-                                    } | null;
-                                    prepaymentId?: number | null;
-                                    previousProceedsVnd: number;
-                                    principalAppliedVnd: number;
-                                    receiptId: number | null;
-                                    receiptReference: string;
-                                    refundIds: number[];
-                                    remainingVnd: number;
-                                    /** @enum {string} */
-                                    rule: "documented_costs_principal_interest_surplus_v1";
-                                    signatureEvidenceIds: number[];
-                                    /** @enum {string} */
-                                    status: "offered" | "accepted";
-                                    surplusVnd: number;
-                                } | null;
-                            }[];
-                            evidence: {
-                                /** Format: date-time */
-                                createdAt: string;
-                                id: number;
-                                mimeType: string;
-                                originalName: string;
-                                /** @enum {string} */
-                                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                                sha256: string;
-                                sizeBytes: number;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            principalAppliedVnd: number;
-                            proceedsVnd: number;
-                            reconciliationRequired: boolean;
-                            remainingVnd: number;
-                            repaymentsVnd: number;
-                            sales: {
-                                netProceedsVnd: number;
-                                orderId: number;
-                                orderItemId: number;
-                                prepaymentId?: number | null;
-                                receiptId: number | null;
-                                receiptReference: string;
-                                recorded: boolean;
-                                refundIds: number[];
-                            }[];
-                            surplusPaidVnd: number;
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposalSettledAt: string | null;
-                        disposalStatement: {
-                            accrualAcknowledged?: boolean;
-                            agreementText: string;
-                            /** Format: date-time */
-                            asOf: string;
-                            costs: {
-                                amountVnd: number;
-                                description: string;
-                                evidenceId: number;
-                                evidenceSha256: string;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            netProceedsVnd: number;
-                            orderId: number;
-                            orderItemId: number;
-                            payoutAccount: {
-                                accountNumber: string;
-                                bankName: string;
-                                holderName: string;
-                            } | null;
-                            prepaymentId?: number | null;
-                            previousProceedsVnd: number;
-                            principalAppliedVnd: number;
-                            receiptId: number | null;
-                            receiptReference: string;
-                            refundIds: number[];
-                            remainingVnd: number;
-                            /** @enum {string} */
-                            rule: "documented_costs_principal_interest_surplus_v1";
-                            signatureEvidenceIds: number[];
-                            /** @enum {string} */
-                            status: "offered" | "accepted";
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposedAt: string | null;
-                        /** Format: date-time */
-                        dueAt: string | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        extensionRequest: {
-                            ceilingVnd?: number;
-                            creditDueVnd?: number;
-                            creditReceivedVnd: number;
-                            eligible?: boolean;
-                            id?: string;
-                            /** Format: date-time */
-                            oldDueAt?: string;
-                            principalOutstandingVnd?: number;
-                            projectedDebtVnd?: number;
-                            projectedInterestVnd?: number;
-                            /** Format: date-time */
-                            proposedDueAt: string;
-                            reason: string;
-                        } | null;
-                        governance: {
-                            complianceApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            dispute?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                reason: string;
-                            };
-                            disputed?: boolean;
-                            documents?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            financeApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            identityVerified?: boolean;
-                            notice?: {
-                                by: number;
-                                /** Format: date-time */
-                                dueAt?: string;
-                                /** Format: date-time */
-                                eligibleAt: string;
-                                evidenceIds?: number[];
-                                reference: string;
-                                /** Format: date-time */
-                                servedAt: string;
-                            };
-                            ownershipVerified?: boolean;
-                            resolution?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            titleTransfer?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                        };
-                        /** Format: date-time */
-                        handbackAt: string | null;
-                        id: number;
-                        isOverdue: boolean;
-                        /** Format: date-time */
-                        paidAt: string | null;
-                        payments: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            creditAppliedVnd: number;
-                            extensionRequestId: string | null;
-                            externalReference: string;
-                            id: number;
-                            interestVnd: number;
-                            /** @enum {string} */
-                            kind: "disbursement" | "redemption" | "extension_credit" | "credit_refund";
-                            pawnContractId: number;
-                            principalVnd: number;
-                            reason: string;
-                        }[];
-                        productId: number | null;
-                        redeemTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProductId: number | null;
-                        refunds: {
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            /** @enum {string} */
-                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
-                        }[];
-                        simulation: {
-                            days: number;
-                            interestVnd: number;
-                            owedVnd: number;
-                            principalVnd: number;
-                            rateDailyBasisPoints: number;
-                        } | null;
-                        /** @enum {string} */
-                        status: "submitted" | "quoted" | "accepted" | "contract_confirmed" | "in_custody" | "active" | "DUE_GRACE" | "OVERDUE_REVIEW" | "repaid" | "returned" | "cancelled" | "disposed";
-                        terms: {
-                            appraisalVnd: number;
-                            conditionCase?: {
-                                /** Format: date-time */
-                                approvedAt: string | null;
-                                /** Format: date-time */
-                                capturedAt: string;
-                                conditionNodeIds: number[];
-                                /** @enum {string} */
-                                itemTypeKey: "new" | "preowned";
-                                labels: string[];
-                                modelFamilyId: number | null;
-                                otherCondition: string;
-                                productId: number | null;
-                                salePriceVnd: number | null;
-                            } | null;
-                            contractText: string;
-                            disposalAfterGrace: boolean;
-                            policy: {
-                                /** @enum {string} */
-                                approvalType?: "owner_operational" | "owner_rate_0_3";
-                                /** @enum {string} */
-                                calculation?: "compound_0_3_v2";
-                                /** @enum {string} */
-                                cashFlowClock?: "elapsed_24h_periods";
-                                /** @enum {number} */
-                                dailyRateBasisPoints: 0 | 3 | 30;
-                                /** @enum {string} */
-                                dayCount: "started_days" | "completed_days";
-                                graceDays: number;
-                                /** @enum {string} */
-                                interestStopEvent: "verified_repayment" | "asset_handback";
-                                legalApprovedBy?: number;
-                                /** @enum {string} */
-                                legalMode?: "simulation" | "approved";
-                                legalReference?: string;
-                                /** @enum {string} */
-                                rounding: "ceil" | "floor" | "nearest";
-                            };
-                            policyVersion: number;
-                            principalVnd: number;
-                            termDays: number;
-                        } | null;
-                        userId: number;
-                        version: number;
-                        webQuote: {
-                            amountVnd: number | null;
-                            /** @enum {boolean} */
-                            legalReviewRequired: true;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                    };
+                    "application/json": components["schemas"]["PawnForAdmin"];
                 };
             };
             /** @description Any error. */
@@ -8193,457 +4745,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        balance: {
-                            /** Format: date-time */
-                            asOf: string;
-                            availableCreditVnd?: number;
-                            capped: boolean;
-                            collectedVnd: number;
-                            creditAppliedVnd?: number;
-                            days: number;
-                            interestOutstandingVnd?: number;
-                            interestVnd: number;
-                            principalOutstandingVnd?: number;
-                            remainingVnd: number;
-                            surplusCreditVnd?: number;
-                        };
-                        code: string;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        contractEvidenceIds: number[];
-                        contractReference: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** Format: date-time */
-                        custodyAt: string | null;
-                        custodyReference: string | null;
-                        customer: {
-                            email: string;
-                            id: number;
-                            name: string;
-                            phone: string | null;
-                        } | null;
-                        /** Format: date-time */
-                        disbursedAt: string | null;
-                        disposal: {
-                            costsVnd: number;
-                            entries: {
-                                amountVnd: number;
-                                costsVnd: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                externalReference: string | null;
-                                id: number;
-                                /** @enum {string} */
-                                kind: "sale" | "sale_revision" | "repayment" | "surplus";
-                                orderItemId: number | null;
-                                pawnContractId: number;
-                                statement: {
-                                    accrualAcknowledged?: boolean;
-                                    agreementText: string;
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    costs: {
-                                        amountVnd: number;
-                                        description: string;
-                                        evidenceId: number;
-                                        evidenceSha256: string;
-                                    }[];
-                                    interestAppliedVnd: number;
-                                    interestVnd: number;
-                                    netProceedsVnd: number;
-                                    orderId: number;
-                                    orderItemId: number;
-                                    payoutAccount: {
-                                        accountNumber: string;
-                                        bankName: string;
-                                        holderName: string;
-                                    } | null;
-                                    prepaymentId?: number | null;
-                                    previousProceedsVnd: number;
-                                    principalAppliedVnd: number;
-                                    receiptId: number | null;
-                                    receiptReference: string;
-                                    refundIds: number[];
-                                    remainingVnd: number;
-                                    /** @enum {string} */
-                                    rule: "documented_costs_principal_interest_surplus_v1";
-                                    signatureEvidenceIds: number[];
-                                    /** @enum {string} */
-                                    status: "offered" | "accepted";
-                                    surplusVnd: number;
-                                } | null;
-                            }[];
-                            evidence: {
-                                /** Format: date-time */
-                                createdAt: string;
-                                id: number;
-                                mimeType: string;
-                                originalName: string;
-                                /** @enum {string} */
-                                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                                sha256: string;
-                                sizeBytes: number;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            principalAppliedVnd: number;
-                            proceedsVnd: number;
-                            reconciliationRequired: boolean;
-                            remainingVnd: number;
-                            repaymentsVnd: number;
-                            sales: {
-                                netProceedsVnd: number;
-                                orderId: number;
-                                orderItemId: number;
-                                prepaymentId?: number | null;
-                                receiptId: number | null;
-                                receiptReference: string;
-                                recorded: boolean;
-                                refundIds: number[];
-                            }[];
-                            surplusPaidVnd: number;
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposalSettledAt: string | null;
-                        disposalStatement: {
-                            accrualAcknowledged?: boolean;
-                            agreementText: string;
-                            /** Format: date-time */
-                            asOf: string;
-                            costs: {
-                                amountVnd: number;
-                                description: string;
-                                evidenceId: number;
-                                evidenceSha256: string;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            netProceedsVnd: number;
-                            orderId: number;
-                            orderItemId: number;
-                            payoutAccount: {
-                                accountNumber: string;
-                                bankName: string;
-                                holderName: string;
-                            } | null;
-                            prepaymentId?: number | null;
-                            previousProceedsVnd: number;
-                            principalAppliedVnd: number;
-                            receiptId: number | null;
-                            receiptReference: string;
-                            refundIds: number[];
-                            remainingVnd: number;
-                            /** @enum {string} */
-                            rule: "documented_costs_principal_interest_surplus_v1";
-                            signatureEvidenceIds: number[];
-                            /** @enum {string} */
-                            status: "offered" | "accepted";
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposedAt: string | null;
-                        /** Format: date-time */
-                        dueAt: string | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        extensionRequest: {
-                            ceilingVnd?: number;
-                            creditDueVnd?: number;
-                            creditReceivedVnd: number;
-                            eligible?: boolean;
-                            id?: string;
-                            /** Format: date-time */
-                            oldDueAt?: string;
-                            principalOutstandingVnd?: number;
-                            projectedDebtVnd?: number;
-                            projectedInterestVnd?: number;
-                            /** Format: date-time */
-                            proposedDueAt: string;
-                            reason: string;
-                        } | null;
-                        governance: {
-                            complianceApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            dispute?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                reason: string;
-                            };
-                            disputed?: boolean;
-                            documents?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            financeApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            identityVerified?: boolean;
-                            notice?: {
-                                by: number;
-                                /** Format: date-time */
-                                dueAt?: string;
-                                /** Format: date-time */
-                                eligibleAt: string;
-                                evidenceIds?: number[];
-                                reference: string;
-                                /** Format: date-time */
-                                servedAt: string;
-                            };
-                            ownershipVerified?: boolean;
-                            resolution?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            titleTransfer?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                        };
-                        /** Format: date-time */
-                        handbackAt: string | null;
-                        id: number;
-                        isOverdue: boolean;
-                        /** Format: date-time */
-                        paidAt: string | null;
-                        payments: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            creditAppliedVnd: number;
-                            extensionRequestId: string | null;
-                            externalReference: string;
-                            id: number;
-                            interestVnd: number;
-                            /** @enum {string} */
-                            kind: "disbursement" | "redemption" | "extension_credit" | "credit_refund";
-                            pawnContractId: number;
-                            principalVnd: number;
-                            reason: string;
-                        }[];
-                        productId: number | null;
-                        redeemTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProductId: number | null;
-                        refunds: {
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            /** @enum {string} */
-                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
-                        }[];
-                        simulation: {
-                            days: number;
-                            interestVnd: number;
-                            owedVnd: number;
-                            principalVnd: number;
-                            rateDailyBasisPoints: number;
-                        } | null;
-                        /** @enum {string} */
-                        status: "submitted" | "quoted" | "accepted" | "contract_confirmed" | "in_custody" | "active" | "DUE_GRACE" | "OVERDUE_REVIEW" | "repaid" | "returned" | "cancelled" | "disposed";
-                        terms: {
-                            appraisalVnd: number;
-                            conditionCase?: {
-                                /** Format: date-time */
-                                approvedAt: string | null;
-                                /** Format: date-time */
-                                capturedAt: string;
-                                conditionNodeIds: number[];
-                                /** @enum {string} */
-                                itemTypeKey: "new" | "preowned";
-                                labels: string[];
-                                modelFamilyId: number | null;
-                                otherCondition: string;
-                                productId: number | null;
-                                salePriceVnd: number | null;
-                            } | null;
-                            contractText: string;
-                            disposalAfterGrace: boolean;
-                            policy: {
-                                /** @enum {string} */
-                                approvalType?: "owner_operational" | "owner_rate_0_3";
-                                /** @enum {string} */
-                                calculation?: "compound_0_3_v2";
-                                /** @enum {string} */
-                                cashFlowClock?: "elapsed_24h_periods";
-                                /** @enum {number} */
-                                dailyRateBasisPoints: 0 | 3 | 30;
-                                /** @enum {string} */
-                                dayCount: "started_days" | "completed_days";
-                                graceDays: number;
-                                /** @enum {string} */
-                                interestStopEvent: "verified_repayment" | "asset_handback";
-                                legalApprovedBy?: number;
-                                /** @enum {string} */
-                                legalMode?: "simulation" | "approved";
-                                legalReference?: string;
-                                /** @enum {string} */
-                                rounding: "ceil" | "floor" | "nearest";
-                            };
-                            policyVersion: number;
-                            principalVnd: number;
-                            termDays: number;
-                        } | null;
-                        userId: number;
-                        version: number;
-                        webQuote: {
-                            amountVnd: number | null;
-                            /** @enum {boolean} */
-                            legalReviewRequired: true;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                    };
+                    "application/json": components["schemas"]["PawnForAdmin"];
                 };
             };
             /** @description Any error. */
@@ -8683,457 +4785,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        balance: {
-                            /** Format: date-time */
-                            asOf: string;
-                            availableCreditVnd?: number;
-                            capped: boolean;
-                            collectedVnd: number;
-                            creditAppliedVnd?: number;
-                            days: number;
-                            interestOutstandingVnd?: number;
-                            interestVnd: number;
-                            principalOutstandingVnd?: number;
-                            remainingVnd: number;
-                            surplusCreditVnd?: number;
-                        };
-                        code: string;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        contractEvidenceIds: number[];
-                        contractReference: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** Format: date-time */
-                        custodyAt: string | null;
-                        custodyReference: string | null;
-                        customer: {
-                            email: string;
-                            id: number;
-                            name: string;
-                            phone: string | null;
-                        } | null;
-                        /** Format: date-time */
-                        disbursedAt: string | null;
-                        disposal: {
-                            costsVnd: number;
-                            entries: {
-                                amountVnd: number;
-                                costsVnd: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                externalReference: string | null;
-                                id: number;
-                                /** @enum {string} */
-                                kind: "sale" | "sale_revision" | "repayment" | "surplus";
-                                orderItemId: number | null;
-                                pawnContractId: number;
-                                statement: {
-                                    accrualAcknowledged?: boolean;
-                                    agreementText: string;
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    costs: {
-                                        amountVnd: number;
-                                        description: string;
-                                        evidenceId: number;
-                                        evidenceSha256: string;
-                                    }[];
-                                    interestAppliedVnd: number;
-                                    interestVnd: number;
-                                    netProceedsVnd: number;
-                                    orderId: number;
-                                    orderItemId: number;
-                                    payoutAccount: {
-                                        accountNumber: string;
-                                        bankName: string;
-                                        holderName: string;
-                                    } | null;
-                                    prepaymentId?: number | null;
-                                    previousProceedsVnd: number;
-                                    principalAppliedVnd: number;
-                                    receiptId: number | null;
-                                    receiptReference: string;
-                                    refundIds: number[];
-                                    remainingVnd: number;
-                                    /** @enum {string} */
-                                    rule: "documented_costs_principal_interest_surplus_v1";
-                                    signatureEvidenceIds: number[];
-                                    /** @enum {string} */
-                                    status: "offered" | "accepted";
-                                    surplusVnd: number;
-                                } | null;
-                            }[];
-                            evidence: {
-                                /** Format: date-time */
-                                createdAt: string;
-                                id: number;
-                                mimeType: string;
-                                originalName: string;
-                                /** @enum {string} */
-                                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                                sha256: string;
-                                sizeBytes: number;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            principalAppliedVnd: number;
-                            proceedsVnd: number;
-                            reconciliationRequired: boolean;
-                            remainingVnd: number;
-                            repaymentsVnd: number;
-                            sales: {
-                                netProceedsVnd: number;
-                                orderId: number;
-                                orderItemId: number;
-                                prepaymentId?: number | null;
-                                receiptId: number | null;
-                                receiptReference: string;
-                                recorded: boolean;
-                                refundIds: number[];
-                            }[];
-                            surplusPaidVnd: number;
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposalSettledAt: string | null;
-                        disposalStatement: {
-                            accrualAcknowledged?: boolean;
-                            agreementText: string;
-                            /** Format: date-time */
-                            asOf: string;
-                            costs: {
-                                amountVnd: number;
-                                description: string;
-                                evidenceId: number;
-                                evidenceSha256: string;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            netProceedsVnd: number;
-                            orderId: number;
-                            orderItemId: number;
-                            payoutAccount: {
-                                accountNumber: string;
-                                bankName: string;
-                                holderName: string;
-                            } | null;
-                            prepaymentId?: number | null;
-                            previousProceedsVnd: number;
-                            principalAppliedVnd: number;
-                            receiptId: number | null;
-                            receiptReference: string;
-                            refundIds: number[];
-                            remainingVnd: number;
-                            /** @enum {string} */
-                            rule: "documented_costs_principal_interest_surplus_v1";
-                            signatureEvidenceIds: number[];
-                            /** @enum {string} */
-                            status: "offered" | "accepted";
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposedAt: string | null;
-                        /** Format: date-time */
-                        dueAt: string | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        extensionRequest: {
-                            ceilingVnd?: number;
-                            creditDueVnd?: number;
-                            creditReceivedVnd: number;
-                            eligible?: boolean;
-                            id?: string;
-                            /** Format: date-time */
-                            oldDueAt?: string;
-                            principalOutstandingVnd?: number;
-                            projectedDebtVnd?: number;
-                            projectedInterestVnd?: number;
-                            /** Format: date-time */
-                            proposedDueAt: string;
-                            reason: string;
-                        } | null;
-                        governance: {
-                            complianceApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            dispute?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                reason: string;
-                            };
-                            disputed?: boolean;
-                            documents?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            financeApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            identityVerified?: boolean;
-                            notice?: {
-                                by: number;
-                                /** Format: date-time */
-                                dueAt?: string;
-                                /** Format: date-time */
-                                eligibleAt: string;
-                                evidenceIds?: number[];
-                                reference: string;
-                                /** Format: date-time */
-                                servedAt: string;
-                            };
-                            ownershipVerified?: boolean;
-                            resolution?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            titleTransfer?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                        };
-                        /** Format: date-time */
-                        handbackAt: string | null;
-                        id: number;
-                        isOverdue: boolean;
-                        /** Format: date-time */
-                        paidAt: string | null;
-                        payments: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            creditAppliedVnd: number;
-                            extensionRequestId: string | null;
-                            externalReference: string;
-                            id: number;
-                            interestVnd: number;
-                            /** @enum {string} */
-                            kind: "disbursement" | "redemption" | "extension_credit" | "credit_refund";
-                            pawnContractId: number;
-                            principalVnd: number;
-                            reason: string;
-                        }[];
-                        productId: number | null;
-                        redeemTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProductId: number | null;
-                        refunds: {
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            /** @enum {string} */
-                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
-                        }[];
-                        simulation: {
-                            days: number;
-                            interestVnd: number;
-                            owedVnd: number;
-                            principalVnd: number;
-                            rateDailyBasisPoints: number;
-                        } | null;
-                        /** @enum {string} */
-                        status: "submitted" | "quoted" | "accepted" | "contract_confirmed" | "in_custody" | "active" | "DUE_GRACE" | "OVERDUE_REVIEW" | "repaid" | "returned" | "cancelled" | "disposed";
-                        terms: {
-                            appraisalVnd: number;
-                            conditionCase?: {
-                                /** Format: date-time */
-                                approvedAt: string | null;
-                                /** Format: date-time */
-                                capturedAt: string;
-                                conditionNodeIds: number[];
-                                /** @enum {string} */
-                                itemTypeKey: "new" | "preowned";
-                                labels: string[];
-                                modelFamilyId: number | null;
-                                otherCondition: string;
-                                productId: number | null;
-                                salePriceVnd: number | null;
-                            } | null;
-                            contractText: string;
-                            disposalAfterGrace: boolean;
-                            policy: {
-                                /** @enum {string} */
-                                approvalType?: "owner_operational" | "owner_rate_0_3";
-                                /** @enum {string} */
-                                calculation?: "compound_0_3_v2";
-                                /** @enum {string} */
-                                cashFlowClock?: "elapsed_24h_periods";
-                                /** @enum {number} */
-                                dailyRateBasisPoints: 0 | 3 | 30;
-                                /** @enum {string} */
-                                dayCount: "started_days" | "completed_days";
-                                graceDays: number;
-                                /** @enum {string} */
-                                interestStopEvent: "verified_repayment" | "asset_handback";
-                                legalApprovedBy?: number;
-                                /** @enum {string} */
-                                legalMode?: "simulation" | "approved";
-                                legalReference?: string;
-                                /** @enum {string} */
-                                rounding: "ceil" | "floor" | "nearest";
-                            };
-                            policyVersion: number;
-                            principalVnd: number;
-                            termDays: number;
-                        } | null;
-                        userId: number;
-                        version: number;
-                        webQuote: {
-                            amountVnd: number | null;
-                            /** @enum {boolean} */
-                            legalReviewRequired: true;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                    };
+                    "application/json": components["schemas"]["PawnForAdmin"];
                 };
             };
             /** @description Any error. */
@@ -9171,457 +4823,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        balance: {
-                            /** Format: date-time */
-                            asOf: string;
-                            availableCreditVnd?: number;
-                            capped: boolean;
-                            collectedVnd: number;
-                            creditAppliedVnd?: number;
-                            days: number;
-                            interestOutstandingVnd?: number;
-                            interestVnd: number;
-                            principalOutstandingVnd?: number;
-                            remainingVnd: number;
-                            surplusCreditVnd?: number;
-                        };
-                        code: string;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        contractEvidenceIds: number[];
-                        contractReference: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** Format: date-time */
-                        custodyAt: string | null;
-                        custodyReference: string | null;
-                        customer: {
-                            email: string;
-                            id: number;
-                            name: string;
-                            phone: string | null;
-                        } | null;
-                        /** Format: date-time */
-                        disbursedAt: string | null;
-                        disposal: {
-                            costsVnd: number;
-                            entries: {
-                                amountVnd: number;
-                                costsVnd: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                externalReference: string | null;
-                                id: number;
-                                /** @enum {string} */
-                                kind: "sale" | "sale_revision" | "repayment" | "surplus";
-                                orderItemId: number | null;
-                                pawnContractId: number;
-                                statement: {
-                                    accrualAcknowledged?: boolean;
-                                    agreementText: string;
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    costs: {
-                                        amountVnd: number;
-                                        description: string;
-                                        evidenceId: number;
-                                        evidenceSha256: string;
-                                    }[];
-                                    interestAppliedVnd: number;
-                                    interestVnd: number;
-                                    netProceedsVnd: number;
-                                    orderId: number;
-                                    orderItemId: number;
-                                    payoutAccount: {
-                                        accountNumber: string;
-                                        bankName: string;
-                                        holderName: string;
-                                    } | null;
-                                    prepaymentId?: number | null;
-                                    previousProceedsVnd: number;
-                                    principalAppliedVnd: number;
-                                    receiptId: number | null;
-                                    receiptReference: string;
-                                    refundIds: number[];
-                                    remainingVnd: number;
-                                    /** @enum {string} */
-                                    rule: "documented_costs_principal_interest_surplus_v1";
-                                    signatureEvidenceIds: number[];
-                                    /** @enum {string} */
-                                    status: "offered" | "accepted";
-                                    surplusVnd: number;
-                                } | null;
-                            }[];
-                            evidence: {
-                                /** Format: date-time */
-                                createdAt: string;
-                                id: number;
-                                mimeType: string;
-                                originalName: string;
-                                /** @enum {string} */
-                                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                                sha256: string;
-                                sizeBytes: number;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            principalAppliedVnd: number;
-                            proceedsVnd: number;
-                            reconciliationRequired: boolean;
-                            remainingVnd: number;
-                            repaymentsVnd: number;
-                            sales: {
-                                netProceedsVnd: number;
-                                orderId: number;
-                                orderItemId: number;
-                                prepaymentId?: number | null;
-                                receiptId: number | null;
-                                receiptReference: string;
-                                recorded: boolean;
-                                refundIds: number[];
-                            }[];
-                            surplusPaidVnd: number;
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposalSettledAt: string | null;
-                        disposalStatement: {
-                            accrualAcknowledged?: boolean;
-                            agreementText: string;
-                            /** Format: date-time */
-                            asOf: string;
-                            costs: {
-                                amountVnd: number;
-                                description: string;
-                                evidenceId: number;
-                                evidenceSha256: string;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            netProceedsVnd: number;
-                            orderId: number;
-                            orderItemId: number;
-                            payoutAccount: {
-                                accountNumber: string;
-                                bankName: string;
-                                holderName: string;
-                            } | null;
-                            prepaymentId?: number | null;
-                            previousProceedsVnd: number;
-                            principalAppliedVnd: number;
-                            receiptId: number | null;
-                            receiptReference: string;
-                            refundIds: number[];
-                            remainingVnd: number;
-                            /** @enum {string} */
-                            rule: "documented_costs_principal_interest_surplus_v1";
-                            signatureEvidenceIds: number[];
-                            /** @enum {string} */
-                            status: "offered" | "accepted";
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposedAt: string | null;
-                        /** Format: date-time */
-                        dueAt: string | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        extensionRequest: {
-                            ceilingVnd?: number;
-                            creditDueVnd?: number;
-                            creditReceivedVnd: number;
-                            eligible?: boolean;
-                            id?: string;
-                            /** Format: date-time */
-                            oldDueAt?: string;
-                            principalOutstandingVnd?: number;
-                            projectedDebtVnd?: number;
-                            projectedInterestVnd?: number;
-                            /** Format: date-time */
-                            proposedDueAt: string;
-                            reason: string;
-                        } | null;
-                        governance: {
-                            complianceApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            dispute?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                reason: string;
-                            };
-                            disputed?: boolean;
-                            documents?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            financeApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            identityVerified?: boolean;
-                            notice?: {
-                                by: number;
-                                /** Format: date-time */
-                                dueAt?: string;
-                                /** Format: date-time */
-                                eligibleAt: string;
-                                evidenceIds?: number[];
-                                reference: string;
-                                /** Format: date-time */
-                                servedAt: string;
-                            };
-                            ownershipVerified?: boolean;
-                            resolution?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            titleTransfer?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                        };
-                        /** Format: date-time */
-                        handbackAt: string | null;
-                        id: number;
-                        isOverdue: boolean;
-                        /** Format: date-time */
-                        paidAt: string | null;
-                        payments: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            creditAppliedVnd: number;
-                            extensionRequestId: string | null;
-                            externalReference: string;
-                            id: number;
-                            interestVnd: number;
-                            /** @enum {string} */
-                            kind: "disbursement" | "redemption" | "extension_credit" | "credit_refund";
-                            pawnContractId: number;
-                            principalVnd: number;
-                            reason: string;
-                        }[];
-                        productId: number | null;
-                        redeemTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProductId: number | null;
-                        refunds: {
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            /** @enum {string} */
-                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
-                        }[];
-                        simulation: {
-                            days: number;
-                            interestVnd: number;
-                            owedVnd: number;
-                            principalVnd: number;
-                            rateDailyBasisPoints: number;
-                        } | null;
-                        /** @enum {string} */
-                        status: "submitted" | "quoted" | "accepted" | "contract_confirmed" | "in_custody" | "active" | "DUE_GRACE" | "OVERDUE_REVIEW" | "repaid" | "returned" | "cancelled" | "disposed";
-                        terms: {
-                            appraisalVnd: number;
-                            conditionCase?: {
-                                /** Format: date-time */
-                                approvedAt: string | null;
-                                /** Format: date-time */
-                                capturedAt: string;
-                                conditionNodeIds: number[];
-                                /** @enum {string} */
-                                itemTypeKey: "new" | "preowned";
-                                labels: string[];
-                                modelFamilyId: number | null;
-                                otherCondition: string;
-                                productId: number | null;
-                                salePriceVnd: number | null;
-                            } | null;
-                            contractText: string;
-                            disposalAfterGrace: boolean;
-                            policy: {
-                                /** @enum {string} */
-                                approvalType?: "owner_operational" | "owner_rate_0_3";
-                                /** @enum {string} */
-                                calculation?: "compound_0_3_v2";
-                                /** @enum {string} */
-                                cashFlowClock?: "elapsed_24h_periods";
-                                /** @enum {number} */
-                                dailyRateBasisPoints: 0 | 3 | 30;
-                                /** @enum {string} */
-                                dayCount: "started_days" | "completed_days";
-                                graceDays: number;
-                                /** @enum {string} */
-                                interestStopEvent: "verified_repayment" | "asset_handback";
-                                legalApprovedBy?: number;
-                                /** @enum {string} */
-                                legalMode?: "simulation" | "approved";
-                                legalReference?: string;
-                                /** @enum {string} */
-                                rounding: "ceil" | "floor" | "nearest";
-                            };
-                            policyVersion: number;
-                            principalVnd: number;
-                            termDays: number;
-                        } | null;
-                        userId: number;
-                        version: number;
-                        webQuote: {
-                            amountVnd: number | null;
-                            /** @enum {boolean} */
-                            legalReviewRequired: true;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                    };
+                    "application/json": components["schemas"]["PawnForAdmin"];
                 };
             };
             /** @description Any error. */
@@ -9662,457 +4864,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        balance: {
-                            /** Format: date-time */
-                            asOf: string;
-                            availableCreditVnd?: number;
-                            capped: boolean;
-                            collectedVnd: number;
-                            creditAppliedVnd?: number;
-                            days: number;
-                            interestOutstandingVnd?: number;
-                            interestVnd: number;
-                            principalOutstandingVnd?: number;
-                            remainingVnd: number;
-                            surplusCreditVnd?: number;
-                        };
-                        code: string;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        contractEvidenceIds: number[];
-                        contractReference: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** Format: date-time */
-                        custodyAt: string | null;
-                        custodyReference: string | null;
-                        customer: {
-                            email: string;
-                            id: number;
-                            name: string;
-                            phone: string | null;
-                        } | null;
-                        /** Format: date-time */
-                        disbursedAt: string | null;
-                        disposal: {
-                            costsVnd: number;
-                            entries: {
-                                amountVnd: number;
-                                costsVnd: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                externalReference: string | null;
-                                id: number;
-                                /** @enum {string} */
-                                kind: "sale" | "sale_revision" | "repayment" | "surplus";
-                                orderItemId: number | null;
-                                pawnContractId: number;
-                                statement: {
-                                    accrualAcknowledged?: boolean;
-                                    agreementText: string;
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    costs: {
-                                        amountVnd: number;
-                                        description: string;
-                                        evidenceId: number;
-                                        evidenceSha256: string;
-                                    }[];
-                                    interestAppliedVnd: number;
-                                    interestVnd: number;
-                                    netProceedsVnd: number;
-                                    orderId: number;
-                                    orderItemId: number;
-                                    payoutAccount: {
-                                        accountNumber: string;
-                                        bankName: string;
-                                        holderName: string;
-                                    } | null;
-                                    prepaymentId?: number | null;
-                                    previousProceedsVnd: number;
-                                    principalAppliedVnd: number;
-                                    receiptId: number | null;
-                                    receiptReference: string;
-                                    refundIds: number[];
-                                    remainingVnd: number;
-                                    /** @enum {string} */
-                                    rule: "documented_costs_principal_interest_surplus_v1";
-                                    signatureEvidenceIds: number[];
-                                    /** @enum {string} */
-                                    status: "offered" | "accepted";
-                                    surplusVnd: number;
-                                } | null;
-                            }[];
-                            evidence: {
-                                /** Format: date-time */
-                                createdAt: string;
-                                id: number;
-                                mimeType: string;
-                                originalName: string;
-                                /** @enum {string} */
-                                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                                sha256: string;
-                                sizeBytes: number;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            principalAppliedVnd: number;
-                            proceedsVnd: number;
-                            reconciliationRequired: boolean;
-                            remainingVnd: number;
-                            repaymentsVnd: number;
-                            sales: {
-                                netProceedsVnd: number;
-                                orderId: number;
-                                orderItemId: number;
-                                prepaymentId?: number | null;
-                                receiptId: number | null;
-                                receiptReference: string;
-                                recorded: boolean;
-                                refundIds: number[];
-                            }[];
-                            surplusPaidVnd: number;
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposalSettledAt: string | null;
-                        disposalStatement: {
-                            accrualAcknowledged?: boolean;
-                            agreementText: string;
-                            /** Format: date-time */
-                            asOf: string;
-                            costs: {
-                                amountVnd: number;
-                                description: string;
-                                evidenceId: number;
-                                evidenceSha256: string;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            netProceedsVnd: number;
-                            orderId: number;
-                            orderItemId: number;
-                            payoutAccount: {
-                                accountNumber: string;
-                                bankName: string;
-                                holderName: string;
-                            } | null;
-                            prepaymentId?: number | null;
-                            previousProceedsVnd: number;
-                            principalAppliedVnd: number;
-                            receiptId: number | null;
-                            receiptReference: string;
-                            refundIds: number[];
-                            remainingVnd: number;
-                            /** @enum {string} */
-                            rule: "documented_costs_principal_interest_surplus_v1";
-                            signatureEvidenceIds: number[];
-                            /** @enum {string} */
-                            status: "offered" | "accepted";
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposedAt: string | null;
-                        /** Format: date-time */
-                        dueAt: string | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        extensionRequest: {
-                            ceilingVnd?: number;
-                            creditDueVnd?: number;
-                            creditReceivedVnd: number;
-                            eligible?: boolean;
-                            id?: string;
-                            /** Format: date-time */
-                            oldDueAt?: string;
-                            principalOutstandingVnd?: number;
-                            projectedDebtVnd?: number;
-                            projectedInterestVnd?: number;
-                            /** Format: date-time */
-                            proposedDueAt: string;
-                            reason: string;
-                        } | null;
-                        governance: {
-                            complianceApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            dispute?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                reason: string;
-                            };
-                            disputed?: boolean;
-                            documents?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            financeApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            identityVerified?: boolean;
-                            notice?: {
-                                by: number;
-                                /** Format: date-time */
-                                dueAt?: string;
-                                /** Format: date-time */
-                                eligibleAt: string;
-                                evidenceIds?: number[];
-                                reference: string;
-                                /** Format: date-time */
-                                servedAt: string;
-                            };
-                            ownershipVerified?: boolean;
-                            resolution?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            titleTransfer?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                        };
-                        /** Format: date-time */
-                        handbackAt: string | null;
-                        id: number;
-                        isOverdue: boolean;
-                        /** Format: date-time */
-                        paidAt: string | null;
-                        payments: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            creditAppliedVnd: number;
-                            extensionRequestId: string | null;
-                            externalReference: string;
-                            id: number;
-                            interestVnd: number;
-                            /** @enum {string} */
-                            kind: "disbursement" | "redemption" | "extension_credit" | "credit_refund";
-                            pawnContractId: number;
-                            principalVnd: number;
-                            reason: string;
-                        }[];
-                        productId: number | null;
-                        redeemTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProductId: number | null;
-                        refunds: {
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            /** @enum {string} */
-                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
-                        }[];
-                        simulation: {
-                            days: number;
-                            interestVnd: number;
-                            owedVnd: number;
-                            principalVnd: number;
-                            rateDailyBasisPoints: number;
-                        } | null;
-                        /** @enum {string} */
-                        status: "submitted" | "quoted" | "accepted" | "contract_confirmed" | "in_custody" | "active" | "DUE_GRACE" | "OVERDUE_REVIEW" | "repaid" | "returned" | "cancelled" | "disposed";
-                        terms: {
-                            appraisalVnd: number;
-                            conditionCase?: {
-                                /** Format: date-time */
-                                approvedAt: string | null;
-                                /** Format: date-time */
-                                capturedAt: string;
-                                conditionNodeIds: number[];
-                                /** @enum {string} */
-                                itemTypeKey: "new" | "preowned";
-                                labels: string[];
-                                modelFamilyId: number | null;
-                                otherCondition: string;
-                                productId: number | null;
-                                salePriceVnd: number | null;
-                            } | null;
-                            contractText: string;
-                            disposalAfterGrace: boolean;
-                            policy: {
-                                /** @enum {string} */
-                                approvalType?: "owner_operational" | "owner_rate_0_3";
-                                /** @enum {string} */
-                                calculation?: "compound_0_3_v2";
-                                /** @enum {string} */
-                                cashFlowClock?: "elapsed_24h_periods";
-                                /** @enum {number} */
-                                dailyRateBasisPoints: 0 | 3 | 30;
-                                /** @enum {string} */
-                                dayCount: "started_days" | "completed_days";
-                                graceDays: number;
-                                /** @enum {string} */
-                                interestStopEvent: "verified_repayment" | "asset_handback";
-                                legalApprovedBy?: number;
-                                /** @enum {string} */
-                                legalMode?: "simulation" | "approved";
-                                legalReference?: string;
-                                /** @enum {string} */
-                                rounding: "ceil" | "floor" | "nearest";
-                            };
-                            policyVersion: number;
-                            principalVnd: number;
-                            termDays: number;
-                        } | null;
-                        userId: number;
-                        version: number;
-                        webQuote: {
-                            amountVnd: number | null;
-                            /** @enum {boolean} */
-                            legalReviewRequired: true;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                    };
+                    "application/json": components["schemas"]["PawnForAdmin"];
                 };
             };
             /** @description Any error. */
@@ -10643,182 +5395,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        code: string;
-                        comparison: {
-                            declaredIssueCount: number;
-                            deductionDifferenceVnd: number;
-                            finalDeductionVnd: number;
-                            initialDeductionVnd: number;
-                            inspectedIssueCount: number;
-                            newIssueCount: number;
-                            resolvedIssueCount: number;
-                        } | null;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        declaredIssues: {
-                            description: string;
-                            quantity: number;
-                            /** @enum {string} */
-                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
-                        }[];
-                        differenceTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        estimate: {
-                            baseDeductionVnd: number | null;
-                            deductionPerIssueVnd: number;
-                            estimateVnd: number | null;
-                            issueCount: number;
-                            issueDeductionVnd: number;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | "price_too_low" | "issues_declared" | "above_tier_table" | "zero_estimate" | "serious_damage" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        evidenceRequest: string | null;
-                        finalOffer: {
-                            amountVnd: number;
-                            /** @enum {string} */
-                            basis?: "formula" | "manual";
-                            details: string;
-                        } | null;
-                        id: number;
-                        inboundReference: string | null;
-                        inspectedIssues: {
-                            description: string;
-                            quantity: number;
-                            /** @enum {string} */
-                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
-                        }[] | null;
-                        inspection: string | null;
-                        inspectionEvidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        /** Format: date-time */
-                        ownershipTransferredAt: string | null;
-                        payout: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            buybackRequestId: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** @enum {string} */
-                            direction: "shop_pays" | "customer_pays";
-                            externalReference: string;
-                            id: number;
-                            reason: string;
-                        } | null;
-                        policyVersion: number | null;
-                        preliminaryOffer: {
-                            amountVnd: number;
-                            /** @enum {string} */
-                            basis?: "formula" | "manual";
-                            details: string;
-                        } | null;
-                        productId: number | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProduct: {
-                            id: number;
-                            name: string;
-                            priceVnd: number;
-                            sku: string;
-                        } | null;
-                        referenceProductId: number | null;
-                        returnTerms: {
-                            accepted: boolean;
-                            details: string;
-                            tracking: string | null;
-                        } | null;
-                        reviewRequest: string | null;
-                        /** @enum {string} */
-                        status: "submitted" | "need_more_evidence" | "quoted" | "awaiting_item" | "inspecting" | "awaiting_acceptance" | "reinspection_requested" | "awaiting_payout" | "completed" | "returning" | "cancelled";
-                        tradeProduct: {
-                            id: number;
-                            name: string;
-                            priceVnd: number;
-                            sku: string;
-                            stock: number;
-                        } | null;
-                        tradeProductId: number | null;
-                        tradeQuote: {
-                            buybackVnd: number | null;
-                            differenceVnd: number | null;
-                            itemPriceVnd: number;
-                            productId: number;
-                            refundApprovedByUserId: number | null;
-                            revision: number;
-                            /** @enum {string} */
-                            status: "incomplete" | "ready" | "accepted" | "settled";
-                        } | null;
-                        userId: number;
-                        version: number;
-                    };
+                    "application/json": components["schemas"]["Buyback"];
                 };
             };
             /** @description Any error. */
@@ -10931,182 +5508,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        code: string;
-                        comparison: {
-                            declaredIssueCount: number;
-                            deductionDifferenceVnd: number;
-                            finalDeductionVnd: number;
-                            initialDeductionVnd: number;
-                            inspectedIssueCount: number;
-                            newIssueCount: number;
-                            resolvedIssueCount: number;
-                        } | null;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        declaredIssues: {
-                            description: string;
-                            quantity: number;
-                            /** @enum {string} */
-                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
-                        }[];
-                        differenceTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        estimate: {
-                            baseDeductionVnd: number | null;
-                            deductionPerIssueVnd: number;
-                            estimateVnd: number | null;
-                            issueCount: number;
-                            issueDeductionVnd: number;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | "price_too_low" | "issues_declared" | "above_tier_table" | "zero_estimate" | "serious_damage" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        evidenceRequest: string | null;
-                        finalOffer: {
-                            amountVnd: number;
-                            /** @enum {string} */
-                            basis?: "formula" | "manual";
-                            details: string;
-                        } | null;
-                        id: number;
-                        inboundReference: string | null;
-                        inspectedIssues: {
-                            description: string;
-                            quantity: number;
-                            /** @enum {string} */
-                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
-                        }[] | null;
-                        inspection: string | null;
-                        inspectionEvidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        /** Format: date-time */
-                        ownershipTransferredAt: string | null;
-                        payout: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            buybackRequestId: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** @enum {string} */
-                            direction: "shop_pays" | "customer_pays";
-                            externalReference: string;
-                            id: number;
-                            reason: string;
-                        } | null;
-                        policyVersion: number | null;
-                        preliminaryOffer: {
-                            amountVnd: number;
-                            /** @enum {string} */
-                            basis?: "formula" | "manual";
-                            details: string;
-                        } | null;
-                        productId: number | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProduct: {
-                            id: number;
-                            name: string;
-                            priceVnd: number;
-                            sku: string;
-                        } | null;
-                        referenceProductId: number | null;
-                        returnTerms: {
-                            accepted: boolean;
-                            details: string;
-                            tracking: string | null;
-                        } | null;
-                        reviewRequest: string | null;
-                        /** @enum {string} */
-                        status: "submitted" | "need_more_evidence" | "quoted" | "awaiting_item" | "inspecting" | "awaiting_acceptance" | "reinspection_requested" | "awaiting_payout" | "completed" | "returning" | "cancelled";
-                        tradeProduct: {
-                            id: number;
-                            name: string;
-                            priceVnd: number;
-                            sku: string;
-                            stock: number;
-                        } | null;
-                        tradeProductId: number | null;
-                        tradeQuote: {
-                            buybackVnd: number | null;
-                            differenceVnd: number | null;
-                            itemPriceVnd: number;
-                            productId: number;
-                            refundApprovedByUserId: number | null;
-                            revision: number;
-                            /** @enum {string} */
-                            status: "incomplete" | "ready" | "accepted" | "settled";
-                        } | null;
-                        userId: number;
-                        version: number;
-                    };
+                    "application/json": components["schemas"]["Buyback"];
                 };
             };
             /** @description Any error. */
@@ -11162,182 +5564,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        code: string;
-                        comparison: {
-                            declaredIssueCount: number;
-                            deductionDifferenceVnd: number;
-                            finalDeductionVnd: number;
-                            initialDeductionVnd: number;
-                            inspectedIssueCount: number;
-                            newIssueCount: number;
-                            resolvedIssueCount: number;
-                        } | null;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        declaredIssues: {
-                            description: string;
-                            quantity: number;
-                            /** @enum {string} */
-                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
-                        }[];
-                        differenceTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        estimate: {
-                            baseDeductionVnd: number | null;
-                            deductionPerIssueVnd: number;
-                            estimateVnd: number | null;
-                            issueCount: number;
-                            issueDeductionVnd: number;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | "price_too_low" | "issues_declared" | "above_tier_table" | "zero_estimate" | "serious_damage" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        evidenceRequest: string | null;
-                        finalOffer: {
-                            amountVnd: number;
-                            /** @enum {string} */
-                            basis?: "formula" | "manual";
-                            details: string;
-                        } | null;
-                        id: number;
-                        inboundReference: string | null;
-                        inspectedIssues: {
-                            description: string;
-                            quantity: number;
-                            /** @enum {string} */
-                            type: "missing_box" | "damaged_box" | "broken_part" | "cracked_part" | "missing_accessory" | "poor_assembly" | "glue_mark" | "loose_joint" | "scratch_area" | "missing_decal" | "missing_detail" | "other";
-                        }[] | null;
-                        inspection: string | null;
-                        inspectionEvidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        /** Format: date-time */
-                        ownershipTransferredAt: string | null;
-                        payout: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            buybackRequestId: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** @enum {string} */
-                            direction: "shop_pays" | "customer_pays";
-                            externalReference: string;
-                            id: number;
-                            reason: string;
-                        } | null;
-                        policyVersion: number | null;
-                        preliminaryOffer: {
-                            amountVnd: number;
-                            /** @enum {string} */
-                            basis?: "formula" | "manual";
-                            details: string;
-                        } | null;
-                        productId: number | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProduct: {
-                            id: number;
-                            name: string;
-                            priceVnd: number;
-                            sku: string;
-                        } | null;
-                        referenceProductId: number | null;
-                        returnTerms: {
-                            accepted: boolean;
-                            details: string;
-                            tracking: string | null;
-                        } | null;
-                        reviewRequest: string | null;
-                        /** @enum {string} */
-                        status: "submitted" | "need_more_evidence" | "quoted" | "awaiting_item" | "inspecting" | "awaiting_acceptance" | "reinspection_requested" | "awaiting_payout" | "completed" | "returning" | "cancelled";
-                        tradeProduct: {
-                            id: number;
-                            name: string;
-                            priceVnd: number;
-                            sku: string;
-                            stock: number;
-                        } | null;
-                        tradeProductId: number | null;
-                        tradeQuote: {
-                            buybackVnd: number | null;
-                            differenceVnd: number | null;
-                            itemPriceVnd: number;
-                            productId: number;
-                            refundApprovedByUserId: number | null;
-                            revision: number;
-                            /** @enum {string} */
-                            status: "incomplete" | "ready" | "accepted" | "settled";
-                        } | null;
-                        userId: number;
-                        version: number;
-                    };
+                    "application/json": components["schemas"]["Buyback"];
                 };
             };
             /** @description Any error. */
@@ -12579,41 +6806,7 @@ export interface operations {
                         disbursedAt: string | null;
                         /** Format: date-time */
                         disposalSettledAt: string | null;
-                        disposalStatement: {
-                            accrualAcknowledged?: boolean;
-                            agreementText: string;
-                            /** Format: date-time */
-                            asOf: string;
-                            costs: {
-                                amountVnd: number;
-                                description: string;
-                                evidenceId: number;
-                                evidenceSha256: string;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            netProceedsVnd: number;
-                            orderId: number;
-                            orderItemId: number;
-                            payoutAccount: {
-                                accountNumber: string;
-                                bankName: string;
-                                holderName: string;
-                            } | null;
-                            prepaymentId?: number | null;
-                            previousProceedsVnd: number;
-                            principalAppliedVnd: number;
-                            receiptId: number | null;
-                            receiptReference: string;
-                            refundIds: number[];
-                            remainingVnd: number;
-                            /** @enum {string} */
-                            rule: "documented_costs_principal_interest_surplus_v1";
-                            signatureEvidenceIds: number[];
-                            /** @enum {string} */
-                            status: "offered" | "accepted";
-                            surplusVnd: number;
-                        } | null;
+                        disposalStatement: components["schemas"]["PawnDisposalStatement"] | null;
                         /** Format: date-time */
                         disposedAt: string | null;
                         /** Format: date-time */
@@ -12880,451 +7073,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        balance: {
-                            /** Format: date-time */
-                            asOf: string;
-                            availableCreditVnd?: number;
-                            capped: boolean;
-                            collectedVnd: number;
-                            creditAppliedVnd?: number;
-                            days: number;
-                            interestOutstandingVnd?: number;
-                            interestVnd: number;
-                            principalOutstandingVnd?: number;
-                            remainingVnd: number;
-                            surplusCreditVnd?: number;
-                        };
-                        code: string;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        contractEvidenceIds: number[];
-                        contractReference: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** Format: date-time */
-                        custodyAt: string | null;
-                        custodyReference: string | null;
-                        /** Format: date-time */
-                        disbursedAt: string | null;
-                        disposal: {
-                            costsVnd: number;
-                            entries: {
-                                amountVnd: number;
-                                costsVnd: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                externalReference: string | null;
-                                id: number;
-                                /** @enum {string} */
-                                kind: "sale" | "sale_revision" | "repayment" | "surplus";
-                                orderItemId: number | null;
-                                pawnContractId: number;
-                                statement: {
-                                    accrualAcknowledged?: boolean;
-                                    agreementText: string;
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    costs: {
-                                        amountVnd: number;
-                                        description: string;
-                                        evidenceId: number;
-                                        evidenceSha256: string;
-                                    }[];
-                                    interestAppliedVnd: number;
-                                    interestVnd: number;
-                                    netProceedsVnd: number;
-                                    orderId: number;
-                                    orderItemId: number;
-                                    payoutAccount: {
-                                        accountNumber: string;
-                                        bankName: string;
-                                        holderName: string;
-                                    } | null;
-                                    prepaymentId?: number | null;
-                                    previousProceedsVnd: number;
-                                    principalAppliedVnd: number;
-                                    receiptId: number | null;
-                                    receiptReference: string;
-                                    refundIds: number[];
-                                    remainingVnd: number;
-                                    /** @enum {string} */
-                                    rule: "documented_costs_principal_interest_surplus_v1";
-                                    signatureEvidenceIds: number[];
-                                    /** @enum {string} */
-                                    status: "offered" | "accepted";
-                                    surplusVnd: number;
-                                } | null;
-                            }[];
-                            evidence: {
-                                /** Format: date-time */
-                                createdAt: string;
-                                id: number;
-                                mimeType: string;
-                                originalName: string;
-                                /** @enum {string} */
-                                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                                sha256: string;
-                                sizeBytes: number;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            principalAppliedVnd: number;
-                            proceedsVnd: number;
-                            reconciliationRequired: boolean;
-                            remainingVnd: number;
-                            repaymentsVnd: number;
-                            sales: {
-                                netProceedsVnd: number;
-                                orderId: number;
-                                orderItemId: number;
-                                prepaymentId?: number | null;
-                                receiptId: number | null;
-                                receiptReference: string;
-                                recorded: boolean;
-                                refundIds: number[];
-                            }[];
-                            surplusPaidVnd: number;
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposalSettledAt: string | null;
-                        disposalStatement: {
-                            accrualAcknowledged?: boolean;
-                            agreementText: string;
-                            /** Format: date-time */
-                            asOf: string;
-                            costs: {
-                                amountVnd: number;
-                                description: string;
-                                evidenceId: number;
-                                evidenceSha256: string;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            netProceedsVnd: number;
-                            orderId: number;
-                            orderItemId: number;
-                            payoutAccount: {
-                                accountNumber: string;
-                                bankName: string;
-                                holderName: string;
-                            } | null;
-                            prepaymentId?: number | null;
-                            previousProceedsVnd: number;
-                            principalAppliedVnd: number;
-                            receiptId: number | null;
-                            receiptReference: string;
-                            refundIds: number[];
-                            remainingVnd: number;
-                            /** @enum {string} */
-                            rule: "documented_costs_principal_interest_surplus_v1";
-                            signatureEvidenceIds: number[];
-                            /** @enum {string} */
-                            status: "offered" | "accepted";
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposedAt: string | null;
-                        /** Format: date-time */
-                        dueAt: string | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        extensionRequest: {
-                            ceilingVnd?: number;
-                            creditDueVnd?: number;
-                            creditReceivedVnd: number;
-                            eligible?: boolean;
-                            id?: string;
-                            /** Format: date-time */
-                            oldDueAt?: string;
-                            principalOutstandingVnd?: number;
-                            projectedDebtVnd?: number;
-                            projectedInterestVnd?: number;
-                            /** Format: date-time */
-                            proposedDueAt: string;
-                            reason: string;
-                        } | null;
-                        governance: {
-                            complianceApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            dispute?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                reason: string;
-                            };
-                            disputed?: boolean;
-                            documents?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            financeApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            identityVerified?: boolean;
-                            notice?: {
-                                by: number;
-                                /** Format: date-time */
-                                dueAt?: string;
-                                /** Format: date-time */
-                                eligibleAt: string;
-                                evidenceIds?: number[];
-                                reference: string;
-                                /** Format: date-time */
-                                servedAt: string;
-                            };
-                            ownershipVerified?: boolean;
-                            resolution?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            titleTransfer?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                        };
-                        /** Format: date-time */
-                        handbackAt: string | null;
-                        id: number;
-                        isOverdue: boolean;
-                        /** Format: date-time */
-                        paidAt: string | null;
-                        payments: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            creditAppliedVnd: number;
-                            extensionRequestId: string | null;
-                            externalReference: string;
-                            id: number;
-                            interestVnd: number;
-                            /** @enum {string} */
-                            kind: "disbursement" | "redemption" | "extension_credit" | "credit_refund";
-                            pawnContractId: number;
-                            principalVnd: number;
-                            reason: string;
-                        }[];
-                        productId: number | null;
-                        redeemTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProductId: number | null;
-                        refunds: {
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            /** @enum {string} */
-                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
-                        }[];
-                        simulation: {
-                            days: number;
-                            interestVnd: number;
-                            owedVnd: number;
-                            principalVnd: number;
-                            rateDailyBasisPoints: number;
-                        } | null;
-                        /** @enum {string} */
-                        status: "submitted" | "quoted" | "accepted" | "contract_confirmed" | "in_custody" | "active" | "DUE_GRACE" | "OVERDUE_REVIEW" | "repaid" | "returned" | "cancelled" | "disposed";
-                        terms: {
-                            appraisalVnd: number;
-                            conditionCase?: {
-                                /** Format: date-time */
-                                approvedAt: string | null;
-                                /** Format: date-time */
-                                capturedAt: string;
-                                conditionNodeIds: number[];
-                                /** @enum {string} */
-                                itemTypeKey: "new" | "preowned";
-                                labels: string[];
-                                modelFamilyId: number | null;
-                                otherCondition: string;
-                                productId: number | null;
-                                salePriceVnd: number | null;
-                            } | null;
-                            contractText: string;
-                            disposalAfterGrace: boolean;
-                            policy: {
-                                /** @enum {string} */
-                                approvalType?: "owner_operational" | "owner_rate_0_3";
-                                /** @enum {string} */
-                                calculation?: "compound_0_3_v2";
-                                /** @enum {string} */
-                                cashFlowClock?: "elapsed_24h_periods";
-                                /** @enum {number} */
-                                dailyRateBasisPoints: 0 | 3 | 30;
-                                /** @enum {string} */
-                                dayCount: "started_days" | "completed_days";
-                                graceDays: number;
-                                /** @enum {string} */
-                                interestStopEvent: "verified_repayment" | "asset_handback";
-                                legalApprovedBy?: number;
-                                /** @enum {string} */
-                                legalMode?: "simulation" | "approved";
-                                legalReference?: string;
-                                /** @enum {string} */
-                                rounding: "ceil" | "floor" | "nearest";
-                            };
-                            policyVersion: number;
-                            principalVnd: number;
-                            termDays: number;
-                        } | null;
-                        userId: number;
-                        version: number;
-                        webQuote: {
-                            amountVnd: number | null;
-                            /** @enum {boolean} */
-                            legalReviewRequired: true;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                    };
+                    "application/json": components["schemas"]["Pawn"];
                 };
             };
             /** @description Any error. */
@@ -13354,451 +7103,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        balance: {
-                            /** Format: date-time */
-                            asOf: string;
-                            availableCreditVnd?: number;
-                            capped: boolean;
-                            collectedVnd: number;
-                            creditAppliedVnd?: number;
-                            days: number;
-                            interestOutstandingVnd?: number;
-                            interestVnd: number;
-                            principalOutstandingVnd?: number;
-                            remainingVnd: number;
-                            surplusCreditVnd?: number;
-                        };
-                        code: string;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        contractEvidenceIds: number[];
-                        contractReference: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** Format: date-time */
-                        custodyAt: string | null;
-                        custodyReference: string | null;
-                        /** Format: date-time */
-                        disbursedAt: string | null;
-                        disposal: {
-                            costsVnd: number;
-                            entries: {
-                                amountVnd: number;
-                                costsVnd: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                externalReference: string | null;
-                                id: number;
-                                /** @enum {string} */
-                                kind: "sale" | "sale_revision" | "repayment" | "surplus";
-                                orderItemId: number | null;
-                                pawnContractId: number;
-                                statement: {
-                                    accrualAcknowledged?: boolean;
-                                    agreementText: string;
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    costs: {
-                                        amountVnd: number;
-                                        description: string;
-                                        evidenceId: number;
-                                        evidenceSha256: string;
-                                    }[];
-                                    interestAppliedVnd: number;
-                                    interestVnd: number;
-                                    netProceedsVnd: number;
-                                    orderId: number;
-                                    orderItemId: number;
-                                    payoutAccount: {
-                                        accountNumber: string;
-                                        bankName: string;
-                                        holderName: string;
-                                    } | null;
-                                    prepaymentId?: number | null;
-                                    previousProceedsVnd: number;
-                                    principalAppliedVnd: number;
-                                    receiptId: number | null;
-                                    receiptReference: string;
-                                    refundIds: number[];
-                                    remainingVnd: number;
-                                    /** @enum {string} */
-                                    rule: "documented_costs_principal_interest_surplus_v1";
-                                    signatureEvidenceIds: number[];
-                                    /** @enum {string} */
-                                    status: "offered" | "accepted";
-                                    surplusVnd: number;
-                                } | null;
-                            }[];
-                            evidence: {
-                                /** Format: date-time */
-                                createdAt: string;
-                                id: number;
-                                mimeType: string;
-                                originalName: string;
-                                /** @enum {string} */
-                                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                                sha256: string;
-                                sizeBytes: number;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            principalAppliedVnd: number;
-                            proceedsVnd: number;
-                            reconciliationRequired: boolean;
-                            remainingVnd: number;
-                            repaymentsVnd: number;
-                            sales: {
-                                netProceedsVnd: number;
-                                orderId: number;
-                                orderItemId: number;
-                                prepaymentId?: number | null;
-                                receiptId: number | null;
-                                receiptReference: string;
-                                recorded: boolean;
-                                refundIds: number[];
-                            }[];
-                            surplusPaidVnd: number;
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposalSettledAt: string | null;
-                        disposalStatement: {
-                            accrualAcknowledged?: boolean;
-                            agreementText: string;
-                            /** Format: date-time */
-                            asOf: string;
-                            costs: {
-                                amountVnd: number;
-                                description: string;
-                                evidenceId: number;
-                                evidenceSha256: string;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            netProceedsVnd: number;
-                            orderId: number;
-                            orderItemId: number;
-                            payoutAccount: {
-                                accountNumber: string;
-                                bankName: string;
-                                holderName: string;
-                            } | null;
-                            prepaymentId?: number | null;
-                            previousProceedsVnd: number;
-                            principalAppliedVnd: number;
-                            receiptId: number | null;
-                            receiptReference: string;
-                            refundIds: number[];
-                            remainingVnd: number;
-                            /** @enum {string} */
-                            rule: "documented_costs_principal_interest_surplus_v1";
-                            signatureEvidenceIds: number[];
-                            /** @enum {string} */
-                            status: "offered" | "accepted";
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposedAt: string | null;
-                        /** Format: date-time */
-                        dueAt: string | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        extensionRequest: {
-                            ceilingVnd?: number;
-                            creditDueVnd?: number;
-                            creditReceivedVnd: number;
-                            eligible?: boolean;
-                            id?: string;
-                            /** Format: date-time */
-                            oldDueAt?: string;
-                            principalOutstandingVnd?: number;
-                            projectedDebtVnd?: number;
-                            projectedInterestVnd?: number;
-                            /** Format: date-time */
-                            proposedDueAt: string;
-                            reason: string;
-                        } | null;
-                        governance: {
-                            complianceApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            dispute?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                reason: string;
-                            };
-                            disputed?: boolean;
-                            documents?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            financeApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            identityVerified?: boolean;
-                            notice?: {
-                                by: number;
-                                /** Format: date-time */
-                                dueAt?: string;
-                                /** Format: date-time */
-                                eligibleAt: string;
-                                evidenceIds?: number[];
-                                reference: string;
-                                /** Format: date-time */
-                                servedAt: string;
-                            };
-                            ownershipVerified?: boolean;
-                            resolution?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            titleTransfer?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                        };
-                        /** Format: date-time */
-                        handbackAt: string | null;
-                        id: number;
-                        isOverdue: boolean;
-                        /** Format: date-time */
-                        paidAt: string | null;
-                        payments: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            creditAppliedVnd: number;
-                            extensionRequestId: string | null;
-                            externalReference: string;
-                            id: number;
-                            interestVnd: number;
-                            /** @enum {string} */
-                            kind: "disbursement" | "redemption" | "extension_credit" | "credit_refund";
-                            pawnContractId: number;
-                            principalVnd: number;
-                            reason: string;
-                        }[];
-                        productId: number | null;
-                        redeemTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProductId: number | null;
-                        refunds: {
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            /** @enum {string} */
-                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
-                        }[];
-                        simulation: {
-                            days: number;
-                            interestVnd: number;
-                            owedVnd: number;
-                            principalVnd: number;
-                            rateDailyBasisPoints: number;
-                        } | null;
-                        /** @enum {string} */
-                        status: "submitted" | "quoted" | "accepted" | "contract_confirmed" | "in_custody" | "active" | "DUE_GRACE" | "OVERDUE_REVIEW" | "repaid" | "returned" | "cancelled" | "disposed";
-                        terms: {
-                            appraisalVnd: number;
-                            conditionCase?: {
-                                /** Format: date-time */
-                                approvedAt: string | null;
-                                /** Format: date-time */
-                                capturedAt: string;
-                                conditionNodeIds: number[];
-                                /** @enum {string} */
-                                itemTypeKey: "new" | "preowned";
-                                labels: string[];
-                                modelFamilyId: number | null;
-                                otherCondition: string;
-                                productId: number | null;
-                                salePriceVnd: number | null;
-                            } | null;
-                            contractText: string;
-                            disposalAfterGrace: boolean;
-                            policy: {
-                                /** @enum {string} */
-                                approvalType?: "owner_operational" | "owner_rate_0_3";
-                                /** @enum {string} */
-                                calculation?: "compound_0_3_v2";
-                                /** @enum {string} */
-                                cashFlowClock?: "elapsed_24h_periods";
-                                /** @enum {number} */
-                                dailyRateBasisPoints: 0 | 3 | 30;
-                                /** @enum {string} */
-                                dayCount: "started_days" | "completed_days";
-                                graceDays: number;
-                                /** @enum {string} */
-                                interestStopEvent: "verified_repayment" | "asset_handback";
-                                legalApprovedBy?: number;
-                                /** @enum {string} */
-                                legalMode?: "simulation" | "approved";
-                                legalReference?: string;
-                                /** @enum {string} */
-                                rounding: "ceil" | "floor" | "nearest";
-                            };
-                            policyVersion: number;
-                            principalVnd: number;
-                            termDays: number;
-                        } | null;
-                        userId: number;
-                        version: number;
-                        webQuote: {
-                            amountVnd: number | null;
-                            /** @enum {boolean} */
-                            legalReviewRequired: true;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                    };
+                    "application/json": components["schemas"]["Pawn"];
                 };
             };
             /** @description Any error. */
@@ -13856,451 +7161,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        balance: {
-                            /** Format: date-time */
-                            asOf: string;
-                            availableCreditVnd?: number;
-                            capped: boolean;
-                            collectedVnd: number;
-                            creditAppliedVnd?: number;
-                            days: number;
-                            interestOutstandingVnd?: number;
-                            interestVnd: number;
-                            principalOutstandingVnd?: number;
-                            remainingVnd: number;
-                            surplusCreditVnd?: number;
-                        };
-                        code: string;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        contractEvidenceIds: number[];
-                        contractReference: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** Format: date-time */
-                        custodyAt: string | null;
-                        custodyReference: string | null;
-                        /** Format: date-time */
-                        disbursedAt: string | null;
-                        disposal: {
-                            costsVnd: number;
-                            entries: {
-                                amountVnd: number;
-                                costsVnd: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                externalReference: string | null;
-                                id: number;
-                                /** @enum {string} */
-                                kind: "sale" | "sale_revision" | "repayment" | "surplus";
-                                orderItemId: number | null;
-                                pawnContractId: number;
-                                statement: {
-                                    accrualAcknowledged?: boolean;
-                                    agreementText: string;
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    costs: {
-                                        amountVnd: number;
-                                        description: string;
-                                        evidenceId: number;
-                                        evidenceSha256: string;
-                                    }[];
-                                    interestAppliedVnd: number;
-                                    interestVnd: number;
-                                    netProceedsVnd: number;
-                                    orderId: number;
-                                    orderItemId: number;
-                                    payoutAccount: {
-                                        accountNumber: string;
-                                        bankName: string;
-                                        holderName: string;
-                                    } | null;
-                                    prepaymentId?: number | null;
-                                    previousProceedsVnd: number;
-                                    principalAppliedVnd: number;
-                                    receiptId: number | null;
-                                    receiptReference: string;
-                                    refundIds: number[];
-                                    remainingVnd: number;
-                                    /** @enum {string} */
-                                    rule: "documented_costs_principal_interest_surplus_v1";
-                                    signatureEvidenceIds: number[];
-                                    /** @enum {string} */
-                                    status: "offered" | "accepted";
-                                    surplusVnd: number;
-                                } | null;
-                            }[];
-                            evidence: {
-                                /** Format: date-time */
-                                createdAt: string;
-                                id: number;
-                                mimeType: string;
-                                originalName: string;
-                                /** @enum {string} */
-                                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                                sha256: string;
-                                sizeBytes: number;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            principalAppliedVnd: number;
-                            proceedsVnd: number;
-                            reconciliationRequired: boolean;
-                            remainingVnd: number;
-                            repaymentsVnd: number;
-                            sales: {
-                                netProceedsVnd: number;
-                                orderId: number;
-                                orderItemId: number;
-                                prepaymentId?: number | null;
-                                receiptId: number | null;
-                                receiptReference: string;
-                                recorded: boolean;
-                                refundIds: number[];
-                            }[];
-                            surplusPaidVnd: number;
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposalSettledAt: string | null;
-                        disposalStatement: {
-                            accrualAcknowledged?: boolean;
-                            agreementText: string;
-                            /** Format: date-time */
-                            asOf: string;
-                            costs: {
-                                amountVnd: number;
-                                description: string;
-                                evidenceId: number;
-                                evidenceSha256: string;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            netProceedsVnd: number;
-                            orderId: number;
-                            orderItemId: number;
-                            payoutAccount: {
-                                accountNumber: string;
-                                bankName: string;
-                                holderName: string;
-                            } | null;
-                            prepaymentId?: number | null;
-                            previousProceedsVnd: number;
-                            principalAppliedVnd: number;
-                            receiptId: number | null;
-                            receiptReference: string;
-                            refundIds: number[];
-                            remainingVnd: number;
-                            /** @enum {string} */
-                            rule: "documented_costs_principal_interest_surplus_v1";
-                            signatureEvidenceIds: number[];
-                            /** @enum {string} */
-                            status: "offered" | "accepted";
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposedAt: string | null;
-                        /** Format: date-time */
-                        dueAt: string | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        extensionRequest: {
-                            ceilingVnd?: number;
-                            creditDueVnd?: number;
-                            creditReceivedVnd: number;
-                            eligible?: boolean;
-                            id?: string;
-                            /** Format: date-time */
-                            oldDueAt?: string;
-                            principalOutstandingVnd?: number;
-                            projectedDebtVnd?: number;
-                            projectedInterestVnd?: number;
-                            /** Format: date-time */
-                            proposedDueAt: string;
-                            reason: string;
-                        } | null;
-                        governance: {
-                            complianceApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            dispute?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                reason: string;
-                            };
-                            disputed?: boolean;
-                            documents?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            financeApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            identityVerified?: boolean;
-                            notice?: {
-                                by: number;
-                                /** Format: date-time */
-                                dueAt?: string;
-                                /** Format: date-time */
-                                eligibleAt: string;
-                                evidenceIds?: number[];
-                                reference: string;
-                                /** Format: date-time */
-                                servedAt: string;
-                            };
-                            ownershipVerified?: boolean;
-                            resolution?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            titleTransfer?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                        };
-                        /** Format: date-time */
-                        handbackAt: string | null;
-                        id: number;
-                        isOverdue: boolean;
-                        /** Format: date-time */
-                        paidAt: string | null;
-                        payments: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            creditAppliedVnd: number;
-                            extensionRequestId: string | null;
-                            externalReference: string;
-                            id: number;
-                            interestVnd: number;
-                            /** @enum {string} */
-                            kind: "disbursement" | "redemption" | "extension_credit" | "credit_refund";
-                            pawnContractId: number;
-                            principalVnd: number;
-                            reason: string;
-                        }[];
-                        productId: number | null;
-                        redeemTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProductId: number | null;
-                        refunds: {
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            /** @enum {string} */
-                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
-                        }[];
-                        simulation: {
-                            days: number;
-                            interestVnd: number;
-                            owedVnd: number;
-                            principalVnd: number;
-                            rateDailyBasisPoints: number;
-                        } | null;
-                        /** @enum {string} */
-                        status: "submitted" | "quoted" | "accepted" | "contract_confirmed" | "in_custody" | "active" | "DUE_GRACE" | "OVERDUE_REVIEW" | "repaid" | "returned" | "cancelled" | "disposed";
-                        terms: {
-                            appraisalVnd: number;
-                            conditionCase?: {
-                                /** Format: date-time */
-                                approvedAt: string | null;
-                                /** Format: date-time */
-                                capturedAt: string;
-                                conditionNodeIds: number[];
-                                /** @enum {string} */
-                                itemTypeKey: "new" | "preowned";
-                                labels: string[];
-                                modelFamilyId: number | null;
-                                otherCondition: string;
-                                productId: number | null;
-                                salePriceVnd: number | null;
-                            } | null;
-                            contractText: string;
-                            disposalAfterGrace: boolean;
-                            policy: {
-                                /** @enum {string} */
-                                approvalType?: "owner_operational" | "owner_rate_0_3";
-                                /** @enum {string} */
-                                calculation?: "compound_0_3_v2";
-                                /** @enum {string} */
-                                cashFlowClock?: "elapsed_24h_periods";
-                                /** @enum {number} */
-                                dailyRateBasisPoints: 0 | 3 | 30;
-                                /** @enum {string} */
-                                dayCount: "started_days" | "completed_days";
-                                graceDays: number;
-                                /** @enum {string} */
-                                interestStopEvent: "verified_repayment" | "asset_handback";
-                                legalApprovedBy?: number;
-                                /** @enum {string} */
-                                legalMode?: "simulation" | "approved";
-                                legalReference?: string;
-                                /** @enum {string} */
-                                rounding: "ceil" | "floor" | "nearest";
-                            };
-                            policyVersion: number;
-                            principalVnd: number;
-                            termDays: number;
-                        } | null;
-                        userId: number;
-                        version: number;
-                        webQuote: {
-                            amountVnd: number | null;
-                            /** @enum {boolean} */
-                            legalReviewRequired: true;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                    };
+                    "application/json": components["schemas"]["Pawn"];
                 };
             };
             /** @description Any error. */
@@ -14337,451 +7198,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        balance: {
-                            /** Format: date-time */
-                            asOf: string;
-                            availableCreditVnd?: number;
-                            capped: boolean;
-                            collectedVnd: number;
-                            creditAppliedVnd?: number;
-                            days: number;
-                            interestOutstandingVnd?: number;
-                            interestVnd: number;
-                            principalOutstandingVnd?: number;
-                            remainingVnd: number;
-                            surplusCreditVnd?: number;
-                        };
-                        code: string;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        contractEvidenceIds: number[];
-                        contractReference: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** Format: date-time */
-                        custodyAt: string | null;
-                        custodyReference: string | null;
-                        /** Format: date-time */
-                        disbursedAt: string | null;
-                        disposal: {
-                            costsVnd: number;
-                            entries: {
-                                amountVnd: number;
-                                costsVnd: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                externalReference: string | null;
-                                id: number;
-                                /** @enum {string} */
-                                kind: "sale" | "sale_revision" | "repayment" | "surplus";
-                                orderItemId: number | null;
-                                pawnContractId: number;
-                                statement: {
-                                    accrualAcknowledged?: boolean;
-                                    agreementText: string;
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    costs: {
-                                        amountVnd: number;
-                                        description: string;
-                                        evidenceId: number;
-                                        evidenceSha256: string;
-                                    }[];
-                                    interestAppliedVnd: number;
-                                    interestVnd: number;
-                                    netProceedsVnd: number;
-                                    orderId: number;
-                                    orderItemId: number;
-                                    payoutAccount: {
-                                        accountNumber: string;
-                                        bankName: string;
-                                        holderName: string;
-                                    } | null;
-                                    prepaymentId?: number | null;
-                                    previousProceedsVnd: number;
-                                    principalAppliedVnd: number;
-                                    receiptId: number | null;
-                                    receiptReference: string;
-                                    refundIds: number[];
-                                    remainingVnd: number;
-                                    /** @enum {string} */
-                                    rule: "documented_costs_principal_interest_surplus_v1";
-                                    signatureEvidenceIds: number[];
-                                    /** @enum {string} */
-                                    status: "offered" | "accepted";
-                                    surplusVnd: number;
-                                } | null;
-                            }[];
-                            evidence: {
-                                /** Format: date-time */
-                                createdAt: string;
-                                id: number;
-                                mimeType: string;
-                                originalName: string;
-                                /** @enum {string} */
-                                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                                sha256: string;
-                                sizeBytes: number;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            principalAppliedVnd: number;
-                            proceedsVnd: number;
-                            reconciliationRequired: boolean;
-                            remainingVnd: number;
-                            repaymentsVnd: number;
-                            sales: {
-                                netProceedsVnd: number;
-                                orderId: number;
-                                orderItemId: number;
-                                prepaymentId?: number | null;
-                                receiptId: number | null;
-                                receiptReference: string;
-                                recorded: boolean;
-                                refundIds: number[];
-                            }[];
-                            surplusPaidVnd: number;
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposalSettledAt: string | null;
-                        disposalStatement: {
-                            accrualAcknowledged?: boolean;
-                            agreementText: string;
-                            /** Format: date-time */
-                            asOf: string;
-                            costs: {
-                                amountVnd: number;
-                                description: string;
-                                evidenceId: number;
-                                evidenceSha256: string;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            netProceedsVnd: number;
-                            orderId: number;
-                            orderItemId: number;
-                            payoutAccount: {
-                                accountNumber: string;
-                                bankName: string;
-                                holderName: string;
-                            } | null;
-                            prepaymentId?: number | null;
-                            previousProceedsVnd: number;
-                            principalAppliedVnd: number;
-                            receiptId: number | null;
-                            receiptReference: string;
-                            refundIds: number[];
-                            remainingVnd: number;
-                            /** @enum {string} */
-                            rule: "documented_costs_principal_interest_surplus_v1";
-                            signatureEvidenceIds: number[];
-                            /** @enum {string} */
-                            status: "offered" | "accepted";
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposedAt: string | null;
-                        /** Format: date-time */
-                        dueAt: string | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        extensionRequest: {
-                            ceilingVnd?: number;
-                            creditDueVnd?: number;
-                            creditReceivedVnd: number;
-                            eligible?: boolean;
-                            id?: string;
-                            /** Format: date-time */
-                            oldDueAt?: string;
-                            principalOutstandingVnd?: number;
-                            projectedDebtVnd?: number;
-                            projectedInterestVnd?: number;
-                            /** Format: date-time */
-                            proposedDueAt: string;
-                            reason: string;
-                        } | null;
-                        governance: {
-                            complianceApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            dispute?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                reason: string;
-                            };
-                            disputed?: boolean;
-                            documents?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            financeApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            identityVerified?: boolean;
-                            notice?: {
-                                by: number;
-                                /** Format: date-time */
-                                dueAt?: string;
-                                /** Format: date-time */
-                                eligibleAt: string;
-                                evidenceIds?: number[];
-                                reference: string;
-                                /** Format: date-time */
-                                servedAt: string;
-                            };
-                            ownershipVerified?: boolean;
-                            resolution?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            titleTransfer?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                        };
-                        /** Format: date-time */
-                        handbackAt: string | null;
-                        id: number;
-                        isOverdue: boolean;
-                        /** Format: date-time */
-                        paidAt: string | null;
-                        payments: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            creditAppliedVnd: number;
-                            extensionRequestId: string | null;
-                            externalReference: string;
-                            id: number;
-                            interestVnd: number;
-                            /** @enum {string} */
-                            kind: "disbursement" | "redemption" | "extension_credit" | "credit_refund";
-                            pawnContractId: number;
-                            principalVnd: number;
-                            reason: string;
-                        }[];
-                        productId: number | null;
-                        redeemTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProductId: number | null;
-                        refunds: {
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            /** @enum {string} */
-                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
-                        }[];
-                        simulation: {
-                            days: number;
-                            interestVnd: number;
-                            owedVnd: number;
-                            principalVnd: number;
-                            rateDailyBasisPoints: number;
-                        } | null;
-                        /** @enum {string} */
-                        status: "submitted" | "quoted" | "accepted" | "contract_confirmed" | "in_custody" | "active" | "DUE_GRACE" | "OVERDUE_REVIEW" | "repaid" | "returned" | "cancelled" | "disposed";
-                        terms: {
-                            appraisalVnd: number;
-                            conditionCase?: {
-                                /** Format: date-time */
-                                approvedAt: string | null;
-                                /** Format: date-time */
-                                capturedAt: string;
-                                conditionNodeIds: number[];
-                                /** @enum {string} */
-                                itemTypeKey: "new" | "preowned";
-                                labels: string[];
-                                modelFamilyId: number | null;
-                                otherCondition: string;
-                                productId: number | null;
-                                salePriceVnd: number | null;
-                            } | null;
-                            contractText: string;
-                            disposalAfterGrace: boolean;
-                            policy: {
-                                /** @enum {string} */
-                                approvalType?: "owner_operational" | "owner_rate_0_3";
-                                /** @enum {string} */
-                                calculation?: "compound_0_3_v2";
-                                /** @enum {string} */
-                                cashFlowClock?: "elapsed_24h_periods";
-                                /** @enum {number} */
-                                dailyRateBasisPoints: 0 | 3 | 30;
-                                /** @enum {string} */
-                                dayCount: "started_days" | "completed_days";
-                                graceDays: number;
-                                /** @enum {string} */
-                                interestStopEvent: "verified_repayment" | "asset_handback";
-                                legalApprovedBy?: number;
-                                /** @enum {string} */
-                                legalMode?: "simulation" | "approved";
-                                legalReference?: string;
-                                /** @enum {string} */
-                                rounding: "ceil" | "floor" | "nearest";
-                            };
-                            policyVersion: number;
-                            principalVnd: number;
-                            termDays: number;
-                        } | null;
-                        userId: number;
-                        version: number;
-                        webQuote: {
-                            amountVnd: number | null;
-                            /** @enum {boolean} */
-                            legalReviewRequired: true;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                    };
+                    "application/json": components["schemas"]["Pawn"];
                 };
             };
             /** @description Any error. */
@@ -14887,451 +7304,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        asset: {
-                            accessories: string;
-                            /** @enum {string} */
-                            assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                            boxCondition: string;
-                            defects: string;
-                            modelCode: string;
-                            name: string;
-                            repairHistory: string;
-                            version: string;
-                        };
-                        balance: {
-                            /** Format: date-time */
-                            asOf: string;
-                            availableCreditVnd?: number;
-                            capped: boolean;
-                            collectedVnd: number;
-                            creditAppliedVnd?: number;
-                            days: number;
-                            interestOutstandingVnd?: number;
-                            interestVnd: number;
-                            principalOutstandingVnd?: number;
-                            remainingVnd: number;
-                            surplusCreditVnd?: number;
-                        };
-                        code: string;
-                        conditionCase: {
-                            /** Format: date-time */
-                            approvedAt: string | null;
-                            /** Format: date-time */
-                            capturedAt: string;
-                            conditionNodeIds: number[];
-                            /** @enum {string} */
-                            itemTypeKey: "new" | "preowned";
-                            labels: string[];
-                            modelFamilyId: number | null;
-                            otherCondition: string;
-                            productId: number | null;
-                            salePriceVnd: number | null;
-                        } | null;
-                        conditionCaseReviewNote: string | null;
-                        /** @enum {string|null} */
-                        conditionCaseStatus: "pending" | "resolved" | "needs_evidence" | "rejected" | null;
-                        contractEvidenceIds: number[];
-                        contractReference: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** Format: date-time */
-                        custodyAt: string | null;
-                        custodyReference: string | null;
-                        /** Format: date-time */
-                        disbursedAt: string | null;
-                        disposal: {
-                            costsVnd: number;
-                            entries: {
-                                amountVnd: number;
-                                costsVnd: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                externalReference: string | null;
-                                id: number;
-                                /** @enum {string} */
-                                kind: "sale" | "sale_revision" | "repayment" | "surplus";
-                                orderItemId: number | null;
-                                pawnContractId: number;
-                                statement: {
-                                    accrualAcknowledged?: boolean;
-                                    agreementText: string;
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    costs: {
-                                        amountVnd: number;
-                                        description: string;
-                                        evidenceId: number;
-                                        evidenceSha256: string;
-                                    }[];
-                                    interestAppliedVnd: number;
-                                    interestVnd: number;
-                                    netProceedsVnd: number;
-                                    orderId: number;
-                                    orderItemId: number;
-                                    payoutAccount: {
-                                        accountNumber: string;
-                                        bankName: string;
-                                        holderName: string;
-                                    } | null;
-                                    prepaymentId?: number | null;
-                                    previousProceedsVnd: number;
-                                    principalAppliedVnd: number;
-                                    receiptId: number | null;
-                                    receiptReference: string;
-                                    refundIds: number[];
-                                    remainingVnd: number;
-                                    /** @enum {string} */
-                                    rule: "documented_costs_principal_interest_surplus_v1";
-                                    signatureEvidenceIds: number[];
-                                    /** @enum {string} */
-                                    status: "offered" | "accepted";
-                                    surplusVnd: number;
-                                } | null;
-                            }[];
-                            evidence: {
-                                /** Format: date-time */
-                                createdAt: string;
-                                id: number;
-                                mimeType: string;
-                                originalName: string;
-                                /** @enum {string} */
-                                purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                                sha256: string;
-                                sizeBytes: number;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            principalAppliedVnd: number;
-                            proceedsVnd: number;
-                            reconciliationRequired: boolean;
-                            remainingVnd: number;
-                            repaymentsVnd: number;
-                            sales: {
-                                netProceedsVnd: number;
-                                orderId: number;
-                                orderItemId: number;
-                                prepaymentId?: number | null;
-                                receiptId: number | null;
-                                receiptReference: string;
-                                recorded: boolean;
-                                refundIds: number[];
-                            }[];
-                            surplusPaidVnd: number;
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposalSettledAt: string | null;
-                        disposalStatement: {
-                            accrualAcknowledged?: boolean;
-                            agreementText: string;
-                            /** Format: date-time */
-                            asOf: string;
-                            costs: {
-                                amountVnd: number;
-                                description: string;
-                                evidenceId: number;
-                                evidenceSha256: string;
-                            }[];
-                            interestAppliedVnd: number;
-                            interestVnd: number;
-                            netProceedsVnd: number;
-                            orderId: number;
-                            orderItemId: number;
-                            payoutAccount: {
-                                accountNumber: string;
-                                bankName: string;
-                                holderName: string;
-                            } | null;
-                            prepaymentId?: number | null;
-                            previousProceedsVnd: number;
-                            principalAppliedVnd: number;
-                            receiptId: number | null;
-                            receiptReference: string;
-                            refundIds: number[];
-                            remainingVnd: number;
-                            /** @enum {string} */
-                            rule: "documented_costs_principal_interest_surplus_v1";
-                            signatureEvidenceIds: number[];
-                            /** @enum {string} */
-                            status: "offered" | "accepted";
-                            surplusVnd: number;
-                        } | null;
-                        /** Format: date-time */
-                        disposedAt: string | null;
-                        /** Format: date-time */
-                        dueAt: string | null;
-                        events: {
-                            action: string;
-                            actorUserId: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            requestId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            /** @enum {string} */
-                            purpose: "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement";
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        extensionRequest: {
-                            ceilingVnd?: number;
-                            creditDueVnd?: number;
-                            creditReceivedVnd: number;
-                            eligible?: boolean;
-                            id?: string;
-                            /** Format: date-time */
-                            oldDueAt?: string;
-                            principalOutstandingVnd?: number;
-                            projectedDebtVnd?: number;
-                            projectedInterestVnd?: number;
-                            /** Format: date-time */
-                            proposedDueAt: string;
-                            reason: string;
-                        } | null;
-                        governance: {
-                            complianceApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            dispute?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                reason: string;
-                            };
-                            disputed?: boolean;
-                            documents?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            financeApproval?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                            identityVerified?: boolean;
-                            notice?: {
-                                by: number;
-                                /** Format: date-time */
-                                dueAt?: string;
-                                /** Format: date-time */
-                                eligibleAt: string;
-                                evidenceIds?: number[];
-                                reference: string;
-                                /** Format: date-time */
-                                servedAt: string;
-                            };
-                            ownershipVerified?: boolean;
-                            resolution?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            };
-                            titleTransfer?: {
-                                /** Format: date-time */
-                                at: string;
-                                by: number;
-                                evidenceIds?: number[];
-                                reference: string;
-                                settlement?: {
-                                    /** Format: date-time */
-                                    asOf: string;
-                                    availableCreditVnd?: number;
-                                    capped: boolean;
-                                    collectedVnd: number;
-                                    creditAppliedVnd?: number;
-                                    days: number;
-                                    interestOutstandingVnd?: number;
-                                    interestVnd: number;
-                                    principalOutstandingVnd?: number;
-                                    remainingVnd: number;
-                                    surplusCreditVnd?: number;
-                                };
-                            } | null;
-                        };
-                        /** Format: date-time */
-                        handbackAt: string | null;
-                        id: number;
-                        isOverdue: boolean;
-                        /** Format: date-time */
-                        paidAt: string | null;
-                        payments: {
-                            actorUserId: number;
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            creditAppliedVnd: number;
-                            extensionRequestId: string | null;
-                            externalReference: string;
-                            id: number;
-                            interestVnd: number;
-                            /** @enum {string} */
-                            kind: "disbursement" | "redemption" | "extension_credit" | "credit_refund";
-                            pawnContractId: number;
-                            principalVnd: number;
-                            reason: string;
-                        }[];
-                        productId: number | null;
-                        redeemTransfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            memo: string;
-                        } | null;
-                        /** @enum {string} */
-                        referenceCondition: "new" | "preowned";
-                        referenceProductId: number | null;
-                        refunds: {
-                            amountVnd: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            /** @enum {string} */
-                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
-                        }[];
-                        simulation: {
-                            days: number;
-                            interestVnd: number;
-                            owedVnd: number;
-                            principalVnd: number;
-                            rateDailyBasisPoints: number;
-                        } | null;
-                        /** @enum {string} */
-                        status: "submitted" | "quoted" | "accepted" | "contract_confirmed" | "in_custody" | "active" | "DUE_GRACE" | "OVERDUE_REVIEW" | "repaid" | "returned" | "cancelled" | "disposed";
-                        terms: {
-                            appraisalVnd: number;
-                            conditionCase?: {
-                                /** Format: date-time */
-                                approvedAt: string | null;
-                                /** Format: date-time */
-                                capturedAt: string;
-                                conditionNodeIds: number[];
-                                /** @enum {string} */
-                                itemTypeKey: "new" | "preowned";
-                                labels: string[];
-                                modelFamilyId: number | null;
-                                otherCondition: string;
-                                productId: number | null;
-                                salePriceVnd: number | null;
-                            } | null;
-                            contractText: string;
-                            disposalAfterGrace: boolean;
-                            policy: {
-                                /** @enum {string} */
-                                approvalType?: "owner_operational" | "owner_rate_0_3";
-                                /** @enum {string} */
-                                calculation?: "compound_0_3_v2";
-                                /** @enum {string} */
-                                cashFlowClock?: "elapsed_24h_periods";
-                                /** @enum {number} */
-                                dailyRateBasisPoints: 0 | 3 | 30;
-                                /** @enum {string} */
-                                dayCount: "started_days" | "completed_days";
-                                graceDays: number;
-                                /** @enum {string} */
-                                interestStopEvent: "verified_repayment" | "asset_handback";
-                                legalApprovedBy?: number;
-                                /** @enum {string} */
-                                legalMode?: "simulation" | "approved";
-                                legalReference?: string;
-                                /** @enum {string} */
-                                rounding: "ceil" | "floor" | "nearest";
-                            };
-                            policyVersion: number;
-                            principalVnd: number;
-                            termDays: number;
-                        } | null;
-                        userId: number;
-                        version: number;
-                        webQuote: {
-                            amountVnd: number | null;
-                            /** @enum {boolean} */
-                            legalReviewRequired: true;
-                            /** @enum {string|null} */
-                            manualReview: "no_reference_price" | "reference_not_approved" | null;
-                            referencePriceVnd: number | null;
-                            ruleVersion: string;
-                        } | null;
-                    };
+                    "application/json": components["schemas"]["Pawn"];
                 };
             };
             /** @description Any error. */
