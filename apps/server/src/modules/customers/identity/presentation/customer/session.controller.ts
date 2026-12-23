@@ -5,8 +5,13 @@ import type { Request, Response } from 'express';
 import { Public } from '#platform/auth/access.decorator.js';
 import { SignInCommand } from '../../application/commands/sign-in/sign-in.command.js';
 import { SignOutCommand } from '../../application/commands/sign-out/sign-out.command.js';
-import { GetSessionAccountQuery } from '../../application/queries/get-session-account/get-session-account.query.js';
+import { GetActiveSessionQuery } from '../../application/queries/get-active-session/get-active-session.query.js';
+import {
+  GetSignInProvidersQuery,
+  type ISignInProviders,
+} from '../../application/queries/get-sign-in-providers/get-sign-in-providers.query.js';
 import type { IAccountProps } from '../../domain/account.entity.js';
+import { signInProvidersResponseSchema } from '../dto/google-sign-in.dto.js';
 import {
   currentSessionResponseSchema,
   signedInResponseSchema,
@@ -25,6 +30,14 @@ export class SessionController {
     private readonly cookies: SessionCookies,
   ) {}
 
+  @Get('providers')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: 'The other ways to sign in that the sign-in page can offer' })
+  @ApiOkResponse({ standardSchema: signInProvidersResponseSchema })
+  providers(): Promise<ISignInProviders> {
+    return this.queryBus.execute(new GetSignInProvidersQuery());
+  }
+
   @Post('login')
   @HttpCode(200)
   @ApiOperation({ summary: 'Sign in to the shop with email and password; sets the session cookie' })
@@ -37,7 +50,7 @@ export class SessionController {
     const { account, sessionToken, expiresAt } = await this.commandBus.execute(
       new SignInCommand(email, password, sourceIp),
     );
-    this.cookies.writeShop(response, sessionToken, expiresAt);
+    this.cookies.write(response, 'shop', sessionToken, expiresAt);
     return { user: account.props };
   }
 
@@ -48,7 +61,7 @@ export class SessionController {
   async signOut(@Req() request: Request, @Res({ passthrough: true }) response: Response): Promise<void> {
     const token = this.cookies.read(request, 'shop');
     if (token) await this.commandBus.execute(new SignOutCommand(token));
-    this.cookies.clearShop(response);
+    this.cookies.clear(response, 'shop');
   }
 
   @Get('me')
@@ -60,8 +73,8 @@ export class SessionController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<{ readonly user: IAccountProps | null }> {
     const token = this.cookies.read(request, 'shop');
-    const account = token ? await this.queryBus.execute(new GetSessionAccountQuery(token, 'shop')) : null;
-    if (token && !account) this.cookies.clearShop(response);
-    return { user: account?.props ?? null };
+    const session = token ? await this.queryBus.execute(new GetActiveSessionQuery(token, 'shop')) : null;
+    if (token && !session) this.cookies.clear(response, 'shop');
+    return { user: session?.account.props ?? null };
   }
 }

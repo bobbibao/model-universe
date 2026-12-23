@@ -1,5 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { CommandBus } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { CancelOverdueOrdersCommand } from './application/commands/cancel-overdue-orders/cancel-overdue-orders.command.js';
 import { type IOrderRepository, ORDER_REPOSITORY } from './application/ports/order.repository.interface.js';
 import type { IOrder } from './domain/order.entity.js';
 
@@ -8,7 +10,10 @@ const DELIVERED_LIMIT = 50;
 /** What other modules may ask of orders. They follow its changes through `orders.*.v1` events. */
 @Injectable()
 export class OrdersFacade {
-  constructor(@Inject(ORDER_REPOSITORY) private readonly orders: IOrderRepository) {}
+  constructor(
+    @Inject(ORDER_REPOSITORY) private readonly orders: IOrderRepository,
+    private readonly commandBus: CommandBus,
+  ) {}
 
   async find(orderId: number, transaction?: ITransaction): Promise<IOrder | null> {
     return (await this.orders.find(orderId, transaction))?.props ?? null;
@@ -48,5 +53,10 @@ export class OrdersFacade {
   /** What the customer received since then: the latest 50 orders, the newest first. */
   async listDelivered(customerUserId: number, since: Date): Promise<IOrder[]> {
     return (await this.orders.listDelivered(customerUserId, since, DELIVERED_LIMIT)).map(({ props }) => props);
+  }
+
+  /** The minute job: unpaid orders past their deadline, and cancellation requests nobody answered. */
+  cancelOverdue(): Promise<void> {
+    return this.commandBus.execute(new CancelOverdueOrdersCommand());
   }
 }

@@ -10,10 +10,17 @@ export interface INewSession {
   readonly expiresAt: Date;
 }
 
+export interface IActiveSession {
+  readonly account: Account;
+  /** When the person last entered the password again; `null` for never. */
+  readonly steppedUpAt: Date | null;
+}
+
 export interface ISessionRepository {
   add(session: INewSession): Promise<void>;
-  /** The active account behind a session that is neither expired nor ended. */
-  findAccount(tokenHash: string, audience: SessionAudience): Promise<Account | null>;
+  /** With an active account, for a session that is neither expired nor ended. */
+  find(tokenHash: string, audience: SessionAudience): Promise<IActiveSession | null>;
+  stepUp(tokenHash: string, steppedUpAt: Date): Promise<void>;
   remove(tokenHash: string): Promise<void>;
   removeExpired(): Promise<void>;
 }

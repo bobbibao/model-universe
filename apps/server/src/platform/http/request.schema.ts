@@ -1,9 +1,14 @@
 import { z } from 'zod';
 
-const POSTGRES_INTEGER_MAX = 2_147_483_647;
+export const POSTGRES_INTEGER_MAX = 2_147_483_647;
 
 /** An id in a path or a query. */
 export const idSchema = z.coerce.number().int().min(1).max(POSTGRES_INTEGER_MAX);
+/** Which page of a list; spread it into the schema of the query. */
+export const pageQueryFields = {
+  page: z.coerce.number().int().min(1).max(100_000).default(1),
+  perPage: z.coerce.number().int().min(1).max(100).default(10),
+};
 /** An amount of money in a body. */
 export const vndSchema = z.int().min(1).max(POSTGRES_INTEGER_MAX);
 /** The reference of a transfer, as on the bank statement. */

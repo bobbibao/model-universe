@@ -1,2 +1,4 @@
+export type { ICustomerPurchases, IPurchaseSource } from './application/ports/purchase-source.interface.js';
+export type { IOrderContact } from './domain/contact.policy.js';
 export { IdentityFacade } from './identity.facade.js';
 export { IdentityModule } from './identity.module.js';

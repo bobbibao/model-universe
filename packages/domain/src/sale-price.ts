@@ -1,13 +1,15 @@
 // Prices of today's shop. S is what a member pays, R = ROUND(S / 0.9) the list price on the web, C the unit cost.
 // Whole VND, rounded half up.
 
+import { roundedRatio } from './rounding.js';
+
 const MEMBER_PERCENT = 10;
 export const MAX_SALE_PERCENT = 25;
 /** Share of the standard profit S − C a sale of one product must keep. */
 const KEPT_PROFIT_PERCENT = 80;
 
 const roundedShare = (amountVnd: number, numerator: number, denominator: number): number =>
-  Math.floor((2 * amountVnd * numerator + denominator) / (2 * denominator));
+  roundedRatio(amountVnd * numerator, denominator);
 
 /** R of a selling price S. `memberPriceVnd` gives back exactly S. */
 export const listPriceVnd = (sellingPriceVnd: number): number => roundedShare(sellingPriceVnd, 10, 9);
