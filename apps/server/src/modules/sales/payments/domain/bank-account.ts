@@ -14,3 +14,5 @@ export interface IBankAccount {
 /** What the bank must repeat to prove that it paid the approved account. The same value as in today's shop. */
 export const accountHash = ({ bank, number, holder }: IBankAccount): string =>
   createHash('sha256').update(JSON.stringify({ bank, number, holder })).digest('hex');
+
+export const maskAccountNumber = (number: string): string => (number.length <= 4 ? number : `••••${number.slice(-4)}`);

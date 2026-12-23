@@ -6,3 +6,5 @@ export interface IPayosOptions {
 }
 
 export const PAYOS_OPTIONS = Symbol('PAYOS_OPTIONS');
+/** Payouts have an account and keys of their own. */
+export const PAYOS_PAYOUT_OPTIONS = Symbol('PAYOS_PAYOUT_OPTIONS');
