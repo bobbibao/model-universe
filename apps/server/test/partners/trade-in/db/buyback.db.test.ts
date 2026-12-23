@@ -85,6 +85,56 @@ describe('an estimate', () => {
     });
   });
 
+  describe('of a unit like a product without a model', () => {
+    const estimateLike = (referenceProductId: number, referenceCondition: 'new' | 'preowned') =>
+      estimate({ referenceProductId, referenceCondition });
+
+    it('takes S of a used one for a used unit, and S for a new one', async () => {
+      const productId = await bed.addProduct({ preownedPriceVnd: 1_000_000 });
+      expect(await estimateLike(productId, 'preowned')).toMatchObject({
+        conditionCase: { modelFamilyId: null, itemTypeKey: 'preowned', productId, salePriceVnd: 1_000_000 },
+        referenceProduct: { id: productId, priceVnd: 1_000_000 },
+        estimate: { referencePriceVnd: 1_000_000, estimateVnd: 800_000, manualReview: null },
+      });
+      expect(await estimateLike(productId, 'new')).toMatchObject({
+        conditionCase: { salePriceVnd: 2_500_000 },
+        estimate: { estimateVnd: 2_075_000 },
+      });
+    });
+
+    it('promises nothing for a used unit until staff enter S of a used one', async () => {
+      const productId = await bed.addProduct();
+      expect(await estimateLike(productId, 'preowned')).toMatchObject({
+        conditionCase: { productId, salePriceVnd: null, approvedAt: null },
+        estimate: { estimateVnd: null, manualReview: 'no_reference_price' },
+      });
+    });
+
+    it('takes S of a product that is used itself', async () => {
+      const productId = await bed.addProduct({ itemType: 'preowned', sellingPriceVnd: 1_000_000 });
+      expect(await estimateLike(productId, 'preowned')).toMatchObject({
+        conditionCase: { salePriceVnd: 1_000_000 },
+        estimate: { estimateVnd: 800_000, manualReview: null },
+      });
+    });
+
+    it('is also what a request is stored and paid with', async () => {
+      const referenceProductId = await bed.addProduct({ preownedPriceVnd: 1_000_000 });
+      const submitted = await bed.submitBuyback(await bed.newCustomer(), {
+        referenceProductId,
+        referenceCondition: 'preowned',
+      });
+      expect(submitted).toMatchObject({
+        referenceCondition: 'preowned',
+        conditionCaseStatus: 'resolved',
+        estimate: { referencePriceVnd: 1_000_000, estimateVnd: 800_000 },
+      });
+      expect(await bed.offerFinal(await bed.inspectBuyback(submitted))).toMatchObject({
+        finalOffer: { amountVnd: 800_000, basis: 'formula' },
+      });
+    });
+  });
+
   it('refuses a model nobody knows', async () => {
     expect((await bed.post('buyback/estimate', customer(1), { modelFamilyId: 2_000_000_000 })).status).toBe(400);
   });

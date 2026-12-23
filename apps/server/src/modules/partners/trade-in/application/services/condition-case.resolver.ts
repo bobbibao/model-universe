@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { InvalidRequestError, NotFoundError } from '#common/domain/errors.js';
+import { referencePriceVnd } from '../../domain/catalog-price.policy.js';
 import {
   combinationKey,
   conditionPath,
@@ -35,8 +36,8 @@ const hasOwnDescription = (unit: IUnitDescription): boolean =>
   Boolean(unit.modelFamilyId ?? unit.itemTypeKey ?? unit.otherCondition) || (unit.conditionNodeIds?.length ?? 0) > 0;
 
 /** When S of this product was approved for buyback and pawn; `null` when it may not be used. */
-const approvedAtOf = (product: ICatalogProduct | null): Date | null =>
-  product?.isServiceReference && product.isAvailable && product.sellingPriceVnd ? product.priceApprovedAt : null;
+const approvedAtOf = (product: ICatalogProduct | null, priceVnd: number | null): Date | null =>
+  product?.isServiceReference && product.isAvailable && priceVnd ? product.priceApprovedAt : null;
 
 /** Finds the product of the shop a unit is priced as. */
 @Injectable()
@@ -86,6 +87,9 @@ export class ConditionCaseResolver {
       : modelFamilyId === null
         ? reference
         : await this.findShopProduct(combinationKey(modelFamilyId, itemType, conditionNodeIds), transaction);
+    // Without a model the unit is priced as the product it is like, but S of a new product is no price of a used unit.
+    const isUsedUnitOfNewProduct = modelFamilyId === null && itemType === 'preowned' && product?.condition === 'new';
+    const salePriceVnd = product && referencePriceVnd(product, isUsedUnitOfNewProduct ? 'preowned' : 'new');
     return {
       modelFamilyId,
       itemTypeKey: itemType,
@@ -93,8 +97,8 @@ export class ConditionCaseResolver {
       labels: conditionNodeIds.map((id) => conditionPath(id, nodes)),
       otherCondition,
       productId: product?.id ?? null,
-      salePriceVnd: product?.sellingPriceVnd ?? null,
-      approvedAt: approvedAtOf(product)?.toISOString() ?? null,
+      salePriceVnd,
+      approvedAt: approvedAtOf(product, salePriceVnd)?.toISOString() ?? null,
       capturedAt: new Date().toISOString(),
     };
   }

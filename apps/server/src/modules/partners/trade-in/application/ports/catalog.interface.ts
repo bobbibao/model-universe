@@ -1,10 +1,10 @@
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
-import type { ICatalogPrices } from '../../domain/catalog-price.policy.js';
+import type { ICatalogPrices, IReferencePrices } from '../../domain/catalog-price.policy.js';
 import type { IConditionNode, ItemType } from '../../domain/condition-case.policy.js';
 import type { TradeInService } from '../../domain/trade-in-asset.js';
 
 /** A product as trade-in needs it. */
-export interface ICatalogProduct {
+export interface ICatalogProduct extends IReferencePrices {
   readonly id: number;
   /** The seller; `null` for the shop's own goods. */
   readonly partnerId: number | null;
@@ -19,9 +19,6 @@ export interface ICatalogProduct {
   readonly itemTypeKey: ItemType;
   readonly combinationKey: string | null;
   readonly listPriceVnd: number;
-  /** S, and S of a used unit of the same product. */
-  readonly sellingPriceVnd: number | null;
-  readonly preownedPriceVnd: number | null;
   readonly priceApprovedAt: Date | null;
   /** The shop may price buyback and pawn with it. */
   readonly isServiceReference: boolean;

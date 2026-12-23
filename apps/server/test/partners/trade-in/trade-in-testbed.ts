@@ -76,6 +76,8 @@ export interface IProductInput {
   readonly conditionNodeIds?: readonly number[];
   /** S; `null`: none. */
   readonly sellingPriceVnd?: number | null;
+  /** S of a used unit; `null`: staff entered none. */
+  readonly preownedPriceVnd?: number | null;
   readonly listPriceVnd?: number;
   readonly isPriceApproved?: boolean;
   readonly stock?: number;
@@ -156,11 +158,11 @@ export const createTradeInTestbed = async () => {
     return insert(
       `INSERT INTO products.product
          (uuid, slug, name, sku, brand_name, model_code, condition, item_type_key, model_family_id, condition_node_ids,
-          combination_key, price_vnd, pricing_reference_member_vnd, target_price_approved_at, stock, image_url,
-          is_archived, listing_status, partner_id, created_at, updated_at)
+          combination_key, price_vnd, pricing_reference_member_vnd, pricing_reference_preowned_vnd,
+          target_price_approved_at, stock, image_url, is_archived, listing_status, partner_id, created_at, updated_at)
        VALUES (gen_random_uuid(), :key, 'MG Strike Freedom mẫu', :key, 'Hãng mẫu', :modelCode, :itemType, :itemType,
           :familyId, cast(:nodes AS jsonb), :combinationKey, :listPriceVnd, :sellingPriceVnd,
-          CASE WHEN :isPriceApproved THEN now() END, :stock, '/uploads/mau.webp', :isArchived,
+          :preownedPriceVnd, CASE WHEN :isPriceApproved THEN now() END, :stock, '/uploads/mau.webp', :isArchived,
           CASE WHEN :isArchived THEN 'draft' ELSE 'published' END, :partnerId, now(), now())`,
       {
         key: randomUUID(),
@@ -171,6 +173,7 @@ export const createTradeInTestbed = async () => {
         combinationKey: familyId === null ? null : combinationKey(familyId, itemType, conditionNodeIds),
         listPriceVnd: input.listPriceVnd ?? 2_777_778,
         sellingPriceVnd,
+        preownedPriceVnd: input.preownedPriceVnd ?? null,
         isPriceApproved,
         stock,
         isArchived,

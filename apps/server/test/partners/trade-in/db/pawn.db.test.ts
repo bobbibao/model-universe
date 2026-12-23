@@ -85,6 +85,22 @@ describe('a contract', () => {
     expect(own.map((contract) => contract.id)).toEqual([id]);
   });
 
+  it('of a used unit like a product without a model starts from S of a used one', async () => {
+    const estimateLike = async (referenceProductId: number) => {
+      const unit = { referenceProductId, referenceCondition: 'preowned' };
+      return (await bed.submitPawn(await bed.newCustomer(), unit)).webQuote;
+    };
+    expect(await estimateLike(await bed.addProduct({ preownedPriceVnd: 1_000_000 }))).toMatchObject({
+      referencePriceVnd: 1_000_000,
+      amountVnd: 500_000,
+      manualReview: null,
+    });
+    expect(await estimateLike(await bed.addProduct())).toMatchObject({
+      amountVnd: null,
+      manualReview: 'no_reference_price',
+    });
+  });
+
   it('is stored once for one key, with half of S as the first estimate', async () => {
     await bed.takeEvents();
     const userId = await bed.newCustomer();

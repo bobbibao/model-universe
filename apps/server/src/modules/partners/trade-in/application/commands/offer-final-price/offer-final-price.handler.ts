@@ -5,6 +5,7 @@ import type { ITransaction } from '#common/application/unit-of-work.interface.js
 import { ConflictError } from '#common/domain/errors.js';
 import { buybackOfferedEvent } from '#events/trade-in.events.js';
 import type { Buyback } from '../../../domain/buyback.entity.js';
+import { referencePriceVnd } from '../../../domain/catalog-price.policy.js';
 import { CATALOG, type ICatalog } from '../../ports/catalog.interface.js';
 import { EVIDENCE_STORE, type IEvidenceStore } from '../../ports/evidence.store.interface.js';
 import { BuybackChanger } from '../../services/buyback.changer.js';
@@ -68,9 +69,8 @@ export class OfferFinalPriceHandler implements ICommandHandler<OfferFinalPriceCo
     if (referenceProductId === null) return false;
     const product = await this.catalog.findProduct(referenceProductId, transaction);
     if (!product?.priceApprovedAt) return false;
-    const { condition, sellingPriceVnd, preownedPriceVnd } = product;
-    const currentVnd = referenceCondition === 'new' ? sellingPriceVnd : preownedPriceVnd;
+    const currentVnd = referencePriceVnd(product, referenceCondition);
     const quotedVnd = conditionCase?.salePriceVnd ?? estimate?.referencePriceVnd ?? null;
-    return condition === 'new' && quotedVnd !== null && currentVnd === quotedVnd;
+    return product.condition === 'new' && quotedVnd !== null && currentVnd === quotedVnd;
   }
 }
