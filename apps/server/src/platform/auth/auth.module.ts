@@ -1,13 +1,11 @@
-import { Module } from '@nestjs/common';
+import { type DynamicModule, Module, type Type } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { AccessGuard } from './access.guard.js';
-import { ACTOR_RESOLVER } from './actor-resolver.interface.js';
-import { SignedOutActorResolver } from './signed-out.actor-resolver.js';
 
-@Module({
-  providers: [
-    { provide: ACTOR_RESOLVER, useClass: SignedOutActorResolver },
-    { provide: APP_GUARD, useClass: AccessGuard },
-  ],
-})
-export class AuthModule {}
+/** Guards every route. `identity` is the module that exports `ACTOR_RESOLVER`. */
+@Module({})
+export class AuthModule {
+  static register(identity: Type): DynamicModule {
+    return { module: AuthModule, imports: [identity], providers: [{ provide: APP_GUARD, useClass: AccessGuard }] };
+  }
+}

@@ -20,6 +20,7 @@ x-server-env: &server-env
   REDIS_URL: redis://:${REDIS_PASSWORD:?set it in infra/.env.platform}@redis:6379
   SHOP_PUBLIC_URL: ${SHOP_PUBLIC_URL:?set it in infra/.env.platform}
   DISABLE_BACKGROUND_JOBS: ${DISABLE_BACKGROUND_JOBS:-false}
+  ADMIN_EMAIL: ${ADMIN_EMAIL:-}
   PAYOS_CLIENT_ID: ${PAYOS_CLIENT_ID:-}
   PAYOS_API_KEY: ${PAYOS_API_KEY:-}
   PAYOS_CHECKSUM_KEY: ${PAYOS_CHECKSUM_KEY:-}

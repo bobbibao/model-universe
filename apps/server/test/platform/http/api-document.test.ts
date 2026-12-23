@@ -1,4 +1,5 @@
 import { Body, Controller, Post, VERSION_NEUTRAL } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { expect, it } from 'vitest';
 import { z } from 'zod';
@@ -26,16 +27,16 @@ class WebhookController {
   }
 }
 
-it('describes versions, bodies, errors and the session cookie', async () => {
+it('describes versions, bodies, errors and the session cookies', async () => {
   const module = await Test.createTestingModule({ controllers: [OrdersController, WebhookController] }).compile();
-  const app = module.createNestApplication();
+  const app = module.createNestApplication<NestExpressApplication>();
   configureHttpApp(app);
   const { paths, components } = createApiDocument(app);
 
   expect(Object.keys(paths)).toEqual(['/api/v1/orders', '/api/provider/webhook']);
   const order = paths['/api/v1/orders']?.post;
   expect(order).toMatchObject({
-    security: [{ cookie: [] }],
+    security: [{ access_token: [] }, { '__Host-mu_admin': [] }],
     requestBody: { content: { 'application/json': { schema: { properties: { quantity: { type: 'integer' } } } } } },
   });
   expect(JSON.stringify(order?.responses.default)).toContain('#/components/schemas/ApiError');

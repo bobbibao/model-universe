@@ -1,4 +1,5 @@
-export type ErrorCode = 'invalid_request' | 'unauthorized' | 'forbidden' | 'not_found' | 'conflict' | 'unavailable';
+export type ErrorCode =
+  'invalid_request' | 'unauthorized' | 'forbidden' | 'not_found' | 'conflict' | 'rate_limited' | 'unavailable';
 
 interface IDomainErrorOptions extends ErrorOptions {
   /** A stable UPPER_SNAKE_CASE name clients can translate, such as `PAYMENT_EXPIRED`. */

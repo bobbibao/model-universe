@@ -8,6 +8,7 @@ import * as legacyLoyalty from '../../../apps/web-ecommerce/src/shared/loyalty-r
 import * as legacyPricing from '../../../apps/web-ecommerce/src/shared/pricing.js';
 import * as legacyPromotions from '../../../apps/web-ecommerce/src/shared/promotions.js';
 import * as legacyVoucher from '../../../apps/web-ecommerce/src/shared/voucher-stack.js';
+import { toSlug } from '../../../apps/web-ecommerce/src/shared/client/utils/toSlug.js';
 import * as domain from '../src/index.js';
 import { allocationLines, campaignLines, checkoutInputs, vnd } from './arbitraries.js';
 
@@ -85,6 +86,16 @@ it('prices and limits sales like the shop does today', async () => {
       expect(domain.isSafeSalePercent(listVnd, costVnd, percent)).toBe(isSafeInShop(listVnd, costVnd, percent));
     }),
     { numRuns: 5000 },
+  );
+});
+
+it('writes web addresses like the shop does today', async () => {
+  const letters = fc.constantFrom(...'Đđaáàảãạăắâấeêếiíoôơớuưứyý 1/-—·★AB'.split(''));
+  await fc.assert(
+    fc.property(fc.oneof(fc.string({ unit: letters }), fc.string({ unit: 'grapheme' })), (text) => {
+      expect(domain.slugify(text)).toBe(toSlug(text));
+    }),
+    { numRuns: 2000 },
   );
 });
 
