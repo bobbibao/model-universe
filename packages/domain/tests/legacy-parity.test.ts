@@ -4,6 +4,7 @@ import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
 import * as legacyAllocation from '../../../apps/web-ecommerce/src/shared/money-allocation.js';
 import * as legacyPayment from '../../../apps/web-ecommerce/src/shared/payment.js';
+import * as legacyPricing from '../../../apps/web-ecommerce/src/shared/pricing.js';
 import * as domain from '../src/index.js';
 import { allocationLines, vnd } from './arbitraries.js';
 
@@ -61,5 +62,25 @@ it('recognizes the same plans and writes the same transfer memo', async () => {
       expect(domain.isPaymentPlan(value)).toBe(legacyPayment.isPaymentPlan(value));
       expect(domain.transferMemo(orderId)).toBe(legacyPayment.transferMemo(orderId));
     }),
+  );
+});
+
+/** `safeSalePercent` of the shop, whose own file needs a library this package does not have. */
+const isSafeInShop = (listVnd: number, unitCostVnd: number, percent: number) =>
+  percent >= 1 &&
+  percent <= legacyPricing.VOUCHER_MAX_PERCENT &&
+  legacyPricing.evaluateVoucher({ discountPercent: percent, profitGuard: true }, [
+    { productId: 1, sku: 'SALE', unitPriceVnd: listVnd, unitCostVnd, quantity: 1 },
+  ]).eligible;
+
+it('prices and limits sales like the shop does today', async () => {
+  const price = fc.integer({ min: 0, max: 5_000_000 });
+  await fc.assert(
+    fc.property(vnd, price, price, fc.integer({ min: -1, max: 27 }), (amountVnd, listVnd, costVnd, percent) => {
+      expect(domain.listPriceVnd(amountVnd)).toBe(legacyPricing.webListPrice(amountVnd));
+      expect(domain.memberPriceVnd(amountVnd)).toBe(legacyPricing.memberPrice(amountVnd));
+      expect(domain.isSafeSalePercent(listVnd, costVnd, percent)).toBe(isSafeInShop(listVnd, costVnd, percent));
+    }),
+    { numRuns: 5000 },
   );
 });
