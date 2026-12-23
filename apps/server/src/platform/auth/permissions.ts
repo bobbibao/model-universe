@@ -27,7 +27,7 @@ const STAFF_PERMISSIONS = [
 ] as const;
 
 /** Only for an admin. A module adds its own here. */
-type AdminPermission = 'payments:record' | 'refunds:manage';
+type AdminPermission = 'payments:record' | 'refunds:manage' | 'accounts:read' | 'accounts:manage';
 
 export type Permission = (typeof STAFF_PERMISSIONS)[number] | AdminPermission;
 
