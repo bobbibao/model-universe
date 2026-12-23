@@ -1,6 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
-import { InvalidRequestError } from '#common/domain/errors.js';
+import { ConflictError, InvalidRequestError, NotFoundError } from '#common/domain/errors.js';
+import type { IPage } from '#common/application/page.interface.js';
+import {
+  type IPriceSearch,
+  type IProductPricesRepository,
+  PRODUCT_PRICES_REPOSITORY,
+} from './application/ports/product-prices.repository.interface.js';
 import {
   type IReceivableProductRepository,
   RECEIVABLE_PRODUCT_REPOSITORY,
@@ -10,6 +16,7 @@ import {
   type IStockChange,
   SALE_ITEM_REPOSITORY,
 } from './application/ports/sale-item.repository.interface.js';
+import type { IPriceCounts, IProductPrices } from './domain/product-prices.js';
 import { assertReceivable } from './domain/receiving.policy.js';
 import type { ISaleItem } from './domain/sale-item.js';
 
@@ -22,6 +29,7 @@ export class ProductsFacade {
   constructor(
     @Inject(SALE_ITEM_REPOSITORY) private readonly items: ISaleItemRepository,
     @Inject(RECEIVABLE_PRODUCT_REPOSITORY) private readonly receivable: IReceivableProductRepository,
+    @Inject(PRODUCT_PRICES_REPOSITORY) private readonly prices: IProductPricesRepository,
   ) {}
 
   /** By product id; an unknown id is missing. Also finds what is no longer sold, see `isSellable`. */
@@ -62,6 +70,30 @@ export class ProductsFacade {
     products.forEach(assertReceivable);
     for (const { productId, importPriceVnd } of lines)
       await this.receivable.saveImportPrice(productId, importPriceVnd, transaction);
+  }
+
+  /** Only for `pricing`: the shop's own products with their prices, by id. */
+  searchPrices(search: IPriceSearch): Promise<IPage<IProductPrices>> {
+    return this.prices.search(search);
+  }
+
+  countPrices(): Promise<IPriceCounts> {
+    return this.prices.count();
+  }
+
+  /** Only for `pricing`: one of the shop's own products, which nobody else changes until the transaction ends. */
+  async lockPrices(productId: number, transaction: ITransaction): Promise<IProductPrices> {
+    const product = await this.prices.lock(productId, transaction);
+    if (!product) throw new NotFoundError('The product was not found.');
+    const { partnerId, ...prices } = product;
+    if (partnerId !== null)
+      throw new ConflictError('A partner prices its own listing.', { reason: 'PARTNER_LISTING_REQUIRED' });
+    return prices;
+  }
+
+  /** Only for `pricing`, after `lockPrices`: from now on the shop buys back at the price that follows from S. */
+  approveSellingPrice(productId: number, approvedByUserId: number, transaction: ITransaction): Promise<void> {
+    return this.prices.saveApproval({ productId, approvedByUserId, approvedAt: new Date() }, transaction);
   }
 
   /** Whether a product names this supplier. */

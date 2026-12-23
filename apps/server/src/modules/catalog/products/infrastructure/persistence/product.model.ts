@@ -38,6 +38,10 @@ export class ProductModel extends Model {
   @Column({ type: DataType.INTEGER, allowNull: false }) declare priceVnd: number;
   @Column({ type: DataType.INTEGER, allowNull: false }) declare importPriceVnd: number;
   @Column(DataType.INTEGER) declare pricingReferenceMemberVnd: number | null;
+  @Column(DataType.DATE) declare targetPriceApprovedAt: Date | null;
+  @Column(DataType.INTEGER) declare targetPriceApprovedByUserId: number | null;
+  @Column({ type: DataType.BOOLEAN, allowNull: false }) declare listPriceVerified: boolean;
+  @Column(DataType.INTEGER) declare buybackPriceVnd: number | null;
   @Column({ type: DataType.INTEGER, allowNull: false }) declare stock: number;
   @Column(DataType.JSONB) declare packaging: ISaleItem['packaging'];
 }
