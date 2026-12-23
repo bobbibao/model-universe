@@ -10,6 +10,7 @@ import {
   orderShippedEvent,
 } from '#events/orders.events.js';
 import { profileCompletedEvent } from '#events/identity.events.js';
+import { stockReceivedEvent } from '#events/inventory.events.js';
 import { paymentConfirmedEvent, paymentProblemDetectedEvent } from '#events/payments.events.js';
 import {
   refundCompletedEvent,
@@ -22,10 +23,10 @@ const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
   orderConfirmedEvent,
   orderShippedEvent,
   orderDeliveredEvent,
+  orderCancelledEvent,
   orderCompletedEvent,
   orderCancellationRequestedEvent,
   orderCancellationRejectedEvent,
-  orderCancelledEvent,
   paymentConfirmedEvent,
   paymentProblemDetectedEvent,
   refundRequestedEvent,
@@ -33,6 +34,7 @@ const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
   refundNeedsAttentionEvent,
   refundCompletedEvent,
   profileCompletedEvent,
+  stockReceivedEvent,
 ];
 
 /** Throws for a type nobody defined, both when it is published and when it is delivered. */

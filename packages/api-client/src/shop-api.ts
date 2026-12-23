@@ -415,6 +415,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/products/{productId}/stock-adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest corrections of a product, the newest first */
+        get: operations["StockController_listAdjustments_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/refunds": {
         parameters: {
             query?: never;
@@ -495,6 +512,111 @@ export interface paths {
         /** Ask payOS what became of the payout; sends nothing */
         post: operations["AdminRefundController_checkPayout_v1"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/stock-adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Correct the stock of one or more products without a receipt or an order, all or none */
+        post: operations["StockController_adjust_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/stock-imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Receipts of goods, the newest first */
+        get: operations["StockController_listImports_v1"];
+        put?: never;
+        /** Take in goods of a supplier: adds to the stock and keeps the price as the latest cost */
+        post: operations["StockController_receive_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/stock-imports/{stockImportId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One receipt of goods */
+        get: operations["StockController_getImport_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/suppliers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Suppliers; q searches names and contacts */
+        get: operations["SupplierController_list_v1"];
+        put?: never;
+        /** Add a supplier */
+        post: operations["SupplierController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/suppliers/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The suppliers the shop still buys from, by name */
+        get: operations["SupplierController_options_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/suppliers/{supplierId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a supplier */
+        put: operations["SupplierController_update_v1"];
+        post?: never;
+        /** Delete a supplier without products and receipts */
+        delete: operations["SupplierController_remove_v1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2517,6 +2639,47 @@ export interface operations {
             };
         };
     };
+    StockController_listAdjustments_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        adjustedByName: string | null;
+                        adjustedByUserId: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        note: string | null;
+                        /** @enum {string} */
+                        reason: "count" | "damaged" | "lost" | "found" | "display_or_gift" | "entry_error" | "other";
+                        stockAfter: number;
+                        stockBefore: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     AdminRefundController_list_v1: {
         parameters: {
             query: {
@@ -2937,6 +3100,470 @@ export interface operations {
                         version: number;
                     };
                 };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    StockController_adjust_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    correction: {
+                        /** @enum {string} */
+                        mode: "set";
+                        value: number;
+                    } | {
+                        /** @enum {string} */
+                        mode: "add";
+                        value: number;
+                    };
+                    items: {
+                        expectedStock: number;
+                        productId: number;
+                    }[];
+                    /** @default null */
+                    note?: string | null;
+                    /** @enum {string} */
+                    reason: "count" | "damaged" | "lost" | "found" | "display_or_gift" | "entry_error" | "other";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        adjusted: {
+                            productId: number;
+                            stock: number;
+                            stockBefore: number;
+                        }[];
+                        skippedCount: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    StockController_listImports_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                supplierId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            createdByName: string | null;
+                            createdByUserId: number;
+                            id: number;
+                            items: {
+                                imageUrl: string;
+                                importPriceVnd: number;
+                                name: string;
+                                productId: number;
+                                quantity: number;
+                                sku: string;
+                            }[];
+                            note: string | null;
+                            supplier: {
+                                contactPhone: string | null;
+                                id: number;
+                                name: string;
+                            };
+                            totalCostVnd: number;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    StockController_receive_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    items: {
+                        importPriceVnd: number;
+                        productId: number;
+                        quantity: number;
+                    }[];
+                    /** @default null */
+                    note?: string | null;
+                    supplierId: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        createdAt: string;
+                        createdByName: string | null;
+                        createdByUserId: number;
+                        id: number;
+                        items: {
+                            imageUrl: string;
+                            importPriceVnd: number;
+                            name: string;
+                            productId: number;
+                            quantity: number;
+                            sku: string;
+                        }[];
+                        note: string | null;
+                        supplier: {
+                            contactPhone: string | null;
+                            id: number;
+                            name: string;
+                        };
+                        totalCostVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    StockController_getImport_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stockImportId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        createdAt: string;
+                        createdByName: string | null;
+                        createdByUserId: number;
+                        id: number;
+                        items: {
+                            imageUrl: string;
+                            importPriceVnd: number;
+                            name: string;
+                            productId: number;
+                            quantity: number;
+                            sku: string;
+                        }[];
+                        note: string | null;
+                        supplier: {
+                            contactPhone: string | null;
+                            id: number;
+                            name: string;
+                        };
+                        totalCostVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    SupplierController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                q?: string;
+                status?: "active" | "inactive" | "all";
+                sort?: "id" | "name" | "contactName" | "createdAt";
+                direction?: "asc" | "desc";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            contactEmail: string | null;
+                            contactName: string | null;
+                            contactPhone: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            isActive: boolean;
+                            logo: string | null;
+                            name: string;
+                            website: string | null;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    SupplierController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default null */
+                    contactEmail?: string | null;
+                    /** @default null */
+                    contactName?: string | null;
+                    /** @default null */
+                    contactPhone?: string | null;
+                    /** @default true */
+                    isActive?: boolean;
+                    /** @default null */
+                    logo?: string | null;
+                    name: string;
+                    /** @default null */
+                    website?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        contactEmail: string | null;
+                        contactName: string | null;
+                        contactPhone: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        isActive: boolean;
+                        logo: string | null;
+                        name: string;
+                        website: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    SupplierController_options_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        contactEmail: string | null;
+                        contactName: string | null;
+                        contactPhone: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        isActive: boolean;
+                        logo: string | null;
+                        name: string;
+                        website: string | null;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    SupplierController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplierId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default null */
+                    contactEmail?: string | null;
+                    /** @default null */
+                    contactName?: string | null;
+                    /** @default null */
+                    contactPhone?: string | null;
+                    /** @default true */
+                    isActive?: boolean;
+                    /** @default null */
+                    logo?: string | null;
+                    name: string;
+                    /** @default null */
+                    website?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        contactEmail: string | null;
+                        contactName: string | null;
+                        contactPhone: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        isActive: boolean;
+                        logo: string | null;
+                        name: string;
+                        website: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    SupplierController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplierId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Any error. */
             default: {

@@ -3320,6 +3320,84 @@ paths:
       summary: Move on an order without a delivery workflow, or cancel any order (admins only)
       tags:
         - orders
+  /api/v1/admin/products/{productId}/stock-adjustments:
+    get:
+      operationId: StockController_listAdjustments_v1
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    adjustedByName:
+                      nullable: true
+                      type: string
+                    adjustedByUserId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    createdAt:
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      type: string
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    note:
+                      nullable: true
+                      type: string
+                    reason:
+                      enum:
+                        - count
+                        - damaged
+                        - lost
+                        - found
+                        - display_or_gift
+                        - entry_error
+                        - other
+                      type: string
+                    stockAfter:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    stockBefore:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - id
+                    - stockBefore
+                    - stockAfter
+                    - reason
+                    - note
+                    - adjustedByUserId
+                    - adjustedByName
+                    - createdAt
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The latest corrections of a product, the newest first
+      tags:
+        - inventory
   /api/v1/admin/refunds:
     get:
       operationId: AdminRefundController_list_v1
@@ -4468,6 +4546,973 @@ paths:
       summary: Ask payOS what became of the payout; sends nothing
       tags:
         - refunds
+  /api/v1/admin/stock-adjustments:
+    post:
+      operationId: StockController_adjust_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                correction:
+                  oneOf:
+                    - properties:
+                        mode:
+                          enum:
+                            - set
+                          type: string
+                        value:
+                          maximum: 100000
+                          minimum: 0
+                          type: integer
+                      required:
+                        - mode
+                        - value
+                      type: object
+                    - properties:
+                        mode:
+                          enum:
+                            - add
+                          type: string
+                        value:
+                          maximum: 100000
+                          minimum: -100000
+                          type: integer
+                      required:
+                        - mode
+                        - value
+                      type: object
+                items:
+                  items:
+                    properties:
+                      expectedStock:
+                        maximum: 9007199254740991
+                        minimum: 0
+                        type: integer
+                      productId:
+                        maximum: 2147483647
+                        minimum: 1
+                        type: integer
+                    required:
+                      - productId
+                      - expectedStock
+                    type: object
+                  maxItems: 50
+                  minItems: 1
+                  type: array
+                note:
+                  default: null
+                  maxLength: 500
+                  nullable: true
+                  type: string
+                reason:
+                  enum:
+                    - count
+                    - damaged
+                    - lost
+                    - found
+                    - display_or_gift
+                    - entry_error
+                    - other
+                  type: string
+              required:
+                - correction
+                - reason
+                - items
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  adjusted:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        stock:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        stockBefore:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - productId
+                        - stockBefore
+                        - stock
+                      type: object
+                    type: array
+                  skippedCount:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - adjusted
+                  - skippedCount
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Correct the stock of one or more products without a receipt or an order, all or none
+      tags:
+        - inventory
+  /api/v1/admin/stock-imports:
+    get:
+      operationId: StockController_listImports_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: supplierId
+          required: false
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        createdByName:
+                          nullable: true
+                          type: string
+                        createdByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        items:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              imageUrl:
+                                type: string
+                              importPriceVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              name:
+                                type: string
+                              productId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              quantity:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              sku:
+                                type: string
+                            required:
+                              - productId
+                              - quantity
+                              - importPriceVnd
+                              - name
+                              - sku
+                              - imageUrl
+                            type: object
+                          type: array
+                        note:
+                          nullable: true
+                          type: string
+                        supplier:
+                          additionalProperties: false
+                          properties:
+                            contactPhone:
+                              nullable: true
+                              type: string
+                            id:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            name:
+                              type: string
+                          required:
+                            - id
+                            - name
+                            - contactPhone
+                          type: object
+                        totalCostVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - supplier
+                        - createdByUserId
+                        - createdByName
+                        - note
+                        - totalCostVnd
+                        - createdAt
+                        - items
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - items
+                  - page
+                  - perPage
+                  - total
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Receipts of goods, the newest first
+      tags:
+        - inventory
+    post:
+      operationId: StockController_receive_v1
+      parameters:
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                items:
+                  items:
+                    properties:
+                      importPriceVnd:
+                        maximum: 2147483647
+                        minimum: 0
+                        type: integer
+                      productId:
+                        maximum: 2147483647
+                        minimum: 1
+                        type: integer
+                      quantity:
+                        maximum: 100000
+                        minimum: 1
+                        type: integer
+                    required:
+                      - productId
+                      - quantity
+                      - importPriceVnd
+                    type: object
+                  maxItems: 50
+                  minItems: 1
+                  type: array
+                note:
+                  default: null
+                  maxLength: 500
+                  nullable: true
+                  type: string
+                supplierId:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+              required:
+                - supplierId
+                - items
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  createdByName:
+                    nullable: true
+                    type: string
+                  createdByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        imageUrl:
+                          type: string
+                        importPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        name:
+                          type: string
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        sku:
+                          type: string
+                      required:
+                        - productId
+                        - quantity
+                        - importPriceVnd
+                        - name
+                        - sku
+                        - imageUrl
+                      type: object
+                    type: array
+                  note:
+                    nullable: true
+                    type: string
+                  supplier:
+                    additionalProperties: false
+                    properties:
+                      contactPhone:
+                        nullable: true
+                        type: string
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      name:
+                        type: string
+                    required:
+                      - id
+                      - name
+                      - contactPhone
+                    type: object
+                  totalCostVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - supplier
+                  - createdByUserId
+                  - createdByName
+                  - note
+                  - totalCostVnd
+                  - createdAt
+                  - items
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: "Take in goods of a supplier: adds to the stock and keeps the price as the latest cost"
+      tags:
+        - inventory
+  /api/v1/admin/stock-imports/{stockImportId}:
+    get:
+      operationId: StockController_getImport_v1
+      parameters:
+        - in: path
+          name: stockImportId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  createdByName:
+                    nullable: true
+                    type: string
+                  createdByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        imageUrl:
+                          type: string
+                        importPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        name:
+                          type: string
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        sku:
+                          type: string
+                      required:
+                        - productId
+                        - quantity
+                        - importPriceVnd
+                        - name
+                        - sku
+                        - imageUrl
+                      type: object
+                    type: array
+                  note:
+                    nullable: true
+                    type: string
+                  supplier:
+                    additionalProperties: false
+                    properties:
+                      contactPhone:
+                        nullable: true
+                        type: string
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      name:
+                        type: string
+                    required:
+                      - id
+                      - name
+                      - contactPhone
+                    type: object
+                  totalCostVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - supplier
+                  - createdByUserId
+                  - createdByName
+                  - note
+                  - totalCostVnd
+                  - createdAt
+                  - items
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: One receipt of goods
+      tags:
+        - inventory
+  /api/v1/admin/suppliers:
+    get:
+      operationId: SupplierController_list_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: q
+          required: false
+          schema:
+            default: ""
+            maxLength: 255
+            type: string
+        - in: query
+          name: status
+          required: false
+          schema:
+            default: all
+            enum:
+              - active
+              - inactive
+              - all
+            type: string
+        - in: query
+          name: sort
+          required: false
+          schema:
+            default: id
+            enum:
+              - id
+              - name
+              - contactName
+              - createdAt
+            type: string
+        - in: query
+          name: direction
+          required: false
+          schema:
+            default: asc
+            enum:
+              - asc
+              - desc
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        contactEmail:
+                          nullable: true
+                          type: string
+                        contactName:
+                          nullable: true
+                          type: string
+                        contactPhone:
+                          nullable: true
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        isActive:
+                          type: boolean
+                        logo:
+                          nullable: true
+                          type: string
+                        name:
+                          type: string
+                        website:
+                          nullable: true
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - contactName
+                        - contactPhone
+                        - contactEmail
+                        - website
+                        - logo
+                        - isActive
+                        - createdAt
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - items
+                  - page
+                  - perPage
+                  - total
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Suppliers; q searches names and contacts
+      tags:
+        - inventory
+    post:
+      operationId: SupplierController_create_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                contactEmail:
+                  default: null
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                contactName:
+                  default: null
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                contactPhone:
+                  default: null
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                isActive:
+                  default: true
+                  type: boolean
+                logo:
+                  default: null
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                name:
+                  maxLength: 255
+                  minLength: 1
+                  type: string
+                website:
+                  default: null
+                  maxLength: 255
+                  nullable: true
+                  type: string
+              required:
+                - name
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  contactEmail:
+                    nullable: true
+                    type: string
+                  contactName:
+                    nullable: true
+                    type: string
+                  contactPhone:
+                    nullable: true
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isActive:
+                    type: boolean
+                  logo:
+                    nullable: true
+                    type: string
+                  name:
+                    type: string
+                  website:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - name
+                  - contactName
+                  - contactPhone
+                  - contactEmail
+                  - website
+                  - logo
+                  - isActive
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Add a supplier
+      tags:
+        - inventory
+  /api/v1/admin/suppliers/options:
+    get:
+      operationId: SupplierController_options_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    contactEmail:
+                      nullable: true
+                      type: string
+                    contactName:
+                      nullable: true
+                      type: string
+                    contactPhone:
+                      nullable: true
+                      type: string
+                    createdAt:
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      type: string
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    isActive:
+                      type: boolean
+                    logo:
+                      nullable: true
+                      type: string
+                    name:
+                      type: string
+                    website:
+                      nullable: true
+                      type: string
+                  required:
+                    - id
+                    - name
+                    - contactName
+                    - contactPhone
+                    - contactEmail
+                    - website
+                    - logo
+                    - isActive
+                    - createdAt
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The suppliers the shop still buys from, by name
+      tags:
+        - inventory
+  /api/v1/admin/suppliers/{supplierId}:
+    delete:
+      operationId: SupplierController_remove_v1
+      parameters:
+        - in: path
+          name: supplierId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Delete a supplier without products and receipts
+      tags:
+        - inventory
+    put:
+      operationId: SupplierController_update_v1
+      parameters:
+        - in: path
+          name: supplierId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                contactEmail:
+                  default: null
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                contactName:
+                  default: null
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                contactPhone:
+                  default: null
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                isActive:
+                  default: true
+                  type: boolean
+                logo:
+                  default: null
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                name:
+                  maxLength: 255
+                  minLength: 1
+                  type: string
+                website:
+                  default: null
+                  maxLength: 255
+                  nullable: true
+                  type: string
+              required:
+                - name
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  contactEmail:
+                    nullable: true
+                    type: string
+                  contactName:
+                    nullable: true
+                    type: string
+                  contactPhone:
+                    nullable: true
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isActive:
+                    type: boolean
+                  logo:
+                    nullable: true
+                    type: string
+                  name:
+                    type: string
+                  website:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - name
+                  - contactName
+                  - contactPhone
+                  - contactEmail
+                  - website
+                  - logo
+                  - isActive
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Change a supplier
+      tags:
+        - inventory
   /api/v1/admin/users:
     get:
       operationId: AdminAccountController_list_v1
