@@ -1,7 +1,7 @@
 import { QueryTypes } from 'sequelize';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { AccountRole } from '#modules/customers/identity/domain/account.entity.js';
-import { IdentityFacade } from '#modules/customers/identity/index.js';
+import { OrderPurchaseSource } from '#modules/sales/orders/application/services/order.purchase-source.js';
 import { FakePurchaseSource } from '#test/fakes/fake-purchase-source.js';
 import { createIdentityTestbed, type IUserFacts } from '#test/fakes/identity-testbed.js';
 
@@ -59,7 +59,9 @@ const history = (id: number) =>
 
 beforeAll(async () => {
   vi.stubEnv('ADMIN_EMAIL', OWNER_EMAIL);
-  testbed = await createIdentityTestbed();
+  testbed = await createIdentityTestbed([], (builder) =>
+    builder.overrideProvider(OrderPurchaseSource).useValue(purchases),
+  );
   owner = await signedIn({ role: 'ADMIN', email: OWNER_EMAIL });
   admin = await signedIn({ role: 'ADMIN', scopes: ['finance', 'compliance'] });
 });
@@ -86,27 +88,11 @@ describe('who may', () => {
   });
 });
 
-/** Before a source is registered below: a test process has one. */
-describe('without the orders module', () => {
-  it('answers null for purchases and refuses the segments that need them', async () => {
-    const { email } = await testbed.addUser();
-    expect((await list(`q=${email}`)).items).toMatchObject([{ email, completedOrders: null, lastDeliveredAt: null }]);
-    expect((await get(`${USERS}/stats`)).body).toMatchObject({ purchased: null, repeat: null });
-    for (const segment of ['purchased', 'repeat']) {
-      const response = await get(`${USERS}?segment=${segment}`);
-      expect(response.status).toBe(503);
-      expect(response.body).toMatchObject({ code: 'unavailable', reason: 'PURCHASES_UNAVAILABLE' });
-    }
-    expect((await list(`segment=new&q=${email}`)).total).toBe(1);
-  });
-});
-
 describe('the list of accounts', () => {
   const people: { id: number; email: string }[] = [];
   let before: { total: number; new30Days: number; purchased: number; repeat: number };
 
   beforeAll(async () => {
-    testbed.app.get(IdentityFacade).registerPurchases(purchases);
     before = (await get(`${USERS}/stats`)).body as typeof before;
     for (let index = 0; index < 4; index++) {
       people.push(

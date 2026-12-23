@@ -1,5 +1,8 @@
 import type { ICancellation, ICancelRequest } from '../../domain/cancellation.policy.js';
 import type { IOrder } from '../../domain/order.entity.js';
+import type { ICustomerRefund } from '../../../refunds/index.js';
+import type { IOrderTransfer } from '../../../payments/index.js';
+import type { ICustomerName } from '../ports/shop-records.interface.js';
 import type { IOrderDetails, IReadOrder } from '../ports/order.reader.interface.js';
 
 type OrderFacts = Omit<IOrder, 'customerUserId' | 'confirmedByUserId' | 'cancellation' | 'cancelRequest' | 'lines'>;
@@ -19,6 +22,31 @@ export interface IOrderView extends OrderFacts, Omit<IOrderDetails, 'createdByUs
 export interface IAdminOrderView extends IOrderView, Pick<IOrderDetails, 'createdByUserId' | 'shippingQuote'> {
   readonly confirmedByUserId: number | null;
   readonly cancelRequest: ICancelRequest | null;
+}
+
+interface ICustomerTransfer {
+  readonly id: number;
+  readonly kind: IOrderTransfer['kind'];
+  readonly amountVnd: number;
+  readonly createdAt: Date;
+}
+
+/** An order with its money, as its customer sees it. */
+export interface IOwnOrderView extends IOrderView {
+  readonly transfers: readonly ICustomerTransfer[];
+  readonly refunds: readonly Omit<ICustomerRefund, 'entityId'>[];
+  /** The shop owes this customer money and knows the account that paid, so it asks for none. */
+  readonly isRefundedToSource: boolean;
+}
+
+export interface IAdminOrderDetailView extends IAdminOrderView {
+  readonly transfers: readonly Omit<IOrderTransfer, 'orderId'>[];
+}
+
+export interface IAdminOrderRowView extends IAdminOrderView {
+  readonly outstandingVnd: number;
+  /** `null` for a sale to somebody without an account. */
+  readonly customer: ICustomerName | null;
 }
 
 /** Everything about an order, for staff. */
@@ -49,5 +77,5 @@ export const toCustomerOrderView = (read: IReadOrder): IOrderView => {
   };
 };
 
-const without = <T extends object, K extends keyof T>(value: T, ...names: readonly K[]): Omit<T, K> =>
+export const without = <T extends object, K extends keyof T>(value: T, ...names: readonly K[]): Omit<T, K> =>
   Object.fromEntries(Object.entries(value).filter(([name]) => !names.some((left) => left === name))) as Omit<T, K>;

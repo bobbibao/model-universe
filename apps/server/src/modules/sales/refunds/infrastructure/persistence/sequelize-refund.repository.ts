@@ -109,6 +109,14 @@ export class SequelizeRefundRepository implements IRefundRepository {
     return rows.map(toRefund);
   }
 
+  async listOf(purpose: RefundPurpose, entityIds: readonly number[]): Promise<Refund[]> {
+    const rows = await MoneyOperationModel.findAll({
+      where: { purpose, entityId: { [Op.in]: [...entityIds] } },
+      order: [['id', 'DESC']],
+    });
+    return rows.map(toRefund);
+  }
+
   async listStatuses(purpose: RefundPurpose, entityId: number, transaction: ITransaction): Promise<RefundStatus[]> {
     const rows = await MoneyOperationModel.findAll({
       where: { purpose, entityId },

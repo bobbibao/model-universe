@@ -1,8 +1,8 @@
 import { Query } from '@nestjs/cqrs';
-import type { IAdminOrderView } from '../order.view.js';
+import type { IAdminOrderDetailView } from '../order.view.js';
 
 /** One order with everything staff know about it. */
-export class GetOrderQuery extends Query<IAdminOrderView> {
+export class GetOrderQuery extends Query<IAdminOrderDetailView> {
   constructor(readonly orderId: number) {
     super();
   }
