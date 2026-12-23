@@ -60,6 +60,7 @@
     "ioredis": "^6.2.0",
     "nestjs-cls": "^7.1.0",
     "nestjs-pino": "^5.3.2",
+    "nodemailer": "^11.1.0",
     "pg": "^8.23.1",
     "pg-hstore": "^2.3.4",
     "pino": "^10.4.0",

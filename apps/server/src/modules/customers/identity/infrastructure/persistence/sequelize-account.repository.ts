@@ -1,12 +1,49 @@
 import { Injectable } from '@nestjs/common';
-import type { IAccountRepository, ICredentials } from '../../application/ports/account.repository.interface.js';
+import { Sequelize } from 'sequelize-typescript';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
+import type {
+  IAccountRepository,
+  ICredentials,
+  INewAccount,
+} from '../../application/ports/account.repository.interface.js';
+import type { Account } from '../../domain/account.entity.js';
 import { toAccount } from './to-account.js';
 import { UserModel } from './user.model.js';
 
+const toCredentials = (row: UserModel | null): ICredentials | null =>
+  row && { account: toAccount(row), passwordHash: row.passwordHash, sessionVersion: row.sessionVersion };
+
 @Injectable()
 export class SequelizeAccountRepository implements IAccountRepository {
+  constructor(private readonly sequelize: Sequelize) {}
+
   async findCredentials(email: string): Promise<ICredentials | null> {
-    const row = await UserModel.findOne({ where: { email } });
-    return row && { account: toAccount(row), passwordHash: row.passwordHash, sessionVersion: row.sessionVersion };
+    return toCredentials(await UserModel.findOne({ where: { email } }));
+  }
+
+  async findCredentialsById(id: number): Promise<ICredentials | null> {
+    return toCredentials(await UserModel.findByPk(id));
+  }
+
+  async add(account: INewAccount, transaction: ITransaction): Promise<Account | null> {
+    const [row] = await UserModel.bulkCreate([{ ...account }], {
+      ignoreDuplicates: true,
+      transaction: toSequelizeTransaction(transaction),
+    });
+    // PostgreSQL gives a skipped row no id.
+    return row?.id ? toAccount(row) : null;
+  }
+
+  async changePassword(id: number, passwordHash: string): Promise<void> {
+    await UserModel.update({ passwordHash }, { where: { id } });
+  }
+
+  async resetPassword(email: string, passwordHash: string, transaction: ITransaction): Promise<boolean> {
+    const [changed] = await UserModel.update(
+      { passwordHash, sessionVersion: this.sequelize.literal('session_version + 1') },
+      { where: { email, isActive: true }, transaction: toSequelizeTransaction(transaction) },
+    );
+    return changed === 1;
   }
 }
