@@ -3,6 +3,7 @@ import type { ITransaction } from '#common/application/unit-of-work.interface.js
 import { InvalidRequestError } from '#common/domain/errors.js';
 import {
   type IReceivableProductRepository,
+  type IUnitReceipt,
   RECEIVABLE_PRODUCT_REPOSITORY,
 } from './application/ports/receivable-product.repository.interface.js';
 import {
@@ -10,7 +11,7 @@ import {
   type IStockChange,
   SALE_ITEM_REPOSITORY,
 } from './application/ports/sale-item.repository.interface.js';
-import { assertReceivable } from './domain/receiving.policy.js';
+import { assertReceivable, assertUnitReceivable } from './domain/receiving.policy.js';
 import type { ISaleItem } from './domain/sale-item.js';
 
 const byId = (items: readonly ISaleItem[]): ReadonlyMap<number, ISaleItem> =>
@@ -62,6 +63,14 @@ export class ProductsFacade {
     products.forEach(assertReceivable);
     for (const { productId, importPriceVnd } of lines)
       await this.receivable.saveImportPrice(productId, importPriceVnd, transaction);
+  }
+
+  /** The same for one unit of a customer. */
+  async recordUnitReceipt(receipt: IUnitReceipt, transaction: ITransaction): Promise<void> {
+    const [product] = await this.receivable.lock([receipt.productId], transaction);
+    if (!product) throw new InvalidRequestError('The product does not exist.', { reason: 'PRODUCT_NOT_FOUND' });
+    assertUnitReceivable(product);
+    await this.receivable.saveUnitReceipt(receipt, transaction);
   }
 
   /** Whether a product names this supplier. */
