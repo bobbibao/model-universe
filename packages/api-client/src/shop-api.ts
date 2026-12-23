@@ -8736,78 +8736,11 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        guarantees: {
-                            acceptedByUserId: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            heldVnd: number;
-                            id: number;
-                            isCancelled: boolean;
-                            listingId: number;
-                            listingVersion: number;
-                            partnerId: number;
-                            terms: {
-                                /** Format: date-time */
-                                acceptedAt: string;
-                                bank: {
-                                    accountHolder: string;
-                                    bankAccount: string;
-                                    bankName: string;
-                                };
-                                policyId: number;
-                                policyVersion: number;
-                                priceVnd: number;
-                                productValueVnd: number;
-                                quantity: number;
-                                requiredVnd: number;
-                                settings: {
-                                    [key: string]: unknown;
-                                };
-                                sku: string;
-                            };
-                            transfers: {
-                                actorUserId: number;
-                                amountVnd: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                externalReference: string;
-                                guaranteeId: number;
-                                id: number;
-                                /** @enum {string} */
-                                kind: "receipt" | "refund";
-                                reason: string;
-                            }[];
-                        }[];
-                        isPolicyRequired: boolean;
-                        listingId: number;
-                        listingVersion: number;
-                        quote: {
-                            policyId: number;
-                            policyVersion: number;
-                            productValueVnd: number;
-                            requiredVnd: number;
-                            settings: {
-                                [key: string]: unknown;
-                            };
-                        } | null;
-                        transfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            guaranteeId: number;
-                            memo: string;
-                        } | null;
-                    };
-                };
+                content?: never;
             };
             /** @description Any error. */
             default: {
@@ -9318,10 +9251,10 @@ export interface operations {
     BuybackController_submit_v1: {
         parameters: {
             query?: never;
-            header?: never;
-            path: {
-                productId: number;
+            header: {
+                "idempotency-key": string;
             };
+            path?: never;
             cookie?: never;
         };
         requestBody: {
@@ -9498,9 +9431,7 @@ export interface operations {
     };
     BuybackController_act_v1: {
         parameters: {
-            query: {
-                before: number;
-            };
+            query?: never;
             header?: never;
             path: {
                 requestId: number;
@@ -9558,19 +9489,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                refundId: number;
-            };
+            path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": {
-                    externalReference: string;
-                    photoIds: number[];
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
@@ -9616,60 +9538,7 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        account: {
-                            bank: string;
-                            holder: string;
-                            number: string;
-                        };
-                        accountHash: string;
-                        amountVnd: number;
-                        approvedByUserId: number | null;
-                        /** Format: date-time */
-                        completedAt: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        entityId: number;
-                        externalReference: string | null;
-                        history: {
-                            action: string;
-                            /** Format: date-time */
-                            at: string;
-                            by?: number;
-                            photos?: {
-                                id: number;
-                                sha256: string;
-                            }[];
-                            reason?: string;
-                            reference?: string;
-                        }[];
-                        id: number;
-                        isAutomatic: boolean;
-                        paidFrom: {
-                            bankName: string | null;
-                            maskedAccount: string;
-                            paidVnd: number;
-                            paymentSourceIds: number[];
-                        } | null;
-                        payout: {
-                            /** Format: date-time */
-                            checkedAt?: string;
-                            providerId?: string;
-                            referenceId: string;
-                            /** @enum {string} */
-                            state: "SUBMITTING" | "RECEIVED" | "PROCESSING" | "CANCELLED" | "SUCCEEDED" | "ON_HOLD" | "REVERSED" | "FAILED";
-                            transactionId?: string;
-                        } | null;
-                        /** @enum {string} */
-                        purpose: "purchase_refund" | "hold_refund" | "pawn_credit_refund" | "pawn_disposal_surplus";
-                        reason: string;
-                        requestedByUserId: number;
-                        /** @enum {string} */
-                        status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
-                        version: number;
-                    };
-                };
+                content?: never;
             };
             /** @description Any error. */
             default: {
@@ -9719,29 +9588,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": {
-                    correction: {
-                        /** @enum {string} */
-                        mode: "set";
-                        value: number;
-                    } | {
-                        /** @enum {string} */
-                        mode: "add";
-                        value: number;
-                    };
-                    items: {
-                        expectedStock: number;
-                        productId: number;
-                    }[];
-                    /** @default null */
-                    note?: string | null;
-                    /** @enum {string} */
-                    reason: "count" | "damaged" | "lost" | "found" | "display_or_gift" | "entry_error" | "other";
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
@@ -9861,64 +9708,6 @@ export interface operations {
             path: {
                 orderId: number;
             };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        items: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            createdByName: string | null;
-                            createdByUserId: number;
-                            id: number;
-                            items: {
-                                imageUrl: string;
-                                importPriceVnd: number;
-                                name: string;
-                                productId: number;
-                                quantity: number;
-                                sku: string;
-                            }[];
-                            note: string | null;
-                            supplier: {
-                                contactPhone: string | null;
-                                id: number;
-                                name: string;
-                            };
-                            totalCostVnd: number;
-                        }[];
-                        page: number;
-                        perPage: number;
-                        total: number;
-                    };
-                };
-            };
-            /** @description Any error. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    StockController_receive_v1: {
-        parameters: {
-            query?: never;
-            header: {
-                "idempotency-key": string;
-            };
-            path?: never;
             cookie?: never;
         };
         requestBody: {
@@ -9932,7 +9721,7 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10251,16 +10040,7 @@ export interface operations {
     };
     PartnerController_own_v1: {
         parameters: {
-            query?: {
-                q?: string;
-                role?: ("USER" | "STAFF" | "ADMIN") | ("USER" | "STAFF" | "ADMIN")[];
-                status?: ("active" | "blocked") | ("active" | "blocked")[];
-                segment?: "new" | "purchased" | "repeat";
-                sort?: "id" | "email" | "firstName" | "lastName" | "createdAt";
-                direction?: "asc" | "desc";
-                page?: number;
-                perPage?: number;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -10830,20 +10610,9 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": {
-                    email: string;
-                    /**
-                     * @default vi
-                     * @enum {string}
-                     */
-                    locale?: "vi" | "en";
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11734,7 +11503,9 @@ export interface operations {
     PawnController_requestCreditRefund_v1: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                "idempotency-key": string;
+            };
             path: {
                 contractId: number;
             };
@@ -11743,17 +11514,13 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    /** @enum {string} */
-                    action: "accept";
-                    expectedVersion: number;
-                    policyVersion: number;
-                    requiredVnd: number;
-                    /** @enum {boolean} */
-                    termsAccepted: true;
-                } | {
-                    /** @enum {string} */
-                    action: "cancel";
-                    guaranteeId: number;
+                    account: {
+                        bank: string;
+                        holder: string;
+                        number: string;
+                    };
+                    amountVnd: number;
+                    reason: string;
                 };
             };
         };
@@ -11764,70 +11531,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        guarantees: {
-                            acceptedByUserId: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            heldVnd: number;
-                            id: number;
-                            isCancelled: boolean;
-                            listingId: number;
-                            listingVersion: number;
-                            partnerId: number;
-                            terms: {
-                                /** Format: date-time */
-                                acceptedAt: string;
-                                bank: {
-                                    accountHolder: string;
-                                    bankAccount: string;
-                                    bankName: string;
-                                };
-                                policyId: number;
-                                policyVersion: number;
-                                priceVnd: number;
-                                productValueVnd: number;
-                                quantity: number;
-                                requiredVnd: number;
-                                settings: {
-                                    [key: string]: unknown;
-                                };
-                                sku: string;
-                            };
-                            transfers: {
-                                actorUserId: number;
-                                amountVnd: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                externalReference: string;
-                                guaranteeId: number;
-                                id: number;
-                                /** @enum {string} */
-                                kind: "receipt" | "refund";
-                                reason: string;
-                            }[];
-                        }[];
-                        isPolicyRequired: boolean;
-                        listingId: number;
-                        listingVersion: number;
-                        quote: {
-                            policyId: number;
-                            policyVersion: number;
-                            productValueVnd: number;
-                            requiredVnd: number;
-                            settings: {
-                                [key: string]: unknown;
-                            };
-                        } | null;
-                        transfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            guaranteeId: number;
-                            memo: string;
-                        } | null;
+                        amountVnd: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        /** @enum {string} */
+                        status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
                     };
                 };
             };
