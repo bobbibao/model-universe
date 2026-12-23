@@ -49,7 +49,9 @@ export class RequestPasswordResetHandler implements ICommandHandler<RequestPassw
     } catch (error) {
       this.logger.error('The email with a password reset link was not sent.', error);
       // The link never arrived: without it the person may ask again at once.
-      await this.verifications.remove(id).catch((failure: unknown) => this.logger.error(failure));
+      await this.verifications.remove(id).catch((failure: unknown) => {
+        this.logger.error(failure);
+      });
     }
   }
 }

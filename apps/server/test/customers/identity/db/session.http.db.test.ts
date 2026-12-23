@@ -235,10 +235,13 @@ describe('permissions', () => {
 
   it('tell the owner from an admin with every scope, whatever the request claims', async () => {
     const scopes = ['finance', 'compliance'] as const;
-    const [owner] = await sequelize.query<{ id: number }>('SELECT id FROM identity."user" WHERE email = :email', {
-      type: QueryTypes.SELECT,
-      replacements: { email: OWNER_EMAIL },
-    });
+    const [owner] = await testbed.sequelize.query<{ id: number }>(
+      'SELECT id FROM identity."user" WHERE email = :email',
+      {
+        type: QueryTypes.SELECT,
+        replacements: { email: OWNER_EMAIL },
+      },
+    );
     const asOwner = await probe('own', await openSession(owner!.id, 'admin'));
     expect(asOwner.body).toEqual({ userId: owner!.id, role: 'ADMIN', isOwner: true, scopes });
 

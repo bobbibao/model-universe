@@ -31,7 +31,9 @@ const storedLinks = (email: string) =>
   );
 const askForLink = async (email: string): Promise<string> => {
   await forgot(email);
-  await vi.waitFor(() => expect(links(email)).not.toHaveLength(0));
+  await vi.waitFor(() => {
+    expect(links(email)).not.toHaveLength(0);
+  });
   return testbed.mailer.lastSecret(email);
 };
 
@@ -40,7 +42,9 @@ describe('a forgotten password', () => {
     const { email } = await testbed.addUser();
     const responses = await Promise.all([forgot(` ${email.toUpperCase()} `, 'en'), forgot(email, 'en')]);
     expect(responses.map(({ status }) => status)).toEqual([204, 204]);
-    await vi.waitFor(() => expect(links(email)).toHaveLength(1));
+    await vi.waitFor(() => {
+      expect(links(email)).toHaveLength(1);
+    });
     expect(links(email)[0]).toMatchObject({ locale: 'en' });
     const [stored] = await storedLinks(email);
     expect(stored!.otp_hash).not.toBe(testbed.mailer.lastSecret(email));
@@ -62,7 +66,9 @@ describe('a forgotten password', () => {
     const { email } = await testbed.addUser();
     testbed.mailer.isDown = true;
     expect((await forgot(email)).status).toBe(204);
-    await vi.waitFor(async () => expect(await storedLinks(email)).toEqual([]));
+    await vi.waitFor(async () => {
+      expect(await storedLinks(email)).toEqual([]);
+    });
     testbed.mailer.isDown = false;
     await askForLink(email);
   });

@@ -92,8 +92,8 @@ export class SmtpAccountMailer implements IAccountMailer {
     try {
       await this.transporter.sendMail({ ...this.sender, to, subject, text, html });
     } catch (error) {
-      // The original error names the recipient, which must not reach the logs.
       const code = error instanceof Error && 'code' in error ? String(error.code) : 'unknown';
+      // eslint-disable-next-line preserve-caught-error -- it names the recipient, which must not reach the logs
       throw new Error(`The mail server did not take the message (${code}).`);
     }
   }

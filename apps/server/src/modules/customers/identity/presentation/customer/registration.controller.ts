@@ -5,7 +5,7 @@ import { Public } from '#platform/auth/access.decorator.js';
 import { RegisterAccountCommand } from '../../application/commands/register-account/register-account.command.js';
 import { RequestSignUpCodeCommand } from '../../application/commands/request-sign-up-code/request-sign-up-code.command.js';
 import { VerifySignUpCodeCommand } from '../../application/commands/verify-sign-up-code/verify-sign-up-code.command.js';
-import type { Account } from '../../domain/account.entity.js';
+import type { IAccountProps } from '../../domain/account.entity.js';
 import {
   type RegisterDto,
   registeredResponseSchema,
@@ -44,7 +44,10 @@ export class RegistrationController {
   @Post()
   @ApiOperation({ summary: 'Step 3 of signing up: create the account; the person signs in afterwards' })
   @ApiCreatedResponse({ standardSchema: registeredResponseSchema })
-  async register(@Body({ schema: registerSchema }) registration: RegisterDto): Promise<{ readonly user: Account }> {
-    return { user: await this.commandBus.execute(new RegisterAccountCommand(registration)) };
+  async register(
+    @Body({ schema: registerSchema }) registration: RegisterDto,
+  ): Promise<{ readonly user: IAccountProps }> {
+    const account = await this.commandBus.execute(new RegisterAccountCommand(registration));
+    return { user: account.props };
   }
 }
