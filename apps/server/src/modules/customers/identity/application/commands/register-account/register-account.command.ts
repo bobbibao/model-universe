@@ -1,5 +1,5 @@
 import { Command } from '@nestjs/cqrs';
-import type { IAccount } from '../../../domain/account.js';
+import type { Account } from '../../../domain/account.entity.js';
 
 export interface IRegistration {
   readonly registrationToken: string;
@@ -12,7 +12,7 @@ export interface IRegistration {
 }
 
 /** Step 3 of signing up: creates the account of the proven email address. */
-export class RegisterAccountCommand extends Command<IAccount> {
+export class RegisterAccountCommand extends Command<Account> {
   constructor(readonly registration: IRegistration) {
     super();
   }

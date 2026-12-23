@@ -1,5 +1,5 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
-import type { AccountRole, CommerceScope } from '../../domain/account.js';
+import type { AccountRole, CommerceScope } from '../../domain/account.entity.js';
 
 @Table({ schema: 'identity', tableName: 'user', underscored: true })
 export class UserModel extends Model {

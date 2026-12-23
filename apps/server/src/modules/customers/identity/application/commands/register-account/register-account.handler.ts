@@ -2,7 +2,7 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
-import type { IAccount } from '../../../domain/account.js';
+import type { Account } from '../../../domain/account.entity.js';
 import { hashEmailToken } from '../../../domain/email-proof.js';
 import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../ports/account.repository.interface.js';
 import {
@@ -22,7 +22,7 @@ export class RegisterAccountHandler implements ICommandHandler<RegisterAccountCo
   ) {}
 
   /** The token is used up in the transaction that adds the account, so a second call creates nothing. */
-  async execute({ registration }: RegisterAccountCommand): Promise<IAccount> {
+  async execute({ registration }: RegisterAccountCommand): Promise<Account> {
     const { registrationToken, password, ...person } = registration;
     const passwordHash = await this.passwords.hash(password);
     return this.unitOfWork.run(async (transaction) => {

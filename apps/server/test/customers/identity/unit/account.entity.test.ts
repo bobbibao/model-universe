@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest';
-import { grantedScopes, type IAccount } from '#modules/customers/identity/domain/account.js';
+import { grantedScopes, type Account } from '#modules/customers/identity/domain/account.entity.js';
 
-const account = (facts: Partial<IAccount>) => ({ email: 'a@example.com', commerceScopes: [], ...facts }) as IAccount;
+const account = (facts: Partial<Account>) => ({ email: 'a@example.com', commerceScopes: [], ...facts }) as Account;
 
-it.each<[string, Partial<IAccount>, string | undefined, string[]]>([
+it.each<[string, Partial<Account>, string | undefined, string[]]>([
   ['the owner has every scope', { role: 'ADMIN' }, 'a@example.com', ['finance', 'compliance']],
   ['another admin has the given ones', { role: 'ADMIN', commerceScopes: ['finance'] }, 'b@example.com', ['finance']],
   ['no owner is configured', { role: 'ADMIN' }, undefined, []],

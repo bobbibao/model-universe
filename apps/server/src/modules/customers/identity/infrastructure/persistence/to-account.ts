@@ -1,8 +1,8 @@
-import type { IAccount } from '../../domain/account.js';
+import type { Account } from '../../domain/account.entity.js';
 import type { UserModel } from './user.model.js';
 
 /** Names every field, so the password hash never leaves the repositories by accident. */
-export const toAccount = (row: UserModel): IAccount => ({
+export const toAccount = (row: UserModel): Account => ({
   id: row.id as number,
   email: row.email,
   firstName: row.firstName,

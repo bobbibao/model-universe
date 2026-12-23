@@ -2,10 +2,10 @@ import { expect, it, vi } from 'vitest';
 import type { ICredentials } from '#modules/customers/identity/application/ports/account.repository.interface.js';
 import { SignInCommand } from '#modules/customers/identity/application/commands/sign-in/sign-in.command.js';
 import { SignInHandler } from '#modules/customers/identity/application/commands/sign-in/sign-in.handler.js';
-import type { IAccount } from '#modules/customers/identity/domain/account.js';
-import { hashSessionToken } from '#modules/customers/identity/domain/session.js';
+import type { Account } from '#modules/customers/identity/domain/account.entity.js';
+import { hashSessionToken } from '#modules/customers/identity/domain/session.policy.js';
 
-const account: IAccount = {
+const account: Account = {
   id: 7,
   email: 'khach@example.com',
   firstName: 'Khách',

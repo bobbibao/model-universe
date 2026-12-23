@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { COMMERCE_SCOPES } from '../../domain/account.js';
+import { COMMERCE_SCOPES } from '../../domain/account.entity.js';
 
 export const emailSchema = z
   .string()

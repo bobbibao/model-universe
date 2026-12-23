@@ -7,7 +7,7 @@ import type {
   ICredentials,
   INewAccount,
 } from '../../application/ports/account.repository.interface.js';
-import type { IAccount } from '../../domain/account.js';
+import type { Account } from '../../domain/account.entity.js';
 import { toAccount } from './to-account.js';
 import { UserModel } from './user.model.js';
 
@@ -26,7 +26,7 @@ export class SequelizeAccountRepository implements IAccountRepository {
     return toCredentials(await UserModel.findByPk(id));
   }
 
-  async add(account: INewAccount, transaction: ITransaction): Promise<IAccount | null> {
+  async add(account: INewAccount, transaction: ITransaction): Promise<Account | null> {
     const [row] = await UserModel.bulkCreate([{ ...account }], {
       ignoreDuplicates: true,
       transaction: toSequelizeTransaction(transaction),

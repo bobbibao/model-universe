@@ -1,10 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { IAccount } from '../../domain/account.js';
-import { createSessionToken, hashSessionToken, type SessionAudience, sessionExpiry } from '../../domain/session.js';
+import type { Account } from '../../domain/account.entity.js';
+import { createSessionToken, hashSessionToken, type SessionAudience, sessionExpiry } from '../../domain/session.policy.js';
 import { type ISessionRepository, SESSION_REPOSITORY } from '../ports/session.repository.interface.js';
 
 export interface IOpenedSession {
-  readonly account: IAccount;
+  readonly account: Account;
   readonly sessionToken: string;
   readonly expiresAt: Date;
 }
@@ -15,7 +15,7 @@ export class SessionOpener {
   constructor(@Inject(SESSION_REPOSITORY) private readonly sessions: ISessionRepository) {}
 
   /** `sessionVersion` is the account's when the person proved who they are. */
-  async open(account: IAccount, sessionVersion: number, audience: SessionAudience): Promise<IOpenedSession> {
+  async open(account: Account, sessionVersion: number, audience: SessionAudience): Promise<IOpenedSession> {
     const sessionToken = createSessionToken();
     const expiresAt = sessionExpiry(new Date());
     await this.sessions.add({

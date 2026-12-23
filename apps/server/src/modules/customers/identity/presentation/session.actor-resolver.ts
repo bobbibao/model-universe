@@ -6,8 +6,8 @@ import type { IActor } from '#platform/auth/actor.interface.js';
 import type { IActorResolver } from '#platform/auth/actor-resolver.interface.js';
 import type { Env } from '#platform/config/env.schema.js';
 import { GetSessionAccountQuery } from '../application/queries/get-session-account/get-session-account.query.js';
-import { grantedScopes, type IAccount } from '../domain/account.js';
-import type { SessionAudience } from '../domain/session.js';
+import { grantedScopes, type Account } from '../domain/account.entity.js';
+import type { SessionAudience } from '../domain/session.policy.js';
 import { SessionCookies } from './session.cookies.js';
 
 /**
@@ -32,7 +32,7 @@ export class SessionActorResolver implements IActorResolver {
     return customer && { userId: customer.id, role: 'USER' };
   }
 
-  private async findAccount(request: Request, audience: SessionAudience): Promise<IAccount | null> {
+  private async findAccount(request: Request, audience: SessionAudience): Promise<Account | null> {
     const token = this.cookies.read(request, audience);
     return token ? this.queryBus.execute(new GetSessionAccountQuery(token, audience)) : null;
   }
