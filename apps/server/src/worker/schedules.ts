@@ -15,6 +15,7 @@ interface ISchedule {
 
 const SCHEDULES: readonly ISchedule[] = [
   { id: 'reconcile-open-links', queue: 'payments', everySeconds: 60 },
+  { id: 'process-refunds', queue: 'payments', everySeconds: 60 },
   { id: 'prune-expired-records', queue: 'maintenance', everySeconds: 3600 },
 ];
 

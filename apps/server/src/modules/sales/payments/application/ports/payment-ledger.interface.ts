@@ -1,5 +1,7 @@
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { ILedgerEntry, IRecordedTransfer } from '../../domain/ledger-entry.js';
+import type { SourceRefundPurpose } from '../../domain/refund.js';
+import type { IPaymentSource } from '../../domain/source-account.js';
 import type { IProviderPayment, IProviderTransaction } from './payment-gateway.interface.js';
 
 export interface INewLedgerEntry extends ILedgerEntry {
@@ -23,6 +25,8 @@ export interface IPaymentLedger {
     payment: Pick<IProviderPayment, 'transactions' | 'verifiedBy'>,
     transaction: ITransaction,
   ): Promise<IProviderTransaction[]>;
+  /** Every payment payOS confirmed for this record, the oldest first. */
+  listSources(purpose: SourceRefundPurpose, entityId: number, transaction: ITransaction): Promise<IPaymentSource[]>;
 }
 
 export const PAYMENT_LEDGER = Symbol('PAYMENT_LEDGER');

@@ -25,6 +25,7 @@ beforeEach(() => {
     upfrontDueVnd: 200_000,
     isOpen: true,
     isCancelled: false,
+    cancellationFeeVnd: 0,
     hasWaybill: false,
     awaitsCollection: false,
     paymentDueAt: new Date(Date.now() + 24 * 60 * MINUTE_MS),
@@ -37,6 +38,7 @@ beforeEach(() => {
   payables.register({
     type: 'order',
     find: (id) => Promise.resolve(id === order.id ? snapshot : null),
+    listRefundable: () => Promise.resolve([]),
     applyReceipt: () => Promise.reject(new Error('Opening a QR moves no money.')),
   });
   handler = new CreatePaymentLinkHandler(

@@ -19,6 +19,8 @@ export interface IRefundLiability {
   readonly customerUserId: number | null;
   /** Received minus refunded; pending refunds are not taken off. */
   readonly owedVnd: number;
+  /** The shop keeps a part, so a person must decide what goes back. */
+  readonly hasDeduction: boolean;
   /** Why nobody can ask for the money now, such as a dispute. */
   readonly refusal: ConflictError | null;
 }
@@ -28,6 +30,11 @@ export interface IRefundSource {
   readonly purpose: RefundPurpose;
   /** Locks the record the money belongs to until the transaction ends; `NotFoundError` when there is none. */
   lock(entityId: number, transaction: ITransaction): Promise<IRefundLiability>;
+  /**
+   * Records that ended since then and may be refunded without anybody asking: they have a customer and received money,
+   * and nothing about them waits for a person.
+   */
+  listRefundable(endedSince: Date): Promise<number[]>;
   /**
    * Writes the refund into the module's ledger. The money is gone: record it also when a dispute or a reversal arrived
    * after the approval.

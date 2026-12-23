@@ -1,13 +1,18 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
 import type { IBankAccount } from '../../domain/bank-account.js';
+import type { IPayoutProgress } from '../../domain/payout.js';
+import type { IAutoApproval, IPaidFrom } from '../../domain/refund-to-source.policy.js';
 import type { IRefundHistoryEntry, RefundPurpose, RefundStatus } from '../../domain/refund.js';
 
-/** The stored parts of `details` this module reads; the payout and the refunded account stay as they are. */
-interface IMoneyOperationDetails {
+/** `details` under the names of today's shop. */
+export interface IMoneyOperationDetails {
   readonly reason: string;
   readonly account: IBankAccount;
   readonly accountHash: string;
   readonly history: readonly IRefundHistoryEntry[];
+  readonly source?: IPaidFrom;
+  readonly autoApproval?: IAutoApproval | undefined;
+  readonly payout?: IPayoutProgress;
 }
 
 /** Refunds, under the table name of today's shop. The database refuses to change their terms or to delete one. */

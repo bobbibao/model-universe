@@ -4,8 +4,20 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { SequelizeModule } from '@nestjs/sequelize';
 import type { Env } from '#platform/config/env.schema.js';
 import { CancelPaymentLinksHandler } from './application/commands/cancel-payment-links/cancel-payment-links.handler.js';
+import { CheckAllPayoutsHandler } from './application/commands/check-all-payouts/check-all-payouts.handler.js';
+import { CheckRefundPayoutHandler } from './application/commands/check-refund-payout/check-refund-payout.handler.js';
 import { ConfirmRefundHandler } from './application/commands/confirm-refund/confirm-refund.handler.js';
 import { DecideRefundHandler } from './application/commands/decide-refund/decide-refund.handler.js';
+import { RefundAllToSourceHandler } from './application/commands/refund-all-to-source/refund-all-to-source.handler.js';
+import { RefundToSourceHandler } from './application/commands/refund-to-source/refund-to-source.handler.js';
+import { SendRefundPayoutHandler } from './application/commands/send-refund-payout/send-refund-payout.handler.js';
+import { PreviewRefundToSourceHandler } from './application/queries/preview-refund-to-source/preview-refund-to-source.handler.js';
+import { PAYOUT_GATEWAY } from './application/ports/payout-gateway.interface.js';
+import { type IRefundOptions, REFUND_OPTIONS } from './application/ports/refund-options.interface.js';
+import { AutomaticPayoutSender } from './application/services/automatic-payout.sender.js';
+import { PayoutRecorder } from './application/services/payout.recorder.js';
+import { SourceRefundPlanner } from './application/services/source-refund.planner.js';
+import { PayosPayoutGateway } from './infrastructure/payos/payos-payout.gateway.js';
 import { RequestRefundHandler } from './application/commands/request-refund/request-refund.handler.js';
 import { ListRefundsHandler } from './application/queries/list-refunds/list-refunds.handler.js';
 import { AdminRefundController } from './presentation/admin/admin-refund.controller.js';
@@ -38,7 +50,11 @@ import {
   type IBankConfirmationOptions,
 } from './infrastructure/bank/bank-confirmation-options.interface.js';
 import { HmacBankConfirmationVerifier } from './infrastructure/bank/hmac-bank-confirmation.verifier.js';
-import { type IPayosOptions, PAYOS_OPTIONS } from './infrastructure/payos/payos-options.interface.js';
+import {
+  type IPayosOptions,
+  PAYOS_OPTIONS,
+  PAYOS_PAYOUT_OPTIONS,
+} from './infrastructure/payos/payos-options.interface.js';
 import { PayosGateway } from './infrastructure/payos/payos.gateway.js';
 import { MoneyOperationModel } from './infrastructure/persistence/money-operation.model.js';
 import { OrderPrepaymentModel } from './infrastructure/persistence/order-prepayment.model.js';
@@ -75,6 +91,7 @@ import { PayosWebhookController } from './presentation/webhooks/payos-webhook.co
   ],
   providers: [
     { provide: PAYMENT_GATEWAY, useClass: PayosGateway },
+    { provide: PAYOUT_GATEWAY, useClass: PayosPayoutGateway },
     { provide: PAYMENT_LINK_REPOSITORY, useClass: SequelizePaymentLinkRepository },
     { provide: PAYMENT_LEDGER, useClass: SequelizePaymentLedger },
     { provide: REFUND_REPOSITORY, useClass: SequelizeRefundRepository },
@@ -104,12 +121,38 @@ import { PayosWebhookController } from './presentation/webhooks/payos-webhook.co
         return { credentials: clientId && apiKey && checksumKey ? { clientId, apiKey, checksumKey } : null };
       },
     },
+    {
+      provide: PAYOS_PAYOUT_OPTIONS,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>): IPayosOptions => {
+        const clientId = config.get('PAYOS_PAYOUT_CLIENT_ID', { infer: true });
+        const apiKey = config.get('PAYOS_PAYOUT_API_KEY', { infer: true });
+        const checksumKey = config.get('PAYOS_PAYOUT_CHECKSUM_KEY', { infer: true });
+        return { credentials: clientId && apiKey && checksumKey ? { clientId, apiKey, checksumKey } : null };
+      },
+    },
+    {
+      provide: REFUND_OPTIONS,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>): IRefundOptions => ({
+        isAutomatic: config.get('REFUND_TO_SOURCE_AUTO', { infer: true }),
+      }),
+    },
     PayableRegistry,
     PaymentLinkUpdater,
     PaymentLinkReconciler,
     ReceiptRecorder,
     OrderRefundSource,
     RefundSourceRegistry,
+    SourceRefundPlanner,
+    PayoutRecorder,
+    AutomaticPayoutSender,
+    RefundToSourceHandler,
+    RefundAllToSourceHandler,
+    SendRefundPayoutHandler,
+    CheckRefundPayoutHandler,
+    CheckAllPayoutsHandler,
+    PreviewRefundToSourceHandler,
     RequestRefundHandler,
     DecideRefundHandler,
     ConfirmRefundHandler,

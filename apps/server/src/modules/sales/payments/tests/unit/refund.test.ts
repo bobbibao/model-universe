@@ -29,6 +29,9 @@ const refund = (status: RefundStatus = 'approved') =>
     eventId: null,
     completedAt: null,
     history: [{ action: 'approved', at: '2026-12-21T10:00:00.000Z', by: REVIEWER }],
+    paidFrom: null,
+    autoApproval: null,
+    payout: null,
   });
 const payout: IBankPayout = {
   isSucceeded: true,

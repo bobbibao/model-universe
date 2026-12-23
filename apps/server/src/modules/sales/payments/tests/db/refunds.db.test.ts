@@ -18,9 +18,10 @@ class FakeHoldRefunds implements IRefundSource {
   readonly paid: (IPaidRefund & { readonly entityId: number })[] = [];
   failure: Error | null = null;
 
-  liability: IRefundLiability = { customerUserId: CUSTOMER, owedVnd: 200_000, refusal: null };
+  liability: IRefundLiability = { customerUserId: CUSTOMER, owedVnd: 200_000, hasDeduction: false, refusal: null };
 
   lock = () => Promise.resolve(this.liability);
+  listRefundable = () => Promise.resolve([]);
 
   recordRefund(entityId: number, refund: IPaidRefund): Promise<void> {
     if (this.failure) return Promise.reject(this.failure);

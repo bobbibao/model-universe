@@ -16,6 +16,7 @@ const order = (facts: Partial<IPayableSnapshot> = {}): IPayableSnapshot => ({
   upfrontDueVnd: 200_000,
   isOpen: true,
   isCancelled: false,
+  cancellationFeeVnd: 0,
   hasWaybill: false,
   awaitsCollection: false,
   paymentDueAt: new Date(),

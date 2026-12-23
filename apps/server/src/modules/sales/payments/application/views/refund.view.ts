@@ -1,9 +1,12 @@
 import type { IRefundProps, Refund } from '../../domain/refund.js';
 
-export type IRefundView = Omit<IRefundProps, 'requestKey' | 'requestDigest' | 'eventId'>;
+export interface IRefundView extends Omit<IRefundProps, 'requestKey' | 'requestDigest' | 'eventId' | 'autoApproval'> {
+  /** The policy approved it, so nobody else had to. */
+  readonly isAutomatic: boolean;
+}
 
 /** Everything a reviewer needs, the receiving account included: for the finance desk only. */
-export const toRefundView = ({ props }: Refund): IRefundView => ({
+export const toRefundView = ({ props, isAutomatic }: Refund): IRefundView => ({
   id: props.id,
   version: props.version,
   purpose: props.purpose,
@@ -19,4 +22,7 @@ export const toRefundView = ({ props }: Refund): IRefundView => ({
   createdAt: props.createdAt,
   completedAt: props.completedAt,
   history: props.history,
+  paidFrom: props.paidFrom,
+  payout: props.payout,
+  isAutomatic,
 });

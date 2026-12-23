@@ -17,6 +17,11 @@ export class RefundSourceRegistry {
     this.sources.set(source.purpose, source);
   }
 
+  /** The registered ones of these. */
+  among<P extends RefundPurpose>(purposes: readonly P[]): P[] {
+    return purposes.filter((purpose) => this.sources.has(purpose));
+  }
+
   source(purpose: RefundPurpose): IRefundSource {
     const source = this.sources.get(purpose);
     if (!source) throw new UnavailableError(`No module records refunds of type ${purpose}.`);

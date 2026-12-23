@@ -5,9 +5,16 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
+import { CheckRefundPayoutCommand } from '../../application/commands/check-refund-payout/check-refund-payout.command.js';
 import { DecideRefundCommand } from '../../application/commands/decide-refund/decide-refund.command.js';
+import { RefundToSourceCommand } from '../../application/commands/refund-to-source/refund-to-source.command.js';
 import { RequestRefundCommand } from '../../application/commands/request-refund/request-refund.command.js';
+import { SendRefundPayoutCommand } from '../../application/commands/send-refund-payout/send-refund-payout.command.js';
 import { type IRefundPage, ListRefundsQuery } from '../../application/queries/list-refunds/list-refunds.query.js';
+import {
+  type IRefundToSourcePreview,
+  PreviewRefundToSourceQuery,
+} from '../../application/queries/preview-refund-to-source/preview-refund-to-source.query.js';
 import type { IRefundView } from '../../application/views/refund.view.js';
 import { orderIdSchema } from '../dto/order-payment.dto.js';
 import {
@@ -17,8 +24,11 @@ import {
   refundIdSchema,
   refundPageResponseSchema,
   refundResponseSchema,
+  refundToSourcePreviewResponseSchema,
   type RequestRefundDto,
   requestRefundSchema,
+  type SendPayoutDto,
+  sendPayoutSchema,
 } from '../dto/refund.dto.js';
 
 @ApiTags('payments')
@@ -65,5 +75,54 @@ export class AdminRefundController {
     @CurrentActor() { userId }: IActor,
   ): Promise<IRefundView> {
     return this.commandBus.execute(new DecideRefundCommand(refundId, { ...decision, reviewerUserId: userId }));
+  }
+
+  @Get('orders/:orderId/refund-to-source')
+  @RequirePermission('refunds:manage')
+  @ApiOperation({ summary: 'What a refund to the account that paid would do now' })
+  @ApiOkResponse({ standardSchema: refundToSourcePreviewResponseSchema })
+  previewToSource(@Param('orderId', { schema: orderIdSchema }) orderId: number): Promise<IRefundToSourcePreview> {
+    return this.queryBus.execute(new PreviewRefundToSourceQuery('purchase_refund', orderId));
+  }
+
+  @Post('orders/:orderId/refund-to-source')
+  @HttpCode(200)
+  @RequirePermission('refunds:manage')
+  @Idempotent({ required: true })
+  @ApiOperation({
+    summary: 'Give everything back to the account that paid: at once within the limits, else after a second approval',
+  })
+  @ApiOkResponse({ standardSchema: refundResponseSchema })
+  refundToSource(
+    @Param('orderId', { schema: orderIdSchema }) orderId: number,
+    @CurrentActor() { userId }: IActor,
+  ): Promise<IRefundView> {
+    return this.commandBus.execute(new RefundToSourceCommand('purchase_refund', orderId, userId));
+  }
+
+  @Post('refunds/:refundId/payout')
+  @HttpCode(200)
+  @RequirePermission('refunds:manage')
+  @Idempotent({ required: true })
+  @ApiOperation({ summary: 'Pay an approved refund through payOS; sending it again never pays twice' })
+  @ApiOkResponse({ standardSchema: refundResponseSchema })
+  sendPayout(
+    @Param('refundId', { schema: refundIdSchema }) refundId: number,
+    @Body({ schema: sendPayoutSchema }) { expectedVersion }: SendPayoutDto,
+    @CurrentActor() { userId }: IActor,
+  ): Promise<IRefundView> {
+    return this.commandBus.execute(new SendRefundPayoutCommand(refundId, expectedVersion, userId));
+  }
+
+  @Post('refunds/:refundId/payout/check')
+  @HttpCode(200)
+  @RequirePermission('refunds:manage')
+  @ApiOperation({ summary: 'Ask payOS what became of the payout; sends nothing' })
+  @ApiOkResponse({ standardSchema: refundResponseSchema })
+  checkPayout(
+    @Param('refundId', { schema: refundIdSchema }) refundId: number,
+    @CurrentActor() { userId }: IActor,
+  ): Promise<IRefundView> {
+    return this.commandBus.execute(new CheckRefundPayoutCommand(refundId, userId));
   }
 }

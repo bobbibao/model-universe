@@ -18,6 +18,7 @@ const COLUMNS = {
   upfrontDueVnd: 'upfront_due_vnd',
   isOpen: 'is_open',
   isCancelled: 'is_cancelled',
+  cancellationFeeVnd: 'cancellation_fee_vnd',
   hasWaybill: 'has_waybill',
   awaitsCollection: 'awaits_collection',
   paymentDueAt: 'payment_due_at',
@@ -42,7 +43,7 @@ export class FakePayableSource implements IPayableSource {
     await sequelize.query(`CREATE TABLE IF NOT EXISTS ${TABLE} (
       id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, owner_user_id integer, total_vnd integer NOT NULL,
       prepaid_vnd integer NOT NULL, upfront_due_vnd integer NOT NULL, is_open boolean NOT NULL,
-      is_cancelled boolean NOT NULL,
+      is_cancelled boolean NOT NULL, cancellation_fee_vnd integer NOT NULL,
       has_waybill boolean NOT NULL, awaits_collection boolean NOT NULL, payment_due_at timestamptz NOT NULL)`);
     // The ledgers refer to real users and orders: the buyer, the staff member, and the orders `add` creates.
     await sequelize.query(`INSERT INTO identity."user"
@@ -60,6 +61,7 @@ export class FakePayableSource implements IPayableSource {
       upfrontDueVnd: 200_000,
       isOpen: true,
       isCancelled: false,
+      cancellationFeeVnd: 0,
       hasWaybill: false,
       awaitsCollection: false,
       paymentDueAt: new Date(Date.now() + 24 * 3_600_000),
@@ -104,6 +106,15 @@ export class FakePayableSource implements IPayableSource {
       },
     );
     return row ? { ...row, buyer: { name: 'Nguyễn Văn A', phone: '0900000000', email: null } } : null;
+  }
+
+  async listRefundable(): Promise<number[]> {
+    const rows = await this.sequelize.query<{ id: number }>(
+      `SELECT id FROM ${TABLE}
+       WHERE is_cancelled AND prepaid_vnd > 0 AND cancellation_fee_vnd = 0 AND owner_user_id IS NOT NULL ORDER BY id`,
+      { type: QueryTypes.SELECT },
+    );
+    return rows.map(({ id }) => id);
   }
 
   async applyReceipt(id: number, receipt: IAppliedReceipt, transaction: ITransaction): Promise<number> {

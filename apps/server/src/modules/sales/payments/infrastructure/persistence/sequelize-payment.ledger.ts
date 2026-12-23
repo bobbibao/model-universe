@@ -7,8 +7,11 @@ import type { IProviderPayment, IProviderTransaction } from '../../application/p
 import type { INewLedgerEntry, IPaymentLedger } from '../../application/ports/payment-ledger.interface.js';
 import { equivalentReferences } from '../../domain/external-reference.js';
 import type { IRecordedTransfer } from '../../domain/ledger-entry.js';
+import type { SourceRefundPurpose } from '../../domain/refund.js';
+import type { IPaymentSource } from '../../domain/source-account.js';
 import { OrderPrepaymentModel } from './order-prepayment.model.js';
 import { OrderReceiptModel } from './order-receipt.model.js';
+import { PaymentLinkModel } from './payment-link.model.js';
 import { PaymentSourceModel } from './payment-source.model.js';
 
 /** Namespace of the advisory locks on bank references, the same as in today's shop. */
@@ -70,5 +73,32 @@ export class SequelizePaymentLedger implements IPaymentLedger {
       if (isNew) added.push(source);
     }
     return added;
+  }
+
+  async listSources(
+    purpose: SourceRefundPurpose,
+    entityId: number,
+    transaction: ITransaction,
+  ): Promise<IPaymentSource[]> {
+    const inTransaction = toSequelizeTransaction(transaction);
+    const links = await PaymentLinkModel.findAll({
+      where:
+        purpose === 'purchase_refund' ? { orderId: entityId } : { payableType: 'reservation', payableId: entityId },
+      attributes: ['id'],
+      transaction: inTransaction,
+    });
+    const rows = await PaymentSourceModel.findAll({
+      where: { linkId: links.map(({ id }) => id as number) },
+      order: [['id', 'ASC']],
+      transaction: inTransaction,
+    });
+    return rows.map(({ id, amountVnd, bankBin, bankName, accountNumber, accountName }) => ({
+      id: id as number,
+      amountVnd,
+      bankBin,
+      bankName,
+      accountNumber,
+      accountName,
+    }));
   }
 }

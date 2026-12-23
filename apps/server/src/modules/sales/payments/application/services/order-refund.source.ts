@@ -20,8 +20,13 @@ export class OrderRefundSource implements IRefundSource {
     return {
       customerUserId: order.ownerUserId,
       owedVnd: Math.max(0, order.prepaidVnd - (await this.ledger.refundedVnd(orderId, transaction))),
+      hasDeduction: order.cancellationFeeVnd > 0,
       refusal: order.isCancelled ? null : new ConflictError('Cancel the order before its money goes back.'),
     };
+  }
+
+  listRefundable(endedSince: Date): Promise<number[]> {
+    return this.payables.source('order').listRefundable(endedSince);
   }
 
   recordRefund(

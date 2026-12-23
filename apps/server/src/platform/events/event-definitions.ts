@@ -6,6 +6,7 @@ import {
   paymentProblemDetectedEvent,
   refundRequestedEvent,
   refundDecidedEvent,
+  refundNeedsAttentionEvent,
   refundCompletedEvent,
 } from '#events/payments.events.js';
 
@@ -15,6 +16,7 @@ const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
   paymentProblemDetectedEvent,
   refundRequestedEvent,
   refundDecidedEvent,
+  refundNeedsAttentionEvent,
   refundCompletedEvent,
 ];
 

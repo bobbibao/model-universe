@@ -1,12 +1,20 @@
 import { Injectable } from '@nestjs/common';
-import { Op } from 'sequelize';
+import { Op, QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { nextId } from '#platform/database/next-id.js';
 import { toSequelizeTransaction } from '#platform/database/sequelize-transaction.js';
 import type { IRefundRepository } from '../../application/ports/refund.repository.interface.js';
-import { type IBankPayout, PENDING_REFUND_STATUSES, Refund, type RefundPurpose } from '../../domain/refund.js';
-import { MoneyOperationModel } from './money-operation.model.js';
+import {
+  type IBankPayout,
+  type IRefundProps,
+  PENDING_REFUND_STATUSES,
+  Refund,
+  type RefundPurpose,
+  type RefundStatus,
+} from '../../domain/refund.js';
+import { REFUND_TO_SOURCE_POLICY } from '../../domain/refund-to-source.policy.js';
+import { type IMoneyOperationDetails, MoneyOperationModel } from './money-operation.model.js';
 
 const toRefund = (row: MoneyOperationModel): Refund => {
   const { version, purpose, entityId, amountVnd, status, requestedByUserId, approvedByUserId, details } = row;
@@ -29,8 +37,26 @@ const toRefund = (row: MoneyOperationModel): Refund => {
     createdAt: row.createdAt as Date,
     completedAt: row.completedAt,
     history: details.history,
+    paidFrom: details.source ?? null,
+    autoApproval: details.autoApproval ?? null,
+    payout: details.payout ?? null,
   });
 };
+
+type StoredDetails = Pick<
+  IRefundProps,
+  'reason' | 'account' | 'accountHash' | 'history' | 'paidFrom' | 'autoApproval' | 'payout'
+>;
+/** Leaves out what a refund does not have. */
+const toDetails = (props: StoredDetails): IMoneyOperationDetails => ({
+  reason: props.reason,
+  account: props.account,
+  accountHash: props.accountHash,
+  history: props.history,
+  ...(props.paidFrom && { source: props.paidFrom }),
+  ...(props.autoApproval && { autoApproval: props.autoApproval }),
+  ...(props.payout && { payout: props.payout }),
+});
 
 @Injectable()
 export class SequelizeRefundRepository implements IRefundRepository {
@@ -41,13 +67,19 @@ export class SequelizeRefundRepository implements IRefundRepository {
   }
 
   async add({ props }: Refund, transaction: ITransaction): Promise<void> {
-    const { reason, account, accountHash, history, externalReference, eventId, ...columns } = props;
     await MoneyOperationModel.create(
       {
-        ...columns,
-        providerReference: externalReference,
-        providerEventKey: eventId,
-        details: { reason, account, accountHash, history },
+        id: props.id,
+        version: props.version,
+        purpose: props.purpose,
+        entityId: props.entityId,
+        amountVnd: props.amountVnd,
+        requestKey: props.requestKey,
+        requestDigest: props.requestDigest,
+        requestedByUserId: props.requestedByUserId,
+        createdAt: props.createdAt,
+        status: props.status,
+        details: toDetails(props),
       },
       { transaction: toSequelizeTransaction(transaction) },
     );
@@ -73,6 +105,67 @@ export class SequelizeRefundRepository implements IRefundRepository {
       limit,
     });
     return rows.map(toRefund);
+  }
+
+  async listStatuses(purpose: RefundPurpose, entityId: number, transaction: ITransaction): Promise<RefundStatus[]> {
+    const rows = await MoneyOperationModel.findAll({
+      where: { purpose, entityId },
+      attributes: ['status'],
+      transaction: toSequelizeTransaction(transaction),
+    });
+    return rows.map(({ status }) => status);
+  }
+
+  async withoutRefund(purpose: RefundPurpose, entityIds: readonly number[]): Promise<number[]> {
+    const rows = await MoneyOperationModel.findAll({
+      where: { purpose, entityId: { [Op.in]: [...entityIds] } },
+      attributes: ['entityId'],
+    });
+    const refunded = new Set(rows.map(({ entityId }) => entityId));
+    return entityIds.filter((id) => !refunded.has(id));
+  }
+
+  async listUnsentAutomatic(limit: number): Promise<Refund[]> {
+    const rows = await MoneyOperationModel.findAll({
+      where: {
+        status: 'approved',
+        approvedByUserId: null,
+        'details.autoApproval.policy': { [Op.ne]: null },
+        'details.payout.referenceId': null,
+      },
+      order: [['id', 'ASC']],
+      limit,
+    });
+    return rows.map(toRefund);
+  }
+
+  async listUnconfirmedPayouts(limit: number): Promise<Refund[]> {
+    const rows = await MoneyOperationModel.findAll({
+      where: { status: 'approved', 'details.payout.referenceId': { [Op.ne]: null } },
+      order: [['updatedAt', 'ASC']],
+      limit,
+    });
+    return rows.map(toRefund);
+  }
+
+  async lockRefundsToSource(transaction: ITransaction): Promise<void> {
+    await this.sequelize.query(`SELECT pg_advisory_xact_lock(hashtext('refund_to_source'))`, {
+      type: QueryTypes.SELECT,
+      transaction: toSequelizeTransaction(transaction),
+    });
+  }
+
+  async automaticVnd(since: Date, transaction: ITransaction): Promise<number> {
+    const sum = MoneyOperationModel.sum('amountVnd', {
+      where: {
+        createdAt: { [Op.gte]: since },
+        status: { [Op.ne]: 'rejected' },
+        'details.autoApproval.policy': REFUND_TO_SOURCE_POLICY.version,
+      },
+      transaction: toSequelizeTransaction(transaction),
+    });
+    // Without rows it is null, whatever its type says.
+    return (await sum) || 0;
   }
 
   async lockById(id: number, transaction: ITransaction): Promise<Refund | null> {
@@ -111,7 +204,8 @@ export class SequelizeRefundRepository implements IRefundRepository {
         providerReference: props.externalReference,
         providerEventKey: props.eventId,
         completedAt: props.completedAt,
-        details: { ...row.details, history: props.history },
+        // The approval of the policy can be taken back.
+        details: { ...row.details, autoApproval: undefined, ...toDetails(props) },
       },
       { transaction: toSequelizeTransaction(transaction) },
     );
