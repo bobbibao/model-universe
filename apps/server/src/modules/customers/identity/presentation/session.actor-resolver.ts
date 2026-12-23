@@ -5,9 +5,9 @@ import type { Request } from 'express';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import type { IActorResolver } from '#platform/auth/actor-resolver.interface.js';
 import type { Env } from '#platform/config/env.schema.js';
-import { GetSessionAccountQuery } from '../application/queries/get-session-account/get-session-account.query.js';
-import type { Account } from '../domain/account.entity.js';
-import type { SessionAudience } from '../domain/session.policy.js';
+import type { IActiveSession } from '../application/ports/session.repository.interface.js';
+import { GetActiveSessionQuery } from '../application/queries/get-active-session/get-active-session.query.js';
+import { isStepUpFresh, type SessionAudience } from '../domain/session.policy.js';
 import { SessionCookies } from './session.cookies.js';
 
 /**
@@ -23,22 +23,25 @@ export class SessionActorResolver implements IActorResolver {
   ) {}
 
   async resolve(request: Request): Promise<IActor | null> {
-    const backOffice = await this.findAccount(request, 'admin');
-    if (backOffice && backOffice.props.role !== 'USER') {
+    const backOffice = await this.findSession(request, 'admin');
+    if (backOffice?.account.isBackOffice) {
+      const { account, steppedUpAt } = backOffice;
       const ownerEmail = this.config.get('ADMIN_EMAIL', { infer: true });
+      const stepUpSeconds = this.config.get('STEP_UP_MAX_AGE_SECONDS', { infer: true });
       return {
-        userId: backOffice.props.id,
-        role: backOffice.props.role,
-        isOwner: backOffice.isOwner(ownerEmail),
-        scopes: backOffice.grantedScopes(ownerEmail),
+        userId: account.props.id,
+        role: account.props.role,
+        isOwner: account.isOwner(ownerEmail),
+        scopes: account.grantedScopes(ownerEmail),
+        hasStepUp: isStepUpFresh(steppedUpAt, new Date(), stepUpSeconds),
       };
     }
-    const customer = await this.findAccount(request, 'shop');
-    return customer && { userId: customer.props.id, role: 'USER' };
+    const customer = await this.findSession(request, 'shop');
+    return customer && { userId: customer.account.props.id, role: 'USER' };
   }
 
-  private async findAccount(request: Request, audience: SessionAudience): Promise<Account | null> {
+  private async findSession(request: Request, audience: SessionAudience): Promise<IActiveSession | null> {
     const token = this.cookies.read(request, audience);
-    return token ? this.queryBus.execute(new GetSessionAccountQuery(token, audience)) : null;
+    return token ? this.queryBus.execute(new GetActiveSessionQuery(token, audience)) : null;
   }
 }

@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ReconcileAllOpenLinksCommand } from './application/commands/reconcile-all-open-links/reconcile-all-open-links.command.js';
+import { ReconcilePayableCommand } from './application/commands/reconcile-payable/reconcile-payable.command.js';
 import type { IPayableSource } from './application/ports/payable-source.interface.js';
 import {
   type INewLedgerEntry,
@@ -60,6 +61,11 @@ export class PaymentsFacade {
   /** Upfront money of the order left the shop's account. */
   recordRefund(refund: Omit<INewLedgerEntry, 'kind'>, transaction: ITransaction): Promise<void> {
     return this.ledger.add({ ...refund, kind: 'refund' }, transaction);
+  }
+
+  /** Asks payOS once more whether the money of this order arrived. */
+  reconcileOrder(orderId: number): Promise<void> {
+    return this.commandBus.execute(new ReconcilePayableCommand({ type: 'order', id: orderId }));
   }
 
   /** The minute job: links whose webhook may be lost. */

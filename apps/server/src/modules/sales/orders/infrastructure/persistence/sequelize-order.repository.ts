@@ -1,53 +1,30 @@
 import { Injectable } from '@nestjs/common';
-import { col, fn, type Includeable, Op, where } from 'sequelize';
+import { col, fn, literal, Op, where, type WhereOptions } from 'sequelize';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type { IOrderRepository } from '../../application/ports/order.repository.interface.js';
-import { Order } from '../../domain/order.entity.js';
+import type { Order } from '../../domain/order.entity.js';
 import { OrderItemModel } from './order-item.model.js';
 import { OrderModel } from './order.model.js';
+import { LINES, toOrder, toStoredCancelRequest } from './to-order.js';
 
 const inside = (transaction: ITransaction | undefined) => ({
   transaction: transaction ? toSequelizeTransaction(transaction) : null,
 });
-/** A query of its own: `FOR UPDATE` locks the orders and not their lines. */
-const LINES = { model: OrderItemModel, separate: true, order: [['id', 'ASC']] } satisfies Includeable;
 
 /** Older orders do not say when they were delivered or cancelled; their last change does. */
 const lastChangeOr = (column: string) => fn('COALESCE', col(column), col('OrderModel.updated_at'));
 
-const toOrder = (row: OrderModel): Order =>
-  Order.restore({
-    id: row.id as number,
-    customerUserId: row.userId,
-    status: row.status,
-    paymentStatus: row.paymentStatus,
-    subtotalVnd: row.subtotalVnd,
-    discountVnd: row.discountVnd,
-    shippingFeeVnd: row.shippingFeeVnd,
-    shippingDiscountVnd: row.shippingDiscountVnd,
-    totalVnd: row.totalVnd,
-    prepaidVnd: row.prepaidVnd,
-    upfrontDueVnd: row.upfrontDueVnd,
-    paymentPlan: row.paymentPlan,
-    paymentSource: row.paymentSource,
-    requiresCollectionConfirmation: row.requiresCollectionConfirmation,
-    cancellationFeeVnd: row.cancellationFeeVnd,
-    couponCode: row.couponCode,
-    recipientName: row.recipientName,
-    phone: row.phone,
-    paymentDueAt: row.paymentDueAt,
-    deliveredAt: row.deliveredAt ?? (row.status === 'DELIVERED' ? (row.updatedAt as Date) : null),
-    createdAt: row.createdAt as Date,
-    lines: row.items.map(({ id, productId, productName, imageUrl, quantity, unitPriceVnd }) => ({
-      id: id as number,
-      productId,
-      productName,
-      imageUrl,
-      quantity,
-      unitPriceVnd,
-    })),
+/** Unpaid orders in progress that also meet these conditions, the oldest first. */
+const listIds = async (conditions: readonly WhereOptions[], limit: number): Promise<number[]> => {
+  const rows = await OrderModel.findAll({
+    attributes: ['id'],
+    where: { [Op.and]: [{ status: 'PROCESSING', prepaidVnd: 0 }, ...conditions] },
+    order: [['id', 'ASC']],
+    limit,
   });
+  return rows.map(({ id }) => id as number);
+};
 
 @Injectable()
 export class SequelizeOrderRepository implements IOrderRepository {
@@ -118,6 +95,36 @@ export class SequelizeOrderRepository implements IOrderRepository {
       order: [['id', 'ASC']],
     });
     return rows.map(({ id }) => id as number);
+  }
+
+  listUnpaidOverdue(now: Date, limit: number): Promise<number[]> {
+    // The same deadline as `Order.paymentDeadline`.
+    const deadline = literal(`COALESCE(payment_due_at, created_at + interval '24 hours')`);
+    return listIds([{ paymentPlan: { [Op.ne]: null } }, where(deadline, { [Op.lt]: now })], limit);
+  }
+
+  listUnansweredRequests(askedBefore: Date, limit: number): Promise<number[]> {
+    const askedAt = literal(`(cancel_request->>'requestedAt')::timestamptz`);
+    return listIds([{ cancelRequest: { status: 'PENDING' } }, where(askedAt, { [Op.lt]: askedBefore })], limit);
+  }
+
+  async saveProgress({ props }: Order, transaction: ITransaction): Promise<void> {
+    const { cancellation, cancelRequest } = props;
+    await OrderModel.update(
+      {
+        status: props.status,
+        paymentStatus: props.paymentStatus,
+        confirmedAt: props.confirmedAt,
+        confirmedByUserId: props.confirmedByUserId,
+        deliveredAt: props.deliveredAt,
+        cancelReason: cancellation?.reason ?? null,
+        cancelNote: cancellation?.note ?? null,
+        cancelledBy: cancellation?.by ?? null,
+        cancelledAt: cancellation?.at ?? null,
+        cancelRequest: cancelRequest && toStoredCancelRequest(cancelRequest),
+      },
+      { where: { id: props.id }, ...inside(transaction) },
+    );
   }
 
   async savePayment({ props }: Order, transaction: ITransaction): Promise<void> {

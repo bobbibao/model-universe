@@ -5,6 +5,8 @@ import type { AccountRole, CommerceScope } from '../../domain/account.entity.js'
 export class UserModel extends Model {
   @Column({ type: DataType.TEXT, allowNull: false }) declare email: string;
   @Column({ type: DataType.TEXT, allowNull: false }) declare passwordHash: string;
+  /** Google's id of the person, once they signed in with Google. */
+  @Column(DataType.TEXT) declare googleSubject: string | null;
   @Column({ type: DataType.INTEGER, allowNull: false, defaultValue: 0 }) declare sessionVersion: number;
   @Column({ type: DataType.TEXT, allowNull: false }) declare firstName: string;
   @Column({ type: DataType.TEXT, allowNull: false }) declare lastName: string;

@@ -4,10 +4,13 @@ import * as fc from 'fast-check';
 import { expect, it, vi } from 'vitest';
 import * as legacyAllocation from '../../../apps/web-ecommerce/src/shared/money-allocation.js';
 import * as legacyPayment from '../../../apps/web-ecommerce/src/shared/payment.js';
+import * as legacyLoyalty from '../../../apps/web-ecommerce/src/shared/loyalty-rules.js';
 import * as legacyPricing from '../../../apps/web-ecommerce/src/shared/pricing.js';
+import * as legacyPromotions from '../../../apps/web-ecommerce/src/shared/promotions.js';
+import * as legacyVoucher from '../../../apps/web-ecommerce/src/shared/voucher-stack.js';
 import { toSlug } from '../../../apps/web-ecommerce/src/shared/client/utils/toSlug.js';
 import * as domain from '../src/index.js';
-import { allocationLines, vnd } from './arbitraries.js';
+import { allocationLines, campaignLines, checkoutInputs, vnd } from './arbitraries.js';
 
 const outcome = (run: () => unknown) => {
   try {
@@ -94,6 +97,173 @@ it('writes web addresses like the shop does today', async () => {
     }),
     { numRuns: 2000 },
   );
+});
+
+it('gives a member the same tier and rank benefit as the shop does today', async () => {
+  await fc.assert(
+    fc.property(fc.integer({ min: -100, max: 12_000 }), (points) => {
+      const tier = domain.memberTier(points);
+      const legacy = legacyLoyalty.loyaltyBalances([{ balanceDelta: 0, lifetimeDelta: points, usedDelta: 0 }]);
+      expect({ name: tier.name, points: tier.points }).toEqual(legacy.tier);
+      const rank = legacyVoucher.rankBenefitFor(legacy.lifetime);
+      expect(tier.benefit).toEqual(rank && { code: rank.code, bps: rank.bps, capVnd: rank.capVnd });
+      for (const { name } of domain.MEMBER_TIERS)
+        expect(domain.isTierAtLeast(tier.name, name)).toBe(legacyPromotions.tierAtLeast(tier.name, name));
+    }),
+  );
+});
+
+it('accepts the same voucher policies as the shop does today', async () => {
+  const defaults = legacyVoucher.DEFAULT_VOUCHER_POLICY;
+  expect(domain.DEFAULT_VOUCHER_POLICY).toEqual(defaults);
+  const around = (value: number) =>
+    fc.oneof({ weight: 8, arbitrary: fc.integer({ min: value, max: value + 100 }) }, fc.nat(11_000), fc.anything());
+  const settings = fc.record({
+    keepPlainBps: around(defaults.keepPlainBps),
+    keepStackBps: around(defaults.keepStackBps),
+    minimumProfitVnd: around(defaults.minimumProfitVnd),
+    minimumMarginBps: around(defaults.minimumMarginBps),
+    feeBps: around(defaults.feeBps),
+    pointReserveVnd: around(defaults.pointReserveVnd),
+    pricingApproval: fc.constantFrom('recorded', 'required', 'none', undefined),
+  });
+  await fc.assert(
+    fc.property(settings, (raw) => {
+      expect(outcome(() => domain.parseVoucherPolicy(raw))).toEqual(
+        outcome(() => legacyVoucher.parseVoucherPolicy(raw)),
+      );
+    }),
+    { numRuns: 2000 },
+  );
+});
+
+const toLegacyCheckout = (input: domain.ICheckoutInput): legacyPromotions.CheckoutBenefitsInput => {
+  const { voucher, rank, freeShipping } = input;
+  return {
+    lines: input.lines.map(({ regularPriceVnd, isShopOwned, ...line }) => ({
+      ...line,
+      standardListPriceVnd: regularPriceVnd,
+      shopOwned: isShopOwned,
+    })),
+    voucher: voucher && {
+      code: 'CODE',
+      ...(voucher.fixedVnd === null
+        ? { kind: 'PERCENT', bps: voucher.percentBps }
+        : { kind: 'FIXED', amountVnd: voucher.fixedVnd }),
+      capVnd: voucher.capVnd,
+      minimumOrderVnd: voucher.minimumOrderVnd,
+      cartType: voucher.cartType,
+      eligibleSkus: voucher.eligibleSkus,
+      excludedSkus: voucher.excludedSkus,
+      guarded: voucher.isGuarded,
+    },
+    approvedVoucher:
+      input.campaignDiscountVnd === null ? null : { code: 'AGENT', discountVnd: input.campaignDiscountVnd },
+    rank: legacyVoucher.RANK_BENEFITS.find(({ code }) => code === rank?.code) ?? null,
+    freeship: freeShipping && {
+      minOrderVnd: freeShipping.minimumOrderVnd,
+      maxShippingVnd: freeShipping.maximumVnd,
+      guarded: freeShipping.isGuarded,
+    },
+    shippingFeeVnd: input.shippingFeeVnd,
+    policy: input.policy,
+  };
+};
+
+// 20,000 carts take longer than the usual five seconds next to the other checks of `pnpm check`.
+it(
+  'gives a cart the same voucher, rank benefit and free shipping as the shop does today',
+  { timeout: 60_000 },
+  async () => {
+    const seen = new Set<string>();
+    await fc.assert(
+      fc.property(checkoutInputs, (input) => {
+        const legacy = legacyPromotions.evaluateCheckout(toLegacyCheckout(input));
+        const benefits = domain.evaluateCheckout(input);
+        expect(benefits).toEqual({
+          evaluation: legacy.evaluation && {
+            refusal: null,
+            rankRefusal: legacy.evaluation.rankReason,
+            isRankApplied: legacy.evaluation.status === 'STACK_VALID',
+            listTotalVnd: legacy.evaluation.listTotalVnd,
+            voucherDiscountVnd: legacy.evaluation.primaryDiscountVnd,
+            rankDiscountVnd: legacy.evaluation.rankDiscountVnd,
+            earnedPoints: legacy.evaluation.earnedPoints,
+            standardProfitVnd: legacy.evaluation.standardProfitVnd,
+            plainProfitVnd: legacy.evaluation.plainProfitVnd,
+            stackProfitVnd: legacy.evaluation.stackProfitVnd,
+          },
+          voucherDiscountVnd: legacy.voucherDiscountVnd,
+          voucherRefusal: legacy.voucherRefusal,
+          rankDiscountVnd: legacy.rankDiscountVnd,
+          rankRefusal: legacy.rankRefusal,
+          shippingDiscountVnd: legacy.shippingDiscountVnd,
+          freeShippingRefusal: legacy.freeshipRefusal,
+        });
+        for (const [key, value] of Object.entries(benefits)) if (value) seen.add(key);
+        for (const refusal of [benefits.voucherRefusal, benefits.freeShippingRefusal]) if (refusal) seen.add(refusal);
+      }),
+      { numRuns: 20_000 },
+    );
+    // The generated carts reach every rule, not only the first refusal.
+    expect([...seen].sort()).toEqual([
+      'CART_TYPE',
+      'INSUFFICIENT_PROFIT_75',
+      'INSUFFICIENT_PROFIT_80',
+      'MINIMUM_ORDER',
+      'MIN_ABSOLUTE_PROFIT',
+      'MIN_MARGIN',
+      'MISSING_DATA',
+      'NO_SHIPPING_FEE',
+      'NO_STANDARD_PROFIT',
+      'SKU_INELIGIBLE',
+      'evaluation',
+      'freeShippingRefusal',
+      'rankDiscountVnd',
+      'rankRefusal',
+      'shippingDiscountVnd',
+      'voucherDiscountVnd',
+      'voucherRefusal',
+    ]);
+  },
+);
+
+/** `couponDiscount` of today's CouponService for a code of the agent; the service itself needs the database. */
+const legacyCampaignDiscount = (percent: number, lines: readonly domain.ICampaignLine[]): number | null => {
+  if (lines.some(({ isInSaleEvent }) => isInSaleEvent)) {
+    const evaluation = legacyPricing.evaluateVoucher(
+      { discountPercent: percent, profitGuard: true },
+      lines.map((line) => ({
+        productId: line.productId,
+        sku: '',
+        unitPriceVnd: line.salePriceVnd,
+        ...(line.isInSaleEvent ? { referenceListPriceVnd: line.listPriceVnd } : {}),
+        quantity: line.quantity,
+        unitCostVnd: line.unitCostVnd,
+      })),
+    );
+    return evaluation.eligible ? evaluation.discountVnd : null;
+  }
+  const subtotal = lines.reduce((total, line) => total + line.salePriceVnd * line.quantity, 0);
+  const allowed = lines.reduce((total, line) => {
+    const room = Math.max(0, (line.listPriceVnd * 50) / 100 - (line.listPriceVnd - line.salePriceVnd));
+    return total + Math.min((line.salePriceVnd * line.quantity * percent) / 100, room * line.quantity);
+  }, 0);
+  return Math.min(Math.round((subtotal * percent) / 100), Math.floor(allowed));
+};
+
+it('takes the same amount off for a code of the agent as the shop does today', async () => {
+  const seen = { refused: 0, inSale: 0, plain: 0 };
+  await fc.assert(
+    fc.property(fc.integer({ min: 1, max: 60 }), campaignLines, (percent, lines) => {
+      const discountVnd = domain.campaignDiscountVnd(percent, lines);
+      expect(discountVnd).toBe(legacyCampaignDiscount(percent, lines));
+      if (discountVnd === null) seen.refused += 1;
+      else seen[lines.some(({ isInSaleEvent }) => isInSaleEvent) ? 'inSale' : 'plain'] += 1;
+    }),
+    { numRuns: 5000 },
+  );
+  expect(Math.min(...Object.values(seen))).toBeGreaterThan(100);
 });
 
 it('recognises a saved address like the shop does today', async () => {

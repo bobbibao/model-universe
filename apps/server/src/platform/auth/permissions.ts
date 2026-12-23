@@ -27,7 +27,17 @@ const STAFF_PERMISSIONS = [
 ] as const;
 
 /** Only for an admin. A module adds its own here. */
-type AdminPermission = 'payments:record' | 'products:manage' | 'refunds:manage' | 'refunds:confirm';
+type AdminPermission =
+  | 'accounts:assign-scopes'
+  | 'accounts:manage'
+  | 'accounts:read'
+  | 'accounts:reset-second-factor'
+  | 'inventory:manage'
+  | 'orders:cancel'
+  | 'payments:record'
+  | 'products:manage'
+  | 'refunds:confirm'
+  | 'refunds:manage';
 
 export type Permission = (typeof STAFF_PERMISSIONS)[number] | AdminPermission;
 
@@ -37,7 +47,11 @@ const STAFF_MAY: ReadonlySet<Permission> = new Set<Permission>(STAFF_PERMISSIONS
 const REQUIRED_SCOPES: Partial<Record<Permission, AdminScope>> = { 'refunds:manage': 'finance' };
 
 /** Nobody but the owner, whatever scopes an admin has. */
-const OWNER_ONLY: ReadonlySet<Permission> = new Set<Permission>(['refunds:confirm']);
+const OWNER_ONLY: ReadonlySet<Permission> = new Set<Permission>([
+  'refunds:confirm',
+  'accounts:assign-scopes',
+  'accounts:reset-second-factor',
+]);
 
 /** Why this person may not do it; `null` when they may. */
 export const permissionRefusal = (
