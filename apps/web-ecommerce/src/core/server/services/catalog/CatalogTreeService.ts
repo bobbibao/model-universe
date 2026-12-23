@@ -7,6 +7,7 @@ import ModelFamilyModel from '../../database/client/models/ModelFamily.Model';
 import ProductModel from '../../database/client/models/Product.Model';
 import BuybackRequestModel from '../../database/client/models/BuybackRequest.Model';
 import PawnContractModel from '../../database/client/models/PawnContract.Model';
+import UserModel from '../../database/internal/models/User.Model';
 import PromotionAuditModel from '../../database/client/models/PromotionAudit.Model';
 import HttpError from '../../../../shared/server/utils/HttpError';
 import {
@@ -95,7 +96,12 @@ export default class CatalogTreeService {
       ).length,
     }));
   }
+  private async admin(actorUserId: number) {
+    const actor = await UserModel.findByPk(actorUserId);
+    if (!actor?.isActive || actor.role !== 'ADMIN') throw HttpError.forbidden();
+  }
   async save(actorUserId: number, data: Record<string, unknown>, id?: number) {
+    await this.admin(actorUserId);
     return DatabaseProvider.getInstance().transaction(async (transaction) => {
       await lockCatalog(transaction);
       const nodes = await this.nodes(transaction);
@@ -207,6 +213,7 @@ export default class CatalogTreeService {
     });
   }
   async remove(actorUserId: number, id: number, expectedVersion: unknown) {
+    await this.admin(actorUserId);
     return DatabaseProvider.getInstance().transaction(async (transaction) => {
       await lockCatalog(transaction);
       const node = await ConditionNodeModel.findByPk(id, { transaction });

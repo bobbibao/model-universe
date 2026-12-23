@@ -19,6 +19,8 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
   const t = useTranslations('reservation'),
     locale = useLocale();
   const { user } = useCurrentUser();
+  // Staff read the holds; payments, cancellations and deliveries are the admin's (src/shared/staff-access.ts).
+  const manages = admin && user?.role === 'ADMIN';
   const [rows, setRows] = useState<Reservation[]>([]),
     [selected, setSelected] = useState<Reservation | null>(null);
   const [busy, setBusy] = useState(false),
@@ -235,9 +237,13 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                   {admin && selected.customer && (
                     <p className="mt-1 flex flex-wrap gap-x-2 text-sm text-slate-600 dark:text-slate-300">
                       <span>{t('customerLabel')}</span>
-                      <Link className="font-semibold underline" href={`/admin/customers/${selected.customer.id}`}>
-                        {selected.customer.name}
-                      </Link>
+                      {manages ? (
+                        <Link className="font-semibold underline" href={`/admin/customers/${selected.customer.id}`}>
+                          {selected.customer.name}
+                        </Link>
+                      ) : (
+                        <span className="font-semibold">{selected.customer.name}</span>
+                      )}
                       {selected.customer.phone && (
                         <a className="underline" href={`tel:${selected.customer.phone}`}>
                           {selected.customer.phone}
@@ -369,7 +375,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     })}
                   </p>
                 )}
-                {admin ? (
+                {manages ? (
                   <>
                     {!['fulfilling', 'completed', 'cancelled'].includes(selected.status) && (
                       <>
@@ -434,7 +440,7 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                       </button>
                     )}
                   </>
-                ) : (
+                ) : admin ? null : (
                   <>
                     {['holding', 'fully_paid', 'PAID_IN_FULL'].includes(selected.status) && (
                       <form onSubmit={(event) => void submit(event, 'delivery')} className="space-y-3">
@@ -510,9 +516,9 @@ export default function ReservationWorkspace({ admin = false }: { admin?: boolea
                     {t('reviewPending')}
                   </p>
                 )}
-                {admin && <HoldReview id={selected.id} onUpdated={() => void open(selected.id)} />}
+                {manages && <HoldReview id={selected.id} onUpdated={() => void open(selected.id)} />}
                 <RefundHistory operations={selected.operations} />
-                {admin && ['cancelled', 'expired'].includes(selected.status) && (
+                {manages && ['cancelled', 'expired'].includes(selected.status) && (
                   <RefundToSource
                     key={`source-${selected.id}`}
                     purpose="hold_refund"

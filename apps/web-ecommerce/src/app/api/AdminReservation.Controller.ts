@@ -4,6 +4,7 @@ import { Get, Post } from '../../shared/server/decorators/router.decorator';
 import ApiBaseController from './ApiBase.Controller';
 import ReservationService from '../../core/server/services/ReservationService';
 import HttpError from '../../shared/server/utils/HttpError';
+import { isBackOffice } from '../../shared/staff-access';
 
 @Controller('/admin/reservations')
 export default class AdminReservationController extends ApiBaseController {
@@ -12,10 +13,16 @@ export default class AdminReservationController extends ApiBaseController {
     if (req.user?.role !== 'ADMIN') throw HttpError.forbidden();
     return req.user.id;
   }
+  // Staff read what src/shared/staff-access.ts lists; every write below is the admin's.
+  private reader(req: Request) {
+    if (!req.user) throw HttpError.unauthorized();
+    if (!isBackOffice(req.user.role)) throw HttpError.forbidden();
+    return req.user;
+  }
   @Get('/')
   async list(req: Request, res: Response) {
     try {
-      this.admin(req);
+      this.reader(req);
       return res.json(await this.reservations.list());
     } catch (error) {
       return this.handleError(res, error, 'Reservation queue');
@@ -24,7 +31,7 @@ export default class AdminReservationController extends ApiBaseController {
   @Get('/expired')
   async expired(req: Request, res: Response) {
     try {
-      this.admin(req);
+      this.reader(req);
       return res.json(await this.reservations.expiryQueue());
     } catch (error) {
       return this.handleError(res, error, 'Expired reservation queue');
@@ -33,8 +40,12 @@ export default class AdminReservationController extends ApiBaseController {
   @Get('/:id')
   async detail(req: Request, res: Response) {
     try {
-      this.admin(req);
-      return res.json(await this.reservations.detail(Number(req.params.id)));
+      const id = Number(req.params.id);
+      return res.json(
+        this.reader(req).role === 'STAFF'
+          ? await this.reservations.detailForStaff(id)
+          : await this.reservations.detail(id),
+      );
     } catch (error) {
       return this.handleError(res, error, 'Reservation audit');
     }

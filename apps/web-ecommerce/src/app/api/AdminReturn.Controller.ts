@@ -5,6 +5,7 @@ import ApiBaseController from './ApiBase.Controller';
 import type { Request, Response } from 'express';
 import type ReturnService from '../../core/server/services/ReturnService';
 import HttpError from '../../shared/server/utils/HttpError';
+import { isBackOffice } from '../../shared/staff-access';
 import { parsePagination, toPaginatedPayload } from '../../shared/server/utils/PaginationUtils';
 import { toInteger } from '../../shared/server/utils/ValidationUtils';
 import SupportResolutionService from '../../core/server/services/SupportResolutionService';
@@ -19,9 +20,16 @@ export default class AdminReturnController extends ApiBaseController {
     if (req.user.role !== 'ADMIN') throw HttpError.forbidden();
     return req.user.id;
   }
+  // Staff read what src/shared/staff-access.ts lists; every write below is the admin's.
+  private reader(req: Request) {
+    if (!req.user) throw HttpError.unauthorized();
+    if (!isBackOffice(req.user.role)) throw HttpError.forbidden();
+    return req.user;
+  }
   @Get('/')
   async getReturns(req: Request, res: Response) {
     try {
+      this.reader(req);
       const service = await this.requireService<ReturnService>();
       const { page, perPage, limit, offset } = parsePagination(req);
       const { rows, count } = await service.listAdmin(req.query.status as string | undefined, limit, offset);
@@ -34,6 +42,7 @@ export default class AdminReturnController extends ApiBaseController {
   @Get('/:id')
   async getReturn(req: Request, res: Response) {
     try {
+      this.reader(req);
       const service = await this.requireService<ReturnService>();
       return res.json(await service.getAdmin(toInteger(req.params.id) || 0));
     } catch (error) {
@@ -44,9 +53,9 @@ export default class AdminReturnController extends ApiBaseController {
   @Put('/:id/intake')
   async intake(req: Request, res: Response) {
     try {
-      if (!req.user) throw HttpError.unauthorized();
+      const adminId = this.admin(req);
       const service = await this.requireService<ReturnService>();
-      const request = await service.intake(req.user.id, toInteger(req.params.id) || 0, req.body || {});
+      const request = await service.intake(adminId, toInteger(req.params.id) || 0, req.body || {});
       const message = apiReturnMessage(req, request.status === 'RECEIVED' ? 'toastReceived' : 'toastRejected');
       return this.sendSuccess(res, request, message);
     } catch (error) {
@@ -57,8 +66,9 @@ export default class AdminReturnController extends ApiBaseController {
   @Put('/:id/items/:itemId/restock')
   async restock(req: Request, res: Response) {
     try {
+      const adminId = this.admin(req);
       const service = await this.requireService<ReturnService>();
-      const request = await service.restockItem(toInteger(req.params.id) || 0, toInteger(req.params.itemId) || 0, req.user?.id);
+      const request = await service.restockItem(toInteger(req.params.id) || 0, toInteger(req.params.itemId) || 0, adminId);
       return this.sendSuccess(res, request, apiReturnMessage(req, 'toastRestocked'));
     } catch (error) {
       return this.handleError(res, error, "AdminReturnController's restock");
@@ -67,7 +77,13 @@ export default class AdminReturnController extends ApiBaseController {
   @Get('/:id/resolution')
   async resolution(req: Request, res: Response) {
     try {
-      return res.json(await this.support.detail(toInteger(req.params.id) || 0, this.admin(req), true));
+      const reader = this.reader(req),
+        id = toInteger(req.params.id) || 0;
+      return res.json(
+        reader.role === 'STAFF'
+          ? await this.support.detailForStaff(id)
+          : await this.support.detail(id, reader.id, true),
+      );
     } catch (error) {
       return this.handleError(res, error, 'Support resolution history');
     }

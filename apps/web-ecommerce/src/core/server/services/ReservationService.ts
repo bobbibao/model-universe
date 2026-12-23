@@ -58,6 +58,9 @@ const expired = (row: ReservationModel, now = new Date()): boolean =>
   now >= row.expiresAt &&
   ['holding', 'delivery_requested', 'expired', 'cancel_requested'].includes(row.status);
 
+// Events whose note is written by whoever checked the bank account.
+const MONEY_EVENTS = new Set(['payment_confirmed', 'unallocated_payment', 'reverse_payment', 'resolve_dispute']);
+
 export default class ReservationService {
   private policies = new CommercePolicyService();
   private orders = new OrderService();
@@ -832,6 +835,29 @@ export default class ReservationService {
           { actor: 'system', expiredAt: now.toISOString(), depositVnd: row.paidVnd },
         );
       });
+  }
+  // What staff read of a hold: its state, whose it is and what happened. Staff never handle money, so refunds, bank
+  // references, transfer photos and the notes written about money are not in the answer.
+  async detailForStaff(id: number) {
+    integer(id, 'reservation');
+    const row = await ReservationModel.findByPk(id);
+    if (!row) throw HttpError.notFound('Reservation not found.');
+    const [customer, events] = await Promise.all([
+      UserModel.findByPk(row.userId, { attributes: ['id', 'firstName', 'lastName', 'email', 'phone'] }),
+      ReservationEventModel.findAll({
+        where: { reservationId: id, action: { [Op.ne]: 'refund_provider_confirmed' } },
+        attributes: ['id', 'action', 'reason', 'createdAt'],
+        order: [['id', 'ASC']],
+      }),
+    ]);
+    return {
+      ...this.view(row),
+      customer: customer ? customerOf(customer) : null,
+      events: events.map((event) => ({
+        ...event.get({ plain: true }),
+        reason: MONEY_EVENTS.has(event.action) ? null : event.reason,
+      })),
+    };
   }
   async expiryQueue() {
     const rows = await ReservationModel.findAll({

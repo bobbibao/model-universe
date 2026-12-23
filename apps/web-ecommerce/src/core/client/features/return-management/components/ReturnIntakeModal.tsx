@@ -8,6 +8,7 @@ import Modal from '@/components/Modal/Modal';
 import ConfirmModal from '@/components/Modal/ConfirmModal';
 import { inputClassName } from '@/components/FormElements/TextField';
 import ReturnStatusBadge, { RETURN_CONDITION_LABELS } from '@/components/ReturnStatusBadge';
+import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import ReturnApi from '@/core/client/api/Return';
 import { formatVND } from '@/shared/server/utils/utils';
 import type { ReturnCondition, ReturnItem, ReturnRequest } from '@/shared/types/return';
@@ -99,7 +100,9 @@ const ReturnIntakeModal = ({ returnId, onClose, onChanged }: ReturnIntakeModalPr
     applyResult(result);
   };
 
-  const waiting = request?.status === 'REQUESTED';
+  // Staff read a return; receiving, rejecting and restocking are the admin's (src/shared/staff-access.ts).
+  const manages = useCurrentUser().user?.role === 'ADMIN';
+  const waiting = manages && request?.status === 'REQUESTED';
 
   return (
     <Modal open={returnId !== null} title={t('intakeTitle', { id: returnId || 0 })} onClose={onClose} size="lg">
@@ -183,12 +186,14 @@ const ReturnIntakeModal = ({ returnId, onClose, onChanged }: ReturnIntakeModalPr
                         {t('restocked', { date: new Date(item.restockedAt).toLocaleDateString(locale) })}
                       </span>
                     ) : item.condition && RESTOCKABLE.includes(item.condition) ? (
-                      <button
-                        onClick={() => setRestocking(item)}
-                        className="rounded-md border border-brand-hover px-3 py-1.5 font-medium text-brand-hover hover:bg-brand hover:text-brand-ink"
-                      >
-                        {t('restock')}
-                      </button>
+                      manages && (
+                        <button
+                          onClick={() => setRestocking(item)}
+                          className="rounded-md border border-brand-hover px-3 py-1.5 font-medium text-brand-hover hover:bg-brand hover:text-brand-ink"
+                        >
+                          {t('restock')}
+                        </button>
+                      )
                     ) : (
                       <span className="text-body">{t('notRestockable')}</span>
                     )}
