@@ -23,7 +23,7 @@ export const StoreLayout = ({
   footer,
   mobileNav,
   floatingSlot,
-  skipToContentLabel = 'Skip to main content',
+  skipToContentLabel = 'Bỏ qua đến nội dung chính',
   mainId = 'main-content',
   mainClassName,
   className,

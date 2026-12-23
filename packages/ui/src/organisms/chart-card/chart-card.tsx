@@ -17,6 +17,8 @@ export const CHART_COLORS = [
   '#94A3B8',
 ] as const;
 
+const CHART_FAILED_LABEL = 'Không tải được biểu đồ. Vui lòng tải lại trang.';
+
 export const CHART_FONT = 'Satoshi, sans-serif';
 
 export type ChartType = 'line' | 'area' | 'bar' | 'pie' | 'donut';
@@ -55,6 +57,7 @@ interface ILazyApexChartProps extends IChartRendererProps {
   readonly loadingLabel?: string | undefined;
 }
 
+// ApexCharts and its React wrapper stay on 4.7.0 and 1.7.0, their last MIT versions. Later ones need a paid licence.
 const LazyApexChart = ({
   type,
   options,
@@ -65,6 +68,7 @@ const LazyApexChart = ({
   loadingLabel = 'Đang tải biểu đồ',
 }: ILazyApexChartProps): JSX.Element => {
   const [LoadedChart, setLoadedChart] = useState<ChartRendererComponent | null>(null);
+  const [hasFailed, setHasFailed] = useState(false);
 
   useEffect(() => {
     if (providedChart !== undefined) {
@@ -77,11 +81,14 @@ const LazyApexChart = ({
           return;
         }
         const resolved = resolveChartComponent(mod);
-        if (resolved !== null) {
-          setLoadedChart(() => resolved);
-        }
+        setLoadedChart(() => resolved);
+        setHasFailed(resolved === null);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (!isCancelled) {
+          setHasFailed(true);
+        }
+      });
 
     return () => {
       isCancelled = true;
@@ -90,6 +97,13 @@ const LazyApexChart = ({
 
   const ActiveChart = providedChart ?? LoadedChart;
 
+  if (ActiveChart === null && hasFailed) {
+    return (
+      <p role="alert" className="flex h-60 items-center justify-center text-sm text-body dark:text-bodydark2">
+        {CHART_FAILED_LABEL}
+      </p>
+    );
+  }
   if (ActiveChart === null) {
     return (
       <div
@@ -105,10 +119,15 @@ const LazyApexChart = ({
   return <ActiveChart type={type} options={options} series={series} height={height} width={width} />;
 };
 
-const createDefaultValueFormatter =
-  (locale: UiLocale): ((value: number) => string) =>
-  (value: number): string =>
-    value.toLocaleString(locale === 'en' ? 'en-GB' : 'vi-VN');
+// ApexCharts passes null for a gap in the data, although its types say number.
+const createValueFormatter =
+  (locale: UiLocale, formatValue?: (value: number) => string): ((value: number) => string) =>
+  (value) => {
+    if (!Number.isFinite(value)) {
+      return '';
+    }
+    return formatValue?.(value) ?? value.toLocaleString(locale === 'en' ? 'en-GB' : 'vi-VN');
+  };
 
 export interface IChartCardProps {
   readonly title: string;
@@ -196,7 +215,7 @@ export const LineChartCard = ({
   className,
   chartComponent,
 }: ILineChartCardProps): JSX.Element => {
-  const formatter = useMemo(() => formatValue ?? createDefaultValueFormatter(locale), [formatValue, locale]);
+  const formatter = useMemo(() => createValueFormatter(locale, formatValue), [formatValue, locale]);
 
   const options = useMemo<ApexOptions>(
     () => ({
@@ -212,8 +231,8 @@ export const LineChartCard = ({
       dataLabels: { enabled: false },
       markers: { size: 4 },
       xaxis: { categories: [...categories] },
-      yaxis: { labels: { formatter: (value) => formatter(value) } },
-      tooltip: { y: { formatter: (value) => (value === null ? '' : formatter(value)) } },
+      yaxis: { labels: { formatter } },
+      tooltip: { y: { formatter } },
     }),
     [categories, color, formatter],
   );
@@ -282,7 +301,7 @@ export const BarChartCard = ({
   className,
   chartComponent,
 }: IBarChartCardProps): JSX.Element => {
-  const formatter = useMemo(() => formatValue ?? createDefaultValueFormatter(locale), [formatValue, locale]);
+  const formatter = useMemo(() => createValueFormatter(locale, formatValue), [formatValue, locale]);
 
   const options = useMemo<ApexOptions>(
     () => ({
@@ -302,16 +321,20 @@ export const BarChartCard = ({
         },
       },
       dataLabels: shouldShowValues
-        ? { enabled: true, formatter: (value) => formatter(Number(value)), style: { fontSize: '12px' } }
+        ? {
+            enabled: true,
+            formatter: (value) => (typeof value === 'number' ? formatter(value) : ''),
+            style: { fontSize: '12px' },
+          }
         : { enabled: false },
       xaxis: {
         categories: [...categories],
         labels: isHorizontal ? { formatter: (value) => formatter(Number(value)) } : {},
       },
       yaxis: {
-        labels: isHorizontal ? { maxWidth: 220 } : { formatter: (value) => formatter(value) },
+        labels: isHorizontal ? { maxWidth: 220 } : { formatter },
       },
-      tooltip: { y: { formatter: (value) => (value === null ? '' : formatter(value)) } },
+      tooltip: { y: { formatter } },
     }),
     [categories, color, formatter, isHorizontal, shouldShowValues],
   );
@@ -379,7 +402,7 @@ export const DonutChartCard = ({
   className,
   chartComponent,
 }: IDonutChartCardProps): JSX.Element => {
-  const formatter = useMemo(() => formatValue ?? createDefaultValueFormatter(locale), [formatValue, locale]);
+  const formatter = useMemo(() => createValueFormatter(locale, formatValue), [formatValue, locale]);
 
   const options = useMemo<ApexOptions>(
     () => ({
@@ -396,7 +419,7 @@ export const DonutChartCard = ({
           donut: { size: '60%', background: 'transparent' },
         },
       },
-      tooltip: { y: { formatter: (value) => (value === null ? '' : formatter(value)) } },
+      tooltip: { y: { formatter } },
     }),
     [colors, formatter, labels],
   );

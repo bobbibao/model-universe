@@ -197,14 +197,14 @@ export const ProductCard = ({
   };
 
   const isOutOfStock = Boolean(product.isSoldOut) || (product.stock !== undefined && product.stock <= 0);
-  const normalizedPriceVnd = normalizeWholeVnd(product.priceVnd);
-  const normalizedSaleVnd = product.salePriceVnd !== undefined ? normalizeWholeVnd(product.salePriceVnd) : undefined;
-  const isOnSale = normalizedSaleVnd !== undefined && normalizedSaleVnd >= 0 && normalizedSaleVnd < normalizedPriceVnd;
+  const priceVnd = normalizeWholeVnd(product.priceVnd);
+  const saleVnd = product.salePriceVnd !== undefined ? normalizeWholeVnd(product.salePriceVnd) : null;
+  const isOnSale = priceVnd !== null && saleVnd !== null && saleVnd >= 0 && saleVnd < priceVnd;
   const resolvedDiscountPercent =
     product.discountPercent !== undefined
       ? Math.round(product.discountPercent)
-      : isOnSale && normalizedPriceVnd > 0
-        ? Math.round(((normalizedPriceVnd - normalizedSaleVnd) / normalizedPriceVnd) * 100)
+      : isOnSale
+        ? Math.round(((priceVnd - saleVnd) / priceVnd) * 100)
         : 0;
   const hasDiscountBadge = !isOutOfStock && product.fromPriceVnd === undefined && resolvedDiscountPercent > 0;
   const hasConditionBadge = typeof product.conditionBadge === 'string' && product.conditionBadge.trim().length > 0;

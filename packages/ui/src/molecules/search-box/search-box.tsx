@@ -9,7 +9,7 @@ import { useDebouncedValue } from '../../hooks/use-debounced-value';
 import { cn } from '../../lib/cn';
 
 const DEFAULT_DEBOUNCE_MS = 300;
-const DEFAULT_CLEAR_LABEL = 'Clear search';
+const DEFAULT_CLEAR_LABEL = 'Xóa tìm kiếm';
 
 const assignRef = <TNode,>(ref: Ref<TNode> | undefined, node: TNode | null): void => {
   if (typeof ref === 'function') {

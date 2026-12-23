@@ -101,7 +101,7 @@ export interface IToastProviderProps {
 
 const DEFAULT_MAX_VISIBLE = 3;
 const DEFAULT_DURATION_MS = 4000;
-const DEFAULT_CLOSE_LABEL = 'Dismiss notification';
+const DEFAULT_CLOSE_LABEL = 'Đóng thông báo';
 
 const ToastContext = createContext<IToastContextValue | undefined>(undefined);
 

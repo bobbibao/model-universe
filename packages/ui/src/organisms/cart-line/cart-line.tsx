@@ -124,14 +124,14 @@ export const CartLine = ({
     reduceToStockLabel.trim().length > 0 &&
     onReduceToAvailableStock !== undefined;
 
-  const normalizedUnitVnd = normalizeWholeVnd(item.unitPriceVnd);
-  const normalizedListVnd = item.listPriceVnd !== undefined ? normalizeWholeVnd(item.listPriceVnd) : undefined;
-  const normalizedMemberVnd = item.memberPriceVnd !== undefined ? normalizeWholeVnd(item.memberPriceVnd) : undefined;
+  const unitVnd = normalizeWholeVnd(item.unitPriceVnd);
+  const listVnd = item.listPriceVnd !== undefined ? normalizeWholeVnd(item.listPriceVnd) : null;
+  const memberVnd = item.memberPriceVnd !== undefined ? normalizeWholeVnd(item.memberPriceVnd) : null;
 
-  const hasListDiscount = normalizedListVnd !== undefined && normalizedListVnd > normalizedUnitVnd;
+  const hasListDiscount = unitVnd !== null && listVnd !== null && listVnd > unitVnd;
   const hasDiscountPercent =
     hasListDiscount && item.discountPercent !== undefined && Math.round(item.discountPercent) > 0;
-  const hasMemberPriceHint = normalizedMemberVnd !== undefined && normalizedMemberVnd < normalizedUnitVnd;
+  const hasMemberPriceHint = unitVnd !== null && memberVnd !== null && memberVnd < unitVnd;
 
   const renderItemLink = (linkClassName: string, children: ReactNode, ariaLabel?: string): ReactNode => {
     if (!hasHref) {
@@ -195,11 +195,11 @@ export const CartLine = ({
         )}
 
         <div className="flex flex-wrap items-baseline gap-2">
-          <Money amountVnd={normalizedUnitVnd} locale={locale} tone="price" size="md" />
+          <Money amountVnd={item.unitPriceVnd} locale={locale} tone="price" size="md" />
           {hasListDiscount && (
             <>
               <Money
-                amountVnd={normalizedListVnd}
+                amountVnd={listVnd}
                 locale={locale}
                 isStrikethrough
                 tone="muted"
@@ -216,7 +216,7 @@ export const CartLine = ({
           {hasMemberPriceHint && (
             <span className="inline-flex items-baseline gap-1 text-xs text-muted dark:text-bodydark2">
               <span>{resolvedLabels.memberPricePrefix}</span>
-              <Money amountVnd={normalizedMemberVnd} locale={locale} tone="brand" size="xs" />
+              <Money amountVnd={memberVnd} locale={locale} tone="brand" size="xs" />
             </span>
           )}
         </div>

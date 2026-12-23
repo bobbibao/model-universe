@@ -26,12 +26,12 @@ export interface IPaginationProps {
 }
 
 const DEFAULT_PAGINATION_LABELS: IPaginationLabels = {
-  navigationLabel: 'Pagination',
-  previousLabel: 'Previous',
-  nextLabel: 'Next',
-  firstLabel: 'First page',
-  lastLabel: 'Last page',
-  pageLabel: (targetPage) => `Page ${targetPage}`,
+  navigationLabel: 'Phân trang',
+  previousLabel: 'Trước',
+  nextLabel: 'Sau',
+  firstLabel: 'Trang đầu',
+  lastLabel: 'Trang cuối',
+  pageLabel: (targetPage) => `Trang ${targetPage}`,
 };
 
 /**

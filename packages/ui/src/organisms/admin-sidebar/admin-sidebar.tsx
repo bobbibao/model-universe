@@ -194,8 +194,8 @@ export const AdminSidebar = ({
   footerSlot,
   isOpen = false,
   onOpenChange,
-  closeLabel = 'Close navigation',
-  navigationLabel = 'Admin navigation',
+  closeLabel = 'Đóng menu',
+  navigationLabel = 'Menu quản trị',
   renderLink,
   className,
 }: IAdminSidebarProps): JSX.Element => {

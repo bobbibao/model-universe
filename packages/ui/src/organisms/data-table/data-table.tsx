@@ -106,15 +106,15 @@ export interface IDataTableProps<TData extends RowData> {
 }
 
 const DEFAULT_DATA_TABLE_LABELS: IDataTableLabels = {
-  loading: 'Loading...',
-  empty: 'No records found.',
-  compactRows: 'Compact rows',
-  columns: 'Columns',
-  restoreColumns: 'Restore default columns',
-  tableRegion: 'Data table',
-  recordCount: (count) => `${count} ${count === 1 ? 'record' : 'records'}`,
-  openRecord: (id) => `Open record ${id}`,
-  paginationSummary: (page, totalPages, total) => `Page ${page} of ${Math.max(1, totalPages)} · ${total} total`,
+  loading: 'Đang tải…',
+  empty: 'Không có dữ liệu.',
+  compactRows: 'Hàng gọn',
+  columns: 'Cột',
+  restoreColumns: 'Khôi phục cột mặc định',
+  tableRegion: 'Bảng dữ liệu',
+  recordCount: (count) => `${count} bản ghi`,
+  openRecord: (id) => `Mở bản ghi ${id}`,
+  paginationSummary: (page, totalPages, total) => `Trang ${page}/${Math.max(1, totalPages)} · ${total} bản ghi`,
 };
 
 const readRowValue = (row: unknown, key: string): unknown => {

@@ -7,7 +7,7 @@ import { Icon } from '../../atoms/icon';
 import { IconButton } from '../../atoms/icon-button';
 import { cn } from '../../lib/cn';
 
-const DEFAULT_CLOSE_LABEL = 'Close';
+const DEFAULT_CLOSE_LABEL = 'Đóng';
 
 export const modalContentVariants = cva(
   'fixed z-50 flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden border border-ivory-line bg-surface text-ink shadow-mu-md outline-none dark:border-strokedark dark:bg-boxdark dark:text-white',

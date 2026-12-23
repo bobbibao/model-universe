@@ -9,20 +9,29 @@ export interface ISplitVnd {
 
 const toIntlLocale = (locale: UiLocale): string => (locale === 'en' ? 'en-GB' : 'vi-VN');
 
-export const normalizeWholeVnd = (amountVnd: number): number => {
+/** Shown for an amount that is not a number, so a broken amount never looks like a price or like nothing to pay. */
+export const NO_AMOUNT = '—';
+
+/** Whole VND, or null for an amount that is not a finite number. */
+export const normalizeWholeVnd = (amountVnd: number): number | null => {
   if (!Number.isFinite(amountVnd)) {
-    return 0;
+    return null;
   }
   const roundedVnd = Math.round(amountVnd);
   return roundedVnd === 0 ? 0 : roundedVnd;
 };
 
-export const formatVnd = (amountVnd: number, locale: UiLocale = 'vi'): string =>
-  new Intl.NumberFormat(toIntlLocale(locale), {
+export const formatVnd = (amountVnd: number, locale: UiLocale = 'vi'): string => {
+  const wholeVnd = normalizeWholeVnd(amountVnd);
+  if (wholeVnd === null) {
+    return NO_AMOUNT;
+  }
+  return new Intl.NumberFormat(toIntlLocale(locale), {
     style: 'currency',
     currency: 'VND',
     maximumFractionDigits: 0,
-  }).format(normalizeWholeVnd(amountVnd));
+  }).format(wholeVnd);
+};
 
 export const splitVnd = (formatted: string): ISplitVnd => {
   const trimmed = formatted.trim();
@@ -50,6 +59,9 @@ export const splitVnd = (formatted: string): ISplitVnd => {
 
 export const formatCompactVnd = (amountVnd: number, locale: UiLocale = 'vi'): string => {
   const normalizedVnd = normalizeWholeVnd(amountVnd);
+  if (normalizedVnd === null) {
+    return NO_AMOUNT;
+  }
   const intlLocale = toIntlLocale(locale);
   const formatWithUnit = (value: number, unit: string): string =>
     `${value.toLocaleString(intlLocale, { maximumFractionDigits: 1 })} ${unit}`;
@@ -68,7 +80,7 @@ export const formatCompactVnd = (amountVnd: number, locale: UiLocale = 'vi'): st
 
 export const formatCompactCount = (count: number, locale: UiLocale = 'vi'): string => {
   if (!Number.isFinite(count)) {
-    return '0';
+    return NO_AMOUNT;
   }
   const normalizedCount = Math.trunc(count);
   if (Math.abs(normalizedCount) < 1000) {

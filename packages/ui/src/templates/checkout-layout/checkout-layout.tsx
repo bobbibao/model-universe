@@ -25,7 +25,7 @@ export const CheckoutLayout = ({
   banner,
   children,
   summary,
-  summaryAriaLabel = 'Order summary',
+  summaryAriaLabel = 'Tóm tắt đơn hàng',
   mobileSummaryBar,
   footer,
   contentClassName,

@@ -7,7 +7,7 @@ import { cn } from '../../lib/cn';
 
 const DEFAULT_MIN = 1;
 const DEFAULT_STEP = 1;
-const DEFAULT_QUANTITY_LABEL = 'Quantity';
+const DEFAULT_QUANTITY_LABEL = 'Số lượng';
 
 const normalizeWholeInt = (value: number, fallback: number): number =>
   Number.isFinite(value) ? Math.trunc(value) : fallback;
@@ -53,7 +53,8 @@ export const QuantityStepper = ({
   const normalizedMax =
     max !== undefined && Number.isFinite(max) ? Math.max(normalizedMin, Math.trunc(max)) : undefined;
   const normalizedStep = Math.max(1, normalizeWholeInt(step, DEFAULT_STEP));
-  const currentValue = clampQuantity(Number.isFinite(value) ? value : normalizedMin, normalizedMin, normalizedMax);
+  // A quantity outside the limits is shown as it is (a cart line may hold more than what is left); only changes are bound.
+  const currentValue = normalizeWholeInt(value, normalizedMin);
 
   const [draftText, setDraftText] = useState(String(currentValue));
   const [isEditing, setIsEditing] = useState(false);

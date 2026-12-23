@@ -40,7 +40,7 @@ const resolveItemKey = (item: IBreadcrumbItem, index: number): string => {
 
 export const Breadcrumb = ({
   items,
-  ariaLabel = 'Breadcrumb',
+  ariaLabel = 'Đường dẫn trang',
   renderLink,
   separator,
   className,

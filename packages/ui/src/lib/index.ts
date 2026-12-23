@@ -13,6 +13,7 @@ export {
   formatCompactCount,
   formatCompactVnd,
   formatVnd,
+  NO_AMOUNT,
   normalizeWholeVnd,
   parseVndInput,
   splitVnd,

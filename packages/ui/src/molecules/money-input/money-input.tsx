@@ -11,13 +11,13 @@ const DEFAULT_CURRENCY_SYMBOL = '₫';
 const formatWholeVndDigits = (amountVnd: number, locale: UiLocale): string =>
   new Intl.NumberFormat(locale === 'en' ? 'en-GB' : 'vi-VN', {
     maximumFractionDigits: 0,
-  }).format(normalizeWholeVnd(amountVnd));
+  }).format(amountVnd);
 
-const clampWholeVnd = (amountVnd: number, minVnd: number, maxVnd?: number): number => {
-  const wholeVnd = normalizeWholeVnd(amountVnd);
-  const atLeastMin = Math.max(minVnd, wholeVnd);
-  return maxVnd !== undefined ? Math.min(maxVnd, atLeastMin) : atLeastMin;
-};
+const wholeVndOr = (amountVnd: number | undefined, fallbackVnd: number): number =>
+  (amountVnd !== undefined ? normalizeWholeVnd(amountVnd) : null) ?? fallbackVnd;
+
+const clampVnd = (wholeVnd: number, minVnd: number, maxVnd: number): number =>
+  Math.min(maxVnd, Math.max(minVnd, wholeVnd));
 
 export interface IMoneyInputProps {
   readonly valueVnd: number | null;
@@ -60,26 +60,21 @@ export const MoneyInput = ({
   ref,
   onBlur,
 }: IMoneyInputProps): JSX.Element => {
-  const normalizedMinVnd = Math.max(0, normalizeWholeVnd(minVnd));
-  const normalizedMaxVnd =
-    maxVnd !== undefined && Number.isFinite(maxVnd) ? Math.max(normalizedMinVnd, normalizeWholeVnd(maxVnd)) : undefined;
+  const lowestVnd = Math.max(0, wholeVndOr(minVnd, 0));
+  const highestVnd = Math.max(lowestVnd, wholeVndOr(maxVnd, Number.MAX_SAFE_INTEGER));
 
-  const displayValue = valueVnd === null ? '' : formatWholeVndDigits(valueVnd, locale);
+  // An amount that is not a number leaves the field empty: 0 would be an amount nobody entered.
+  const wholeValueVnd = valueVnd === null ? null : normalizeWholeVnd(valueVnd);
+  const displayValue = wholeValueVnd === null ? '' : formatWholeVndDigits(wholeValueVnd, locale);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
     const parsedVnd = parseVndInput(event.target.value);
-    if (parsedVnd === null) {
-      onValueVndChange(null);
-      return;
-    }
-    const wholeVnd = normalizeWholeVnd(parsedVnd);
-    const boundedVnd = normalizedMaxVnd !== undefined ? Math.min(normalizedMaxVnd, wholeVnd) : wholeVnd;
-    onValueVndChange(boundedVnd);
+    onValueVndChange(parsedVnd === null ? null : Math.min(highestVnd, parsedVnd));
   };
 
   const handleBlur = (event: FocusEvent<HTMLInputElement>): void => {
-    if (valueVnd !== null) {
-      const clampedVnd = clampWholeVnd(valueVnd, normalizedMinVnd, normalizedMaxVnd);
+    if (wholeValueVnd !== null) {
+      const clampedVnd = clampVnd(wholeValueVnd, lowestVnd, highestVnd);
       if (clampedVnd !== valueVnd) {
         onValueVndChange(clampedVnd);
       }
@@ -112,22 +107,23 @@ export const MoneyInput = ({
       {hasQuickAmounts ? (
         <div className="flex flex-wrap gap-2">
           {quickAmountsVnd.map((rawAmountVnd) => {
-            const normalizedAmountVnd = normalizeWholeVnd(rawAmountVnd);
-            const isOutOfRange =
-              normalizedAmountVnd < normalizedMinVnd ||
-              (normalizedMaxVnd !== undefined && normalizedAmountVnd > normalizedMaxVnd);
-            const isSelected = valueVnd !== null && normalizeWholeVnd(valueVnd) === normalizedAmountVnd;
+            const amountVnd = normalizeWholeVnd(rawAmountVnd);
+            if (amountVnd === null) {
+              return null;
+            }
+            const isOutOfRange = amountVnd < lowestVnd || amountVnd > highestVnd;
+            const isSelected = wholeValueVnd === amountVnd;
 
             return (
               <Button
-                key={normalizedAmountVnd}
+                key={amountVnd}
                 type="button"
                 variant="secondary"
                 size="sm"
                 disabled={isDisabled || isOutOfRange}
                 aria-pressed={isSelected}
                 onClick={() => {
-                  onValueVndChange(clampWholeVnd(normalizedAmountVnd, normalizedMinVnd, normalizedMaxVnd));
+                  onValueVndChange(amountVnd);
                 }}
                 className={cn(
                   'rounded-full px-3.5 text-xs tabular-nums',
@@ -135,7 +131,7 @@ export const MoneyInput = ({
                     'border-brand bg-brand-soft text-brand-deep hover:bg-brand-soft dark:border-brand-glow dark:bg-brand/20 dark:text-brand-glow',
                 )}
               >
-                {formatWholeVndDigits(normalizedAmountVnd, locale)} {currencySymbol}
+                {formatWholeVndDigits(amountVnd, locale)} {currencySymbol}
               </Button>
             );
           })}

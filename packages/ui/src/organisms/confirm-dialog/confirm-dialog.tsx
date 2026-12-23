@@ -5,9 +5,9 @@ import { isValidElement, type JSX, type MouseEvent, type ReactNode, useEffect, u
 import { Button } from '../../atoms/button';
 import { cn } from '../../lib/cn';
 
-const DEFAULT_CONFIRM_LABEL = 'Confirm';
-const DEFAULT_CANCEL_LABEL = 'Cancel';
-const DEFAULT_PROCESSING_LABEL = 'Processing...';
+const DEFAULT_CONFIRM_LABEL = 'Xác nhận';
+const DEFAULT_CANCEL_LABEL = 'Hủy';
+const DEFAULT_PROCESSING_LABEL = 'Đang xử lý…';
 
 export type ConfirmDialogTone = 'brand' | 'danger';
 

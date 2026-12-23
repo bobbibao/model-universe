@@ -68,7 +68,7 @@ export const FormPage = ({
   banner,
   children,
   aside,
-  asideAriaLabel = 'Form guidance',
+  asideAriaLabel = 'Hướng dẫn điền',
   footerActions,
   statusText,
   onSubmit,

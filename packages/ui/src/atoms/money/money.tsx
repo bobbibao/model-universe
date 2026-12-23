@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ComponentPropsWithRef } from 'react';
 import { cn } from '../../lib/cn';
-import { formatCompactVnd, formatVnd, normalizeWholeVnd, splitVnd, type UiLocale } from '../../lib/format-vnd';
+import { formatCompactVnd, formatVnd, splitVnd, type UiLocale } from '../../lib/format-vnd';
 
 export const moneyVariants = cva('inline-flex items-baseline whitespace-nowrap tabular-nums', {
   variants: {
@@ -51,9 +51,9 @@ export const Money = ({
   className,
   ...rest
 }: IMoneyProps) => {
-  const normalizedVnd = normalizeWholeVnd(amountVnd);
-  const formattedBase = isCompact ? formatCompactVnd(normalizedVnd, locale) : formatVnd(normalizedVnd, locale);
-  const formatted = shouldShowSign && normalizedVnd > 0 ? `+${formattedBase}` : formattedBase;
+  const formattedBase = isCompact ? formatCompactVnd(amountVnd, locale) : formatVnd(amountVnd, locale);
+  const isPositive = Number.isFinite(amountVnd) && Math.round(amountVnd) > 0;
+  const formatted = shouldShowSign && isPositive ? `+${formattedBase}` : formattedBase;
   const splitParts = isSplitCurrency ? splitVnd(formatted) : null;
   const hasSplitCurrency = splitParts !== null && splitParts.currency.length > 0;
 

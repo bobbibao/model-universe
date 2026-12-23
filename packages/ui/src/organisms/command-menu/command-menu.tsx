@@ -137,15 +137,14 @@ export const CommandMenu = ({
   const listboxId = useId();
   const optionPrefix = useId();
 
-  const resolvedTriggerLabel = triggerLabel ?? labels?.triggerLabel ?? 'Search pages';
+  const resolvedTriggerLabel = triggerLabel ?? labels?.triggerLabel ?? 'Tìm trang';
   const resolvedShortcutLabel = shortcutLabel ?? labels?.shortcutLabel ?? '⌘ / Ctrl K';
   const resolvedDialogTitle = labels?.dialogTitle ?? resolvedTriggerLabel;
-  const resolvedDialogDescription =
-    labels?.dialogDescription ?? 'Type to filter destinations and press Enter to navigate.';
-  const resolvedPlaceholder = labels?.searchPlaceholder ?? 'Jump to a page or action...';
+  const resolvedDialogDescription = labels?.dialogDescription ?? 'Gõ để lọc trang rồi nhấn Enter để mở.';
+  const resolvedPlaceholder = labels?.searchPlaceholder ?? 'Mở trang hoặc thao tác…';
   const resolvedInputLabel = labels?.searchInputLabel ?? resolvedDialogTitle;
-  const resolvedCloseLabel = labels?.closeLabel ?? 'Close command menu';
-  const resolvedEmptyMessage = labels?.emptyMessage ?? 'No matching pages found.';
+  const resolvedCloseLabel = labels?.closeLabel ?? 'Đóng bảng tìm trang';
+  const resolvedEmptyMessage = labels?.emptyMessage ?? 'Không tìm thấy trang phù hợp.';
 
   const setOpenState = useCallback(
     (isNextOpen: boolean): void => {
@@ -271,7 +270,7 @@ export const CommandMenu = ({
   const resultCountText =
     labels?.formatResultCount !== undefined
       ? labels.formatResultCount(flatItems.length)
-      : `${flatItems.length} results`;
+      : `${flatItems.length} kết quả`;
 
   return (
     <DialogPrimitive.Root open={isMenuOpen} onOpenChange={setOpenState}>

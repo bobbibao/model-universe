@@ -30,7 +30,7 @@ export const DetailPage = ({
   actions,
   children,
   aside,
-  asideAriaLabel = 'Details sidebar',
+  asideAriaLabel = 'Thông tin bên cạnh',
   footer,
   contentClassName,
   asideClassName,

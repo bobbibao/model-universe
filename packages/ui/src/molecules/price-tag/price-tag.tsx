@@ -36,6 +36,9 @@ export interface IPriceTagProps
   readonly labels?: Partial<IPriceTagLabels> | undefined;
 }
 
+const isLowerPrice = (offerVnd: number | null, listVnd: number | null): offerVnd is number =>
+  offerVnd !== null && listVnd !== null && offerVnd >= 0 && offerVnd < listVnd;
+
 export const PriceTag = ({
   priceVnd,
   salePriceVnd,
@@ -50,25 +53,22 @@ export const PriceTag = ({
   ...rest
 }: IPriceTagProps) => {
   const listPriceVnd = normalizeWholeVnd(priceVnd);
-  const normalizedSaleVnd = salePriceVnd !== undefined ? normalizeWholeVnd(salePriceVnd) : undefined;
-  const normalizedMemberVnd = memberPriceVnd !== undefined ? normalizeWholeVnd(memberPriceVnd) : undefined;
+  const saleVnd = salePriceVnd !== undefined ? normalizeWholeVnd(salePriceVnd) : null;
+  const memberVnd = memberPriceVnd !== undefined ? normalizeWholeVnd(memberPriceVnd) : null;
 
   // Sale price takes precedence over member price; UI never invents discount formulas.
-  const hasSalePrice = normalizedSaleVnd !== undefined && normalizedSaleVnd >= 0 && normalizedSaleVnd < listPriceVnd;
-  const hasMemberPrice =
-    !hasSalePrice &&
-    normalizedMemberVnd !== undefined &&
-    normalizedMemberVnd >= 0 &&
-    normalizedMemberVnd < listPriceVnd;
+  const hasSalePrice = isLowerPrice(saleVnd, listPriceVnd);
+  const hasMemberPrice = !hasSalePrice && isLowerPrice(memberVnd, listPriceVnd);
   const isDeal = hasSalePrice || hasMemberPrice;
-  const paidVnd = hasSalePrice ? normalizedSaleVnd : hasMemberPrice ? normalizedMemberVnd : listPriceVnd;
-  const savedVnd = isDeal ? Math.max(0, listPriceVnd - paidVnd) : 0;
+  // An amount that is not a number stays one here, so Money shows a dash for it.
+  const paidVnd = hasSalePrice ? saleVnd : hasMemberPrice ? memberVnd : priceVnd;
+  const savedVnd = isDeal && listPriceVnd !== null ? listPriceVnd - paidVnd : 0;
 
   const computedDiscountPercent =
     discountPercent !== undefined
       ? Math.round(discountPercent)
-      : isDeal && listPriceVnd > 0
-        ? Math.round(((listPriceVnd - paidVnd) / listPriceVnd) * 100)
+      : isDeal && listPriceVnd !== null && listPriceVnd > 0
+        ? Math.round((savedVnd / listPriceVnd) * 100)
         : 0;
   const hasDiscountBadge = shouldShowDiscountBadge && isDeal && computedDiscountPercent > 0;
 
@@ -127,7 +127,7 @@ export const PriceTag = ({
             </small>
           )}
           <Money
-            amountVnd={listPriceVnd}
+            amountVnd={priceVnd}
             locale={locale}
             isStrikethrough
             tone="muted"

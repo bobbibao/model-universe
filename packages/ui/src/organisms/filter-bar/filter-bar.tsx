@@ -22,11 +22,11 @@ export interface IFilterBarLabels {
 }
 
 const DEFAULT_FILTER_BAR_LABELS: IFilterBarLabels = {
-  regionLabel: 'Filters',
-  appliedFiltersLabel: 'Applied filters',
-  clearAllLabel: 'Clear all',
-  clearSearchLabel: 'Clear search',
-  removeFilterLabel: (label) => `Remove filter ${label}`,
+  regionLabel: 'Bộ lọc',
+  appliedFiltersLabel: 'Bộ lọc đang dùng',
+  clearAllLabel: 'Xóa tất cả',
+  clearSearchLabel: 'Xóa tìm kiếm',
+  removeFilterLabel: (label) => `Bỏ lọc ${label}`,
 };
 
 export interface IFilterBarProps extends Omit<ComponentPropsWithRef<'div'>, 'children'> {

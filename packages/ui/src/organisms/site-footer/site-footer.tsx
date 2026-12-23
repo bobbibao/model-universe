@@ -84,7 +84,7 @@ export const SiteFooter = ({
   bottomStartSlot,
   copyright,
   legalLinks,
-  legalNavLabel = 'Legal',
+  legalNavLabel = 'Pháp lý',
   renderLink,
   className,
 }: ISiteFooterProps): JSX.Element => {

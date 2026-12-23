@@ -100,6 +100,11 @@ export interface IOrderSummaryProps extends Omit<ComponentPropsWithRef<'section'
   readonly labels?: Partial<IOrderSummaryLabels> | undefined;
 }
 
+const isNothingToPay = (amountVnd: number): boolean => {
+  const wholeVnd = normalizeWholeVnd(amountVnd);
+  return wholeVnd !== null && wholeVnd <= 0;
+};
+
 export const OrderSummary = ({
   title,
   items,
@@ -150,13 +155,12 @@ export const OrderSummary = ({
   const hasVisitNote = typeof visitNote === 'string' && visitNote.trim().length > 0;
   const hasCarrierName = typeof carrierName === 'string' && carrierName.trim().length > 0;
   const hasMultipleParcels = isCourier && parcelCount !== undefined && parcelCount > 1;
-  const normalizedShippingFeeVnd = normalizeWholeVnd(shippingFeeVnd);
-  const hasShippingFee = normalizedShippingFeeVnd > 0;
+  // An amount that is not a number is neither free nor paid: it shows a dash.
+  const isFreeShipping = isNothingToPay(shippingFeeVnd);
   const hasGoodsSubtotal = goodsSubtotalVnd !== undefined;
   const visibleDiscountLines = (discountLines ?? []).filter((line) => normalizeWholeVnd(line.amountVnd) !== 0);
   const hasDiscountLines = visibleDiscountLines.length > 0;
-  const normalizedRemainingVnd = normalizeWholeVnd(remainingBalanceVnd);
-  const hasRemainingBalance = normalizedRemainingVnd > 0;
+  const isNothingDue = isNothingToPay(remainingBalanceVnd);
   const hasEarnedPoints = earnedPoints !== undefined && earnedPoints > 0;
   const hasFooterNote = footerNote !== undefined && footerNote !== null && footerNote !== false && footerNote !== '';
   const hasAction = action !== undefined && action !== null && action !== false;
@@ -230,12 +234,12 @@ export const OrderSummary = ({
               <small className="text-xs text-muted dark:text-bodydark2"> · {resolvedLabels.parcels(parcelCount)}</small>
             )}
           </span>
-          {hasShippingFee ? (
-            <Money amountVnd={normalizedShippingFeeVnd} locale={locale} size="sm" className="font-semibold" />
-          ) : (
+          {isFreeShipping ? (
             <strong className="shrink-0 text-xs font-semibold text-brand-deep dark:text-brand-glow">
               {resolvedLabels.freeShipping}
             </strong>
+          ) : (
+            <Money amountVnd={shippingFeeVnd} locale={locale} size="sm" className="font-semibold" />
           )}
         </div>
       </div>
@@ -258,7 +262,7 @@ export const OrderSummary = ({
             >
               <dt>{line.label}</dt>
               <dd>
-                <Money amountVnd={-Math.abs(normalizeWholeVnd(line.amountVnd))} locale={locale} tone="sale" size="sm" />
+                <Money amountVnd={-Math.abs(line.amountVnd)} locale={locale} tone="sale" size="sm" />
               </dd>
             </div>
           ))}
@@ -280,10 +284,10 @@ export const OrderSummary = ({
         <div className="flex items-baseline justify-between gap-3 text-sm text-ink-muted dark:text-bodydark1">
           <dt>{isCourier ? resolvedLabels.remainingCourier : resolvedLabels.remainingPickup}</dt>
           <dd>
-            {hasRemainingBalance ? (
-              <Money amountVnd={normalizedRemainingVnd} locale={locale} size="md" className="font-semibold" />
-            ) : (
+            {isNothingDue ? (
               <span className="font-semibold text-navy-900 dark:text-bodydark1">{resolvedLabels.nothingDue}</span>
+            ) : (
+              <Money amountVnd={remainingBalanceVnd} locale={locale} size="md" className="font-semibold" />
             )}
           </dd>
         </div>
