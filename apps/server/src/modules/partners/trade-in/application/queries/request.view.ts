@@ -1,7 +1,7 @@
 import type { IReceivingAccount } from '../ports/trade-in-options.interface.js';
 
 /** What a page needs to name a product. */
-export interface IProductSummary {
+interface IProductSummary {
   readonly id: number;
   readonly name: string;
   readonly sku: string;

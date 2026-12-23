@@ -58,7 +58,7 @@ export const assertPrincipal = (appraisalVnd: number, principalVnd: number): voi
 };
 
 /** C50: what the shop expects to lend on a unit it sells for S. 250,001 VND for 500,001 VND. */
-export const pawnAmountVnd = (sellingPriceVnd: number): number => Math.floor((sellingPriceVnd + 1) / 2);
+const pawnAmountVnd = (sellingPriceVnd: number): number => Math.floor((sellingPriceVnd + 1) / 2);
 
 /** What is owed after whole days without a payment. */
 export const owedAfterDaysVnd = (principalVnd: number, days: number): number => {
@@ -352,7 +352,7 @@ export const quoteExtension = (
   };
 };
 
-export type PawnManualReview = 'no_reference_price' | 'reference_not_approved';
+type PawnManualReview = 'no_reference_price' | 'reference_not_approved';
 
 /** What the shop expects to lend, for an admin to confirm. Stored with the request. */
 export interface IPawnEstimate {

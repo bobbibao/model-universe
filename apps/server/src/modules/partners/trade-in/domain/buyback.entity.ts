@@ -50,7 +50,7 @@ export interface ITradeItem {
   readonly listPriceVnd: number;
 }
 
-export interface IReturnTerms {
+interface IReturnTerms {
   readonly details: string;
   readonly accepted: boolean;
   readonly tracking: string | null;
@@ -142,7 +142,7 @@ const unavailable = (message: string) => new ConflictError(message, { reason: 'B
 /** The transfers of a request name it like this on the bank statement. */
 export const buybackCode = (id: number): string => `TM${id}`;
 
-export const firstTradeQuote = (item: ITradeItem): ITradeQuote => ({
+const firstTradeQuote = (item: ITradeItem): ITradeQuote => ({
   revision: 1,
   productId: item.id,
   itemPriceVnd: memberPriceVnd(item.listPriceVnd),

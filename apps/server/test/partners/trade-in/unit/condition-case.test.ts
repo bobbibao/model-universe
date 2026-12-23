@@ -57,8 +57,8 @@ const outcome = (work: () => number[]): number[] | 'refused' => {
 };
 
 describe('the conditions of a unit', () => {
-  it('are accepted, refused and brought into one form as today', () => {
-    fc.assert(
+  it('are accepted, refused and brought into one form as today', async () => {
+    await fc.assert(
       fc.property(
         randomTree,
         fc.array(fc.integer({ min: 1, max: 11 }), { maxLength: 5 }),

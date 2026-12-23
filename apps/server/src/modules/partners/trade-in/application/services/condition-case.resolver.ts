@@ -101,6 +101,6 @@ export class ConditionCaseResolver {
 
   private async findShopProduct(key: string, transaction?: ITransaction): Promise<ICatalogProduct | null> {
     const product = await this.catalog.findByCombination(key, transaction);
-    return product && product.partnerId === null && !product.needsReview ? product : null;
+    return product?.partnerId === null && !product.needsReview ? product : null;
   }
 }

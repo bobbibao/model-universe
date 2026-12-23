@@ -43,7 +43,7 @@ export const ISSUE_TYPES = [
   'missing_detail',
   'other',
 ] as const;
-export type IssueType = (typeof ISSUE_TYPES)[number];
+type IssueType = (typeof ISSUE_TYPES)[number];
 /** One issue for the whole model, however often it is reported. */
 const SINGLE_ISSUES: ReadonlySet<IssueType> = new Set<IssueType>(['missing_box', 'damaged_box', 'poor_assembly']);
 
@@ -54,7 +54,7 @@ export interface IIssue {
 }
 type Issues = readonly Pick<IIssue, 'type' | 'quantity'>[];
 
-export type BuybackManualReview =
+type BuybackManualReview =
   | 'no_reference_price'
   | 'reference_not_approved'
   | 'price_too_low'

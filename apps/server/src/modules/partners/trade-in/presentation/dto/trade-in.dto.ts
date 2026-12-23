@@ -42,7 +42,7 @@ export const issuesSchema = z
 
 const conditions = z.array(idSchema).max(100);
 /** How the customer describes a unit: like a product of the shop, or by its model and conditions. */
-export const unitShape = {
+const unitShape = {
   referenceProductId: idSchema.optional(),
   referenceCondition: z.enum(ITEM_TYPES).optional(),
   modelFamilyId: idSchema.optional(),
@@ -99,7 +99,7 @@ export type TakeIntoStockDto = z.output<typeof takeIntoStockSchema>;
 
 export const issueResponse = z.object({ type: z.enum(ISSUE_TYPES), quantity: z.int(), description: z.string() });
 
-export const assetResponse = z.object({
+const assetResponse = z.object({
   name: z.string(),
   modelCode: z.string(),
   version: z.string(),

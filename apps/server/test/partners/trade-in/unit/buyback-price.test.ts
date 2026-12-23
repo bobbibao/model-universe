@@ -38,8 +38,8 @@ describe('the price of a buyback', () => {
     expect(buybackPriceVnd(sellingPriceVnd)).toBe(expectedVnd);
   });
 
-  it('is the price of today for every amount, issue and rule a request was quoted with', () => {
-    fc.assert(
+  it('is the price of today for every amount, issue and rule a request was quoted with', async () => {
+    await fc.assert(
       fc.property(
         fc.option(priceVnd),
         issues,
@@ -81,8 +81,8 @@ describe('the price of a buyback', () => {
 });
 
 describe('an inspection', () => {
-  it('compares what was found with what was declared, as today', () => {
-    fc.assert(
+  it('compares what was found with what was declared, as today', async () => {
+    await fc.assert(
       fc.property(issues, issues, fc.constantFrom(0, 50_000), (declared, inspected, deductionVnd) => {
         expect(compareInspection(declared, inspected, deductionVnd)).toEqual(
           buybackRules.compareInspection(declared, inspected, deductionVnd),
@@ -102,8 +102,8 @@ describe('an inspection', () => {
 });
 
 describe('the prices of a new product', () => {
-  it('follow from its selling price as today', () => {
-    fc.assert(
+  it('follow from its selling price as today', async () => {
+    await fc.assert(
       fc.property(priceVnd, (sellingPriceVnd) => {
         const {
           referenceMemberVnd,

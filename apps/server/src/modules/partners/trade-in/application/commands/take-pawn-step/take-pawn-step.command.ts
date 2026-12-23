@@ -8,7 +8,7 @@ interface IProvenStep {
   readonly evidenceIds: readonly number[];
 }
 
-export interface IPawnQuoteInput {
+interface IPawnQuoteInput {
   readonly appraisalVnd: number;
   readonly principalVnd: number;
   readonly termDays: number;

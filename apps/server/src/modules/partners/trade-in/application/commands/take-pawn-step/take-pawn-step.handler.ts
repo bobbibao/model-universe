@@ -4,6 +4,7 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { InvalidRequestError } from '#common/domain/errors.js';
+import { omit } from '#common/domain/omit.js';
 import { tradeInEvidenceAddedEvent } from '#events/trade-in.events.js';
 import { parsePawnPolicy } from '../../../domain/pawn-interest.policy.js';
 import type { IGovernanceRecord, Pawn } from '../../../domain/pawn.entity.js';
@@ -13,7 +14,7 @@ import { type IPawnRepository, PAWN_REPOSITORY } from '../../ports/pawn.reposito
 import { type IShopRecords, SHOP_RECORDS } from '../../ports/shop-records.interface.js';
 import { PawnChanger } from '../../services/pawn.changer.js';
 import type { IStepNote } from '../../services/request-change.interface.js';
-import { type IPawnQuoteInput, type PawnStep, TakePawnStepCommand } from './take-pawn-step.command.js';
+import { type PawnStep, TakePawnStepCommand } from './take-pawn-step.command.js';
 
 type StepOf<TAction extends PawnStep['action']> = Extract<PawnStep, { readonly action: TAction }>;
 type Details = IStepNote['details'];
@@ -113,12 +114,10 @@ export class TakePawnStepHandler implements ICommandHandler<TakePawnStepCommand>
   }
 
   /** The rules the owner approved last; the contract keeps them for ever. */
-  private async termsOf(input: IPawnQuoteInput, transaction: ITransaction): Promise<Parameters<Pawn['quote']>[0]> {
+  private async termsOf(step: StepOf<'quote'>, transaction: ITransaction): Promise<Parameters<Pawn['quote']>[0]> {
     const approved = await this.records.findPolicy('pawn', transaction);
     const policy = parsePawnPolicy(approved?.settings);
-    const { appraisalVnd, principalVnd, termDays, contractText, disposalAfterGrace } = input;
-    const terms = { appraisalVnd, principalVnd, termDays, contractText, disposalAfterGrace };
-    return { ...terms, policyVersion: approved?.version ?? 0, policy };
+    return { ...omit(step, 'action'), policyVersion: approved?.version ?? 0, policy };
   }
 
   /** Somebody else may own the unit, so nobody can buy it for now. */

@@ -57,7 +57,7 @@ export interface IDisposalStatement extends IDisposalSale {
   readonly payoutAccount: ISurplusAccount | null;
 }
 
-export type DisposalEntryKind = 'sale' | 'sale_revision' | 'repayment' | 'surplus';
+type DisposalEntryKind = 'sale' | 'sale_revision' | 'repayment' | 'surplus';
 
 /** One entry of the ledger of a disposal. */
 export interface IDisposalEntry {

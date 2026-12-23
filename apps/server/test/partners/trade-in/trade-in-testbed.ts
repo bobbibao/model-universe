@@ -28,7 +28,7 @@ export const owner = signedInAs({ userId: ADMIN_ID, role: 'ADMIN', scopes: ['fin
 export const staff = signedInAs({ userId: 8, role: 'STAFF', scopes: ['finance', 'compliance'] });
 export const customer = (userId: number) => signedInAs({ userId, role: 'USER' });
 
-export const MODEL_CODE = 'MG-MAU-01';
+const MODEL_CODE = 'MG-MAU-01';
 export const asset = {
   name: 'MG Strike Freedom mẫu',
   modelCode: MODEL_CODE,
@@ -57,7 +57,7 @@ export const PAWN_POLICY: IPawnPolicy = {
 };
 
 /** A contract from before the compound rule: simple interest of 0.03% a day. */
-export const OLD_PAWN_POLICY: IPawnPolicy = {
+const OLD_PAWN_POLICY: IPawnPolicy = {
   legalMode: 'approved',
   legalReference: 'QD-CU-01',
   legalApprovedBy: ADMIN_ID,

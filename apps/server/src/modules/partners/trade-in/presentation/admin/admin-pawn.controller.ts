@@ -3,6 +3,7 @@ import { type Command, CommandBus, QueryBus } from '@nestjs/cqrs';
 import { Idempotent } from '@nestjs/idempotency';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
+import { omit } from '#common/domain/omit.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { type Permission, permissionRefusal } from '#platform/auth/permissions.js';
@@ -59,8 +60,8 @@ const STEP_PERMISSIONS: Partial<Record<PawnActionDto['action'], Permission>> = {
 const toStep = (dto: PawnActionDto): PawnStep => {
   switch (dto.action) {
     case 'quote': {
-      const { action, appraisalVnd, principalVnd, termDays, disposalAfterGrace, details: contractText } = dto;
-      return { action, appraisalVnd, principalVnd, termDays, disposalAfterGrace, contractText };
+      const { details: contractText, ...terms } = omit(dto, 'expectedVersion');
+      return { ...terms, contractText };
     }
     case 'confirm_contract':
       return { action: dto.action, contractReference: dto.contractReference };

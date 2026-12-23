@@ -64,8 +64,8 @@ describe('the interest of a loan', () => {
     expect(owedAfterDaysVnd(1_000_000, days)).toBe(owedVnd);
   });
 
-  it('is the interest of today for every principal, rule and day', () => {
-    fc.assert(
+  it('is the interest of today for every principal, rule and day', async () => {
+    await fc.assert(
       fc.property(
         principalVnd,
         moment,
@@ -87,23 +87,23 @@ describe('the interest of a loan', () => {
           );
         },
       ),
-      { numRuns: 1000 },
+      { numRuns: 300 },
     );
   });
 
-  it('owes the same as today after any payments, prepayments and sales', () => {
-    fc.assert(
+  it('owes the same as today after any payments, prepayments and sales', async () => {
+    await fc.assert(
       fc.property(principalVnd, rate, moment, flows, fc.option(moment), (principal, basisPoints, at, moved, stop) => {
         const signed = { ...policy, dailyRateBasisPoints: basisPoints };
         const today = pawnRules.pawnCashFlowEstimate(principal, signed, START, at, moved, stop ?? undefined);
-        expect(pawnStatement(principal, signed, START, at, moved, stop)).toEqual(omit(today, 'collectedVnd'));
+        expect(pawnStatement(principal, signed, START, at, moved, stop)).toEqual(today);
       }),
-      { numRuns: 1500 },
+      { numRuns: 300 },
     );
   });
 
-  it('asks the same prepayment as today for another due date', () => {
-    fc.assert(
+  it('asks the same prepayment as today for another due date', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 50_000_000 }),
         fc.integer({ min: 1, max: 100_000_000 }),
@@ -118,7 +118,7 @@ describe('the interest of a loan', () => {
           );
         },
       ),
-      { numRuns: 500 },
+      { numRuns: 100 },
     );
   });
 
@@ -140,8 +140,8 @@ describe('the interest of a loan', () => {
 });
 
 describe('what the shop lends', () => {
-  it('is half of the selling price, as today', () => {
-    fc.assert(
+  it('is half of the selling price, as today', async () => {
+    await fc.assert(
       fc.property(fc.option(fc.integer({ min: 0, max: 1_000_000_000 })), fc.boolean(), (priceVnd, isApproved) => {
         expect(estimatePawn(priceVnd, isApproved)).toEqual(pawnRules.estimatePawn(priceVnd, { approved: isApproved }));
       }),

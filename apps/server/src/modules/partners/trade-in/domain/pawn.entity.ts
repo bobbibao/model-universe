@@ -234,13 +234,13 @@ export class Pawn {
     const { principalVnd, policy } = terms;
     if (isCompound(policy)) {
       const statement = pawnStatement(principalVnd, policy, disbursedAt, at, payments, paidAt ?? handbackAt);
-      const { days, interestVnd, capped, remainingVnd, principalOutstandingVnd, interestOutstandingVnd } = statement;
+      const { days, interestVnd, remainingVnd, principalOutstandingVnd, interestOutstandingVnd } = statement;
       const { availableCreditVnd, surplusCreditVnd, creditAppliedVnd } = statement;
       return {
         asOf: at,
         days,
         interestVnd,
-        capped,
+        capped: statement.capped,
         collectedVnd,
         remainingVnd,
         principalOutstandingVnd,
@@ -304,9 +304,7 @@ export class Pawn {
 
   receiveAsset(custodyReference: string, inspection: string, now: Date): Details {
     this.assertUndisputed();
-    const { identityVerified, ownershipVerified } = this.current.governance;
-    if (!identityVerified || !ownershipVerified)
-      throw unavailable('Verify who the customer is and that the unit is theirs first.');
+    if (!this.hasVerifiedPapers) throw unavailable('Verify who the customer is and that the unit is theirs first.');
     this.assertIn(['contract_confirmed'], 'Confirm the signed agreement first.');
     this.change({ status: 'in_custody', custodyAt: now, custodyReference });
     return { inspection, custodyReference };
@@ -547,8 +545,8 @@ export class Pawn {
     readonly titleTransfer: IGovernanceRecord;
   } {
     const { terms, disbursedAt, disposedAt, governance } = this.current;
-    const { titleTransfer, disputed } = governance;
-    if (!this.isIn(['disposed']) || disputed || !titleTransfer || !terms || !disbursedAt || !disposedAt)
+    const { titleTransfer } = governance;
+    if (!this.isIn(['disposed']) || governance.disputed || !titleTransfer || !terms || !disbursedAt || !disposedAt)
       throw new ConflictError('Only a contract that was disposed of can be settled.', {
         reason: 'PAWN_DISPOSAL_REQUIRED',
       });
@@ -646,8 +644,7 @@ export class Pawn {
   /** The owner's approval of the policy, the papers of the customer, and no dispute. */
   private assertMayMoveMoney(): void {
     const { terms, governance } = this.current;
-    const { identityVerified, ownershipVerified, disputed } = governance;
-    if (!terms || !identityVerified || !ownershipVerified || disputed)
+    if (!terms || !this.hasVerifiedPapers || governance.disputed)
       throw unavailable('Verify the papers and resolve every dispute before money moves.');
     this.assertPolicyApproved(terms.policy);
   }
@@ -675,6 +672,11 @@ export class Pawn {
 
   private isIn(statuses: readonly PawnStatus[]): boolean {
     return statuses.includes(this.current.status);
+  }
+
+  private get hasVerifiedPapers(): boolean {
+    const { governance } = this.current;
+    return Boolean(governance.identityVerified && governance.ownershipVerified);
   }
 
   private isNoticeOver(now: Date): boolean {
