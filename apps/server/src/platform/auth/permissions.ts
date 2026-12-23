@@ -27,7 +27,7 @@ const STAFF_PERMISSIONS = [
 ] as const;
 
 /** Only for an admin. A module adds its own here. */
-type AdminPermission = 'payments:record' | 'refunds:manage';
+type AdminPermission = 'payments:record' | 'refunds:manage' | 'refunds:confirm';
 
 export type Permission = (typeof STAFF_PERMISSIONS)[number] | AdminPermission;
 
@@ -35,10 +35,18 @@ const STAFF_MAY: ReadonlySet<Permission> = new Set<Permission>(STAFF_PERMISSIONS
 /** An admin may do everything else, but these only with a scope the owner gave them. */
 const REQUIRED_SCOPES: Partial<Record<Permission, AdminScope>> = { 'refunds:manage': 'finance' };
 
+/** Nobody but the owner, whatever scopes an admin has. */
+const OWNER_ONLY: ReadonlySet<Permission> = new Set<Permission>(['refunds:confirm']);
+
 /** Why this person may not do it; `null` when they may. */
-export const permissionRefusal = ({ role, scopes = [] }: IActor, permission: Permission): ForbiddenError | null => {
+export const permissionRefusal = (
+  { role, isOwner = false, scopes = [] }: IActor,
+  permission: Permission,
+): ForbiddenError | null => {
   if (role !== 'ADMIN' && !(role === 'STAFF' && STAFF_MAY.has(permission)))
     return new ForbiddenError('You are not permitted to perform this action.');
+  if (OWNER_ONLY.has(permission) && !isOwner)
+    return new ForbiddenError('Only the owner of the shop may do this.', { reason: 'OWNER_REQUIRED' });
   const scope = REQUIRED_SCOPES[permission];
   if (scope && !scopes.includes(scope))
     return new ForbiddenError(`Requires ${scope} authorization.`, { reason: `${scope.toUpperCase()}_SCOPE_REQUIRED` });

@@ -9,7 +9,7 @@ const TABLES_BY_SCHEMA: Readonly<Record<string, string>> = {
     catalog_intake listing_qc_review`,
   categories: 'category',
   pricing: 'product_price_approval product_cost_profile product_discount',
-  inventory: 'stock_import stock_import_item supplier',
+  inventory: 'stock_import stock_import_item supplier stock_movement',
   checkout: 'checkout_session',
   orders: 'order order_item',
   payments: 'payment_link order_prepayment order_receipt order_refund payment_source',
@@ -69,6 +69,7 @@ const APPEND_ONLY: readonly (readonly [table: string, message: string])[] = [
   ['reservation_event', LEDGER],
   ['reservation_payment', LEDGER],
   ['return_event', LEDGER],
+  ['stock_movement', 'inventory.stock_movement is append-only'],
 ];
 
 /** One row per table: every number is this id, so each reference finds the row of the table it points at. */

@@ -1,5 +1,7 @@
 export interface IRefundOptions {
-  /** The switch of the owner: off, a person decides and sends every refund. */
+  /** The owner pays every refund in the bank app and confirms it; nothing here sends money. */
+  readonly isManual: boolean;
+  /** Only for the payOS way. Off, a person decides and sends every refund. */
   readonly isAutomatic: boolean;
 }
 

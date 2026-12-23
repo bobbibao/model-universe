@@ -67,7 +67,7 @@ export class SourceRefundPlanner {
     if (typeof account === 'string') return { isPossible: false, amountVnd, reason: account };
 
     const autoTodayVnd = await this.refunds.automaticVnd(shopDayStart(now), transaction);
-    const isAutomatic = this.options.isAutomatic && this.payouts.isEnabled && isWithinPolicy(amountVnd, autoTodayVnd);
+    const isAutomatic = this.options.isAutomatic && this.payouts.canSend && isWithinPolicy(amountVnd, autoTodayVnd);
     return {
       isPossible: true,
       amountVnd,
