@@ -1,7 +1,7 @@
 // The live shop keeps its own copy of these rules until cutover: a rule changed on one side only fails here.
 // Delete this file together with apps/web-ecommerce.
 import * as fc from 'fast-check';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import * as legacyAllocation from '../../../apps/web-ecommerce/src/shared/money-allocation.js';
 import * as legacyPayment from '../../../apps/web-ecommerce/src/shared/payment.js';
 import * as legacyLoyalty from '../../../apps/web-ecommerce/src/shared/loyalty-rules.js';
@@ -170,58 +170,63 @@ const toLegacyCheckout = (input: domain.ICheckoutInput): legacyPromotions.Checko
   };
 };
 
-it('gives a cart the same voucher, rank benefit and free shipping as the shop does today', async () => {
-  const seen = new Set<string>();
-  await fc.assert(
-    fc.property(checkoutInputs, (input) => {
-      const legacy = legacyPromotions.evaluateCheckout(toLegacyCheckout(input));
-      const benefits = domain.evaluateCheckout(input);
-      expect(benefits).toEqual({
-        evaluation: legacy.evaluation && {
-          refusal: null,
-          rankRefusal: legacy.evaluation.rankReason,
-          isRankApplied: legacy.evaluation.status === 'STACK_VALID',
-          listTotalVnd: legacy.evaluation.listTotalVnd,
-          voucherDiscountVnd: legacy.evaluation.primaryDiscountVnd,
-          rankDiscountVnd: legacy.evaluation.rankDiscountVnd,
-          earnedPoints: legacy.evaluation.earnedPoints,
-          standardProfitVnd: legacy.evaluation.standardProfitVnd,
-          plainProfitVnd: legacy.evaluation.plainProfitVnd,
-          stackProfitVnd: legacy.evaluation.stackProfitVnd,
-        },
-        voucherDiscountVnd: legacy.voucherDiscountVnd,
-        voucherRefusal: legacy.voucherRefusal,
-        rankDiscountVnd: legacy.rankDiscountVnd,
-        rankRefusal: legacy.rankRefusal,
-        shippingDiscountVnd: legacy.shippingDiscountVnd,
-        freeShippingRefusal: legacy.freeshipRefusal,
-      });
-      for (const [key, value] of Object.entries(benefits)) if (value) seen.add(key);
-      for (const refusal of [benefits.voucherRefusal, benefits.freeShippingRefusal]) if (refusal) seen.add(refusal);
-    }),
-    { numRuns: 20_000 },
-  );
-  // The generated carts reach every rule, not only the first refusal.
-  expect([...seen].sort()).toEqual([
-    'CART_TYPE',
-    'INSUFFICIENT_PROFIT_75',
-    'INSUFFICIENT_PROFIT_80',
-    'MINIMUM_ORDER',
-    'MIN_ABSOLUTE_PROFIT',
-    'MIN_MARGIN',
-    'MISSING_DATA',
-    'NO_SHIPPING_FEE',
-    'NO_STANDARD_PROFIT',
-    'SKU_INELIGIBLE',
-    'evaluation',
-    'freeShippingRefusal',
-    'rankDiscountVnd',
-    'rankRefusal',
-    'shippingDiscountVnd',
-    'voucherDiscountVnd',
-    'voucherRefusal',
-  ]);
-});
+// 20,000 carts take longer than the usual five seconds next to the other checks of `pnpm check`.
+it(
+  'gives a cart the same voucher, rank benefit and free shipping as the shop does today',
+  { timeout: 60_000 },
+  async () => {
+    const seen = new Set<string>();
+    await fc.assert(
+      fc.property(checkoutInputs, (input) => {
+        const legacy = legacyPromotions.evaluateCheckout(toLegacyCheckout(input));
+        const benefits = domain.evaluateCheckout(input);
+        expect(benefits).toEqual({
+          evaluation: legacy.evaluation && {
+            refusal: null,
+            rankRefusal: legacy.evaluation.rankReason,
+            isRankApplied: legacy.evaluation.status === 'STACK_VALID',
+            listTotalVnd: legacy.evaluation.listTotalVnd,
+            voucherDiscountVnd: legacy.evaluation.primaryDiscountVnd,
+            rankDiscountVnd: legacy.evaluation.rankDiscountVnd,
+            earnedPoints: legacy.evaluation.earnedPoints,
+            standardProfitVnd: legacy.evaluation.standardProfitVnd,
+            plainProfitVnd: legacy.evaluation.plainProfitVnd,
+            stackProfitVnd: legacy.evaluation.stackProfitVnd,
+          },
+          voucherDiscountVnd: legacy.voucherDiscountVnd,
+          voucherRefusal: legacy.voucherRefusal,
+          rankDiscountVnd: legacy.rankDiscountVnd,
+          rankRefusal: legacy.rankRefusal,
+          shippingDiscountVnd: legacy.shippingDiscountVnd,
+          freeShippingRefusal: legacy.freeshipRefusal,
+        });
+        for (const [key, value] of Object.entries(benefits)) if (value) seen.add(key);
+        for (const refusal of [benefits.voucherRefusal, benefits.freeShippingRefusal]) if (refusal) seen.add(refusal);
+      }),
+      { numRuns: 20_000 },
+    );
+    // The generated carts reach every rule, not only the first refusal.
+    expect([...seen].sort()).toEqual([
+      'CART_TYPE',
+      'INSUFFICIENT_PROFIT_75',
+      'INSUFFICIENT_PROFIT_80',
+      'MINIMUM_ORDER',
+      'MIN_ABSOLUTE_PROFIT',
+      'MIN_MARGIN',
+      'MISSING_DATA',
+      'NO_SHIPPING_FEE',
+      'NO_STANDARD_PROFIT',
+      'SKU_INELIGIBLE',
+      'evaluation',
+      'freeShippingRefusal',
+      'rankDiscountVnd',
+      'rankRefusal',
+      'shippingDiscountVnd',
+      'voucherDiscountVnd',
+      'voucherRefusal',
+    ]);
+  },
+);
 
 /** `couponDiscount` of today's CouponService for a code of the agent; the service itself needs the database. */
 const legacyCampaignDiscount = (percent: number, lines: readonly domain.ICampaignLine[]): number | null => {
@@ -259,4 +264,42 @@ it('takes the same amount off for a code of the agent as the shop does today', a
     { numRuns: 5000 },
   );
   expect(Math.min(...Object.values(seen))).toBeGreaterThan(100);
+});
+
+it('recognises a saved address like the shop does today', async () => {
+  // Not a plain import: what this file imports does not compile with the rules of this package.
+  const legacyFulfillment = await vi.importActual<
+    Pick<typeof domain, 'savedAddressKey' | 'formatDeliveryAddress' | 'isTwoLevelAddress'>
+  >('../../../apps/web-ecommerce/src/shared/fulfillment.js');
+  const text = fc.constantFrom('', 'Bến Nghé', 'BẾN  NGHÉ.', 'bến nghé', 'Quận 1', '12, Lê Lợi', '12 lê lợi');
+  const phone = fc.constantFrom('0901234567', '+84 901 234 567', '84901234567', '0901.234.567', '8490123456');
+  const code = fc.constantFrom('760', '26734', 'P29', 'P29C0120', 'p29c1');
+  const delivery = fc.record({
+    provinceCode: code,
+    provinceName: text,
+    districtCode: code,
+    districtName: text,
+    communeCode: code,
+    communeName: text,
+    street: text,
+    latitude: fc.constant(null),
+    longitude: fc.constant(null),
+  });
+  const recipient = fc.record({
+    recipientName: text,
+    phone,
+    address: text,
+    ward: fc.option(text),
+    district: fc.option(text),
+    city: text,
+  });
+  await fc.assert(
+    fc.property(recipient, delivery, fc.boolean(), (person, address, isText) => {
+      const place = isText ? null : address;
+      expect(domain.savedAddressKey(person, place)).toBe(legacyFulfillment.savedAddressKey(person, place));
+      expect(domain.formatDeliveryAddress(address)).toBe(legacyFulfillment.formatDeliveryAddress(address));
+      expect(domain.isTwoLevelAddress(address)).toBe(legacyFulfillment.isTwoLevelAddress(address));
+    }),
+    { numRuns: 2000 },
+  );
 });

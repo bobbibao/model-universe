@@ -164,6 +164,7 @@ export class SequelizeOrderReader implements IOrderReader {
 
   private matches(search: string): WhereOptions {
     const orderNumber = Number(search.replace(/^#/, ''));
+    const phone = search.replace(/[\s.-]/g, '');
     const email = this.sequelize.escape(containsPattern(search));
     return {
       [Op.or]: [
@@ -171,7 +172,7 @@ export class SequelizeOrderReader implements IOrderReader {
           ? [{ id: orderNumber }]
           : []),
         foldedContains(['recipient_name'], search),
-        { phone: { [Op.iLike]: containsPattern(search.replace(/[\s.-]/g, '')) } },
+        ...(phone ? [{ phone: { [Op.iLike]: containsPattern(phone) } }] : []),
         // The address of the account, which belongs to identity.
         { userId: { [Op.in]: literal(`(SELECT id FROM identity."user" WHERE email ILIKE ${email})`) } },
       ],

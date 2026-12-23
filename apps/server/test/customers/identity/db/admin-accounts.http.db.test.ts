@@ -1,5 +1,6 @@
 import { QueryTypes } from 'sequelize';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { IdentityFacade } from '#modules/customers/identity/index.js';
 import type { AccountRole } from '#modules/customers/identity/domain/account.entity.js';
 import { OrderPurchaseSource } from '#modules/sales/orders/application/services/order.purchase-source.js';
 import { FakePurchaseSource } from '#test/fakes/fake-purchase-source.js';
@@ -322,4 +323,19 @@ describe('two admins at the same moment', () => {
       expect(await stored(id)).toMatchObject({ role: 'STAFF', commerce_scopes: [], session_version: 1 });
     }
   });
+});
+
+it('tells other modules the names of people', async () => {
+  const named = await testbed.addUser({ email: 'named@names.example' });
+  const nameless = await testbed.addUser({ email: 'nameless@names.example' });
+  await testbed.updateUser(named.id, `first_name = 'An', last_name = 'Nguyễn'`);
+  await testbed.updateUser(nameless.id, `first_name = '', last_name = ''`);
+  const facade = testbed.app.get(IdentityFacade);
+  expect(await facade.namesOf([named.id, nameless.id, named.id, 999_999])).toEqual(
+    new Map([
+      [named.id, 'An Nguyễn'],
+      [nameless.id, 'nameless@names.example'],
+    ]),
+  );
+  expect(await facade.namesOf([])).toEqual(new Map());
 });

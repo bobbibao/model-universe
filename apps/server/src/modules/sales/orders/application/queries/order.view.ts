@@ -64,6 +64,20 @@ export const toAdminOrderView = ({ order, details }: IReadOrder): IAdminOrderVie
   };
 };
 
+const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
+  typeof value === 'object' && value !== null;
+
+const MEETING_FACTS = ['status', 'requested', 'changeRequest', 'confirmedAddress', 'confirmedAt', 'handoverAt'];
+
+/** The appointment and when it changed. Who of the staff did it, and their notes, stay in the shop. */
+const customerMeeting = (meeting: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> => {
+  const history: unknown[] = Array.isArray(meeting.history) ? meeting.history : [];
+  return {
+    ...Object.fromEntries(Object.entries(meeting).filter(([name]) => MEETING_FACTS.includes(name))),
+    history: history.filter(isRecord).map(({ at, action }) => ({ at, action })),
+  };
+};
+
 /** What its customer sees: no staff, and not what a benefit earns the shop. */
 export const toCustomerOrderView = (read: IReadOrder): IOrderView => {
   const view = without(toAdminOrderView(read), 'confirmedByUserId', 'createdByUserId', 'shippingQuote');
@@ -71,6 +85,7 @@ export const toCustomerOrderView = (read: IReadOrder): IOrderView => {
   return {
     ...view,
     benefitSnapshot: benefitSnapshot && without(benefitSnapshot, 'internal', 'profitVnd', 'minimumProfitVnd'),
+    meeting: view.meeting && customerMeeting(view.meeting),
     // Nothing is handed over any more.
     handoverCode: view.status === 'CANCELLED' ? null : view.handoverCode,
     cancelRequest: cancelRequest && without(cancelRequest, 'decidedByUserId'),

@@ -53,7 +53,8 @@ export const expectedOfNewServer = (recorded: IStep): IStep => {
   const { request, status, response } = recorded;
   if (CALLED_BY_OTHERS.test(request.replace(/^\w+ \w+ /, '')) && status < 400) return recorded;
   const intended = INTENDED_DIFFERENCES.find(
-    (difference) => difference.request.test(request) && difference.today === status,
+    ({ request: asked, today, appliesTo }) =>
+      asked.test(request) && today === status && (appliesTo === undefined || appliesTo(response)),
   );
   const owed = intended?.newServer ?? status;
   if (owed >= 400) {

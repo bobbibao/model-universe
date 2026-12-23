@@ -145,6 +145,7 @@ describe('the orders of the shop', () => {
     expect(await search(`q=%23${ids.shipped}`)).toEqual([ids.shipped]);
     expect(await search('sort=totalVnd&direction=asc')).toEqual(Object.values(ids));
     await get('admin/orders?sort=phone', staff, 400);
+    expect(await search('q=-')).toEqual([]);
   });
 
   it('show the customer and what is still to pay', async () => {

@@ -123,6 +123,30 @@ describe('intended differences', () => {
     expect(compare(read, 200, { items: [] })).toEqual([]);
   });
 
+  describe('in the price of a used unit', () => {
+    const unit = { itemTypeKey: 'preowned', modelFamilyId: null, productId: 7, salePriceVnd: 900_000 };
+    const withPrice = (salePriceVnd: number | null, changed: object = {}) => ({ ...unit, ...changed, salePriceVnd });
+
+    it.each([
+      ['customer POST /api/buyback/estimate', 200, (price: object) => ({ conditionCase: price })],
+      ['customer POST /api/product-condition-tree/match', 200, (price: object) => price],
+      ['customer POST /api/buyback', 201, (price: object) => ({ data: { conditionCase: price } })],
+      ['customer POST /api/pawn', 201, (price: object) => ({ data: { conditionCase: price } })],
+    ])('are meant without a model: %s', (request, status, answer) => {
+      const recorded = step(request, status, answer(unit));
+      expect(compare(recorded, status, answer(withPrice(600_000)))).toEqual([]);
+      expect(compare(recorded, 409, { error: 'Refused.', code: 'conflict' })).not.toEqual([]);
+    });
+
+    it.each([
+      ['a new unit', { itemTypeKey: 'new' }],
+      ['a unit of a known model', { modelFamilyId: 3 }],
+    ])('are findings for %s', (_unit, changed) => {
+      const recorded = step('customer POST /api/buyback/estimate', 200, { conditionCase: { ...unit, ...changed } });
+      expect(compare(recorded, 200, { conditionCase: withPrice(600_000, changed) })).toHaveLength(1);
+    });
+  });
+
   it('let employees change nothing there', () => {
     const write = step('staff POST /api/admin/reservations/<id>/payment', 403, todaysError(403));
     expect(compare(write, 200, {})).not.toEqual([]);
