@@ -236,32 +236,30 @@ const sale = {
   netProceedsVnd: z.int(),
 };
 
-const statement = z
-  .object({
-    ...sale,
-    status: z.enum(['offered', 'accepted']),
-    rule: z.literal(DISPOSAL_RULE),
-    accrualAcknowledged: z.boolean().optional(),
-    previousProceedsVnd: z.int(),
-    costs: z.array(
-      z.object({
-        description: z.string(),
-        amountVnd: z.int(),
-        evidenceId: z.int(),
-        evidenceSha256: z.string(),
-      }),
-    ),
-    asOf: isoTime,
-    interestVnd: z.int(),
-    principalAppliedVnd: z.int(),
-    interestAppliedVnd: z.int(),
-    remainingVnd: z.int(),
-    surplusVnd: z.int(),
-    agreementText: z.string(),
-    signatureEvidenceIds: z.array(z.int()),
-    payoutAccount: z.object({ bankName: z.string(), accountNumber: z.string(), holderName: z.string() }).nullable(),
-  })
-  .meta({ id: 'PawnDisposalStatement' });
+const statement = z.object({
+  ...sale,
+  status: z.enum(['offered', 'accepted']),
+  rule: z.literal(DISPOSAL_RULE),
+  accrualAcknowledged: z.boolean().optional(),
+  previousProceedsVnd: z.int(),
+  costs: z.array(
+    z.object({
+      description: z.string(),
+      amountVnd: z.int(),
+      evidenceId: z.int(),
+      evidenceSha256: z.string(),
+    }),
+  ),
+  asOf: isoTime,
+  interestVnd: z.int(),
+  principalAppliedVnd: z.int(),
+  interestAppliedVnd: z.int(),
+  remainingVnd: z.int(),
+  surplusVnd: z.int(),
+  agreementText: z.string(),
+  signatureEvidenceIds: z.array(z.int()),
+  payoutAccount: z.object({ bankName: z.string(), accountNumber: z.string(), holderName: z.string() }).nullable(),
+});
 
 const extensionRequest = z.object({
   id: z.string().optional(),
