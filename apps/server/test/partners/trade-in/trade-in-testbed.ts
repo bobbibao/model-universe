@@ -11,6 +11,8 @@ import { combinationKey, type ItemType } from '#modules/partners/trade-in/domain
 import { DAY_MS, type IPawnPolicy } from '#modules/partners/trade-in/domain/pawn-interest.policy.js';
 import type { IPawnProps } from '#modules/partners/trade-in/domain/pawn.entity.js';
 import { ConfirmRefundCommand } from '#modules/sales/refunds/application/commands/confirm-refund/confirm-refund.command.js';
+import { TRANSFER_PHOTO_STORE } from '#modules/sales/refunds/application/ports/transfer-photo.store.interface.js';
+import { FakeTransferPhotoStore } from '#test/fakes/fake-transfer-photo.store.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { startApi } from '#test/support/test-apps.js';
 
@@ -23,7 +25,7 @@ export const admin = signedInAs({ userId: ADMIN_ID, role: 'ADMIN' });
 export const finance = signedInAs({ userId: FINANCE_ID, role: 'ADMIN', scopes: ['finance'] });
 export const compliance = signedInAs({ userId: COMPLIANCE_ID, role: 'ADMIN', scopes: ['compliance'] });
 /** A second person for refunds; also one person with every scope. */
-export const owner = signedInAs({ userId: ADMIN_ID, role: 'ADMIN', scopes: ['finance', 'compliance'] });
+export const owner = signedInAs({ userId: ADMIN_ID, role: 'ADMIN', isOwner: true, scopes: ['finance', 'compliance'] });
 /** Staff never handle units or money of customers, whatever scopes they have. */
 export const staff = signedInAs({ userId: 8, role: 'STAFF', scopes: ['finance', 'compliance'] });
 export const customer = (userId: number) => signedInAs({ userId, role: 'USER' });
@@ -93,7 +95,10 @@ export interface ISaleInput {
 
 /** The api on a real database, with three admins, a model, its conditions and helpers for the steps of a request. */
 export const createTradeInTestbed = async () => {
-  const app = await startApi();
+  const transferPhotos = new FakeTransferPhotoStore();
+  const app = await startApi({
+    override: (builder) => builder.overrideProvider(TRANSFER_PHOTO_STORE).useValue(transferPhotos),
+  });
   const sequelize = app.get(Sequelize);
   const run = (sql: string, replacements: Record<string, unknown> = {}) => sequelize.query(sql, { replacements });
   const select = <T extends object>(sql: string, replacements: Record<string, unknown> = {}) =>
@@ -462,6 +467,13 @@ export const createTradeInTestbed = async () => {
     await app.get(CommandBus).execute(new ConfirmRefundCommand(refundId, payout, 'bank_signature'));
   };
 
+  /** The owner paid the refund by hand, as the shop does by default. */
+  const payRefundByHand = (refundId: number, actor = owner) =>
+    post(`admin/refunds/${refundId}/confirmation`, actor, {
+      externalReference: newReference(),
+      photoIds: [transferPhotos.upload(ADMIN_ID)],
+    });
+
   /** The events in the outbox since the last call: only what was committed, the oldest first. */
   const takeEvents = async (): Promise<object[]> => {
     const rows = await select<{ topic: string; payload: object }>(
@@ -508,6 +520,7 @@ export const createTradeInTestbed = async () => {
     addSale,
     addOrderRefund,
     payRefund,
+    payRefundByHand,
     takeEvents,
   };
 };

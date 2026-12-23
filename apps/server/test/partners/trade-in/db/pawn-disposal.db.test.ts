@@ -104,8 +104,11 @@ it('a surplus goes to the customer, to the account they signed for and after a s
     `SELECT id FROM refunds.money_operation WHERE purpose = 'pawn_disposal_surplus' AND entity_id = :id`,
     { id: pawn.id },
   );
-  await bed.payRefund(refund!.id, 335_300);
-  expect((await bed.pawnOf(pawn.id)).disposal).toMatchObject({ surplusPaidVnd: 335_300, surplusVnd: 0 });
+  expect((await bed.payRefundByHand(refund!.id, finance)).status).toBe(403);
+  expect((await bed.payRefundByHand(refund!.id)).status).toBe(200);
+  const paid = await bed.pawnOf(pawn.id);
+  expect(paid.disposal).toMatchObject({ surplusPaidVnd: 335_300, surplusVnd: 0 });
+  expect(paid.events.at(-1)).toMatchObject({ details: { amountVnd: 335_300, verifiedBy: 'owner' } });
 });
 
 it('what the sale did not cover is repaid in parts, and never more than is owed', async () => {

@@ -58,7 +58,7 @@ export class PawnCreditRefundSource implements IRefundSource {
       },
       transaction,
     );
-    const details = { operationId: refundId, reference: externalReference, amountVnd };
+    const details = { operationId: refundId, reference: externalReference, amountVnd, verifiedBy };
     const event = { requestId: pawnContractId, actorUserId, action: 'credit_refund_confirmed', details };
     await this.pawns.addEvent(event, transaction);
   }
@@ -95,7 +95,7 @@ export class DisposalSurplusRefundSource implements IRefundSource {
   }
 
   async recordRefund(pawnContractId: number, refund: IPaidRefund, transaction: ITransaction): Promise<void> {
-    const { refundId, amountVnd, externalReference, actorUserId, reason } = refund;
+    const { refundId, amountVnd, externalReference, actorUserId, reason, verifiedBy } = refund;
     await this.pawns.addDisposalEntry(
       {
         pawnContractId,
@@ -110,7 +110,7 @@ export class DisposalSurplusRefundSource implements IRefundSource {
       },
       transaction,
     );
-    const details = { operationId: refundId, reference: externalReference, amountVnd };
+    const details = { operationId: refundId, reference: externalReference, amountVnd, verifiedBy };
     const event = { requestId: pawnContractId, actorUserId, action: 'surplus_provider_confirmed', details };
     await this.pawns.addEvent(event, transaction);
   }
