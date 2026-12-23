@@ -1,14 +1,8 @@
 import { Command } from '@nestjs/cqrs';
-import type { IAccount } from '../../../domain/account.js';
-
-export interface ISignedIn {
-  readonly account: IAccount;
-  readonly sessionToken: string;
-  readonly expiresAt: Date;
-}
+import type { IOpenedSession } from '../../services/session.opener.js';
 
 /** Someone enters email and password in the shop. */
-export class SignInCommand extends Command<ISignedIn> {
+export class SignInCommand extends Command<IOpenedSession> {
   constructor(
     readonly email: string,
     readonly password: string,

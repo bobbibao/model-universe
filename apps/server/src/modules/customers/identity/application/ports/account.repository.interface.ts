@@ -1,3 +1,4 @@
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { IAccount } from '../../domain/account.js';
 
 export interface ICredentials {
@@ -7,9 +8,22 @@ export interface ICredentials {
   readonly sessionVersion: number;
 }
 
+export interface INewAccount extends Pick<
+  IAccount,
+  'email' | 'firstName' | 'lastName' | 'gender' | 'phone' | 'address'
+> {
+  readonly passwordHash: string;
+}
+
 export interface IAccountRepository {
   /** `email` is lower-case. */
   findCredentials(email: string): Promise<ICredentials | null>;
+  findCredentialsById(id: number): Promise<ICredentials | null>;
+  /** A new customer; `null` when the email address has an account. */
+  add(account: INewAccount, transaction: ITransaction): Promise<IAccount | null>;
+  changePassword(id: number, passwordHash: string): Promise<void>;
+  /** Also ends every session of the account; `false` when it is locked or gone. */
+  resetPassword(email: string, passwordHash: string, transaction: ITransaction): Promise<boolean>;
 }
 
 export const ACCOUNT_REPOSITORY = Symbol('ACCOUNT_REPOSITORY');

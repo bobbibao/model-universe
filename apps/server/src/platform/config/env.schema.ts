@@ -26,6 +26,13 @@ export const envSchema = z
     SHOP_PUBLIC_URL: z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, '')),
     /** The owner: the admin account with every scope, who gives scopes to the other admins. */
     ADMIN_EMAIL: optionalSecret.transform((email) => email?.toLowerCase()),
+    /** The mail server; without one no email is sent. */
+    SMTP_HOST: optionalSecret,
+    SMTP_PORT: port.default(587),
+    SMTP_USER: optionalSecret,
+    SMTP_PASS: optionalSecret,
+    SMTP_FROM: optionalSecret,
+    SMTP_REPLY_TO: optionalSecret,
     PAYOS_CLIENT_ID: optionalSecret,
     PAYOS_API_KEY: optionalSecret,
     PAYOS_CHECKSUM_KEY: optionalSecret,

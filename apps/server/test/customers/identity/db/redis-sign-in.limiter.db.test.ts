@@ -3,19 +3,20 @@ import { Redis } from 'ioredis';
 import { afterEach, expect, inject, it } from 'vitest';
 import { RedisSignInLimiter } from '#modules/customers/identity/infrastructure/redis/redis-sign-in.limiter.js';
 import type { Env } from '#platform/config/env.schema.js';
+import { RateLimiterFactory } from '#platform/http/rate-limiter.factory.js';
 
 const attempt = { email: 'khach@example.com', sourceIp: '192.0.2.1' };
 
-let limiters: RedisSignInLimiter[] = [];
+let factories: RateLimiterFactory[] = [];
 const createLimiter = async (redisUrl: string) => {
-  const limiter = new RedisSignInLimiter(new ConfigService<Env, true>({ REDIS_URL: redisUrl }));
-  limiters.push(limiter);
-  await limiter.onModuleInit();
-  return limiter;
+  const factory = new RateLimiterFactory(new ConfigService<Env, true>({ REDIS_URL: redisUrl }));
+  factories.push(factory);
+  await factory.onModuleInit();
+  return new RedisSignInLimiter(factory);
 };
 afterEach(() => {
-  for (const limiter of limiters) limiter.onModuleDestroy();
-  limiters = [];
+  for (const factory of factories) factory.onModuleDestroy();
+  factories = [];
 });
 
 it('counts for every process together and keeps no email address in Redis', async () => {
