@@ -50,4 +50,16 @@ export class SequelizeAccountDirectory implements IAccountDirectory {
   count(filter: IAccountFilter): Promise<number> {
     return UserModel.count({ where: toWhere(filter) });
   }
+
+  async namesOf(userIds: readonly number[]): Promise<ReadonlyMap<number, string>> {
+    const ids = [...new Set(userIds)];
+    if (!ids.length) return new Map();
+    const rows = await UserModel.findAll({
+      attributes: ['id', 'email', 'firstName', 'lastName'],
+      where: { id: { [Op.in]: ids } },
+    });
+    return new Map(
+      rows.map(({ id, email, firstName, lastName }) => [id as number, `${firstName} ${lastName}`.trim() || email]),
+    );
+  }
 }

@@ -1,5 +1,6 @@
 import type { ModuleMetadata } from '@nestjs/common';
 import { IdentityModule } from './modules/customers/identity/index.js';
+import { ProfileModule } from './modules/customers/profile/index.js';
 import { CategoriesModule } from './modules/catalog/categories/index.js';
 import { InventoryModule } from './modules/catalog/inventory/index.js';
 import { MediaModule } from './modules/catalog/media/index.js';
@@ -13,6 +14,7 @@ import { RefundsModule } from './modules/sales/refunds/index.js';
 /** The business modules, the same in the api and the worker process. */
 export const FEATURE_MODULES: NonNullable<ModuleMetadata['imports']> = [
   IdentityModule,
+  ProfileModule,
   CategoriesModule,
   ProductsModule,
   InventoryModule,
