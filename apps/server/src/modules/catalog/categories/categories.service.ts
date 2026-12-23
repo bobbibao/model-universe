@@ -24,7 +24,7 @@ export class CategoriesService {
     this.productCounter = productCounter;
   }
 
-  /** The categories of the shop, each with the number of products a customer finds in it. */
+  /** The categories of the shop, each with the number of its products that are not archived or set aside. */
   async listPublic(): Promise<PublicCategoryDto[]> {
     const [rows, counts] = await Promise.all([
       CategoryModel.findAll({

@@ -28,23 +28,24 @@ const addCategory = async (name: string): Promise<{ id: number; slug: string }> 
 };
 
 describe('lists', () => {
-  it('counts for customers what they can find, and for staff every product', async () => {
+  it('counts for customers what is neither archived nor set aside, and for staff every product', async () => {
     const kits = await addCategory('Gunpla');
     const empty = await addCategory('Bases');
     await addProduct(sequelize, { category_id: kits.id });
     await addProduct(sequelize, { category_id: kits.id, stock: 0 });
     await addProduct(sequelize, { category_id: kits.id, is_archived: true });
     await addProduct(sequelize, { category_id: kits.id, listing_status: 'review' });
+    await addProduct(sequelize, { category_id: kits.id, inventory_status: 'quarantine' });
     await addProduct(sequelize);
 
     const shown = await http().get('/api/v1/categories').expect(200);
     expect(shown.body).toEqual([
       { id: empty.id, name: 'Bases', slug: 'bases', productCount: 0 },
-      { id: kits.id, name: 'Gunpla', slug: 'gunpla', productCount: 2 },
+      { id: kits.id, name: 'Gunpla', slug: 'gunpla', productCount: 3 },
     ]);
     const all = await http().get(ADMIN_URL).set(staff).expect(200);
     expect(all.body).toMatchObject([
-      { id: kits.id, productCount: 4, createdAt: expect.any(String) as string },
+      { id: kits.id, productCount: 5, createdAt: expect.any(String) as string },
       { id: empty.id, productCount: 0 },
     ]);
   });

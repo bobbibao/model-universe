@@ -3,13 +3,8 @@ import { col, fn, type WhereOptions } from 'sequelize';
 import { CategoriesService, type IProductCounter } from '../../../categories/index.js';
 import { ProductModel } from './product.model.js';
 
-/** `isSellable` as a condition of a query. */
-const IS_VISIBLE: WhereOptions = {
-  catalogCanonicalId: null,
-  isArchived: false,
-  inventoryStatus: 'available',
-  listingStatus: 'published',
-};
+/** What today's shop counts for customers: drafts and merged duplicates too, unlike `isSellable`. */
+const COUNTED_FOR_CUSTOMERS: WhereOptions = { isArchived: false, inventoryStatus: 'available' };
 
 /** Counts products for the lists of `categories`. */
 @Injectable()
@@ -23,7 +18,7 @@ export class SequelizeProductCounter implements IProductCounter, OnModuleInit {
   async countByCategory({ isOnlyVisible }: { readonly isOnlyVisible: boolean }): Promise<ReadonlyMap<number, number>> {
     const rows = await ProductModel.findAll({
       attributes: ['categoryId', [fn('count', col('id')), 'products']],
-      where: isOnlyVisible ? IS_VISIBLE : {},
+      where: isOnlyVisible ? COUNTED_FOR_CUSTOMERS : {},
       group: ['categoryId'],
     });
     return new Map(

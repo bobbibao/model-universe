@@ -11,7 +11,7 @@ export class CategoriesController {
 
   @Get()
   @Public()
-  @ApiOperation({ summary: 'The categories by name, with the number of products a customer finds in each' })
+  @ApiOperation({ summary: 'The categories by name, with the number of products in each' })
   @ApiOkResponse({ standardSchema: publicCategoriesResponseSchema })
   list(): Promise<PublicCategoryDto[]> {
     return this.categories.listPublic();
