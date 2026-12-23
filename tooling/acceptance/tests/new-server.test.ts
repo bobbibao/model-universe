@@ -81,6 +81,17 @@ describe('answers of the new server', () => {
     expect(compare(unnamed, 409, answer)).toEqual([]);
   });
 
+  it('name the amounts of an order in VND, and tell its customer nothing about staff', () => {
+    const order = { recipientName: 'A', subtotal: 5, total: 7, upfrontDueVnd: 0, tax: 0, confirmedByUserId: 9 };
+    const items = [{ id: 1, orderId: 2, unitPrice: 5, modelSnapshot: null }];
+    const answer = { recipientName: 'A', subtotalVnd: 5, totalVnd: 7, upfrontDueVnd: 0 };
+    const newItems = [{ id: 1, unitPriceVnd: 5, modelSnapshot: null }];
+    const own = step('customer GET /api/orders/<id>', 200, { ...order, items });
+    expect(compare(own, 200, { ...answer, items: newItems })).toEqual([]);
+    const forStaff = step('staff GET /api/admin/orders/<id>', 200, { ...order, items });
+    expect(compare(forStaff, 200, { ...answer, items: newItems, confirmedByUserId: 9 })).toEqual([]);
+  });
+
   it('keep the errors of the agent API word for word', () => {
     const error = { error: 'no approval grant', code: 'approval_required', reason: 'ask' };
     const recorded = step('guest POST /api/agent/v1/pricing/discounts', 403, error);
