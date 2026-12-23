@@ -20,14 +20,14 @@ export class CreditOrderPointsHandler implements ICommandHandler<CreditOrderPoin
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
   ) {}
 
-  execute({ orderId }: CreditOrderPointsCommand): Promise<void> {
+  execute({ orderId, catchUp }: CreditOrderPointsCommand): Promise<number | null> {
     return this.unitOfWork.run(async (transaction) => {
       const customerUserId = (await this.purchases.findPurchase(orderId, transaction))?.customerUserId;
-      if (customerUserId === undefined) return;
+      if (customerUserId === undefined) return null;
       await this.ledger.lockMember(customerUserId, transaction);
       // Read again: another refund of the order may have been counted while this one waited for the lock.
       const purchase = await this.purchases.findPurchase(orderId, transaction);
-      if (!purchase) return;
+      if (!purchase) return null;
       const policy = await this.purchases.findPointsPolicy(transaction);
       const rule = policy
         ? { returnControlDays: returnControlDays(policy.settings), policyVersion: policy.version }
@@ -38,8 +38,11 @@ export class CreditOrderPointsHandler implements ICommandHandler<CreditOrderPoin
         memberTier(await this.ledger.lifetimePoints(customerUserId, transaction)).name,
         rule,
         new Date(),
+        catchUp,
       );
-      if (entry) await this.recorder.record(entry, { source: 'order', entityId: orderId }, transaction);
+      if (!entry) return null;
+      await this.recorder.record(entry, { source: 'order', entityId: orderId }, transaction);
+      return entry.balanceDelta;
     });
   }
 }

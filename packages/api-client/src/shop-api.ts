@@ -296,6 +296,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/loyalty": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gifts to send, and orders whose points are still held */
+        get: operations["AdminLoyaltyController_queue_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/loyalty/adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Correct the points a member can spend */
+        post: operations["AdminLoyaltyController_adjust_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/loyalty/catch-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give points for purchases completed before the loyalty policy was approved */
+        post: operations["AdminLoyaltyController_catchUp_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/loyalty/gifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Offer a product of the shop for points */
+        post: operations["AdminLoyaltyController_addGift_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/loyalty/gifts/{redemptionId}/fulfill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record that a gift was handed over or sent */
+        post: operations["AdminLoyaltyController_fulfillGift_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/orders/confirm": {
         parameters: {
             query?: never;
@@ -1059,6 +1144,57 @@ export interface paths {
         get: operations["UploadController_read_v1"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/loyalty": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My points, tier, rewards and what I can get for points */
+        get: operations["MembershipController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/loyalty/gifts/{redemptionId}/delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Say where my gift should go */
+        post: operations["MembershipController_requestDelivery_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/loyalty/redeem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Exchange points for a voucher or a gift */
+        post: operations["MembershipController_redeem_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2159,6 +2295,285 @@ export interface operations {
                             /** Format: date-time */
                             updatedAt: string;
                         };
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminLoyaltyController_queue_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        customers: {
+                            [key: string]: {
+                                email: string;
+                                id: number;
+                                name: string;
+                                phone: string | null;
+                            };
+                        };
+                        gifts: {
+                            couponId: number | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            fulfilledAt: string | null;
+                            fulfilledByUserId: number | null;
+                            fulfillmentReference: string | null;
+                            giftProductId: number | null;
+                            id: number;
+                            pointsCost: number;
+                            requestKey: string;
+                            rewardKey: string;
+                            rewardSnapshot: {
+                                [key: string]: unknown;
+                            };
+                            shipping: {
+                                address: string;
+                                city: string;
+                                district: string | null;
+                                note: string | null;
+                                phone: string;
+                                recipientName: string;
+                                ward: string | null;
+                            } | null;
+                            /** @enum {string} */
+                            status: "issued" | "requested" | "fulfilled";
+                            userId: number;
+                        }[];
+                        holds: {
+                            orders: {
+                                /** Format: date-time */
+                                creditsAt: string;
+                                orderId: number;
+                                points: number;
+                                userId: number;
+                            }[];
+                            returnControlDays: number | null;
+                        };
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminLoyaltyController_adjust_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    pointsDelta: number;
+                    reason: string;
+                    requestKey: string;
+                    userId: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        actorUserId: number;
+                        balanceDelta: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        details: {
+                            [key: string]: unknown;
+                        };
+                        id: number;
+                        /** @enum {string} */
+                        kind: "earn" | "reverse" | "redeem" | "adjust" | "historical";
+                        lifetimeDelta: number;
+                        policyVersion: number;
+                        reason: string;
+                        sourceReference: string;
+                        usedDelta: number;
+                        userId: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminLoyaltyController_catchUp_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {boolean} */
+                    confirm: true;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        orders: number;
+                        points: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminLoyaltyController_addGift_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    pointsCost: number;
+                    productId: number;
+                    titleEn: string;
+                    titleVi: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        isActive: boolean;
+                        pointsCost: number;
+                        productId: number;
+                        titleEn: string;
+                        titleVi: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminLoyaltyController_fulfillGift_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                redemptionId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    fulfillmentReference: string;
+                    /** @enum {boolean} */
+                    handoverVerified: true;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        couponId: number | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        fulfilledAt: string | null;
+                        fulfilledByUserId: number | null;
+                        fulfillmentReference: string | null;
+                        giftProductId: number | null;
+                        id: number;
+                        pointsCost: number;
+                        requestKey: string;
+                        rewardKey: string;
+                        rewardSnapshot: {
+                            [key: string]: unknown;
+                        };
+                        shipping: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        } | null;
+                        /** @enum {string} */
+                        status: "issued" | "requested" | "fulfilled";
+                        userId: number;
                     };
                 };
             };
@@ -4987,6 +5402,276 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    MembershipController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        active: boolean;
+                        balances: {
+                            available: number;
+                            debt: number;
+                            lifetime: number;
+                            nextTier: {
+                                name: string;
+                                points: number;
+                            } | null;
+                            tier: {
+                                name: string;
+                                points: number;
+                            };
+                            used: number;
+                        };
+                        gifts: {
+                            available: boolean;
+                            id: number;
+                            isActive: boolean;
+                            pointsCost: number;
+                            productId: number;
+                            titleEn: string;
+                            titleVi: string;
+                        }[];
+                        history: {
+                            balanceDelta: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            details: {
+                                [key: string]: unknown;
+                            };
+                            id: number;
+                            /** @enum {string} */
+                            kind: "earn" | "reverse" | "redeem" | "adjust" | "historical";
+                            lifetimeDelta: number;
+                            policyVersion: number;
+                            reason: string;
+                            sourceReference: string;
+                            usedDelta: number;
+                            userId: number;
+                        }[];
+                        pending: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            creditsAt: string | null;
+                            orderId: number;
+                            /** @enum {string} */
+                            paymentStatus: "PENDING" | "PAID";
+                            points: number;
+                            /** @enum {string} */
+                            status: "PROCESSING" | "SHIPPED" | "DELIVERED" | "RETURN_CONTROL";
+                        }[];
+                        policyVersion: number | null;
+                        rewards: {
+                            amount: number;
+                            key: string;
+                            /** @enum {string} */
+                            kind: "fixed" | "percent";
+                            maxDiscountVnd: number;
+                            minOrderVnd: number;
+                            points: number;
+                        }[];
+                        tiers: {
+                            name: string;
+                            points: number;
+                        }[];
+                        wallet: {
+                            coupon: {
+                                code: string;
+                                discountPercent: number;
+                                /** Format: date-time */
+                                expirationDate: string;
+                                fixedAmountVnd: number;
+                                id: number;
+                                maxDiscountVnd: number | null;
+                                minOrderVnd: number;
+                                reservedOrderId: number | null;
+                                /** Format: date-time */
+                                usedAt: string | null;
+                            } | null;
+                            couponId: number | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            fulfilledAt: string | null;
+                            fulfillmentReference: string | null;
+                            giftProductId: number | null;
+                            id: number;
+                            pointsCost: number;
+                            requestKey: string;
+                            rewardKey: string;
+                            rewardSnapshot: {
+                                [key: string]: unknown;
+                            };
+                            shipping: {
+                                address: string;
+                                city: string;
+                                district: string | null;
+                                note: string | null;
+                                phone: string;
+                                recipientName: string;
+                                ward: string | null;
+                            } | null;
+                            /** @enum {string} */
+                            status: "issued" | "requested" | "fulfilled";
+                            userId: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    MembershipController_requestDelivery_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                redemptionId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    shipping: {
+                        address: string;
+                        city: string;
+                        district?: string | null;
+                        note?: string | null;
+                        phone: string;
+                        recipientName: string;
+                        ward?: string | null;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        couponId: number | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        fulfilledAt: string | null;
+                        fulfillmentReference: string | null;
+                        giftProductId: number | null;
+                        id: number;
+                        pointsCost: number;
+                        requestKey: string;
+                        rewardKey: string;
+                        rewardSnapshot: {
+                            [key: string]: unknown;
+                        };
+                        shipping: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        } | null;
+                        /** @enum {string} */
+                        status: "issued" | "requested" | "fulfilled";
+                        userId: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    MembershipController_redeem_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    requestKey: string;
+                    rewardKey: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        couponId: number | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        fulfilledAt: string | null;
+                        fulfillmentReference: string | null;
+                        giftProductId: number | null;
+                        id: number;
+                        pointsCost: number;
+                        requestKey: string;
+                        rewardKey: string;
+                        rewardSnapshot: {
+                            [key: string]: unknown;
+                        };
+                        shipping: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        } | null;
+                        /** @enum {string} */
+                        status: "issued" | "requested" | "fulfilled";
+                        userId: number;
+                    };
+                };
             };
             /** @description Any error. */
             default: {

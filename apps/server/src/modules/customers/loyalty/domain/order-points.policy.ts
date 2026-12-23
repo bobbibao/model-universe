@@ -30,6 +30,9 @@ export const returnControlDays = ({ returnControlDays: days }: Readonly<Record<s
 /** Orders delivered until this moment have passed their days of return control. */
 export const pointsCutoff = (days: number, now: Date): Date => new Date(now.getTime() - days * DAY_MS);
 
+/** When an order delivered then gets its points. */
+export const pointsDate = (deliveredAt: Date, days: number): Date => new Date(deliveredAt.getTime() + days * DAY_MS);
+
 export interface IPurchase {
   readonly orderId: number;
   readonly customerUserId: number;
@@ -49,6 +52,47 @@ export interface IPointsRule {
   readonly policyVersion: number;
 }
 
+/** An admin rewards an order from before the policy. */
+export interface ICatchUp {
+  readonly staffUserId: number;
+  readonly reason: string;
+}
+
+/** An order of a member that has no points yet. */
+export interface IUnrewardedPurchase {
+  readonly orderId: number;
+  readonly status: 'PROCESSING' | 'SHIPPED' | 'DELIVERED';
+  readonly paymentStatus: 'PENDING' | 'PAID';
+  readonly createdAt: Date;
+  readonly deliveredAt: Date;
+  /** Goods money after the discount. */
+  readonly paidVnd: number;
+}
+
+export interface IPendingPoints extends Pick<IUnrewardedPurchase, 'orderId' | 'paymentStatus' | 'createdAt'> {
+  readonly status: IUnrewardedPurchase['status'] | 'RETURN_CONTROL';
+  /** `null` until the order is completed. */
+  readonly creditsAt: Date | null;
+  readonly points: number;
+}
+
+/**
+ * What the member still waits for. A completed order past its days of return control does not wait: a return is open,
+ * or it is older than the first policy.
+ */
+export const pendingPoints = (
+  { orderId, status, paymentStatus, createdAt, deliveredAt, paidVnd }: IUnrewardedPurchase,
+  policy: { readonly settings: Readonly<Record<string, unknown>>; readonly firstApprovedAt: Date } | null,
+  now: Date,
+): IPendingPoints | null => {
+  const points = earnedPoints(paidVnd);
+  if (status !== 'DELIVERED' || paymentStatus !== 'PAID')
+    return { orderId, status, paymentStatus, createdAt, creditsAt: null, points };
+  if (!policy || deliveredAt < policy.firstApprovedAt) return null;
+  const creditsAt = pointsDate(deliveredAt, returnControlDays(policy.settings));
+  return creditsAt > now ? { orderId, status: 'RETURN_CONTROL', paymentStatus, createdAt, creditsAt, points } : null;
+};
+
 /**
  * What the ledger lacks for this order: one point per whole 40,000 VND of goods money the shop kept, first when the
  * days of return control have passed, then again after every refund. `null` when nothing changes.
@@ -59,6 +103,7 @@ export const orderPointsEntry = (
   tier: MemberTierName,
   rule: IPointsRule,
   now: Date,
+  catchUp: ICatchUp | null = null,
 ): INewLedgerEntry | null => {
   const { orderId, customerUserId, isCompleted, deliveredAt, isDisputed } = purchase;
   if (!isCompleted) return null;
@@ -76,7 +121,7 @@ export const orderPointsEntry = (
   if (first && points === 0) return null;
   return {
     userId: customerUserId,
-    actorUserId: customerUserId,
+    actorUserId: catchUp?.staffUserId ?? customerUserId,
     sourceReference: first ? `${source}:net:${eligibleVnd}` : source,
     kind: first ? 'reverse' : 'earn',
     balanceDelta: points,
@@ -85,12 +130,15 @@ export const orderPointsEntry = (
     policyVersion: rule.policyVersion,
     reason: first
       ? 'Verified cumulative merchandise refunds recalculated eligible points.'
-      : 'Tích điểm mua hàng thành công cho đơn đã hoàn tất.',
+      : catchUp
+        ? 'Paid delivered purchase completed before the loyalty policy was approved (admin catch-up).'
+        : 'Tích điểm mua hàng thành công cho đơn đã hoàn tất.',
     details: {
       orderId,
       eligibleVnd,
       tier: legacyTier ?? tier,
       ruleVersion: legacyTier === null ? VOUCHER_RULE_VERSION : 'marketplace_v1',
+      ...(catchUp && !first ? { catchUp: catchUp.reason } : {}),
     },
   };
 };

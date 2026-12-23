@@ -1,7 +1,24 @@
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { SequelizeModule } from '@nestjs/sequelize';
+import { InventoryModule } from '../../catalog/inventory/index.js';
 import { PricingModule } from '../../catalog/pricing/index.js';
+import { ProductsModule } from '../../catalog/products/index.js';
+import { IdentityModule } from '../identity/index.js';
+import { AddGiftHandler } from './application/commands/add-gift/add-gift.handler.js';
+import { AdjustPointsHandler } from './application/commands/adjust-points/adjust-points.handler.js';
+import { CatchUpPointsHandler } from './application/commands/catch-up-points/catch-up-points.handler.js';
+import { FulfillGiftHandler } from './application/commands/fulfill-gift/fulfill-gift.handler.js';
+import { RedeemRewardHandler } from './application/commands/redeem-reward/redeem-reward.handler.js';
+import { RequestGiftDeliveryHandler } from './application/commands/request-gift-delivery/request-gift-delivery.handler.js';
+import { GetLoyaltyQueueHandler } from './application/queries/get-loyalty-queue/get-loyalty-queue.handler.js';
+import { GetMembershipHandler } from './application/queries/get-membership/get-membership.handler.js';
+import { REWARD_REPOSITORY } from './application/ports/reward.repository.interface.js';
+import { LoyaltyGiftModel } from './infrastructure/persistence/loyalty-gift.model.js';
+import { LoyaltyRedemptionModel } from './infrastructure/persistence/loyalty-redemption.model.js';
+import { SequelizeRewardRepository } from './infrastructure/persistence/sequelize-reward.repository.js';
+import { AdminLoyaltyController } from './presentation/admin/admin-loyalty.controller.js';
+import { MembershipController } from './presentation/customer/membership.controller.js';
 import { CreditMaturedOrdersHandler } from './application/commands/credit-matured-orders/credit-matured-orders.handler.js';
 import { CreditOrderPointsHandler } from './application/commands/credit-order-points/credit-order-points.handler.js';
 import { RewardProfileHandler } from './application/commands/reward-profile/reward-profile.handler.js';
@@ -29,10 +46,21 @@ import { LoyaltyFacade } from './loyalty.facade.js';
 @Module({
   imports: [
     CqrsModule,
+    IdentityModule,
+    InventoryModule,
     PricingModule,
-    SequelizeModule.forFeature([CouponModel, VoucherClaimModel, LoyaltyLedgerModel]),
+    ProductsModule,
+    SequelizeModule.forFeature([
+      CouponModel,
+      VoucherClaimModel,
+      LoyaltyLedgerModel,
+      LoyaltyGiftModel,
+      LoyaltyRedemptionModel,
+    ]),
   ],
+  controllers: [MembershipController, AdminLoyaltyController],
   providers: [
+    { provide: REWARD_REPOSITORY, useClass: SequelizeRewardRepository },
     { provide: COUPON_REPOSITORY, useClass: SequelizeCouponRepository },
     { provide: POINT_LEDGER, useClass: SequelizePointLedger },
     { provide: SHOP_RECORDS, useClass: SequelizeShopRecords },
@@ -41,6 +69,14 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     PointRecorder,
     CreditOrderPointsHandler,
     CreditMaturedOrdersHandler,
+    AddGiftHandler,
+    AdjustPointsHandler,
+    CatchUpPointsHandler,
+    FulfillGiftHandler,
+    RedeemRewardHandler,
+    RequestGiftDeliveryHandler,
+    GetLoyaltyQueueHandler,
+    GetMembershipHandler,
     RewardReviewHandler,
     RewardProfileHandler,
     SettleOrderCouponsHandler,
