@@ -9,7 +9,7 @@ import {
   type ListingStatus,
 } from '#modules/partners/marketplace/domain/listing.entity.js';
 import { assertMayOffer, assertStillWithinLimits } from '#modules/partners/marketplace/domain/seller-limits.policy.js';
-import { listingSlug } from '#modules/partners/marketplace/infrastructure/persistence/listing-slug.js';
+import { productSlug } from '#common/domain/product-slug.js';
 // The live shop keeps its own copy of this rule until cutover: a change on one side only fails here.
 import { slugify } from '../../../../../web-ecommerce/src/shared/slug.js';
 
@@ -135,11 +135,11 @@ it('keeps an offer within what an admin reviewed', () => {
 });
 
 it('gives a product page the address the shop gives it today', async () => {
-  expect(listingSlug('  Đồ chơi RG "Gundam" 1/144! ')).toBe('do-choi-rg-gundam-1-144');
-  expect(listingSlug('ガンダム')).toBe('mo-hinh');
+  expect(productSlug('  Đồ chơi RG "Gundam" 1/144! ')).toBe('do-choi-rg-gundam-1-144');
+  expect(productSlug('ガンダム')).toBe('mo-hinh');
   await fc.assert(
     fc.property(fc.oneof(fc.string({ unit: 'grapheme' }), fc.string({ minLength: 80, maxLength: 120 })), (name) => {
-      expect(listingSlug(name)).toBe(slugify(name) || 'mo-hinh');
+      expect(productSlug(name)).toBe(slugify(name) || 'mo-hinh');
     }),
   );
 });

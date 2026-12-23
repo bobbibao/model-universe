@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
 import { SequelizeModule } from '@nestjs/sequelize';
 import type { Env } from '#platform/config/env.schema.js';
+import { receivingAccount } from '#platform/config/receiving-account.js';
 import { OrdersModule } from '../../sales/orders/index.js';
 import { PaymentsModule } from '../../sales/payments/index.js';
 import { AcceptGuaranteeHandler } from './application/commands/accept-guarantee/accept-guarantee.handler.js';
@@ -102,15 +103,13 @@ import { PartnerController } from './presentation/customer/partner.controller.js
     {
       provide: MARKETPLACE_OPTIONS,
       inject: [ConfigService],
-      useFactory: (config: ConfigService<Env, true>): IMarketplaceOptions => {
-        const bankName = config.get('SHOP_BANK_NAME', { infer: true });
-        const accountNumber = config.get('SHOP_BANK_ACCOUNT', { infer: true });
-        const accountHolder = config.get('SHOP_BANK_HOLDER', { infer: true });
-        if (!bankName || !accountNumber || !accountHolder) return { receivingAccount: null };
-        // Development fills in a made-up account marked "demo"; nobody may be told to pay there.
-        const isMadeUp = /demo/i.test(`${bankName} ${accountHolder}`);
-        return { receivingAccount: isMadeUp ? null : { bankName, accountNumber, accountHolder } };
-      },
+      useFactory: (config: ConfigService<Env, true>): IMarketplaceOptions => ({
+        receivingAccount: receivingAccount({
+          SHOP_BANK_NAME: config.get('SHOP_BANK_NAME', { infer: true }),
+          SHOP_BANK_ACCOUNT: config.get('SHOP_BANK_ACCOUNT', { infer: true }),
+          SHOP_BANK_HOLDER: config.get('SHOP_BANK_HOLDER', { infer: true }),
+        }),
+      }),
     },
     ListingLocker,
     ListingRecorder,

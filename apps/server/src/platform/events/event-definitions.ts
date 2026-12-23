@@ -28,6 +28,15 @@ import {
   refundNeedsAttentionEvent,
   refundRequestedEvent,
 } from '#events/refunds.events.js';
+import {
+  buybackEvidenceRequestedEvent,
+  buybackOfferedEvent,
+  buybackReceivedEvent,
+  conditionCaseDecidedEvent,
+  pawnDueEvent,
+  tradeInEvidenceAddedEvent,
+  tradeInRequestedEvent,
+} from '#events/trade-in.events.js';
 
 const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
   orderConfirmedEvent,
@@ -50,6 +59,13 @@ const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
   listingWithdrawnEvent,
   guaranteeAcceptedEvent,
   guaranteeTransferRecordedEvent,
+  tradeInRequestedEvent,
+  tradeInEvidenceAddedEvent,
+  conditionCaseDecidedEvent,
+  buybackEvidenceRequestedEvent,
+  buybackOfferedEvent,
+  buybackReceivedEvent,
+  pawnDueEvent,
   profileCompletedEvent,
   pointsEarnedEvent,
   stockReceivedEvent,

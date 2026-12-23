@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { idSchema, vndSchema } from '#platform/http/request.schema.js';
+import { bankReferenceSchema, idSchema, vndSchema } from '#platform/http/request.schema.js';
 import { GUARANTEE_TRANSFER_KINDS } from '../../domain/guarantee.entity.js';
 import { isoTime, reasonSchema, versionSchema } from './partner.dto.js';
 
@@ -21,14 +21,7 @@ export const recordGuaranteeTransferSchema = z.object({
   guaranteeId: idSchema,
   kind: z.enum(GUARANTEE_TRANSFER_KINDS),
   amountVnd: vndSchema,
-  externalReference: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(
-      /^[A-Z0-9][A-Z0-9:/._-]{7,127}$/,
-      'Use the bank reference: 8 to 128 letters, digits, ":", "/", ".", "_" or "-".',
-    ),
+  externalReference: bankReferenceSchema,
   reason: reasonSchema,
   moneyVerified: z.literal(true),
   /** Needed for a refund: the money went to the account in the terms. */
