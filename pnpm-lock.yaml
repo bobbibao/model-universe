@@ -275,6 +275,9 @@ importers:
       cockatiel:
         specifier: ^4.0.0
         version: 4.0.0
+      decimal.js:
+        specifier: ^10.6.0
+        version: 10.6.0
       helmet:
         specifier: ^9.0.0
         version: 9.0.0
