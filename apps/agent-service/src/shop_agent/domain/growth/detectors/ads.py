@@ -1,5 +1,5 @@
 """Paid-ads detectors: `campaign_scaling` (a campaign earning well with room to spend more) and `bidding_upgrade`
-(enough purchases to optimise for them, docs/GROWTH_AGENT.md section 6)."""
+(enough purchases to optimise for them, docs/AGENT.md section 6)."""
 
 from __future__ import annotations
 

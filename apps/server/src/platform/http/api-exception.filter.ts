@@ -1,7 +1,7 @@
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import type { Response } from 'express';
 import { z } from 'zod';
-import { DomainError, type ErrorCode } from '../../common/domain/domain.error.js';
+import { DomainError, type ErrorCode } from '#common/domain/domain.error.js';
 import { type ApiError, apiErrorSchema } from './api-error.schema.js';
 
 const DOMAIN_STATUS: Record<ErrorCode, HttpStatus> = {

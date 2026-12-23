@@ -20,7 +20,7 @@ from shop_agent.adapters.fake_shop import FakeShop
 from shop_agent.config import get_settings
 from shop_agent.domain.detectors import default_detectors
 from shop_agent.domain.models import Opportunity
-from shop_agent.graphs import improvement
+from shop_agent.graphs.merchant import improvement
 from shop_agent.testing.embeddings import HashingEmbedding
 from shop_agent.testing.grants import approval_test_secret, approve_option
 from shop_agent.testing.scripted import SCRIPTS_DIR_ENV

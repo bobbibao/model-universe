@@ -31,6 +31,17 @@ async def test_customer_response_and_other_identity_denials() -> None:
                 input={"request": {"message": "Research a model", "locale": "en", "readsAllowed": False}},
             )
             assert isinstance(reply, dict) and reply["decision"]["answer"]
+            pieces = [
+                part.data
+                async for part in customer.runs.stream(
+                    None,
+                    "customer_assistant",
+                    input={"request": {"message": "Research", "locale": "en", "readsAllowed": False, "stream": True}},
+                    stream_mode="custom",
+                )
+                if part.event == "custom"
+            ]
+            assert len(pieces) > 1 and "".join(p["delta"] for p in pieces) == reply["decision"]["answer"]
             thread = await customer.threads.create()
             assert (await customer.threads.get(thread["thread_id"]))["thread_id"] == thread["thread_id"]
             staff_thread = await owner.threads.create(metadata={"private": "staff-only"})
@@ -41,7 +52,15 @@ async def test_customer_response_and_other_identity_denials() -> None:
                 with pytest.raises(httpx.HTTPStatusError) as denied_delete:
                     await client.threads.delete(target["thread_id"])
                 assert denied_delete.value.response.status_code in {403, 404}
-            for graph in ["monitor", "assistant", "improvement", "marketing_copy", "collect"]:
+            for graph in [
+                "monitor",
+                "assistant",
+                "improvement",
+                "marketing_copy",
+                "collect",
+                "customer_memory",
+                "customer_reflexes",
+            ]:
                 with pytest.raises(httpx.HTTPStatusError) as denied_graph:
                     await customer.runs.wait(None, graph, input={})
                 assert denied_graph.value.response.status_code == 403

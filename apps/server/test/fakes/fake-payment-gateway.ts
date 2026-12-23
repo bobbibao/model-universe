@@ -1,4 +1,4 @@
-import { UnavailableError } from '../../src/common/domain/errors/unavailable.error.js';
+import { UnavailableError } from '#common/domain/errors.js';
 import type {
   CreateLinkOutcome,
   ICreateLinkRequest,
@@ -6,8 +6,8 @@ import type {
   IProviderLink,
   IProviderPayment,
   IProviderTransaction,
-} from '../../src/modules/sales/payments/application/ports/payment-gateway.interface.js';
-import { InvalidPaymentSignatureError } from '../../src/modules/sales/payments/domain/invalid-payment-signature.error.js';
+} from '#modules/sales/payments/application/ports/payment-gateway.interface.js';
+import { InvalidPaymentSignatureError } from '#modules/sales/payments/domain/invalid-payment-signature.error.js';
 
 export const providerTransaction = (reference: string, amountVnd: number): IProviderTransaction => ({
   reference,

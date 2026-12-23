@@ -1,4 +1,4 @@
-import type { ITransaction } from '../../../../../common/application/unit-of-work.interface.js';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { ReceiptKind } from '../../domain/ledger-entry.js';
 import type { IPayableSnapshot } from '../../domain/payable-snapshot.interface.js';
 import type { PayableType } from '../../domain/payable.js';
@@ -23,6 +23,11 @@ export interface IPayableSource {
   readonly type: PayableType;
   /** The current facts. With a transaction, the row stays locked until it ends. */
   find(id: number, transaction?: ITransaction): Promise<IPayableSnapshot | null>;
+  /**
+   * Records with a customer that were cancelled since then, received upfront money and keep no deduction. Nobody has to
+   * ask for these refunds. A type that is never cancelled after a payment has none.
+   */
+  listRefundable(cancelledSince: Date): Promise<number[]>;
   /**
    * Takes the money in the same transaction and answers with the order it belongs to (a checkout session becomes an
    * order here).

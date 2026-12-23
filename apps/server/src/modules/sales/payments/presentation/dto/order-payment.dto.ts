@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { EXTERNAL_REFERENCE_PATTERN } from '../../domain/external-reference.js';
 
 const POSTGRES_INTEGER_MAX = 2_147_483_647;
-const vnd = z.int().min(1).max(POSTGRES_INTEGER_MAX);
+export const vndSchema = z.int().min(1).max(POSTGRES_INTEGER_MAX);
 
 export const orderIdSchema = z.coerce.number().int().min(1).max(POSTGRES_INTEGER_MAX);
 
@@ -11,7 +11,7 @@ export type CreatePaymentLinkDto = z.output<typeof createPaymentLinkSchema>;
 
 /** Staff write down money they saw on the bank statement, never money the customer says they sent. */
 export const recordCollectionSchema = z.object({
-  amountVnd: vnd,
+  amountVnd: vndSchema,
   externalReference: z
     .string()
     .trim()

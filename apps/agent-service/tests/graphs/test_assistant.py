@@ -18,14 +18,14 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.store.memory import InMemoryStore
 from langgraph.types import Command
 
+from shop_agent.agents.merchant import copilot as copilot_agent
 from shop_agent.domain.capabilities import Capability
 from shop_agent.domain.pii import VN_PHONE
 from shop_agent.domain.policies.autonomy import AutonomyMode, AutonomySettings
-from shop_agent.graphs import assistant
 from shop_agent.testing.grants import approval_test_secret, approve
 from shop_agent.tools import deps as deps_module
 from shop_agent.tools.deps import ShopDeps
-from shop_agent.tools.writes import WRITE_TOOLS
+from shop_agent.tools.propose.writes import WRITE_TOOLS
 from tests.graphs.conftest import World
 
 DISCOUNT = {"skus": ["OLD1"], "percent": 20, "duration_days": 7}
@@ -68,7 +68,7 @@ def copilot(world: World, scripts: Any) -> Any:
     def make(script_key: str, steps: list[dict[str, Any]], **more: list[dict[str, Any]]) -> Copilot:
         scripts({script_key: steps, **{f"{script_key}/{agent}": s for agent, s in more.items()}})
         store = InMemoryStore()
-        return Copilot(world, assistant.build(checkpointer=InMemorySaver(), store=store), store, script_key)
+        return Copilot(world, copilot_agent.build(checkpointer=InMemorySaver(), store=store), store, script_key)
 
     return make
 
@@ -185,11 +185,11 @@ async def test_a_protective_tool_never_waits_for_a_person(copilot: Any) -> None:
 
 async def test_subagents_have_no_write_tool_and_there_is_no_general_purpose_one(world: World) -> None:
     writes = {t.name for t in WRITE_TOOLS}
-    specs = {spec["name"]: spec for spec in assistant.subagents()}
+    specs = {spec["name"]: spec for spec in copilot_agent.subagents()}
     assert set(specs) == {"analyst", "customer_voice", "copywriter"}
     for spec in specs.values():
         assert writes.isdisjoint(t.name for t in spec["tools"]), spec["name"]  # type: ignore[union-attr]
-    task = next(t for t in assistant.build().nodes["tools"].bound.tools_by_name.values() if t.name == "task")
+    task = next(t for t in copilot_agent.build().nodes["tools"].bound.tools_by_name.values() if t.name == "task")
     listed = re.findall(r"^- ([\w-]+): ", task.description, re.MULTILINE)  # "Available agent types ..."
     assert listed == ["analyst", "customer_voice", "copywriter"]  # no general-purpose agent with the write tools
 
@@ -197,7 +197,7 @@ async def test_subagents_have_no_write_tool_and_there_is_no_general_purpose_one(
 async def test_customer_voice_redacts_phone_numbers_and_emails() -> None:
     assert re.search(VN_PHONE, "gọi 0912 345 678 nhé") and re.search(VN_PHONE, "+84912345678")
     assert not re.search(VN_PHONE, "đơn 1234567890123")
-    customer_voice = next(spec for spec in assistant.subagents() if spec["name"] == "customer_voice")
+    customer_voice = next(spec for spec in copilot_agent.subagents() if spec["name"] == "customer_voice")
     redacting = {m.pii_type: m for m in customer_voice.get("middleware", []) if isinstance(m, PIIMiddleware)}
     assert set(redacting) == {"email", "vn_phone"}
     assert all(m.apply_to_tool_results and m.apply_to_output for m in redacting.values())
@@ -212,9 +212,9 @@ async def test_a_memory_write_interrupts_and_lands_in_the_store_once_approved(co
     result = await chat.ask("Ghi nhớ: không giảm giá quá 15%.")
     [action] = pending(result)["action_requests"]
     assert action["name"] == "write_file"
-    assert await chat.store.asearch(assistant.MEMORY_NAMESPACE) == []
+    assert await chat.store.asearch(copilot_agent.MEMORY_NAMESPACE) == []
     await chat.run(Command(resume={"decisions": [{"type": "approve"}]}))
-    [item] = await chat.store.asearch(assistant.MEMORY_NAMESPACE)
+    [item] = await chat.store.asearch(copilot_agent.MEMORY_NAMESPACE)
     assert "15%" in str(item.value)
 
 

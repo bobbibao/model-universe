@@ -1,4 +1,4 @@
-"""Where month-to-date revenue stands against the monthly target (docs/GROWTH_AGENT.md section 2, `revenue_gap`).
+"""Where month-to-date revenue stands against the monthly target (docs/AGENT.md section 2, `revenue_gap`).
 
 The expected revenue by today is the target spread over the month's days by weekday: each weekday weighs its average
 share of revenue over the last WEIGHT_WEEKS complete weeks (a Saturday usually sells more than a Tuesday). Without

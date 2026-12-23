@@ -3,8 +3,8 @@ import { writeFile } from 'node:fs/promises';
 import { NestFactory } from '@nestjs/core';
 import { stringify } from 'yaml';
 import { AppModule } from './app.module.js';
-import { createApiDocument } from './platform/http/api-document.js';
-import { configureHttpApp } from './platform/http/configure-http-app.js';
+import { createApiDocument } from '#platform/http/api-document.js';
+import { configureHttpApp } from '#platform/http/configure-http-app.js';
 
 const target = new URL('../../../../packages/contracts/openapi/shop-api.yaml', import.meta.url);
 

@@ -1,19 +1,9 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import {
-  EVENT_PUBLISHER,
-  type IEventPublisher,
-} from '../../../../../../common/application/events/event-publisher.interface.js';
-import {
-  type ITransaction,
-  type IUnitOfWork,
-  UNIT_OF_WORK,
-} from '../../../../../../common/application/unit-of-work.interface.js';
-import {
-  type PaymentProblemDetectedPayload,
-  paymentProblemDetectedEvent,
-} from '../../../../../../events/payments.events.js';
-import { DomainError } from '../../../../../../common/domain/domain.error.js';
+import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
+import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
+import { type PaymentProblemDetectedPayload, paymentProblemDetectedEvent } from '#events/payments.events.js';
+import { DomainError } from '#common/domain/domain.error.js';
 import { providerReference } from '../../../domain/external-reference.js';
 import type { PaymentLink } from '../../../domain/payment-link.js';
 import { nextPrepaymentKind, prepaymentRefusal, splitTransfer } from '../../../domain/receipt.policy.js';

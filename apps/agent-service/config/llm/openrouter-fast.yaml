@@ -10,9 +10,10 @@ roles:
       timeout: 60
       max_retries: 0
       max_tokens: 4096
+      stream_usage: true  # off by default for another base_url; a streamed call would be recorded as free
   writer: *fast
   judge: *fast
   worker: *fast
 embeddings: {provider: ollama, model: bge-m3, dims: 1024}
-prices_usd_per_mtok:
-  openai/gpt-4.1-mini: [0.40, 1.60]
+prices:
+  openai/gpt-4.1-mini: {usd_per_mtok: [0.40, 1.60, 0.10], source: "https://openrouter.ai/api/v1/models", checked: 2026-12-22}

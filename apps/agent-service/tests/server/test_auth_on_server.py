@@ -61,7 +61,15 @@ async def test_customer_stateless_response_and_thread_isolation(dev_server: str)
         assert denied_delete.value.response.status_code in {403, 404}
     retained = (await owner.threads.get(admin_thread["thread_id"]))["metadata"]
     assert retained is not None and retained["private"] == "staff-only"
-    for graph in ["monitor", "assistant", "improvement", "marketing_copy", "collect"]:
+    for graph in [
+        "monitor",
+        "assistant",
+        "improvement",
+        "marketing_copy",
+        "collect",
+        "customer_memory",
+        "customer_reflexes",
+    ]:
         with pytest.raises(httpx.HTTPStatusError) as denied_graph:
             await customer.runs.wait(None, graph, input={})
         assert denied_graph.value.response.status_code == 403

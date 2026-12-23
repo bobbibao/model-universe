@@ -3,6 +3,8 @@
 Tables: `kb_documents` (SOPs, policies, brand material) and `kb_catalog` (product names, descriptions, categories).
 `kb_meta` records which embedding model built them; opening the knowledge base with another model is refused,
 because vectors from different models cannot be compared (re-index with `shop-agent ingest --reindex`).
+
+A search ranks by meaning and by exact words, then merges both: vectors alone miss product names and model numbers.
 """
 
 from __future__ import annotations
@@ -11,16 +13,23 @@ import asyncio
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from typing import Any
 
 import psycopg
+from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
 from langchain_postgres import Column, PGEngine, PGVectorStore
+from langchain_postgres.v2.hybrid_search_config import HybridSearchConfig, reciprocal_rank_fusion
 from psycopg import sql
 
 DOCUMENTS = "kb_documents"
 CATALOG = "kb_catalog"
 TABLES = (DOCUMENTS, CATALOG)
 METADATA_COLUMNS = ("source", "sku", "category", "lang")
+
+# No stemming and no stop words: the texts mix Vietnamese, English and model numbers.
+WORDS = "pg_catalog.simple"
+CANDIDATES = 20  # from each ranking, before they are merged
 
 META_DDL = (
     "CREATE TABLE IF NOT EXISTS kb_meta "
@@ -38,6 +47,25 @@ def sqlalchemy_url(dsn: str) -> str:
         if dsn.startswith(prefix):
             return "postgresql+psycopg://" + dsn[len(prefix) :]
     return dsn
+
+
+class HybridStore(PGVectorStore):
+    """Searches by meaning and by words. The configuration is made for each search: the library writes the query into
+    the one it is given, so a shared one would keep searching for the words of the first query.
+
+    The words count only when a text has all of them; otherwise the ranking by meaning stands alone."""
+
+    async def asimilarity_search(
+        self, query: str, k: int | None = None, filter: dict[str, Any] | None = None, **kwargs: Any
+    ) -> list[Document]:
+        config = HybridSearchConfig(
+            tsv_lang=WORDS,
+            fts_query=query,
+            fusion_function=reciprocal_rank_fusion,
+            primary_top_k=CANDIDATES,
+            secondary_top_k=CANDIDATES,
+        )
+        return await super().asimilarity_search(query, k, filter, hybrid_search_config=config, **kwargs)
 
 
 @dataclass
@@ -95,9 +123,16 @@ class KnowledgeBase:
                 id_column="langchain_id",
                 overwrite_existing=reset,
             )
+        async with await psycopg.AsyncConnection.connect(self.dsn) as conn:
+            for table in TABLES:
+                await conn.execute(
+                    sql.SQL("CREATE INDEX IF NOT EXISTS {} ON {} USING gin (to_tsvector({}, content))").format(
+                        sql.Identifier(f"{table}_words"), sql.Identifier(table), sql.Literal(WORDS)
+                    )
+                )
 
     async def store(self, table: str) -> PGVectorStore:
-        return await PGVectorStore.create(self._engine, self.embeddings, table, metadata_columns=list(METADATA_COLUMNS))
+        return await HybridStore.create(self._engine, self.embeddings, table, metadata_columns=list(METADATA_COLUMNS))
 
     async def prune(self, table: str, keep_ids: list[str]) -> int:
         """Delete the rows of `table` whose id is not in `keep_ids` (chunks of removed or shortened documents)."""

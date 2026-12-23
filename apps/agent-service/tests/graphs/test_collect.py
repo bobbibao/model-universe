@@ -13,7 +13,7 @@ from shop_agent.adapters.market import MarketCollector
 from shop_agent.adapters.market.fixture import FixtureCollector
 from shop_agent.domain.growth.market import MarketObservations, SourceName
 from shop_agent.domain.growth.snapshot import GrowthSnapshot
-from shop_agent.graphs import collect
+from shop_agent.graphs.merchant import collect
 from shop_agent.tools.deps import ShopDeps
 
 NOW = datetime(2026, 9, 29, 23, 45, tzinfo=UTC)  # the cron: 06:45 in Vietnam

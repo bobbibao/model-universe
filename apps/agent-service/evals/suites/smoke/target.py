@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 
 from evals.evaluators import CaseOutput
 from shop_agent import llm
-from shop_agent.agents.middleware import role_middleware
+from shop_agent.agents.shared.middleware import role_middleware
 
 STOCK = {"RG-ZAKU-01": 42, "MNP-XH03": 7}
 PRICES_VND = {"RG-ZAKU-01": 199000, "MNP-XH03": 459000}

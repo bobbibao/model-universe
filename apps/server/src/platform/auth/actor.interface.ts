@@ -1,7 +1,12 @@
-export type UserRole = 'USER' | 'STAFF' | 'ADMIN';
+type UserRole = 'USER' | 'STAFF' | 'ADMIN';
+
+/** What the owner allows an admin besides the everyday work; the owner has every scope. */
+export type AdminScope = 'finance' | 'compliance';
 
 /** The signed-in person behind a request. */
 export interface IActor {
   readonly userId: number;
   readonly role: UserRole;
+  /** Left out: none. */
+  readonly scopes?: readonly AdminScope[];
 }

@@ -1,8 +1,7 @@
 # Architecture: Shop Agent on LangGraph
 
-> **Status: accepted on 2026-09-30; being implemented.** Decision records: ADR-0009 to ADR-0014. The phased
-> implementation plan is `docs/plans/2026-09-30-agent-v2-refactor-and-growth-agent.md`; progress is tracked in
-> `docs/ROADMAP.md`. The growth agent (posts, ads, promotions) is described in `docs/GROWTH_AGENT.md`. Section 19 records
+> **Status: accepted on 2026-09-30 and implemented.** Decision records: ADR-0009 to ADR-0014 in `docs/DECISIONS.md`. The
+> growth agent (posts, ads, promotions) and the customer assistant are described in `docs/AGENT.md`. Section 19 records
 > where the implementation deliberately differs from the text below.
 
 ## 1. Why redesign
@@ -112,17 +111,20 @@ this machine (Appendix A).
 
 ## 6. The three graphs
 
-`langgraph.json` registers them; this file and `config.py` replace `bootstrap/`, `interfaces/` and `infrastructure/persistence/`.
+These are the operations graphs; the shopping graphs are in [CUSTOMER_AGENT.md](CUSTOMER_AGENT.md).
+
+`langgraph.json` registers them all; this file and `config.py` replace `bootstrap/`, `interfaces/` and
+`infrastructure/persistence/`. The three below, without `collect` and `marketing_copy`:
 
 ```json
 {
   "$schema": "https://langgra.ph/schema.json",
-  "python_version": "3.12",
+  "python_version": "3.13",
   "dependencies": ["."],
   "graphs": {
-    "assistant":   {"path": "./src/shop_agent/graphs/assistant.py:graph",   "description": "Shop operations copilot."},
-    "improvement": {"path": "./src/shop_agent/graphs/improvement.py:graph", "description": "Closed loop for one opportunity."},
-    "monitor":     {"path": "./src/shop_agent/graphs/monitor.py:graph",     "description": "Scheduled: sync, guard, sweep, detect, prioritize, open threads."}
+    "assistant":   {"path": "./src/shop_agent/graphs/merchant/copilot.py:graph",     "description": "Shop operations copilot."},
+    "improvement": {"path": "./src/shop_agent/graphs/merchant/improvement.py:graph", "description": "Closed loop for one opportunity."},
+    "monitor":     {"path": "./src/shop_agent/graphs/merchant/monitor.py:graph",     "description": "Scheduled: sync, guard, sweep, detect, prioritize, open threads."}
   },
   "auth":  {"path": "./src/shop_agent/auth.py:auth"},
   "store": {"index": {"embed": "./src/shop_agent/knowledge/embeddings.py:aembed", "dims": 1024, "fields": ["text"]}},
@@ -173,8 +175,8 @@ How the v1 mechanisms map:
 - **Baseline** is captured at the start of Act, immediately before the first write, and checkpointed before the
   writes begin.
 - **Retries** reuse the same idempotency keys (thread id + option + step), so the web app replays its stored
-  response instead of applying twice. This addresses two v1 follow-ups in `docs/ROADMAP.md`: the persisted ACTING
-  claim, and the step that timed out on our side but was applied by the web.
+  response instead of applying twice. This covers the step that timed out on our side but
+  was applied by the web.
 
 The graph is generic over `kind`. A marketing opportunity (draft, approve, publish, measure engagement, learn) runs
 through the same nodes with a different playbook, tools and KPIs.
@@ -182,7 +184,7 @@ through the same nodes with a different playbook, tools and KPIs.
 ### 6.2 `monitor`: the scheduled tick
 
 A stateless run started by a cron, by the console's "Run now" button, or later by a web event. No model is called.
-Six nodes (the growth ones from Phase 7, docs/GROWTH_AGENT.md section 1):
+Six nodes (the growth ones: docs/AGENT.md section 1):
 
 1. `sync_metrics`: the web pulls the platforms' ad and post numbers (at most every 55 minutes, key `sync:{yyyymmddHH}`).
 2. `guard`: in-flight checks on live ads and promotions; each finding is a protective action and an `incident_review`
@@ -258,7 +260,7 @@ the checkpointer and the store are already interfaces in LangChain.
 | SQL (exploratory, `analyst` only) | `sql_db_list_tables`, `sql_db_schema`, `sql_db_query` | same read-only role, `analytics` schema only, statement timeout, row cap | none |
 | Estimators | `estimate_discount`, `estimate_outlet`, `estimate_bundle`, `estimate_donation` | `domain/estimators` (v1 strategies' math, unchanged) | none |
 | Knowledge | `search_knowledge`, `search_products`, `search_cases` | pgvector, Store | none |
-| Shop writes | `apply_discount`, `adjust_inventory`, `switch_channel`, `create_task`, `update_sop_checklist`, `create_coupon`, `create_post`, `activate_ad`, `set_ad_budget` | Agent API (`tools/writes.py`) | approve / edit / reject, or `auto_low` within the low-risk caps |
+| Shop writes | `apply_discount`, `adjust_inventory`, `switch_channel`, `create_task`, `update_sop_checklist`, `create_coupon`, `create_post`, `activate_ad`, `set_ad_budget` | Agent API (`tools/propose/writes.py`) | approve / edit / reject, or `auto_low` within the low-risk caps |
 | Protective writes | `end_promotion`, `pause_ad`, `revert_action` | Agent API | none (always allowed, audited) |
 | Later | `update_product_content` | a new Agent API endpoint | approve / edit / reject |
 
@@ -410,12 +412,12 @@ away; thresholds are stated in VND (D6). Text for people is written in the langu
 ## 13. Adding a capability
 
 The growth capabilities (Facebook posts, ads on Meta, Google and TikTok, promotions) follow this recipe; their
-decision engine, guardrails and measurement are described in `docs/GROWTH_AGENT.md`.
+decision engine, guardrails and measurement are described in `docs/AGENT.md`.
 
 | Step | What | Where |
 |---|---|---|
-| Hands | If it changes the shop or the outside world: one idempotent, revertible endpoint and its contract; one `@tool`; its limits; its approval entry | web `AgentActionService`, `tools/`, `domain/policies`, `agents/approval.py` |
-| Eyes | If it needs new data: a view, and a metric tool if the loop must measure it | web `AnalyticsViews.ts`, `tools/metrics.py` |
+| Hands | If it changes the shop or the outside world: one idempotent, revertible endpoint and its contract; one `@tool`; its limits; its approval entry | web `AgentActionService`, `tools/`, `domain/policies`, `agents/shared/approval.py` |
+| Eyes | If it needs new data: a view, and a metric tool if the loop must measure it | web `AnalyticsViews.ts`, `tools/read/metrics.py` |
 | Brain | A playbook: when to use it, the steps, which tools, what to propose, how success is measured | `skills/<name>/SKILL.md` |
 | Trigger | A cron entry, a web event, or nothing (chat only) | `ops.py` |
 | Proof | One eval scenario, unit tests for the tool and limits | `evals/`, `tests/` |
@@ -474,9 +476,7 @@ debugging; the durable audit trail is the checkpoint history per thread plus the
 
 ## 16. Migration plan
 
-Superseded by the phased plan (`docs/plans/2026-09-30-agent-v2-refactor-and-growth-agent.md`, phases P0 to P9) and
-tracked in `docs/ROADMAP.md`. v1 was frozen in P0 and deleted in P4, once the demo ran on v2; it remains in the git
-history, and its logs are in `docs/history/`.
+Done: v1 was deleted once the demo ran on v2. Its code, the phased plan and the logs are in the git history.
 
 ## 17. Decisions (resolved)
 
@@ -571,7 +571,7 @@ history, and its logs are in `docs/history/`.
 19. The page collector is `adapters/market/competitor_sites.py`, source name `competitor_sites`, not `marketplace`: it
     reads competitors' own storefronts, and marketplaces are exactly what it must never read (ADR-0014).
 20. Google Trends reads through `pytrends` only. The official Trends API (alpha) has no public client to build on yet,
-    so no credentials variable is reserved for it (docs/GROWTH_AGENT.md section 2).
+    so no credentials variable is reserved for it (docs/AGENT.md section 2).
 21. `ShopWriter.ingest(endpoint, body, idempotency_key)` is the port for the ingestion write class (no grant, nothing
     to revert): collector observations now, metrics sync and outcomes in Phase 6. Ingestion bodies are not
     `ActionSpec`s, because nobody approves them.
@@ -603,7 +603,7 @@ history, and its logs are in `docs/history/`.
 31. Server-side conversion events are sent after the order is committed and never delay or fail it; each attempt is a
     `conversion_event` row (`sent`, `fake`, `skipped` when the platform has nothing to match, `failed`).
 32. Copilot grants travel in the thread's state, not the Store: the gateway resumes with
-    `Command(resume=..., update={"approval_grants": {tool_call_id: grant}})` (`agents/approval.py` adds the key) and each
+    `Command(resume=..., update={"approval_grants": {tool_call_id: grant}})` (`agents/shared/approval.py` adds the key) and each
     write tool forwards its own call's grant. The gateway builds each request from the paused call (the tool's
     arguments minus the `ref` path parameter and null values), pinned by
     `packages/contracts/test-vectors/copilot/write-tools.json`; a call whose arguments the request would write
@@ -614,7 +614,7 @@ history, and its logs are in `docs/history/`.
     records them in the state, where `when` reads them. Protective tools are not gated. No copilot tool can be high
     tier (no category discount, no new ad), so a copilot approval never needs the step-up.
 34. deepagents adds a `general-purpose` subagent with every tool of the main agent, the write tools included, unless
-    the model's harness profile disables it; `graphs/assistant.py` registers that profile for the planner model's
+    the model's harness profile disables it; `agents/merchant/copilot.py` registers that profile for the planner model's
     provider. Subagents write no file (their `permissions` deny every write), so text they read can never reach
     memory; only the main agent edits `/memories/AGENTS.md`, and that write waits for approval.
 35. Invariant 6 decides which reads the main agent gets: the competitor reads go to `analyst`, the return reasons

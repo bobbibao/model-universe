@@ -50,8 +50,8 @@ def test_hosted_profiles_serve_customers_with_their_small_model() -> None:
 
 def test_every_priced_profile_prices_each_of_its_models() -> None:
     for profile in llm.PROFILES.values():
-        if profile.prices_usd_per_mtok:
-            assert {spec.model for spec in profile.roles.values()} <= set(profile.prices_usd_per_mtok), profile.name
+        if profile.prices:
+            assert {spec.model for spec in profile.roles.values()} <= set(profile.prices), profile.name
 
 
 def test_provider_keys_come_from_the_settings(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -138,3 +138,15 @@ def test_openrouter_profile_keeps_transport_and_structured_method_on_model_overr
     other = llm.role_spec(llm.ModelRole.PLANNER, profile, settings(llm_model_planner="anthropic:claude-sonnet-5-5"))
     assert other.structured_method == "json_schema"
     assert other.params == {}
+
+
+def test_every_real_price_names_the_providers_own_page() -> None:
+    official = {
+        "google": "https://aistudio.google.com/docs/pricing",
+        "anthropic": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "openrouter-fast": "https://openrouter.ai/api/v1/models",
+    }
+    for name, profile in llm.PROFILES.items():
+        for price in [*profile.prices.values(), *profile.price_changes]:
+            if price.source is not None:  # without one the cost is recorded as unverified
+                assert price.source == official[name] and price.checked is not None

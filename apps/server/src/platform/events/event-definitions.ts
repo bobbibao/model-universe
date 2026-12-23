@@ -1,12 +1,23 @@
 import type { z } from 'zod';
-import type { IEventDefinition } from '../../events/define-event.js';
-import { orderCancelledEvent } from '../../events/orders.events.js';
-import { paymentConfirmedEvent, paymentProblemDetectedEvent } from '../../events/payments.events.js';
+import type { IEventDefinition } from '#events/define-event.js';
+import { orderCancelledEvent } from '#events/orders.events.js';
+import {
+  paymentConfirmedEvent,
+  paymentProblemDetectedEvent,
+  refundRequestedEvent,
+  refundDecidedEvent,
+  refundNeedsAttentionEvent,
+  refundCompletedEvent,
+} from '#events/payments.events.js';
 
 const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
   orderCancelledEvent,
   paymentConfirmedEvent,
   paymentProblemDetectedEvent,
+  refundRequestedEvent,
+  refundDecidedEvent,
+  refundNeedsAttentionEvent,
+  refundCompletedEvent,
 ];
 
 /** Throws for a type nobody defined, both when it is published and when it is delivered. */

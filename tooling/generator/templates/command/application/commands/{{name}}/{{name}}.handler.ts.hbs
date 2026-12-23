@@ -1,9 +1,0 @@
-import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import { {{pascalCase name}}Command } from './{{name}}.command.js';
-
-@CommandHandler({{pascalCase name}}Command)
-export class {{pascalCase name}}Handler implements ICommandHandler<{{pascalCase name}}Command> {
-  execute(): Promise<void> {
-    return Promise.reject(new Error('{{pascalCase name}}Handler is not written yet.'));
-  }
-}

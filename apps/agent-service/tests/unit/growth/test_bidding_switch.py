@@ -1,4 +1,4 @@
-"""The bidding rule (docs/GROWTH_AGENT.md section 6): purchases before optimising for purchases."""
+"""The bidding rule (docs/AGENT.md section 6): purchases before optimising for purchases."""
 
 from __future__ import annotations
 

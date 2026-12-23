@@ -1,4 +1,4 @@
-import type { ITransaction } from '../../../../../common/application/unit-of-work.interface.js';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { IPayableRef } from '../../domain/payable.js';
 import type { PaymentLink, PaymentLinkStatus } from '../../domain/payment-link.js';
 

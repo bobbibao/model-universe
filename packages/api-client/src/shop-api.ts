@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/payments/bank/confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The bank adapter reports that a refund was paid out */
+        post: operations["BankConfirmationController_receive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/payments/payos/webhook": {
         parameters: {
             query?: never;
@@ -89,6 +106,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders/{orderId}/refund-to-source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a refund to the account that paid would do now */
+        get: operations["AdminRefundController_previewToSource_v1"];
+        put?: never;
+        /** Give everything back to the account that paid: at once within the limits, else after a second approval */
+        post: operations["AdminRefundController_refundToSource_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{orderId}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request the refund of a cancelled order for its customer, such as a guest */
+        post: operations["AdminRefundController_request_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Refunds, the newest first */
+        get: operations["AdminRefundController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/refunds/{refundId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or reject a refund somebody else requested */
+        post: operations["AdminRefundController_decide_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/refunds/{refundId}/payout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay an approved refund through payOS; sending it again never pays twice */
+        post: operations["AdminRefundController_sendPayout_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/refunds/{refundId}/payout/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask payOS what became of the payout; sends nothing */
+        post: operations["AdminRefundController_checkPayout_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/{orderId}/payment": {
         parameters: {
             query?: never;
@@ -140,6 +260,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/{orderId}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask for the money of a cancelled order back, to an account the customer names */
+        post: operations["OrderRefundController_request_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -167,6 +304,42 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    BankConfirmationController_receive: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description HMAC SHA-256 of the confirmation, in hex */
+                "x-bank-signature": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        recorded: true;
+                        /** @enum {boolean} */
+                        replay?: true;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     PayosWebhookController_receive: {
         parameters: {
             query?: never;
@@ -423,6 +596,543 @@ export interface operations {
             };
         };
     };
+    AdminRefundController_previewToSource_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        account: {
+                            accountName: string | null;
+                            bankName: string | null;
+                            maskedAccount: string;
+                        } | null;
+                        amountVnd: number;
+                        dailyLeftVnd: number | null;
+                        isAutomatic: boolean;
+                        /** @enum {string|null} */
+                        obstacle: "no_source" | "missing_account" | "several_accounts" | "paid_less_than_refund" | "no_customer" | "nothing_owed" | "cancellation_fee" | "existing_refund" | null;
+                        perRefundCapVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminRefundController_refundToSource_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        account: {
+                            bank: string;
+                            holder: string;
+                            number: string;
+                        };
+                        accountHash: string;
+                        amountVnd: number;
+                        approvedByUserId: number | null;
+                        /** Format: date-time */
+                        completedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        entityId: number;
+                        externalReference: string | null;
+                        history: {
+                            action: string;
+                            /** Format: date-time */
+                            at: string;
+                            by?: number;
+                            reason?: string;
+                            reference?: string;
+                        }[];
+                        id: number;
+                        isAutomatic: boolean;
+                        paidFrom: {
+                            bankName: string | null;
+                            maskedAccount: string;
+                            paidVnd: number;
+                            paymentSourceIds: number[];
+                        } | null;
+                        payout: {
+                            /** Format: date-time */
+                            checkedAt?: string;
+                            providerId?: string;
+                            referenceId: string;
+                            /** @enum {string} */
+                            state: "SUBMITTING" | "RECEIVED" | "PROCESSING" | "CANCELLED" | "SUCCEEDED" | "ON_HOLD" | "REVERSED" | "FAILED";
+                            transactionId?: string;
+                        } | null;
+                        /** @enum {string} */
+                        purpose: "purchase_refund" | "hold_refund" | "pawn_credit_refund" | "pawn_disposal_surplus";
+                        reason: string;
+                        requestedByUserId: number;
+                        /** @enum {string} */
+                        status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                        version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminRefundController_request_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    account: {
+                        bank: string;
+                        holder: string;
+                        number: string;
+                    };
+                    amountVnd: number;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        account: {
+                            bank: string;
+                            holder: string;
+                            number: string;
+                        };
+                        accountHash: string;
+                        amountVnd: number;
+                        approvedByUserId: number | null;
+                        /** Format: date-time */
+                        completedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        entityId: number;
+                        externalReference: string | null;
+                        history: {
+                            action: string;
+                            /** Format: date-time */
+                            at: string;
+                            by?: number;
+                            reason?: string;
+                            reference?: string;
+                        }[];
+                        id: number;
+                        isAutomatic: boolean;
+                        paidFrom: {
+                            bankName: string | null;
+                            maskedAccount: string;
+                            paidVnd: number;
+                            paymentSourceIds: number[];
+                        } | null;
+                        payout: {
+                            /** Format: date-time */
+                            checkedAt?: string;
+                            providerId?: string;
+                            referenceId: string;
+                            /** @enum {string} */
+                            state: "SUBMITTING" | "RECEIVED" | "PROCESSING" | "CANCELLED" | "SUCCEEDED" | "ON_HOLD" | "REVERSED" | "FAILED";
+                            transactionId?: string;
+                        } | null;
+                        /** @enum {string} */
+                        purpose: "purchase_refund" | "hold_refund" | "pawn_credit_refund" | "pawn_disposal_surplus";
+                        reason: string;
+                        requestedByUserId: number;
+                        /** @enum {string} */
+                        status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                        version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminRefundController_list_v1: {
+        parameters: {
+            query: {
+                before: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        isAutomatic: boolean;
+                        isPayoutEnabled: boolean;
+                        nextBefore: number | null;
+                        refunds: {
+                            account: {
+                                bank: string;
+                                holder: string;
+                                number: string;
+                            };
+                            accountHash: string;
+                            amountVnd: number;
+                            approvedByUserId: number | null;
+                            /** Format: date-time */
+                            completedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            entityId: number;
+                            externalReference: string | null;
+                            history: {
+                                action: string;
+                                /** Format: date-time */
+                                at: string;
+                                by?: number;
+                                reason?: string;
+                                reference?: string;
+                            }[];
+                            id: number;
+                            isAutomatic: boolean;
+                            paidFrom: {
+                                bankName: string | null;
+                                maskedAccount: string;
+                                paidVnd: number;
+                                paymentSourceIds: number[];
+                            } | null;
+                            payout: {
+                                /** Format: date-time */
+                                checkedAt?: string;
+                                providerId?: string;
+                                referenceId: string;
+                                /** @enum {string} */
+                                state: "SUBMITTING" | "RECEIVED" | "PROCESSING" | "CANCELLED" | "SUCCEEDED" | "ON_HOLD" | "REVERSED" | "FAILED";
+                                transactionId?: string;
+                            } | null;
+                            /** @enum {string} */
+                            purpose: "purchase_refund" | "hold_refund" | "pawn_credit_refund" | "pawn_disposal_surplus";
+                            reason: string;
+                            requestedByUserId: number;
+                            /** @enum {string} */
+                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                            version: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminRefundController_decide_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refundId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedVersion: number;
+                    isApproved: boolean;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        account: {
+                            bank: string;
+                            holder: string;
+                            number: string;
+                        };
+                        accountHash: string;
+                        amountVnd: number;
+                        approvedByUserId: number | null;
+                        /** Format: date-time */
+                        completedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        entityId: number;
+                        externalReference: string | null;
+                        history: {
+                            action: string;
+                            /** Format: date-time */
+                            at: string;
+                            by?: number;
+                            reason?: string;
+                            reference?: string;
+                        }[];
+                        id: number;
+                        isAutomatic: boolean;
+                        paidFrom: {
+                            bankName: string | null;
+                            maskedAccount: string;
+                            paidVnd: number;
+                            paymentSourceIds: number[];
+                        } | null;
+                        payout: {
+                            /** Format: date-time */
+                            checkedAt?: string;
+                            providerId?: string;
+                            referenceId: string;
+                            /** @enum {string} */
+                            state: "SUBMITTING" | "RECEIVED" | "PROCESSING" | "CANCELLED" | "SUCCEEDED" | "ON_HOLD" | "REVERSED" | "FAILED";
+                            transactionId?: string;
+                        } | null;
+                        /** @enum {string} */
+                        purpose: "purchase_refund" | "hold_refund" | "pawn_credit_refund" | "pawn_disposal_surplus";
+                        reason: string;
+                        requestedByUserId: number;
+                        /** @enum {string} */
+                        status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                        version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminRefundController_sendPayout_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refundId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedVersion: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        account: {
+                            bank: string;
+                            holder: string;
+                            number: string;
+                        };
+                        accountHash: string;
+                        amountVnd: number;
+                        approvedByUserId: number | null;
+                        /** Format: date-time */
+                        completedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        entityId: number;
+                        externalReference: string | null;
+                        history: {
+                            action: string;
+                            /** Format: date-time */
+                            at: string;
+                            by?: number;
+                            reason?: string;
+                            reference?: string;
+                        }[];
+                        id: number;
+                        isAutomatic: boolean;
+                        paidFrom: {
+                            bankName: string | null;
+                            maskedAccount: string;
+                            paidVnd: number;
+                            paymentSourceIds: number[];
+                        } | null;
+                        payout: {
+                            /** Format: date-time */
+                            checkedAt?: string;
+                            providerId?: string;
+                            referenceId: string;
+                            /** @enum {string} */
+                            state: "SUBMITTING" | "RECEIVED" | "PROCESSING" | "CANCELLED" | "SUCCEEDED" | "ON_HOLD" | "REVERSED" | "FAILED";
+                            transactionId?: string;
+                        } | null;
+                        /** @enum {string} */
+                        purpose: "purchase_refund" | "hold_refund" | "pawn_credit_refund" | "pawn_disposal_surplus";
+                        reason: string;
+                        requestedByUserId: number;
+                        /** @enum {string} */
+                        status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                        version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminRefundController_checkPayout_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refundId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        account: {
+                            bank: string;
+                            holder: string;
+                            number: string;
+                        };
+                        accountHash: string;
+                        amountVnd: number;
+                        approvedByUserId: number | null;
+                        /** Format: date-time */
+                        completedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        entityId: number;
+                        externalReference: string | null;
+                        history: {
+                            action: string;
+                            /** Format: date-time */
+                            at: string;
+                            by?: number;
+                            reason?: string;
+                            reference?: string;
+                        }[];
+                        id: number;
+                        isAutomatic: boolean;
+                        paidFrom: {
+                            bankName: string | null;
+                            maskedAccount: string;
+                            paidVnd: number;
+                            paymentSourceIds: number[];
+                        } | null;
+                        payout: {
+                            /** Format: date-time */
+                            checkedAt?: string;
+                            providerId?: string;
+                            referenceId: string;
+                            /** @enum {string} */
+                            state: "SUBMITTING" | "RECEIVED" | "PROCESSING" | "CANCELLED" | "SUCCEEDED" | "ON_HOLD" | "REVERSED" | "FAILED";
+                            transactionId?: string;
+                        } | null;
+                        /** @enum {string} */
+                        purpose: "purchase_refund" | "hold_refund" | "pawn_credit_refund" | "pawn_disposal_surplus";
+                        reason: string;
+                        requestedByUserId: number;
+                        /** @enum {string} */
+                        status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                        version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     OrderPaymentController_status_v1: {
         parameters: {
             query?: never;
@@ -564,6 +1274,57 @@ export interface operations {
                         paymentDueAt: string;
                         prepaidVnd: number;
                         upfrontDueVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    OrderRefundController_request_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    account: {
+                        bank: string;
+                        holder: string;
+                        number: string;
+                    };
+                    amountVnd: number;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        amountVnd: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        /** @enum {string} */
+                        status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
                     };
                 };
             };

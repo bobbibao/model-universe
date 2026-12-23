@@ -1,10 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  EVENT_PUBLISHER,
-  type IEventPublisher,
-} from '../../../../../common/application/events/event-publisher.interface.js';
-import type { ITransaction } from '../../../../../common/application/unit-of-work.interface.js';
-import { paymentConfirmedEvent } from '../../../../../events/payments.events.js';
+import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { paymentConfirmedEvent } from '#events/payments.events.js';
+import type { ReceiptKind } from '../../domain/ledger-entry.js';
 import type { IPayableSnapshot } from '../../domain/payable-snapshot.interface.js';
 import type { IPayableRef } from '../../domain/payable.js';
 import { PayableRegistry } from './payable.registry.js';
@@ -12,6 +10,7 @@ import { type INewLedgerEntry, type IPaymentLedger, PAYMENT_LEDGER } from '../po
 
 export interface IAcceptedReceipt extends Omit<INewLedgerEntry, 'orderId'> {
   readonly payable: IPayableRef;
+  readonly kind: ReceiptKind;
   readonly snapshot: IPayableSnapshot;
   readonly verifiedBy: 'payos' | 'staff';
 }
