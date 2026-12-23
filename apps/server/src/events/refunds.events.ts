@@ -37,11 +37,11 @@ export const refundNeedsAttentionEvent = defineEvent(
   }),
 );
 
-/** The bank sent a refund to the customer; the ledger of the module that owed it has the entry. */
+/** The customer's money left the shop's account; the ledger of the module that owed it has the entry. */
 export const refundCompletedEvent = defineEvent(
   'refunds.RefundCompleted.v1',
   refundSchema.extend({
     externalReference: z.string(),
-    verifiedBy: z.enum(['bank_signature', 'payos_signed_api']),
+    verifiedBy: z.enum(['bank_signature', 'payos_signed_api', 'owner']),
   }),
 );

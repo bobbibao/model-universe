@@ -158,6 +158,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/refunds/{refundId}/confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The owner paid the whole refund in the bank app; approves it too when nobody did */
+        post: operations["AdminRefundController_confirm_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/refunds/{refundId}/decision": {
         parameters: {
             query?: never;
@@ -674,6 +691,10 @@ export interface operations {
                             /** Format: date-time */
                             at: string;
                             by?: number;
+                            photos?: {
+                                id: number;
+                                sha256: string;
+                            }[];
                             reason?: string;
                             reference?: string;
                         }[];
@@ -765,6 +786,10 @@ export interface operations {
                             /** Format: date-time */
                             at: string;
                             by?: number;
+                            photos?: {
+                                id: number;
+                                sha256: string;
+                            }[];
                             reason?: string;
                             reference?: string;
                         }[];
@@ -824,6 +849,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         isAutomatic: boolean;
+                        isManual: boolean;
                         isPayoutEnabled: boolean;
                         nextBefore: number | null;
                         refunds: {
@@ -846,6 +872,10 @@ export interface operations {
                                 /** Format: date-time */
                                 at: string;
                                 by?: number;
+                                photos?: {
+                                    id: number;
+                                    sha256: string;
+                                }[];
                                 reason?: string;
                                 reference?: string;
                             }[];
@@ -874,6 +904,94 @@ export interface operations {
                             status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
                             version: number;
                         }[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminRefundController_confirm_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refundId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    externalReference: string;
+                    photoIds: number[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        account: {
+                            bank: string;
+                            holder: string;
+                            number: string;
+                        };
+                        accountHash: string;
+                        amountVnd: number;
+                        approvedByUserId: number | null;
+                        /** Format: date-time */
+                        completedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        entityId: number;
+                        externalReference: string | null;
+                        history: {
+                            action: string;
+                            /** Format: date-time */
+                            at: string;
+                            by?: number;
+                            photos?: {
+                                id: number;
+                                sha256: string;
+                            }[];
+                            reason?: string;
+                            reference?: string;
+                        }[];
+                        id: number;
+                        isAutomatic: boolean;
+                        paidFrom: {
+                            bankName: string | null;
+                            maskedAccount: string;
+                            paidVnd: number;
+                            paymentSourceIds: number[];
+                        } | null;
+                        payout: {
+                            /** Format: date-time */
+                            checkedAt?: string;
+                            providerId?: string;
+                            referenceId: string;
+                            /** @enum {string} */
+                            state: "SUBMITTING" | "RECEIVED" | "PROCESSING" | "CANCELLED" | "SUCCEEDED" | "ON_HOLD" | "REVERSED" | "FAILED";
+                            transactionId?: string;
+                        } | null;
+                        /** @enum {string} */
+                        purpose: "purchase_refund" | "hold_refund" | "pawn_credit_refund" | "pawn_disposal_surplus";
+                        reason: string;
+                        requestedByUserId: number;
+                        /** @enum {string} */
+                        status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                        version: number;
                     };
                 };
             };
@@ -932,6 +1050,10 @@ export interface operations {
                             /** Format: date-time */
                             at: string;
                             by?: number;
+                            photos?: {
+                                id: number;
+                                sha256: string;
+                            }[];
                             reason?: string;
                             reference?: string;
                         }[];
@@ -1015,6 +1137,10 @@ export interface operations {
                             /** Format: date-time */
                             at: string;
                             by?: number;
+                            photos?: {
+                                id: number;
+                                sha256: string;
+                            }[];
                             reason?: string;
                             reference?: string;
                         }[];
@@ -1092,6 +1218,10 @@ export interface operations {
                             /** Format: date-time */
                             at: string;
                             by?: number;
+                            photos?: {
+                                id: number;
+                                sha256: string;
+                            }[];
                             reason?: string;
                             reference?: string;
                         }[];
