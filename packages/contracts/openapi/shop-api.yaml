@@ -17173,7 +17173,7 @@ paths:
               schema:
                 additionalProperties: false
                 properties:
-                  items:
+                  guarantees:
                     items:
                       additionalProperties: false
                       properties:
@@ -17253,11 +17253,13 @@ paths:
                         - lastDeliveredAt
                       type: object
                     type: array
-                  page:
+                  isPolicyRequired:
+                    type: boolean
+                  listingId:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
-                  perPage:
+                  listingVersion:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
@@ -17312,6 +17314,71 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  quote:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      policyId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      policyVersion:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      productValueVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      requiredVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      settings:
+                        additionalProperties: {}
+                        type: object
+                    required:
+                      - productValueVnd
+                      - requiredVnd
+                      - policyId
+                      - policyVersion
+                      - settings
+                    type: object
+                  transfer:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      account:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          accountHolder:
+                            type: string
+                          accountNumber:
+                            type: string
+                          bankName:
+                            type: string
+                        required:
+                          - bankName
+                          - accountNumber
+                          - accountHolder
+                        type: object
+                      amountVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      guaranteeId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      memo:
+                        type: string
+                    required:
+                      - guaranteeId
+                      - amountVnd
+                      - memo
+                      - account
+                    type: object
                 required:
                   - total
                   - new30Days
@@ -17452,8 +17519,9 @@ paths:
           name: userId
           required: true
           schema:
+            default: 0
             maximum: 2147483647
-            minimum: 1
+            minimum: 0
             type: integer
       responses:
         "204":
@@ -18199,6 +18267,7 @@ paths:
                         declaredIssueCount:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
+                          nullable: true
                           type: integer
                         deductionDifferenceVnd:
                           maximum: 9007199254740991
@@ -18875,7 +18944,7 @@ paths:
               type: object
         required: true
       responses:
-        "200":
+        "201":
           content:
             application/json:
               schema:
@@ -19586,6 +19655,10 @@ paths:
                   ward:
                     nullable: true
                     type: string
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                 required:
                   - id
                   - userId
@@ -19780,6 +19853,7 @@ paths:
                     type: string
                   couponCode:
                     nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
                     type: string
                   createdAt:
                     format: date-time
@@ -20246,7 +20320,11 @@ paths:
                         type: string
                       amountVnd:
                         maximum: 9007199254740991
-                        minimum: -9007199254740991
+                        minimum: 0
+                        type: integer
+                      productId:
+                        maximum: 2147483647
+                        minimum: 1
                         type: integer
                       bankBin:
                         nullable: true
@@ -21014,6 +21092,10 @@ paths:
                       - evidence
                       - bankEvidence
                     type: object
+                  totalCostVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                 required:
                   - partner
                 type: object
@@ -21919,6 +22001,19 @@ paths:
                 items:
                   additionalProperties: false
                   properties:
+                    contactEmail:
+                      nullable: true
+                      type: string
+                    contactName:
+                      nullable: true
+                      type: string
+                    contactPhone:
+                      nullable: true
+                      type: string
+                    createdAt:
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      type: string
                     id:
                       maximum: 9007199254740991
                       minimum: -9007199254740991
@@ -22175,7 +22270,6 @@ paths:
                 $ref: "#/components/schemas/ApiError"
           description: Any error.
       security:
-        - access_token: []
         - __Host-mu_admin: []
       summary: One own listing with its photos and history
       tags:
@@ -22893,6 +22987,7 @@ paths:
                         id:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
+                          nullable: true
                           type: integer
                         isCancelled:
                           type: boolean
@@ -23032,10 +23127,12 @@ paths:
                   listingId:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
+                    nullable: true
                     type: integer
                   listingVersion:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
+                    nullable: true
                     type: integer
                   quote:
                     additionalProperties: false
@@ -24525,46 +24622,52 @@ paths:
             maximum: 2147483647
             minimum: 1
             type: integer
-        - in: header
-          name: idempotency-key
-          required: true
-          schema:
-            type: string
       requestBody:
         content:
           application/json:
             schema:
-              properties:
-                account:
-                  properties:
-                    bank:
-                      pattern: ^\d{6}$
+              oneOf:
+                - properties:
+                    action:
+                      enum:
+                        - accept
                       type: string
-                    holder:
-                      maxLength: 150
-                      minLength: 1
-                      type: string
-                    number:
-                      pattern: ^\d{4,34}$
-                      type: string
+                    expectedVersion:
+                      maximum: 9007199254740991
+                      minimum: 1
+                      type: integer
+                    policyVersion:
+                      maximum: 9007199254740991
+                      minimum: 1
+                      type: integer
+                    requiredVnd:
+                      maximum: 2147483647
+                      minimum: 1
+                      type: integer
+                    termsAccepted:
+                      enum:
+                        - true
+                      type: boolean
                   required:
-                    - bank
-                    - number
-                    - holder
+                    - action
+                    - expectedVersion
+                    - policyVersion
+                    - requiredVnd
+                    - termsAccepted
                   type: object
-                amountVnd:
-                  maximum: 2147483647
-                  minimum: 1
-                  type: integer
-                reason:
-                  maxLength: 1000
-                  minLength: 1
-                  type: string
-              required:
-                - amountVnd
-                - reason
-                - account
-              type: object
+                - properties:
+                    action:
+                      enum:
+                        - cancel
+                      type: string
+                    guaranteeId:
+                      maximum: 2147483647
+                      minimum: 1
+                      type: integer
+                  required:
+                    - action
+                    - guaranteeId
+                  type: object
         required: true
       responses:
         "200":
@@ -24573,31 +24676,241 @@ paths:
               schema:
                 additionalProperties: false
                 properties:
-                  amountVnd:
+                  guarantees:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        acceptedByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        heldVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        isCancelled:
+                          type: boolean
+                        listingId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        listingVersion:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        partnerId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        terms:
+                          additionalProperties: false
+                          properties:
+                            acceptedAt:
+                              format: date-time
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                              type: string
+                            bank:
+                              additionalProperties: false
+                              properties:
+                                accountHolder:
+                                  type: string
+                                bankAccount:
+                                  type: string
+                                bankName:
+                                  type: string
+                              required:
+                                - bankName
+                                - bankAccount
+                                - accountHolder
+                              type: object
+                            policyId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            policyVersion:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            priceVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            productValueVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            quantity:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            requiredVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            settings:
+                              additionalProperties: {}
+                              type: object
+                            sku:
+                              type: string
+                          required:
+                            - productValueVnd
+                            - requiredVnd
+                            - policyId
+                            - policyVersion
+                            - settings
+                            - bank
+                            - priceVnd
+                            - quantity
+                            - sku
+                            - acceptedAt
+                          type: object
+                        transfers:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              actorUserId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              amountVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              createdAt:
+                                format: date-time
+                                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                type: string
+                              externalReference:
+                                type: string
+                              guaranteeId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              id:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              kind:
+                                enum:
+                                  - receipt
+                                  - refund
+                                type: string
+                              reason:
+                                type: string
+                            required:
+                              - id
+                              - guaranteeId
+                              - kind
+                              - amountVnd
+                              - externalReference
+                              - reason
+                              - actorUserId
+                              - createdAt
+                            type: object
+                          type: array
+                      required:
+                        - id
+                        - listingId
+                        - partnerId
+                        - listingVersion
+                        - acceptedByUserId
+                        - terms
+                        - createdAt
+                        - isCancelled
+                        - heldVnd
+                        - transfers
+                      type: object
+                    type: array
+                  isPolicyRequired:
+                    type: boolean
+                  listingId:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
-                  createdAt:
-                    format: date-time
-                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-                    type: string
-                  id:
+                  listingVersion:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
-                  status:
-                    enum:
-                      - requested
-                      - approved
-                      - completed
-                      - rejected
-                      - reconciliation
-                    type: string
+                  quote:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      policyId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      policyVersion:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      productValueVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      requiredVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      settings:
+                        additionalProperties: {}
+                        type: object
+                    required:
+                      - productValueVnd
+                      - requiredVnd
+                      - policyId
+                      - policyVersion
+                      - settings
+                    type: object
+                  transfer:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      account:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          accountHolder:
+                            type: string
+                          accountNumber:
+                            type: string
+                          bankName:
+                            type: string
+                        required:
+                          - bankName
+                          - accountNumber
+                          - accountHolder
+                        type: object
+                      amountVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      guaranteeId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      memo:
+                        type: string
+                    required:
+                      - guaranteeId
+                      - amountVnd
+                      - memo
+                      - account
+                    type: object
                 required:
-                  - id
-                  - status
-                  - amountVnd
-                  - createdAt
+                  - listingId
+                  - listingVersion
+                  - quote
+                  - isPolicyRequired
+                  - guarantees
+                  - transfer
                 type: object
           description: ""
         default:
