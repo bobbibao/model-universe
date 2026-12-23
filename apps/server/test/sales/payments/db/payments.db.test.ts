@@ -452,7 +452,7 @@ describe('links nobody pays any more', () => {
       id: `event-${id}`,
       type: 'orders.OrderCancelled.v1',
       occurredAt: new Date(),
-      payload: { orderId: id, reason: 'Out of stock' },
+      payload: { orderId: id, reason: 'out_of_stock', cancelledBy: 'staff' as const },
     };
     await handler.handle(event);
     await handler.handle(event);

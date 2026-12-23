@@ -1,0 +1,41 @@
+import { Injectable } from '@nestjs/common';
+import { Op } from 'sequelize';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
+import type { IReceivableProductRepository } from '../../application/ports/receivable-product.repository.interface.js';
+import type { IReceivableProduct } from '../../domain/receiving.policy.js';
+import { ProductModel } from './product.model.js';
+
+@Injectable()
+export class SequelizeReceivableProductRepository implements IReceivableProductRepository {
+  async lock(productIds: readonly number[], transaction: ITransaction): Promise<IReceivableProduct[]> {
+    const inTransaction = toSequelizeTransaction(transaction);
+    const rows = await ProductModel.findAll({
+      where: { id: { [Op.in]: [...productIds] } },
+      order: [['id', 'ASC']],
+      transaction: inTransaction,
+      lock: inTransaction.LOCK.UPDATE,
+    });
+    return rows.map((row) => ({
+      id: row.id as number,
+      sku: row.sku,
+      partnerId: row.partnerId,
+      itemType: row.itemTypeKey,
+      imageUrl: row.imageUrl,
+      combinationKey: row.combinationKey,
+      catalogReviewRequired: row.catalogReviewRequired,
+    }));
+  }
+
+  async saveImportPrice(id: number, importPriceVnd: number, transaction: ITransaction): Promise<void> {
+    await ProductModel.update({ importPriceVnd }, { where: { id }, transaction: toSequelizeTransaction(transaction) });
+  }
+
+  async hasAnyOfSupplier(supplierId: number, transaction: ITransaction): Promise<boolean> {
+    const count = await ProductModel.count({
+      where: { supplierId },
+      transaction: toSequelizeTransaction(transaction),
+    });
+    return count > 0;
+  }
+}

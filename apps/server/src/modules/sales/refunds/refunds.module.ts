@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
 import { SequelizeModule } from '@nestjs/sequelize';
 import type { Env } from '#platform/config/env.schema.js';
+import { MediaModule } from '../../catalog/media/index.js';
 import { PaymentsModule } from '../payments/index.js';
 import { CheckAllPayoutsHandler } from './application/commands/check-all-payouts/check-all-payouts.handler.js';
 import { CheckRefundPayoutHandler } from './application/commands/check-refund-payout/check-refund-payout.handler.js';
@@ -41,16 +42,16 @@ import { OrderRefundController } from './presentation/customer/order-refund.cont
 import { BankConfirmationController } from './presentation/webhooks/bank-confirmation.controller.js';
 import { TRANSFER_PHOTO_STORE } from './application/ports/transfer-photo.store.interface.js';
 import { RefundCompleter } from './application/services/refund.completer.js';
-import { UnavailableTransferPhotoStore } from './infrastructure/media/unavailable-transfer-photo.store.js';
+import { MediaTransferPhotoStore } from './infrastructure/media/media-transfer-photo.store.js';
 import { RefundsFacade } from './refunds.facade.js';
 
 @Module({
-  imports: [CqrsModule, PaymentsModule, SequelizeModule.forFeature([MoneyOperationModel])],
+  imports: [CqrsModule, MediaModule, PaymentsModule, SequelizeModule.forFeature([MoneyOperationModel])],
   controllers: [BankConfirmationController, OrderRefundController, AdminRefundController],
   providers: [
     { provide: PAYOUT_GATEWAY, useClass: PayosPayoutGateway },
     { provide: REFUND_REPOSITORY, useClass: SequelizeRefundRepository },
-    { provide: TRANSFER_PHOTO_STORE, useClass: UnavailableTransferPhotoStore },
+    { provide: TRANSFER_PHOTO_STORE, useClass: MediaTransferPhotoStore },
     { provide: BANK_CONFIRMATION_VERIFIER, useClass: HmacBankConfirmationVerifier },
     {
       provide: BANK_CONFIRMATION_OPTIONS,

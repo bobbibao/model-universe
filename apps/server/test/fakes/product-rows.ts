@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { QueryTypes, type Sequelize } from 'sequelize';
+import type { Sequelize } from 'sequelize';
+import { insertRow } from '#test/support/insert-row.js';
 
 /**
  * A published product of the shop: list price 1,000,000 VND, cost 500,000 VND and 5 in stock, unless a test says
@@ -7,7 +8,7 @@ import { QueryTypes, type Sequelize } from 'sequelize';
  */
 export const addProduct = async (sequelize: Sequelize, columns: Readonly<Record<string, unknown>> = {}) => {
   const uuid = randomUUID();
-  const row = {
+  return insertRow(sequelize, 'products.product', {
     uuid,
     slug: uuid,
     sku: uuid,
@@ -20,11 +21,5 @@ export const addProduct = async (sequelize: Sequelize, columns: Readonly<Record<
     created_at: new Date(),
     updated_at: new Date(),
     ...columns,
-  };
-  const names = Object.keys(row);
-  const [added] = await sequelize.query<{ id: number }>(
-    `INSERT INTO products.product (${names.join(', ')}) VALUES (${names.map((name) => `:${name}`).join(', ')}) RETURNING id`,
-    { replacements: row, type: QueryTypes.SELECT },
-  );
-  return added!.id;
+  });
 };

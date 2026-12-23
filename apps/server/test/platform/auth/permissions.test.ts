@@ -13,6 +13,9 @@ it.each<Permission>(['orders:process', 'shipping:process', 'payments:read', 'pro
   },
 );
 
-it.each<Permission>(['payments:record', 'refunds:manage'])('keeps money from staff: %s', (permission) => {
-  expect(refusalFor('STAFF', permission)).toMatchObject({ code: 'forbidden' });
-});
+it.each<Permission>(['payments:record', 'refunds:manage', 'accounts:read', 'accounts:manage'])(
+  'keeps money and accounts from staff: %s',
+  (permission) => {
+    expect(refusalFor('STAFF', permission)).toMatchObject({ code: 'forbidden' });
+  },
+);

@@ -20,6 +20,9 @@ it('schedules its jobs and answers only its health checks', async () => {
     ['process-refunds', 60_000],
     ['reconcile-open-links', 60_000],
   ]);
+  expect(await queue('fulfillment').getJobSchedulers()).toMatchObject([
+    { key: 'cancel-overdue-orders', every: 60_000 },
+  ]);
   expect(await queue('maintenance').getJobSchedulers()).toMatchObject([
     { key: 'prune-expired-records', every: 3_600_000 },
   ]);
@@ -33,5 +36,6 @@ it('removes the schedules when background jobs are disabled', async () => {
   vi.stubEnv('WORKER_HEALTH_PORT', HEALTH_PORT);
   vi.stubEnv('DISABLE_BACKGROUND_JOBS', 'true');
   worker = await startWorker();
-  for (const name of ['payments', 'maintenance']) expect(await queue(name).getJobSchedulers()).toEqual([]);
+  for (const name of ['payments', 'fulfillment', 'maintenance'])
+    expect(await queue(name).getJobSchedulers()).toEqual([]);
 });

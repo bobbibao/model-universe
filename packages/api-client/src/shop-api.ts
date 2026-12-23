@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/auth/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Send the browser to Google to choose an account */
+        get: operations["GoogleSignInController_start"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/google/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Google sends the browser back: open a shop session, whatever the role of the account */
+        get: operations["GoogleSignInController_finish"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/payments/bank/confirmation": {
         parameters: {
             query?: never;
@@ -32,6 +66,108 @@ export interface paths {
         put?: never;
         /** payOS reports a payment; its test call and unknown codes are acknowledged */
         post: operations["PayosWebhookController_receive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in; 403 SECOND_FACTOR_REQUIRED asks for the code, SECOND_FACTOR_SETUP_REQUIRED for an app */
+        post: operations["AdminSessionController_signIn_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End this session; the same answer when there is none */
+        post: operations["AdminSessionController_signOut_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who is signed in to the admin site; null for nobody */
+        get: operations["AdminSessionController_me_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth/second-factor/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Turn the new app on with its first code: signs in and gives the recovery codes, once */
+        post: operations["AdminSessionController_confirmSetup_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth/second-factor/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add an authenticator app, or replace the current one with a code of it */
+        post: operations["AdminSessionController_beginSetup_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth/step-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enter the password again before something that needs it */
+        post: operations["AdminSessionController_stepUp_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -69,6 +205,91 @@ export interface paths {
         post?: never;
         /** Delete a category without products */
         delete: operations["AdminCategoriesController_remove_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/commerce/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The admins with their scopes, and whether the signed-in person may assign them */
+        get: operations["AdminScopeController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/commerce/access/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replace the scopes of an admin; only the shop owner may */
+        post: operations["AdminScopeController_assign_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept orders; says which were refused and why */
+        post: operations["AdminOrderController_confirm_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{orderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One order */
+        get: operations["AdminOrderController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{orderId}/cancel-request/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Turn down the cancellation a customer asked for, and tell them why */
+        post: operations["AdminOrderController_rejectCancellation_v1"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -177,41 +398,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/partner-listings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Listings of all sellers, those that wait for a review first */
-        get: operations["AdminPartnerListingController_list_v1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/partner-listings/{listingId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One listing with its photos, its history and who offers it */
-        get: operations["AdminPartnerListingController_get_v1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/partner-listings/{listingId}/actions": {
+    "/api/v1/admin/orders/{orderId}/status": {
         parameters: {
             query?: never;
             header?: never;
@@ -219,43 +406,8 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put?: never;
-        /** Approve or reject what a seller wrote, or take a listing down */
-        post: operations["AdminPartnerListingController_moderate_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/partner-listings/{listingId}/guarantee": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The guarantees of a listing and the money the shop holds */
-        get: operations["AdminPartnerListingController_guarantee_v1"];
-        put?: never;
-        /** Record a bank transfer staff verified: the guarantee arrived or went back */
-        post: operations["AdminPartnerListingController_recordTransfer_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/partners": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Sellers and applications, the newest first, without private data */
-        get: operations["AdminPartnerController_list_v1"];
-        put?: never;
+        /** Move on an order without a delivery workflow, or cancel any order (admins only) */
+        put: operations["AdminOrderController_changeStatus_v1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -263,34 +415,17 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/partners/{partnerId}": {
+    "/api/v1/admin/products/{productId}/stock-adjustments": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** One seller with the private application and its history */
-        get: operations["AdminPartnerController_get_v1"];
+        /** The latest corrections of a product, the newest first */
+        get: operations["StockController_listAdjustments_v1"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/partners/{partnerId}/actions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Decide about an application, a payout account, or how much a seller may sell */
-        post: operations["AdminPartnerController_decide_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -382,6 +517,230 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/stock-adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Correct the stock of one or more products without a receipt or an order, all or none */
+        post: operations["StockController_adjust_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/stock-imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Receipts of goods, the newest first */
+        get: operations["StockController_listImports_v1"];
+        put?: never;
+        /** Take in goods of a supplier: adds to the stock and keeps the price as the latest cost */
+        post: operations["StockController_receive_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/stock-imports/{stockImportId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One receipt of goods */
+        get: operations["StockController_getImport_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/suppliers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Suppliers; q searches names and contacts */
+        get: operations["SupplierController_list_v1"];
+        put?: never;
+        /** Add a supplier */
+        post: operations["SupplierController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/suppliers/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The suppliers the shop still buys from, by name */
+        get: operations["SupplierController_options_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/suppliers/{supplierId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a supplier */
+        put: operations["SupplierController_update_v1"];
+        post?: never;
+        /** Delete a supplier without products and receipts */
+        delete: operations["SupplierController_remove_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Accounts, searched, filtered and sorted; purchases are null while no module knows them */
+        get: operations["AdminAccountController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many customers there are, are new, have bought and came back */
+        get: operations["AdminAccountController_stats_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{userId}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change the role of another account; removes its scopes and ends its sessions */
+        put: operations["AdminAccountController_changeRole_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{userId}/second-factor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Owner only: remove a lost authenticator app and sign the person out everywhere */
+        delete: operations["AdminSecondFactorController_reset_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{userId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Lock or unlock another account */
+        put: operations["AdminAccountController_changeStatus_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/change-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replace the password of the signed-in person */
+        post: operations["PasswordController_change_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/forgot-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Email a link to set a new password; the same answer when the address has no account */
+        post: operations["PasswordController_forgot_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -433,6 +792,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The other ways to sign in that the sign-in page can offer */
+        get: operations["SessionController_providers_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Step 3 of signing up: create the account; the person signs in afterwards */
+        post: operations["RegistrationController_register_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/register/request-otp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Step 1 of signing up: email a six-digit code */
+        post: operations["RegistrationController_requestCode_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/register/verify-otp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Step 2 of signing up: exchange the code for a token that is valid for 15 minutes */
+        post: operations["RegistrationController_verifyCode_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set a new password with the token of the link; ends every session of the account */
+        post: operations["PasswordController_reset_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/categories": {
         parameters: {
             query?: never;
@@ -443,6 +887,57 @@ export interface paths {
         /** The categories by name, with the number of products in each */
         get: operations["CategoriesController_list_v1"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a private file: sends the browser to an address that works for a minute */
+        get: operations["UploadController_read_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of my orders */
+        get: operations["OrderController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Cancel my order: at once when nothing was paid and no waybill exists, else ask the shop */
+        put: operations["OrderController_cancel_v1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -518,25 +1013,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/partners/application": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The own seller profile, if there is one */
-        get: operations["PartnerController_own_v1"];
-        put?: never;
-        /** Apply to sell in the shop */
-        post: operations["PartnerController_apply_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/partners/application/{partnerId}/actions": {
+    "/api/v1/uploads": {
         parameters: {
             query?: never;
             header?: never;
@@ -545,33 +1022,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Correct the application, ask for another payout account, or stop selling */
-        post: operations["PartnerController_act_v1"];
+        /** Where to send a private file of this type and size; the address works for five minutes */
+        post: operations["UploadController_start_v1"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/partners/listings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The own listings, the last changed first */
-        get: operations["PartnerListingController_list_v1"];
-        put?: never;
-        /** Write a new listing, as a draft */
-        post: operations["PartnerListingController_create_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/partners/listings/photos": {
+    "/api/v1/uploads/{uploadId}/complete": {
         parameters: {
             query?: never;
             header?: never;
@@ -580,24 +1039,24 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Upload up to 10 pictures of the goods, with the consent to publish them */
-        post: operations["PartnerListingController_upload_v1"];
+        /** Check the content that was sent and keep it; the same upload is always the same file */
+        post: operations["UploadController_complete_v1"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/partners/listings/{listingId}": {
+    "/api/v1/users/me": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** One own listing with its photos and history */
-        get: operations["PartnerListingController_get_v1"];
-        put?: never;
+        get?: never;
+        /** Change the name, phone or address of the signed-in person; only the given fields change */
+        put: operations["ProfileController_update_v1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -605,7 +1064,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/partners/listings/{listingId}/actions": {
+    "/api/v1/users/me/checkout-contact": {
         parameters: {
             query?: never;
             header?: never;
@@ -614,26 +1073,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Correct a listing, send it to the review, or take it back */
-        post: operations["PartnerListingController_act_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/partners/listings/{listingId}/guarantee": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** What the seller must leave for a listing, and what the shop holds */
-        get: operations["ListingGuaranteeController_get_v1"];
-        put?: never;
-        /** Accept the exact terms, or withdraw terms that are not paid */
-        post: operations["ListingGuaranteeController_act_v1"];
+        /** Fill the empty phone and address of a customer with what they type at checkout */
+        post: operations["ProfileController_saveCheckoutContact_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -667,6 +1108,66 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    GoogleSignInController_start: {
+        parameters: {
+            query?: {
+                locale?: "vi" | "en";
+                redirect?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description To Google, or back to the sign-in page when Google is not available. */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    GoogleSignInController_finish: {
+        parameters: {
+            query?: {
+                state?: string;
+                code?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description To the page the person came from, or back to the sign-in page after a failure. */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     BankConfirmationController_receive: {
         parameters: {
             query?: never;
@@ -719,6 +1220,272 @@ export interface operations {
                 content: {
                     "application/json": {
                         recorded: boolean;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminSessionController_signIn_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code?: string;
+                    email: string;
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        user: {
+                            address: string | null;
+                            avatar: string | null;
+                            commerceScopes: ("finance" | "compliance")[];
+                            /** Format: date-time */
+                            createdAt: string;
+                            email: string;
+                            firstName: string;
+                            /** @enum {string|null} */
+                            gender: "M" | "F" | null;
+                            id: number;
+                            isActive: boolean;
+                            lastName: string;
+                            phone: string | null;
+                            /** @enum {string} */
+                            role: "USER" | "STAFF" | "ADMIN";
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminSessionController_signOut_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminSessionController_me_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        isOwner: boolean;
+                        scopes: ("finance" | "compliance")[];
+                        user: {
+                            address: string | null;
+                            avatar: string | null;
+                            commerceScopes: ("finance" | "compliance")[];
+                            /** Format: date-time */
+                            createdAt: string;
+                            email: string;
+                            firstName: string;
+                            /** @enum {string|null} */
+                            gender: "M" | "F" | null;
+                            id: number;
+                            isActive: boolean;
+                            lastName: string;
+                            phone: string | null;
+                            /** @enum {string} */
+                            role: "USER" | "STAFF" | "ADMIN";
+                            /** Format: date-time */
+                            updatedAt: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminSessionController_confirmSetup_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                    email: string;
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        recoveryCodes: string[];
+                        user: {
+                            address: string | null;
+                            avatar: string | null;
+                            commerceScopes: ("finance" | "compliance")[];
+                            /** Format: date-time */
+                            createdAt: string;
+                            email: string;
+                            firstName: string;
+                            /** @enum {string|null} */
+                            gender: "M" | "F" | null;
+                            id: number;
+                            isActive: boolean;
+                            lastName: string;
+                            phone: string | null;
+                            /** @enum {string} */
+                            role: "USER" | "STAFF" | "ADMIN";
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminSessionController_beginSetup_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code?: string;
+                    email: string;
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        secret: string;
+                        uri: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminSessionController_stepUp_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        steppedUpAt: string;
+                        validSeconds: number;
                     };
                 };
             };
@@ -870,6 +1637,410 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminScopeController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        canAssign: boolean;
+                        items: {
+                            commerceScopes: ("finance" | "compliance")[];
+                            email: string;
+                            firstName: string;
+                            id: number;
+                            isActive: boolean;
+                            lastName: string;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminScopeController_assign_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                    scopes: ("finance" | "compliance")[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        user: {
+                            address: string | null;
+                            avatar: string | null;
+                            commerceScopes: ("finance" | "compliance")[];
+                            /** Format: date-time */
+                            createdAt: string;
+                            email: string;
+                            firstName: string;
+                            /** @enum {string|null} */
+                            gender: "M" | "F" | null;
+                            id: number;
+                            isActive: boolean;
+                            lastName: string;
+                            phone: string | null;
+                            /** @enum {string} */
+                            role: "USER" | "STAFF" | "ADMIN";
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminOrderController_confirm_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    orderIds: number[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        confirmed: number[];
+                        refused: {
+                            id: number;
+                            reason: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminOrderController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        address: string;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        cancelNote: string | null;
+                        /** @enum {string|null} */
+                        cancelReason: "changed_mind" | "wrong_address" | "wrong_item" | "found_better_price" | "delivery_too_slow" | "duplicate_order" | "other" | "customer_request" | "out_of_stock" | "customer_unreachable" | "payment_not_received" | "address_unserviceable" | "suspected_fraud" | "payment_timeout" | null;
+                        cancelRequest: {
+                            /** Format: date-time */
+                            decidedAt: string | null;
+                            decidedByUserId: number | null;
+                            decisionNote: string | null;
+                            note: string | null;
+                            /** @enum {string} */
+                            reason: "changed_mind" | "wrong_address" | "wrong_item" | "found_better_price" | "delivery_too_slow" | "duplicate_order" | "other";
+                            /** Format: date-time */
+                            requestedAt: string;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
+                        } | null;
+                        cancellationFeeVnd: number;
+                        /** Format: date-time */
+                        cancelledAt: string | null;
+                        /** @enum {string|null} */
+                        cancelledBy: "customer" | "staff" | "system" | null;
+                        city: string;
+                        communeCode: string | null;
+                        /** Format: date-time */
+                        confirmedAt: string | null;
+                        confirmedByUserId: number | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        createdByUserId: number | null;
+                        /** Format: date-time */
+                        deliveredAt: string | null;
+                        directSale: {
+                            /** @enum {string} */
+                            fulfillment: "HANDOVER" | "DELIVERY";
+                            /** @enum {string} */
+                            payment: "CASH" | "BANK_TRANSFER" | "UNPAID";
+                        } | null;
+                        discountVnd: number;
+                        district: string | null;
+                        districtCode: string | null;
+                        estimatedShippingFeeVnd: number;
+                        freeshipCode: string | null;
+                        /** @enum {string|null} */
+                        fulfillmentMethod: "COURIER_COD" | "DIRECT_MEETING" | null;
+                        handoverCode: string | null;
+                        id: number;
+                        items: {
+                            id: number;
+                            imageUrl: string;
+                            modelSnapshot: {
+                                [key: string]: unknown;
+                            } | null;
+                            productId: number;
+                            productName: string;
+                            quantity: number;
+                            unitPriceVnd: number;
+                        }[];
+                        latitude: number | null;
+                        longitude: number | null;
+                        meeting: {
+                            [key: string]: unknown;
+                        } | null;
+                        note: string | null;
+                        /** Format: date-time */
+                        paymentDueAt: string | null;
+                        /** @enum {string|null} */
+                        paymentPlan: "deposit" | "full" | null;
+                        paymentSource: string | null;
+                        /** @enum {string} */
+                        paymentStatus: "PENDING" | "PAID";
+                        phone: string;
+                        prepaidVnd: number;
+                        provinceCode: string | null;
+                        recipientName: string;
+                        requiresCollectionConfirmation: boolean;
+                        /** @enum {string} */
+                        salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
+                        shippingDiscountVnd: number;
+                        shippingFeePayer: string | null;
+                        shippingFeeVnd: number;
+                        shippingQuote: {
+                            [key: string]: unknown;
+                        } | null;
+                        /** @enum {string} */
+                        status: "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+                        subtotalVnd: number;
+                        totalVnd: number;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        upfrontDueVnd: number;
+                        userId: number | null;
+                        ward: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminOrderController_rejectCancellation_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default  */
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        address: string;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        cancelNote: string | null;
+                        /** @enum {string|null} */
+                        cancelReason: "changed_mind" | "wrong_address" | "wrong_item" | "found_better_price" | "delivery_too_slow" | "duplicate_order" | "other" | "customer_request" | "out_of_stock" | "customer_unreachable" | "payment_not_received" | "address_unserviceable" | "suspected_fraud" | "payment_timeout" | null;
+                        cancelRequest: {
+                            /** Format: date-time */
+                            decidedAt: string | null;
+                            decidedByUserId: number | null;
+                            decisionNote: string | null;
+                            note: string | null;
+                            /** @enum {string} */
+                            reason: "changed_mind" | "wrong_address" | "wrong_item" | "found_better_price" | "delivery_too_slow" | "duplicate_order" | "other";
+                            /** Format: date-time */
+                            requestedAt: string;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
+                        } | null;
+                        cancellationFeeVnd: number;
+                        /** Format: date-time */
+                        cancelledAt: string | null;
+                        /** @enum {string|null} */
+                        cancelledBy: "customer" | "staff" | "system" | null;
+                        city: string;
+                        communeCode: string | null;
+                        /** Format: date-time */
+                        confirmedAt: string | null;
+                        confirmedByUserId: number | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        createdByUserId: number | null;
+                        /** Format: date-time */
+                        deliveredAt: string | null;
+                        directSale: {
+                            /** @enum {string} */
+                            fulfillment: "HANDOVER" | "DELIVERY";
+                            /** @enum {string} */
+                            payment: "CASH" | "BANK_TRANSFER" | "UNPAID";
+                        } | null;
+                        discountVnd: number;
+                        district: string | null;
+                        districtCode: string | null;
+                        estimatedShippingFeeVnd: number;
+                        freeshipCode: string | null;
+                        /** @enum {string|null} */
+                        fulfillmentMethod: "COURIER_COD" | "DIRECT_MEETING" | null;
+                        handoverCode: string | null;
+                        id: number;
+                        items: {
+                            id: number;
+                            imageUrl: string;
+                            modelSnapshot: {
+                                [key: string]: unknown;
+                            } | null;
+                            productId: number;
+                            productName: string;
+                            quantity: number;
+                            unitPriceVnd: number;
+                        }[];
+                        latitude: number | null;
+                        longitude: number | null;
+                        meeting: {
+                            [key: string]: unknown;
+                        } | null;
+                        note: string | null;
+                        /** Format: date-time */
+                        paymentDueAt: string | null;
+                        /** @enum {string|null} */
+                        paymentPlan: "deposit" | "full" | null;
+                        paymentSource: string | null;
+                        /** @enum {string} */
+                        paymentStatus: "PENDING" | "PAID";
+                        phone: string;
+                        prepaidVnd: number;
+                        provinceCode: string | null;
+                        recipientName: string;
+                        requiresCollectionConfirmation: boolean;
+                        /** @enum {string} */
+                        salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
+                        shippingDiscountVnd: number;
+                        shippingFeePayer: string | null;
+                        shippingFeeVnd: number;
+                        shippingQuote: {
+                            [key: string]: unknown;
+                        } | null;
+                        /** @enum {string} */
+                        status: "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+                        subtotalVnd: number;
+                        totalVnd: number;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        upfrontDueVnd: number;
+                        userId: number | null;
+                        ward: string | null;
+                    };
+                };
             };
             /** @description Any error. */
             default: {
@@ -1326,16 +2497,30 @@ export interface operations {
             };
         };
     };
-    AdminPartnerListingController_list_v1: {
+    AdminOrderController_changeStatus_v1: {
         parameters: {
-            query: {
-                offset: number;
-            };
+            query?: never;
             header?: never;
-            path?: never;
+            path: {
+                orderId: number;
+            };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "SHIPPED" | "DELIVERED";
+                } | {
+                    /** @default  */
+                    note?: string;
+                    /** @default  */
+                    reason?: string;
+                    /** @enum {string} */
+                    status: "CANCELLED";
+                };
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -1343,599 +2528,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        count: number;
-                        rows: {
+                        address: string;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        cancelNote: string | null;
+                        /** @enum {string|null} */
+                        cancelReason: "changed_mind" | "wrong_address" | "wrong_item" | "found_better_price" | "delivery_too_slow" | "duplicate_order" | "other" | "customer_request" | "out_of_stock" | "customer_unreachable" | "payment_not_received" | "address_unserviceable" | "suspected_fraud" | "payment_timeout" | null;
+                        cancelRequest: {
+                            /** Format: date-time */
+                            decidedAt: string | null;
+                            decidedByUserId: number | null;
+                            decisionNote: string | null;
+                            note: string | null;
                             /** @enum {string} */
-                            condition: "new" | "preowned";
-                            dispatchDays: number;
+                            reason: "changed_mind" | "wrong_address" | "wrong_item" | "found_better_price" | "delivery_too_slow" | "duplicate_order" | "other";
+                            /** Format: date-time */
+                            requestedAt: string;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
+                        } | null;
+                        cancellationFeeVnd: number;
+                        /** Format: date-time */
+                        cancelledAt: string | null;
+                        /** @enum {string|null} */
+                        cancelledBy: "customer" | "staff" | "system" | null;
+                        city: string;
+                        communeCode: string | null;
+                        /** Format: date-time */
+                        confirmedAt: string | null;
+                        confirmedByUserId: number | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        createdByUserId: number | null;
+                        /** Format: date-time */
+                        deliveredAt: string | null;
+                        directSale: {
+                            /** @enum {string} */
+                            fulfillment: "HANDOVER" | "DELIVERY";
+                            /** @enum {string} */
+                            payment: "CASH" | "BANK_TRANSFER" | "UNPAID";
+                        } | null;
+                        discountVnd: number;
+                        district: string | null;
+                        districtCode: string | null;
+                        estimatedShippingFeeVnd: number;
+                        freeshipCode: string | null;
+                        /** @enum {string|null} */
+                        fulfillmentMethod: "COURIER_COD" | "DIRECT_MEETING" | null;
+                        handoverCode: string | null;
+                        id: number;
+                        items: {
                             id: number;
                             imageUrl: string;
-                            name: string;
-                            partnerId: number;
-                            partnerName: string | null;
-                            priceVnd: number;
-                            sku: string;
-                            /** @enum {string} */
-                            status: "draft" | "review" | "rejected" | "approved" | "published" | "hidden";
-                            stock: number;
-                            version: number;
-                        }[];
-                    };
-                };
-            };
-            /** @description Any error. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    AdminPartnerListingController_get_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                listingId: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @enum {string} */
-                        assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                        boxCondition: string;
-                        brandName: string;
-                        categoryId: number | null;
-                        /** @enum {string} */
-                        condition: "new" | "preowned";
-                        defects: string[];
-                        description: string;
-                        descriptionEn: string | null;
-                        descriptionVi: string | null;
-                        dimensions: string | null;
-                        dispatchDays: number;
-                        events: {
-                            action: string;
-                            actorUserId: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
+                            modelSnapshot: {
                                 [key: string]: unknown;
-                            };
-                            id: number;
-                            listingId: number;
-                            partnerId: number;
-                            version: number;
-                        }[];
-                        id: number;
-                        imageUrl: string;
-                        includedAccessories: string[];
-                        modelCode: string;
-                        name: string;
-                        partnerId: number;
-                        photos: {
-                            id: number;
-                            originalName: string;
-                            ownerUserId: number;
-                            /** Format: date-time */
-                            publicationConsentAt: string;
-                            sha256: string;
-                            url: string;
-                        }[];
-                        priceVnd: number;
-                        scale: string | null;
-                        seller: {
-                            account: {
-                                email: string;
-                                id: number;
-                                name: string;
-                                phone: string | null;
                             } | null;
-                            maxListingValueVnd: number;
-                            maxListings: number;
-                            partnerId: number;
-                            /** @enum {string} */
-                            status: "submitted" | "changes_requested" | "verified" | "rejected" | "restricted" | "suspended" | "closed";
-                        };
-                        sku: string;
-                        /** @enum {string} */
-                        status: "draft" | "review" | "rejected" | "approved" | "published" | "hidden";
-                        stock: number;
-                        version: number;
-                        weight: string | null;
-                    };
-                };
-            };
-            /** @description Any error. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    AdminPartnerListingController_moderate_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                listingId: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @enum {string} */
-                    action: "approve";
-                    /** @enum {boolean} */
-                    actualPhotosVerified: true;
-                    /** @enum {boolean} */
-                    descriptionVerified: true;
-                    expectedVersion: number;
-                    reason: string;
-                } | {
-                    /** @enum {string} */
-                    action: "reject" | "hide";
-                    expectedVersion: number;
-                    reason: string;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @enum {string} */
-                        assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                        boxCondition: string;
-                        brandName: string;
-                        categoryId: number | null;
-                        /** @enum {string} */
-                        condition: "new" | "preowned";
-                        defects: string[];
-                        description: string;
-                        descriptionEn: string | null;
-                        descriptionVi: string | null;
-                        dimensions: string | null;
-                        dispatchDays: number;
-                        events: {
-                            action: string;
-                            actorUserId: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            listingId: number;
-                            partnerId: number;
-                            version: number;
+                            productId: number;
+                            productName: string;
+                            quantity: number;
+                            unitPriceVnd: number;
                         }[];
-                        id: number;
-                        imageUrl: string;
-                        includedAccessories: string[];
-                        modelCode: string;
-                        name: string;
-                        partnerId: number;
-                        photos: {
-                            id: number;
-                            originalName: string;
-                            ownerUserId: number;
-                            /** Format: date-time */
-                            publicationConsentAt: string;
-                            sha256: string;
-                            url: string;
-                        }[];
-                        priceVnd: number;
-                        scale: string | null;
-                        seller: {
-                            account: {
-                                email: string;
-                                id: number;
-                                name: string;
-                                phone: string | null;
-                            } | null;
-                            maxListingValueVnd: number;
-                            maxListings: number;
-                            partnerId: number;
-                            /** @enum {string} */
-                            status: "submitted" | "changes_requested" | "verified" | "rejected" | "restricted" | "suspended" | "closed";
-                        };
-                        sku: string;
-                        /** @enum {string} */
-                        status: "draft" | "review" | "rejected" | "approved" | "published" | "hidden";
-                        stock: number;
-                        version: number;
-                        weight: string | null;
-                    };
-                };
-            };
-            /** @description Any error. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    AdminPartnerListingController_guarantee_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                listingId: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        guarantees: {
-                            acceptedByUserId: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            heldVnd: number;
-                            id: number;
-                            isCancelled: boolean;
-                            listingId: number;
-                            listingVersion: number;
-                            partnerId: number;
-                            terms: {
-                                /** Format: date-time */
-                                acceptedAt: string;
-                                bank: {
-                                    accountHolder: string;
-                                    bankAccount: string;
-                                    bankName: string;
-                                };
-                                policyId: number;
-                                policyVersion: number;
-                                priceVnd: number;
-                                productValueVnd: number;
-                                quantity: number;
-                                requiredVnd: number;
-                                settings: {
-                                    [key: string]: unknown;
-                                };
-                                sku: string;
-                            };
-                            transfers: {
-                                actorUserId: number;
-                                amountVnd: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                externalReference: string;
-                                guaranteeId: number;
-                                id: number;
-                                /** @enum {string} */
-                                kind: "receipt" | "refund";
-                                reason: string;
-                            }[];
-                        }[];
-                        isPolicyRequired: boolean;
-                        listingId: number;
-                        listingVersion: number;
-                        quote: {
-                            policyId: number;
-                            policyVersion: number;
-                            productValueVnd: number;
-                            requiredVnd: number;
-                            settings: {
-                                [key: string]: unknown;
-                            };
+                        latitude: number | null;
+                        longitude: number | null;
+                        meeting: {
+                            [key: string]: unknown;
                         } | null;
-                        transfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            guaranteeId: number;
-                            memo: string;
-                        } | null;
-                    };
-                };
-            };
-            /** @description Any error. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    AdminPartnerListingController_recordTransfer_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                listingId: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    amountVnd: number;
-                    /** @default false */
-                    bankVerified?: boolean;
-                    externalReference: string;
-                    guaranteeId: number;
-                    /** @enum {string} */
-                    kind: "receipt" | "refund";
-                    /** @enum {boolean} */
-                    moneyVerified: true;
-                    reason: string;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        guarantees: {
-                            acceptedByUserId: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            heldVnd: number;
-                            id: number;
-                            isCancelled: boolean;
-                            listingId: number;
-                            listingVersion: number;
-                            partnerId: number;
-                            terms: {
-                                /** Format: date-time */
-                                acceptedAt: string;
-                                bank: {
-                                    accountHolder: string;
-                                    bankAccount: string;
-                                    bankName: string;
-                                };
-                                policyId: number;
-                                policyVersion: number;
-                                priceVnd: number;
-                                productValueVnd: number;
-                                quantity: number;
-                                requiredVnd: number;
-                                settings: {
-                                    [key: string]: unknown;
-                                };
-                                sku: string;
-                            };
-                            transfers: {
-                                actorUserId: number;
-                                amountVnd: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                externalReference: string;
-                                guaranteeId: number;
-                                id: number;
-                                /** @enum {string} */
-                                kind: "receipt" | "refund";
-                                reason: string;
-                            }[];
-                        }[];
-                        isPolicyRequired: boolean;
-                        listingId: number;
-                        listingVersion: number;
-                        quote: {
-                            policyId: number;
-                            policyVersion: number;
-                            productValueVnd: number;
-                            requiredVnd: number;
-                            settings: {
-                                [key: string]: unknown;
-                            };
-                        } | null;
-                        transfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            guaranteeId: number;
-                            memo: string;
-                        } | null;
-                    };
-                };
-            };
-            /** @description Any error. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    AdminPartnerController_list_v1: {
-        parameters: {
-            query: {
-                offset: number;
-                status: "submitted" | "changes_requested" | "verified" | "rejected" | "restricted" | "suspended" | "closed";
-                q: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        count: number;
-                        listings: {
-                            [key: string]: {
-                                [key: string]: number;
-                            };
-                        };
-                        rows: {
-                            /** Format: date-time */
-                            bankVerifiedAt: string | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            displayName: string;
-                            id: number;
-                            /** Format: date-time */
-                            identityVerifiedAt: string | null;
-                            isBankChangePending: boolean;
-                            maxListingValueVnd: number | null;
-                            maxListings: number | null;
-                            /** @enum {string} */
-                            status: "submitted" | "changes_requested" | "verified" | "rejected" | "restricted" | "suspended" | "closed";
-                            /** Format: date-time */
-                            updatedAt: string;
-                            userId: number;
-                            version: number;
-                        }[];
-                        summary: {
-                            [key: string]: number;
-                        };
-                    };
-                };
-            };
-            /** @description Any error. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    AdminPartnerController_get_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                partnerId: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        account: {
-                            email: string;
-                            id: number;
-                            name: string;
-                            phone: string | null;
-                        } | null;
-                        application: {
-                            accountHolder: string;
-                            bankAccount: string;
-                            bankName: string;
-                            displayName: string;
-                            experience: string;
-                            legalName: string;
-                            phone: string;
-                            pickupAddress: string;
-                        };
-                        bankEvidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            ownerUserId: number;
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
+                        note: string | null;
                         /** Format: date-time */
-                        bankVerifiedAt: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        events: {
-                            action: string;
-                            actorUserId: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            partnerId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            ownerUserId: number;
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        id: number;
-                        /** Format: date-time */
-                        identityVerifiedAt: string | null;
-                        maxListingValueVnd: number | null;
-                        maxListings: number | null;
-                        pendingBankChange: {
-                            bank: {
-                                accountHolder: string;
-                                bankAccount: string;
-                                bankName: string;
-                            };
-                            evidenceIds: number[];
-                            /** Format: date-time */
-                            previousVerifiedAt: string;
-                            reason: string;
-                            /** Format: date-time */
-                            requestedAt: string;
+                        paymentDueAt: string | null;
+                        /** @enum {string|null} */
+                        paymentPlan: "deposit" | "full" | null;
+                        paymentSource: string | null;
+                        /** @enum {string} */
+                        paymentStatus: "PENDING" | "PAID";
+                        phone: string;
+                        prepaidVnd: number;
+                        provinceCode: string | null;
+                        recipientName: string;
+                        requiresCollectionConfirmation: boolean;
+                        /** @enum {string} */
+                        salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
+                        shippingDiscountVnd: number;
+                        shippingFeePayer: string | null;
+                        shippingFeeVnd: number;
+                        shippingQuote: {
+                            [key: string]: unknown;
                         } | null;
                         /** @enum {string} */
-                        status: "submitted" | "changes_requested" | "verified" | "rejected" | "restricted" | "suspended" | "closed";
+                        status: "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+                        subtotalVnd: number;
+                        totalVnd: number;
                         /** Format: date-time */
                         updatedAt: string;
-                        userId: number;
-                        version: number;
+                        upfrontDueVnd: number;
+                        userId: number | null;
+                        ward: string | null;
                     };
                 };
             };
@@ -1950,55 +2639,16 @@ export interface operations {
             };
         };
     };
-    AdminPartnerController_decide_v1: {
+    StockController_listAdjustments_v1: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                partnerId: number;
+                productId: number;
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @enum {string} */
-                    action: "verify";
-                    /** @enum {boolean} */
-                    bankVerified: true;
-                    expectedVersion: number;
-                    /** @enum {boolean} */
-                    identityVerified: true;
-                    maxListingValueVnd: number;
-                    maxListings: number;
-                    reason: string;
-                } | {
-                    /** @enum {string} */
-                    action: "restrict" | "restore";
-                    expectedVersion: number;
-                    maxListingValueVnd: number;
-                    maxListings: number;
-                    reason: string;
-                } | {
-                    /** @enum {string} */
-                    action: "request_changes" | "reject" | "suspend" | "close";
-                    expectedVersion: number;
-                    reason: string;
-                } | {
-                    /** @enum {string} */
-                    action: "verify_bank_change";
-                    /** @enum {boolean} */
-                    bankVerified: true;
-                    expectedVersion: number;
-                    reason: string;
-                } | {
-                    /** @enum {string} */
-                    action: "reject_bank_change";
-                    expectedVersion: number;
-                    reason: string;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
@@ -2006,82 +2656,17 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        account: {
-                            email: string;
-                            id: number;
-                            name: string;
-                            phone: string | null;
-                        } | null;
-                        application: {
-                            accountHolder: string;
-                            bankAccount: string;
-                            bankName: string;
-                            displayName: string;
-                            experience: string;
-                            legalName: string;
-                            phone: string;
-                            pickupAddress: string;
-                        };
-                        bankEvidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            ownerUserId: number;
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
-                        /** Format: date-time */
-                        bankVerifiedAt: string | null;
+                        adjustedByName: string | null;
+                        adjustedByUserId: number;
                         /** Format: date-time */
                         createdAt: string;
-                        events: {
-                            action: string;
-                            actorUserId: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            partnerId: number;
-                        }[];
-                        evidence: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            id: number;
-                            mimeType: string;
-                            originalName: string;
-                            ownerUserId: number;
-                            sha256: string;
-                            sizeBytes: number;
-                        }[];
                         id: number;
-                        /** Format: date-time */
-                        identityVerifiedAt: string | null;
-                        maxListingValueVnd: number | null;
-                        maxListings: number | null;
-                        pendingBankChange: {
-                            bank: {
-                                accountHolder: string;
-                                bankAccount: string;
-                                bankName: string;
-                            };
-                            evidenceIds: number[];
-                            /** Format: date-time */
-                            previousVerifiedAt: string;
-                            reason: string;
-                            /** Format: date-time */
-                            requestedAt: string;
-                        } | null;
+                        note: string | null;
                         /** @enum {string} */
-                        status: "submitted" | "changes_requested" | "verified" | "rejected" | "restricted" | "suspended" | "closed";
-                        /** Format: date-time */
-                        updatedAt: string;
-                        userId: number;
-                        version: number;
-                    };
+                        reason: "count" | "damaged" | "lost" | "found" | "display_or_gift" | "entry_error" | "other";
+                        stockAfter: number;
+                        stockBefore: number;
+                    }[];
                 };
             };
             /** @description Any error. */
@@ -2527,6 +3112,777 @@ export interface operations {
             };
         };
     };
+    StockController_adjust_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    correction: {
+                        /** @enum {string} */
+                        mode: "set";
+                        value: number;
+                    } | {
+                        /** @enum {string} */
+                        mode: "add";
+                        value: number;
+                    };
+                    items: {
+                        expectedStock: number;
+                        productId: number;
+                    }[];
+                    /** @default null */
+                    note?: string | null;
+                    /** @enum {string} */
+                    reason: "count" | "damaged" | "lost" | "found" | "display_or_gift" | "entry_error" | "other";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        adjusted: {
+                            productId: number;
+                            stock: number;
+                            stockBefore: number;
+                        }[];
+                        skippedCount: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    StockController_listImports_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                supplierId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            createdByName: string | null;
+                            createdByUserId: number;
+                            id: number;
+                            items: {
+                                imageUrl: string;
+                                importPriceVnd: number;
+                                name: string;
+                                productId: number;
+                                quantity: number;
+                                sku: string;
+                            }[];
+                            note: string | null;
+                            supplier: {
+                                contactPhone: string | null;
+                                id: number;
+                                name: string;
+                            };
+                            totalCostVnd: number;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    StockController_receive_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    items: {
+                        importPriceVnd: number;
+                        productId: number;
+                        quantity: number;
+                    }[];
+                    /** @default null */
+                    note?: string | null;
+                    supplierId: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        createdAt: string;
+                        createdByName: string | null;
+                        createdByUserId: number;
+                        id: number;
+                        items: {
+                            imageUrl: string;
+                            importPriceVnd: number;
+                            name: string;
+                            productId: number;
+                            quantity: number;
+                            sku: string;
+                        }[];
+                        note: string | null;
+                        supplier: {
+                            contactPhone: string | null;
+                            id: number;
+                            name: string;
+                        };
+                        totalCostVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    StockController_getImport_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stockImportId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        createdAt: string;
+                        createdByName: string | null;
+                        createdByUserId: number;
+                        id: number;
+                        items: {
+                            imageUrl: string;
+                            importPriceVnd: number;
+                            name: string;
+                            productId: number;
+                            quantity: number;
+                            sku: string;
+                        }[];
+                        note: string | null;
+                        supplier: {
+                            contactPhone: string | null;
+                            id: number;
+                            name: string;
+                        };
+                        totalCostVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    SupplierController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                q?: string;
+                status?: "active" | "inactive" | "all";
+                sort?: "id" | "name" | "contactName" | "createdAt";
+                direction?: "asc" | "desc";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            contactEmail: string | null;
+                            contactName: string | null;
+                            contactPhone: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            isActive: boolean;
+                            logo: string | null;
+                            name: string;
+                            website: string | null;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    SupplierController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default null */
+                    contactEmail?: string | null;
+                    /** @default null */
+                    contactName?: string | null;
+                    /** @default null */
+                    contactPhone?: string | null;
+                    /** @default true */
+                    isActive?: boolean;
+                    /** @default null */
+                    logo?: string | null;
+                    name: string;
+                    /** @default null */
+                    website?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        contactEmail: string | null;
+                        contactName: string | null;
+                        contactPhone: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        isActive: boolean;
+                        logo: string | null;
+                        name: string;
+                        website: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    SupplierController_options_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        contactEmail: string | null;
+                        contactName: string | null;
+                        contactPhone: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        isActive: boolean;
+                        logo: string | null;
+                        name: string;
+                        website: string | null;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    SupplierController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplierId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default null */
+                    contactEmail?: string | null;
+                    /** @default null */
+                    contactName?: string | null;
+                    /** @default null */
+                    contactPhone?: string | null;
+                    /** @default true */
+                    isActive?: boolean;
+                    /** @default null */
+                    logo?: string | null;
+                    name: string;
+                    /** @default null */
+                    website?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        contactEmail: string | null;
+                        contactName: string | null;
+                        contactPhone: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        isActive: boolean;
+                        logo: string | null;
+                        name: string;
+                        website: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    SupplierController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplierId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminAccountController_list_v1: {
+        parameters: {
+            query?: {
+                q?: string;
+                role?: ("USER" | "STAFF" | "ADMIN") | ("USER" | "STAFF" | "ADMIN")[];
+                status?: ("active" | "blocked") | ("active" | "blocked")[];
+                segment?: "new" | "purchased" | "repeat";
+                sort?: "id" | "email" | "firstName" | "lastName" | "createdAt";
+                direction?: "asc" | "desc";
+                page?: number;
+                perPage?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            address: string | null;
+                            avatar: string | null;
+                            commerceScopes: ("finance" | "compliance")[];
+                            completedOrders: number | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            email: string;
+                            firstName: string;
+                            /** @enum {string|null} */
+                            gender: "M" | "F" | null;
+                            id: number;
+                            isActive: boolean;
+                            /** Format: date-time */
+                            lastDeliveredAt: string | null;
+                            lastName: string;
+                            phone: string | null;
+                            /** @enum {string} */
+                            role: "USER" | "STAFF" | "ADMIN";
+                            /** Format: date-time */
+                            updatedAt: string;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminAccountController_stats_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        new30Days: number;
+                        purchased: number | null;
+                        repeat: number | null;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminAccountController_changeRole_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    role: "USER" | "STAFF" | "ADMIN";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        user: {
+                            address: string | null;
+                            avatar: string | null;
+                            commerceScopes: ("finance" | "compliance")[];
+                            /** Format: date-time */
+                            createdAt: string;
+                            email: string;
+                            firstName: string;
+                            /** @enum {string|null} */
+                            gender: "M" | "F" | null;
+                            id: number;
+                            isActive: boolean;
+                            lastName: string;
+                            phone: string | null;
+                            /** @enum {string} */
+                            role: "USER" | "STAFF" | "ADMIN";
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminSecondFactorController_reset_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminAccountController_changeStatus_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    isActive: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        user: {
+                            address: string | null;
+                            avatar: string | null;
+                            commerceScopes: ("finance" | "compliance")[];
+                            /** Format: date-time */
+                            createdAt: string;
+                            email: string;
+                            firstName: string;
+                            /** @enum {string|null} */
+                            gender: "M" | "F" | null;
+                            id: number;
+                            isActive: boolean;
+                            lastName: string;
+                            phone: string | null;
+                            /** @enum {string} */
+                            role: "USER" | "STAFF" | "ADMIN";
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PasswordController_change_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    newPassword: string;
+                    oldPassword: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PasswordController_forgot_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email: string;
+                    /**
+                     * @default vi
+                     * @enum {string}
+                     */
+                    locale?: "vi" | "en";
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     SessionController_signIn_v1: {
         parameters: {
             query?: never;
@@ -2656,6 +4012,199 @@ export interface operations {
             };
         };
     };
+    SessionController_providers_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        google: boolean;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    RegistrationController_register_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    address: string;
+                    firstName: string;
+                    /** @enum {string} */
+                    gender: "M" | "F";
+                    lastName: string;
+                    password: string;
+                    phone: string;
+                    registrationToken: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        user: {
+                            address: string | null;
+                            avatar: string | null;
+                            commerceScopes: ("finance" | "compliance")[];
+                            /** Format: date-time */
+                            createdAt: string;
+                            email: string;
+                            firstName: string;
+                            /** @enum {string|null} */
+                            gender: "M" | "F" | null;
+                            id: number;
+                            isActive: boolean;
+                            lastName: string;
+                            phone: string | null;
+                            /** @enum {string} */
+                            role: "USER" | "STAFF" | "ADMIN";
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    RegistrationController_requestCode_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    RegistrationController_verifyCode_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email: string;
+                    otp: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        registrationToken: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PasswordController_reset_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    password: string;
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     CategoriesController_list_v1: {
         parameters: {
             query?: never;
@@ -2676,6 +4225,287 @@ export interface operations {
                         productCount: number;
                         slug: string;
                     }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    UploadController_read_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    OrderController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        address: string;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        cancelNote: string | null;
+                        /** @enum {string|null} */
+                        cancelReason: "changed_mind" | "wrong_address" | "wrong_item" | "found_better_price" | "delivery_too_slow" | "duplicate_order" | "other" | "customer_request" | "out_of_stock" | "customer_unreachable" | "payment_not_received" | "address_unserviceable" | "suspected_fraud" | "payment_timeout" | null;
+                        cancelRequest: {
+                            /** Format: date-time */
+                            decidedAt: string | null;
+                            decisionNote: string | null;
+                            note: string | null;
+                            /** @enum {string} */
+                            reason: "changed_mind" | "wrong_address" | "wrong_item" | "found_better_price" | "delivery_too_slow" | "duplicate_order" | "other";
+                            /** Format: date-time */
+                            requestedAt: string;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
+                        } | null;
+                        cancellationFeeVnd: number;
+                        /** Format: date-time */
+                        cancelledAt: string | null;
+                        /** @enum {string|null} */
+                        cancelledBy: "customer" | "staff" | "system" | null;
+                        city: string;
+                        communeCode: string | null;
+                        /** Format: date-time */
+                        confirmedAt: string | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        deliveredAt: string | null;
+                        directSale: {
+                            /** @enum {string} */
+                            fulfillment: "HANDOVER" | "DELIVERY";
+                            /** @enum {string} */
+                            payment: "CASH" | "BANK_TRANSFER" | "UNPAID";
+                        } | null;
+                        discountVnd: number;
+                        district: string | null;
+                        districtCode: string | null;
+                        estimatedShippingFeeVnd: number;
+                        freeshipCode: string | null;
+                        /** @enum {string|null} */
+                        fulfillmentMethod: "COURIER_COD" | "DIRECT_MEETING" | null;
+                        handoverCode: string | null;
+                        id: number;
+                        items: {
+                            id: number;
+                            imageUrl: string;
+                            modelSnapshot: {
+                                [key: string]: unknown;
+                            } | null;
+                            productId: number;
+                            productName: string;
+                            quantity: number;
+                            unitPriceVnd: number;
+                        }[];
+                        latitude: number | null;
+                        longitude: number | null;
+                        meeting: {
+                            [key: string]: unknown;
+                        } | null;
+                        note: string | null;
+                        /** Format: date-time */
+                        paymentDueAt: string | null;
+                        /** @enum {string|null} */
+                        paymentPlan: "deposit" | "full" | null;
+                        paymentSource: string | null;
+                        /** @enum {string} */
+                        paymentStatus: "PENDING" | "PAID";
+                        phone: string;
+                        prepaidVnd: number;
+                        provinceCode: string | null;
+                        recipientName: string;
+                        requiresCollectionConfirmation: boolean;
+                        /** @enum {string} */
+                        salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
+                        shippingDiscountVnd: number;
+                        shippingFeePayer: string | null;
+                        shippingFeeVnd: number;
+                        /** @enum {string} */
+                        status: "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+                        subtotalVnd: number;
+                        totalVnd: number;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        upfrontDueVnd: number;
+                        userId: number | null;
+                        ward: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    OrderController_cancel_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default  */
+                    note?: string;
+                    /** @default  */
+                    reason?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        address: string;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        cancelNote: string | null;
+                        /** @enum {string|null} */
+                        cancelReason: "changed_mind" | "wrong_address" | "wrong_item" | "found_better_price" | "delivery_too_slow" | "duplicate_order" | "other" | "customer_request" | "out_of_stock" | "customer_unreachable" | "payment_not_received" | "address_unserviceable" | "suspected_fraud" | "payment_timeout" | null;
+                        cancelRequest: {
+                            /** Format: date-time */
+                            decidedAt: string | null;
+                            decisionNote: string | null;
+                            note: string | null;
+                            /** @enum {string} */
+                            reason: "changed_mind" | "wrong_address" | "wrong_item" | "found_better_price" | "delivery_too_slow" | "duplicate_order" | "other";
+                            /** Format: date-time */
+                            requestedAt: string;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
+                        } | null;
+                        cancellationFeeVnd: number;
+                        /** Format: date-time */
+                        cancelledAt: string | null;
+                        /** @enum {string|null} */
+                        cancelledBy: "customer" | "staff" | "system" | null;
+                        city: string;
+                        communeCode: string | null;
+                        /** Format: date-time */
+                        confirmedAt: string | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        deliveredAt: string | null;
+                        directSale: {
+                            /** @enum {string} */
+                            fulfillment: "HANDOVER" | "DELIVERY";
+                            /** @enum {string} */
+                            payment: "CASH" | "BANK_TRANSFER" | "UNPAID";
+                        } | null;
+                        discountVnd: number;
+                        district: string | null;
+                        districtCode: string | null;
+                        estimatedShippingFeeVnd: number;
+                        freeshipCode: string | null;
+                        /** @enum {string|null} */
+                        fulfillmentMethod: "COURIER_COD" | "DIRECT_MEETING" | null;
+                        handoverCode: string | null;
+                        id: number;
+                        items: {
+                            id: number;
+                            imageUrl: string;
+                            modelSnapshot: {
+                                [key: string]: unknown;
+                            } | null;
+                            productId: number;
+                            productName: string;
+                            quantity: number;
+                            unitPriceVnd: number;
+                        }[];
+                        latitude: number | null;
+                        longitude: number | null;
+                        meeting: {
+                            [key: string]: unknown;
+                        } | null;
+                        note: string | null;
+                        /** Format: date-time */
+                        paymentDueAt: string | null;
+                        /** @enum {string|null} */
+                        paymentPlan: "deposit" | "full" | null;
+                        paymentSource: string | null;
+                        /** @enum {string} */
+                        paymentStatus: "PENDING" | "PAID";
+                        phone: string;
+                        prepaidVnd: number;
+                        provinceCode: string | null;
+                        recipientName: string;
+                        requiresCollectionConfirmation: boolean;
+                        /** @enum {string} */
+                        salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
+                        shippingDiscountVnd: number;
+                        shippingFeePayer: string | null;
+                        shippingFeeVnd: number;
+                        /** @enum {string} */
+                        status: "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+                        subtotalVnd: number;
+                        totalVnd: number;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        upfrontDueVnd: number;
+                        userId: number | null;
+                        ward: string | null;
+                    };
                 };
             };
             /** @description Any error. */
@@ -2895,131 +4725,21 @@ export interface operations {
             };
         };
     };
-    PartnerController_own_v1: {
+    UploadController_start_v1: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        partner: {
-                            application: {
-                                accountHolder: string;
-                                bankAccount: string;
-                                bankName: string;
-                                displayName: string;
-                                experience: string;
-                                legalName: string;
-                                phone: string;
-                                pickupAddress: string;
-                            };
-                            bankEvidence: {
-                                /** Format: date-time */
-                                createdAt: string;
-                                id: number;
-                                mimeType: string;
-                                originalName: string;
-                                ownerUserId: number;
-                                sha256: string;
-                                sizeBytes: number;
-                            }[];
-                            /** Format: date-time */
-                            bankVerifiedAt: string | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            events: {
-                                action: string;
-                                actorUserId: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                details: {
-                                    [key: string]: unknown;
-                                };
-                                id: number;
-                                partnerId: number;
-                            }[];
-                            evidence: {
-                                /** Format: date-time */
-                                createdAt: string;
-                                id: number;
-                                mimeType: string;
-                                originalName: string;
-                                ownerUserId: number;
-                                sha256: string;
-                                sizeBytes: number;
-                            }[];
-                            id: number;
-                            /** Format: date-time */
-                            identityVerifiedAt: string | null;
-                            maxListingValueVnd: number | null;
-                            maxListings: number | null;
-                            pendingBankChange: {
-                                bank: {
-                                    accountHolder: string;
-                                    bankAccount: string;
-                                    bankName: string;
-                                };
-                                evidenceIds: number[];
-                                /** Format: date-time */
-                                previousVerifiedAt: string;
-                                reason: string;
-                                /** Format: date-time */
-                                requestedAt: string;
-                            } | null;
-                            /** @enum {string} */
-                            status: "submitted" | "changes_requested" | "verified" | "rejected" | "restricted" | "suspended" | "closed";
-                            /** Format: date-time */
-                            updatedAt: string;
-                            userId: number;
-                            version: number;
-                        } | null;
-                    };
-                };
-            };
-            /** @description Any error. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    PartnerController_apply_v1: {
-        parameters: {
-            query?: never;
-            header: {
-                "idempotency-key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
         requestBody: {
             content: {
                 "application/json": {
-                    application: {
-                        accountHolder: string;
-                        bankAccount: string;
-                        bankName: string;
-                        displayName: string;
-                        experience: string;
-                        legalName: string;
-                        phone: string;
-                        pickupAddress: string;
-                    };
-                    evidenceIds: number[];
-                    /** @enum {boolean} */
-                    termsAccepted: true;
+                    /** @enum {string} */
+                    mimeType: "image/jpeg" | "image/png" | "image/webp" | "video/mp4" | "video/webm" | "video/quicktime";
+                    /** @enum {string} */
+                    purpose: "reservation_payment" | "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement" | "partner_verification" | "partner_bank" | "loyalty_claim" | "return" | "refund_transfer";
+                    sizeBytes: number;
                 };
             };
         };
@@ -3030,500 +4750,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        partner: {
-                            application: {
-                                accountHolder: string;
-                                bankAccount: string;
-                                bankName: string;
-                                displayName: string;
-                                experience: string;
-                                legalName: string;
-                                phone: string;
-                                pickupAddress: string;
-                            };
-                            bankEvidence: {
-                                /** Format: date-time */
-                                createdAt: string;
-                                id: number;
-                                mimeType: string;
-                                originalName: string;
-                                ownerUserId: number;
-                                sha256: string;
-                                sizeBytes: number;
-                            }[];
-                            /** Format: date-time */
-                            bankVerifiedAt: string | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            events: {
-                                action: string;
-                                actorUserId: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                details: {
-                                    [key: string]: unknown;
-                                };
-                                id: number;
-                                partnerId: number;
-                            }[];
-                            evidence: {
-                                /** Format: date-time */
-                                createdAt: string;
-                                id: number;
-                                mimeType: string;
-                                originalName: string;
-                                ownerUserId: number;
-                                sha256: string;
-                                sizeBytes: number;
-                            }[];
-                            id: number;
-                            /** Format: date-time */
-                            identityVerifiedAt: string | null;
-                            maxListingValueVnd: number | null;
-                            maxListings: number | null;
-                            pendingBankChange: {
-                                bank: {
-                                    accountHolder: string;
-                                    bankAccount: string;
-                                    bankName: string;
-                                };
-                                evidenceIds: number[];
-                                /** Format: date-time */
-                                previousVerifiedAt: string;
-                                reason: string;
-                                /** Format: date-time */
-                                requestedAt: string;
-                            } | null;
-                            /** @enum {string} */
-                            status: "submitted" | "changes_requested" | "verified" | "rejected" | "restricted" | "suspended" | "closed";
-                            /** Format: date-time */
-                            updatedAt: string;
-                            userId: number;
-                            version: number;
-                        } | null;
-                    };
-                };
-            };
-            /** @description Any error. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    PartnerController_act_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                partnerId: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @enum {string} */
-                    action: "revise";
-                    application: {
-                        accountHolder: string;
-                        bankAccount: string;
-                        bankName: string;
-                        displayName: string;
-                        experience: string;
-                        legalName: string;
-                        phone: string;
-                        pickupAddress: string;
-                    };
-                    evidenceIds: number[];
-                    expectedVersion: number;
-                    /** @enum {boolean} */
-                    termsAccepted: true;
-                } | {
-                    /** @enum {string} */
-                    action: "request_bank_change";
-                    bank: {
-                        accountHolder: string;
-                        bankAccount: string;
-                        bankName: string;
-                    };
-                    evidenceIds: number[];
-                    expectedVersion: number;
-                    reason: string;
-                    /** @enum {boolean} */
-                    termsAccepted: true;
-                } | {
-                    /** @enum {string} */
-                    action: "request_close";
-                    expectedVersion: number;
-                    reason: string;
-                    /** @enum {boolean} */
-                    termsAccepted: true;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        partner: {
-                            application: {
-                                accountHolder: string;
-                                bankAccount: string;
-                                bankName: string;
-                                displayName: string;
-                                experience: string;
-                                legalName: string;
-                                phone: string;
-                                pickupAddress: string;
-                            };
-                            bankEvidence: {
-                                /** Format: date-time */
-                                createdAt: string;
-                                id: number;
-                                mimeType: string;
-                                originalName: string;
-                                ownerUserId: number;
-                                sha256: string;
-                                sizeBytes: number;
-                            }[];
-                            /** Format: date-time */
-                            bankVerifiedAt: string | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            events: {
-                                action: string;
-                                actorUserId: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                details: {
-                                    [key: string]: unknown;
-                                };
-                                id: number;
-                                partnerId: number;
-                            }[];
-                            evidence: {
-                                /** Format: date-time */
-                                createdAt: string;
-                                id: number;
-                                mimeType: string;
-                                originalName: string;
-                                ownerUserId: number;
-                                sha256: string;
-                                sizeBytes: number;
-                            }[];
-                            id: number;
-                            /** Format: date-time */
-                            identityVerifiedAt: string | null;
-                            maxListingValueVnd: number | null;
-                            maxListings: number | null;
-                            pendingBankChange: {
-                                bank: {
-                                    accountHolder: string;
-                                    bankAccount: string;
-                                    bankName: string;
-                                };
-                                evidenceIds: number[];
-                                /** Format: date-time */
-                                previousVerifiedAt: string;
-                                reason: string;
-                                /** Format: date-time */
-                                requestedAt: string;
-                            } | null;
-                            /** @enum {string} */
-                            status: "submitted" | "changes_requested" | "verified" | "rejected" | "restricted" | "suspended" | "closed";
-                            /** Format: date-time */
-                            updatedAt: string;
-                            userId: number;
-                            version: number;
-                        } | null;
-                    };
-                };
-            };
-            /** @description Any error. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    PartnerListingController_list_v1: {
-        parameters: {
-            query: {
-                offset: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        count: number;
-                        rows: {
-                            /** @enum {string} */
-                            condition: "new" | "preowned";
-                            dispatchDays: number;
-                            id: number;
-                            imageUrl: string;
-                            name: string;
-                            partnerId: number;
-                            priceVnd: number;
-                            sku: string;
-                            /** @enum {string} */
-                            status: "draft" | "review" | "rejected" | "approved" | "published" | "hidden";
-                            stock: number;
-                            version: number;
-                        }[];
-                    };
-                };
-            };
-            /** @description Any error. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    PartnerListingController_create_v1: {
-        parameters: {
-            query?: never;
-            header: {
-                "idempotency-key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @enum {string} */
-                    assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                    boxCondition: string;
-                    brandName: string;
-                    categoryId?: number | null;
-                    /** @enum {string} */
-                    condition: "new" | "preowned";
-                    /** @enum {boolean} */
-                    conditionConfirmed: true;
-                    /** @default [] */
-                    defects?: string[];
-                    description: string;
-                    descriptionEn?: string | null;
-                    descriptionVi?: string | null;
-                    dimensions?: string | null;
-                    dispatchDays: number;
-                    /** @default [] */
-                    includedAccessories?: string[];
-                    modelCode: string;
-                    name: string;
-                    photoIds: number[];
-                    priceVnd: number;
-                    scale?: string | null;
-                    stock: number;
-                    weight?: string | null;
-                };
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @enum {string} */
-                        assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                        boxCondition: string;
-                        brandName: string;
-                        categoryId: number | null;
-                        /** @enum {string} */
-                        condition: "new" | "preowned";
-                        defects: string[];
-                        description: string;
-                        descriptionEn: string | null;
-                        descriptionVi: string | null;
-                        dimensions: string | null;
-                        dispatchDays: number;
-                        events: {
-                            action: string;
-                            actorUserId: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            listingId: number;
-                            partnerId: number;
-                            version: number;
-                        }[];
-                        id: number;
-                        imageUrl: string;
-                        includedAccessories: string[];
-                        modelCode: string;
-                        name: string;
-                        partnerId: number;
-                        photos: {
-                            id: number;
-                            originalName: string;
-                            ownerUserId: number;
-                            /** Format: date-time */
-                            publicationConsentAt: string;
-                            sha256: string;
-                            url: string;
-                        }[];
-                        priceVnd: number;
-                        scale: string | null;
-                        sku: string;
-                        /** @enum {string} */
-                        status: "draft" | "review" | "rejected" | "approved" | "published" | "hidden";
-                        stock: number;
-                        version: number;
-                        weight: string | null;
-                    };
-                };
-            };
-            /** @description Any error. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    PartnerListingController_upload_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    /** @enum {string} */
-                    publicationConsent: "true";
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        id: number;
-                        originalName: string;
-                        ownerUserId: number;
                         /** Format: date-time */
-                        publicationConsentAt: string;
-                        sha256: string;
+                        expiresAt: string;
+                        headers: {
+                            [key: string]: string;
+                        };
+                        /** Format: uuid */
+                        uploadId: string;
+                        /**
+                         * Format: uri
+                         * @description Send the file there with PUT and exactly these headers.
+                         */
                         url: string;
-                    }[];
-                };
-            };
-            /** @description Any error. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    PartnerListingController_get_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                listingId: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @enum {string} */
-                        assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                        boxCondition: string;
-                        brandName: string;
-                        categoryId: number | null;
-                        /** @enum {string} */
-                        condition: "new" | "preowned";
-                        defects: string[];
-                        description: string;
-                        descriptionEn: string | null;
-                        descriptionVi: string | null;
-                        dimensions: string | null;
-                        dispatchDays: number;
-                        events: {
-                            action: string;
-                            actorUserId: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            listingId: number;
-                            partnerId: number;
-                            version: number;
-                        }[];
-                        id: number;
-                        imageUrl: string;
-                        includedAccessories: string[];
-                        modelCode: string;
-                        name: string;
-                        partnerId: number;
-                        photos: {
-                            id: number;
-                            originalName: string;
-                            ownerUserId: number;
-                            /** Format: date-time */
-                            publicationConsentAt: string;
-                            sha256: string;
-                            url: string;
-                        }[];
-                        priceVnd: number;
-                        scale: string | null;
-                        sku: string;
-                        /** @enum {string} */
-                        status: "draft" | "review" | "rejected" | "approved" | "published" | "hidden";
-                        stock: number;
-                        version: number;
-                        weight: string | null;
                     };
                 };
             };
@@ -3538,110 +4776,43 @@ export interface operations {
             };
         };
     };
-    PartnerListingController_act_v1: {
+    UploadController_complete_v1: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                listingId: number;
+                uploadId: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
                 "application/json": {
+                    originalName: string;
                     /** @enum {string} */
-                    action: "edit";
-                    /** @enum {string} */
-                    assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                    boxCondition: string;
-                    brandName: string;
-                    categoryId?: number | null;
-                    /** @enum {string} */
-                    condition: "new" | "preowned";
-                    /** @enum {boolean} */
-                    conditionConfirmed: true;
-                    /** @default [] */
-                    defects?: string[];
-                    description: string;
-                    descriptionEn?: string | null;
-                    descriptionVi?: string | null;
-                    dimensions?: string | null;
-                    dispatchDays: number;
-                    expectedStock?: number;
-                    expectedVersion: number;
-                    /** @default [] */
-                    includedAccessories?: string[];
-                    modelCode: string;
-                    name: string;
-                    photoIds: number[];
-                    priceVnd: number;
-                    scale?: string | null;
-                    stock: number;
-                    weight?: string | null;
-                } | {
-                    /** @enum {string} */
-                    action: "submit" | "hide";
-                    expectedVersion: number;
+                    purpose: "reservation_payment" | "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement" | "partner_verification" | "partner_bank" | "loyalty_claim" | "return" | "refund_transfer";
                 };
             };
         };
         responses: {
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        /** @enum {string} */
-                        assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
-                        boxCondition: string;
-                        brandName: string;
-                        categoryId: number | null;
-                        /** @enum {string} */
-                        condition: "new" | "preowned";
-                        defects: string[];
-                        description: string;
-                        descriptionEn: string | null;
-                        descriptionVi: string | null;
-                        dimensions: string | null;
-                        dispatchDays: number;
-                        events: {
-                            action: string;
-                            actorUserId: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            details: {
-                                [key: string]: unknown;
-                            };
-                            id: number;
-                            listingId: number;
-                            partnerId: number;
-                            version: number;
-                        }[];
+                        /** Format: date-time */
+                        createdAt: string;
                         id: number;
-                        imageUrl: string;
-                        includedAccessories: string[];
-                        modelCode: string;
-                        name: string;
-                        partnerId: number;
-                        photos: {
-                            id: number;
-                            originalName: string;
-                            ownerUserId: number;
-                            /** Format: date-time */
-                            publicationConsentAt: string;
-                            sha256: string;
-                            url: string;
-                        }[];
-                        priceVnd: number;
-                        scale: string | null;
-                        sku: string;
                         /** @enum {string} */
-                        status: "draft" | "review" | "rejected" | "approved" | "published" | "hidden";
-                        stock: number;
-                        version: number;
-                        weight: string | null;
+                        mimeType: "image/jpeg" | "image/png" | "image/webp" | "video/mp4" | "video/webm" | "video/quicktime";
+                        originalName: string;
+                        /** @enum {string} */
+                        purpose: "reservation_payment" | "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement" | "partner_verification" | "partner_bank" | "loyalty_claim" | "return" | "refund_transfer";
+                        recordId: number | null;
+                        sha256: string;
+                        sizeBytes: number;
+                        uploadedByUserId: number;
                     };
                 };
             };
@@ -3656,124 +4827,20 @@ export interface operations {
             };
         };
     };
-    ListingGuaranteeController_get_v1: {
+    ProfileController_update_v1: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                listingId: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        guarantees: {
-                            acceptedByUserId: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                            heldVnd: number;
-                            id: number;
-                            isCancelled: boolean;
-                            listingId: number;
-                            listingVersion: number;
-                            partnerId: number;
-                            terms: {
-                                /** Format: date-time */
-                                acceptedAt: string;
-                                bank: {
-                                    accountHolder: string;
-                                    bankAccount: string;
-                                    bankName: string;
-                                };
-                                policyId: number;
-                                policyVersion: number;
-                                priceVnd: number;
-                                productValueVnd: number;
-                                quantity: number;
-                                requiredVnd: number;
-                                settings: {
-                                    [key: string]: unknown;
-                                };
-                                sku: string;
-                            };
-                            transfers: {
-                                actorUserId: number;
-                                amountVnd: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                externalReference: string;
-                                guaranteeId: number;
-                                id: number;
-                                /** @enum {string} */
-                                kind: "receipt" | "refund";
-                                reason: string;
-                            }[];
-                        }[];
-                        isPolicyRequired: boolean;
-                        listingId: number;
-                        listingVersion: number;
-                        quote: {
-                            policyId: number;
-                            policyVersion: number;
-                            productValueVnd: number;
-                            requiredVnd: number;
-                            settings: {
-                                [key: string]: unknown;
-                            };
-                        } | null;
-                        transfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            guaranteeId: number;
-                            memo: string;
-                        } | null;
-                    };
-                };
-            };
-            /** @description Any error. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    ListingGuaranteeController_act_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                listingId: number;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
                 "application/json": {
-                    /** @enum {string} */
-                    action: "accept";
-                    expectedVersion: number;
-                    policyVersion: number;
-                    requiredVnd: number;
-                    /** @enum {boolean} */
-                    termsAccepted: true;
-                } | {
-                    /** @enum {string} */
-                    action: "cancel";
-                    guaranteeId: number;
+                    address?: string;
+                    firstName?: string;
+                    lastName?: string;
+                    phone?: string;
                 };
             };
         };
@@ -3784,70 +4851,65 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        guarantees: {
-                            acceptedByUserId: number;
+                        user: {
+                            address: string | null;
+                            avatar: string | null;
+                            commerceScopes: ("finance" | "compliance")[];
                             /** Format: date-time */
                             createdAt: string;
-                            heldVnd: number;
+                            email: string;
+                            firstName: string;
+                            /** @enum {string|null} */
+                            gender: "M" | "F" | null;
                             id: number;
-                            isCancelled: boolean;
-                            listingId: number;
-                            listingVersion: number;
-                            partnerId: number;
-                            terms: {
-                                /** Format: date-time */
-                                acceptedAt: string;
-                                bank: {
-                                    accountHolder: string;
-                                    bankAccount: string;
-                                    bankName: string;
-                                };
-                                policyId: number;
-                                policyVersion: number;
-                                priceVnd: number;
-                                productValueVnd: number;
-                                quantity: number;
-                                requiredVnd: number;
-                                settings: {
-                                    [key: string]: unknown;
-                                };
-                                sku: string;
-                            };
-                            transfers: {
-                                actorUserId: number;
-                                amountVnd: number;
-                                /** Format: date-time */
-                                createdAt: string;
-                                externalReference: string;
-                                guaranteeId: number;
-                                id: number;
-                                /** @enum {string} */
-                                kind: "receipt" | "refund";
-                                reason: string;
-                            }[];
-                        }[];
-                        isPolicyRequired: boolean;
-                        listingId: number;
-                        listingVersion: number;
-                        quote: {
-                            policyId: number;
-                            policyVersion: number;
-                            productValueVnd: number;
-                            requiredVnd: number;
-                            settings: {
-                                [key: string]: unknown;
-                            };
-                        } | null;
-                        transfer: {
-                            account: {
-                                accountHolder: string;
-                                accountNumber: string;
-                                bankName: string;
-                            } | null;
-                            amountVnd: number;
-                            guaranteeId: number;
-                            memo: string;
-                        } | null;
+                            isActive: boolean;
+                            lastName: string;
+                            phone: string | null;
+                            /** @enum {string} */
+                            role: "USER" | "STAFF" | "ADMIN";
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ProfileController_saveCheckoutContact_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    city?: string | null;
+                    district?: string | null;
+                    phone?: string | null;
+                    street?: string | null;
+                    ward?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        saved: ("phone" | "address")[];
                     };
                 };
             };

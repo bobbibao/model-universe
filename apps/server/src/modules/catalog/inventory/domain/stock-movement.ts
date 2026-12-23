@@ -2,7 +2,8 @@ import { InvalidRequestError } from '#common/domain/errors.js';
 
 /** The record that moved the stock. */
 export interface IStockCause {
-  readonly type: 'checkout_session' | 'order' | 'reservation' | 'return_item' | 'support_case';
+  readonly type:
+    'checkout_session' | 'order' | 'reservation' | 'return_item' | 'stock_adjustment' | 'stock_import' | 'support_case';
   readonly id: number;
 }
 

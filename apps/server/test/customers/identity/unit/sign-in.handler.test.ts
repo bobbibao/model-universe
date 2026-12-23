@@ -2,6 +2,8 @@ import { expect, it, vi } from 'vitest';
 import type { ICredentials } from '#modules/customers/identity/application/ports/account.repository.interface.js';
 import { SignInCommand } from '#modules/customers/identity/application/commands/sign-in/sign-in.command.js';
 import { SignInHandler } from '#modules/customers/identity/application/commands/sign-in/sign-in.handler.js';
+import { PasswordGate } from '#modules/customers/identity/application/services/password.gate.js';
+import { SessionOpener } from '#modules/customers/identity/application/services/session.opener.js';
 import { Account } from '#modules/customers/identity/domain/account.entity.js';
 import { hashSessionToken } from '#modules/customers/identity/domain/session.policy.js';
 
@@ -23,14 +25,28 @@ const account = Account.restore({
 const command = new SignInCommand(account.props.email, 'right', '203.0.113.9');
 
 const setUp = (credentials: ICredentials | null = { account, passwordHash: 'hash', sessionVersion: 3 }) => {
-  const accounts = { findCredentials: vi.fn(() => Promise.resolve(credentials)) };
+  const accounts = {
+    findCredentials: vi.fn(() => Promise.resolve(credentials)),
+    findCredentialsById: vi.fn(),
+    findCredentialsByGoogleSubject: vi.fn(),
+    linkGoogleSubject: vi.fn(),
+    add: vi.fn(),
+    changePassword: vi.fn(),
+    resetPassword: vi.fn(),
+    hasAdmin: vi.fn(),
+    lockById: vi.fn(),
+    save: vi.fn(),
+    endSessions: vi.fn(),
+  };
   const sessions = {
     add: vi.fn(() => Promise.resolve()),
-    findAccount: vi.fn(),
+    find: vi.fn(),
+    stepUp: vi.fn(),
     remove: vi.fn(),
     removeExpired: vi.fn(),
   };
   const passwords = {
+    hash: vi.fn(),
     verify: vi.fn((password: string, hash?: string) => Promise.resolve(hash === 'hash' && password === 'right')),
   };
   const limiter = {
@@ -38,7 +54,13 @@ const setUp = (credentials: ICredentials | null = { account, passwordHash: 'hash
     giveBack: vi.fn(() => Promise.resolve()),
     clear: vi.fn(() => Promise.resolve()),
   };
-  return { accounts, sessions, passwords, limiter, handler: new SignInHandler(accounts, sessions, passwords, limiter) };
+  return {
+    accounts,
+    sessions,
+    passwords,
+    limiter,
+    handler: new SignInHandler(new PasswordGate(accounts, passwords, limiter), new SessionOpener(sessions)),
+  };
 };
 
 it('opens a shop session for a week and stores only the hash of its token', async () => {

@@ -1,33 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { type IOrder, Order, type OrderStatus } from '#modules/sales/orders/domain/order.entity.js';
-
-const createdAt = new Date('2026-12-01T00:00:00Z');
-const order = (facts: Partial<IOrder> = {}): Order =>
-  Order.restore({
-    id: 7,
-    customerUserId: 1,
-    status: 'PROCESSING',
-    paymentStatus: 'PENDING',
-    subtotalVnd: 1_000_000,
-    discountVnd: 0,
-    shippingFeeVnd: 0,
-    shippingDiscountVnd: 0,
-    totalVnd: 1_000_000,
-    prepaidVnd: 0,
-    upfrontDueVnd: 200_000,
-    paymentPlan: 'deposit',
-    paymentSource: 'TRANSFER_PLUS_COD',
-    requiresCollectionConfirmation: true,
-    cancellationFeeVnd: 0,
-    couponCode: null,
-    recipientName: 'Nguyễn Văn A',
-    phone: '0900000000',
-    paymentDueAt: null,
-    deliveredAt: null,
-    createdAt,
-    lines: [],
-    ...facts,
-  });
+import type { IOrder, OrderStatus } from '#modules/sales/orders/domain/order.entity.js';
+import { createdAt, order } from '#test/fakes/order.js';
 
 describe('upfront money', () => {
   it('leaves the rest to cash on delivery', () => {

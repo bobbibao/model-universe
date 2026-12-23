@@ -6,6 +6,7 @@ import { orderCompletedEvent } from '#events/orders.events.js';
 import type { IAppliedReceipt, IPayableSnapshot, IPayableSource } from '../../../payments/index.js';
 import { type IOrderRepository, ORDER_REPOSITORY } from '../ports/order.repository.interface.js';
 import { type IShopRecords, SHOP_RECORDS } from '../ports/shop-records.interface.js';
+import { type IWaybills, WAYBILLS } from '../ports/waybills.interface.js';
 
 /** Lets `payments` take the money of an order. */
 @Injectable()
@@ -15,6 +16,7 @@ export class OrderPayableSource implements IPayableSource {
   constructor(
     @Inject(ORDER_REPOSITORY) private readonly orders: IOrderRepository,
     @Inject(SHOP_RECORDS) private readonly records: IShopRecords,
+    @Inject(WAYBILLS) private readonly waybills: IWaybills,
     @Inject(EVENT_PUBLISHER) private readonly events: IEventPublisher,
   ) {}
 
@@ -30,7 +32,7 @@ export class OrderPayableSource implements IPayableSource {
       cancellationFeeVnd,
       isOpen: order.isPayable,
       isCancelled: order.props.status === 'CANCELLED',
-      hasWaybill: await this.records.hasWaybill(id, transaction),
+      hasWaybill: (await this.waybills.stateOf(id, transaction)) !== 'none',
       awaitsCollection: order.awaitsCollection,
       paymentDueAt: order.paymentDeadline,
       buyer: {
