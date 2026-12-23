@@ -2,6 +2,7 @@ import { Body, Controller, Get, Headers, HttpCode, Param, Post } from '@nestjs/c
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { Idempotent } from '@nestjs/idempotency';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { omit } from '#common/domain/omit.js';
 import { SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
@@ -86,7 +87,7 @@ export class BuybackController {
     @Headers('idempotency-key') requestKey: string,
     @CurrentActor() actor: IActor,
   ): Promise<IBuybackView> {
-    const { confirmations: _confirmed, seriousDamage: hasSeriousDamage, ...unit } = request;
+    const { seriousDamage: hasSeriousDamage, ...unit } = omit(request, 'confirmations');
     const command = new SubmitBuybackCommand(actor.userId, requestKey, { ...unit, hasSeriousDamage });
     return this.get(await this.commandBus.execute(command), actor);
   }

@@ -38,7 +38,8 @@ export class SequelizeShopRecords implements IShopRecords {
 
   async findPolicy(name: 'buyback' | 'pawn', transaction: ITransaction): Promise<IApprovedPolicy | null> {
     const [policy] = await this.select<IApprovedPolicy>(
-      `SELECT version, settings FROM policies.commerce_policy WHERE name = :name ORDER BY version DESC LIMIT 1`,
+      `SELECT version, settings FROM policies.commerce_policy WHERE name = :name ORDER BY version DESC, id DESC
+        LIMIT 1`,
       { name },
       transaction,
     );

@@ -52,8 +52,8 @@ export const pawnActionSchema = z.discriminatedUnion('action', [
   z.object({
     ...change,
     action: z.literal('quote'),
-    appraisalVnd: largeVndSchema,
-    principalVnd: largeVndSchema,
+    appraisalVnd: vndSchema,
+    principalVnd: vndSchema,
     termDays: z.int().min(1).max(365),
     details: text(5000),
     disposalAfterGrace: z.boolean(),
