@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { Controller, Get, Module } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { hash } from 'bcryptjs';
@@ -17,7 +18,7 @@ import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { startApi } from '#test/support/test-apps.js';
 
-const PASSWORD = 'Mat-khau-kiem-thu-1';
+const PASSWORD = randomBytes(12).toString('base64url');
 const OWNER_EMAIL = 'owner@example.com';
 
 @Controller({ path: 'probe', version: '1' })
@@ -196,7 +197,7 @@ describe('the current session', () => {
   });
 
   it('removes a cookie that no longer signs anyone in, such as a token of the shop so far', async () => {
-    const response = await me('access_token=eyJhbGciOiJIUzI1NiJ9.e30.x');
+    const response = await me('access_token=ended');
     expect(response.body).toEqual({ user: null });
     expect(response.get('Set-Cookie')?.[0]).toMatch(/^access_token=; Path=\/; Expires=Thu, 01 Jan 1970/);
   });
