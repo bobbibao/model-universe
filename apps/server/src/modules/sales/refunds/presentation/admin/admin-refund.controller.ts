@@ -7,6 +7,7 @@ import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
 import { CheckRefundPayoutCommand } from '../../application/commands/check-refund-payout/check-refund-payout.command.js';
+import { ConfirmManualRefundCommand } from '../../application/commands/confirm-manual-refund/confirm-manual-refund.command.js';
 import { DecideRefundCommand } from '../../application/commands/decide-refund/decide-refund.command.js';
 import { RefundToSourceCommand } from '../../application/commands/refund-to-source/refund-to-source.command.js';
 import { RequestRefundCommand } from '../../application/commands/request-refund/request-refund.command.js';
@@ -19,6 +20,8 @@ import {
 import type { IRefundView } from '../../application/queries/refund.view.js';
 import {
   beforeRefundSchema,
+  type ConfirmManualRefundDto,
+  confirmManualRefundSchema,
   type DecideRefundDto,
   decideRefundSchema,
   refundPageResponseSchema,
@@ -97,6 +100,20 @@ export class AdminRefundController {
     @CurrentActor() { userId }: IActor,
   ): Promise<IRefundView> {
     return this.commandBus.execute(new RefundToSourceCommand('purchase_refund', orderId, userId));
+  }
+
+  @Post('refunds/:refundId/confirmation')
+  @HttpCode(200)
+  @RequirePermission('refunds:confirm')
+  @Idempotent({ required: true })
+  @ApiOperation({ summary: 'The owner paid the whole refund in the bank app; approves it too when nobody did' })
+  @ApiOkResponse({ standardSchema: refundResponseSchema })
+  confirm(
+    @Param('refundId', { schema: idSchema }) refundId: number,
+    @Body({ schema: confirmManualRefundSchema }) { externalReference, photoIds }: ConfirmManualRefundDto,
+    @CurrentActor() { userId }: IActor,
+  ): Promise<IRefundView> {
+    return this.commandBus.execute(new ConfirmManualRefundCommand(refundId, userId, externalReference, photoIds));
   }
 
   @Post('refunds/:refundId/payout')

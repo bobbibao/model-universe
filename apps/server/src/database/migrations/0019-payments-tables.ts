@@ -144,6 +144,9 @@ begin
   if tg_op = 'DELETE' then
     raise exception 'Refund records are append-only';
   end if;
+  if old.status = 'completed' then
+    raise exception 'A completed refund is final';
+  end if;
   if row(
     new.purpose, new.entity_id, new.amount_vnd, new.requested_by_user_id, new.request_key, new.request_digest,
     new.details->'account', new.details->'accountHash', new.details->'reason'

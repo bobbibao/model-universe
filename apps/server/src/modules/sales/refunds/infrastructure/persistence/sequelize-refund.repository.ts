@@ -85,8 +85,10 @@ export class SequelizeRefundRepository implements IRefundRepository {
     );
   }
 
-  async find(id: number): Promise<Refund | null> {
-    const row = await MoneyOperationModel.findByPk(id);
+  async find(id: number, transaction?: ITransaction): Promise<Refund | null> {
+    const row = await MoneyOperationModel.findByPk(id, {
+      transaction: transaction ? toSequelizeTransaction(transaction) : null,
+    });
     return row && toRefund(row);
   }
 

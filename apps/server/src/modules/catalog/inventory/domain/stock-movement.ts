@@ -1,0 +1,35 @@
+import { InvalidRequestError } from '#common/domain/errors.js';
+
+/** The record that moved the stock. */
+export interface IStockCause {
+  readonly type: 'checkout_session' | 'order' | 'reservation' | 'return_item' | 'support_case';
+  readonly id: number;
+}
+
+export interface IStockItem {
+  readonly productId: number;
+  readonly quantity: number;
+}
+
+export interface IStockMovement {
+  readonly productId: number;
+  readonly quantityChange: number;
+  readonly stockAfter: number;
+  readonly cause: IStockCause;
+}
+
+/**
+ * One item per product, in the order of their ids. Everybody changes products in this order, so two buyers with the
+ * same products never wait for each other.
+ */
+export const mergeStockItems = (items: readonly IStockItem[]): IStockItem[] => {
+  const quantities = new Map<number, number>();
+  for (const { productId, quantity } of items) {
+    if (!Number.isSafeInteger(quantity) || quantity < 1)
+      throw new InvalidRequestError(`Product ${productId} needs a whole quantity of at least 1.`);
+    quantities.set(productId, (quantities.get(productId) ?? 0) + quantity);
+  }
+  return [...quantities]
+    .map(([productId, quantity]) => ({ productId, quantity }))
+    .sort((a, b) => a.productId - b.productId);
+};

@@ -99,13 +99,16 @@ beforeAll(async () => {
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
 });
 afterAll(() => server.close());
+const createGateway = (canSend: boolean) =>
+  new PayosPayoutGateway({
+    credentials: { clientId: 'fake-client', apiKey: 'fake-key', checksumKey: CHECKSUM_KEY },
+    canSend,
+    baseUrl: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
+  });
 beforeEach(() => {
   requests.length = 0;
   reply = (_, url) => ({ data: url.includes('?') ? page(payout) : payout });
-  gateway = new PayosPayoutGateway({
-    credentials: { clientId: 'fake-client', apiKey: 'fake-key', checksumKey: CHECKSUM_KEY },
-    baseUrl: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
-  });
+  gateway = createGateway(true);
 });
 
 const unconfirmed = { code: 'unavailable', reason: 'PAYOUT_UNCONFIRMED' };
@@ -171,8 +174,16 @@ describe('findByReference', () => {
 });
 
 it('asks nobody without credentials', async () => {
-  const off = new PayosPayoutGateway({ credentials: null });
-  expect(off.isEnabled).toBe(false);
+  const off = new PayosPayoutGateway({ credentials: null, canSend: true });
+  expect(off).toMatchObject({ isEnabled: false, canSend: false });
   await expect(off.create(request)).rejects.toMatchObject({ reason: 'PAYOUT_NOT_CONFIGURED' });
   expect(requests).toHaveLength(0);
+});
+
+it('sends nothing while the owner pays refunds by hand, and still answers for an earlier payout', async () => {
+  const manual = createGateway(false);
+  expect(manual).toMatchObject({ isEnabled: true, canSend: false });
+  await expect(manual.create(request)).rejects.toMatchObject({ reason: 'PAYOUT_NOT_CONFIGURED' });
+  expect(requests).toHaveLength(0);
+  await expect(manual.get('po1')).resolves.toEqual(read);
 });

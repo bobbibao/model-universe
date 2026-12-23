@@ -15,12 +15,19 @@ describe('envSchema', () => {
       PAYOS_LINK_MINUTES: 30,
       PAYOS_API_KEY: undefined,
       DISABLE_BACKGROUND_JOBS: false,
-      REFUND_TO_SOURCE_AUTO: true,
+      REFUND_PAYOUT_WAY: 'manual',
+      REFUND_TO_SOURCE_AUTO: false,
     });
   });
 
-  it.each(['off', 'OFF', 'false', '0'])('turns automatic refunds off with %s', (REFUND_TO_SOURCE_AUTO) => {
-    expect(envSchema.parse({ ...valid, REFUND_TO_SOURCE_AUTO }).REFUND_TO_SOURCE_AUTO).toBe(false);
+  it.each([
+    ['off', false],
+    ['OFF', false],
+    ['false', false],
+    ['0', false],
+    ['on', true],
+  ])('reads the switch of automatic refunds: %s', (REFUND_TO_SOURCE_AUTO, isOn) => {
+    expect(envSchema.parse({ ...valid, REFUND_TO_SOURCE_AUTO }).REFUND_TO_SOURCE_AUTO).toBe(isOn);
   });
 
   it.each([
@@ -30,6 +37,7 @@ describe('envSchema', () => {
     ['a part of the Google credentials', { GOOGLE_CLIENT_ID: 'id' }],
     ['a part of the payOS credentials', { PAYOS_CLIENT_ID: 'id' }],
     ['a part of the payout credentials', { PAYOS_PAYOUT_API_KEY: 'key' }],
+    ['an unknown way to pay refunds', { REFUND_PAYOUT_WAY: 'bank' }],
     ['an unclear switch', { REFUND_TO_SOURCE_AUTO: 'maybe' }],
     ['a short signing key', { BANK_EVENT_SIGNING_SECRET: 'x'.repeat(31) }],
   ])('refuses %s', (_, wrong) => {

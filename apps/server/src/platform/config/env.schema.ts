@@ -53,8 +53,10 @@ export const envSchema = z
     PAYOS_PAYOUT_CLIENT_ID: optionalSecret,
     PAYOS_PAYOUT_API_KEY: optionalSecret,
     PAYOS_PAYOUT_CHECKSUM_KEY: optionalSecret,
-    /** The owner's switch: off, a person decides and sends every refund. */
-    REFUND_TO_SOURCE_AUTO: z.stringbool().default(true),
+    /** `manual`: the owner pays refunds in the bank app and confirms them; the server never sends money. */
+    REFUND_PAYOUT_WAY: z.enum(['manual', 'payos']).default('manual'),
+    /** Only for `payos`. Off, a person decides and sends every refund. */
+    REFUND_TO_SOURCE_AUTO: isTrue,
     /** Shared with the optional bank adapter that confirms refunds. */
     BANK_EVENT_SIGNING_SECRET: optionalSecret.refine((secret) => secret === undefined || secret.length >= 32, {
       error: 'Use at least 32 characters.',

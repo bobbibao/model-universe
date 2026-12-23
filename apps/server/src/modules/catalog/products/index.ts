@@ -1,0 +1,3 @@
+export type { ISaleItem } from './domain/sale-item.js';
+export { ProductsFacade } from './products.facade.js';
+export { ProductsModule } from './products.module.js';

@@ -18,7 +18,7 @@ export type RefundStatus = 'requested' | 'approved' | 'completed' | 'rejected' |
 /** Refunds in these states already claim a part of what the shop owes. */
 export const PENDING_REFUND_STATUSES = ['requested', 'approved'] as const satisfies RefundStatus[];
 /** Who proved that the money left the shop's account. */
-export type RefundVerifier = 'bank_signature' | 'payos_signed_api';
+export type RefundVerifier = 'bank_signature' | 'payos_signed_api' | 'owner';
 
 /** Keys the server makes itself for refunds to the paying account; a client may not claim one. */
 const SERVER_KEY_PREFIX = 'refund-to-source:';
@@ -27,12 +27,19 @@ const UNNAMED_HOLDER = 'Chủ tài khoản đã thanh toán';
 const MAX_KEY_LENGTH = 128;
 const MAX_NOTE_LENGTH = 300;
 
+/** A photo of the transfer in the private storage; its fingerprint proves that nobody replaced it. */
+export interface ITransferPhoto {
+  readonly id: number;
+  readonly sha256: string;
+}
+
 export interface IRefundHistoryEntry {
   readonly action: string;
   readonly at: string;
   readonly by?: number;
   readonly reason?: string;
   readonly reference?: string;
+  readonly photos?: readonly ITransferPhoto[];
 }
 
 export interface IRefundRequest {
@@ -80,6 +87,12 @@ export interface IBankPayout {
   readonly externalReference: string;
   /** The provider's own id of this report. */
   readonly eventId: string;
+}
+
+/** The owner paid the refund in the bank app. */
+export interface IOwnerTransfer extends Pick<IBankPayout, 'externalReference' | 'eventId'> {
+  readonly ownerUserId: number;
+  readonly photos: readonly ITransferPhoto[];
 }
 
 export interface IRefundProps extends IRefundRequest {
@@ -293,6 +306,32 @@ export class Refund {
 
   /** The bank sent the money. Answers `false` when this very transfer is recorded already. */
   confirm(payout: IBankPayout, now: Date): boolean {
+    return this.complete(payout, { action: 'provider_confirmed' }, now);
+  }
+
+  /**
+   * The owner paid the whole amount by hand; that is an approval too, also of a request of their own. Refused while
+   * payOS may have sent the money. Answers `false` when this very transfer is recorded already.
+   */
+  confirmByOwner({ ownerUserId, photos, ...transfer }: IOwnerTransfer, now: Date): boolean {
+    const { status, amountVnd, accountHash, approvedByUserId, payout } = this.current;
+    if (status !== 'completed' && payout && !isRefusedByProvider(payout.state))
+      throw new ConflictError('payOS was asked to pay this refund, and the money may have left already.', {
+        reason: 'PAYOUT_OPEN',
+      });
+    if (status === 'requested' || (status === 'approved' && approvedByUserId === null))
+      this.change(
+        { status: 'approved', approvedByUserId: ownerUserId },
+        { action: 'approved', by: ownerUserId, at: now.toISOString() },
+      );
+    return this.complete(
+      { ...transfer, isSucceeded: true, amountVnd, accountHash },
+      { action: 'owner_confirmed', by: ownerUserId, photos },
+      now,
+    );
+  }
+
+  private complete(payout: IBankPayout, entry: Omit<IRefundHistoryEntry, 'at' | 'reference'>, now: Date): boolean {
     const { status, amountVnd, externalReference } = this.current;
     const isSameMoney = payout.amountVnd === amountVnd && payout.accountHash === this.current.accountHash;
     if (status === 'completed') {
@@ -300,7 +339,7 @@ export class Refund {
       throw new ConflictError('This refund was completed with another transfer.');
     }
     if (status !== 'approved' || !isSameMoney || !payout.isSucceeded)
-      throw new ConflictError('The bank confirmation does not match an approved refund.');
+      throw new ConflictError('The transfer does not match an approved refund.');
     this.change(
       {
         status: 'completed',
@@ -308,7 +347,7 @@ export class Refund {
         eventId: payout.eventId,
         completedAt: now,
       },
-      { action: 'provider_confirmed', reference: payout.externalReference, at: now.toISOString() },
+      { ...entry, reference: payout.externalReference, at: now.toISOString() },
     );
     return true;
   }
