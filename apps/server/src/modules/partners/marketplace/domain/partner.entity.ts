@@ -55,8 +55,8 @@ export interface IPartnerProps extends IPartnerRequest {
   readonly updatedAt: Date;
 }
 
-export type LimitedDecision = 'verify' | 'restrict' | 'restore';
-export type PlainDecision = 'request_changes' | 'reject' | 'suspend' | 'close';
+type LimitedDecision = 'verify' | 'restrict' | 'restore';
+type PlainDecision = 'request_changes' | 'reject' | 'suspend' | 'close';
 export type PartnerDecision =
   { readonly action: LimitedDecision; readonly limits: ISellerLimits } | { readonly action: PlainDecision };
 

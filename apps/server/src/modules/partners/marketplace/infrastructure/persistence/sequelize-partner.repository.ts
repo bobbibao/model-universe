@@ -4,6 +4,7 @@ import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { nextId } from '#database/next-id.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
+import { omit } from '#common/domain/omit.js';
 import type {
   INewPartnerEvent,
   IPartnerEvent,
@@ -96,8 +97,7 @@ export class SequelizePartnerRepository implements IPartnerRepository {
   }
 
   async save(partner: Partner, transaction: ITransaction): Promise<void> {
-    const { createdAt: _created, updatedAt: _updated, ...columns } = toRow(partner);
-    await PartnerProfileModel.update(columns, {
+    await PartnerProfileModel.update(omit(toRow(partner), 'createdAt', 'updatedAt'), {
       where: { id: partner.props.id },
       transaction: toSequelizeTransaction(transaction),
     });

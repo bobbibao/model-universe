@@ -11,7 +11,7 @@ const optionalText = (max = 255) =>
     .trim()
     .max(max)
     .nullish()
-    .transform((value) => value || null);
+    .transform((value) => (value === undefined || value === '' ? null : value));
 const textList = z
   .array(z.string().trim())
   .max(30)

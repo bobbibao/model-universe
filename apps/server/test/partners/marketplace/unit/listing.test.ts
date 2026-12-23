@@ -52,8 +52,12 @@ describe('a listing', () => {
     expect(Listing.draft(2, { ...request, content: { ...content, name: 'X' } }, photo('b')).props.sku).toBe(
       draft().props.sku,
     );
-    expect(() => draft().assertSameRequest(request)).not.toThrow();
-    expect(() => draft().assertSameRequest({ ...request, photoIds: [2] })).toThrow('another listing');
+    expect(() => {
+      draft().assertSameRequest(request);
+    }).not.toThrow();
+    expect(() => {
+      draft().assertSameRequest({ ...request, photoIds: [2] });
+    }).toThrow('another listing');
   });
 
   it.each([
@@ -82,8 +86,12 @@ describe('a listing', () => {
   });
 
   it('changes its stock only when the seller saw the current one', () => {
-    expect(() => draft().edit({ ...content, stock: 3 }, photo('a'), undefined)).toThrow('stock changed');
-    expect(() => draft().edit({ ...content, stock: 3 }, photo('a'), 1)).toThrow('stock changed');
+    expect(() => {
+      draft().edit({ ...content, stock: 3 }, photo('a'), undefined);
+    }).toThrow('stock changed');
+    expect(() => {
+      draft().edit({ ...content, stock: 3 }, photo('a'), 1);
+    }).toThrow('stock changed');
     const listing = draft();
     listing.edit({ ...content, stock: 3 }, photo('a'), 2);
     expect(listing.props.stock).toBe(3);
@@ -92,26 +100,44 @@ describe('a listing', () => {
   it('of a used model shows one unit from three sides', () => {
     const sides = ['a', 'b', 'c'].map(photo);
     const used = { condition: 'preowned', stock: 1 } as const;
-    expect(() => assertShowsUnit(used, sides)).not.toThrow();
-    expect(() => assertShowsUnit(used, [photo('a'), photo('b'), photo('b')])).toThrow('three distinct');
-    expect(() => assertShowsUnit({ ...used, stock: 2 }, sides)).toThrow('three distinct');
-    expect(() => assertShowsUnit({ condition: 'new', stock: 9 }, [photo('a')])).not.toThrow();
+    expect(() => {
+      assertShowsUnit(used, sides);
+    }).not.toThrow();
+    expect(() => {
+      assertShowsUnit(used, [photo('a'), photo('b'), photo('b')]);
+    }).toThrow('three distinct');
+    expect(() => {
+      assertShowsUnit({ ...used, stock: 2 }, sides);
+    }).toThrow('three distinct');
+    expect(() => {
+      assertShowsUnit({ condition: 'new', stock: 9 }, [photo('a')]);
+    }).not.toThrow();
   });
 });
 
 it('keeps an offer within what an admin reviewed', () => {
   const limits = { maxListings: 2, maxListingValueVnd: 200_000 };
-  expect(() => assertMayOffer(limits, content, 1)).not.toThrow();
-  expect(() => assertMayOffer(limits, { ...content, stock: 3 }, 1)).toThrow('listing value');
-  expect(() => assertMayOffer(limits, content, 2)).toThrow('active-listing limit');
-  expect(() => assertStillWithinLimits(limits, content, 2)).not.toThrow();
-  expect(() => assertStillWithinLimits(limits, content, 3)).toThrow('no longer allow');
+  expect(() => {
+    assertMayOffer(limits, content, 1);
+  }).not.toThrow();
+  expect(() => {
+    assertMayOffer(limits, { ...content, stock: 3 }, 1);
+  }).toThrow('listing value');
+  expect(() => {
+    assertMayOffer(limits, content, 2);
+  }).toThrow('active-listing limit');
+  expect(() => {
+    assertStillWithinLimits(limits, content, 2);
+  }).not.toThrow();
+  expect(() => {
+    assertStillWithinLimits(limits, content, 3);
+  }).toThrow('no longer allow');
 });
 
-it('gives a product page the address the shop gives it today', () => {
+it('gives a product page the address the shop gives it today', async () => {
   expect(listingSlug('  Đồ chơi RG "Gundam" 1/144! ')).toBe('do-choi-rg-gundam-1-144');
   expect(listingSlug('ガンダム')).toBe('mo-hinh');
-  fc.assert(
+  await fc.assert(
     fc.property(fc.oneof(fc.string({ unit: 'grapheme' }), fc.string({ minLength: 80, maxLength: 120 })), (name) => {
       expect(listingSlug(name)).toBe(slugify(name) || 'mo-hinh');
     }),

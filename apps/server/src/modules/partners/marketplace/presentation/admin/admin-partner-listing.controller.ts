@@ -80,9 +80,9 @@ export class AdminPartnerListingController {
     @Body({ schema: recordGuaranteeTransferSchema }) body: RecordGuaranteeTransferDto,
     @CurrentActor() { userId }: IActor,
   ): Promise<IListingGuaranteesView> {
-    const { guaranteeId, kind, amountVnd, externalReference, reason, bankVerified } = body;
+    const { guaranteeId, kind, amountVnd, externalReference, reason, bankVerified: isBankVerified } = body;
     const transfer = { kind, amountVnd, externalReference, reason, actorUserId: userId };
-    await this.commandBus.execute(new RecordGuaranteeTransferCommand(listingId, guaranteeId, transfer, bankVerified));
+    await this.commandBus.execute(new RecordGuaranteeTransferCommand(listingId, guaranteeId, transfer, isBankVerified));
     return this.guarantee(listingId);
   }
 }

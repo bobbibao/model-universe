@@ -30,9 +30,15 @@ const verified = () => {
 };
 
 it('an application is the same for the same key and content, in any order of its documents', () => {
-  expect(() => applied().assertSameRequest({ ...request, evidenceIds: [1, 2] })).not.toThrow();
-  expect(() => applied().assertSameRequest({ ...request, requestKey: 'key-2' })).toThrow('already exists');
-  expect(() => applied().assertSameRequest({ ...request, evidenceIds: [1] })).toThrow('already exists');
+  expect(() => {
+    applied().assertSameRequest({ ...request, evidenceIds: [1, 2] });
+  }).not.toThrow();
+  expect(() => {
+    applied().assertSameRequest({ ...request, requestKey: 'key-2' });
+  }).toThrow('already exists');
+  expect(() => {
+    applied().assertSameRequest({ ...request, evidenceIds: [1] });
+  }).toThrow('already exists');
 });
 
 it.each<[PartnerDecision, PartnerStatus[], PartnerStatus]>([
@@ -49,7 +55,10 @@ it.each<[PartnerDecision, PartnerStatus[], PartnerStatus]>([
     if (from.includes(status)) {
       partner.decide(decision, now);
       expect(partner.props).toMatchObject({ status: to, version: 2 });
-    } else expect(() => partner.decide(decision, now)).toThrow('unavailable');
+    } else
+      expect(() => {
+        partner.decide(decision, now);
+      }).toThrow('unavailable');
   }
 });
 
@@ -66,8 +75,12 @@ describe('another payout account', () => {
     partner.requestBankChange(newBank, [3], 'Đổi', later);
     expect(partner).toMatchObject({ canSell: false, isActive: true });
     expect(partner.payoutAccount.bankAccount).toBe(application.bankAccount);
-    expect(() => partner.requestBankChange(newBank, [3], 'Đổi', later)).toThrow('current seller review');
-    expect(() => partner.decide({ action: 'restrict', limits }, later)).toThrow('bank review');
+    expect(() => {
+      partner.requestBankChange(newBank, [3], 'Đổi', later);
+    }).toThrow('current seller review');
+    expect(() => {
+      partner.decide({ action: 'restrict', limits }, later);
+    }).toThrow('bank review');
     partner.decideBankChange(true, later);
     expect(partner.props).toMatchObject({ bankVerifiedAt: later, pendingBankChange: null });
     expect(partner.payoutAccount).toEqual(newBank);
@@ -79,12 +92,18 @@ describe('another payout account', () => {
     partner.requestBankChange(newBank, [3], 'Đổi', later);
     partner.decideBankChange(false, later);
     expect(partner).toMatchObject({ canSell: true, props: { application, bankVerifiedAt: now } });
-    expect(() => partner.decideBankChange(true, later)).toThrow('No bank change');
+    expect(() => {
+      partner.decideBankChange(true, later);
+    }).toThrow('No bank change');
   });
 
   it('must differ, and needs a verified seller', () => {
-    expect(() => verified().requestBankChange(application, [3], 'x', now)).toThrow('other than the current');
-    expect(() => applied().requestBankChange(newBank, [3], 'x', now)).toThrow('current seller review');
+    expect(() => {
+      verified().requestBankChange(application, [3], 'x', now);
+    }).toThrow('other than the current');
+    expect(() => {
+      applied().requestBankChange(newBank, [3], 'x', now);
+    }).toThrow('current seller review');
   });
 });
 
@@ -93,12 +112,16 @@ it('a revision starts the review again', () => {
   partner.decide({ action: 'request_changes' }, now);
   partner.revise({ ...application, phone: '0911111111' }, [5]);
   expect(partner.props).toMatchObject({ status: 'submitted', version: 3, evidenceIds: [5] });
-  expect(() => verified().revise(application, [5])).toThrow('cannot be revised');
+  expect(() => {
+    verified().revise(application, [5]);
+  }).toThrow('cannot be revised');
 });
 
 it('a seller closes an established profile only', () => {
   const partner = verified();
   partner.closeBySeller();
   expect(partner).toMatchObject({ isActive: false, props: { status: 'closed' } });
-  expect(() => applied().closeBySeller()).toThrow('current seller review');
+  expect(() => {
+    applied().closeBySeller();
+  }).toThrow('current seller review');
 });

@@ -13,7 +13,7 @@ export interface IListingPhoto extends INewListingPhoto {
 
 const startsWith = (bytes: Uint8Array, signature: readonly number[], offset = 0): boolean =>
   signature.every((byte, index) => bytes[offset + index] === byte);
-const ascii = (text: string): number[] => [...text].map((character) => character.charCodeAt(0));
+const ascii = (text: string): number[] => Array.from(text, (character) => character.charCodeAt(0));
 
 /** The file extension of a JPG, PNG or WebP picture, by its first bytes and not by what the client says. */
 export const pictureExtension = (bytes: Uint8Array): '.jpg' | '.png' | '.webp' | null => {

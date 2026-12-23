@@ -11,7 +11,7 @@ const text = (max = 500) => z.string().trim().min(1).max(max);
 
 export const uniqueIds = (max: number) =>
   z
-    .array(z.int().pipe(idSchema))
+    .array(idSchema)
     .min(1)
     .max(max)
     .refine((ids) => new Set(ids).size === ids.length, 'Name each file once.');
@@ -106,7 +106,7 @@ export const customerContactSchema = z.object({
   phone: z.string().nullable(),
 });
 
-export const partnerResponseSchema = z.object({
+const partnerResponseSchema = z.object({
   ...summaryShape,
   application: bankResponse.extend({
     legalName: z.string(),

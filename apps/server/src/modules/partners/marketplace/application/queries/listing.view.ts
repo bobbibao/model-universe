@@ -1,3 +1,4 @@
+import { omit } from '#common/domain/omit.js';
 import type { IListingProps, Listing } from '../../domain/listing.entity.js';
 import type { IListingPhoto } from '../../domain/listing-photo.js';
 import type { ISellerLimits, Partner, PartnerStatus } from '../../domain/partner.entity.js';
@@ -37,10 +38,7 @@ export type IListingSummary = Pick<
   readonly partnerName?: string | null;
 };
 
-export const visibleListing = ({ props }: Listing): VisibleProps => {
-  const { requestKey: _key, requestDigest: _digest, ...visible } = props;
-  return visible;
-};
+export const visibleListing = ({ props }: Listing): VisibleProps => omit(props, 'requestKey', 'requestDigest');
 
 export const toListingSummary = ({ props }: Listing): IListingSummary => {
   const { id, partnerId, sku, name, imageUrl, priceVnd, stock, condition, status, version, dispatchDays } = props;

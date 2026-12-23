@@ -28,9 +28,9 @@ describe('quoteGuarantee', () => {
     expect(required('nearest', priceVnd)).toBe(nearest);
   });
 
-  it('counts every unit, and stays within one dong of 10%', () => {
+  it('counts every unit, and stays within one dong of 10%', async () => {
     expect(required('ceil', 100_001, 3)).toBe(30_001);
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.integer({ min: 10, max: 2_000_000 }),
         fc.integer({ min: 1, max: 1000 }),
@@ -52,9 +52,15 @@ describe('quoteGuarantee', () => {
   });
 
   it('refuses a listing without a positive guarantee, or worth more than the ledger holds', () => {
-    expect(() => required('floor', 9)).toThrow('positive guarantee');
-    expect(() => required('ceil', 2_000_000_000, 2)).toThrow('listing value');
-    expect(() => required('ceil', 150_000, 0)).toThrow('listing value');
+    expect(() => {
+      required('floor', 9);
+    }).toThrow('positive guarantee');
+    expect(() => {
+      required('ceil', 2_000_000_000, 2);
+    }).toThrow('listing value');
+    expect(() => {
+      required('ceil', 150_000, 0);
+    }).toThrow('listing value');
   });
 });
 
@@ -100,29 +106,53 @@ describe('a guarantee', () => {
       [15_000, true, false],
       [0, false, false],
     ]);
-    expect(() => unpaid.assertTakes(transfer('receipt'))).not.toThrow();
-    expect(() => unpaid.assertTakes(transfer('receipt', 14_999))).toThrow('exact guarantee amount');
-    expect(() => unpaid.assertTakes(transfer('refund'))).toThrow('before returning it');
-    expect(() => paid.assertTakes(transfer('receipt'))).toThrow('once');
-    expect(() => paid.assertTakes(transfer('refund'))).not.toThrow();
-    expect(() => returned.assertTakes(transfer('refund'))).toThrow('once');
+    expect(() => {
+      unpaid.assertTakes(transfer('receipt'));
+    }).not.toThrow();
+    expect(() => {
+      unpaid.assertTakes(transfer('receipt', 14_999));
+    }).toThrow('exact guarantee amount');
+    expect(() => {
+      unpaid.assertTakes(transfer('refund'));
+    }).toThrow('before returning it');
+    expect(() => {
+      paid.assertTakes(transfer('receipt'));
+    }).toThrow('once');
+    expect(() => {
+      paid.assertTakes(transfer('refund'));
+    }).not.toThrow();
+    expect(() => {
+      returned.assertTakes(transfer('refund'));
+    }).toThrow('once');
   });
 
   it('is withdrawn only while nothing was paid, and takes no money afterwards', () => {
-    expect(() => guarantee().assertCanCancel()).not.toThrow();
-    expect(() => guarantee([transfer('receipt')]).assertCanCancel()).toThrow('verified bank refund');
+    expect(() => {
+      guarantee().assertCanCancel();
+    }).not.toThrow();
+    expect(() => {
+      guarantee([transfer('receipt')]).assertCanCancel();
+    }).toThrow('verified bank refund');
     const withdrawn = guarantee([], true);
     expect(withdrawn).toMatchObject({ isOpen: false, awaitsTransfer: false });
-    expect(() => withdrawn.assertTakes(transfer('receipt'))).toThrow('withdrawn');
+    expect(() => {
+      withdrawn.assertTakes(transfer('receipt'));
+    }).toThrow('withdrawn');
   });
 
   it('knows the same transfer again, and refuses its reference for anything else', () => {
     const recorded = transfer('receipt');
     expect(isGuaranteeReplay(null, 1, recorded)).toBe(false);
     expect(isGuaranteeReplay(recorded, 1, recorded)).toBe(true);
-    expect(() => isGuaranteeReplay(recorded, 2, recorded)).toThrow('another transfer');
-    expect(() => isGuaranteeReplay(recorded, 1, transfer('refund'))).toThrow('another transfer');
-    expect(() => isGuaranteeReplay(recorded, 1, transfer('receipt', 1))).toThrow('another transfer');
+    expect(() => {
+      isGuaranteeReplay(recorded, 2, recorded);
+    }).toThrow('another transfer');
+    expect(() => {
+      isGuaranteeReplay(recorded, 1, transfer('refund'));
+    }).toThrow('another transfer');
+    expect(() => {
+      isGuaranteeReplay(recorded, 1, transfer('receipt', 1));
+    }).toThrow('another transfer');
   });
 
   it('is found on the bank statement by its memo', () => {

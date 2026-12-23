@@ -2,7 +2,7 @@ import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
 import { type IListingContent, listingValueVnd } from './listing.entity.js';
 
 /** The guarantee is 10% of the value of the listing; only the rounding is the owner's choice. */
-export const GUARANTEE_BASIS_POINTS = 1000;
+const GUARANTEE_BASIS_POINTS = 1000;
 const GUARANTEE_ROUNDINGS = { ceil: Math.ceil, floor: Math.floor, nearest: Math.round } as const;
 type GuaranteeRounding = keyof typeof GUARANTEE_ROUNDINGS;
 const POSTGRES_INTEGER_MAX = 2_147_483_647;

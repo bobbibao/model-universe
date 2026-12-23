@@ -1,3 +1,4 @@
+import { omit } from '#common/domain/omit.js';
 import type { IPartnerProps, Partner } from '../../domain/partner.entity.js';
 import type { IEvidenceFile } from '../ports/evidence.store.interface.js';
 import type { IPartnerEvent } from '../ports/partner.repository.interface.js';
@@ -22,10 +23,8 @@ export type IPartnerSummary = Omit<VisibleProps, 'application' | 'pendingBankCha
   readonly isBankChangePending: boolean;
 };
 
-export const visibleProps = ({ props }: Partner): VisibleProps => {
-  const { requestKey: _key, requestDigest: _digest, evidenceIds: _ids, ...visible } = props;
-  return visible;
-};
+export const visibleProps = ({ props }: Partner): VisibleProps =>
+  omit(props, 'requestKey', 'requestDigest', 'evidenceIds');
 
 export const toPartnerSummary = (partner: Partner): IPartnerSummary => {
   const { application, pendingBankChange, ...summary } = visibleProps(partner);

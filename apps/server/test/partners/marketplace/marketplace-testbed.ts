@@ -83,7 +83,7 @@ export const createMarketplaceTestbed = async () => {
   await run(`INSERT INTO products.product_condition_type (key, name_vi, name_en, sku_suffix, created_at, updated_at)
              VALUES ('new', 'Mới', 'New', 'N', now(), now()), ('preowned', '2hand', 'Pre-owned', 'P', now(), now())`);
 
-  const post = (path: string, actor: Actor, body: object, key = randomUUID()) =>
+  const post = (path: string, actor: Actor, body: object, key: string = randomUUID()) =>
     request(app.getHttpServer())
       .post(`/api/v1/${path}`)
       .set({ ...actor, 'Idempotency-Key': key })

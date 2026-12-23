@@ -8,7 +8,7 @@ export interface IGuaranteeView extends IGuaranteeProps {
 }
 
 /** Where the seller sends the guarantee they accepted. */
-export interface IGuaranteePayment {
+interface IGuaranteePayment {
   readonly guaranteeId: number;
   readonly amountVnd: number;
   readonly memo: string;

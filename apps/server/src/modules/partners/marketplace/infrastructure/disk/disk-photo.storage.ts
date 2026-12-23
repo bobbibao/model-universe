@@ -27,7 +27,7 @@ export class DiskPhotoStorage implements IPhotoStorage {
   }
 
   private folder(): string {
-    if (this.options.uploadFolder === null)
+    if (this.options.uploadFolder === undefined)
       throw new UnavailableError('Uploads are not configured.', { reason: 'UPLOADS_UNAVAILABLE' });
     return join(this.options.uploadFolder, FOLDER);
   }

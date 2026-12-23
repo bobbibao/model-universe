@@ -94,7 +94,7 @@ import { PartnerController } from './presentation/customer/partner.controller.js
       provide: PHOTO_STORAGE_OPTIONS,
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>): IPhotoStorageOptions => ({
-        uploadFolder: config.get('UPLOAD_DIR', { infer: true }) ?? null,
+        uploadFolder: config.get('UPLOAD_DIR', { infer: true }),
       }),
     },
     {

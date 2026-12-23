@@ -28,15 +28,15 @@ export class GetGuaranteesHandler implements IQueryHandler<GetGuaranteesQuery> {
       throw new NotFoundError('The requested record was not found.');
 
     const { status, stock, version: listingVersion } = listing.props;
-    const needsQuote = status === 'approved' && stock > 0;
-    const quote = needsQuote ? quoteGuarantee(await this.records.findPolicy(), listing.props) : null;
+    const isQuoted = status === 'approved' && stock > 0;
+    const quote = isQuoted ? quoteGuarantee(await this.records.findPolicy(), listing.props) : null;
     const guarantees = await this.guarantees.list([listingId]);
     const due = guarantees.find(({ awaitsTransfer }) => awaitsTransfer)?.props;
     return {
       listingId,
       listingVersion,
       quote,
-      isPolicyRequired: needsQuote && quote === null,
+      isPolicyRequired: isQuoted && quote === null,
       guarantees: guarantees.map(toGuaranteeView),
       transfer: due
         ? {
