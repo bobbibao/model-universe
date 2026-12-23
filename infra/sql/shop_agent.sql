@@ -2,7 +2,7 @@
 --
 -- It holds the knowledge base (pgvector tables `kb_*`, created by `shop-agent ingest`) and, with the production
 -- runtime, the LangGraph checkpoints and store. The role gets no privilege on the web shop's database: the agent reads
--- the shop as ci_reader (ci_reader.sql) and writes to it only through the web Agent API (docs/adr/0002).
+-- the shop as ci_reader (ci_reader.sql) and writes to it only through the web Agent API (ADR-0002).
 --
 -- Run once, as a role that may create roles and databases (e.g. the postgres superuser), from any database:
 --

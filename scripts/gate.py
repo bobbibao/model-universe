@@ -6,7 +6,7 @@
     python scripts/gate.py --list
 
 Tiers: fast (no services), server (starts `langgraph dev`), db (needs the variables `scripts/dev/pg-local.sh start`
-prints), e2e (needs the running e2e stack and E2E_* variables, docs/DEMO.md section 3), runtime (starts Aegra with
+prints), e2e (needs the running e2e stack and E2E_* variables, docs/RUNBOOK.md section 11.3), runtime (starts Aegra with
 Redis on the db tier's Postgres), security (gitleaks, network for the advisory databases), hosted (the owner's
 ANTHROPIC_API_KEY: real models).
 Standard library only, so it runs before any dependency is installed. There is no hosted CI: this script is the
@@ -323,7 +323,7 @@ def main() -> int:
         return 0
     missing = sorted({n for c in selected for n in c.needs if not os.environ.get(n)})
     if missing:
-        hints = "db and runtime: scripts/dev/pg-local.sh start; e2e: docs/DEMO.md section 3; hosted: the owner's key"
+        hints = "db and runtime: scripts/dev/pg-local.sh start; e2e: docs/RUNBOOK.md section 11.3; hosted: the owner's key"
         print(f"set {', '.join(missing)} ({hints})", file=sys.stderr)
         return 2
 

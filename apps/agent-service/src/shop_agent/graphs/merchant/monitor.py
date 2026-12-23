@@ -1,4 +1,4 @@
-"""The scheduled tick (docs/ARCHITECTURE.md section 6.2, docs/GROWTH_AGENT.md section 1). No model is called.
+"""The scheduled tick (docs/ARCHITECTURE.md section 6.2, docs/AGENT.md section 1). No model is called.
 
 - `sync_metrics`: the web pulls the platforms' ad and post numbers (at most every 55 minutes, key `sync:{yyyymmddHH}`).
 - `guard`: in-flight checks on live ads and promotions; each finding is a protective action (pause, end; the web

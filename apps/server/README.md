@@ -7,7 +7,7 @@ The new backend. One image runs as two processes that share the business modules
 | api     | `src/main.ts` → `app.module.ts`      | answers HTTP requests                   |
 | worker  | `src/worker.ts` → `worker.module.ts` | delivers events and runs scheduled jobs |
 
-Start it: `docs/PLATFORM.md`. Code rules: `AGENTS.md`.
+Start it: `docs/RUNBOOK.md`. Code rules: `AGENTS.md`.
 
 ## Folders
 

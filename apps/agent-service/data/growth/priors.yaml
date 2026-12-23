@@ -1,4 +1,4 @@
-# Lever priors (docs/GROWTH_AGENT.md section 6). ASSUMPTIONS from common small-retail figures, not this shop's data:
+# Lever priors (docs/AGENT.md section 6). ASSUMPTIONS from common small-retail figures, not this shop's data:
 # each is a mean with a 10th-90th percentile range and a weight `n0` (how many measured outcomes it is worth). Measured
 # outcomes move them: posterior = (n0 * prior + n * observed) / (n0 + n) (domain.growth.learning.update_priors).
 promotion:

@@ -1,13 +1,13 @@
 import type { IMigration } from '../migration.interface.js';
 
-// Read-only views for the shop agent (docs/adr/0002). It reads ONLY these, as the role `ci_reader`; they are the
+// Read-only views for the shop agent (ADR-0002). It reads ONLY these, as the role `ci_reader`; they are the
 // contract with its `shop_db` adapter, so names, columns and types do not change without that adapter. No customer data
 // (user ids, names, addresses, free text) appears in any view. Amounts are whole VND. Days and months are calendar days
 // in Vietnam.
 
 const TZ = `'Asia/Ho_Chi_Minh'`;
 
-// Growth targets when the owner leaves them on `auto` (docs/GROWTH_AGENT.md section 6, decision Q5).
+// Growth targets when the owner leaves them on `auto` (docs/AGENT.md section 6, decision Q5).
 const AUTO_TARGET_UPLIFT = 1.1; // 110% of the reference revenue
 const AUTO_AD_CAP_SHARE = 0.05; // 5% of the trailing monthly revenue ...
 const AUTO_AD_CAP_MAX_VND = 10_000_000; // ... and at most 10,000,000 VND a month
@@ -160,7 +160,7 @@ const VIEWS: Readonly<Record<string, string>> = {
     from marketing.marketing_post`,
 
   // Server-side purchase events per platform (sent, or recorded by the fakes), for the bidding rule
-  // (docs/GROWTH_AGENT.md section 6: Meta and TikTok 50 in 7 days, Google 30 in 30 days).
+  // (docs/AGENT.md section 6: Meta and TikTok 50 in 7 days, Google 30 in 30 days).
   conversion_stats: `
     select platform,
            count(*) filter (where created_at > now() - interval '7 days')::int as purchases_7d,

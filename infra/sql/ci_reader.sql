@@ -1,4 +1,4 @@
--- Read-only role for the CI agent service (docs/adr/0002, ROADMAP T-03).
+-- Read-only role for the CI agent service (ADR-0002).
 --
 -- The agent may read ONLY the views in the `analytics` schema, which apps/web-ecommerce recreates on every start
 -- (src/core/server/database/analytics/AnalyticsViews.ts). It gets no privilege on the shop's tables: the views

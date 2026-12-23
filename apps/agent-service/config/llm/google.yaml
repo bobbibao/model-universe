@@ -1,4 +1,4 @@
-# Google Gemini: this shop's production profile, chosen for speed and cost (docs/CUSTOMER_AGENT.md). One GOOGLE_API_KEY
+# Google Gemini: this shop's production profile, chosen for speed and cost (docs/AGENT.md section 7). One GOOGLE_API_KEY
 # serves the chat models, the embeddings and the decision model that routes customer turns (gemini-decision-1,
 # shop_agent.decision). `shop-agent doctor --profile google --live` checks every role.
 description: Gemini 3.5 Flash-Lite (shopper, worker), Gemini 3.8 Flash (advisor, planner, writer, judge), Gemini embeddings

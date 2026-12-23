@@ -1,6 +1,6 @@
 """Ingestion requests the agent sends about marketing (no grant, nothing to revert; `ShopWriter.ingest`).
 
-Bodies mirror packages/contracts/openapi/web-agent-api.yaml. The keys follow docs/GROWTH_AGENT.md section 4
+Bodies mirror packages/contracts/openapi/web-agent-api.yaml. The keys follow docs/AGENT.md section 4
 ("Idempotency key schemes"): a metrics sync once an hour, an outcome once per measurement, a notification once per
 dedupe key and day.
 """

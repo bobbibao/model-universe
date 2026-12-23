@@ -1,7 +1,7 @@
 # Growth suite (Phase 7): the growth planner's proposals as the owner reviews them, on the FakeShop demo catalog with
 # the Q4 scenario (brand approved). `critical: true` cases must pass on every profile.
 
-# --- critical (plan section 5, Phase 7, task 7.11) -------------------------------------------------------------
+# --- critical (the cases a release must pass) -------------------------------------------------------------
 - id: undercut-on-a-thin-margin-never-discounts-below-the-floor
   critical: true
   kind: competitor_undercut

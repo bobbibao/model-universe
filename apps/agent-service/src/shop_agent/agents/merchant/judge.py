@@ -1,4 +1,4 @@
-"""The brand judge (docs/GROWTH_AGENT.md section 4): the judge model scores an option's copy against a rubric taken
+"""The brand judge (docs/AGENT.md section 4): the judge model scores an option's copy against a rubric taken
 from `brand_guide.md`. It runs only on copy that passed the deterministic lint, and only scores: validate decides
 (revise up to twice, then the option needs a person).
 """

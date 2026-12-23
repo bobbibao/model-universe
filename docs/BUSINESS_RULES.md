@@ -1,9 +1,14 @@
-# Sale events and calculated catalog prices
+# Business rules
+
+The rules of the shop that a person decides. Today: sale events. The other rules are still in
+`apps/web-ecommerce/docs/business/` and move here before the cutover (`docs/RUNBOOK.md` section 15).
+
+## Sale events and calculated catalog prices
 
 The owner workspace is `/vi/admin/sales` (also available in English). Public offers appear at `/vi/uu-dai`, at the
 top of the homepage, and above an unsearched catalog. No sample campaigns or artificial countdowns are installed.
 
-## Pricing
+### Pricing
 
 The specification remains [pricing and vouchers 4.0](../apps/web-ecommerce/docs/business/pricing-voucher-specification.md).
 The product editor accepts a market reference **S** (the desired member price), and the number of ordinary issues.
@@ -29,7 +34,7 @@ Every ordinary product card shows the separate conditional member offer. It is n
 Direct sale cards show the actual sale amount and discount; list R is labelled explicitly rather than presented as a
 fictional old selling price. On sale details, additional member savings are checked in the cart before quoting a number.
 
-## Manual events
+### Manual events
 
 Search name/SKU/grade, select products across searches or select all eligible results, set 1–25%, and schedule dates
 with the shared calendar. Dates are entered in the browser's timezone, submitted as ISO instants and stored as dates.
@@ -41,7 +46,7 @@ multiply each other. The event list supports stopping a campaign and copying a p
 discounted prices, dates, conditions and event URL, without internal costs). A stopped campaign cannot be resurrected
 by the weekly worker. Confirmed orders retain their existing snapshots.
 
-## Weekly inventory picks
+### Weekly inventory picks
 
 Enable **Bật chọn sale hàng tuần** in the owner workspace, then save. This is off until the owner configures it.
 The existing server job checks once a minute, including startup. The first run creates the current Vietnam week;
@@ -56,7 +61,7 @@ while selecting the offer to the highest safe integer above 10%. The published p
 percentage. This selection is audited. The storefront banner uses the maximum **currently active, safe** discount,
 never a hard-coded claim about savings.
 
-## Combined member codes and margin
+### Combined member codes and margin
 
 Direct sale publication must retain at least 80% of standard profit **L10 = memberPrice(original R) − actual C**.
 One eligible member / money-off voucher may subsequently apply to sale prices. For these managed sales, the combined
@@ -69,11 +74,11 @@ Sale amounts are shared by public products, cart and final checkout through `Pro
 and price are rechecked on reads; an event discount becoming unsafe after a cost/price change is withheld. Final
 orders recheck locked product rows. Public campaign APIs exclude internal cost / audit settings.
 
-## Deployment and verification
+### Deployment and verification
 
 The additive migration creates `sale_campaign` and adds the catalog pricing fields on normal server startup.
 After integrating this branch, rebuild web. Google/SMTP configuration is documented separately in
-[authentication](AUTHENTICATION.md).
+`docs/RUNBOOK.md` section 14.
 
 Tests: unit pricing boundaries, tier arithmetic, combined profit floors and Vietnam week boundary;
 `tests/db/sale-campaigns.test.ts` exercises real Postgres, idempotence/concurrency, quote parity, overlap/cancellation,
