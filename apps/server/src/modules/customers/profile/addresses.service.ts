@@ -49,6 +49,12 @@ export class AddressesService {
     return rows.map(toAddress);
   }
 
+  /** `null` when the customer has no such address, also when it is somebody else's. */
+  async find(userId: number, id: number): Promise<AddressDto | null> {
+    const row = await AddressModel.findOne({ where: { id, userId } });
+    return row && toAddress(row);
+  }
+
   async add(userId: number, { requestKey, ...entered }: AddAddressDto): Promise<AddressDto> {
     const address = await this.confirmed(entered);
     return this.changeBook(userId, async (transaction) => {

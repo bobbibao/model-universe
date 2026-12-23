@@ -68,6 +68,10 @@ describe('access', () => {
       await http().post(`${URL}/${id}/remove`).set(actor).send({ expectedVersion: 99 }).expect(404);
     }
     expect(await book()).toHaveLength(1);
+    const profile = app.get(ProfileFacade);
+    expect(await profile.findAddress(1, id)).toMatchObject({ id, label: 'Home' });
+    expect(await profile.findAddress(2, id)).toBeNull();
+    expect(await profile.listAddresses(2)).toEqual([]);
   });
 });
 
