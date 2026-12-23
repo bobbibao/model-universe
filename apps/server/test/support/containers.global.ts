@@ -2,7 +2,8 @@ import { PostgreSqlContainer } from '@testcontainers/postgresql';
 import { RedisContainer } from '@testcontainers/redis';
 import { Sequelize } from 'sequelize';
 import type { TestProject } from 'vitest/node';
-import { createMigrator } from '../../database/migrator.js';
+// Relative: a global setup resolves `#database/...` to the last build in `dist`, not to the source.
+import { createMigrator } from '../../src/database/migrator.js';
 
 declare module 'vitest' {
   // eslint-disable-next-line @typescript-eslint/naming-convention -- Vitest's own interface, extended here.

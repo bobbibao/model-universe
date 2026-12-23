@@ -1,4 +1,4 @@
-"""Estimators of the growth levers (docs/GROWTH_AGENT.md section 1): deterministic, from priors and shop history."""
+"""Estimators of the growth levers (docs/AGENT.md section 1): deterministic, from priors and shop history."""
 
 from __future__ import annotations
 

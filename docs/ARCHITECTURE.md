@@ -1,8 +1,7 @@
 # Architecture: Shop Agent on LangGraph
 
-> **Status: accepted on 2026-09-30; being implemented.** Decision records: ADR-0009 to ADR-0014. The phased
-> implementation plan is `docs/plans/2026-09-30-agent-v2-refactor-and-growth-agent.md`; progress is tracked in
-> `docs/ROADMAP.md`. The growth agent (posts, ads, promotions) is described in `docs/GROWTH_AGENT.md`. Section 19 records
+> **Status: accepted on 2026-09-30 and implemented.** Decision records: ADR-0009 to ADR-0014 in `docs/DECISIONS.md`. The
+> growth agent (posts, ads, promotions) and the customer assistant are described in `docs/AGENT.md`. Section 19 records
 > where the implementation deliberately differs from the text below.
 
 ## 1. Why redesign
@@ -176,8 +175,8 @@ How the v1 mechanisms map:
 - **Baseline** is captured at the start of Act, immediately before the first write, and checkpointed before the
   writes begin.
 - **Retries** reuse the same idempotency keys (thread id + option + step), so the web app replays its stored
-  response instead of applying twice. This addresses two v1 follow-ups in `docs/ROADMAP.md`: the persisted ACTING
-  claim, and the step that timed out on our side but was applied by the web.
+  response instead of applying twice. This covers the step that timed out on our side but
+  was applied by the web.
 
 The graph is generic over `kind`. A marketing opportunity (draft, approve, publish, measure engagement, learn) runs
 through the same nodes with a different playbook, tools and KPIs.
@@ -185,7 +184,7 @@ through the same nodes with a different playbook, tools and KPIs.
 ### 6.2 `monitor`: the scheduled tick
 
 A stateless run started by a cron, by the console's "Run now" button, or later by a web event. No model is called.
-Six nodes (the growth ones from Phase 7, docs/GROWTH_AGENT.md section 1):
+Six nodes (the growth ones: docs/AGENT.md section 1):
 
 1. `sync_metrics`: the web pulls the platforms' ad and post numbers (at most every 55 minutes, key `sync:{yyyymmddHH}`).
 2. `guard`: in-flight checks on live ads and promotions; each finding is a protective action and an `incident_review`
@@ -413,7 +412,7 @@ away; thresholds are stated in VND (D6). Text for people is written in the langu
 ## 13. Adding a capability
 
 The growth capabilities (Facebook posts, ads on Meta, Google and TikTok, promotions) follow this recipe; their
-decision engine, guardrails and measurement are described in `docs/GROWTH_AGENT.md`.
+decision engine, guardrails and measurement are described in `docs/AGENT.md`.
 
 | Step | What | Where |
 |---|---|---|
@@ -477,9 +476,7 @@ debugging; the durable audit trail is the checkpoint history per thread plus the
 
 ## 16. Migration plan
 
-Superseded by the phased plan (`docs/plans/2026-09-30-agent-v2-refactor-and-growth-agent.md`, phases P0 to P9) and
-tracked in `docs/ROADMAP.md`. v1 was frozen in P0 and deleted in P4, once the demo ran on v2; it remains in the git
-history, and its logs are in `docs/history/`.
+Done: v1 was deleted once the demo ran on v2. Its code, the phased plan and the logs are in the git history.
 
 ## 17. Decisions (resolved)
 
@@ -574,7 +571,7 @@ history, and its logs are in `docs/history/`.
 19. The page collector is `adapters/market/competitor_sites.py`, source name `competitor_sites`, not `marketplace`: it
     reads competitors' own storefronts, and marketplaces are exactly what it must never read (ADR-0014).
 20. Google Trends reads through `pytrends` only. The official Trends API (alpha) has no public client to build on yet,
-    so no credentials variable is reserved for it (docs/GROWTH_AGENT.md section 2).
+    so no credentials variable is reserved for it (docs/AGENT.md section 2).
 21. `ShopWriter.ingest(endpoint, body, idempotency_key)` is the port for the ingestion write class (no grant, nothing
     to revert): collector observations now, metrics sync and outcomes in Phase 6. Ingestion bodies are not
     `ActionSpec`s, because nobody approves them.

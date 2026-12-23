@@ -1,7 +1,4 @@
-"""`shop-agent` command line: development server, simulations, checks and operations.
-
-Subcommands are added phase by phase (docs/ROADMAP.md).
-"""
+"""`shop-agent` command line: development server, simulations, checks and operations."""
 
 from __future__ import annotations
 
@@ -152,7 +149,7 @@ def _cmd_dev(args: argparse.Namespace) -> int:
 
 
 def _cmd_doctor(args: argparse.Namespace) -> int:
-    """Check that the configured models can drive the agents (docs/LOCAL_LLM.md)."""
+    """Check that the configured models can drive the agents (docs/RUNBOOK.md section 12)."""
     from shop_agent import doctor
 
     return doctor.run(args.profile, live=args.live, suggest=args.suggest_profile)

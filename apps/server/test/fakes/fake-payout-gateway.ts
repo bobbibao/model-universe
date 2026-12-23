@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { UnavailableError } from '#common/domain/errors.js';
-import type { IPayoutGateway } from '../../src/modules/sales/payments/application/ports/payout-gateway.interface.js';
-import type { IPayoutRequest, IProviderPayout, PayoutState } from '../../src/modules/sales/payments/domain/payout.js';
+import type { IPayoutGateway } from '#modules/sales/payments/application/ports/payout-gateway.interface.js';
+import type { IPayoutRequest, IProviderPayout, PayoutState } from '#modules/sales/payments/domain/payout.js';
 
 const unavailable = () => new UnavailableError('payOS did not confirm the payout.', { reason: 'PAYOUT_UNCONFIRMED' });
 

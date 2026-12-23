@@ -8,9 +8,17 @@
       "mu-source": "./src/common/*.ts",
       "default": "./dist/src/common/*.js"
     },
+    "#database/*.js": {
+      "mu-source": "./src/database/*.ts",
+      "default": "./dist/src/database/*.js"
+    },
     "#events/*.js": {
       "mu-source": "./src/events/*.ts",
       "default": "./dist/src/events/*.js"
+    },
+    "#modules/*.js": {
+      "mu-source": "./src/modules/*.ts",
+      "default": "./dist/src/modules/*.js"
     },
     "#platform/*.js": {
       "mu-source": "./src/platform/*.ts",
@@ -23,7 +31,7 @@
     "start:api": "node dist/src/main.js",
     "start:worker": "node dist/src/worker.js",
     "contracts": "tsc -p tsconfig.build.json && DATABASE_URL=postgres://unused REDIS_URL=redis://unused SHOP_PUBLIC_URL=https://unused.example node dist/src/openapi.js",
-    "migrate": "node dist/database/migrate.js",
+    "migrate": "node dist/src/database/migrate.js",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit",

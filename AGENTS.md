@@ -13,7 +13,6 @@ pnpm install --frozen-lockfile
 pnpm check          # lint + layers, type-check, unit tests, build, formatting, unused code
 pnpm test:db        # tests on disposable containers (needs Docker)
 pnpm contracts      # writes the OpenAPI document and the typed client; commit the result
-pnpm gen            # new module, command, query or event handler in the shape of sales/payments
 ```
 
 ## Reuse first
@@ -56,18 +55,21 @@ modules/<area>/<module>/
     views/                 answers that several handlers share
   infrastructure/      one folder per outside system: payos/, persistence/ (models, repositories)
   presentation/        admin/, customer/, webhooks/ controllers; dto/ (zod)
-  tests/               unit/, db/
 ```
 
 - `presentation -> application -> domain`; `infrastructure` implements `application/ports`.
+- `src/database/` holds the connection, transactions and migrations; only `infrastructure` needs it. A module never
+  imports a migration.
 - Adapters live in `infrastructure/`, in the folder of the system they talk to; there is no `adapters/` folder.
 - An interface lives with its owner: a port in `ports/`, options next to the only class that takes them, the shape of a
   business object in `domain/`. No general `interfaces/` folder.
 - Create a folder when its first file arrives.
+- Tests live in `apps/server/test/`, which mirrors `src/`: `test/<area>/<module>/{unit,db}/`. Packages keep theirs in
+  `tests/`.
 - Read another module's data: its facade. React to a change in another module: a domain event through the outbox.
   Change several modules atomically: the owning use case passes its transaction along.
 - Simple modules use `controller + service + model + index.ts` only.
-- `sales/payments` is the reference module; later modules follow its shape.
+- `sales/payments` is the reference module: copy its shape for a new one.
 
 ## Types, interfaces and classes
 
@@ -86,8 +88,8 @@ modules/<area>/<module>/
 
 - Named exports only; one exported class per file, named like the file. Exception: the general business errors share
   `common/domain/errors.ts`, because each is one line.
-- In `apps/server`, import another top folder as `#common/...`, `#platform/...`, `#events/...` or `#test/...`; use
-  relative paths inside one module or folder.
+- In `apps/server`, import another top folder as `#common/...`, `#platform/...`, `#database/...`, `#events/...`,
+  `#modules/...` (tests only) or `#test/...`; use relative paths inside one module or folder.
 - `readonly` data by default; `unknown` instead of `any`; `satisfies` for config; no `!` outside tests; `undefined` for
   optional fields, `null` only for nullable columns. Generics only with two real uses.
 
@@ -130,4 +132,5 @@ comments and logs are English; text for people is Vietnamese, plus English on th
 - Comment a non-obvious reason or business rule, never what the code already says.
 - No dead or commented-out code, unused exports, `console.log`, `any`, `@ts-ignore`, `as unknown as`, catch blocks that
   only log or rethrow, checks for impossible states, TODOs without an issue, or emoji.
+- Add no markdown, script or configuration file unless a tool or a person needs it; a module gets no README of its own.
 - Small pull requests; Conventional Commits (commitlint).

@@ -11,7 +11,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'unit',
-          include: ['{src,test,database}/**/*.test.ts'],
+          include: ['test/**/*.test.ts'],
           exclude: ['**/*.db.test.ts', '**/node_modules/**', 'dist/**'],
           setupFiles: ['reflect-metadata'],
         },
@@ -20,7 +20,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'db',
-          include: ['{src,test,database}/**/*.db.test.ts'],
+          include: ['test/**/*.db.test.ts'],
           exclude: ['**/node_modules/**', 'dist/**'],
           setupFiles: ['reflect-metadata'],
           globalSetup: ['test/support/containers.global.ts'],

@@ -1,6 +1,6 @@
-import type { IPaymentLinkRepository } from '../../src/modules/sales/payments/application/ports/payment-link.repository.interface.js';
-import type { IPayableRef } from '../../src/modules/sales/payments/domain/payable.js';
-import { PaymentLink, type PaymentLinkStatus } from '../../src/modules/sales/payments/domain/payment-link.js';
+import type { IPaymentLinkRepository } from '#modules/sales/payments/application/ports/payment-link.repository.interface.js';
+import type { IPayableRef } from '#modules/sales/payments/domain/payable.js';
+import { PaymentLink, type PaymentLinkStatus } from '#modules/sales/payments/domain/payment-link.js';
 
 export class InMemoryPaymentLinkRepository implements IPaymentLinkRepository {
   private readonly rows = new Map<number, PaymentLink['props'] & { checkedAt: Date }>();

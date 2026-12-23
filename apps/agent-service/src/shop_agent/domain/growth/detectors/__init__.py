@@ -1,4 +1,4 @@
-"""The growth detectors (docs/GROWTH_AGENT.md section 1), run by the monitor over one growth snapshot."""
+"""The growth detectors (docs/AGENT.md section 1), run by the monitor over one growth snapshot."""
 
 from __future__ import annotations
 
