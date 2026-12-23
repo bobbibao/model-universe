@@ -6,6 +6,7 @@ import type { Env } from '#platform/config/env.schema.js';
 import { PaymentsModule } from '../payments/index.js';
 import { CheckAllPayoutsHandler } from './application/commands/check-all-payouts/check-all-payouts.handler.js';
 import { CheckRefundPayoutHandler } from './application/commands/check-refund-payout/check-refund-payout.handler.js';
+import { ConfirmManualRefundHandler } from './application/commands/confirm-manual-refund/confirm-manual-refund.handler.js';
 import { ConfirmRefundHandler } from './application/commands/confirm-refund/confirm-refund.handler.js';
 import { DecideRefundHandler } from './application/commands/decide-refund/decide-refund.handler.js';
 import { RefundAllToSourceHandler } from './application/commands/refund-all-to-source/refund-all-to-source.handler.js';
@@ -38,6 +39,9 @@ import { SequelizeRefundRepository } from './infrastructure/persistence/sequeliz
 import { AdminRefundController } from './presentation/admin/admin-refund.controller.js';
 import { OrderRefundController } from './presentation/customer/order-refund.controller.js';
 import { BankConfirmationController } from './presentation/webhooks/bank-confirmation.controller.js';
+import { TRANSFER_PHOTO_STORE } from './application/ports/transfer-photo.store.interface.js';
+import { RefundCompleter } from './application/services/refund.completer.js';
+import { UnavailableTransferPhotoStore } from './infrastructure/media/unavailable-transfer-photo.store.js';
 import { RefundsFacade } from './refunds.facade.js';
 
 @Module({
@@ -46,6 +50,7 @@ import { RefundsFacade } from './refunds.facade.js';
   providers: [
     { provide: PAYOUT_GATEWAY, useClass: PayosPayoutGateway },
     { provide: REFUND_REPOSITORY, useClass: SequelizeRefundRepository },
+    { provide: TRANSFER_PHOTO_STORE, useClass: UnavailableTransferPhotoStore },
     { provide: BANK_CONFIRMATION_VERIFIER, useClass: HmacBankConfirmationVerifier },
     {
       provide: BANK_CONFIRMATION_OPTIONS,
@@ -61,18 +66,23 @@ import { RefundsFacade } from './refunds.facade.js';
         const clientId = config.get('PAYOS_PAYOUT_CLIENT_ID', { infer: true });
         const apiKey = config.get('PAYOS_PAYOUT_API_KEY', { infer: true });
         const checksumKey = config.get('PAYOS_PAYOUT_CHECKSUM_KEY', { infer: true });
-        return { credentials: clientId && apiKey && checksumKey ? { clientId, apiKey, checksumKey } : null };
+        return {
+          credentials: clientId && apiKey && checksumKey ? { clientId, apiKey, checksumKey } : null,
+          canSend: config.get('REFUND_PAYOUT_WAY', { infer: true }) === 'payos',
+        };
       },
     },
     {
       provide: REFUND_OPTIONS,
       inject: [ConfigService],
-      useFactory: (config: ConfigService<Env, true>): IRefundOptions => ({
-        isAutomatic: config.get('REFUND_TO_SOURCE_AUTO', { infer: true }),
-      }),
+      useFactory: (config: ConfigService<Env, true>): IRefundOptions => {
+        const isManual = config.get('REFUND_PAYOUT_WAY', { infer: true }) === 'manual';
+        return { isManual, isAutomatic: !isManual && config.get('REFUND_TO_SOURCE_AUTO', { infer: true }) };
+      },
     },
     OrderRefundSource,
     RefundSourceRegistry,
+    RefundCompleter,
     SourceRefundPlanner,
     PayoutRecorder,
     AutomaticPayoutSender,
@@ -85,6 +95,7 @@ import { RefundsFacade } from './refunds.facade.js';
     RequestRefundHandler,
     DecideRefundHandler,
     ConfirmRefundHandler,
+    ConfirmManualRefundHandler,
     ListRefundsHandler,
     RefundsFacade,
   ],

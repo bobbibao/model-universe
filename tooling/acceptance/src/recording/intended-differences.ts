@@ -13,7 +13,8 @@ const STAFF_READS = 'The staff table of the shop (`src/shared/staff-access.ts`) 
 /** Every answer that is meant to differ from today's shop. Anything else that differs is a finding. */
 export const INTENDED_DIFFERENCES: readonly IIntendedDifference[] = [
   {
-    request: /^staff GET \/api\/admin\/(?:reservations(?:\/expired)?|product-conditions)$/,
+    request:
+      /^staff GET \/api\/admin\/(?:reservations(?:\/expired)?|product-conditions|product-condition-tree(?:\/review)?)$/,
     today: 403,
     newServer: 200,
     reason: STAFF_READS,

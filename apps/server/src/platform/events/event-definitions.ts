@@ -9,7 +9,7 @@ import {
   partnerDecidedEvent,
   partnerReviewRequestedEvent,
 } from '#events/marketplace.events.js';
-import { orderCancelledEvent } from '#events/orders.events.js';
+import { orderCancelledEvent, orderCompletedEvent } from '#events/orders.events.js';
 import { paymentConfirmedEvent, paymentProblemDetectedEvent } from '#events/payments.events.js';
 import {
   refundCompletedEvent,
@@ -20,6 +20,7 @@ import {
 
 const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
   orderCancelledEvent,
+  orderCompletedEvent,
   paymentConfirmedEvent,
   paymentProblemDetectedEvent,
   refundRequestedEvent,

@@ -1,2 +1,3 @@
 export * from './allocate-vnd.js';
 export * from './payment-plan.js';
+export * from './sale-price.js';

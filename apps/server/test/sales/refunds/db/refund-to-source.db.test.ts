@@ -34,6 +34,7 @@ let bed: Awaited<ReturnType<typeof createPaymentsTestbed>>;
 let commandBus: CommandBus;
 let facade: RefundsFacade;
 beforeAll(async () => {
+  vi.stubEnv('REFUND_PAYOUT_WAY', 'payos');
   bed = await createPaymentsTestbed();
   commandBus = bed.app.get(CommandBus);
   facade = bed.app.get(RefundsFacade);
@@ -417,6 +418,15 @@ describe('payOS', () => {
       expect(await ledgerRefunds(orderId)).toEqual([]);
     },
   );
+});
+
+it('cannot be confirmed by hand while refunds are paid through payOS', async () => {
+  const orderId = await addCancelledOrder(3_000_000);
+  const { id } = (await post(`orders/${orderId}/refund-to-source`, finance).expect(200)).body as IRefundView;
+  const owner = signedInAs({ userId: 9, role: 'ADMIN', isOwner: true, scopes: ['finance'] });
+  const proof = { externalReference: newReference(), photoIds: [bed.photos.upload(9)] };
+  const answer = await post(`refunds/${id}/confirmation`, owner, proof).expect(409);
+  expect(answer.body).toMatchObject({ reason: 'MANUAL_REFUNDS_OFF' });
 });
 
 describe('staff', () => {

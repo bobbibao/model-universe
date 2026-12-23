@@ -502,8 +502,8 @@ Before the switch:
       are the rules of the shop, not of the old program.
 - [ ] The old data is converted with the script on the branch `tools/import-old-shop`. The new tables differ from the old
       ones, so restoring a dump is not enough.
-- [ ] payOS: the payout keys (`PAYOS_PAYOUT_*`) are set, and the IPv4 address of the new machine is on the payout
-      allowlist.
+- [ ] Refunds are paid by hand (`REFUND_PAYOUT_WAY=manual`). Only for `payos`: the payout keys (`PAYOS_PAYOUT_*`) are
+      set, and the IPv4 address of the new machine is on the payout allowlist.
 - [ ] `ci_reader` exists in the new database (`infra/sql/ci_reader.sql`), so that the agent can read the `analytics` views.
 
 Removal list. The live shop still uses all of this; it goes away only after the switch:

@@ -726,6 +726,21 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        photos:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              id:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              sha256:
+                                type: string
+                            required:
+                              - id
+                              - sha256
+                            type: object
+                          type: array
                         reason:
                           type: string
                         reference:
@@ -966,6 +981,21 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        photos:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              id:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              sha256:
+                                type: string
+                            required:
+                              - id
+                              - sha256
+                            type: object
+                          type: array
                         reason:
                           type: string
                         reference:
@@ -3262,6 +3292,8 @@ paths:
                 properties:
                   isAutomatic:
                     type: boolean
+                  isManual:
+                    type: boolean
                   isPayoutEnabled:
                     type: boolean
                   nextBefore:
@@ -3328,6 +3360,21 @@ paths:
                                 maximum: 9007199254740991
                                 minimum: -9007199254740991
                                 type: integer
+                              photos:
+                                items:
+                                  additionalProperties: false
+                                  properties:
+                                    id:
+                                      maximum: 9007199254740991
+                                      minimum: -9007199254740991
+                                      type: integer
+                                    sha256:
+                                      type: string
+                                  required:
+                                    - id
+                                    - sha256
+                                  type: object
+                                type: array
                               reason:
                                 type: string
                               reference:
@@ -3446,6 +3493,7 @@ paths:
                 required:
                   - refunds
                   - nextBefore
+                  - isManual
                   - isPayoutEnabled
                   - isAutomatic
                 type: object
@@ -3459,6 +3507,241 @@ paths:
       security:
         - cookie: []
       summary: Refunds, the newest first
+      tags:
+        - refunds
+  /api/v1/admin/refunds/{refundId}/confirmation:
+    post:
+      operationId: AdminRefundController_confirm_v1
+      parameters:
+        - in: path
+          name: refundId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                externalReference:
+                  pattern: ^[A-Z0-9:_.-]{8,128}$
+                  type: string
+                photoIds:
+                  items:
+                    maximum: 2147483647
+                    minimum: 1
+                    type: integer
+                  maxItems: 12
+                  minItems: 1
+                  type: array
+              required:
+                - externalReference
+                - photoIds
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  account:
+                    additionalProperties: false
+                    properties:
+                      bank:
+                        type: string
+                      holder:
+                        type: string
+                      number:
+                        type: string
+                    required:
+                      - bank
+                      - number
+                      - holder
+                    type: object
+                  accountHash:
+                    type: string
+                  amountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  approvedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  completedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  entityId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  externalReference:
+                    nullable: true
+                    type: string
+                  history:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        action:
+                          type: string
+                        at:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        by:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        photos:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              id:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              sha256:
+                                type: string
+                            required:
+                              - id
+                              - sha256
+                            type: object
+                          type: array
+                        reason:
+                          type: string
+                        reference:
+                          type: string
+                      required:
+                        - action
+                        - at
+                      type: object
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isAutomatic:
+                    type: boolean
+                  paidFrom:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      bankName:
+                        nullable: true
+                        type: string
+                      maskedAccount:
+                        type: string
+                      paidVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      paymentSourceIds:
+                        items:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        type: array
+                    required:
+                      - paymentSourceIds
+                      - bankName
+                      - maskedAccount
+                      - paidVnd
+                    type: object
+                  payout:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      checkedAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      providerId:
+                        type: string
+                      referenceId:
+                        type: string
+                      state:
+                        enum:
+                          - SUBMITTING
+                          - RECEIVED
+                          - PROCESSING
+                          - CANCELLED
+                          - SUCCEEDED
+                          - ON_HOLD
+                          - REVERSED
+                          - FAILED
+                        type: string
+                      transactionId:
+                        type: string
+                    required:
+                      - referenceId
+                      - state
+                    type: object
+                  purpose:
+                    enum:
+                      - purchase_refund
+                      - hold_refund
+                      - pawn_credit_refund
+                      - pawn_disposal_surplus
+                    type: string
+                  reason:
+                    type: string
+                  requestedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - requested
+                      - approved
+                      - completed
+                      - rejected
+                      - reconciliation
+                    type: string
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - status
+                  - amountVnd
+                  - createdAt
+                  - version
+                  - purpose
+                  - entityId
+                  - reason
+                  - account
+                  - accountHash
+                  - requestedByUserId
+                  - approvedByUserId
+                  - externalReference
+                  - completedAt
+                  - history
+                  - isAutomatic
+                  - paidFrom
+                  - payout
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - cookie: []
+      summary: The owner paid the whole refund in the bank app; approves it too when nobody did
       tags:
         - refunds
   /api/v1/admin/refunds/{refundId}/decision:
@@ -3555,6 +3838,21 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        photos:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              id:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              sha256:
+                                type: string
+                            required:
+                              - id
+                              - sha256
+                            type: object
+                          type: array
                         reason:
                           type: string
                         reference:
@@ -3767,6 +4065,21 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        photos:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              id:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              sha256:
+                                type: string
+                            required:
+                              - id
+                              - sha256
+                            type: object
+                          type: array
                         reason:
                           type: string
                         reference:
@@ -3966,6 +4279,21 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        photos:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              id:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              sha256:
+                                type: string
+                            required:
+                              - id
+                              - sha256
+                            type: object
+                          type: array
                         reason:
                           type: string
                         reference:
