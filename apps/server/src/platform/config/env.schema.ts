@@ -25,6 +25,8 @@ export const envSchema = z
     DISABLE_BACKGROUND_JOBS: isTrue,
     /** Where customers return after paying, without a trailing slash. */
     SHOP_PUBLIC_URL: z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, '')),
+    /** The owner: the admin account with every scope, who gives scopes to the other admins. */
+    ADMIN_EMAIL: optionalSecret.transform((email) => email?.toLowerCase()),
     /** The account that receives transfers people make by hand; without all three the shop sends it itself. */
     SHOP_BANK_NAME: optionalText,
     SHOP_BANK_ACCOUNT: optionalText,

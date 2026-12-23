@@ -3,6 +3,7 @@ import type { Job } from 'bullmq';
 import { OutboxInbox } from '@nestjs/outbox';
 import { TradeInFacade } from '../../modules/partners/trade-in/index.js';
 import { PostgresIdempotencyStore } from '#platform/idempotency/postgres-idempotency.store.js';
+import { IdentityFacade } from '../../modules/customers/identity/index.js';
 import { QUEUES } from '#platform/queue/queues.js';
 
 /** Longer than a failed event stays in its queue, so a replay from there is still recognised. */
@@ -14,6 +15,7 @@ export class MaintenanceProcessor extends WorkerHost {
   constructor(
     private readonly idempotencyKeys: PostgresIdempotencyStore,
     private readonly inbox: OutboxInbox,
+    private readonly identity: IdentityFacade,
     private readonly tradeIn: TradeInFacade,
   ) {
     super();
@@ -24,6 +26,7 @@ export class MaintenanceProcessor extends WorkerHost {
     else if (name === 'prune-expired-records') {
       await this.idempotencyKeys.prune();
       await this.inbox.prune(INBOX_RETENTION);
+      await this.identity.removeExpiredSessions();
     } else throw new Error(`Unknown maintenance job ${name}.`);
   }
 }

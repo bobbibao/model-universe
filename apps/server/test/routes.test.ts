@@ -41,17 +41,21 @@ it('finds a route without an access decorator', async () => {
   ]);
 });
 
-/** Loading every module takes longer than any check here, and more with each module; as long as in the db tests. */
+/** Loads the whole app, which takes long while other tests run beside it. */
 const LOAD_TIMEOUT_MS = 30_000;
 
-it('gives every route of the api an access decorator', { timeout: LOAD_TIMEOUT_MS }, async () => {
-  vi.stubEnv('DATABASE_URL', 'postgres://unused');
-  vi.stubEnv('REDIS_URL', 'redis://unused');
-  vi.stubEnv('SHOP_PUBLIC_URL', 'https://shop.example');
-  const { AppModule } = await import('../src/app.module.js');
-  // Preview mode creates no provider, so nothing connects.
-  const app = await NestFactory.create(AppModule, { preview: true, logger: false });
-  const discovery = new DiscoveryService(app.get(ModulesContainer, { strict: false }));
-  expect(discovery.getControllers()).not.toEqual([]);
-  expect(routesWithoutAccess(discovery)).toEqual([]);
-});
+it(
+  'gives every route of the api an access decorator',
+  async () => {
+    vi.stubEnv('DATABASE_URL', 'postgres://unused');
+    vi.stubEnv('REDIS_URL', 'redis://unused');
+    vi.stubEnv('SHOP_PUBLIC_URL', 'https://shop.example');
+    const { AppModule } = await import('../src/app.module.js');
+    // Preview mode creates no provider, so nothing connects.
+    const app = await NestFactory.create(AppModule, { preview: true, logger: false });
+    const discovery = new DiscoveryService(app.get(ModulesContainer, { strict: false }));
+    expect(discovery.getControllers()).not.toEqual([]);
+    expect(routesWithoutAccess(discovery)).toEqual([]);
+  },
+  LOAD_TIMEOUT_MS,
+);
