@@ -25,6 +25,7 @@ export class ProductModel extends Model {
   @Column({ type: DataType.BOOLEAN, allowNull: false }) declare catalogReviewRequired: boolean;
   @Column(DataType.INTEGER) declare supplierId: number | null;
   @Column(DataType.DATE) declare ownershipVerifiedAt: Date | null;
+  @Column(DataType.TEXT) declare ownershipReference: string | null;
   @Column({ type: DataType.TEXT, allowNull: false }) declare condition: string;
   @Column(DataType.TEXT) declare conditionNote: string | null;
   @Column(DataType.INTEGER) declare modelFamilyId: number | null;
