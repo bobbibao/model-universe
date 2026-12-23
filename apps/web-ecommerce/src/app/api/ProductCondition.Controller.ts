@@ -4,6 +4,7 @@ import { Delete, Get, Post, Put } from '../../shared/server/decorators/router.de
 import ApiBaseController from './ApiBase.Controller';
 import ProductConditionService from '../../core/server/services/ProductConditionService';
 import HttpError from '../../shared/server/utils/HttpError';
+import { isBackOffice } from '../../shared/staff-access';
 
 // The conditions a unit can be sold in: every active one for the storefront (filters and labels).
 @Controller('/product-conditions')
@@ -29,10 +30,16 @@ export default class AdminProductConditionController extends ApiBaseController {
     if (req.user.role !== 'ADMIN') throw HttpError.forbidden();
     return req.user.id;
   }
+  // Staff read what src/shared/staff-access.ts lists; every write below is the admin's.
+  private reader(req: Request) {
+    if (!req.user) throw HttpError.unauthorized();
+    if (!isBackOffice(req.user.role)) throw HttpError.forbidden();
+    return req.user;
+  }
   @Get('')
   async list(req: Request, res: Response) {
     try {
-      this.admin(req);
+      this.reader(req);
       return res.json(await this.service.list());
     } catch (error) {
       return this.handleError(res, error, 'Admin product conditions');

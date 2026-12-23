@@ -18,7 +18,7 @@ import CommerceNotificationModel from '../../src/core/server/database/client/mod
 import OrderShipmentModel from '../../src/core/server/database/client/models/OrderShipment.Model';
 import OrderShipmentEventModel from '../../src/core/server/database/client/models/OrderShipmentEvent.Model';
 import { vnDate } from '../../src/shared/fulfillment';
-import PaymentGatewayService, { setPayOSClient } from '../../src/core/server/services/PaymentGatewayService';
+import PaymentGatewayService, { generateProviderOrderCode, setPayOSClient } from '../../src/core/server/services/PaymentGatewayService';
 import OrderModel from '../../src/core/server/database/client/models/Order.Model';
 import OrderPrepaymentModel from '../../src/core/server/database/client/models/OrderPrepayment.Model';
 import CheckoutSessionModel from '../../src/core/server/database/client/models/CheckoutSession.Model';
@@ -690,6 +690,152 @@ describe('deposit delivery and smart vouchers on disposable PostgreSQL', () => {
     const shipment = (await OrderShipmentModel.findOne({ where: { orderId: order.id } }))!;
     expect(shipment).toMatchObject({ createdByUserId: null, codAmountVnd: 0 });
     setPayOSClient(null);
+  });
+
+  describe('payment links under concurrent requests', () => {
+    const payments = new PaymentGatewayService();
+    let payos: ReturnType<typeof fakePayOS>;
+    const previous = { ...process.env };
+    beforeEach(() => {
+      payos = fakePayOS();
+      setPayOSClient(payos.client);
+      Object.assign(process.env, {
+        PAYOS_CLIENT_ID: 'fixture-client',
+        PAYOS_API_KEY: 'fixture-key',
+        PAYOS_CHECKSUM_KEY: 'fixture-checksum',
+      });
+    });
+    afterEach(() => {
+      jest.restoreAllMocks();
+      jest.spyOn(ConversionService.prototype, 'recordPurchase').mockResolvedValue(undefined as never);
+      jest.spyOn(NotificationDispatchService.prototype, 'dispatchSoon').mockReturnValue(undefined);
+      jest.spyOn(FulfillmentService.prototype, 'autoCreateShipment').mockResolvedValue(null);
+      setPayOSClient(null);
+      for (const key of ['PAYOS_CLIENT_ID', 'PAYOS_API_KEY', 'PAYOS_CHECKSUM_KEY']) process.env[key] = previous[key];
+    });
+    const openOrder = async () => {
+      const order = await place({ fulfillmentMethod: 'COURIER_COD', deliveryAddress: address });
+      await payments.createLink(userId, order.id);
+      return { id: order.id, link: (await OrderPaymentLinkModel.findOne({ where: { orderId: order.id } }))! };
+    };
+    const openSession = async () => {
+      const opened = await new CheckoutService().create(userId, {
+        items: [{ productId: product.id, quantity: 1 }],
+        shipping,
+        paymentPlan: 'deposit',
+        fulfillmentMethod: 'COURIER_COD',
+        deliveryAddress: address,
+        requestKey: `links-${++sequence}-${Date.now()}`,
+      });
+      return {
+        id: opened.id,
+        link: (await OrderPaymentLinkModel.findOne({ where: { checkoutSessionId: opened.id } }))!,
+      };
+    };
+
+    // The webhook arrives while the shop waits for payOS's answer about the same link.
+    const payDuring = (method: 'get' | 'cancel', link: OrderPaymentLinkModel, amountVnd: number, status: string) => {
+      payos.client.paymentRequests[method] = async () => {
+        await payments.webhook({
+          signature: 'valid',
+          data: { orderCode: link.providerOrderCode, amount: amountVnd, reference: `FTRACE${link.id}` },
+        });
+        return { status, amountPaid: 0, transactions: [] };
+      };
+    };
+    const closeOrder = {
+      sync: (id: number) => payments.sync(id, userId),
+      cancelOrderLinks: (id: number) => payments.cancelOrderLinks(id, 'Fixture'),
+    };
+    const closeSession = {
+      syncSession: (id: number) => payments.syncSession(id),
+      cancelSessionLinks: (id: number) => payments.cancelSessionLinks(id, 'Fixture'),
+    };
+    it.each([
+      ['sync', 'get', 'CANCELLED'],
+      ['sync', 'get', 'EXPIRED'],
+      ['sync', 'get', 'FAILED'],
+      ['cancelOrderLinks', 'cancel', 'CANCELLED'],
+    ] as const)('%s keeps an order link that is paid meanwhile (%s answers %s)', async (action, method, status) => {
+      const { id, link } = await openOrder();
+      payDuring(method, link, link.amountVnd, status);
+      await closeOrder[action](id);
+      expect((await link.reload()).status).toBe('PAID');
+    });
+    it.each([
+      ['syncSession', 'get', 'EXPIRED'],
+      ['cancelSessionLinks', 'cancel', 'CANCELLED'],
+    ] as const)('%s keeps a checkout link that is paid meanwhile (%s answers %s)', async (action, method, status) => {
+      const { id, link } = await openSession();
+      payDuring(method, link, link.amountVnd, status);
+      await closeSession[action](id);
+      expect((await link.reload()).status).toBe('PAID');
+    });
+    it('keeps an underpayment that arrives meanwhile', async () => {
+      const { id, link } = await openOrder();
+      payDuring('cancel', link, link.amountVnd - 1, 'CANCELLED');
+      await payments.cancelOrderLinks(id, 'Fixture');
+      expect((await link.reload()).status).toBe('UNDERPAID');
+    });
+    it('still closes what nobody paid', async () => {
+      const order = await openOrder();
+      payos.state.remote.status = 'EXPIRED';
+      await payments.sync(order.id, userId);
+      expect((await order.link.reload()).status).toBe('EXPIRED');
+      const session = await openSession();
+      await payments.cancelSessionLinks(session.id, 'Fixture');
+      expect((await session.link.reload()).status).toBe('CANCELLED');
+      await new CheckoutService().cancel(userId, session.id);
+      const underpaid = await openOrder();
+      await underpaid.link.update({ status: 'UNDERPAID' });
+      await payments.sync(underpaid.id, userId);
+      expect((await underpaid.link.reload()).status).toBe('EXPIRED');
+    });
+
+    // Another customer's payment took the code this one would get in any of the next seconds.
+    const takeCodes = async (id: number, attempt = 0) => {
+      jest.spyOn(Math, 'random').mockReturnValue(0);
+      const now = Date.now();
+      const clock = jest.spyOn(Date, 'now');
+      const codes = Array.from({ length: 20 }, (_, second) => {
+        clock.mockReturnValue(now + second * 1000);
+        return generateProviderOrderCode(2, id, attempt);
+      });
+      clock.mockRestore();
+      await OrderPaymentLinkModel.bulkCreate(
+        codes.map((providerOrderCode) => ({ providerOrderCode, amountVnd: 1, status: 'EXPIRED' })),
+      );
+      return codes;
+    };
+    it('gives an order another code when its code is taken', async () => {
+      const order = await place({ fulfillmentMethod: 'COURIER_COD', deliveryAddress: address });
+      const taken = await takeCodes(order.id);
+      const link = await payments.createLink(userId, order.id);
+      expect(link.checkoutUrl).toMatch(/\/\d{14}$/);
+      expect(taken).not.toContain(Number(link.checkoutUrl.split('/').at(-1)));
+      expect(await OrderPaymentLinkModel.count({ where: { orderId: order.id } })).toBe(1);
+    });
+    it('gives a checkout another code when its code is taken', async () => {
+      const { id } = await openSession();
+      const session = (await CheckoutSessionModel.findByPk(id))!;
+      const taken = await takeCodes(id, 1);
+      const link = await payments.createSessionLink(session, { name: 'Fixture', phone: '0901234567', email: null });
+      expect(link.status).toBe('PENDING');
+      expect(taken).not.toContain(link.providerOrderCode);
+      await new CheckoutService().cancel(userId, id);
+    });
+    it('also when payOS refused the first code and the second one is taken here', async () => {
+      const order = await place({ fulfillmentMethod: 'COURIER_COD', deliveryAddress: address });
+      const taken = await takeCodes(order.id, 1);
+      const create = payos.client.paymentRequests.create;
+      payos.client.paymentRequests.create = async (data) => {
+        payos.client.paymentRequests.create = create;
+        throw Object.assign(new Error(`Order ${String(data.orderCode)} exists`), { code: '231' });
+      };
+      const link = await payments.createLink(userId, order.id);
+      expect(taken).not.toContain(Number(link.checkoutUrl.split('/').at(-1)));
+      expect((await OrderPaymentLinkModel.findOne({ where: { orderId: order.id } }))!.status).toBe('PENDING');
+    });
   });
 
   it('in-person handover: confirmed appointment, right code, verified balance; arrival alone completes nothing', async () => {

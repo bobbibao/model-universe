@@ -124,6 +124,22 @@ export default class SupportResolutionService {
       events: await ReturnEventModel.findAll({ where: { returnRequestId: id }, order: [['id', 'ASC']] }),
     };
   }
+  // What staff read of a case: the agreed support and its history, without the refund's limits, bank reference or notes.
+  async detailForStaff(id: number) {
+    const request = await ReturnRequestModel.findByPk(id);
+    if (!request) throw HttpError.notFound();
+    const events = await ReturnEventModel.findAll({ where: { returnRequestId: id }, order: [['id', 'ASC']] });
+    return {
+      ...request.get({ plain: true }),
+      evidence: await new EvidenceService().list(request.userId, 'return', id),
+      events: events.map(({ id: eventId, action, details, createdAt }) => ({
+        id: eventId,
+        action,
+        details: { version: details.version, note: details.note },
+        createdAt,
+      })),
+    };
+  }
   async offer(id: number, actorUserId: number, data: Record<string, unknown>) {
     const outcome = data.outcome as SupportOutcome,
       details = text(data.details);

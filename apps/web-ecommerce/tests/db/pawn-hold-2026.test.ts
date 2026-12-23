@@ -6,6 +6,7 @@ import OrderItemModel from '../../src/core/server/database/client/models/OrderIt
 import OrderPrepaymentModel from '../../src/core/server/database/client/models/OrderPrepayment.Model';
 import EvidenceModel from '../../src/core/server/database/client/models/Evidence.Model';
 import PaymentGatewayService, {
+  generateProviderOrderCode,
   setPayOSClient,
   type PayOSLike,
 } from '../../src/core/server/services/PaymentGatewayService';
@@ -434,6 +435,39 @@ describe('2026 pawn and hold money/stock invariants on disposable Postgres', () 
       expect((await holds.detail(row.id)).inventoryAllocated).toBe(true);
       expect(await OrderPaymentLinkModel.count({ where: { reservationId: row.id, status: 'PAID' } })).toBe(1);
     } finally {
+      setPayOSClient(null);
+    }
+  });
+  it('gives a hold another payment code when its code belongs to another payment', async () => {
+    const row = await create();
+    const random = jest.spyOn(Math, 'random').mockReturnValue(0);
+    const now = Date.now();
+    const clock = jest.spyOn(Date, 'now');
+    const taken = Array.from({ length: 20 }, (_, second) => {
+      clock.mockReturnValue(now + second * 1000);
+      return generateProviderOrderCode(3, row.id);
+    });
+    clock.mockRestore();
+    await OrderPaymentLinkModel.bulkCreate(
+      taken.map((providerOrderCode) => ({ providerOrderCode, amountVnd: 1, status: 'EXPIRED' })),
+    );
+    setPayOSClient({
+      paymentRequests: {
+        create: async ({ orderCode }) => ({
+          checkoutUrl: `https://example.invalid/${String(orderCode)}`,
+          paymentLinkId: key(),
+          status: 'PENDING',
+        }),
+        get: async () => ({ status: 'PENDING', amountPaid: 0, transactions: [] }),
+      },
+      webhooks: { verify: async () => Promise.reject(new Error('not used')) },
+    });
+    try {
+      const link = await new PaymentGatewayService().createHoldLink(customer, row.id, minimumHoldVnd(total));
+      expect(taken).not.toContain(Number(link.checkoutUrl.split('/').at(-1)));
+      expect(await OrderPaymentLinkModel.count({ where: { reservationId: row.id } })).toBe(1);
+    } finally {
+      random.mockRestore();
       setPayOSClient(null);
     }
   });

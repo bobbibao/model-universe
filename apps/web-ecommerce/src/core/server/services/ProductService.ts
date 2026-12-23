@@ -78,16 +78,33 @@ export interface ProductListQuery {
 const MAX_GALLERY_IMAGES = 10;
 const MAX_CONDITION_ITEMS = 30;
 
+// Every sort ends with the id: products with equal values then keep one order, so none repeats or goes missing
+// between two pages.
 const PUBLIC_SORTS: Record<string, Order> = {
   newest: [
     ['createdAt', 'DESC'],
     ['id', 'DESC'],
   ],
-  price_asc: [['price', 'ASC']],
-  price_desc: [['price', 'DESC']],
-  name: [['name', 'ASC']],
-  best_selling: [['sold', 'DESC']],
-  rating: [['rating', 'DESC']],
+  price_asc: [
+    ['price', 'ASC'],
+    ['id', 'DESC'],
+  ],
+  price_desc: [
+    ['price', 'DESC'],
+    ['id', 'DESC'],
+  ],
+  name: [
+    ['name', 'ASC'],
+    ['id', 'DESC'],
+  ],
+  best_selling: [
+    ['sold', 'DESC'],
+    ['id', 'DESC'],
+  ],
+  rating: [
+    ['rating', 'DESC'],
+    ['id', 'DESC'],
+  ],
 };
 
 const ADMIN_SORTABLE_COLUMNS = ['id', 'name', 'price', 'stock', 'sold', 'createdAt', 'productionDate'];
@@ -607,7 +624,10 @@ export default class ProductService implements BaseServiceInterface<ProductModel
       ],
       where: { [Op.and]: [...status, { id: ids }] },
       include: [categoryInclude],
-      order: [[column, query.sortDirection === 'desc' ? 'DESC' : 'ASC']],
+      order: [
+        [column, query.sortDirection === 'desc' ? 'DESC' : 'ASC'],
+        ['id', 'DESC'],
+      ],
       limit: query.limit,
       offset: query.offset,
       distinct: true,

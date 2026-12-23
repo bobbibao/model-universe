@@ -2,11 +2,11 @@
 import ReservationModel from '../database/client/models/Reservation.Model';
 import { HOLD_RULE_VERSION } from '../../../shared/reservation';
 import { PayOS } from '@payos/node';
-import { Op, QueryTypes } from 'sequelize';
+import { Op, QueryTypes, UniqueConstraintError } from 'sequelize';
 import DatabaseProvider from '../database/Database.Provider';
 import OrderModel from '../database/client/models/Order.Model';
 import PaymentSourceModel from '../database/client/models/PaymentSource.Model';
-import OrderPaymentLinkModel from '../database/client/models/OrderPaymentLink.Model';
+import OrderPaymentLinkModel, { type PaymentLinkStatus } from '../database/client/models/OrderPaymentLink.Model';
 import type CheckoutSessionModel from '../database/client/models/CheckoutSession.Model';
 import UserModel from '../database/internal/models/User.Model';
 import HttpError from '../../../shared/server/utils/HttpError';
@@ -38,6 +38,30 @@ export const generateProviderOrderCode = (prefix: number, id: number, attempt = 
   return Number(`${ts}${salt}`);
 };
 const SESSION_CODE_OFFSET = 1_000_000_000_000;
+
+// Two payments in the same second can get the same code: saves with a new one when the code is already another link's.
+const saveWithFreshCode = async <T>(
+  prefix: number,
+  id: number,
+  attempt: number,
+  save: (providerOrderCode: number) => Promise<T>,
+): Promise<T> => {
+  for (let retry = 0; ; retry++) {
+    try {
+      return await save(generateProviderOrderCode(prefix, id, attempt + retry));
+    } catch (error) {
+      const isTaken = error instanceof UniqueConstraintError && 'providerOrderCode' in error.fields;
+      if (!isTaken || retry >= 4) throw error;
+    }
+  }
+};
+
+// Closes a link nobody paid. A webhook may have recorded its money since the link was read: that status stays.
+const closeLink = (link: OrderPaymentLinkModel, status: PaymentLinkStatus) =>
+  OrderPaymentLinkModel.update(
+    { status },
+    { where: { id: link.id, status: { [Op.in]: ['PENDING', 'PROCESSING', link.status] } } },
+  );
 
 // The subset of the SDK this service uses (replaced by a double in tests).
 export interface PayOSLike {
@@ -175,10 +199,14 @@ export default class PaymentGatewayService {
       const expiresAt = new Date(
         Math.min(Date.now() + paymentLinkMinutes() * 60000, row.expiresAt?.getTime() || Infinity),
       );
-      const providerOrderCode = generateProviderOrderCode(3, reservationId, 0);
-      const link = await OrderPaymentLinkModel.create(
-        { id, reservationId, providerOrderCode, amountVnd, expiresAt, status: 'PROCESSING' },
-        { transaction },
+      const link = await saveWithFreshCode(3, reservationId, 0, (providerOrderCode) =>
+        // A savepoint: a refused code must not end the transaction that holds the reservation.
+        DatabaseProvider.getInstance().transaction({ transaction }, (savepoint) =>
+          OrderPaymentLinkModel.create(
+            { id, reservationId, providerOrderCode, amountVnd, expiresAt, status: 'PROCESSING' },
+            { transaction: savepoint },
+          ),
+        ),
       );
       return { link, create: true };
     });
@@ -206,9 +234,12 @@ export default class PaymentGatewayService {
         } catch (error: any) {
           const isCollision = error?.code === '231' || error?.code === 231 || String(error?.message).includes('231');
           if (isCollision && retry < 2) {
-            const nextCode = generateProviderOrderCode(3, reservationId, retry + 1);
-            Logger.WARN(`payOS orderCode collision detected for hold ${reservationId}. Retrying with code ${nextCode}...`);
-            await link.update({ providerOrderCode: nextCode });
+            await saveWithFreshCode(3, reservationId, retry + 1, (providerOrderCode) =>
+              link.update({ providerOrderCode }),
+            );
+            Logger.WARN(
+              `payOS orderCode collision detected for hold ${reservationId}. Retrying with code ${link.providerOrderCode}...`,
+            );
             continue;
           }
           throw error;
@@ -270,19 +301,20 @@ export default class PaymentGatewayService {
     if (open?.checkoutUrl) return this.linkView(open);
     const attempts = await OrderPaymentLinkModel.count({ where: { orderId } });
     if (attempts >= 50) throw HttpError.conflict('Too many payment attempts for this order. Contact the shop.');
-    const providerOrderCode = generateProviderOrderCode(2, orderId, attempts);
     const expiresAt = new Date(Math.min(Date.now() + paymentLinkMinutes() * 60_000, dueAt.getTime()));
     const user = await UserModel.findByPk(userId, { attributes: ['email', 'firstName', 'lastName'] });
     const back = (outcome: string) =>
       `${shopPublicUrl()}/${locale === 'en' ? 'en' : 'vi'}/thank-you?orderId=${orderId}&payment=${outcome}`;
-    const link = await OrderPaymentLinkModel.create({
-      orderId,
-      provider: 'payos',
-      providerOrderCode,
-      amountVnd,
-      expiresAt,
-      status: 'PENDING',
-    });
+    const link = await saveWithFreshCode(2, orderId, attempts, (providerOrderCode) =>
+      OrderPaymentLinkModel.create({
+        orderId,
+        provider: 'payos',
+        providerOrderCode,
+        amountVnd,
+        expiresAt,
+        status: 'PENDING',
+      }),
+    );
     try {
       let created;
       for (let retry = 0; retry < 3; retry++) {
@@ -304,9 +336,12 @@ export default class PaymentGatewayService {
         } catch (error: any) {
           const isCollision = error?.code === '231' || error?.code === 231 || String(error?.message).includes('231');
           if (isCollision && retry < 2) {
-            const nextCode = generateProviderOrderCode(2, orderId, attempts + retry + 1);
-            Logger.WARN(`payOS orderCode collision detected for order ${orderId}. Retrying with code ${nextCode}...`);
-            await link.update({ providerOrderCode: nextCode });
+            await saveWithFreshCode(2, orderId, attempts + retry + 1, (providerOrderCode) =>
+              link.update({ providerOrderCode }),
+            );
+            Logger.WARN(
+              `payOS orderCode collision detected for order ${orderId}. Retrying with code ${link.providerOrderCode}...`,
+            );
             continue;
           }
           throw error;
@@ -380,20 +415,21 @@ export default class PaymentGatewayService {
   ) {
     const attempts = await OrderPaymentLinkModel.count({ where: { checkoutSessionId: session.id } });
     if (attempts >= 99) throw HttpError.conflict('Too many payment attempts for this checkout. Start again.');
-    const providerOrderCode = generateProviderOrderCode(1, session.id, attempts);
     // At most 9 characters without a payOS-linked account.
     const description = `MUC${session.id}`.slice(0, 9);
     const back = (outcome: string) =>
       `${shopPublicUrl()}/${locale === 'en' ? 'en' : 'vi'}/thank-you?session=${session.id}&payment=${outcome}`;
-    const link = await OrderPaymentLinkModel.create({
-      orderId: null,
-      checkoutSessionId: session.id,
-      provider: 'payos',
-      providerOrderCode,
-      amountVnd: session.upfrontDueVnd,
-      expiresAt: session.expiresAt,
-      status: 'PENDING',
-    });
+    const link = await saveWithFreshCode(1, session.id, attempts, (providerOrderCode) =>
+      OrderPaymentLinkModel.create({
+        orderId: null,
+        checkoutSessionId: session.id,
+        provider: 'payos',
+        providerOrderCode,
+        amountVnd: session.upfrontDueVnd,
+        expiresAt: session.expiresAt,
+        status: 'PENDING',
+      }),
+    );
     try {
       let created;
       for (let retry = 0; retry < 3; retry++) {
@@ -414,9 +450,12 @@ export default class PaymentGatewayService {
         } catch (error: any) {
           const isCollision = error?.code === '231' || error?.code === 231 || String(error?.message).includes('231');
           if (isCollision && retry < 2) {
-            const nextCode = generateProviderOrderCode(1, session.id, attempts + retry + 1);
-            Logger.WARN(`payOS orderCode collision detected for session ${session.id}. Retrying with code ${nextCode}...`);
-            await link.update({ providerOrderCode: nextCode });
+            await saveWithFreshCode(1, session.id, attempts + retry + 1, (providerOrderCode) =>
+              link.update({ providerOrderCode }),
+            );
+            Logger.WARN(
+              `payOS orderCode collision detected for session ${session.id}. Retrying with code ${link.providerOrderCode}...`,
+            );
             continue;
           }
           throw error;
@@ -448,7 +487,7 @@ export default class PaymentGatewayService {
           const reference = remote.transactions[0]?.reference || `LINK${link.providerOrderCode}`;
           await checkoutService().settlePayment(link.id, remote.amountPaid, reference);
         } else if (['CANCELLED', 'EXPIRED', 'FAILED'].includes(remote.status))
-          await link.update({ status: remote.status as 'CANCELLED' });
+          await closeLink(link, remote.status as 'CANCELLED');
       } catch (error) {
         Logger.WARN(`payOS status for link ${link.providerOrderCode} unavailable: ${(error as Error).message}`);
       }
@@ -466,7 +505,7 @@ export default class PaymentGatewayService {
       } catch (error) {
         Logger.WARN(`payOS cancel of link ${link.providerOrderCode} failed: ${(error as Error).message}`);
       }
-      await link.update({ status: 'CANCELLED' });
+      await closeLink(link, 'CANCELLED');
     }
   }
 
@@ -481,7 +520,7 @@ export default class PaymentGatewayService {
       } catch (error) {
         Logger.WARN(`payOS cancel of link ${link.providerOrderCode} failed: ${(error as Error).message}`);
       }
-      await link.update({ status: 'CANCELLED' });
+      await closeLink(link, 'CANCELLED');
     }
   }
 
@@ -525,7 +564,7 @@ export default class PaymentGatewayService {
           const reference = remote.transactions[0]?.reference || `LINK${link.providerOrderCode}`;
           await this.settle(link.id, remote.amountPaid, reference);
         } else if (['CANCELLED', 'EXPIRED', 'FAILED'].includes(remote.status))
-          await link.update({ status: remote.status as 'CANCELLED' });
+          await closeLink(link, remote.status as 'CANCELLED');
       } catch (error) {
         Logger.WARN(`payOS status for link ${link.providerOrderCode} unavailable: ${(error as Error).message}`);
       }

@@ -43,6 +43,55 @@ describe('multi-facet product discovery', () => {
   });
   const ids = async (filters: Parameters<ProductService['listPublic']>[0]) =>
     (await service.listPublic(filters)).rows.map((row) => row.id);
+  // PostgreSQL returns equal rows in any order. Updating a row moves it in the table, so the order changes with it.
+  it('keeps products with equal values in one order, page after page', async () => {
+    const brandName = 'Facet Pages';
+    const rows: ProductModel[] = [];
+    for (let index = 0; index < 12; index++)
+      rows.push(
+        await ProductModel.create({
+          sku: `PAGE-${index}`,
+          name: 'Same name',
+          brandName,
+          price: 1_000_000,
+          importPrice: 500_000,
+          stock: 1,
+          imageUrl: '/images/store/product-placeholder.svg',
+        }),
+      );
+    const newestFirst = rows.map((row) => row.id).sort((left, right) => right - left);
+    const pages = async (list: (offset: number) => Promise<{ rows: { id: number }[] }>) => {
+      const seen: number[] = [];
+      for (let offset = 0; offset < rows.length; offset += 4) {
+        await ProductModel.update({ weight: `${offset}` }, { where: { id: newestFirst[(offset * 7) % rows.length] } });
+        seen.push(...(await list(offset)).rows.map((row) => row.id));
+      }
+      return seen;
+    };
+    for (const sort of ['price_asc', 'price_desc', 'name', 'best_selling', 'rating', 'newest'])
+      expect({
+        sort,
+        seen: await pages((offset) => service.listPublic({ brand: brandName, sort, limit: 4, offset })),
+      }).toEqual({
+        sort,
+        seen: newestFirst,
+      });
+    for (const sortKey of ['name', 'price', 'stock', 'sold'])
+      for (const sortDirection of ['asc', 'desc'])
+        expect({
+          sortKey,
+          sortDirection,
+          seen: await pages((offset) =>
+            service.listAdmin({ brand: brandName, sortKey, sortDirection, limit: 4, offset }),
+          ),
+        }).toEqual({ sortKey, sortDirection, seen: newestFirst });
+    expect(
+      await pages((offset) =>
+        service.listAdmin({ brand: brandName, sortKey: 'id', sortDirection: 'asc', limit: 4, offset }),
+      ),
+    ).toEqual([...newestFirst].reverse());
+    await ProductModel.destroy({ where: { brandName } });
+  });
   it('ORs choices within each facet and ANDs across facets', async () => {
     expect(
       (

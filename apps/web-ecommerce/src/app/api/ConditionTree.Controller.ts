@@ -6,6 +6,7 @@ import CatalogTreeService from '../../core/server/services/catalog/CatalogTreeSe
 import ModelFamilyModel from '../../core/server/database/client/models/ModelFamily.Model';
 import ProductModel from '../../core/server/database/client/models/Product.Model';
 import HttpError from '../../shared/server/utils/HttpError';
+import { isBackOffice } from '../../shared/staff-access';
 import { Op } from 'sequelize';
 
 @Controller('/product-condition-tree')
@@ -113,10 +114,16 @@ export default class AdminConditionTreeController extends ApiBaseController {
     if (req.user.role !== 'ADMIN') throw HttpError.forbidden();
     return req.user.id;
   }
+  // Staff read what src/shared/staff-access.ts lists; every write below is the admin's.
+  private reader(req: Request) {
+    if (!req.user) throw HttpError.unauthorized();
+    if (!isBackOffice(req.user.role)) throw HttpError.forbidden();
+    return req.user;
+  }
   @Get('')
   async list(req: Request, res: Response) {
     try {
-      this.admin(req);
+      this.reader(req);
       return res.json(await new CatalogTreeService().list());
     } catch (error) {
       return this.handleError(res, error, 'Admin condition tree');
@@ -162,7 +169,7 @@ export default class AdminConditionTreeController extends ApiBaseController {
   @Get('/review')
   async review(req: Request, res: Response) {
     try {
-      this.admin(req);
+      this.reader(req);
       return res.json(
         await ProductModel.findAll({
           attributes: [

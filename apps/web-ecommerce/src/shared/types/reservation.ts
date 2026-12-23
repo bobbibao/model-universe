@@ -35,5 +35,5 @@ export interface Reservation {
   deliveryMethod?: 'delivery' | 'pickup' | null;
   shipping?: { recipientName: string; phone: string; address: string; city: string; note?: string | null } | null;
   payments?: { id: number; kind: string; amountVnd: number; externalReference: string; createdAt: string }[];
-  events?: { id: number; action: string; reason: string; createdAt: string }[];
+  events?: { id: number; action: string; reason: string | null; createdAt: string }[];
 }

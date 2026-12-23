@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useProductConditions } from '@/shared/client/hooks/useProductConditions';
 import { useLocale, useTranslations } from 'next-intl';
 import Api from '@/core/client/api/Api';
+import { useCurrentUser } from '@/shared/client/providers/CurrentUserProvider';
 import ProductPicker, { type PickedProduct } from '@/core/client/features/inventory/components/ProductPicker';
 import { SUPPORT_OUTCOMES, type SupportOutcome } from '@/shared/return-rules';
 import type { SupportCase } from '@/shared/types/support';
@@ -26,6 +27,8 @@ export default function SupportResolution({
     returns = useTranslations('returns'),
     locale = useLocale();
   const conditionTypes = useProductConditions();
+  // Staff read a case; offers, fulfilment and the evidence files are the admin's (src/shared/staff-access.ts).
+  const manages = useCurrentUser().user?.role === 'ADMIN' && admin;
   const [value, setValue] = useState<SupportCase>(),
     [busy, setBusy] = useState(false),
     [failed, setFailed] = useState(false),
@@ -168,7 +171,7 @@ export default function SupportResolution({
           </div>
         </div>
       )}
-      {admin && value.status !== 'REJECTED' && !['accepted', 'resolved'].includes(value.resolutionStatus || '') && (
+      {manages && value.status !== 'REJECTED' && !['accepted', 'resolved'].includes(value.resolutionStatus || '') && (
         <form className="space-y-3" onSubmit={offer}>
           <h4 className="font-bold">{t('offer')}</h4>
           <label className="mu-field">
@@ -241,7 +244,7 @@ export default function SupportResolution({
           </button>
         </form>
       )}
-      {admin && value.resolutionStatus === 'accepted' && terms && (
+      {manages && value.resolutionStatus === 'accepted' && terms && (
         <form onSubmit={fulfill} className="space-y-3">
           <h4 className="font-bold">{t('fulfill')}</h4>
           <label className="mu-field">
@@ -269,17 +272,23 @@ export default function SupportResolution({
       {admin && !!value.evidence?.length && (
         <div>
           <h4 className="font-bold">{returns('evidence')}</h4>
-          {value.evidence.map((file) => (
-            <a
-              className="mu-note block underline"
-              key={file.id}
-              href={`/api/evidence/${file.id}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {file.originalName}
-            </a>
-          ))}
+          {value.evidence.map((file) =>
+            manages ? (
+              <a
+                className="mu-note block underline"
+                key={file.id}
+                href={`/api/evidence/${file.id}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {file.originalName}
+              </a>
+            ) : (
+              <span className="mu-note block" key={file.id}>
+                {file.originalName}
+              </span>
+            ),
+          )}
         </div>
       )}
       {!!value.events?.length && (

@@ -7,6 +7,7 @@ import ModelFamilyModel from '../../database/client/models/ModelFamily.Model';
 import ProductModel from '../../database/client/models/Product.Model';
 import BuybackRequestModel from '../../database/client/models/BuybackRequest.Model';
 import PawnContractModel from '../../database/client/models/PawnContract.Model';
+import UserModel from '../../database/internal/models/User.Model';
 import PromotionAuditModel from '../../database/client/models/PromotionAudit.Model';
 import HttpError from '../../../../shared/server/utils/HttpError';
 import {
@@ -19,6 +20,7 @@ import {
   type ConditionCaseSnapshot,
 } from '../../../../shared/condition-tree';
 import { CONDITION_TREE_DEFAULTS } from '../../../../shared/condition-tree-defaults';
+import { referencePrice } from '../../../../shared/sale-pricing';
 
 export const FAMILY_FIELDS = [
   'name',
@@ -94,7 +96,12 @@ export default class CatalogTreeService {
       ).length,
     }));
   }
+  private async admin(actorUserId: number) {
+    const actor = await UserModel.findByPk(actorUserId);
+    if (!actor?.isActive || actor.role !== 'ADMIN') throw HttpError.forbidden();
+  }
   async save(actorUserId: number, data: Record<string, unknown>, id?: number) {
+    await this.admin(actorUserId);
     return DatabaseProvider.getInstance().transaction(async (transaction) => {
       await lockCatalog(transaction);
       const nodes = await this.nodes(transaction);
@@ -206,6 +213,7 @@ export default class CatalogTreeService {
     });
   }
   async remove(actorUserId: number, id: number, expectedVersion: unknown) {
+    await this.admin(actorUserId);
     return DatabaseProvider.getInstance().transaction(async (transaction) => {
       await lockCatalog(transaction);
       const node = await ConditionNodeModel.findByPk(id, { transaction });
@@ -350,14 +358,14 @@ export default class CatalogTreeService {
             transaction,
           })
         : (reference && !otherCondition ? reference : null);
+    // Without a family the reference itself is the match: a new unit's S does not price a 2hand one.
+    const isNewUnitFor2hand = !familyId && type === 'preowned' && product?.condition === 'new';
+    const salePriceVnd = product ? referencePrice(product, isNewUnitFor2hand ? 'preowned' : 'new') : null;
     const approved =
       product?.targetPriceApprovedAt &&
       (product.serviceReferenceEnabled ?? true) &&
       product.inventoryStatus === 'available' &&
-      !!product.pricingReferenceMemberVnd;
-    const salePriceVnd = approved
-      ? product!.pricingReferenceMemberVnd
-      : (product?.pricingReferenceMemberVnd ?? null);
+      !!salePriceVnd;
     return {
       modelFamilyId: familyId,
       itemTypeKey: type,

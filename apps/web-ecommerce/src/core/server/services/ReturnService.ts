@@ -214,6 +214,11 @@ export default class ReturnService {
     return ReturnRequestModel.findByPk(requestId, { include: [itemsInclude] });
   }
 
+  private async admin(actorUserId: number) {
+    const actor = await UserModel.findByPk(actorUserId);
+    if (!actor?.isActive || actor.role !== 'ADMIN') throw HttpError.forbidden();
+  }
+
   async listAdmin(status: string | undefined, limit: number, offset: number) {
     const where: WhereOptions = STATUSES.includes(status as ReturnStatus) ? { status } : {};
     return ReturnRequestModel.findAndCountAll({
@@ -250,6 +255,7 @@ export default class ReturnService {
 
   // Receive (with each line's condition and refund) or reject a waiting request. Stock is not changed here.
   async intake(adminId: number, id: number, data: Record<string, unknown>) {
+    await this.admin(adminId);
     const decision = asTrimmedString(data.decision) as ReturnStatus;
     const adminNote = asTrimmedString(data.adminNote);
     if (decision !== 'RECEIVED' && decision !== 'REJECTED') throw HttpError.badRequest('Invalid review decision.');
@@ -361,7 +367,8 @@ export default class ReturnService {
   }
 
   // The only step that changes stock: puts a received line in sellable condition back into stock, once.
-  async restockItem(returnId: number, itemId: number, actorUserId?: number) {
+  async restockItem(returnId: number, itemId: number, actorUserId: number) {
+    await this.admin(actorUserId);
     await DatabaseProvider.getInstance().transaction(async (transaction) => {
       const item = await ReturnItemModel.findOne({
         where: { id: itemId, returnRequestId: returnId },

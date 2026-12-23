@@ -97,6 +97,39 @@ describe('condition catalog integration', () => {
     expect(missing.salePriceVnd).toBeNull();
     expect(missing.productId).toBeNull();
   });
+  it('prices a 2hand unit of a model without a family with S 2hand, not with S of a new one', async () => {
+    const { id: _id, ...facts } = source.get({ plain: true });
+    const standalone = (condition: string, pricingReferencePreownedVnd: number | null) =>
+      ProductModel.create({
+        ...facts,
+        uuid: randomUUID(),
+        slug: `standalone-${randomUUID()}`,
+        sku: `QA-${randomUUID()}`,
+        modelFamilyId: null,
+        combinationKey: null,
+        condition,
+        price: 1_111_111,
+        pricingReferenceMemberVnd: 1_000_000,
+        pricingReferencePreownedVnd,
+        targetPriceApprovedAt: new Date(),
+        inventoryStatus: 'available',
+      });
+    const priceOf = async (product: ProductModel, itemTypeKey: string) => {
+      const { salePriceVnd, approvedAt } = await tree.snapshot({ referenceProductId: product.id, itemTypeKey });
+      return { salePriceVnd, isApproved: approvedAt !== null };
+    };
+    const fresh = await standalone('new', 700_000);
+    expect(await priceOf(fresh, 'preowned')).toEqual({ salePriceVnd: 700_000, isApproved: true });
+    expect(await priceOf(fresh, 'new')).toEqual({ salePriceVnd: 1_000_000, isApproved: true });
+    // Staff have not entered S 2hand: no price is promised.
+    expect(await priceOf(await standalone('new', null), 'preowned')).toEqual({ salePriceVnd: null, isApproved: false });
+    // A 2hand listing's own S is already a 2hand price.
+    expect(await priceOf(await standalone('preowned', null), 'preowned')).toEqual({
+      salePriceVnd: 1_000_000,
+      isApproved: true,
+    });
+    await ProductModel.destroy({ where: { slug: { [Op.like]: 'standalone-%' } } });
+  });
   it('keeps one card per SKU, opens the exact SKU, and includes sibling combinations', async () => {
     const detail = await products.getPublicById(source.id);
     expect(detail.id).toBe(source.id);

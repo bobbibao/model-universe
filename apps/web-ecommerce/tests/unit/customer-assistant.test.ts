@@ -97,6 +97,9 @@ describe('customer assistant boundaries and catalog advice', () => {
   it('accepts useful public routes and drops unknown write fields', () => {
     expect(customerPath('/shop?brand=Nike&maxPrice=1000000')).toBe('/shop?brand=Nike&maxPrice=1000000');
     expect(customerPath('/cart#checkout')).toBe('/cart#checkout');
+    expect(customerPath('/san-pham/gundam-rg-zaku-ii')).toBe('/san-pham/gundam-rg-zaku-ii');
+    expect(customerPath('/san-pham/gundam/../../admin')).toBeUndefined();
+    expect(customerPath('/san-pham/%2e%2e%2fadmin')).toBeUndefined();
     expect(parseCustomerAction({ kind: 'update_profile', firstName: 'Lan', role: 'ADMIN', userId: 100 })).toEqual({
       kind: 'update_profile',
       firstName: 'Lan',
@@ -174,6 +177,28 @@ describe('customer assistant boundaries and catalog advice', () => {
     expect(reply.actions).toHaveLength(1);
     expect(reply.sources).toEqual([{ label: product.name, path: '/shop/product/3' }]);
     expect(writes).not.toHaveBeenCalled();
+  });
+  it.each([
+    ['/san-pham/gundam-rg-zaku-ii', 'gundam-rg-zaku-ii'],
+    ['/shop/product/3', 3],
+  ])('knows the product on the page %s and links to its public path', async (path, key) => {
+    const shown = { ...product, slug: 'gundam-rg-zaku-ii' };
+    const details = jest.spyOn(ProductService.prototype, 'getPublicById').mockResolvedValue(shown as never);
+    const service = new CustomerAssistantService();
+    const decide = jest
+      .spyOn(service, 'decide')
+      .mockResolvedValueOnce({ reads: [{ kind: 'product_reviews', productId: 3 }] })
+      .mockResolvedValue({ answer: 'Còn 4 sản phẩm.' });
+    jest.spyOn(ProductService.prototype, 'getReviews').mockResolvedValue({ rows: [], count: 0 } as never);
+    const reply = await service.chat(undefined, { message: 'Mẫu này còn hàng không?', path });
+    expect(details).toHaveBeenCalledWith(key);
+    // The agent reads the product id from this path.
+    expect(decide.mock.calls[0][1].path).toBe('/shop/product/3');
+    expect(decide.mock.calls[0][1].observations).toContainEqual({ kind: 'current_product', data: { productId: 3 } });
+    expect(decide.mock.calls[0][1].catalog).toEqual([expect.objectContaining({ id: 3, stock: 4 })]);
+    expect(reply.sources).toEqual([
+      { label: ASSISTANT_NOTICES.vi.reviews.replace('{id}', '3'), path: '/san-pham/gundam-rg-zaku-ii' },
+    ]);
   });
   it('never lets the answer claim a dropped or unconfirmed action happened', async () => {
     jest.spyOn(ProductService.prototype, 'getPublicById').mockResolvedValue(product as never);

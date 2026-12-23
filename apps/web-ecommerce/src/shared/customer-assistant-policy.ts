@@ -1,5 +1,6 @@
 import { CUSTOMER_ACTIONS, type CustomerAction } from './types/customer-assistant';
 import { RETURN_REASONS } from './return-rules';
+import { SLUG_PATTERN } from './slug';
 
 // The shopping assistant on the storefront (launcher, /assistant, header, footer, product and account entry points,
 // sitemap and llms.txt). Off for now: the Agent Server does not run on the current host. Admin tools are unaffected.
@@ -28,7 +29,9 @@ export function customerPath(raw: unknown): string | undefined {
   const url = new URL(raw, 'https://store.invalid');
   if (
     url.origin !== 'https://store.invalid' ||
-    (!ROUTES.has(url.pathname) && !/^\/shop\/product\/[1-9]\d*$/.test(url.pathname))
+    (!ROUTES.has(url.pathname) &&
+      !/^\/shop\/product\/[1-9]\d*$/.test(url.pathname) &&
+      !(url.pathname.startsWith('/san-pham/') && SLUG_PATTERN.test(url.pathname.slice('/san-pham/'.length))))
   )
     return;
   // Queries are data, never redirects selected by the model. Authentication return paths are set by the client.
