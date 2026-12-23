@@ -1,7 +1,7 @@
 import { QueryTypes, Sequelize, type Transaction } from 'sequelize';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { createDatabase } from '#test/support/test-environment.js';
-import { up } from './migrations/0041-journal.js';
+import { up } from '../migrations/0041-journal.js';
 
 type Line = readonly [accountCode: string, side: 'debit' | 'credit', amountVnd: number];
 

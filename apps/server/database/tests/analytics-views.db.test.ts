@@ -1,9 +1,9 @@
 import { QueryTypes, Sequelize } from 'sequelize';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDatabase } from '#test/support/test-environment.js';
-import { up } from './migrations/0050-analytics-views.js';
+import { up } from '../migrations/0050-analytics-views.js';
 
-/** The contract with the agent service, taken from the views of the old shop: names, order and types of the columns. */
+/** The contract with the agent service: names, order and types of the columns. */
 const COLUMNS: Readonly<Record<string, string>> = {
   ad_performance_daily: `
     ad_ref varchar(255), campaign_ref varchar(255), platform varchar(255), date date, impressions integer,

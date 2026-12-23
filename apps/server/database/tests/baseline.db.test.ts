@@ -1,7 +1,45 @@
 import { QueryTypes, Sequelize } from 'sequelize';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDatabase } from '#test/support/test-environment.js';
-import { MAPPED_TABLES, newTableName, schemaOf } from './load/mapping.js';
+
+/** The tables of the business modules, by the schema of the module that owns them. */
+const TABLES_BY_SCHEMA: Readonly<Record<string, string>> = {
+  products: `
+    product product_image product_source model_family condition_node condition_usage product_condition_type
+    catalog_intake listing_qc_review`,
+  categories: 'category',
+  pricing: 'product_price_approval product_cost_profile product_discount',
+  inventory: 'stock_import stock_import_item supplier',
+  checkout: 'checkout_session',
+  orders: 'order order_item',
+  payments: 'payment_link order_prepayment order_receipt order_refund payment_source money_operation',
+  reservations: 'reservation reservation_event reservation_payment',
+  returns: 'return_request return_item return_event',
+  shipping: `
+    order_shipment order_shipment_event order_package_plan shipping_carton shipment_print_batch
+    sop_checklist_item`,
+  identity: 'user email_verification customer_address consent_log',
+  loyalty: `
+    loyalty_ledger loyalty_claim loyalty_gift loyalty_redemption coupon voucher_claim sale_campaign
+    promotion_audit promotion_reconciliation`,
+  engagement: 'review wishlist_item restock_subscription recommendation_event contact_message',
+  trade_in: 'buyback_request buyback_event buyback_payout pawn_contract pawn_event pawn_payment pawn_disposal_entry',
+  marketplace: `
+    partner_profile partner_event partner_media partner_listing_event partner_guarantee
+    partner_guarantee_payment`,
+  marketing: `
+    marketing_campaign marketing_post marketing_asset marketing_outcome marketing_budget_period
+    marketing_budget_entry ad_campaign ad_metric_daily post_metric_daily conversion_event
+    admin_marketing_draft`,
+  market: `
+    market_source market_competitor market_competitor_price market_competitor_campaign market_event
+    market_trend_point`,
+  agent_gateway: 'agent_action agent_approval agent_setting agent_setting_audit agent_task',
+  finance: 'finance_cost_type finance_expense finance_order_review finance_config_audit',
+  policies: 'commerce_policy commerce_evidence',
+  notifications: 'notification_delivery commerce_notification admin_notification admin_alert',
+  settings: 'config',
+};
 
 const LEDGER = 'Commerce ledger entries are append-only';
 const FINANCE = 'Finance history is append-only; post a reversal or a new revision.';
@@ -56,7 +94,14 @@ const CHECKED_VALUES: Readonly<Record<string, Readonly<Record<string, string>>>>
   return_item: { reason: `'other'` },
 };
 
-const SCHEMA_OF = new Map(MAPPED_TABLES.map((table) => [newTableName(table), schemaOf(table)]));
+const SCHEMA_OF = new Map(
+  Object.entries(TABLES_BY_SCHEMA).flatMap(([schema, tables]) =>
+    tables
+      .trim()
+      .split(/\s+/)
+      .map((table): [string, string] => [table, schema]),
+  ),
+);
 const TABLES = [...SCHEMA_OF.keys()];
 const nameOf = (table: string): string => `${SCHEMA_OF.get(table)!}."${table}"`;
 
@@ -96,7 +141,7 @@ beforeAll(async () => {
 });
 afterAll(() => sequelize.close());
 
-it('has every mapped table in the schema of its module', async () => {
+it('has every table in the schema of its module', async () => {
   const tables = await sequelize.query<{ name: string }>(
     `select format('%s."%s"', schemaname, tablename) as name from pg_tables`,
     { type: QueryTypes.SELECT },
@@ -104,15 +149,15 @@ it('has every mapped table in the schema of its module', async () => {
   expect(tables.map(({ name }) => name)).toEqual(expect.arrayContaining(TABLES.map(nameOf)));
 });
 
-it('accepts explicit ids, so that the load can keep the old ones', async () => {
+it('numbers new rows itself and accepts explicit ids', async () => {
   const identities = await sequelize.query<{ schema: string; table: string }>(
     `select table_schema as "schema", table_name as "table" from information_schema.columns where is_identity = 'YES'`,
     { type: QueryTypes.SELECT },
   );
-  const mapped = identities.filter(({ table }) => TABLES.includes(table));
+  const numbered = identities.filter(({ table }) => TABLES.includes(table));
   // `agent_setting` and `market_source` have a text key.
-  expect(mapped).toHaveLength(TABLES.length - 2);
-  for (const { schema, table } of mapped) {
+  expect(numbered).toHaveLength(TABLES.length - 2);
+  for (const { schema, table } of numbered) {
     const rows = await sequelize.query(`select id from ${schema}."${table}"`, { type: QueryTypes.SELECT });
     expect(rows, table).toEqual([{ id: ID }]);
   }

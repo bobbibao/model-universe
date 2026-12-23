@@ -11,7 +11,7 @@ import { OrderPrepaymentModel } from './order-prepayment.model.js';
 import { OrderReceiptModel } from './order-receipt.model.js';
 import { PaymentSourceModel } from './payment-source.model.js';
 
-/** Namespace of the advisory locks on bank references, the same as in today's shop. */
+/** Namespace of the advisory locks on bank references. */
 const REFERENCE_LOCK = 836_210;
 
 @Injectable()

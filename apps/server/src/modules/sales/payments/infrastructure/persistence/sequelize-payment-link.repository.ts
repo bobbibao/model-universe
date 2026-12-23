@@ -21,7 +21,7 @@ const toLink = (row: PaymentLinkModel): PaymentLink => {
     providerOrderCode: Number(row.providerOrderCode),
     orderId: row.orderId,
     amountVnd: row.amountVnd,
-    // Rows of today's shop may have no deadline: nobody can pay them any more.
+    // A link without a deadline cannot be paid any more.
     expiresAt: row.expiresAt ?? (row.createdAt as Date),
     status: row.status,
     details:

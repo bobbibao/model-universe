@@ -540,7 +540,7 @@ describe('what the customer sees', () => {
 });
 
 describe('the database', () => {
-  it("takes rows of today's shop without a deadline or memo, and money for them still counts", async () => {
+  it('takes links without a deadline or memo, and money for them still counts', async () => {
     const id = await bed.orders.add();
     const code = await openLink(orderRef(id));
     await bed.sequelize.query(

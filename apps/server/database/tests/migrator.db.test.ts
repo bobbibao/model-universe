@@ -1,6 +1,6 @@
 import { Sequelize } from 'sequelize';
 import { afterAll, beforeAll, expect, inject, it } from 'vitest';
-import { createMigrator } from './migrator.js';
+import { createMigrator } from '../migrator.js';
 
 let sequelize: Sequelize;
 beforeAll(() => {
