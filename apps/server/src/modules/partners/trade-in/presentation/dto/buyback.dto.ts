@@ -136,45 +136,49 @@ const summaryShape = {
 };
 export const buybackListResponseSchema = z.array(z.object(summaryShape));
 
-export const buybackResponseSchema = z.object({
-  ...summaryShape,
-  events: eventsResponse,
-  evidence: evidenceResponse,
-  inspectionEvidence: evidenceResponse,
-  payout: z
-    .object({
-      id: z.int(),
-      buybackRequestId: z.int(),
-      actorUserId: z.int(),
-      amountVnd: z.int(),
-      direction: z.enum(['shop_pays', 'customer_pays']),
-      externalReference: z.string(),
-      reason: z.string(),
-      createdAt: isoTime,
-    })
-    .nullable(),
-  referenceProduct: productResponse.nullable(),
-  tradeProduct: productResponse.extend({ stock: z.int() }).nullable(),
-  differenceTransfer: transferResponse.nullable(),
-});
+export const buybackResponseSchema = z
+  .object({
+    ...summaryShape,
+    events: eventsResponse,
+    evidence: evidenceResponse,
+    inspectionEvidence: evidenceResponse,
+    payout: z
+      .object({
+        id: z.int(),
+        buybackRequestId: z.int(),
+        actorUserId: z.int(),
+        amountVnd: z.int(),
+        direction: z.enum(['shop_pays', 'customer_pays']),
+        externalReference: z.string(),
+        reason: z.string(),
+        createdAt: isoTime,
+      })
+      .nullable(),
+    referenceProduct: productResponse.nullable(),
+    tradeProduct: productResponse.extend({ stock: z.int() }).nullable(),
+    differenceTransfer: transferResponse.nullable(),
+  })
+  .meta({ id: 'Buyback' });
 
-export const buybackForAdminResponseSchema = buybackResponseSchema.extend({
-  customer: customerResponse,
-  review: z
-    .object({
-      id: z.int(),
-      buybackRequestId: z.int(),
-      productId: z.int(),
-      checks: z.record(z.enum(LISTING_CHECKS), z.boolean()),
-      failed: z.array(z.enum(LISTING_CHECKS)),
-      result: z.enum(['passed', 'failed']),
-      notes: z.string(),
-      reviewerUserId: z.int(),
-      reviewedAt: isoTime,
-      listingDigest: z.string(),
-      invalidatedAt: isoTime.nullable(),
-      invalidatedReason: z.string().nullable(),
-    })
-    .nullable(),
-  listing: z.object({ id: z.int(), sku: z.string(), isArchived: z.boolean(), stock: z.int() }).nullable(),
-});
+export const buybackForAdminResponseSchema = buybackResponseSchema
+  .extend({
+    customer: customerResponse,
+    review: z
+      .object({
+        id: z.int(),
+        buybackRequestId: z.int(),
+        productId: z.int(),
+        checks: z.record(z.enum(LISTING_CHECKS), z.boolean()),
+        failed: z.array(z.enum(LISTING_CHECKS)),
+        result: z.enum(['passed', 'failed']),
+        notes: z.string(),
+        reviewerUserId: z.int(),
+        reviewedAt: isoTime,
+        listingDigest: z.string(),
+        invalidatedAt: isoTime.nullable(),
+        invalidatedReason: z.string().nullable(),
+      })
+      .nullable(),
+    listing: z.object({ id: z.int(), sku: z.string(), isArchived: z.boolean(), stock: z.int() }).nullable(),
+  })
+  .meta({ id: 'BuybackForAdmin' });

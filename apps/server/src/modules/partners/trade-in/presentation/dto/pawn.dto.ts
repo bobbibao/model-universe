@@ -236,30 +236,32 @@ const sale = {
   netProceedsVnd: z.int(),
 };
 
-const statement = z.object({
-  ...sale,
-  status: z.enum(['offered', 'accepted']),
-  rule: z.literal(DISPOSAL_RULE),
-  accrualAcknowledged: z.boolean().optional(),
-  previousProceedsVnd: z.int(),
-  costs: z.array(
-    z.object({
-      description: z.string(),
-      amountVnd: z.int(),
-      evidenceId: z.int(),
-      evidenceSha256: z.string(),
-    }),
-  ),
-  asOf: isoTime,
-  interestVnd: z.int(),
-  principalAppliedVnd: z.int(),
-  interestAppliedVnd: z.int(),
-  remainingVnd: z.int(),
-  surplusVnd: z.int(),
-  agreementText: z.string(),
-  signatureEvidenceIds: z.array(z.int()),
-  payoutAccount: z.object({ bankName: z.string(), accountNumber: z.string(), holderName: z.string() }).nullable(),
-});
+const statement = z
+  .object({
+    ...sale,
+    status: z.enum(['offered', 'accepted']),
+    rule: z.literal(DISPOSAL_RULE),
+    accrualAcknowledged: z.boolean().optional(),
+    previousProceedsVnd: z.int(),
+    costs: z.array(
+      z.object({
+        description: z.string(),
+        amountVnd: z.int(),
+        evidenceId: z.int(),
+        evidenceSha256: z.string(),
+      }),
+    ),
+    asOf: isoTime,
+    interestVnd: z.int(),
+    principalAppliedVnd: z.int(),
+    interestAppliedVnd: z.int(),
+    remainingVnd: z.int(),
+    surplusVnd: z.int(),
+    agreementText: z.string(),
+    signatureEvidenceIds: z.array(z.int()),
+    payoutAccount: z.object({ bankName: z.string(), accountNumber: z.string(), holderName: z.string() }).nullable(),
+  })
+  .meta({ id: 'PawnDisposalStatement' });
 
 const extensionRequest = z.object({
   id: z.string().optional(),
@@ -327,68 +329,72 @@ const summaryShape = {
 };
 export const pawnListResponseSchema = z.array(z.object(summaryShape));
 
-export const pawnResponseSchema = z.object({
-  ...summaryShape,
-  extensionRequest: extensionRequest.extend({ creditReceivedVnd: z.int() }).nullable(),
-  events: eventsResponse,
-  evidence: evidenceResponse,
-  payments: z.array(
-    z.object({
-      id: z.int(),
-      pawnContractId: z.int(),
-      actorUserId: z.int(),
-      kind: z.enum(['disbursement', 'redemption', 'extension_credit', 'credit_refund']),
-      amountVnd: z.int(),
-      principalVnd: z.int(),
-      interestVnd: z.int(),
-      creditAppliedVnd: z.int(),
-      extensionRequestId: z.string().nullable(),
-      externalReference: z.string(),
-      reason: z.string(),
-      createdAt: isoTime,
-    }),
-  ),
-  balance,
-  simulation: z
-    .object({
-      rateDailyBasisPoints: z.int(),
-      principalVnd: z.int(),
-      days: z.int(),
-      interestVnd: z.int(),
-      owedVnd: z.int(),
-    })
-    .nullable(),
-  redeemTransfer: transferResponse.nullable(),
-  disposal: z
-    .object({
-      proceedsVnd: z.int(),
-      costsVnd: z.int(),
-      repaymentsVnd: z.int(),
-      surplusPaidVnd: z.int(),
-      principalAppliedVnd: z.int(),
-      interestAppliedVnd: z.int(),
-      interestVnd: z.int(),
-      remainingVnd: z.int(),
-      surplusVnd: z.int(),
-      reconciliationRequired: z.boolean(),
-      sales: z.array(z.object({ ...sale, recorded: z.boolean() })),
-      entries: z.array(
-        z.object({
-          id: z.int(),
-          pawnContractId: z.int(),
-          kind: z.enum(['sale', 'sale_revision', 'repayment', 'surplus']),
-          amountVnd: z.int(),
-          costsVnd: z.int(),
-          orderItemId: z.int().nullable(),
-          externalReference: z.string().nullable(),
-          statement: statement.nullable(),
-          createdAt: isoTime,
-        }),
-      ),
-      evidence: evidenceResponse,
-    })
-    .nullable(),
-  refunds: z.array(requestedRefundResponseSchema),
-});
+export const pawnResponseSchema = z
+  .object({
+    ...summaryShape,
+    extensionRequest: extensionRequest.extend({ creditReceivedVnd: z.int() }).nullable(),
+    events: eventsResponse,
+    evidence: evidenceResponse,
+    payments: z.array(
+      z.object({
+        id: z.int(),
+        pawnContractId: z.int(),
+        actorUserId: z.int(),
+        kind: z.enum(['disbursement', 'redemption', 'extension_credit', 'credit_refund']),
+        amountVnd: z.int(),
+        principalVnd: z.int(),
+        interestVnd: z.int(),
+        creditAppliedVnd: z.int(),
+        extensionRequestId: z.string().nullable(),
+        externalReference: z.string(),
+        reason: z.string(),
+        createdAt: isoTime,
+      }),
+    ),
+    balance,
+    simulation: z
+      .object({
+        rateDailyBasisPoints: z.int(),
+        principalVnd: z.int(),
+        days: z.int(),
+        interestVnd: z.int(),
+        owedVnd: z.int(),
+      })
+      .nullable(),
+    redeemTransfer: transferResponse.nullable(),
+    disposal: z
+      .object({
+        proceedsVnd: z.int(),
+        costsVnd: z.int(),
+        repaymentsVnd: z.int(),
+        surplusPaidVnd: z.int(),
+        principalAppliedVnd: z.int(),
+        interestAppliedVnd: z.int(),
+        interestVnd: z.int(),
+        remainingVnd: z.int(),
+        surplusVnd: z.int(),
+        reconciliationRequired: z.boolean(),
+        sales: z.array(z.object({ ...sale, recorded: z.boolean() })),
+        entries: z.array(
+          z.object({
+            id: z.int(),
+            pawnContractId: z.int(),
+            kind: z.enum(['sale', 'sale_revision', 'repayment', 'surplus']),
+            amountVnd: z.int(),
+            costsVnd: z.int(),
+            orderItemId: z.int().nullable(),
+            externalReference: z.string().nullable(),
+            statement: statement.nullable(),
+            createdAt: isoTime,
+          }),
+        ),
+        evidence: evidenceResponse,
+      })
+      .nullable(),
+    refunds: z.array(requestedRefundResponseSchema),
+  })
+  .meta({ id: 'Pawn' });
 
-export const pawnForAdminResponseSchema = pawnResponseSchema.extend({ customer: customerResponse });
+export const pawnForAdminResponseSchema = pawnResponseSchema
+  .extend({ customer: customerResponse })
+  .meta({ id: 'PawnForAdmin' });
