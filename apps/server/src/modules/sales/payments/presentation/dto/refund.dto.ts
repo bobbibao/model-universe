@@ -1,0 +1,110 @@
+import { z } from 'zod';
+import { ACCOUNT_NUMBER_PATTERN, BANK_BIN_PATTERN } from '../../domain/bank-account.js';
+import { PAYOUT_STATES } from '../../domain/payout.js';
+import { orderIdSchema, vndSchema } from './order-payment.dto.js';
+
+export const refundIdSchema = orderIdSchema;
+export const beforeRefundSchema = refundIdSchema.optional();
+
+const reason = z.string().trim().min(1).max(1000);
+const isoTime = z.iso.datetime();
+
+export const requestRefundSchema = z.object({
+  amountVnd: vndSchema,
+  reason,
+  account: z.object({
+    bank: z.string().trim().regex(BANK_BIN_PATTERN, 'Choose the receiving bank from the list.'),
+    number: z.string().trim().regex(ACCOUNT_NUMBER_PATTERN, 'The account number must be 4 to 34 digits.'),
+    holder: z.string().trim().min(1).max(150),
+  }),
+});
+export type RequestRefundDto = z.output<typeof requestRefundSchema>;
+
+export const decideRefundSchema = z.object({
+  isApproved: z.boolean(),
+  reason,
+  expectedVersion: z.int().min(0),
+});
+export type DecideRefundDto = z.output<typeof decideRefundSchema>;
+
+export const sendPayoutSchema = z.object({ expectedVersion: z.int().min(0) });
+export type SendPayoutDto = z.output<typeof sendPayoutSchema>;
+
+const status = z.enum(['requested', 'approved', 'completed', 'rejected', 'reconciliation']);
+
+/** What the customer sees of their own request. */
+export const requestedRefundResponseSchema = z.object({
+  id: z.int(),
+  status,
+  amountVnd: z.int(),
+  createdAt: isoTime,
+});
+
+export const refundResponseSchema = requestedRefundResponseSchema.extend({
+  version: z.int(),
+  purpose: z.enum(['purchase_refund', 'hold_refund', 'pawn_credit_refund', 'pawn_disposal_surplus']),
+  entityId: z.int(),
+  reason: z.string(),
+  account: z.object({ bank: z.string(), number: z.string(), holder: z.string() }),
+  accountHash: z.string(),
+  requestedByUserId: z.int(),
+  approvedByUserId: z.int().nullable(),
+  externalReference: z.string().nullable(),
+  completedAt: isoTime.nullable(),
+  history: z.array(
+    z.object({
+      action: z.string(),
+      at: isoTime,
+      by: z.int().optional(),
+      reason: z.string().optional(),
+      reference: z.string().optional(),
+    }),
+  ),
+  isAutomatic: z.boolean(),
+  paidFrom: z
+    .object({
+      paymentSourceIds: z.array(z.int()),
+      bankName: z.string().nullable(),
+      maskedAccount: z.string(),
+      paidVnd: z.int(),
+    })
+    .nullable(),
+  payout: z
+    .object({
+      referenceId: z.string(),
+      state: z.enum(['SUBMITTING', ...PAYOUT_STATES]),
+      providerId: z.string().optional(),
+      transactionId: z.string().optional(),
+      checkedAt: isoTime.optional(),
+    })
+    .nullable(),
+});
+
+export const refundPageResponseSchema = z.object({
+  refunds: z.array(refundResponseSchema),
+  nextBefore: z.int().nullable(),
+  isPayoutEnabled: z.boolean(),
+  isAutomatic: z.boolean(),
+});
+
+export const refundToSourcePreviewResponseSchema = z.object({
+  amountVnd: z.int(),
+  obstacle: z
+    .enum([
+      'no_source',
+      'missing_account',
+      'several_accounts',
+      'paid_less_than_refund',
+      'no_customer',
+      'nothing_owed',
+      'cancellation_fee',
+      'existing_refund',
+    ])
+    .nullable(),
+  account: z
+    .object({ bankName: z.string().nullable(), maskedAccount: z.string(), accountName: z.string().nullable() })
+    .nullable(),
+  isAutomatic: z.boolean(),
+  perRefundCapVnd: z.int(),
+  dailyLeftVnd: z.int().nullable(),
+});

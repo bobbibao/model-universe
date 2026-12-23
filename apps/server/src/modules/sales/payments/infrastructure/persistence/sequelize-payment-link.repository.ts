@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { Op, QueryTypes, type WhereOptions } from 'sequelize';
+import { Op, type WhereOptions } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { nextId } from '#platform/database/next-id.js';
 import { toSequelizeTransaction } from '#platform/database/sequelize-transaction.js';
 import type { IPaymentLinkRepository } from '../../application/ports/payment-link.repository.interface.js';
 import type { IPayableRef } from '../../domain/payable.js';
@@ -39,13 +40,8 @@ const ofPayable = ({ type, id }: IPayableRef) => ({ payableType: type, payableId
 export class SequelizePaymentLinkRepository implements IPaymentLinkRepository {
   constructor(private readonly sequelize: Sequelize) {}
 
-  async nextId(transaction: ITransaction): Promise<number> {
-    const [row] = await this.sequelize.query<{ id: number }>(
-      `SELECT nextval(pg_get_serial_sequence('payments.payment_link', 'id'))::integer AS id`,
-      { type: QueryTypes.SELECT, transaction: toSequelizeTransaction(transaction) },
-    );
-    if (!row) throw new Error('The sequence of payments.payment_link gave no id.');
-    return row.id;
+  nextId(transaction: ITransaction): Promise<number> {
+    return nextId(this.sequelize, 'payments.payment_link', transaction);
   }
 
   async add(link: PaymentLink, transaction: ITransaction): Promise<void> {

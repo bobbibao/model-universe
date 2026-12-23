@@ -10,9 +10,16 @@ export interface ILedgerEntry {
   readonly externalReference: string;
 }
 
+/** A transfer that is in a ledger of the shop already; `other` ones are in the ledger of another module. */
+export interface IRecordedTransfer {
+  readonly orderId: number | null;
+  readonly kind: ILedgerEntry['kind'] | 'other';
+  readonly amountVnd: number;
+}
+
 /** One bank reference is one money event: the same entry again is a replay, anything else is refused. */
 export const isReplay = (
-  recorded: ILedgerEntry | null,
+  recorded: IRecordedTransfer | null,
   entry: Pick<ILedgerEntry, 'orderId' | 'kind' | 'amountVnd'>,
 ): boolean => {
   if (!recorded) return false;
