@@ -44,7 +44,7 @@ it('finds a route without an access decorator', async () => {
 /** Loading every module takes longer than any check here, and more with each module; as long as in the db tests. */
 const LOAD_TIMEOUT_MS = 30_000;
 
-it('gives every route of the api an access decorator', async () => {
+it('gives every route of the api an access decorator', { timeout: LOAD_TIMEOUT_MS }, async () => {
   vi.stubEnv('DATABASE_URL', 'postgres://unused');
   vi.stubEnv('REDIS_URL', 'redis://unused');
   vi.stubEnv('SHOP_PUBLIC_URL', 'https://shop.example');
@@ -54,4 +54,4 @@ it('gives every route of the api an access decorator', async () => {
   const discovery = new DiscoveryService(app.get(ModulesContainer, { strict: false }));
   expect(discovery.getControllers()).not.toEqual([]);
   expect(routesWithoutAccess(discovery)).toEqual([]);
-}, LOAD_TIMEOUT_MS);
+});
