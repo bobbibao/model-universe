@@ -9,6 +9,7 @@ const optionalSecret = z
   .trim()
   .transform((value) => value || undefined)
   .optional();
+const optionalText = optionalSecret;
 
 /** Without a trailing slash; Compose passes an unset variable as an empty string. */
 const optionalUrl = z
@@ -32,6 +33,12 @@ export const envSchema = z
     SHOP_PUBLIC_URL: z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, '')),
     /** The owner: the admin account with every scope, who gives scopes to the other admins. */
     ADMIN_EMAIL: optionalSecret.transform((email) => email?.toLowerCase()),
+    /** The account that receives transfers people make by hand; without all three the shop sends it itself. */
+    SHOP_BANK_NAME: optionalText,
+    SHOP_BANK_ACCOUNT: optionalText,
+    SHOP_BANK_HOLDER: optionalText,
+    /** The folder the web server publishes under `/uploads`; without it nobody can upload pictures. */
+    UPLOAD_DIR: optionalText,
     /** Of the owner's account in a new installation; read only while there is no admin. */
     ADMIN_PASSWORD: optionalSecret,
     /** Encrypts the secrets of the authenticator apps; without it nobody signs in at the admin site. */
@@ -81,6 +88,10 @@ export const envSchema = z
   .refine((env) => areAllOrNone([env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET]), {
     error: 'Set both GOOGLE_* credentials, or none to turn signing in with Google off.',
     path: ['GOOGLE_CLIENT_ID'],
+  })
+  .refine((env) => areAllOrNone([env.SHOP_BANK_NAME, env.SHOP_BANK_ACCOUNT, env.SHOP_BANK_HOLDER]), {
+    error: 'Set all three SHOP_BANK_* values, or none.',
+    path: ['SHOP_BANK_NAME'],
   })
   .refine((env) => areAllOrNone([env.PAYOS_CLIENT_ID, env.PAYOS_API_KEY, env.PAYOS_CHECKSUM_KEY]), {
     error: 'Set all three PAYOS_* credentials, or none to keep the manual bank transfer.',

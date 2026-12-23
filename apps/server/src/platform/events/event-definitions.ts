@@ -1,6 +1,15 @@
 import type { z } from 'zod';
 import type { IEventDefinition } from '#events/define-event.js';
 import {
+  guaranteeAcceptedEvent,
+  guaranteeTransferRecordedEvent,
+  listingModeratedEvent,
+  listingSubmittedEvent,
+  listingWithdrawnEvent,
+  partnerDecidedEvent,
+  partnerReviewRequestedEvent,
+} from '#events/marketplace.events.js';
+import {
   orderCancellationRejectedEvent,
   orderCancellationRequestedEvent,
   orderCancelledEvent,
@@ -34,6 +43,13 @@ const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
   refundDecidedEvent,
   refundNeedsAttentionEvent,
   refundCompletedEvent,
+  partnerReviewRequestedEvent,
+  partnerDecidedEvent,
+  listingSubmittedEvent,
+  listingModeratedEvent,
+  listingWithdrawnEvent,
+  guaranteeAcceptedEvent,
+  guaranteeTransferRecordedEvent,
   profileCompletedEvent,
   pointsEarnedEvent,
   stockReceivedEvent,
