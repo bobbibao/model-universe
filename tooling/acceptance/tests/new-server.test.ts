@@ -101,9 +101,18 @@ describe('intended differences', () => {
     expect(compare(recorded, 409, { error: 'Too much.', code: 'conflict' })).toEqual([]);
   });
 
-  it('let employees read holds, but change none', () => {
-    const read = step('staff GET /api/admin/reservations', 403, todaysError(403));
+  it.each([
+    'reservations',
+    'reservations/expired',
+    'product-conditions',
+    'product-condition-tree',
+    'product-condition-tree/review',
+  ])('let employees read %s', (path) => {
+    const read = step(`staff GET /api/admin/${path}`, 403, todaysError(403));
     expect(compare(read, 200, { items: [] })).toEqual([]);
+  });
+
+  it('let employees change nothing there', () => {
     const write = step('staff POST /api/admin/reservations/<id>/payment', 403, todaysError(403));
     expect(compare(write, 200, {})).not.toEqual([]);
   });
