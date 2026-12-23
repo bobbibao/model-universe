@@ -3320,6 +3320,675 @@ paths:
       summary: Move on an order without a delivery workflow, or cancel any order (admins only)
       tags:
         - orders
+  /api/v1/admin/pricing/costs/{costProfileId}/approval:
+    post:
+      operationId: PricingController_approveCosts_v1
+      parameters:
+        - in: path
+          name: costProfileId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  approvedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  approvedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  buyInVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  expectedReturnVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  fixedFeeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  handlingVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  packagingVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  productId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  proposedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reason:
+                    type: string
+                  repairVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  shippingSubsidyVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - DRAFT
+                      - APPROVED
+                      - RETIRED
+                    type: string
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - productId
+                  - version
+                  - status
+                  - buyInVnd
+                  - repairVnd
+                  - packagingVnd
+                  - handlingVnd
+                  - shippingSubsidyVnd
+                  - fixedFeeVnd
+                  - expectedReturnVnd
+                  - reason
+                  - proposedByUserId
+                  - approvedByUserId
+                  - approvedAt
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Approve costs somebody else proposed
+      tags:
+        - pricing
+  /api/v1/admin/pricing/costs/{costProfileId}/withdrawal:
+    post:
+      operationId: PricingController_withdrawCosts_v1
+      parameters:
+        - in: path
+          name: costProfileId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  approvedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  approvedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  buyInVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  expectedReturnVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  fixedFeeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  handlingVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  packagingVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  productId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  proposedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reason:
+                    type: string
+                  repairVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  shippingSubsidyVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - DRAFT
+                      - APPROVED
+                      - RETIRED
+                    type: string
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - productId
+                  - version
+                  - status
+                  - buyInVnd
+                  - repairVnd
+                  - packagingVnd
+                  - handlingVnd
+                  - shippingSubsidyVnd
+                  - fixedFeeVnd
+                  - expectedReturnVnd
+                  - reason
+                  - proposedByUserId
+                  - approvedByUserId
+                  - approvedAt
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Take a draft back
+      tags:
+        - pricing
+  /api/v1/admin/pricing/products:
+    get:
+      operationId: PricingController_list_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: q
+          required: false
+          schema:
+            maxLength: 255
+            type: string
+        - in: query
+          name: filter
+          required: false
+          schema:
+            enum:
+              - pending
+              - mismatched
+              - sellingPriceUnapproved
+              - soldAtSellingPrice
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        buybackPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        costs:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              approvedAt:
+                                format: date-time
+                                nullable: true
+                                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                type: string
+                              approvedByUserId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                nullable: true
+                                type: integer
+                              buyInVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              createdAt:
+                                format: date-time
+                                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                type: string
+                              expectedReturnVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              fixedFeeVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              handlingVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              id:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              packagingVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              productId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              proposedByUserId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              reason:
+                                type: string
+                              repairVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              shippingSubsidyVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              status:
+                                enum:
+                                  - DRAFT
+                                  - APPROVED
+                                  - RETIRED
+                                type: string
+                              version:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                            required:
+                              - id
+                              - productId
+                              - version
+                              - status
+                              - buyInVnd
+                              - repairVnd
+                              - packagingVnd
+                              - handlingVnd
+                              - shippingSubsidyVnd
+                              - fixedFeeVnd
+                              - expectedReturnVnd
+                              - reason
+                              - proposedByUserId
+                              - approvedByUserId
+                              - approvedAt
+                              - createdAt
+                            type: object
+                          type: array
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        importPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        isListPriceVerified:
+                          type: boolean
+                        isMismatched:
+                          type: boolean
+                        listPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        name:
+                          type: string
+                        sellingPriceApprovedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        sellingPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        sku:
+                          type: string
+                        unitCostVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - sku
+                        - name
+                        - imageUrl
+                        - listPriceVnd
+                        - sellingPriceVnd
+                        - buybackPriceVnd
+                        - importPriceVnd
+                        - sellingPriceApprovedAt
+                        - isListPriceVerified
+                        - unitCostVnd
+                        - isMismatched
+                        - costs
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  summary:
+                    additionalProperties: false
+                    properties:
+                      mismatched:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      pending:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      products:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      sellingPriceUnapproved:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      soldAtSellingPrice:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - products
+                      - pending
+                      - mismatched
+                      - sellingPriceUnapproved
+                      - soldAtSellingPrice
+                    type: object
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - items
+                  - page
+                  - perPage
+                  - total
+                  - summary
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The shop's own products with their prices, costs and what waits for an approval
+      tags:
+        - pricing
+  /api/v1/admin/pricing/products/{productId}/costs:
+    post:
+      operationId: PricingController_proposeCosts_v1
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                buyInVnd:
+                  maximum: 2000000000
+                  minimum: 1
+                  type: integer
+                expectedReturnVnd:
+                  default: 0
+                  maximum: 2000000000
+                  minimum: 0
+                  type: integer
+                fixedFeeVnd:
+                  default: 0
+                  maximum: 2000000000
+                  minimum: 0
+                  type: integer
+                handlingVnd:
+                  default: 0
+                  maximum: 2000000000
+                  minimum: 0
+                  type: integer
+                packagingVnd:
+                  default: 0
+                  maximum: 2000000000
+                  minimum: 0
+                  type: integer
+                reason:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+                repairVnd:
+                  default: 0
+                  maximum: 2000000000
+                  minimum: 0
+                  type: integer
+                shippingSubsidyVnd:
+                  default: 0
+                  maximum: 2000000000
+                  minimum: 0
+                  type: integer
+              required:
+                - buyInVnd
+                - reason
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  approvedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  approvedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  buyInVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  expectedReturnVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  fixedFeeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  handlingVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  packagingVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  productId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  proposedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reason:
+                    type: string
+                  repairVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  shippingSubsidyVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - DRAFT
+                      - APPROVED
+                      - RETIRED
+                    type: string
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - productId
+                  - version
+                  - status
+                  - buyInVnd
+                  - repairVnd
+                  - packagingVnd
+                  - handlingVnd
+                  - shippingSubsidyVnd
+                  - fixedFeeVnd
+                  - expectedReturnVnd
+                  - reason
+                  - proposedByUserId
+                  - approvedByUserId
+                  - approvedAt
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Propose what one unit costs; another admin approves it
+      tags:
+        - pricing
+  /api/v1/admin/pricing/products/{productId}/selling-price/approval:
+    post:
+      operationId: PricingController_approveSellingPrice_v1
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Approve the selling price S, so the shop offers to buy the model back
+      tags:
+        - pricing
   /api/v1/admin/products/{productId}/stock-adjustments:
     get:
       operationId: StockController_listAdjustments_v1
