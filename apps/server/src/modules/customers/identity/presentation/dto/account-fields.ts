@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { COMMERCE_SCOPES } from '../../domain/account.entity.js';
+import { ACCOUNT_ROLES, COMMERCE_SCOPES } from '../../domain/account.entity.js';
+
+/** The largest integer a PostgreSQL id can be. */
+const MAX_ID = 2_147_483_647;
+export const accountIdSchema = z.coerce.number().int().min(1).max(MAX_ID);
 
 export const emailSchema = z
   .string()
@@ -28,7 +32,7 @@ export const accountSchema = z.object({
   address: z.string().nullable(),
   gender: genderSchema.nullable(),
   avatar: z.string().nullable(),
-  role: z.enum(['USER', 'STAFF', 'ADMIN']),
+  role: z.enum(ACCOUNT_ROLES),
   commerceScopes: z.array(z.enum(COMMERCE_SCOPES)),
   isActive: z.boolean(),
   createdAt: z.iso.datetime(),

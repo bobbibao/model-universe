@@ -24,6 +24,11 @@ export interface IAccountRepository {
   changePassword(id: number, passwordHash: string): Promise<void>;
   /** Also ends every session of the account; `false` when it is locked or gone. */
   resetPassword(email: string, passwordHash: string, transaction: ITransaction): Promise<boolean>;
+  /** Stays locked until the transaction ends. */
+  lockById(id: number, transaction: ITransaction): Promise<Account | null>;
+  /** The profile, role, scopes and status of a locked account; answers with the stored account. */
+  save(account: Account, transaction: ITransaction): Promise<Account>;
+  endSessions(id: number, transaction: ITransaction): Promise<void>;
 }
 
 export const ACCOUNT_REPOSITORY = Symbol('ACCOUNT_REPOSITORY');
