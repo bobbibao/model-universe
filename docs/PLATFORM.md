@@ -20,7 +20,7 @@ service with a port (127.0.0.1). Without payOS credentials the shop keeps the ma
 |---|---|---|
 | `api` | `node dist/src/main.js` | `/api/health/live`, `/api/health/ready` |
 | `worker` | `node dist/src/worker.js` | port 3001, inside the network: `/health/live`, `/health/ready` |
-| `migrate` | `node dist/database/migrate.js` | exits 0 |
+| `migrate` | `node dist/src/database/migrate.js` | exits 0 |
 
 `down` stops the stack and keeps its data; `down --volumes` deletes the data too.
 

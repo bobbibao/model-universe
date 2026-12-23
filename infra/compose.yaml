@@ -75,7 +75,7 @@ services:
     build:
       context: ..
       dockerfile: apps/server/Dockerfile
-    command: [node, dist/database/migrate.js]
+    command: [node, dist/src/database/migrate.js]
     environment: *server-env
     depends_on:
       postgres: { condition: service_healthy }

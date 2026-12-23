@@ -1,9 +1,9 @@
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
-import { PAYMENT_GATEWAY } from '../../src/modules/sales/payments/application/ports/payment-gateway.interface.js';
-import { PAYOUT_GATEWAY } from '../../src/modules/sales/payments/application/ports/payout-gateway.interface.js';
-import { PaymentsFacade } from '../../src/modules/sales/payments/index.js';
-import { PaymentsModule } from '../../src/modules/sales/payments/payments.module.js';
+import { PAYMENT_GATEWAY } from '#modules/sales/payments/application/ports/payment-gateway.interface.js';
+import { PAYOUT_GATEWAY } from '#modules/sales/payments/application/ports/payout-gateway.interface.js';
+import { PaymentsFacade } from '#modules/sales/payments/index.js';
+import { PaymentsModule } from '#modules/sales/payments/payments.module.js';
 import { startApi } from '../support/test-apps.js';
 import { FakePayableSource } from './fake-payable-source.js';
 import { FakePayoutGateway } from './fake-payout-gateway.js';

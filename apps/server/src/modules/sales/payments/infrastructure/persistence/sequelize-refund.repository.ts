@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { Op, QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
-import { nextId } from '#platform/database/next-id.js';
-import { toSequelizeTransaction } from '#platform/database/sequelize-transaction.js';
+import { nextId } from '#database/next-id.js';
+import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type { IRefundRepository } from '../../application/ports/refund.repository.interface.js';
 import {
   type IBankPayout,

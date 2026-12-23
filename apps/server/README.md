@@ -15,14 +15,14 @@ Start it: `docs/PLATFORM.md`. Code rules: `AGENTS.md`.
 | --------------- | --------------------------------------------------------------------------------------- |
 | `src/modules/`  | The business. `sales/payments` is the example every other module copies                 |
 | `src/common/`   | Small building blocks without a framework: errors, and the interfaces modules depend on |
-| `src/platform/` | The technical side: configuration, database, HTTP, sign-in, queues, logs                |
+| `src/platform/` | The technical side: configuration, HTTP, sign-in, queues, logs                          |
+| `src/database/` | The connection, transactions and migrations                                             |
 | `src/events/`   | What modules tell each other: one file per sending module                               |
 | `src/worker/`   | One processor per queue, and the schedules                                              |
-| `database/`     | Migrations                                                                              |
-| `test/`         | Fakes and test helpers; a module keeps its own tests in its `tests/`                    |
+| `test/`         | All tests, in the folders of `src/`; beside them the fakes and test helpers             |
 
-`#common/...`, `#platform/...`, `#events/...` and `#test/...` in an import are these folders (`imports` in
-`package.json`).
+`#common/...`, `#platform/...`, `#database/...`, `#events/...` and `#test/...` in an import are these folders (`imports`
+in `package.json`).
 
 ### Why "events" appears four times
 
@@ -56,4 +56,4 @@ If any step fails, nothing is saved and payOS sends the webhook again. After the
 
 Too little money, too much, or money nobody can take is never lost: the payment is kept and `PaymentProblemDetected`
 tells the staff side. Money entered by staff takes the same path from step 5, starting in
-`application/commands/record-verified-transfer/`. `tests/db/payments.db.test.ts` shows all of these cases.
+`application/commands/record-verified-transfer/`. `test/sales/payments/db/payments.db.test.ts` shows all of these cases.
