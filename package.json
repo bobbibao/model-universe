@@ -67,6 +67,12 @@
         "ignoreDependencies": [
           "@mu/contracts"
         ]
+      },
+      "tooling/acceptance": {
+        "ignoreBinaries": [
+          "psql",
+          "openssl"
+        ]
       }
     }
   }

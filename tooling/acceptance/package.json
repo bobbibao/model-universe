@@ -1,0 +1,28 @@
+{
+  "name": "@mu/acceptance",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "shop": "node src/shop/start-shop.ts",
+    "inventory": "node src/inventory/write-inventory.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "record": "node src/recording/record.ts && prettier --write recordings",
+    "compare": "node src/recording/compare.ts",
+    "e2e": "playwright test",
+    "seo": "node src/seo/compare-seo.ts"
+  },
+  "devDependencies": {
+    "@mu/eslint-config": "workspace:*",
+    "@mu/tsconfig": "workspace:*",
+    "@playwright/test": "1.63.0",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "prettier": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "zod": "catalog:"
+  }
+}
