@@ -2,10 +2,10 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
+import { OrdersFacade } from '../../../../../sales/orders/index.js';
 import { isCompound } from '../../../domain/pawn-interest.policy.js';
 import { isSameSale } from '../../../domain/pawn-disposal.policy.js';
 import { type IPawnRepository, PAWN_REPOSITORY } from '../../ports/pawn.repository.interface.js';
-import { type IShopRecords, SHOP_RECORDS } from '../../ports/shop-records.interface.js';
 import { DisposalReader } from '../../services/disposal.reader.js';
 import { PawnChanger } from '../../services/pawn.changer.js';
 import { ApplyDisposalCommand } from './apply-disposal.command.js';
@@ -18,7 +18,7 @@ export class ApplyDisposalHandler implements ICommandHandler<ApplyDisposalComman
   constructor(
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
     @Inject(PAWN_REPOSITORY) private readonly pawns: IPawnRepository,
-    @Inject(SHOP_RECORDS) private readonly records: IShopRecords,
+    private readonly orders: OrdersFacade,
     private readonly disposals: DisposalReader,
     private readonly changer: PawnChanger,
   ) {}
@@ -27,7 +27,7 @@ export class ApplyDisposalHandler implements ICommandHandler<ApplyDisposalComman
     const { requestId, actorUserId, expectedVersion } = change;
     return this.unitOfWork.run(async (transaction) => {
       const signed = (await this.pawns.find(requestId))?.props.disposalStatement;
-      await this.records.lockSaleOrders(signed ? [signed.orderItemId] : [], transaction);
+      await this.orders.lockByLines(signed ? [signed.orderItemId] : [], transaction);
       const pawn = await this.changer.lock(change, transaction);
       const { terms } = pawn.assertDisposed();
       pawn.assertVersion(expectedVersion);

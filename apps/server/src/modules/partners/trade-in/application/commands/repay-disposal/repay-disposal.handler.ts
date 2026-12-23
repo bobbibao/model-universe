@@ -2,9 +2,9 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
+import { OrdersFacade } from '../../../../../sales/orders/index.js';
 import { PaymentsFacade } from '../../../../../sales/payments/index.js';
 import { type IPawnRepository, PAWN_REPOSITORY } from '../../ports/pawn.repository.interface.js';
-import { type IShopRecords, SHOP_RECORDS } from '../../ports/shop-records.interface.js';
 import { DisposalReader } from '../../services/disposal.reader.js';
 import { PawnChanger } from '../../services/pawn.changer.js';
 import { RepayDisposalCommand } from './repay-disposal.command.js';
@@ -15,8 +15,8 @@ export class RepayDisposalHandler implements ICommandHandler<RepayDisposalComman
   constructor(
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
     @Inject(PAWN_REPOSITORY) private readonly pawns: IPawnRepository,
-    @Inject(SHOP_RECORDS) private readonly records: IShopRecords,
     private readonly payments: PaymentsFacade,
+    private readonly orders: OrdersFacade,
     private readonly disposals: DisposalReader,
     private readonly changer: PawnChanger,
   ) {}
@@ -27,7 +27,7 @@ export class RepayDisposalHandler implements ICommandHandler<RepayDisposalComman
     return this.unitOfWork.run(async (transaction) => {
       await this.payments.lockReference(externalReference, transaction);
       const sold = (await this.pawns.listDisposalEntries(requestId, transaction)).map((entry) => entry.orderItemId);
-      await this.records.lockSaleOrders(
+      await this.orders.lockByLines(
         sold.filter((id) => id !== null),
         transaction,
       );

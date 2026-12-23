@@ -2,6 +2,7 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { InvalidRequestError } from '#common/domain/errors.js';
+import { OrdersFacade } from '../../../../../sales/orders/index.js';
 import {
   DISPOSAL_RULE,
   type IDisposalCost,
@@ -10,7 +11,6 @@ import {
 } from '../../../domain/pawn-disposal.policy.js';
 import { EVIDENCE_STORE, type IEvidenceStore } from '../../ports/evidence.store.interface.js';
 import { type IPawnRepository, PAWN_REPOSITORY } from '../../ports/pawn.repository.interface.js';
-import { type IShopRecords, SHOP_RECORDS } from '../../ports/shop-records.interface.js';
 import { DisposalReader } from '../../services/disposal.reader.js';
 import { PawnChanger } from '../../services/pawn.changer.js';
 import { type IDisposalOfferInput, OfferDisposalCommand } from './offer-disposal.command.js';
@@ -22,7 +22,7 @@ export class OfferDisposalHandler implements ICommandHandler<OfferDisposalComman
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
     @Inject(PAWN_REPOSITORY) private readonly pawns: IPawnRepository,
     @Inject(EVIDENCE_STORE) private readonly evidence: IEvidenceStore,
-    @Inject(SHOP_RECORDS) private readonly records: IShopRecords,
+    private readonly orders: OrdersFacade,
     private readonly disposals: DisposalReader,
     private readonly changer: PawnChanger,
   ) {}
@@ -31,7 +31,7 @@ export class OfferDisposalHandler implements ICommandHandler<OfferDisposalComman
     const { requestId, actorUserId, expectedVersion } = change;
     const { orderItemId, agreementText } = input;
     return this.unitOfWork.run(async (transaction) => {
-      await this.records.lockSaleOrders([orderItemId], transaction);
+      await this.orders.lockByLines([orderItemId], transaction);
       const pawn = await this.changer.lock(change, transaction);
       pawn.assertDisposed();
       pawn.assertVersion(expectedVersion);

@@ -4,6 +4,7 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { SequelizeModule } from '@nestjs/sequelize';
 import type { Env } from '#platform/config/env.schema.js';
 import { receivingAccount } from '#platform/config/receiving-account.js';
+import { OrdersModule } from '../../sales/orders/index.js';
 import { PaymentsModule } from '../../sales/payments/index.js';
 import { RefundsModule } from '../../sales/refunds/index.js';
 import { ApplyDisposalHandler } from './application/commands/apply-disposal/apply-disposal.handler.js';
@@ -69,6 +70,7 @@ import { TradeInFacade } from './trade-in.facade.js';
 @Module({
   imports: [
     CqrsModule,
+    OrdersModule,
     PaymentsModule,
     RefundsModule,
     SequelizeModule.forFeature([

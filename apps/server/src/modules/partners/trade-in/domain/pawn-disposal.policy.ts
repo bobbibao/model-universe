@@ -157,8 +157,21 @@ interface ITransferRecord {
   readonly createdAt: Date;
 }
 
-/** What orders, payments and returns know about the order the unit was sold in. */
-export interface ISaleOrder {
+/** What payments and returns know about the order the unit was sold in. */
+export interface ISaleRecords {
+  /** Money collected at delivery. */
+  readonly receipt: ITransferRecord | null;
+  readonly prepayment: ITransferRecord | null;
+  readonly hasOpenReturn: boolean;
+  readonly refunds: readonly {
+    readonly id: number;
+    readonly merchandiseVnd: number;
+    readonly lines: readonly { readonly orderItemId: number; readonly merchandiseVnd: number }[] | null;
+  }[];
+}
+
+/** The order the unit was sold in. */
+export interface ISaleOrder extends ISaleRecords {
   readonly id: number;
   readonly status: string;
   readonly paymentStatus: string;
@@ -171,15 +184,6 @@ export interface ISaleOrder {
     readonly productId: number;
     readonly quantity: number;
     readonly unitPriceVnd: number;
-  }[];
-  /** Money collected at delivery. */
-  readonly receipt: ITransferRecord | null;
-  readonly prepayment: ITransferRecord | null;
-  readonly hasOpenReturn: boolean;
-  readonly refunds: readonly {
-    readonly id: number;
-    readonly merchandiseVnd: number;
-    readonly lines: readonly { readonly orderItemId: number; readonly merchandiseVnd: number }[] | null;
   }[];
 }
 

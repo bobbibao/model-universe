@@ -10,6 +10,7 @@ import {
   latestSales,
   saleProceeds,
 } from '../../domain/pawn-disposal.policy.js';
+import { OrdersFacade } from '../../../../sales/orders/index.js';
 import type { Pawn } from '../../domain/pawn.entity.js';
 import {
   type IPawnRepository,
@@ -31,14 +32,16 @@ export class DisposalReader {
   constructor(
     @Inject(PAWN_REPOSITORY) private readonly pawns: IPawnRepository,
     @Inject(SHOP_RECORDS) private readonly records: IShopRecords,
+    private readonly orders: OrdersFacade,
   ) {}
 
   /** Before a write, lock the order of the sale first, and then the contract. */
   async sale(pawn: Pawn, orderItemId: number, transaction?: ITransaction): Promise<IDisposalSale> {
     const { productId, disposedAt } = pawn.props;
-    const order = await this.records.findSaleOrder(orderItemId, transaction);
+    const order = await this.orders.findByLine(orderItemId, transaction);
     if (!order || productId === null || !disposedAt) throw new NotFoundError('Choose the sale of this very unit.');
-    return saleProceeds(order, orderItemId, productId, disposedAt);
+    const records = await this.records.findSaleRecords(order.id, transaction);
+    return saleProceeds({ ...order, ...records }, orderItemId, productId, disposedAt);
   }
 
   /** The entry a sale would add to the ledger, to see what it changes. */
@@ -72,7 +75,7 @@ export class DisposalReader {
     if (status !== 'disposed') return null;
     const entries = await this.pawns.listDisposalEntries(id, transaction);
     const sales: IDisposalSummary['sales'][number][] = [];
-    for (const orderItemId of productId === null ? [] : await this.records.listSales(productId)) {
+    for (const orderItemId of productId === null ? [] : await this.orders.listLineIds(productId)) {
       const sale = await this.unlessRefused(this.sale(pawn, orderItemId));
       if (sale) sales.push({ ...sale, recorded: entries.some((entry) => entry.orderItemId === orderItemId) });
     }
