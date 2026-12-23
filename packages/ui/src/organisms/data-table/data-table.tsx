@@ -1,0 +1,593 @@
+'use client';
+
+import {
+  columnVisibilityFeature,
+  createSortedRowModel,
+  rowSortingFeature,
+  sortFn_alphanumeric,
+  sortFn_basic,
+  sortFn_datetime,
+  sortFn_text,
+  tableFeatures,
+  useTable,
+  type ColumnDef,
+  type ColumnVisibilityState,
+  type RowData,
+  type SortingState,
+  type Updater,
+} from '@tanstack/react-table';
+import { type JSX, type ReactNode, useId, useMemo, useState } from 'react';
+import { Icon } from '../../atoms/icon';
+import { Spinner } from '../../atoms/spinner';
+import { useLocalStorage } from '../../hooks/use-local-storage';
+import { cn } from '../../lib/cn';
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '../../molecules/dropdown-menu';
+import { Pagination, type IPaginationLabels } from '../../molecules/pagination';
+
+const dataTableFeatures = tableFeatures({
+  rowSortingFeature,
+  columnVisibilityFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    basic: sortFn_basic,
+    datetime: sortFn_datetime,
+    text: sortFn_text,
+  },
+});
+
+export type DataTableSortDirection = 'asc' | 'desc';
+
+export interface IDataTableSortState {
+  readonly key: string;
+  readonly direction: DataTableSortDirection;
+}
+
+export interface IDataTablePagination {
+  readonly page: number;
+  readonly totalPages: number;
+  readonly total: number;
+  readonly hasPreviousPage?: boolean | undefined;
+  readonly hasNextPage?: boolean | undefined;
+}
+
+export interface IDataTableLabels {
+  readonly loading: string;
+  readonly empty: string;
+  readonly compactRows: string;
+  readonly columns: string;
+  readonly restoreColumns: string;
+  readonly tableRegion: string;
+  readonly recordCount: (count: number) => string;
+  readonly openRecord: (id: string) => string;
+  readonly paginationSummary: (page: number, totalPages: number, total: number) => string;
+  readonly pagination?: Partial<IPaginationLabels> | undefined;
+}
+
+export interface IDataTableColumn<TData extends RowData> {
+  readonly key: string;
+  readonly header: ReactNode;
+  readonly accessorFn?: ((row: TData) => unknown) | undefined;
+  readonly isSortable?: boolean | undefined;
+  readonly isEssential?: boolean | undefined;
+  readonly isSelection?: boolean | undefined;
+  readonly className?: string | undefined;
+  readonly render?: ((row: TData) => ReactNode) | undefined;
+}
+
+export interface IDataTableProps<TData extends RowData> {
+  readonly columns: readonly IDataTableColumn<TData>[];
+  readonly data: readonly TData[];
+  readonly rowKey: (row: TData) => string | number;
+  readonly title?: ReactNode | undefined;
+  readonly actions?: ReactNode | undefined;
+  readonly isLoading?: boolean | undefined;
+  readonly emptyText?: ReactNode | undefined;
+  readonly onRowClick?: ((row: TData) => void) | undefined;
+  readonly sort?: IDataTableSortState | undefined;
+  readonly defaultSort?: IDataTableSortState | undefined;
+  readonly onSortChange?: ((sort: IDataTableSortState) => void) | undefined;
+  readonly pagination?: IDataTablePagination | undefined;
+  readonly onPageChange?: ((page: number) => void) | undefined;
+  readonly isCompactRows?: boolean | undefined;
+  readonly shouldMergeToolbar?: boolean | undefined;
+  readonly summary?: ReactNode | false | undefined;
+  readonly paginationSummary?: ReactNode | undefined;
+  readonly storageKey?: string | undefined;
+  readonly labels?: Partial<IDataTableLabels> | undefined;
+  readonly className?: string | undefined;
+}
+
+const DEFAULT_DATA_TABLE_LABELS: IDataTableLabels = {
+  loading: 'Đang tải…',
+  empty: 'Không có dữ liệu.',
+  compactRows: 'Hàng gọn',
+  columns: 'Cột',
+  restoreColumns: 'Khôi phục cột mặc định',
+  tableRegion: 'Bảng dữ liệu',
+  recordCount: (count) => `${count} bản ghi`,
+  openRecord: (id) => `Mở bản ghi ${id}`,
+  paginationSummary: (page, totalPages, total) => `Trang ${page}/${Math.max(1, totalPages)} · ${total} bản ghi`,
+};
+
+const readRowValue = (row: unknown, key: string): unknown => {
+  if (typeof row === 'object' && row !== null && key in row) {
+    return (row as Readonly<Record<string, unknown>>)[key];
+  }
+  return undefined;
+};
+
+const formatCellValue = (value: unknown): string => {
+  if (value === null || value === undefined) {
+    return '';
+  }
+  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+    return String(value);
+  }
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+  return '';
+};
+
+const SortIndicator = ({ direction }: { readonly direction: DataTableSortDirection | undefined }): JSX.Element => (
+  <span aria-hidden="true" className="ml-1.5 inline-flex flex-col text-[8px] leading-[8px]">
+    <span className={direction === 'asc' ? 'text-brand dark:text-brand-glow' : 'opacity-35'}>▲</span>
+    <span className={direction === 'desc' ? 'text-brand dark:text-brand-glow' : 'opacity-35'}>▼</span>
+  </span>
+);
+
+interface IDataTableViewProps<TData extends RowData> extends Omit<IDataTableProps<TData>, 'storageKey'> {
+  readonly isCompactPreference: boolean;
+  readonly onCompactPreferenceChange: (value: boolean) => void;
+  readonly columnVisibility: ColumnVisibilityState;
+  readonly onColumnVisibilityChange: (
+    value: ColumnVisibilityState | ((previous: ColumnVisibilityState) => ColumnVisibilityState),
+  ) => void;
+}
+
+const DataTableView = <TData extends RowData>({
+  columns,
+  data,
+  rowKey,
+  title,
+  actions,
+  isLoading = false,
+  emptyText,
+  onRowClick,
+  sort,
+  defaultSort,
+  onSortChange,
+  pagination,
+  onPageChange,
+  isCompactRows = false,
+  shouldMergeToolbar = false,
+  summary,
+  paginationSummary,
+  labels,
+  className,
+  isCompactPreference,
+  onCompactPreferenceChange,
+  columnVisibility,
+  onColumnVisibilityChange,
+}: IDataTableViewProps<TData>): JSX.Element => {
+  const tableId = useId();
+  const isManualSorting = onSortChange !== undefined;
+
+  const [internalSorting, setInternalSorting] = useState<SortingState>(() =>
+    defaultSort !== undefined ? [{ id: defaultSort.key, desc: defaultSort.direction === 'desc' }] : [],
+  );
+
+  const sortingState = useMemo<SortingState>(() => {
+    if (sort !== undefined) {
+      return [{ id: sort.key, desc: sort.direction === 'desc' }];
+    }
+    if (isManualSorting) {
+      return [];
+    }
+    return internalSorting;
+  }, [internalSorting, isManualSorting, sort]);
+
+  const resolvedLabels: IDataTableLabels = {
+    loading: labels?.loading ?? DEFAULT_DATA_TABLE_LABELS.loading,
+    empty: labels?.empty ?? DEFAULT_DATA_TABLE_LABELS.empty,
+    compactRows: labels?.compactRows ?? DEFAULT_DATA_TABLE_LABELS.compactRows,
+    columns: labels?.columns ?? DEFAULT_DATA_TABLE_LABELS.columns,
+    restoreColumns: labels?.restoreColumns ?? DEFAULT_DATA_TABLE_LABELS.restoreColumns,
+    tableRegion: labels?.tableRegion ?? DEFAULT_DATA_TABLE_LABELS.tableRegion,
+    recordCount: labels?.recordCount ?? DEFAULT_DATA_TABLE_LABELS.recordCount,
+    openRecord: labels?.openRecord ?? DEFAULT_DATA_TABLE_LABELS.openRecord,
+    paginationSummary: labels?.paginationSummary ?? DEFAULT_DATA_TABLE_LABELS.paginationSummary,
+    pagination: labels?.pagination,
+  };
+
+  const firstContentColumnKey = useMemo(() => {
+    const firstNonSelection = columns.find((column) => column.isSelection !== true);
+    return firstNonSelection?.key ?? columns[0]?.key;
+  }, [columns]);
+
+  const columnByKey = useMemo(() => {
+    const map = new Map<string, IDataTableColumn<TData>>();
+    for (const column of columns) {
+      map.set(column.key, column);
+    }
+    return map;
+  }, [columns]);
+
+  const tableData = useMemo(() => [...data], [data]);
+
+  const tableColumns = useMemo<ColumnDef<typeof dataTableFeatures, TData>[]>(
+    () =>
+      columns.map((column) => {
+        const isLockedColumn =
+          column.key === firstContentColumnKey || column.isEssential === true || column.isSelection === true;
+
+        return {
+          id: column.key,
+          accessorFn: (row) =>
+            column.accessorFn !== undefined ? column.accessorFn(row) : readRowValue(row, column.key),
+          header: () => column.header,
+          cell: (context) =>
+            column.render !== undefined ? column.render(context.row.original) : formatCellValue(context.getValue()),
+          enableSorting: column.isSortable === true,
+          enableHiding: !isLockedColumn,
+        };
+      }),
+    [columns, firstContentColumnKey],
+  );
+
+  const handleSortingChange = (updater: Updater<SortingState>): void => {
+    const nextSorting = typeof updater === 'function' ? updater(sortingState) : updater;
+    if (isManualSorting) {
+      const primarySort = nextSorting[0];
+      if (primarySort !== undefined) {
+        onSortChange({
+          key: primarySort.id,
+          direction: primarySort.desc ? 'desc' : 'asc',
+        });
+      }
+      return;
+    }
+    setInternalSorting(nextSorting);
+  };
+
+  const handleColumnVisibilityChange = (updater: Updater<ColumnVisibilityState>): void => {
+    onColumnVisibilityChange((previous) => (typeof updater === 'function' ? updater(previous) : updater));
+  };
+
+  const table = useTable({
+    features: dataTableFeatures,
+    data: tableData,
+    columns: tableColumns,
+    getRowId: (row) => String(rowKey(row)),
+    state: {
+      sorting: sortingState,
+      columnVisibility,
+    },
+    onSortingChange: handleSortingChange,
+    onColumnVisibilityChange: handleColumnVisibilityChange,
+    manualSorting: isManualSorting,
+    enableMultiSort: false,
+    enableSortingRemoval: false,
+    sortDescFirst: false,
+  });
+
+  const isCompactActive = isCompactRows || isCompactPreference;
+  const hasTitle = title !== undefined && title !== null && title !== false;
+  const hasActions = actions !== undefined && actions !== null && actions !== false;
+  const visibleColumns = table.getVisibleLeafColumns();
+  const visibleColumnCount = Math.max(1, visibleColumns.length);
+  const rows = table.getRowModel().rows;
+  const pickerColumns = table
+    .getAllLeafColumns()
+    .filter((tableColumn) => columnByKey.get(tableColumn.id)?.isSelection !== true);
+  const hasHiddenColumns = pickerColumns.some((tableColumn) => !tableColumn.getIsVisible());
+
+  const firstVisibleContentColumnId = visibleColumns.find(
+    (tableColumn) => columnByKey.get(tableColumn.id)?.isSelection !== true,
+  )?.id;
+
+  const cellPaddingClass = isCompactActive ? 'px-3.5 py-2 text-xs' : 'px-4 py-3.5 text-sm';
+  const headerPaddingClass = isCompactActive ? 'px-3.5 py-2.5 text-xs' : 'px-4 py-3.5 text-xs';
+
+  return (
+    <div
+      data-slot="data-table"
+      data-compact={isCompactActive ? 'true' : 'false'}
+      aria-busy={isLoading ? true : undefined}
+      className={cn(
+        'overflow-hidden rounded-card border border-ivory-line bg-surface shadow-mu-sm dark:border-strokedark dark:bg-boxdark',
+        className,
+      )}
+    >
+      {!shouldMergeToolbar && (hasTitle || hasActions) ? (
+        <div
+          data-slot="data-table-toolbar"
+          className="flex flex-wrap items-center justify-between gap-3 border-b border-ivory-line px-4 py-3.5 dark:border-strokedark"
+        >
+          {hasTitle ? <h2 className="text-base font-semibold text-ink dark:text-white">{title}</h2> : <span />}
+          {hasActions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+        </div>
+      ) : null}
+
+      <div
+        data-slot="data-table-viewbar"
+        className="flex flex-wrap items-center justify-between gap-3 border-b border-ivory-line bg-ivory-card/70 px-4 py-2.5 dark:border-strokedark dark:bg-boxdark-2/40"
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          {summary !== false ? (
+            <span role="status" aria-live="polite" className="text-xs font-medium text-ink-muted dark:text-bodydark">
+              {isLoading
+                ? resolvedLabels.loading
+                : (summary ?? resolvedLabels.recordCount(pagination?.total ?? data.length))}
+            </span>
+          ) : null}
+
+          {shouldMergeToolbar && hasActions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+        </div>
+
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          {!isCompactRows ? (
+            <button
+              type="button"
+              aria-pressed={isCompactPreference}
+              onClick={() => {
+                onCompactPreferenceChange(!isCompactPreference);
+              }}
+              className={cn(
+                'inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control border px-3 text-xs font-medium transition-colors duration-150 ease-mu focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand',
+                isCompactPreference
+                  ? 'border-brand bg-brand-soft text-brand-deep dark:border-brand dark:bg-brand/20 dark:text-brand-glow'
+                  : 'border-line bg-surface text-ink-muted hover:bg-fill hover:text-ink dark:border-strokedark dark:bg-boxdark dark:text-bodydark dark:hover:bg-meta-4 dark:hover:text-white',
+              )}
+            >
+              <Icon name="density" size={16} />
+              <span>{resolvedLabels.compactRows}</span>
+            </button>
+          ) : null}
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control border border-line bg-surface px-3 text-xs font-medium text-ink-muted transition-colors duration-150 ease-mu hover:bg-fill hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-strokedark dark:bg-boxdark dark:text-bodydark dark:hover:bg-meta-4 dark:hover:text-white"
+              >
+                <Icon name="columns" size={16} />
+                <span>{resolvedLabels.columns}</span>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {pickerColumns.map((tableColumn) => {
+                const definition = columnByKey.get(tableColumn.id);
+                return (
+                  <DropdownMenuCheckboxItem
+                    key={tableColumn.id}
+                    checked={tableColumn.getIsVisible()}
+                    isDisabled={!tableColumn.getCanHide()}
+                    onSelect={(event) => {
+                      event.preventDefault();
+                    }}
+                    onCheckedChange={(isChecked) => {
+                      tableColumn.toggleVisibility(isChecked);
+                    }}
+                  >
+                    {definition?.header ?? tableColumn.id}
+                  </DropdownMenuCheckboxItem>
+                );
+              })}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                isDisabled={!hasHiddenColumns}
+                onSelect={() => {
+                  onColumnVisibilityChange({});
+                }}
+              >
+                {resolvedLabels.restoreColumns}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+
+      <div
+        role="region"
+        aria-label={typeof title === 'string' ? title : resolvedLabels.tableRegion}
+        tabIndex={0}
+        className="max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand"
+      >
+        <table id={tableId} className="w-full border-collapse text-left">
+          {typeof title === 'string' ? <caption className="sr-only">{title}</caption> : null}
+          <thead>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <tr
+                key={headerGroup.id}
+                className="border-b border-ivory-line bg-cream/65 text-ink-muted dark:border-strokedark dark:bg-meta-4/80 dark:text-bodydark1"
+              >
+                {headerGroup.headers.map((header) => {
+                  const definition = columnByKey.get(header.column.id);
+                  const canSort = header.column.getCanSort();
+                  const sorted = header.column.getIsSorted();
+                  const sortDirection: DataTableSortDirection | undefined =
+                    sorted === 'asc' || sorted === 'desc' ? sorted : undefined;
+                  const ariaSort: 'ascending' | 'descending' | 'none' | undefined = canSort
+                    ? sortDirection === 'asc'
+                      ? 'ascending'
+                      : sortDirection === 'desc'
+                        ? 'descending'
+                        : 'none'
+                    : undefined;
+
+                  return (
+                    <th
+                      key={header.id}
+                      scope="col"
+                      aria-sort={ariaSort}
+                      className={cn(
+                        'font-semibold tracking-wide uppercase select-none',
+                        headerPaddingClass,
+                        definition?.className,
+                      )}
+                    >
+                      {header.isPlaceholder ? null : canSort ? (
+                        <button
+                          type="button"
+                          disabled={isLoading}
+                          onClick={header.column.getToggleSortingHandler()}
+                          className="inline-flex min-h-11 cursor-pointer items-center text-left text-inherit transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-55 dark:hover:text-white"
+                        >
+                          <table.FlexRender header={header} />
+                          <SortIndicator direction={sortDirection} />
+                        </button>
+                      ) : (
+                        <table.FlexRender header={header} />
+                      )}
+                    </th>
+                  );
+                })}
+              </tr>
+            ))}
+          </thead>
+
+          <tbody>
+            {isLoading ? (
+              <tr>
+                <td colSpan={visibleColumnCount} className="px-4 py-12 text-center">
+                  <Spinner size="lg" label={resolvedLabels.loading} />
+                </td>
+              </tr>
+            ) : rows.length === 0 ? (
+              <tr>
+                <td colSpan={visibleColumnCount} className="px-4 py-12 text-center text-ink-muted dark:text-bodydark">
+                  <div className="flex flex-col items-center justify-center gap-2">
+                    <Icon name="box" size={32} className="opacity-70" />
+                    <p className="text-sm">{emptyText ?? resolvedLabels.empty}</p>
+                  </div>
+                </td>
+              </tr>
+            ) : (
+              rows.map((row) => {
+                const recordId = String(rowKey(row.original));
+                return (
+                  <tr
+                    key={row.id}
+                    onClick={
+                      onRowClick !== undefined
+                        ? () => {
+                            onRowClick(row.original);
+                          }
+                        : undefined
+                    }
+                    className={cn(
+                      'border-b border-ivory-line/80 last:border-b-0 dark:border-strokedark',
+                      onRowClick !== undefined
+                        ? 'cursor-pointer transition-colors hover:bg-cream/55 dark:hover:bg-meta-4/60'
+                        : '',
+                    )}
+                  >
+                    {row.getVisibleCells().map((cell) => {
+                      const definition = columnByKey.get(cell.column.id);
+                      const isPrimaryOpenCell =
+                        onRowClick !== undefined && cell.column.id === firstVisibleContentColumnId;
+
+                      return (
+                        <td
+                          key={cell.id}
+                          className={cn('text-ink dark:text-bodydark1', cellPaddingClass, definition?.className)}
+                        >
+                          {isPrimaryOpenCell ? (
+                            <button
+                              type="button"
+                              aria-label={resolvedLabels.openRecord(recordId)}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                onRowClick(row.original);
+                              }}
+                              className="cursor-pointer text-left font-medium text-ink underline decoration-dotted underline-offset-4 transition-colors hover:text-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:text-white dark:hover:text-brand-glow"
+                            >
+                              <table.FlexRender cell={cell} />
+                            </button>
+                          ) : (
+                            <table.FlexRender cell={cell} />
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {onPageChange !== undefined ? (
+        <Pagination
+          page={pagination?.page ?? 1}
+          totalPages={Math.max(1, pagination?.totalPages ?? 1)}
+          onPageChange={onPageChange}
+          shouldShowFirstLast
+          isDisabled={isLoading || pagination === undefined}
+          summary={
+            pagination !== undefined
+              ? (paginationSummary ??
+                resolvedLabels.paginationSummary(pagination.page, pagination.totalPages, pagination.total))
+              : resolvedLabels.loading
+          }
+          labels={resolvedLabels.pagination}
+          className="border-t border-ivory-line px-4 py-3 dark:border-strokedark"
+        />
+      ) : null}
+    </div>
+  );
+};
+
+interface IPersistedDataTableProps<TData extends RowData> extends Omit<IDataTableProps<TData>, 'storageKey'> {
+  readonly storageKey: string;
+}
+
+const PersistedDataTable = <TData extends RowData>({
+  storageKey,
+  ...props
+}: IPersistedDataTableProps<TData>): JSX.Element => {
+  const [isCompactPreference, setIsCompactPreference] = useLocalStorage<boolean>(`${storageKey}:compact`, false);
+  const [columnVisibility, setColumnVisibility] = useLocalStorage<ColumnVisibilityState>(`${storageKey}:columns`, {});
+
+  return (
+    <DataTableView
+      {...props}
+      isCompactPreference={isCompactPreference}
+      onCompactPreferenceChange={setIsCompactPreference}
+      columnVisibility={columnVisibility}
+      onColumnVisibilityChange={setColumnVisibility}
+    />
+  );
+};
+
+const EphemeralDataTable = <TData extends RowData>(props: Omit<IDataTableProps<TData>, 'storageKey'>): JSX.Element => {
+  const [isCompactPreference, setIsCompactPreference] = useState(false);
+  const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({});
+
+  return (
+    <DataTableView
+      {...props}
+      isCompactPreference={isCompactPreference}
+      onCompactPreferenceChange={setIsCompactPreference}
+      columnVisibility={columnVisibility}
+      onColumnVisibilityChange={setColumnVisibility}
+    />
+  );
+};
+
+export const DataTable = <TData extends RowData>({ storageKey, ...props }: IDataTableProps<TData>): JSX.Element => {
+  if (storageKey !== undefined && storageKey !== '') {
+    return <PersistedDataTable storageKey={storageKey} {...props} />;
+  }
+  return <EphemeralDataTable {...props} />;
+};

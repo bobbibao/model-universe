@@ -147,6 +147,33 @@ infra/smoke.sh       # builds the image, starts the whole stack on throwaway vol
 
 `.github/workflows/ci.yml` runs the same commands on every pull request.
 
+### Compare with today's shop
+
+`tooling/acceptance` keeps what today's shop answered to 1,380 requests and asks another server the same. A difference is
+a finding: fix the server, or add it with its reason to `src/recording/intended-differences.ts`; never relax a check.
+It needs PostgreSQL 16 with `psql`, `openssl`, and a build of today's shop (`yarn build`, Node 22).
+
+```bash
+cd tooling/acceptance
+export ACCEPTANCE_DATABASE_URL=postgres://postgres@localhost:5432/acceptance_test
+SHOP_NODE=/path/to/node22 pnpm shop               # today's shop at the date of the recordings; port 6150
+SHOP_NODE=/path/to/node22 pnpm shop --real-time   # the same shop today, for a browser
+```
+
+The database is dropped and created again, so its name must end in `_test`. The next port stands in for payOS, the
+carrier and the map, the one after receives the mail; the shop cannot reach anything outside the machine.
+
+| Command | What it does |
+|---|---|
+| `pnpm compare --base-url <url> --outside-url <url> [--server new]` | Checks a freshly started server. `--server new` uses the paths and answers of `apps/server`, described in `src/recording/new-server.ts` |
+| `pnpm record` | Writes the recordings again from a freshly started copy of today's shop |
+| `pnpm inventory` | Lists every route of today's shop, with callers, inputs, answers, errors and tests, in `.artifacts/ROUTES.md` |
+| `pnpm e2e` | Opens the storefront and the admin at 390 and 1440 px (`STORE_URL`, `ADMIN_URL`, `OUTSIDE_URL`, `SERVER`, `E2E_CHROMIUM_PATH`) |
+| `pnpm seo --expected <url> --actual <url>` | Compares what search engines read on every page of both sitemaps |
+
+Another server needs the same data and clock: the seed at `SEED_NOW=2026-12-15T03:00:00.000Z`, the accounts and settings
+of `src/shop/environment.ts`, and `src/shop/preload.ts` loaded with `node --import`.
+
 ## 11. Demo of the agent loop
 
 The closed loop on v2: the web shop (`apps/web-ecommerce`), the Agent Server running the LangGraph graphs

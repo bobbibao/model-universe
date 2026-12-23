@@ -1,0 +1,31 @@
+import { createServer, type IncomingMessage, type Server } from 'node:http';
+import { json } from 'node:stream/consumers';
+import { z } from 'zod';
+import { answerCarrier } from './fake-carrier.ts';
+import { type FakePayos } from './fake-payos.ts';
+import { type Mailbox } from './mailbox.ts';
+
+const paymentSchema = z.object({ memo: z.string(), amountVnd: z.int().positive().optional() });
+
+/**
+ * One local server in the place of every outside service of the shop. Tests use two paths of its own: `/pay` gives the
+ * signed webhook of a customer's transfer, `/mail?to=` the mail the shop sent to an address.
+ */
+export const createOutsideWorld = (payos: FakePayos, mailbox: Mailbox): Server => {
+  const answer = async (request: IncomingMessage, url: URL): Promise<object | undefined> => {
+    const body: unknown = request.method === 'POST' ? await json(request).catch(() => undefined) : undefined;
+    if (url.pathname === '/pay') {
+      const { memo, amountVnd } = paymentSchema.parse(body);
+      return payos.pay(memo, amountVnd);
+    }
+    if (url.pathname === '/mail') return mailbox.mails.filter(({ to }) => to === url.searchParams.get('to'));
+    return payos.answer(request.method ?? 'GET', url.pathname, body) ?? answerCarrier(url);
+  };
+  return createServer((request, response) => {
+    answer(request, new URL(request.url ?? '/', 'http://localhost'))
+      .then((data) =>
+        response.writeHead(data ? 200 : 404, { 'Content-Type': 'application/json' }).end(JSON.stringify(data ?? {})),
+      )
+      .catch((error: unknown) => response.writeHead(400).end(String(error)));
+  });
+};
