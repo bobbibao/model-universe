@@ -4,6 +4,7 @@ import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
+import { addOrder as addOrderRow, addWaybill } from '#test/fakes/order-rows.js';
 import { addProduct } from '#test/fakes/product-rows.js';
 import { startApi } from '#test/support/test-apps.js';
 import { OrdersFacade } from '#modules/sales/orders/index.js';
@@ -38,46 +39,8 @@ beforeAll(async () => {
 afterAll(() => app.close());
 beforeEach(() => sequelize.query('TRUNCATE outbox.messages'));
 
-const insert = async (table: string, row: Readonly<Record<string, unknown>>): Promise<number> => {
-  const names = Object.keys(row);
-  const [added] = await sequelize.query<{ id: number }>(
-    `INSERT INTO ${table} (${names.join(', ')}) VALUES (${names.map((name) => `:${name}`).join(', ')}) RETURNING id`,
-    { replacements: row, type: QueryTypes.SELECT },
-  );
-  return added!.id;
-};
-const times = { created_at: new Date(), updated_at: new Date() };
-/** A paid deposit of 200,000 is due on an order of 1,000,000 VND, unless a test says otherwise. */
-const addOrder = async (columns: Readonly<Record<string, unknown>> = {}, products = [productId]) => {
-  const id = await insert('orders."order"', {
-    user_id: CUSTOMER,
-    subtotal_vnd: 1_000_000,
-    total_vnd: 1_000_000,
-    upfront_due_vnd: 200_000,
-    payment_plan: 'deposit',
-    requires_collection_confirmation: true,
-    recipient_name: 'Nguyễn Văn A',
-    phone: '0900000000',
-    address: '-',
-    city: '-',
-    ...times,
-    ...columns,
-  });
-  const lineIds: number[] = [];
-  for (const product of products)
-    lineIds.push(
-      await insert('orders.order_item', {
-        order_id: id,
-        product_id: product,
-        product_name: 'RX-78-2',
-        image_url: '/a.webp',
-        quantity: 1,
-        unit_price_vnd: 1_000_000,
-        ...times,
-      }),
-    );
-  return { id, lineIds };
-};
+const addOrder = (columns: Readonly<Record<string, unknown>> = {}, products = [productId]) =>
+  addOrderRow(sequelize, products, columns);
 let sequence = 0;
 const receive = (id: number, amountVnd: number, kind: 'receipt' | 'topup' = 'receipt') =>
   commandBus.execute(
@@ -125,18 +88,7 @@ describe('the money of an order', () => {
 
   it('cannot grow once a waybill fixes the cash on delivery, until that waybill is cancelled', async () => {
     const { id } = await addOrder({ prepaid_vnd: 200_000 });
-    const shipmentId = await insert('shipping.order_shipment', {
-      order_id: id,
-      mode: 'simulate',
-      request_key: `waybill-${id}`,
-      recipient_snapshot: '{}',
-      package_snapshot: '{}',
-      shipping_fee_vnd: 0,
-      fee_payer: 'shop',
-      cod_amount_vnd: 800_000,
-      product_balance_vnd: 800_000,
-      ...times,
-    });
+    const shipmentId = await addWaybill(sequelize, id);
     await expect(receive(id, 100_000, 'topup')).rejects.toMatchObject({ reason: 'WAYBILL_EXISTS' });
     await sequelize.query(`UPDATE shipping.order_shipment SET status = 'CANCELLED' WHERE id = ${shipmentId}`);
     await receive(id, 100_000, 'topup');

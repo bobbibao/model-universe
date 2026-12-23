@@ -15,6 +15,12 @@ export interface IOrderRepository {
   listDelivered(customerUserId: number, since: Date, limit: number): Promise<Order[]>;
   /** Cancelled since then, with an account, upfront money and no deduction. */
   listRefundable(cancelledSince: Date): Promise<number[]>;
+  /** In progress, nothing paid and past the deadline, the oldest first. */
+  listUnpaidOverdue(now: Date, limit: number): Promise<number[]>;
+  /** Unpaid orders whose customer asked before then to cancel and got no answer, the oldest first. */
+  listUnansweredRequests(askedBefore: Date, limit: number): Promise<number[]>;
+  /** Writes status, confirmation, delivery and cancellation. */
+  saveProgress(order: Order, transaction: ITransaction): Promise<void>;
   /** Writes what a payment changes. */
   savePayment(order: Order, transaction: ITransaction): Promise<void>;
 }

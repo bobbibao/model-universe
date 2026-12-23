@@ -8,4 +8,5 @@ export class OrderItemModel extends Model {
   @Column({ type: DataType.TEXT, allowNull: false }) declare imageUrl: string;
   @Column({ type: DataType.INTEGER, allowNull: false }) declare quantity: number;
   @Column({ type: DataType.INTEGER, allowNull: false }) declare unitPriceVnd: number;
+  @Column(DataType.JSONB) declare modelSnapshot: Record<string, unknown> | null;
 }

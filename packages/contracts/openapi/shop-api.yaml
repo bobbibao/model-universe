@@ -318,6 +318,864 @@ paths:
       summary: Rename a category
       tags:
         - categories
+  /api/v1/admin/orders/confirm:
+    post:
+      operationId: AdminOrderController_confirm_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                orderIds:
+                  items:
+                    maximum: 2147483647
+                    minimum: 1
+                    type: integer
+                  maxItems: 100
+                  minItems: 1
+                  type: array
+              required:
+                - orderIds
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  confirmed:
+                    items:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    type: array
+                  refused:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reason:
+                          type: string
+                      required:
+                        - id
+                        - reason
+                      type: object
+                    type: array
+                required:
+                  - confirmed
+                  - refused
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Accept orders; says which were refused and why
+      tags:
+        - orders
+  /api/v1/admin/orders/{orderId}:
+    get:
+      operationId: AdminOrderController_get_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  address:
+                    type: string
+                  benefitSnapshot:
+                    additionalProperties: {}
+                    nullable: true
+                    type: object
+                  cancelNote:
+                    nullable: true
+                    type: string
+                  cancelReason:
+                    enum:
+                      - changed_mind
+                      - wrong_address
+                      - wrong_item
+                      - found_better_price
+                      - delivery_too_slow
+                      - duplicate_order
+                      - other
+                      - customer_request
+                      - out_of_stock
+                      - customer_unreachable
+                      - payment_not_received
+                      - address_unserviceable
+                      - suspected_fraud
+                      - payment_timeout
+                    nullable: true
+                    type: string
+                  cancelRequest:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      decidedAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      decidedByUserId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                      decisionNote:
+                        nullable: true
+                        type: string
+                      note:
+                        nullable: true
+                        type: string
+                      reason:
+                        enum:
+                          - changed_mind
+                          - wrong_address
+                          - wrong_item
+                          - found_better_price
+                          - delivery_too_slow
+                          - duplicate_order
+                          - other
+                        type: string
+                      requestedAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      status:
+                        enum:
+                          - PENDING
+                          - APPROVED
+                          - REJECTED
+                        type: string
+                    required:
+                      - reason
+                      - note
+                      - requestedAt
+                      - status
+                      - decidedAt
+                      - decisionNote
+                      - decidedByUserId
+                    type: object
+                  cancellationFeeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  cancelledAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  cancelledBy:
+                    enum:
+                      - customer
+                      - staff
+                      - system
+                    nullable: true
+                    type: string
+                  city:
+                    type: string
+                  communeCode:
+                    nullable: true
+                    type: string
+                  confirmedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  confirmedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  couponCode:
+                    nullable: true
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  createdByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  deliveredAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  directSale:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      fulfillment:
+                        enum:
+                          - HANDOVER
+                          - DELIVERY
+                        type: string
+                      payment:
+                        enum:
+                          - CASH
+                          - BANK_TRANSFER
+                          - UNPAID
+                        type: string
+                    required:
+                      - fulfillment
+                      - payment
+                    type: object
+                  discountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  district:
+                    nullable: true
+                    type: string
+                  districtCode:
+                    nullable: true
+                    type: string
+                  estimatedShippingFeeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  freeshipCode:
+                    nullable: true
+                    type: string
+                  fulfillmentMethod:
+                    enum:
+                      - COURIER_COD
+                      - DIRECT_MEETING
+                    nullable: true
+                    type: string
+                  handoverCode:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        modelSnapshot:
+                          additionalProperties: {}
+                          nullable: true
+                          type: object
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productName:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        unitPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - productId
+                        - productName
+                        - imageUrl
+                        - quantity
+                        - unitPriceVnd
+                        - modelSnapshot
+                      type: object
+                    type: array
+                  latitude:
+                    nullable: true
+                    type: number
+                  longitude:
+                    nullable: true
+                    type: number
+                  meeting:
+                    additionalProperties: {}
+                    nullable: true
+                    type: object
+                  note:
+                    nullable: true
+                    type: string
+                  paymentDueAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  paymentPlan:
+                    enum:
+                      - deposit
+                      - full
+                    nullable: true
+                    type: string
+                  paymentSource:
+                    nullable: true
+                    type: string
+                  paymentStatus:
+                    enum:
+                      - PENDING
+                      - PAID
+                    type: string
+                  phone:
+                    type: string
+                  prepaidVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  provinceCode:
+                    nullable: true
+                    type: string
+                  recipientName:
+                    type: string
+                  requiresCollectionConfirmation:
+                    type: boolean
+                  salesChannel:
+                    enum:
+                      - WEBSITE
+                      - COUNTER
+                      - ASSISTED
+                    type: string
+                  shippingDiscountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  shippingFeePayer:
+                    nullable: true
+                    type: string
+                  shippingFeeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  shippingQuote:
+                    additionalProperties: {}
+                    nullable: true
+                    type: object
+                  status:
+                    enum:
+                      - PROCESSING
+                      - SHIPPED
+                      - DELIVERED
+                      - CANCELLED
+                    type: string
+                  subtotalVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  totalVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  updatedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  upfrontDueVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  userId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  ward:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - userId
+                  - status
+                  - salesChannel
+                  - directSale
+                  - items
+                  - subtotalVnd
+                  - discountVnd
+                  - shippingFeeVnd
+                  - shippingDiscountVnd
+                  - totalVnd
+                  - estimatedShippingFeeVnd
+                  - shippingFeePayer
+                  - couponCode
+                  - freeshipCode
+                  - benefitSnapshot
+                  - paymentStatus
+                  - paymentPlan
+                  - paymentSource
+                  - paymentDueAt
+                  - prepaidVnd
+                  - upfrontDueVnd
+                  - requiresCollectionConfirmation
+                  - fulfillmentMethod
+                  - meeting
+                  - handoverCode
+                  - recipientName
+                  - phone
+                  - address
+                  - ward
+                  - district
+                  - city
+                  - provinceCode
+                  - districtCode
+                  - communeCode
+                  - latitude
+                  - longitude
+                  - note
+                  - confirmedAt
+                  - deliveredAt
+                  - cancelReason
+                  - cancelNote
+                  - cancelledBy
+                  - cancelledAt
+                  - cancelRequest
+                  - cancellationFeeVnd
+                  - createdAt
+                  - updatedAt
+                  - createdByUserId
+                  - confirmedByUserId
+                  - shippingQuote
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: One order
+      tags:
+        - orders
+  /api/v1/admin/orders/{orderId}/cancel-request/reject:
+    post:
+      operationId: AdminOrderController_rejectCancellation_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                note:
+                  default: ""
+                  maxLength: 5000
+                  type: string
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  address:
+                    type: string
+                  benefitSnapshot:
+                    additionalProperties: {}
+                    nullable: true
+                    type: object
+                  cancelNote:
+                    nullable: true
+                    type: string
+                  cancelReason:
+                    enum:
+                      - changed_mind
+                      - wrong_address
+                      - wrong_item
+                      - found_better_price
+                      - delivery_too_slow
+                      - duplicate_order
+                      - other
+                      - customer_request
+                      - out_of_stock
+                      - customer_unreachable
+                      - payment_not_received
+                      - address_unserviceable
+                      - suspected_fraud
+                      - payment_timeout
+                    nullable: true
+                    type: string
+                  cancelRequest:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      decidedAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      decidedByUserId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                      decisionNote:
+                        nullable: true
+                        type: string
+                      note:
+                        nullable: true
+                        type: string
+                      reason:
+                        enum:
+                          - changed_mind
+                          - wrong_address
+                          - wrong_item
+                          - found_better_price
+                          - delivery_too_slow
+                          - duplicate_order
+                          - other
+                        type: string
+                      requestedAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      status:
+                        enum:
+                          - PENDING
+                          - APPROVED
+                          - REJECTED
+                        type: string
+                    required:
+                      - reason
+                      - note
+                      - requestedAt
+                      - status
+                      - decidedAt
+                      - decisionNote
+                      - decidedByUserId
+                    type: object
+                  cancellationFeeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  cancelledAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  cancelledBy:
+                    enum:
+                      - customer
+                      - staff
+                      - system
+                    nullable: true
+                    type: string
+                  city:
+                    type: string
+                  communeCode:
+                    nullable: true
+                    type: string
+                  confirmedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  confirmedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  couponCode:
+                    nullable: true
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  createdByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  deliveredAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  directSale:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      fulfillment:
+                        enum:
+                          - HANDOVER
+                          - DELIVERY
+                        type: string
+                      payment:
+                        enum:
+                          - CASH
+                          - BANK_TRANSFER
+                          - UNPAID
+                        type: string
+                    required:
+                      - fulfillment
+                      - payment
+                    type: object
+                  discountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  district:
+                    nullable: true
+                    type: string
+                  districtCode:
+                    nullable: true
+                    type: string
+                  estimatedShippingFeeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  freeshipCode:
+                    nullable: true
+                    type: string
+                  fulfillmentMethod:
+                    enum:
+                      - COURIER_COD
+                      - DIRECT_MEETING
+                    nullable: true
+                    type: string
+                  handoverCode:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        modelSnapshot:
+                          additionalProperties: {}
+                          nullable: true
+                          type: object
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productName:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        unitPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - productId
+                        - productName
+                        - imageUrl
+                        - quantity
+                        - unitPriceVnd
+                        - modelSnapshot
+                      type: object
+                    type: array
+                  latitude:
+                    nullable: true
+                    type: number
+                  longitude:
+                    nullable: true
+                    type: number
+                  meeting:
+                    additionalProperties: {}
+                    nullable: true
+                    type: object
+                  note:
+                    nullable: true
+                    type: string
+                  paymentDueAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  paymentPlan:
+                    enum:
+                      - deposit
+                      - full
+                    nullable: true
+                    type: string
+                  paymentSource:
+                    nullable: true
+                    type: string
+                  paymentStatus:
+                    enum:
+                      - PENDING
+                      - PAID
+                    type: string
+                  phone:
+                    type: string
+                  prepaidVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  provinceCode:
+                    nullable: true
+                    type: string
+                  recipientName:
+                    type: string
+                  requiresCollectionConfirmation:
+                    type: boolean
+                  salesChannel:
+                    enum:
+                      - WEBSITE
+                      - COUNTER
+                      - ASSISTED
+                    type: string
+                  shippingDiscountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  shippingFeePayer:
+                    nullable: true
+                    type: string
+                  shippingFeeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  shippingQuote:
+                    additionalProperties: {}
+                    nullable: true
+                    type: object
+                  status:
+                    enum:
+                      - PROCESSING
+                      - SHIPPED
+                      - DELIVERED
+                      - CANCELLED
+                    type: string
+                  subtotalVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  totalVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  updatedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  upfrontDueVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  userId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  ward:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - userId
+                  - status
+                  - salesChannel
+                  - directSale
+                  - items
+                  - subtotalVnd
+                  - discountVnd
+                  - shippingFeeVnd
+                  - shippingDiscountVnd
+                  - totalVnd
+                  - estimatedShippingFeeVnd
+                  - shippingFeePayer
+                  - couponCode
+                  - freeshipCode
+                  - benefitSnapshot
+                  - paymentStatus
+                  - paymentPlan
+                  - paymentSource
+                  - paymentDueAt
+                  - prepaidVnd
+                  - upfrontDueVnd
+                  - requiresCollectionConfirmation
+                  - fulfillmentMethod
+                  - meeting
+                  - handoverCode
+                  - recipientName
+                  - phone
+                  - address
+                  - ward
+                  - district
+                  - city
+                  - provinceCode
+                  - districtCode
+                  - communeCode
+                  - latitude
+                  - longitude
+                  - note
+                  - confirmedAt
+                  - deliveredAt
+                  - cancelReason
+                  - cancelNote
+                  - cancelledBy
+                  - cancelledAt
+                  - cancelRequest
+                  - cancellationFeeVnd
+                  - createdAt
+                  - updatedAt
+                  - createdByUserId
+                  - confirmedByUserId
+                  - shippingQuote
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Turn down the cancellation a customer asked for, and tell them why
+      tags:
+        - orders
   /api/v1/admin/orders/{orderId}/collection:
     post:
       operationId: AdminOrderPaymentController_recordCollection_v1
@@ -1320,6 +2178,428 @@ paths:
       summary: Request the refund of a cancelled order for its customer, such as a guest
       tags:
         - refunds
+  /api/v1/admin/orders/{orderId}/status:
+    put:
+      operationId: AdminOrderController_changeStatus_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - properties:
+                    status:
+                      enum:
+                        - SHIPPED
+                        - DELIVERED
+                      type: string
+                  required:
+                    - status
+                  type: object
+                - properties:
+                    note:
+                      default: ""
+                      maxLength: 5000
+                      type: string
+                    reason:
+                      default: ""
+                      maxLength: 40
+                      type: string
+                    status:
+                      enum:
+                        - CANCELLED
+                      type: string
+                  required:
+                    - status
+                  type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  address:
+                    type: string
+                  benefitSnapshot:
+                    additionalProperties: {}
+                    nullable: true
+                    type: object
+                  cancelNote:
+                    nullable: true
+                    type: string
+                  cancelReason:
+                    enum:
+                      - changed_mind
+                      - wrong_address
+                      - wrong_item
+                      - found_better_price
+                      - delivery_too_slow
+                      - duplicate_order
+                      - other
+                      - customer_request
+                      - out_of_stock
+                      - customer_unreachable
+                      - payment_not_received
+                      - address_unserviceable
+                      - suspected_fraud
+                      - payment_timeout
+                    nullable: true
+                    type: string
+                  cancelRequest:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      decidedAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      decidedByUserId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                      decisionNote:
+                        nullable: true
+                        type: string
+                      note:
+                        nullable: true
+                        type: string
+                      reason:
+                        enum:
+                          - changed_mind
+                          - wrong_address
+                          - wrong_item
+                          - found_better_price
+                          - delivery_too_slow
+                          - duplicate_order
+                          - other
+                        type: string
+                      requestedAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      status:
+                        enum:
+                          - PENDING
+                          - APPROVED
+                          - REJECTED
+                        type: string
+                    required:
+                      - reason
+                      - note
+                      - requestedAt
+                      - status
+                      - decidedAt
+                      - decisionNote
+                      - decidedByUserId
+                    type: object
+                  cancellationFeeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  cancelledAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  cancelledBy:
+                    enum:
+                      - customer
+                      - staff
+                      - system
+                    nullable: true
+                    type: string
+                  city:
+                    type: string
+                  communeCode:
+                    nullable: true
+                    type: string
+                  confirmedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  confirmedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  couponCode:
+                    nullable: true
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  createdByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  deliveredAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  directSale:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      fulfillment:
+                        enum:
+                          - HANDOVER
+                          - DELIVERY
+                        type: string
+                      payment:
+                        enum:
+                          - CASH
+                          - BANK_TRANSFER
+                          - UNPAID
+                        type: string
+                    required:
+                      - fulfillment
+                      - payment
+                    type: object
+                  discountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  district:
+                    nullable: true
+                    type: string
+                  districtCode:
+                    nullable: true
+                    type: string
+                  estimatedShippingFeeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  freeshipCode:
+                    nullable: true
+                    type: string
+                  fulfillmentMethod:
+                    enum:
+                      - COURIER_COD
+                      - DIRECT_MEETING
+                    nullable: true
+                    type: string
+                  handoverCode:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        modelSnapshot:
+                          additionalProperties: {}
+                          nullable: true
+                          type: object
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productName:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        unitPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - productId
+                        - productName
+                        - imageUrl
+                        - quantity
+                        - unitPriceVnd
+                        - modelSnapshot
+                      type: object
+                    type: array
+                  latitude:
+                    nullable: true
+                    type: number
+                  longitude:
+                    nullable: true
+                    type: number
+                  meeting:
+                    additionalProperties: {}
+                    nullable: true
+                    type: object
+                  note:
+                    nullable: true
+                    type: string
+                  paymentDueAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  paymentPlan:
+                    enum:
+                      - deposit
+                      - full
+                    nullable: true
+                    type: string
+                  paymentSource:
+                    nullable: true
+                    type: string
+                  paymentStatus:
+                    enum:
+                      - PENDING
+                      - PAID
+                    type: string
+                  phone:
+                    type: string
+                  prepaidVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  provinceCode:
+                    nullable: true
+                    type: string
+                  recipientName:
+                    type: string
+                  requiresCollectionConfirmation:
+                    type: boolean
+                  salesChannel:
+                    enum:
+                      - WEBSITE
+                      - COUNTER
+                      - ASSISTED
+                    type: string
+                  shippingDiscountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  shippingFeePayer:
+                    nullable: true
+                    type: string
+                  shippingFeeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  shippingQuote:
+                    additionalProperties: {}
+                    nullable: true
+                    type: object
+                  status:
+                    enum:
+                      - PROCESSING
+                      - SHIPPED
+                      - DELIVERED
+                      - CANCELLED
+                    type: string
+                  subtotalVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  totalVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  updatedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  upfrontDueVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  userId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  ward:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - userId
+                  - status
+                  - salesChannel
+                  - directSale
+                  - items
+                  - subtotalVnd
+                  - discountVnd
+                  - shippingFeeVnd
+                  - shippingDiscountVnd
+                  - totalVnd
+                  - estimatedShippingFeeVnd
+                  - shippingFeePayer
+                  - couponCode
+                  - freeshipCode
+                  - benefitSnapshot
+                  - paymentStatus
+                  - paymentPlan
+                  - paymentSource
+                  - paymentDueAt
+                  - prepaidVnd
+                  - upfrontDueVnd
+                  - requiresCollectionConfirmation
+                  - fulfillmentMethod
+                  - meeting
+                  - handoverCode
+                  - recipientName
+                  - phone
+                  - address
+                  - ward
+                  - district
+                  - city
+                  - provinceCode
+                  - districtCode
+                  - communeCode
+                  - latitude
+                  - longitude
+                  - note
+                  - confirmedAt
+                  - deliveredAt
+                  - cancelReason
+                  - cancelNote
+                  - cancelledBy
+                  - cancelledAt
+                  - cancelRequest
+                  - cancellationFeeVnd
+                  - createdAt
+                  - updatedAt
+                  - createdByUserId
+                  - confirmedByUserId
+                  - shippingQuote
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Move on an order without a delivery workflow, or cancel any order (admins only)
+      tags:
+        - orders
   /api/v1/admin/refunds:
     get:
       operationId: AdminRefundController_list_v1
@@ -2730,6 +4010,759 @@ paths:
       summary: The categories by name, with the number of products in each
       tags:
         - categories
+  /api/v1/orders/{orderId}:
+    get:
+      operationId: OrderController_get_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  address:
+                    type: string
+                  benefitSnapshot:
+                    additionalProperties: {}
+                    nullable: true
+                    type: object
+                  cancelNote:
+                    nullable: true
+                    type: string
+                  cancelReason:
+                    enum:
+                      - changed_mind
+                      - wrong_address
+                      - wrong_item
+                      - found_better_price
+                      - delivery_too_slow
+                      - duplicate_order
+                      - other
+                      - customer_request
+                      - out_of_stock
+                      - customer_unreachable
+                      - payment_not_received
+                      - address_unserviceable
+                      - suspected_fraud
+                      - payment_timeout
+                    nullable: true
+                    type: string
+                  cancelRequest:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      decidedAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      decisionNote:
+                        nullable: true
+                        type: string
+                      note:
+                        nullable: true
+                        type: string
+                      reason:
+                        enum:
+                          - changed_mind
+                          - wrong_address
+                          - wrong_item
+                          - found_better_price
+                          - delivery_too_slow
+                          - duplicate_order
+                          - other
+                        type: string
+                      requestedAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      status:
+                        enum:
+                          - PENDING
+                          - APPROVED
+                          - REJECTED
+                        type: string
+                    required:
+                      - reason
+                      - note
+                      - requestedAt
+                      - status
+                      - decidedAt
+                      - decisionNote
+                    type: object
+                  cancellationFeeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  cancelledAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  cancelledBy:
+                    enum:
+                      - customer
+                      - staff
+                      - system
+                    nullable: true
+                    type: string
+                  city:
+                    type: string
+                  communeCode:
+                    nullable: true
+                    type: string
+                  confirmedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  couponCode:
+                    nullable: true
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  deliveredAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  directSale:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      fulfillment:
+                        enum:
+                          - HANDOVER
+                          - DELIVERY
+                        type: string
+                      payment:
+                        enum:
+                          - CASH
+                          - BANK_TRANSFER
+                          - UNPAID
+                        type: string
+                    required:
+                      - fulfillment
+                      - payment
+                    type: object
+                  discountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  district:
+                    nullable: true
+                    type: string
+                  districtCode:
+                    nullable: true
+                    type: string
+                  estimatedShippingFeeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  freeshipCode:
+                    nullable: true
+                    type: string
+                  fulfillmentMethod:
+                    enum:
+                      - COURIER_COD
+                      - DIRECT_MEETING
+                    nullable: true
+                    type: string
+                  handoverCode:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        modelSnapshot:
+                          additionalProperties: {}
+                          nullable: true
+                          type: object
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productName:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        unitPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - productId
+                        - productName
+                        - imageUrl
+                        - quantity
+                        - unitPriceVnd
+                        - modelSnapshot
+                      type: object
+                    type: array
+                  latitude:
+                    nullable: true
+                    type: number
+                  longitude:
+                    nullable: true
+                    type: number
+                  meeting:
+                    additionalProperties: {}
+                    nullable: true
+                    type: object
+                  note:
+                    nullable: true
+                    type: string
+                  paymentDueAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  paymentPlan:
+                    enum:
+                      - deposit
+                      - full
+                    nullable: true
+                    type: string
+                  paymentSource:
+                    nullable: true
+                    type: string
+                  paymentStatus:
+                    enum:
+                      - PENDING
+                      - PAID
+                    type: string
+                  phone:
+                    type: string
+                  prepaidVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  provinceCode:
+                    nullable: true
+                    type: string
+                  recipientName:
+                    type: string
+                  requiresCollectionConfirmation:
+                    type: boolean
+                  salesChannel:
+                    enum:
+                      - WEBSITE
+                      - COUNTER
+                      - ASSISTED
+                    type: string
+                  shippingDiscountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  shippingFeePayer:
+                    nullable: true
+                    type: string
+                  shippingFeeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - PROCESSING
+                      - SHIPPED
+                      - DELIVERED
+                      - CANCELLED
+                    type: string
+                  subtotalVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  totalVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  updatedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  upfrontDueVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  userId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  ward:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - userId
+                  - status
+                  - salesChannel
+                  - directSale
+                  - items
+                  - subtotalVnd
+                  - discountVnd
+                  - shippingFeeVnd
+                  - shippingDiscountVnd
+                  - totalVnd
+                  - estimatedShippingFeeVnd
+                  - shippingFeePayer
+                  - couponCode
+                  - freeshipCode
+                  - benefitSnapshot
+                  - paymentStatus
+                  - paymentPlan
+                  - paymentSource
+                  - paymentDueAt
+                  - prepaidVnd
+                  - upfrontDueVnd
+                  - requiresCollectionConfirmation
+                  - fulfillmentMethod
+                  - meeting
+                  - handoverCode
+                  - recipientName
+                  - phone
+                  - address
+                  - ward
+                  - district
+                  - city
+                  - provinceCode
+                  - districtCode
+                  - communeCode
+                  - latitude
+                  - longitude
+                  - note
+                  - confirmedAt
+                  - deliveredAt
+                  - cancelReason
+                  - cancelNote
+                  - cancelledBy
+                  - cancelledAt
+                  - cancelRequest
+                  - cancellationFeeVnd
+                  - createdAt
+                  - updatedAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: One of my orders
+      tags:
+        - orders
+  /api/v1/orders/{orderId}/cancel:
+    put:
+      operationId: OrderController_cancel_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                note:
+                  default: ""
+                  maxLength: 5000
+                  type: string
+                reason:
+                  default: ""
+                  maxLength: 40
+                  type: string
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  address:
+                    type: string
+                  benefitSnapshot:
+                    additionalProperties: {}
+                    nullable: true
+                    type: object
+                  cancelNote:
+                    nullable: true
+                    type: string
+                  cancelReason:
+                    enum:
+                      - changed_mind
+                      - wrong_address
+                      - wrong_item
+                      - found_better_price
+                      - delivery_too_slow
+                      - duplicate_order
+                      - other
+                      - customer_request
+                      - out_of_stock
+                      - customer_unreachable
+                      - payment_not_received
+                      - address_unserviceable
+                      - suspected_fraud
+                      - payment_timeout
+                    nullable: true
+                    type: string
+                  cancelRequest:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      decidedAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      decisionNote:
+                        nullable: true
+                        type: string
+                      note:
+                        nullable: true
+                        type: string
+                      reason:
+                        enum:
+                          - changed_mind
+                          - wrong_address
+                          - wrong_item
+                          - found_better_price
+                          - delivery_too_slow
+                          - duplicate_order
+                          - other
+                        type: string
+                      requestedAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      status:
+                        enum:
+                          - PENDING
+                          - APPROVED
+                          - REJECTED
+                        type: string
+                    required:
+                      - reason
+                      - note
+                      - requestedAt
+                      - status
+                      - decidedAt
+                      - decisionNote
+                    type: object
+                  cancellationFeeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  cancelledAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  cancelledBy:
+                    enum:
+                      - customer
+                      - staff
+                      - system
+                    nullable: true
+                    type: string
+                  city:
+                    type: string
+                  communeCode:
+                    nullable: true
+                    type: string
+                  confirmedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  couponCode:
+                    nullable: true
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  deliveredAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  directSale:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      fulfillment:
+                        enum:
+                          - HANDOVER
+                          - DELIVERY
+                        type: string
+                      payment:
+                        enum:
+                          - CASH
+                          - BANK_TRANSFER
+                          - UNPAID
+                        type: string
+                    required:
+                      - fulfillment
+                      - payment
+                    type: object
+                  discountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  district:
+                    nullable: true
+                    type: string
+                  districtCode:
+                    nullable: true
+                    type: string
+                  estimatedShippingFeeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  freeshipCode:
+                    nullable: true
+                    type: string
+                  fulfillmentMethod:
+                    enum:
+                      - COURIER_COD
+                      - DIRECT_MEETING
+                    nullable: true
+                    type: string
+                  handoverCode:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        modelSnapshot:
+                          additionalProperties: {}
+                          nullable: true
+                          type: object
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productName:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        unitPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - productId
+                        - productName
+                        - imageUrl
+                        - quantity
+                        - unitPriceVnd
+                        - modelSnapshot
+                      type: object
+                    type: array
+                  latitude:
+                    nullable: true
+                    type: number
+                  longitude:
+                    nullable: true
+                    type: number
+                  meeting:
+                    additionalProperties: {}
+                    nullable: true
+                    type: object
+                  note:
+                    nullable: true
+                    type: string
+                  paymentDueAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  paymentPlan:
+                    enum:
+                      - deposit
+                      - full
+                    nullable: true
+                    type: string
+                  paymentSource:
+                    nullable: true
+                    type: string
+                  paymentStatus:
+                    enum:
+                      - PENDING
+                      - PAID
+                    type: string
+                  phone:
+                    type: string
+                  prepaidVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  provinceCode:
+                    nullable: true
+                    type: string
+                  recipientName:
+                    type: string
+                  requiresCollectionConfirmation:
+                    type: boolean
+                  salesChannel:
+                    enum:
+                      - WEBSITE
+                      - COUNTER
+                      - ASSISTED
+                    type: string
+                  shippingDiscountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  shippingFeePayer:
+                    nullable: true
+                    type: string
+                  shippingFeeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - PROCESSING
+                      - SHIPPED
+                      - DELIVERED
+                      - CANCELLED
+                    type: string
+                  subtotalVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  totalVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  updatedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  upfrontDueVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  userId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  ward:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - userId
+                  - status
+                  - salesChannel
+                  - directSale
+                  - items
+                  - subtotalVnd
+                  - discountVnd
+                  - shippingFeeVnd
+                  - shippingDiscountVnd
+                  - totalVnd
+                  - estimatedShippingFeeVnd
+                  - shippingFeePayer
+                  - couponCode
+                  - freeshipCode
+                  - benefitSnapshot
+                  - paymentStatus
+                  - paymentPlan
+                  - paymentSource
+                  - paymentDueAt
+                  - prepaidVnd
+                  - upfrontDueVnd
+                  - requiresCollectionConfirmation
+                  - fulfillmentMethod
+                  - meeting
+                  - handoverCode
+                  - recipientName
+                  - phone
+                  - address
+                  - ward
+                  - district
+                  - city
+                  - provinceCode
+                  - districtCode
+                  - communeCode
+                  - latitude
+                  - longitude
+                  - note
+                  - confirmedAt
+                  - deliveredAt
+                  - cancelReason
+                  - cancelNote
+                  - cancelledBy
+                  - cancelledAt
+                  - cancelRequest
+                  - cancellationFeeVnd
+                  - createdAt
+                  - updatedAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: "Cancel my order: at once when nothing was paid and no waybill exists, else ask the shop"
+      tags:
+        - orders
   /api/v1/orders/{orderId}/payment:
     get:
       operationId: OrderPaymentController_status_v1
