@@ -467,6 +467,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/pricing/costs/{costProfileId}/approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve costs somebody else proposed */
+        post: operations["PricingController_approveCosts_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pricing/costs/{costProfileId}/withdrawal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a draft back */
+        post: operations["PricingController_withdrawCosts_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pricing/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The shop's own products with their prices, costs and what waits for an approval */
+        get: operations["PricingController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pricing/products/{productId}/costs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose what one unit costs; another admin approves it */
+        post: operations["PricingController_proposeCosts_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pricing/products/{productId}/selling-price/approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve the selling price S, so the shop offers to buy the model back */
+        post: operations["PricingController_approveSellingPrice_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/products/{productId}/stock-adjustments": {
         parameters: {
             query?: never;
@@ -2965,6 +3050,283 @@ export interface operations {
                         ward: string | null;
                     };
                 };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PricingController_approveCosts_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                costProfileId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        approvedAt: string | null;
+                        approvedByUserId: number | null;
+                        buyInVnd: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        expectedReturnVnd: number;
+                        fixedFeeVnd: number;
+                        handlingVnd: number;
+                        id: number;
+                        packagingVnd: number;
+                        productId: number;
+                        proposedByUserId: number;
+                        reason: string;
+                        repairVnd: number;
+                        shippingSubsidyVnd: number;
+                        /** @enum {string} */
+                        status: "DRAFT" | "APPROVED" | "RETIRED";
+                        version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PricingController_withdrawCosts_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                costProfileId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        approvedAt: string | null;
+                        approvedByUserId: number | null;
+                        buyInVnd: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        expectedReturnVnd: number;
+                        fixedFeeVnd: number;
+                        handlingVnd: number;
+                        id: number;
+                        packagingVnd: number;
+                        productId: number;
+                        proposedByUserId: number;
+                        reason: string;
+                        repairVnd: number;
+                        shippingSubsidyVnd: number;
+                        /** @enum {string} */
+                        status: "DRAFT" | "APPROVED" | "RETIRED";
+                        version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PricingController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                q?: string;
+                filter?: "pending" | "mismatched" | "sellingPriceUnapproved" | "soldAtSellingPrice";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            buybackPriceVnd: number | null;
+                            costs: {
+                                /** Format: date-time */
+                                approvedAt: string | null;
+                                approvedByUserId: number | null;
+                                buyInVnd: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                expectedReturnVnd: number;
+                                fixedFeeVnd: number;
+                                handlingVnd: number;
+                                id: number;
+                                packagingVnd: number;
+                                productId: number;
+                                proposedByUserId: number;
+                                reason: string;
+                                repairVnd: number;
+                                shippingSubsidyVnd: number;
+                                /** @enum {string} */
+                                status: "DRAFT" | "APPROVED" | "RETIRED";
+                                version: number;
+                            }[];
+                            id: number;
+                            imageUrl: string;
+                            importPriceVnd: number;
+                            isListPriceVerified: boolean;
+                            isMismatched: boolean;
+                            listPriceVnd: number;
+                            name: string;
+                            /** Format: date-time */
+                            sellingPriceApprovedAt: string | null;
+                            sellingPriceVnd: number | null;
+                            sku: string;
+                            unitCostVnd: number;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        summary: {
+                            mismatched: number;
+                            pending: number;
+                            products: number;
+                            sellingPriceUnapproved: number;
+                            soldAtSellingPrice: number;
+                        };
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PricingController_proposeCosts_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    buyInVnd: number;
+                    /** @default 0 */
+                    expectedReturnVnd?: number;
+                    /** @default 0 */
+                    fixedFeeVnd?: number;
+                    /** @default 0 */
+                    handlingVnd?: number;
+                    /** @default 0 */
+                    packagingVnd?: number;
+                    reason: string;
+                    /** @default 0 */
+                    repairVnd?: number;
+                    /** @default 0 */
+                    shippingSubsidyVnd?: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        approvedAt: string | null;
+                        approvedByUserId: number | null;
+                        buyInVnd: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        expectedReturnVnd: number;
+                        fixedFeeVnd: number;
+                        handlingVnd: number;
+                        id: number;
+                        packagingVnd: number;
+                        productId: number;
+                        proposedByUserId: number;
+                        reason: string;
+                        repairVnd: number;
+                        shippingSubsidyVnd: number;
+                        /** @enum {string} */
+                        status: "DRAFT" | "APPROVED" | "RETIRED";
+                        version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PricingController_approveSellingPrice_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Any error. */
             default: {

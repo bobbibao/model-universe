@@ -1,7 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { type IPriceRepository, PRICE_REPOSITORY } from './application/ports/price.repository.interface.js';
-import { type IPricedItem, type ISalePrice, salePrice } from './domain/sale-price.policy.js';
+import {
+  assertDiscounts,
+  type ICampaignDiscounts,
+  type IPricedItem,
+  type ISalePrice,
+  salePrice,
+} from './domain/sale-price.policy.js';
 import { unitCostVnd } from './domain/unit-cost.js';
 
 /** The only source of the price a customer pays: lists, carts and orders ask here, so they always agree. */
@@ -36,5 +42,16 @@ export class PricingFacade {
       transaction,
     );
     return new Map(items.map(({ id, importPriceVnd }) => [id, unitCostVnd(importPriceVnd, profiles.get(id))]));
+  }
+
+  /** For campaigns: a lower price of these products for some time. The list price stays as it is. */
+  async startDiscounts(discounts: ICampaignDiscounts, transaction: ITransaction): Promise<void> {
+    assertDiscounts(discounts);
+    await this.prices.addDiscounts(discounts, transaction);
+  }
+
+  /** Ends what is running or planned of a campaign, at once; answers how many products that were. Safe to repeat. */
+  endDiscounts(campaignRef: string, transaction: ITransaction): Promise<number> {
+    return this.prices.endDiscounts(campaignRef, new Date(), transaction);
   }
 }
