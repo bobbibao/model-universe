@@ -1,6 +1,6 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import type { IPayableSnapshot } from '#modules/sales/payments/domain/payable-snapshot.interface.js';
+import type { IPayableSnapshot } from '#modules/sales/payments/domain/payable.js';
 import {
   collectionRefusal,
   isUpfrontPaid,

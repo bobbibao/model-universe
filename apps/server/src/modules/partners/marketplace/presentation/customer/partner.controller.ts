@@ -6,6 +6,7 @@ import { ForbiddenError } from '#common/domain/errors.js';
 import { SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
+import { idSchema } from '#platform/http/request.schema.js';
 import { ApplyAsPartnerCommand } from '../../application/commands/apply-as-partner/apply-as-partner.command.js';
 import { CloseOwnAccountCommand } from '../../application/commands/close-own-account/close-own-account.command.js';
 import { RequestBankChangeCommand } from '../../application/commands/request-bank-change/request-bank-change.command.js';
@@ -15,7 +16,6 @@ import type { IPartnerView } from '../../application/queries/partner.view.js';
 import {
   type ApplyDto,
   applySchema,
-  idSchema,
   type OwnPartnerActionDto,
   ownPartnerActionSchema,
   ownPartnerResponseSchema,

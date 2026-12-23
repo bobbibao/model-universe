@@ -4,14 +4,15 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
+import { idSchema } from '#platform/http/request.schema.js';
 import { CreatePaymentLinkCommand } from '../../application/commands/create-payment-link/create-payment-link.command.js';
 import { ReconcilePayableCommand } from '../../application/commands/reconcile-payable/reconcile-payable.command.js';
-import type { IPaymentLinkView } from '../../application/views/payment-link.view.js';
+import type { IPaymentLinkView } from '../../application/queries/payment-link.view.js';
 import {
   GetPaymentStatusQuery,
   type IPaymentStatusView,
 } from '../../application/queries/get-payment-status/get-payment-status.query.js';
-import { type CreatePaymentLinkDto, createPaymentLinkSchema, orderIdSchema } from '../dto/order-payment.dto.js';
+import { type CreatePaymentLinkDto, createPaymentLinkSchema } from '../dto/order-payment.dto.js';
 import { paymentLinkResponseSchema, paymentStatusResponseSchema } from '../dto/payment-status.dto.js';
 
 /** The customer's own orders; someone else's order is a 404. */
@@ -28,7 +29,7 @@ export class OrderPaymentController {
   @ApiOperation({ summary: 'What the order still needs, and the QR that can be paid now' })
   @ApiOkResponse({ standardSchema: paymentStatusResponseSchema })
   status(
-    @Param('orderId', { schema: orderIdSchema }) id: number,
+    @Param('orderId', { schema: idSchema }) id: number,
     @CurrentActor() { userId }: IActor,
   ): Promise<IPaymentStatusView> {
     return this.queryBus.execute(new GetPaymentStatusQuery({ type: 'order', id }, userId));
@@ -39,7 +40,7 @@ export class OrderPaymentController {
   @ApiOperation({ summary: 'Open the QR for the upfront amount' })
   @ApiOkResponse({ standardSchema: paymentLinkResponseSchema })
   createLink(
-    @Param('orderId', { schema: orderIdSchema }) id: number,
+    @Param('orderId', { schema: idSchema }) id: number,
     @Body({ schema: createPaymentLinkSchema }) { locale }: CreatePaymentLinkDto,
     @CurrentActor() { userId }: IActor,
   ): Promise<IPaymentLinkView> {
@@ -51,7 +52,7 @@ export class OrderPaymentController {
   @ApiOperation({ summary: 'Ask the provider whether the money arrived, after coming back from the bank' })
   @ApiOkResponse({ standardSchema: paymentStatusResponseSchema })
   async reconcile(
-    @Param('orderId', { schema: orderIdSchema }) id: number,
+    @Param('orderId', { schema: idSchema }) id: number,
     @CurrentActor() { userId }: IActor,
   ): Promise<IPaymentStatusView> {
     const order = { type: 'order', id } as const;

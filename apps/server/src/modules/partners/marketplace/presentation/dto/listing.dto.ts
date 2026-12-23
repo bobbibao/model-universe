@@ -1,15 +1,8 @@
 import { z } from 'zod';
+import { idSchema, vndSchema } from '#platform/http/request.schema.js';
 import { ASSEMBLY_STATES, LISTING_CONDITIONS, LISTING_STATUSES } from '../../domain/listing.entity.js';
 import { PARTNER_STATUSES } from '../../domain/partner.entity.js';
-import {
-  customerContactSchema,
-  idSchema,
-  isoTime,
-  reasonSchema,
-  uniqueIds,
-  versionSchema,
-  vndSchema,
-} from './partner.dto.js';
+import { customerContactSchema, isoTime, reasonSchema, uniqueIds, versionSchema } from './partner.dto.js';
 
 const text = (max = 255) => z.string().trim().min(1).max(max);
 const optionalText = (max = 255) =>

@@ -24,6 +24,14 @@ Start it: `docs/RUNBOOK.md`. Code rules: `AGENTS.md`.
 `#common/...`, `#platform/...`, `#database/...`, `#events/...` and `#test/...` in an import are these folders (`imports`
 in `package.json`).
 
+### Modules
+
+| Module                 | Business                                                                                                             |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `sales/payments`       | Money that comes in: QR links, payOS and its webhook, transfers staff verified, the ledger                           |
+| `sales/refunds`        | Money that goes back: requests, decisions, payouts and their confirmation; asks `PaymentsFacade`                     |
+| `partners/marketplace` | Goods other people sell in the shop: sellers and their review, listings, the guarantee a seller leaves with the shop |
+
 ### Why "events" appears four times
 
 | Place                                       | Question it answers                                           |
@@ -44,7 +52,7 @@ A customer paid a QR and payOS calls `POST /api/payments/payos/webhook`. Read in
 2. `infrastructure/payos/payos.gateway.ts` checks the signature. A wrong one stops here with 401.
 3. `application/commands/record-provider-payment/record-provider-payment.handler.ts` does the work, in one database
    transaction. The next steps are called from here.
-4. `domain/payment-link.ts` marks the link paid or underpaid; `domain/receipt.policy.ts` decides how much the order can
+4. `domain/payment-link.entity.ts` marks the link paid or underpaid; `domain/receipt.policy.ts` decides how much the order can
    take.
 5. `application/services/receipt.recorder.ts` gives the money to the order through
    `application/ports/payable-source.interface.ts`, writes the ledger and publishes `PaymentConfirmed`.

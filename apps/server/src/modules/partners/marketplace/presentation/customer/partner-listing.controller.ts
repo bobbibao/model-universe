@@ -18,6 +18,7 @@ import { InvalidRequestError } from '#common/domain/errors.js';
 import { SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
+import { idSchema } from '#platform/http/request.schema.js';
 import { CreateListingCommand } from '../../application/commands/create-listing/create-listing.command.js';
 import { EditListingCommand } from '../../application/commands/edit-listing/edit-listing.command.js';
 import { HideOwnListingCommand } from '../../application/commands/hide-own-listing/hide-own-listing.command.js';
@@ -38,7 +39,7 @@ import {
   photoConsentSchema,
   photosResponseSchema,
 } from '../dto/listing.dto.js';
-import { idSchema, offsetSchema } from '../dto/partner.dto.js';
+import { offsetSchema } from '../dto/partner.dto.js';
 
 const MAX_PHOTOS = 10;
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;

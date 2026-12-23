@@ -1,6 +1,6 @@
 import { Query } from '@nestjs/cqrs';
 import type { IPayableRef } from '../../../domain/payable.js';
-import type { IPaymentLinkView } from '../../views/payment-link.view.js';
+import type { IPaymentLinkView } from '../payment-link.view.js';
 
 export interface IPaymentStatusView {
   readonly onlinePayment: boolean;

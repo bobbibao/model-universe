@@ -1,6 +1,7 @@
 import { z } from 'zod';
+import { idSchema, vndSchema } from '#platform/http/request.schema.js';
 import { GUARANTEE_TRANSFER_KINDS } from '../../domain/guarantee.entity.js';
-import { idSchema, isoTime, reasonSchema, versionSchema, vndSchema } from './partner.dto.js';
+import { isoTime, reasonSchema, versionSchema } from './partner.dto.js';
 
 /** What sellers do with the guarantee of their listing; the numbers are the ones they read. */
 export const ownGuaranteeActionSchema = z.discriminatedUnion('action', [

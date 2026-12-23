@@ -1,20 +1,17 @@
 import { z } from 'zod';
+import { idSchema, vndSchema } from '#platform/http/request.schema.js';
 import { LISTING_STATUSES } from '../../domain/listing.entity.js';
 import { PARTNER_STATUSES } from '../../domain/partner.entity.js';
 
-const POSTGRES_INTEGER_MAX = 2_147_483_647;
-export const idSchema = z.coerce.number().int().min(1).max(POSTGRES_INTEGER_MAX);
-export const offsetSchema = z.coerce.number().int().min(0).max(POSTGRES_INTEGER_MAX).default(0);
+export const offsetSchema = z.coerce.number().int().min(0).max(2_147_483_647).default(0);
 export const isoTime = z.iso.datetime();
-export const vndSchema = z.int().min(1).max(POSTGRES_INTEGER_MAX);
 export const reasonSchema = z.string().trim().min(1).max(1000);
 export const versionSchema = z.int().min(1);
-const recordId = z.int().min(1).max(POSTGRES_INTEGER_MAX);
 const text = (max = 500) => z.string().trim().min(1).max(max);
 
 export const uniqueIds = (max: number) =>
   z
-    .array(recordId)
+    .array(z.int().pipe(idSchema))
     .min(1)
     .max(max)
     .refine((ids) => new Set(ids).size === ids.length, 'Name each file once.');

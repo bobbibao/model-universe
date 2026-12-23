@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { CLOSED_LINK_STATUSES, PaymentLink } from '#modules/sales/payments/domain/payment-link.js';
-import { generateProviderOrderCode } from '#modules/sales/payments/domain/provider-order-code.js';
+import {
+  CLOSED_LINK_STATUSES,
+  generateProviderOrderCode,
+  PaymentLink,
+} from '#modules/sales/payments/domain/payment-link.entity.js';
 
 const newLink = () =>
   PaymentLink.create({

@@ -5,6 +5,7 @@ import { NotFoundError } from '#common/domain/errors.js';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
+import { idSchema } from '#platform/http/request.schema.js';
 import { DecideBankChangeCommand } from '../../application/commands/decide-bank-change/decide-bank-change.command.js';
 import { DecidePartnerCommand } from '../../application/commands/decide-partner/decide-partner.command.js';
 import { GetPartnerQuery } from '../../application/queries/get-partner/get-partner.query.js';
@@ -12,7 +13,6 @@ import { type IPartnerQueue, ListPartnersQuery } from '../../application/queries
 import type { IPartnerView } from '../../application/queries/partner.view.js';
 import type { PartnerStatus } from '../../domain/partner.entity.js';
 import {
-  idSchema,
   offsetSchema,
   type PartnerDecisionDto,
   partnerDecisionSchema,

@@ -5,6 +5,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
+import { idSchema } from '#platform/http/request.schema.js';
 import { ModerateListingCommand } from '../../application/commands/moderate-listing/moderate-listing.command.js';
 import { RecordGuaranteeTransferCommand } from '../../application/commands/record-guarantee-transfer/record-guarantee-transfer.command.js';
 import { GetGuaranteesQuery } from '../../application/queries/get-guarantees/get-guarantees.query.js';
@@ -23,7 +24,7 @@ import {
   type ModerateListingDto,
   moderateListingSchema,
 } from '../dto/listing.dto.js';
-import { idSchema, offsetSchema } from '../dto/partner.dto.js';
+import { offsetSchema } from '../dto/partner.dto.js';
 
 @ApiTags('marketplace')
 @RequirePermission('marketplace:manage')

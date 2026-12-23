@@ -4,6 +4,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
+import { idSchema } from '#platform/http/request.schema.js';
 import { AcceptGuaranteeCommand } from '../../application/commands/accept-guarantee/accept-guarantee.command.js';
 import { CancelGuaranteeCommand } from '../../application/commands/cancel-guarantee/cancel-guarantee.command.js';
 import { GetGuaranteesQuery } from '../../application/queries/get-guarantees/get-guarantees.query.js';
@@ -13,7 +14,6 @@ import {
   type OwnGuaranteeActionDto,
   ownGuaranteeActionSchema,
 } from '../dto/guarantee.dto.js';
-import { idSchema } from '../dto/partner.dto.js';
 
 const toCommand = (listingId: number, sellerUserId: number, dto: OwnGuaranteeActionDto): Command<void> => {
   switch (dto.action) {

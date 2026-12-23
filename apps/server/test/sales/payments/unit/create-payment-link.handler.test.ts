@@ -6,8 +6,7 @@ import { CreatePaymentLinkCommand } from '#modules/sales/payments/application/co
 import { CreatePaymentLinkHandler } from '#modules/sales/payments/application/commands/create-payment-link/create-payment-link.handler.js';
 import { PayableRegistry } from '#modules/sales/payments/application/services/payable.registry.js';
 import { PaymentLinkUpdater } from '#modules/sales/payments/application/services/payment-link.updater.js';
-import type { IPayableSnapshot } from '#modules/sales/payments/domain/payable-snapshot.interface.js';
-import type { IPayableRef } from '#modules/sales/payments/domain/payable.js';
+import type { IPayableRef, IPayableSnapshot } from '#modules/sales/payments/domain/payable.js';
 
 const MINUTE_MS = 60_000;
 const order = { type: 'order', id: 7 } as const satisfies IPayableRef;
