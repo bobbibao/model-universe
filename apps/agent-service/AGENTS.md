@@ -38,6 +38,10 @@ assistant works as before, with memory and reflexes off:
 | `profile` | `CustomerProfile` in `domain/customer/memory.py` | Live customer data; code turns the allowed categories into one short block |
 | `visitor` | an opaque key per person, never an id | Tells people apart, so one person alone cannot teach a reflex; without it nothing is learned |
 
+With `stream: true` in `request` the graph also sends the reply while the model writes it, in LangGraph's `custom` stream
+mode: `products`, then `answer` pieces, and `restart` when another model takes over (`agents/shopping/live_reply.py`). The
+returned decision stays the authority; the server checks it as before.
+
 After the reply the server's worker runs two system-only graphs:
 
 - `customer_memory`: `{messages, known, memory}` in, the customer's full list of facts out. The server stores it and shows

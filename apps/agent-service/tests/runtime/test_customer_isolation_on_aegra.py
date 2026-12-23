@@ -31,6 +31,17 @@ async def test_customer_response_and_other_identity_denials() -> None:
                 input={"request": {"message": "Research a model", "locale": "en", "readsAllowed": False}},
             )
             assert isinstance(reply, dict) and reply["decision"]["answer"]
+            pieces = [
+                part.data
+                async for part in customer.runs.stream(
+                    None,
+                    "customer_assistant",
+                    input={"request": {"message": "Research", "locale": "en", "readsAllowed": False, "stream": True}},
+                    stream_mode="custom",
+                )
+                if part.event == "custom"
+            ]
+            assert len(pieces) > 1 and "".join(p["delta"] for p in pieces) == reply["decision"]["answer"]
             thread = await customer.threads.create()
             assert (await customer.threads.get(thread["thread_id"]))["thread_id"] == thread["thread_id"]
             staff_thread = await owner.threads.create(metadata={"private": "staff-only"})

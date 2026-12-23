@@ -1,7 +1,7 @@
 # Authentication fixture only. Live customer acceptance uses the configured local model.
 customer-assistant:
-  - structured:
-      answer: "This scripted authentication fixture cannot verify a live catalog."
+  - structured: # in the order of the schema, as a model writes it
       reads: []
       actions: []
       productIds: []
+      answer: "This scripted authentication fixture cannot verify a live catalog."
