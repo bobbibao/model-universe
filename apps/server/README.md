@@ -26,11 +26,12 @@ in `package.json`).
 
 ### Modules
 
-| Module                 | Business                                                                                                             |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `sales/payments`       | Money that comes in: QR links, payOS and its webhook, transfers staff verified, the ledger                           |
-| `sales/refunds`        | Money that goes back: requests, decisions, payouts and their confirmation; asks `PaymentsFacade`                     |
-| `partners/marketplace` | Goods other people sell in the shop: sellers and their review, listings, the guarantee a seller leaves with the shop |
+| Module                 | Business                                                                                                                          |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `sales/payments`       | Money that comes in: QR links, payOS and its webhook, transfers staff verified, the ledger                                        |
+| `sales/refunds`        | Money that goes back: requests, decisions, payouts and their confirmation; asks `PaymentsFacade`                                  |
+| `partners/marketplace` | Goods other people sell in the shop: sellers and their review, listings, the guarantee a seller leaves with the shop              |
+| `partners/trade-in`    | Units customers bring: buyback and trades, loans on a unit and what follows when they are not repaid, the quote on a product page |
 
 ### Why "events" appears four times
 

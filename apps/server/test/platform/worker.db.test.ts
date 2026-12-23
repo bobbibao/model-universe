@@ -20,8 +20,9 @@ it('schedules its jobs and answers only its health checks', async () => {
     ['process-refunds', 60_000],
     ['reconcile-open-links', 60_000],
   ]);
-  expect(await queue('maintenance').getJobSchedulers()).toMatchObject([
-    { key: 'prune-expired-records', every: 3_600_000 },
+  expect((await queue('maintenance').getJobSchedulers()).map(({ key, every }) => [key, every]).toSorted()).toEqual([
+    ['follow-pawn-due-dates', 60_000],
+    ['prune-expired-records', 3_600_000],
   ]);
   const statusOf = async (path: string) => (await fetch(`http://127.0.0.1:${HEALTH_PORT}${path}`)).status;
   expect(await statusOf('/health/live')).toBe(200);
