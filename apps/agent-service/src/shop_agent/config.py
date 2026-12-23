@@ -52,6 +52,7 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://localhost:11434"
     llm_daily_budget_usd: float = 2.0
     # What one USD costs the shop, to record model calls in VND: at or above the bank's selling rate, never below.
+    # Vietcombank sold USD at 26,280 on 2026-12-22 (https://www.vietcombank.com.vn/en/KHCN/Cong-cu-Tien-ich/Ty-gia).
     llm_usd_vnd: int = 26_500
     # Provider keys. Chat and embedding clients read them from here, so a key in `.env` works without exporting it.
     anthropic_api_key: str | None = None

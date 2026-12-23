@@ -88,6 +88,7 @@ def record(
         first_token_ms=first_token_ms,
         cost_vnd=cost,
         priced=price is not None,
+        price_verified=price is not None and price.verified,
         ok=ok,
     )
     try:

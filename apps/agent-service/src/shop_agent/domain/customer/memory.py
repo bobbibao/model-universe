@@ -17,7 +17,7 @@ from pydantic import AwareDatetime, Field
 
 from shop_agent.domain.customer.model import CamelModel
 from shop_agent.domain.customer.sensitive import private_topic, sensitive_kind
-from shop_agent.domain.customer.settings import MemorySettings
+from shop_agent.domain.customer.settings import DataCategory, MemorySettings
 from shop_agent.domain.customer.slots import VIETNAM
 from shop_agent.domain.customer.text import composed
 from shop_agent.domain.money import format_vnd
@@ -26,20 +26,6 @@ from shop_agent.domain.pii import redact
 MAX_BLOCK_CHARS = 1600
 MAX_LINE_CHARS = 240
 MAX_FACTS = 30
-
-
-class DataCategory(StrEnum):
-    """What the owner switches on or off, one by one."""
-
-    ORDERS = "orders"
-    WISHLIST = "wishlist"
-    VIEWED = "viewed"
-    POINTS = "points"
-    ADDRESSES = "addresses"
-    REVIEWS = "reviews"
-    RETURNS = "returns"
-    HABITS = "habits"
-    PREFERENCES = "preferences"
 
 
 class FactKind(StrEnum):

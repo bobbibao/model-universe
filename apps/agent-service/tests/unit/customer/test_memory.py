@@ -11,7 +11,6 @@ import pytest
 from shop_agent.domain.customer.memory import (
     MAX_BLOCK_CHARS,
     CustomerProfile,
-    DataCategory,
     Fact,
     FactKind,
     kept,
@@ -20,10 +19,10 @@ from shop_agent.domain.customer.memory import (
     refusal,
 )
 from shop_agent.domain.customer.sensitive import sensitive_kind
-from shop_agent.domain.customer.settings import MemorySettings
+from shop_agent.domain.customer.settings import DataCategory, MemorySettings, assistant_settings
 
 NOW = datetime(2026, 12, 22, 12, 0, tzinfo=UTC)
-ALL_ON = MemorySettings(enabled=True, categories={category.value: True for category in DataCategory})
+ALL_ON = MemorySettings(enabled=True, categories={category: True for category in DataCategory})
 
 
 def fact(text: str = "Thích dòng RG", quote: str = "mình thích dòng RG", days_old: int = 0, **values: Any) -> Fact:
@@ -84,17 +83,26 @@ def test_every_category_has_its_switch() -> None:
     everything = profile_block(PROFILE, ALL_ON, NOW)
     for category, text in EXPECTED.items():
         assert text in everything
-        without = ALL_ON.model_copy(update={"categories": {**ALL_ON.categories, category.value: False}})
+        without = ALL_ON.model_copy(update={"categories": {**ALL_ON.categories, category: False}})
         assert text not in profile_block(PROFILE, without, NOW)
-        alone = MemorySettings(enabled=True, categories={category.value: True})
+        alone = MemorySettings(categories={other: other is category for other in DataCategory})
         block = profile_block(PROFILE, alone, NOW)
         assert text in block and not any(other in block for c, other in EXPECTED.items() if c is not category)
 
 
-def test_the_kill_switch_and_the_defaults_send_nothing() -> None:
+def test_the_kill_switch_and_missing_settings_send_nothing() -> None:
     assert profile_block(PROFILE, ALL_ON.model_copy(update={"enabled": False}), NOW) == ""
-    assert profile_block(PROFILE, MemorySettings(), NOW) == ""
-    assert profile_block(PROFILE, MemorySettings(enabled=True), NOW) == ""
+    assert profile_block(PROFILE, assistant_settings({})[0].memory, NOW) == ""  # today's web sends no settings
+
+
+def test_once_settings_are_sent_everything_is_on_but_what_the_admin_switched_off() -> None:
+    settings, valid = assistant_settings({"settings": {}})
+    assert valid and profile_block(PROFILE, settings.memory, NOW) == profile_block(PROFILE, ALL_ON, NOW)
+    settings, _ = assistant_settings({"settings": {"memory": {"categories": {"orders": False}}}})
+    block = profile_block(PROFILE, settings.memory, NOW)
+    assert "Order #885" not in block and "Loyalty points" in block
+    settings, valid = assistant_settings({"settings": {"memory": {"categories": {"order": False}}}})
+    assert not valid and not settings.memory.enabled  # a misspelt switch must not leave its category on
 
 
 SENSITIVE = [

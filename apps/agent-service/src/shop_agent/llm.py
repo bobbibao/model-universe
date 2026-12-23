@@ -83,16 +83,21 @@ class EmbeddingSpec(BaseModel):
         return f"{self.provider}:{self.model}"
 
 
-# (input, output) or (input, output, cached input), USD per million tokens
-ListedPrice = tuple[float, float] | tuple[float, float, float]
+class ListedPrice(BaseModel):
+    """A price as the provider's own pricing page prints it. Without that page and the day it was read it counts as
+    unverified, and so do the costs computed from it."""
+
+    # (input, output) or (input, output, cached input)
+    usd_per_mtok: tuple[float, float] | tuple[float, float, float]
+    source: str | None = None
+    checked: date | None = None
 
 
-class PriceChange(BaseModel):
+class PriceChange(ListedPrice):
     """A price the provider has announced: it applies from that UTC day on."""
 
     model: str
     starts: date
-    price: ListedPrice
 
 
 class Profile(BaseModel):
@@ -100,7 +105,7 @@ class Profile(BaseModel):
     description: str = ""
     roles: dict[ModelRole, ModelSpec]
     embeddings: EmbeddingSpec
-    prices_usd_per_mtok: dict[str, ListedPrice] = Field(default_factory=dict)
+    prices: dict[str, ListedPrice] = Field(default_factory=dict)
     price_changes: list[PriceChange] = Field(default_factory=list)
 
     @model_validator(mode="before")
@@ -121,13 +126,15 @@ class Profile(BaseModel):
     def listed_price(self, model: str, on: date | None = None) -> ModelPrice | None:
         """The price in force on that UTC day (default: today). Without a cached rate, cached input pays full price."""
         on = on or datetime.now(UTC).date()
-        listed = self.prices_usd_per_mtok.get(model)
+        listed = self.prices.get(model)
         for change in sorted(self.price_changes, key=lambda change: change.starts):
             if change.model == model and change.starts <= on:
-                listed = change.price
+                listed = change
         if listed is None:
             return None
-        return ModelPrice(listed[0], listed[1], listed[2] if len(listed) == 3 else listed[0])
+        rates = listed.usd_per_mtok
+        verified = listed.source is not None and listed.checked is not None
+        return ModelPrice(rates[0], rates[1], rates[2] if len(rates) == 3 else rates[0], verified)
 
     def models(self, provider: str) -> set[str]:
         """The provider's chat models that this profile uses, in any role."""

@@ -26,6 +26,7 @@ class ModelPrice(NamedTuple):
     input: float
     output: float
     cached: float
+    verified: bool = False  # read on the provider's own pricing page
 
 
 class ModelCall(BaseModel):
@@ -44,6 +45,7 @@ class ModelCall(BaseModel):
     first_token_ms: int | None = Field(default=None, description="None when the answer was not streamed")
     cost_vnd: int = Field(ge=0)
     priced: bool = Field(description="False when the price table has no entry: the cost is unknown, not zero")
+    price_verified: bool = Field(description="The price was read on the provider's own pricing page")
     ok: bool = True
 
 

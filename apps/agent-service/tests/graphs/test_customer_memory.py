@@ -12,7 +12,7 @@ from shop_agent.agents.shopping import decisions, prompts
 from shop_agent.agents.shopping.memory import ProposedNotes
 from tests.support.shop_server import FakeShopServer
 
-ON = {"enabled": True, "categories": {"orders": True, "wishlist": True, "preferences": True}}
+ON = {"categories": {"points": False}}
 SHOP: dict[int, dict[str, Any]] = {7: {"wishlist": ["RG Nu Gundam"], "points": 120}, 8: {"wishlist": ["MG Zaku II"]}}
 SAID = "Mình thích dòng RG, ngân sách tầm 1.500.000đ. Mật khẩu của mình là gundam78"
 
@@ -88,7 +88,7 @@ async def test_a_customer_can_take_a_note_back(model: Model) -> None:
     assert server.view(7) == ["Ngân sách 1.500.000đ"]
 
 
-@pytest.mark.parametrize("memory", [{**ON, "enabled": False}, {"enabled": True, "categories": {"orders": True}}, {}])
+@pytest.mark.parametrize("memory", [{"enabled": False}, {"categories": {"preferences": False}}])
 async def test_switched_off_nothing_is_learned_and_no_model_is_called(model: Model, memory: dict[str, Any]) -> None:
     server = FakeShopServer(memory, SHOP)
     model.notes = NOTES
