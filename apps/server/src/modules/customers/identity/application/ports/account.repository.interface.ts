@@ -13,14 +13,19 @@ export interface INewAccount extends Pick<
   'email' | 'firstName' | 'lastName' | 'gender' | 'phone' | 'address'
 > {
   readonly passwordHash: string;
+  /** Of a customer who signed up with Google. */
+  readonly googleSubject?: string;
 }
 
 export interface IAccountRepository {
   /** `email` is lower-case. */
   findCredentials(email: string): Promise<ICredentials | null>;
   findCredentialsById(id: number): Promise<ICredentials | null>;
-  /** A new customer; `null` when the email address has an account. */
+  findCredentialsByGoogleSubject(googleSubject: string): Promise<ICredentials | null>;
+  /** A new customer; `null` when the email address or the Google identity has an account. */
   add(account: INewAccount, transaction: ITransaction): Promise<Account | null>;
+  /** Changes nothing when the account has a Google identity already. */
+  linkGoogleSubject(id: number, googleSubject: string): Promise<void>;
   changePassword(id: number, passwordHash: string): Promise<void>;
   /** Also ends every session of the account; `false` when it is locked or gone. */
   resetPassword(email: string, passwordHash: string, transaction: ITransaction): Promise<boolean>;
