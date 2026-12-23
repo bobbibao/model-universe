@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { col, fn, literal, Op, QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { productSlug } from '#common/domain/product-slug.js';
 import { nextId } from '#database/next-id.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type {
@@ -13,7 +14,6 @@ import type {
   INewListingEvent,
 } from '../../application/ports/listing.repository.interface.js';
 import { Listing, type ListingStatus } from '../../domain/listing.entity.js';
-import { listingSlug } from './listing-slug.js';
 import { PartnerListingEventModel } from './partner-listing-event.model.js';
 import { PartnerListingModel } from './partner-listing.model.js';
 
@@ -73,7 +73,7 @@ export class SequelizeListingRepository implements IListingRepository {
   async add(listing: Listing, galleryUrls: readonly string[], transaction: ITransaction): Promise<void> {
     const inTransaction = toSequelizeTransaction(transaction);
     const uuid = randomUUID();
-    const slug = listingSlug(listing.props.name);
+    const slug = productSlug(listing.props.name);
     const isTaken = (await PartnerListingModel.count({ where: { slug }, transaction: inTransaction })) > 0;
     await PartnerListingModel.create(
       {
