@@ -28,6 +28,7 @@ describe('envSchema', () => {
     ['a wrong port', { PORT: 'http' }],
     ['a QR that lives too long', { PAYOS_LINK_MINUTES: '1441' }],
     ['a part of the payOS credentials', { PAYOS_CLIENT_ID: 'id' }],
+    ['a part of the receiving account', { SHOP_BANK_NAME: 'bank' }],
     ['a part of the payout credentials', { PAYOS_PAYOUT_API_KEY: 'key' }],
     ['an unclear switch', { REFUND_TO_SOURCE_AUTO: 'maybe' }],
     ['a short signing key', { BANK_EVENT_SIGNING_SECRET: 'x'.repeat(31) }],

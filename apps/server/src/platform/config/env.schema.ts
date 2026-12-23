@@ -9,6 +9,7 @@ const optionalSecret = z
   .trim()
   .transform((value) => value || undefined)
   .optional();
+const optionalText = optionalSecret;
 
 /** Every environment variable the server reads. A missing or wrong value stops the process at startup. */
 export const envSchema = z
@@ -24,6 +25,12 @@ export const envSchema = z
     DISABLE_BACKGROUND_JOBS: isTrue,
     /** Where customers return after paying, without a trailing slash. */
     SHOP_PUBLIC_URL: z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, '')),
+    /** The account that receives transfers people make by hand; without all three the shop sends it itself. */
+    SHOP_BANK_NAME: optionalText,
+    SHOP_BANK_ACCOUNT: optionalText,
+    SHOP_BANK_HOLDER: optionalText,
+    /** The folder the web server publishes under `/uploads`; without it nobody can upload pictures. */
+    UPLOAD_DIR: optionalText,
     PAYOS_CLIENT_ID: optionalSecret,
     PAYOS_API_KEY: optionalSecret,
     PAYOS_CHECKSUM_KEY: optionalSecret,
@@ -39,6 +46,10 @@ export const envSchema = z
     BANK_EVENT_SIGNING_SECRET: optionalSecret.refine((secret) => secret === undefined || secret.length >= 32, {
       error: 'Use at least 32 characters.',
     }),
+  })
+  .refine((env) => areAllOrNone([env.SHOP_BANK_NAME, env.SHOP_BANK_ACCOUNT, env.SHOP_BANK_HOLDER]), {
+    error: 'Set all three SHOP_BANK_* values, or none.',
+    path: ['SHOP_BANK_NAME'],
   })
   .refine((env) => areAllOrNone([env.PAYOS_CLIENT_ID, env.PAYOS_API_KEY, env.PAYOS_CHECKSUM_KEY]), {
     error: 'Set all three PAYOS_* credentials, or none to keep the manual bank transfer.',

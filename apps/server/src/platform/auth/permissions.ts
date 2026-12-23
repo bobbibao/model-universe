@@ -1,7 +1,7 @@
 import { ForbiddenError } from '#common/domain/errors.js';
 import type { AdminScope, IActor } from './actor.interface.js';
 
-export type Permission = 'payments:read' | 'payments:record' | 'refunds:manage';
+export type Permission = 'payments:read' | 'payments:record' | 'refunds:manage' | 'marketplace:manage';
 
 /** STAFF never handle money (owner rule 2026-12-02, today's `staff-access.ts`). */
 const STAFF_PERMISSIONS: ReadonlySet<Permission> = new Set<Permission>(['payments:read']);
