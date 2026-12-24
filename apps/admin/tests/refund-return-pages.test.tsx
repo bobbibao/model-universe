@@ -5,11 +5,18 @@ import { row } from './catalog-fixtures';
 import { refusal, signedIn, stubAdminApi } from './fake-admin-api';
 import { orderOf, refundOf, refundPage, returnOf } from './order-fixtures';
 import { openAdmin } from './render-admin';
+import { deliveryOf } from './shipping-fixtures';
 
 type Answers = Parameters<typeof stubAdminApi>[0];
 
+const DELIVERY: Answers = { 'GET orders/21/shipments': () => ({ body: deliveryOf() }) };
+
 const openPage = (path: string, answers: Answers, { scopes = ['finance'], isOwner = false } = {}) => {
-  const calls = stubAdminApi({ 'GET me': () => ({ body: { ...signedIn('ADMIN', isOwner), scopes } }), ...answers });
+  const calls = stubAdminApi({
+    'GET me': () => ({ body: { ...signedIn('ADMIN', isOwner), scopes } }),
+    ...DELIVERY,
+    ...answers,
+  });
   const sentTo = (call: string) => calls.filter((made) => made.call === call);
   return { sentTo, user: userEvent.setup(), ...openAdmin(path) };
 };

@@ -4,13 +4,19 @@ import { Link, type LoaderFunctionArgs, useLoaderData, useOutletContext, useReva
 import { OrderRefundSection } from '../refunds/order-refund-section';
 import { SaleRefundForm } from '../refunds/sale-refund-form';
 import { type IAdminSession, mayManageRefunds } from '../session/session';
+import { loadDelivery } from '../shipping/delivery';
+import { DeliverySection } from '../shipping/delivery-section';
 import { MoneySection } from './money-section';
 import { CHANNEL_LABELS, loadOrder, type Order, orderCode, outstandingOf } from './order';
 import { OrderStateBadge } from './order-status';
 import { ProcessSection } from './process-section';
 import { VisitSection } from './visit-section';
 
-export const loader = ({ params }: LoaderFunctionArgs) => loadOrder(Number(params.orderId));
+export const loader = async ({ params }: LoaderFunctionArgs) => {
+  const orderId = Number(params.orderId);
+  const [order, delivery] = await Promise.all([loadOrder(orderId), loadDelivery(orderId)]);
+  return { order, delivery };
+};
 
 const Items = ({ order }: { readonly order: Order }) => {
   const amounts: readonly { readonly label: string; readonly amountVnd: number }[] = [
@@ -106,7 +112,7 @@ const Recipient = ({ order }: { readonly order: Order }) => {
 };
 
 export const Page = () => {
-  const order = useLoaderData<typeof loader>();
+  const { order, delivery } = useLoaderData<typeof loader>();
   const session = useOutletContext<IAdminSession>();
   const { revalidate } = useRevalidator();
   const isAdmin = session.role === 'ADMIN';
@@ -161,6 +167,9 @@ export const Page = () => {
       asideClassName="max-lg:order-first"
     >
       <Items order={order} />
+      {order.fulfillmentMethod === 'COURIER_COD' ? (
+        <DeliverySection {...work} delivery={delivery} canManage={isAdmin} />
+      ) : null}
       <VisitSection {...work} />
       <Recipient order={order} />
     </DetailPage>
