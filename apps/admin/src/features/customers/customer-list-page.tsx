@@ -12,7 +12,7 @@ import {
   StatusBadge,
   useToast,
 } from '@mu/ui';
-import { useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   Link,
   type LoaderFunctionArgs,
@@ -23,6 +23,7 @@ import {
   useSearchParams,
 } from 'react-router';
 import { Alert } from '../../components/alert';
+import { useReturnFocus } from '../../components/focus-management';
 import { assertDone, bodyOf } from '../../lib/api-answer';
 import { shopApi } from '../../lib/shop-api';
 import { useSearchText } from '../../lib/use-search-text';
@@ -120,7 +121,10 @@ export const Page = () => {
   const { revalidate } = useRevalidator();
   const { notify } = useToast();
   const { write, problem } = useWrite();
+  const pageContainer = useRef<HTMLDivElement>(null);
   const [change, setChange] = useState<Change>();
+
+  useReturnFocus(change !== undefined, pageContainer);
 
   const show = (next: Partial<CustomerQuery>): void => {
     setSearch(toSearch({ ...query, page: 1, ...next }), { replace: 'q' in next });
@@ -139,100 +143,106 @@ export const Page = () => {
     if (isDone) notify({ tone: 'success', title: `Đã cập nhật tài khoản ${customerName(change.account)}.` });
   };
 
-  const columns: readonly IDataTableColumn<AccountRow>[] = [
-    {
-      key: 'lastName',
-      header: 'Khách hàng',
-      isSortable: true,
-      isEssential: true,
-      className: 'min-w-40',
-      render: (account) => (
-        <>
-          <Link to={customerPath(account.id)} className="font-medium hover:underline">
-            {customerName(account)}
-          </Link>
-          <span className="block text-xs wrap-anywhere text-muted dark:text-bodydark">
-            #{account.id} · {account.email}
-          </span>
-        </>
-      ),
-    },
-    {
-      key: 'contact',
-      header: 'Liên hệ',
-      className: 'min-w-40',
-      render: ({ phone, address }) => (
-        <>
-          {phone ?? '—'}
-          {address ? <span className="line-clamp-2 text-xs text-muted dark:text-bodydark">{address}</span> : null}
-        </>
-      ),
-    },
-    {
-      key: 'completedOrders',
-      header: 'Đơn đã giao',
-      render: ({ completedOrders, lastDeliveredAt }) => (
-        <>
-          {completedOrders ?? '—'}
-          {lastDeliveredAt ? (
-            <span className="block text-xs text-muted dark:text-bodydark">Gần nhất {formatDate(lastDeliveredAt)}</span>
-          ) : null}
-        </>
-      ),
-    },
-    {
-      key: 'createdAt',
-      header: 'Ngày đăng ký',
-      isSortable: true,
-      className: 'whitespace-nowrap',
-      render: ({ createdAt }) => formatDate(createdAt),
-    },
-    {
-      key: 'role',
-      header: 'Vai trò',
-      render: (account) => (
-        <Select
-          aria-label={`Vai trò của ${customerName(account)}`}
-          className="w-40"
-          value={account.role}
-          disabled={account.id === ownId}
-          options={ROLES.map((value) => ({ value, label: ROLE_LABELS[value] }))}
-          onValueChange={(value) => {
-            const role = ROLES.find((known) => known === value);
-            if (role && role !== account.role) setChange({ account, role });
-          }}
-        />
-      ),
-    },
-    {
-      key: 'isActive',
-      header: 'Tài khoản',
-      isEssential: true,
-      render: (account) => (
-        <span className="flex flex-wrap items-center gap-2">
-          <StatusBadge
-            status={account.isActive ? 'active' : 'danger'}
-            label={account.isActive ? 'Đang hoạt động' : 'Đã khóa'}
+  const columns = useMemo<readonly IDataTableColumn<AccountRow>[]>(
+    () => [
+      {
+        key: 'lastName',
+        header: 'Khách hàng',
+        isSortable: true,
+        isEssential: true,
+        className: 'min-w-40',
+        render: (account) => (
+          <>
+            <Link to={customerPath(account.id)} className="font-medium hover:underline">
+              {customerName(account)}
+            </Link>
+            <span className="block text-xs wrap-anywhere text-muted dark:text-bodydark">
+              #{account.id} · {account.email}
+            </span>
+          </>
+        ),
+      },
+      {
+        key: 'contact',
+        header: 'Liên hệ',
+        className: 'min-w-40',
+        render: ({ phone, address }) => (
+          <>
+            {phone ?? '—'}
+            {address ? <span className="line-clamp-2 text-xs text-muted dark:text-bodydark">{address}</span> : null}
+          </>
+        ),
+      },
+      {
+        key: 'completedOrders',
+        header: 'Đơn đã giao',
+        render: ({ completedOrders, lastDeliveredAt }) => (
+          <>
+            {completedOrders ?? '—'}
+            {lastDeliveredAt ? (
+              <span className="block text-xs text-muted dark:text-bodydark">
+                Gần nhất {formatDate(lastDeliveredAt)}
+              </span>
+            ) : null}
+          </>
+        ),
+      },
+      {
+        key: 'createdAt',
+        header: 'Ngày đăng ký',
+        isSortable: true,
+        className: 'whitespace-nowrap',
+        render: ({ createdAt }) => formatDate(createdAt),
+      },
+      {
+        key: 'role',
+        header: 'Vai trò',
+        render: (account) => (
+          <Select
+            aria-label={`Vai trò của ${customerName(account)}`}
+            className="w-40"
+            value={account.role}
+            disabled={account.id === ownId}
+            options={ROLES.map((value) => ({ value, label: ROLE_LABELS[value] }))}
+            onValueChange={(value) => {
+              const role = ROLES.find((known) => known === value);
+              if (role && role !== account.role) setChange({ account, role });
+            }}
           />
-          {account.id === ownId ? null : (
-            <Button
-              size="sm"
-              variant="secondary"
-              aria-label={`${account.isActive ? 'Khóa' : 'Mở khóa'} ${customerName(account)}`}
-              onClick={() => {
-                setChange({ account, isActive: !account.isActive });
-              }}
-            >
-              {account.isActive ? 'Khóa' : 'Mở khóa'}
-            </Button>
-          )}
-        </span>
-      ),
-    },
-  ];
+        ),
+      },
+      {
+        key: 'isActive',
+        header: 'Tài khoản',
+        isEssential: true,
+        render: (account) => (
+          <span className="flex flex-wrap items-center gap-2">
+            <StatusBadge
+              status={account.isActive ? 'active' : 'danger'}
+              label={account.isActive ? 'Đang hoạt động' : 'Đã khóa'}
+            />
+            {account.id === ownId ? null : (
+              <Button
+                size="sm"
+                variant="secondary"
+                aria-label={`${account.isActive ? 'Khóa' : 'Mở khóa'} ${customerName(account)}`}
+                onClick={() => {
+                  setChange({ account, isActive: !account.isActive });
+                }}
+              >
+                {account.isActive ? 'Khóa' : 'Mở khóa'}
+              </Button>
+            )}
+          </span>
+        ),
+      },
+    ],
+    [ownId],
+  );
 
   return (
     <ListPage
+      ref={pageContainer}
       title="Khách hàng"
       subtitle={`${accounts.total} tài khoản`}
       stats={

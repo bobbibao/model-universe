@@ -1,2 +1,18 @@
 @import '@mu/ui/theme.css';
 @source '../../../packages/ui/src';
+
+/* Visible focus rings for native links, disclosures, and focusable regions across light and dark modes. */
+@layer base {
+  a:focus-visible,
+  summary:focus-visible,
+  [tabindex]:not([tabindex='-1']):focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  .dark a:focus-visible,
+  .dark summary:focus-visible,
+  .dark [tabindex]:not([tabindex='-1']):focus-visible {
+    outline-color: var(--color-brand-glow);
+  }
+}

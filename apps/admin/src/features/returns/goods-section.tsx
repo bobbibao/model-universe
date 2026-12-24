@@ -1,7 +1,9 @@
 import { Button, ConfirmDialog, formatDate, FormPageSection, formatVnd, Money, useToast } from '@mu/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert } from '../../components/alert';
 import { MoneyField, SelectField, TextAreaField } from '../../components/fields';
+import { focusFirstError } from '../../components/focus-first-error';
+import { focusWhenLost, useReturnFocus } from '../../components/focus-management';
 import { useWrite } from '../../lib/use-write';
 import { CONDITION_LABELS, REASON_LABELS, type ReceivedCondition, type ReturnCase, type ReturnLine } from './return';
 import { restockLine, reviewReturn } from './return-writes';
@@ -37,6 +39,7 @@ const LineTitle = ({ line: { productName, quantity, reason, unitPriceVnd } }: { 
 const Intake = ({ value, onChanged }: IGoodsProps) => {
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
+  const container = useRef<HTMLDivElement>(null);
   const { id, lines, refundLimits } = value;
   const maxOf = (lineId: number): number | null =>
     refundLimits?.lines.find((limit) => limit.lineId === lineId)?.maxVnd ?? null;
@@ -46,6 +49,8 @@ const Intake = ({ value, onChanged }: IGoodsProps) => {
   const [note, setNote] = useState('');
   const [checked, setChecked] = useState<'RECEIVED' | 'REJECTED'>();
   const [isRejecting, setIsRejecting] = useState(false);
+
+  useReturnFocus(isRejecting, container);
 
   const change = (lineId: number, values: Partial<IFinding>): void => {
     setFindings((current) => ({
@@ -60,7 +65,10 @@ const Intake = ({ value, onChanged }: IGoodsProps) => {
       const { condition = '', refundVnd = null } = findings[lineId] ?? {};
       return condition && refundVnd !== null ? [{ lineId, condition, refundAmountVnd: refundVnd }] : [];
     });
-    if (complete.length < lines.length) return;
+    if (complete.length < lines.length) {
+      focusFirstError(container);
+      return;
+    }
     await write(async () => {
       await reviewReturn(id, { decision: 'RECEIVED', findings: complete, note: note.trim() || null });
       await onChanged();
@@ -70,7 +78,11 @@ const Intake = ({ value, onChanged }: IGoodsProps) => {
 
   const askToReject = (): void => {
     setChecked('REJECTED');
-    if (note.trim()) setIsRejecting(true);
+    if (!note.trim()) {
+      focusFirstError(container);
+      return;
+    }
+    setIsRejecting(true);
   };
   const reject = async (): Promise<void> => {
     await write(async () => {
@@ -82,7 +94,7 @@ const Intake = ({ value, onChanged }: IGoodsProps) => {
   };
 
   return (
-    <div className="space-y-5 text-sm">
+    <div ref={container} className="space-y-5 text-sm">
       {lines.map((line) => {
         const { condition, refundVnd } = findings[line.id] ?? { condition: '', refundVnd: null };
         const maxVnd = maxOf(line.id);
@@ -156,21 +168,29 @@ const Intake = ({ value, onChanged }: IGoodsProps) => {
 export const GoodsSection = ({ value, canManage, onChanged }: IGoodsProps & { readonly canManage: boolean }) => {
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
+  const section = useRef<HTMLElement>(null);
   const [restocking, setRestocking] = useState<ReturnLine>();
+
+  useReturnFocus(restocking !== undefined, section);
+
+  const handleChanged = async (): Promise<void> => {
+    await onChanged();
+    focusWhenLost(section);
+  };
 
   const restock = async (line: ReturnLine): Promise<void> => {
     await write(async () => {
       await restockLine(value.id, line.id);
-      await onChanged();
+      await handleChanged();
       notify({ tone: 'success', title: `Đã nhập lại ${line.quantity} ${line.productName} vào kho.` });
     });
     setRestocking(undefined);
   };
 
   return (
-    <FormPageSection title="Hàng khách gửi lại">
+    <FormPageSection ref={section} title="Hàng khách gửi lại">
       {canManage && value.status === 'REQUESTED' ? (
-        <Intake value={value} onChanged={onChanged} />
+        <Intake value={value} onChanged={handleChanged} />
       ) : (
         <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
           {value.lines.map((line) => (

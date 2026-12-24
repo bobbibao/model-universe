@@ -1,7 +1,8 @@
 import { Button, FormPageSection, useToast } from '@mu/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Alert } from '../../components/alert';
+import { focusWhenLost } from '../../components/focus-management';
 import { useWrite } from '../../lib/use-write';
 import { orderPath } from '../orders/order';
 import { loadDelivery, parcelsToBook } from './delivery';
@@ -26,6 +27,7 @@ interface IOrdersToBookProps {
 export const OrdersToBook = ({ orders, onChanged }: IOrdersToBookProps) => {
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem } = useWrite();
+  const section = useRef<HTMLElement>(null);
   const [bookingId, setBookingId] = useState<number>();
   if (orders.length === 0) return null;
 
@@ -39,11 +41,13 @@ export const OrdersToBook = ({ orders, onChanged }: IOrdersToBookProps) => {
         });
     });
     await onChanged();
+    focusWhenLost(section);
     if (isDone) notify({ tone: 'success', title: `Đã tạo vận đơn cho ${orderCode}.` });
   };
 
   return (
     <FormPageSection
+      ref={section}
       title={`${orders.length} đơn đã trả trước nhưng chưa đủ vận đơn`}
       description="Hệ thống tự thử lại với đơn đã xác nhận mà chưa gửi kiện nào. Bạn cũng có thể tạo ngay tại đây."
     >
@@ -53,7 +57,7 @@ export const OrdersToBook = ({ orders, onChanged }: IOrdersToBookProps) => {
           const { orderId, orderCode, isPlanned, isOnItsWay, missingParcels, recipientName, address } = order;
           return (
             <li key={orderId} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-              <div className="min-w-48 grow basis-0">
+              <div className="min-w-0 grow basis-48">
                 <Link to={orderPath(orderId)} className="font-medium underline">
                   {orderCode}
                 </Link>{' '}

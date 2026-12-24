@@ -1,8 +1,10 @@
 import { Button, formatDate, formatVnd, Modal, Money, type StatusKey, StatusBadge, useToast } from '@mu/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Alert } from '../../components/alert';
 import { MoneyField, TextAreaField } from '../../components/fields';
+import { focusFirstError } from '../../components/focus-first-error';
+import { focusWhenLost } from '../../components/focus-management';
 import { useWrite } from '../../lib/use-write';
 import { COST_KEYS, COST_LABELS, type CostKey, type CostRecord, type ProductPrices } from './price';
 import { approveCosts, approveSellingPrice, proposeCosts, withdrawCosts } from './price-writes';
@@ -24,6 +26,7 @@ interface IProposalFormProps {
 const ProposalForm = ({ product, onSaved }: IProposalFormProps) => {
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem } = useWrite();
+  const form = useRef<HTMLFormElement>(null);
   const [costs, setCosts] = useState<Costs>(() => ({
     ...{ buyInVnd: product.importPriceVnd || null, repairVnd: 0, packagingVnd: 0, handlingVnd: 0 },
     ...{ shippingSubsidyVnd: 0, fixedFeeVnd: 0, expectedReturnVnd: 0 },
@@ -34,7 +37,10 @@ const ProposalForm = ({ product, onSaved }: IProposalFormProps) => {
   const propose = async (): Promise<void> => {
     setIsChecked(true);
     const { buyInVnd, ...extras } = costs;
-    if (!buyInVnd || !reason.trim()) return;
+    if (!buyInVnd || !reason.trim()) {
+      focusFirstError(form);
+      return;
+    }
     const known = Object.fromEntries(Object.entries(extras).map(([key, amountVnd]) => [key, amountVnd ?? 0]));
     const body = { ...known, buyInVnd, reason: reason.trim() };
     await write(async () => {
@@ -48,6 +54,7 @@ const ProposalForm = ({ product, onSaved }: IProposalFormProps) => {
 
   return (
     <form
+      ref={form}
       noValidate
       className="space-y-4"
       onSubmit={(event) => {
@@ -145,12 +152,14 @@ interface IPriceRecordsModalProps {
 export const PriceRecordsModal = ({ product, userId, onClose, onSaved }: IPriceRecordsModalProps) => {
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
+  const body = useRef<HTMLDivElement>(null);
   const { sellingPriceVnd, sellingPriceApprovedAt, listPriceVnd, buybackPriceVnd, importPriceVnd, costs } = product;
 
   const act = async (action: () => Promise<void>, title: string): Promise<void> => {
     await write(async () => {
       await action();
       await onSaved();
+      focusWhenLost(body);
       notify({ tone: 'success', title });
     });
   };
@@ -164,7 +173,7 @@ export const PriceRecordsModal = ({ product, userId, onClose, onSaved }: IPriceR
   ];
   return (
     <Modal isOpen size="lg" onOpenChange={onClose} title={product.name} description={product.sku}>
-      <div className="space-y-6 text-sm">
+      <div ref={body} className="space-y-6 text-sm">
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {facts.map(({ label, amountVnd }) => (
             <div key={label}>

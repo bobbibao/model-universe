@@ -1,7 +1,9 @@
 import { Button, FormPageSection, formatVnd, Icon, IconButton, Money, useToast } from '@mu/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert } from '../../components/alert';
 import { MoneyField, SelectField, TextAreaField, TextField } from '../../components/fields';
+import { focusFirstError } from '../../components/focus-first-error';
+import { focusHeading, focusWhenLost } from '../../components/focus-management';
 import { useWrite } from '../../lib/use-write';
 import type { ProductRow } from '../products/product';
 import type { Supplier } from '../products/product-fields';
@@ -28,11 +30,14 @@ interface IStockImportFormProps {
 export const StockImportForm = ({ suppliers, onReceived }: IStockImportFormProps) => {
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem, clearProblem } = useWrite();
+  const section = useRef<HTMLElement>(null);
+  const form = useRef<HTMLFormElement>(null);
   const [lines, setLines] = useState<readonly ILine[]>([]);
   const [supplierId, setSupplierId] = useState('');
   const [note, setNote] = useState('');
   const [isChecked, setIsChecked] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string>();
 
   const change = (id: number, next: Partial<ILine>): void => {
     setLines((current) => current.map((line) => (line.product.id === id ? { ...line, ...next } : line)));
@@ -42,7 +47,14 @@ export const StockImportForm = ({ suppliers, onReceived }: IStockImportFormProps
     setIsChecked(true);
     clearProblem();
     const hasRightLines = lines.every((line) => isQuantity(line.quantity) && line.importPriceVnd !== null);
-    setIsReviewing(lines.length > 0 && hasRightLines && supplierId !== '');
+    const isValid = lines.length > 0 && hasRightLines && supplierId !== '';
+    if (!isValid) {
+      focusFirstError(form);
+      return;
+    }
+    setIsReviewing(true);
+    setStatusMessage(`Đang xem lại phiếu nhập gồm ${lines.length} sản phẩm.`);
+    focusHeading(section);
   };
 
   const receive = async (): Promise<void> => {
@@ -62,17 +74,26 @@ export const StockImportForm = ({ suppliers, onReceived }: IStockImportFormProps
       setNote('');
       setIsChecked(false);
       setIsReviewing(false);
-      notify({ tone: 'success', title: `Đã lưu phiếu nhập #${id}, tổng giá trị ${formatVnd(totalCostVnd)}.` });
+      const message = `Đã lưu phiếu nhập #${id}, tổng giá trị ${formatVnd(totalCostVnd)}.`;
+      setStatusMessage(message);
+      notify({ tone: 'success', title: message });
       await onReceived();
+      focusHeading(section);
     });
   };
 
   if (isReviewing) {
     return (
       <FormPageSection
+        ref={section}
         title="Xác nhận phiếu nhập"
         description="Tồn kho được cộng ngay khi lưu. Tổng giá trị hiện sau khi máy chủ tính."
       >
+        {statusMessage ? (
+          <p role="status" className="sr-only">
+            {statusMessage}
+          </p>
+        ) : null}
         <div className="flex flex-col gap-5">
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
             <div>
@@ -82,14 +103,14 @@ export const StockImportForm = ({ suppliers, onReceived }: IStockImportFormProps
             {note.trim() ? (
               <div>
                 <dt className="text-xs text-muted dark:text-bodydark">Ghi chú</dt>
-                <dd>{note}</dd>
+                <dd className="wrap-anywhere">{note}</dd>
               </div>
             ) : null}
           </dl>
           <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
             {lines.map(({ product, quantity, importPriceVnd }) => (
               <li key={product.id} className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-3">
-                <span>
+                <span className="min-w-0 wrap-anywhere">
                   {product.name} <span className="text-muted dark:text-bodydark">· {product.sku}</span>
                 </span>
                 <span className="tabular-nums">
@@ -105,6 +126,7 @@ export const StockImportForm = ({ suppliers, onReceived }: IStockImportFormProps
               disabled={isBusy}
               onClick={() => {
                 setIsReviewing(false);
+                focusHeading(section);
               }}
             >
               Quay lại sửa
@@ -119,8 +141,18 @@ export const StockImportForm = ({ suppliers, onReceived }: IStockImportFormProps
   }
 
   return (
-    <FormPageSection title="Phiếu nhập mới" description="Chọn sản phẩm, số lượng và giá nhập của từng sản phẩm.">
+    <FormPageSection
+      ref={section}
+      title="Phiếu nhập mới"
+      description="Chọn sản phẩm, số lượng và giá nhập của từng sản phẩm."
+    >
+      {statusMessage ? (
+        <p role="status" className="sr-only">
+          {statusMessage}
+        </p>
+      ) : null}
       <form
+        ref={form}
         noValidate
         className="flex flex-col gap-5"
         onSubmit={(event) => {
@@ -133,43 +165,46 @@ export const StockImportForm = ({ suppliers, onReceived }: IStockImportFormProps
             {lines.map(({ product, quantity, importPriceVnd }) => (
               <li
                 key={product.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 rounded-control border border-ivory-line p-4 sm:grid-cols-[minmax(0,1fr)_8rem_12rem_auto] sm:items-start dark:border-strokedark"
+                className="grid grid-cols-1 gap-4 rounded-control border border-ivory-line p-4 sm:grid-cols-[minmax(0,1fr)_8rem_12rem_auto] sm:items-start dark:border-strokedark"
               >
-                <div className="text-sm sm:pt-8">
-                  <p className="font-medium">{product.name}</p>
-                  <p className="text-xs text-muted dark:text-bodydark">
-                    {product.sku} · Tồn {product.stock}
-                  </p>
-                </div>
-                <IconButton
-                  aria-label={`Bỏ ${product.name}`}
-                  className="sm:order-last sm:mt-7"
-                  onClick={() => {
-                    setLines((current) => current.filter((line) => line.product.id !== product.id));
-                  }}
-                >
-                  <Icon name="trash" size={18} />
-                </IconButton>
-                <TextField
-                  label="Số lượng"
-                  type="number"
-                  min={1}
-                  value={quantity}
-                  error={isChecked && !isQuantity(quantity) ? 'Nhập số từ 1.' : undefined}
-                  className="max-sm:col-span-2"
-                  onValueChange={(next) => {
-                    change(product.id, { quantity: next });
-                  }}
-                />
-                <MoneyField
-                  label="Giá nhập"
-                  className="max-sm:col-span-2"
-                  valueVnd={importPriceVnd}
-                  error={isChecked && importPriceVnd === null ? 'Nhập giá nhập.' : undefined}
-                  onValueVndChange={(next) => {
-                    change(product.id, { importPriceVnd: next });
-                  }}
-                />
+                <fieldset className="contents">
+                  <legend className="sr-only">{product.name}</legend>
+                  <div className="min-w-0 text-sm sm:pt-8">
+                    <p className="font-medium wrap-anywhere">{product.name}</p>
+                    <p className="text-xs text-muted dark:text-bodydark">
+                      {product.sku} · Tồn {product.stock}
+                    </p>
+                  </div>
+                  <TextField
+                    label="Số lượng"
+                    type="number"
+                    min={1}
+                    value={quantity}
+                    error={isChecked && !isQuantity(quantity) ? 'Nhập số từ 1.' : undefined}
+                    onValueChange={(next) => {
+                      change(product.id, { quantity: next });
+                    }}
+                  />
+                  <MoneyField
+                    label="Giá nhập"
+                    valueVnd={importPriceVnd}
+                    error={isChecked && importPriceVnd === null ? 'Nhập giá nhập.' : undefined}
+                    onValueVndChange={(next) => {
+                      change(product.id, { importPriceVnd: next });
+                    }}
+                  />
+                  <IconButton
+                    aria-label={`Bỏ ${product.name}`}
+                    className="justify-self-end sm:mt-7"
+                    onClick={() => {
+                      setLines((current) => current.filter((line) => line.product.id !== product.id));
+                      setStatusMessage(`Đã bỏ ${product.name} khỏi phiếu nhập.`);
+                      focusWhenLost(section);
+                    }}
+                  >
+                    <Icon name="trash" size={18} />
+                  </IconButton>
+                </fieldset>
               </li>
             ))}
           </ul>
@@ -177,10 +212,12 @@ export const StockImportForm = ({ suppliers, onReceived }: IStockImportFormProps
         {lines.length < MAX_LINES ? (
           <ProductPicker
             label="Thêm sản phẩm"
+            error={isChecked && lines.length === 0 ? 'Hãy thêm ít nhất một sản phẩm.' : undefined}
             takenIds={lines.map(({ product }) => product.id)}
             onPick={(product) => {
               const importPriceVnd = product.importPriceVnd || null;
               setLines((current) => [...current, { product, quantity: '1', importPriceVnd }]);
+              setStatusMessage(`Đã thêm ${product.name} vào phiếu nhập.`);
             }}
           />
         ) : null}
@@ -196,7 +233,6 @@ export const StockImportForm = ({ suppliers, onReceived }: IStockImportFormProps
           />
           <TextAreaField label="Ghi chú" rows={2} maxLength={MAX_NOTE_LENGTH} value={note} onValueChange={setNote} />
         </div>
-        {isChecked && lines.length === 0 ? <Alert>Hãy thêm ít nhất một sản phẩm.</Alert> : null}
         <Button type="submit" className="self-end">
           Kiểm tra lại phiếu
         </Button>

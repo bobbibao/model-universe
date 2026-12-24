@@ -1,5 +1,6 @@
 import { Button, formatDateTime, FormPageSection } from '@mu/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useReturnFocus } from '../../components/focus-management';
 import type { Product } from './product';
 import { ADJUSTMENT_REASON_LABELS, type StockAdjustment } from './stock-adjustment';
 import { StockAdjustmentModal } from './stock-adjustment-modal';
@@ -12,9 +13,13 @@ interface IStockSectionProps {
 }
 
 export const StockSection = ({ product, adjustments, canAdjust, onChanged }: IStockSectionProps) => {
+  const section = useRef<HTMLElement>(null);
   const [isOpen, setIsOpen] = useState(false);
+  useReturnFocus(isOpen, section);
+
   return (
     <FormPageSection
+      ref={section}
       title="Tồn kho"
       description="Phiếu nhập và đơn hàng tự cập nhật số này. Khi số thực tế khác, hãy điều chỉnh và ghi lý do."
       actions={
@@ -36,7 +41,9 @@ export const StockSection = ({ product, adjustments, canAdjust, onChanged }: ISt
       </p>
       {adjustments.length > 0 ? (
         <details className="mt-3 text-sm">
-          <summary className="cursor-pointer py-2 font-medium">Lịch sử điều chỉnh ({adjustments.length})</summary>
+          <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium">
+            Lịch sử điều chỉnh ({adjustments.length})
+          </summary>
           <ul className="mt-2 flex flex-col gap-2">
             {adjustments.map(({ id, createdAt, stockBefore, stockAfter, reason, note, adjustedByName }) => (
               <li key={id}>

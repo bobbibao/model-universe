@@ -1,7 +1,8 @@
 import { Button, formatDateTime, Money, StatusBadge, useToast } from '@mu/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert } from '../../components/alert';
 import { SelectField, TextField } from '../../components/fields';
+import { focusFirstError } from '../../components/focus-first-error';
 import { useWrite } from '../../lib/use-write';
 import { isAtShop, type NextStatus, type Waybill, WAYBILL_STATUSES } from './delivery';
 import { cancelWaybill, carrierLabelOf, correctWaybill } from './delivery-writes';
@@ -21,6 +22,7 @@ interface IWaybillProps {
 const Correction = ({ orderId, waybill, onChanged }: IWaybillProps) => {
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
+  const box = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<NextStatus | ''>('');
   const [reason, setReason] = useState('');
   const [isChecked, setIsChecked] = useState(false);
@@ -28,7 +30,10 @@ const Correction = ({ orderId, waybill, onChanged }: IWaybillProps) => {
 
   const save = async (): Promise<void> => {
     setIsChecked(true);
-    if (!status || (isReasonNeeded && !isReason(reason))) return;
+    if (!status || (isReasonNeeded && !isReason(reason))) {
+      focusFirstError(box);
+      return;
+    }
     await write(async () => {
       await correctWaybill(orderId, waybill.id, { status, reason: reason.trim() || null });
       await onChanged();
@@ -39,7 +44,7 @@ const Correction = ({ orderId, waybill, onChanged }: IWaybillProps) => {
   return (
     <details>
       <summary className="min-h-11 cursor-pointer py-3 font-medium">Sửa trạng thái vận đơn</summary>
-      <div className="space-y-4">
+      <div ref={box} className="space-y-4">
         <SelectField
           label="Trạng thái mới"
           isRequired
@@ -72,12 +77,16 @@ const Correction = ({ orderId, waybill, onChanged }: IWaybillProps) => {
 const Cancellation = ({ orderId, waybill, onChanged }: IWaybillProps) => {
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
+  const box = useRef<HTMLDivElement>(null);
   const [reason, setReason] = useState('');
   const [isChecked, setIsChecked] = useState(false);
 
   const cancel = async (): Promise<void> => {
     setIsChecked(true);
-    if (!isReason(reason)) return;
+    if (!isReason(reason)) {
+      focusFirstError(box);
+      return;
+    }
     await write(async () => {
       await cancelWaybill(orderId, waybill.id, reason.trim());
       await onChanged();
@@ -88,7 +97,7 @@ const Cancellation = ({ orderId, waybill, onChanged }: IWaybillProps) => {
   return (
     <details>
       <summary className="min-h-11 cursor-pointer py-3 font-medium text-danger">Hủy vận đơn</summary>
-      <div className="space-y-4">
+      <div ref={box} className="space-y-4">
         <TextField
           label="Lý do hủy vận đơn"
           hint="Đơn hàng vẫn giữ nguyên và có thể tạo vận đơn khác."

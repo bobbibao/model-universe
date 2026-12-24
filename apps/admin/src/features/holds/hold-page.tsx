@@ -126,7 +126,6 @@ export const Page = () => {
         </>
       }
       asideAriaLabel="Xử lý giữ hàng"
-      asideClassName="max-lg:order-first"
     >
       <Facts hold={hold} />
       <History events={hold.events} />
