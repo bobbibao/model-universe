@@ -6,7 +6,7 @@ import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work
 import { tradeInRequestedEvent } from '#events/trade-in.events.js';
 import { estimatePawn } from '../../../domain/pawn-interest.policy.js';
 import { Pawn } from '../../../domain/pawn.entity.js';
-import { CATALOG, type ICatalog } from '../../ports/catalog.interface.js';
+import { ConditionsFacade } from '../../../../../catalog/conditions/index.js';
 import { type IPawnRepository, PAWN_REPOSITORY } from '../../ports/pawn.repository.interface.js';
 import { ConditionCaseResolver } from '../../services/condition-case.resolver.js';
 import { UnitPhotosBinder } from '../../services/unit-photos.binder.js';
@@ -17,7 +17,7 @@ export class SubmitPawnHandler implements ICommandHandler<SubmitPawnCommand> {
   constructor(
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
     @Inject(PAWN_REPOSITORY) private readonly pawns: IPawnRepository,
-    @Inject(CATALOG) private readonly catalog: ICatalog,
+    private readonly conditions: ConditionsFacade,
     @Inject(EVENT_PUBLISHER) private readonly events: IEventPublisher,
     private readonly resolver: ConditionCaseResolver,
     private readonly photos: UnitPhotosBinder,
@@ -41,7 +41,7 @@ export class SubmitPawnHandler implements ICommandHandler<SubmitPawnCommand> {
       const pawn = Pawn.submit(id, { userId, requestKey, requestDigest, ...unit, webQuote }, new Date());
       await this.pawns.add(pawn, transaction);
       if (conditionCase)
-        await this.catalog.rememberConditions(conditionCase.conditionNodeIds, { type: 'pawn', id }, transaction);
+        await this.conditions.remember(conditionCase.conditionNodeIds, { type: 'pawn', id }, transaction);
 
       const { version } = pawn.props;
       const details = { version, asset, conditionCase, webQuote };

@@ -12,6 +12,22 @@ import { EditProductsInBulkHandler } from './application/commands/edit-products-
 import { UploadProductPicturesHandler } from './application/commands/upload-product-pictures/upload-product-pictures.handler.js';
 import { VerifyOwnershipHandler } from './application/commands/verify-ownership/verify-ownership.handler.js';
 import { GetProductHandler } from './application/queries/get-product/get-product.handler.js';
+import { ListProductsHandler } from './application/queries/list-products/list-products.handler.js';
+import { GetProductFiltersHandler } from './application/queries/get-product-filters/get-product-filters.handler.js';
+import { GetProductPageHandler } from './application/queries/get-product-page/get-product-page.handler.js';
+import { ListRelatedProductsHandler } from './application/queries/list-related-products/list-related-products.handler.js';
+import { ListModelCombinationsHandler } from './application/queries/list-model-combinations/list-model-combinations.handler.js';
+import { ListShelfHandler } from './application/queries/list-shelf/list-shelf.handler.js';
+import { ListShelfByModelHandler } from './application/queries/list-shelf-by-model/list-shelf-by-model.handler.js';
+import { GetShelfStatsHandler } from './application/queries/get-shelf-stats/get-shelf-stats.handler.js';
+import { PRODUCT_CATALOG } from './application/ports/product.catalog.interface.js';
+import { PRODUCT_SHELF } from './application/ports/product.shelf.interface.js';
+import { ProductCards } from './application/services/product-cards.js';
+import { SalePricesRegistry } from './application/services/sale-prices.registry.js';
+import { SequelizeProductCatalog } from './infrastructure/persistence/sequelize-product.catalog.js';
+import { SequelizeProductShelf } from './infrastructure/persistence/sequelize-product.shelf.js';
+import { ProductShelfController } from './presentation/admin/product-shelf.controller.js';
+import { ProductController } from './presentation/customer/product.controller.js';
 import { PRODUCT_READER } from './application/ports/product.reader.interface.js';
 import { PRODUCT_RECORDS } from './application/ports/product-records.interface.js';
 import { PRODUCT_REPOSITORY } from './application/ports/product.repository.interface.js';
@@ -33,6 +49,11 @@ import { SequelizeProductPricesRepository } from './infrastructure/persistence/s
 import { SequelizeReceivableProductRepository } from './infrastructure/persistence/sequelize-receivable-product.repository.js';
 import { SequelizeSaleItemRepository } from './infrastructure/persistence/sequelize-sale-item.repository.js';
 import { ProductsFacade } from './products.facade.js';
+import { TRADE_PRODUCT_READER } from './application/ports/trade-product.reader.interface.js';
+import { SequelizeTradeProductReader } from './infrastructure/persistence/sequelize-trade-product.reader.js';
+import { SequelizeSellerListings } from './infrastructure/persistence/sequelize-seller-listings.js';
+import { SellerListingsFacade } from './seller-listings.facade.js';
+import { TradeProductsFacade } from './trade-products.facade.js';
 
 @Module({
   imports: [
@@ -42,14 +63,19 @@ import { ProductsFacade } from './products.facade.js';
     MediaModule,
     SequelizeModule.forFeature([ProductImageModel, ProductModel, ProductSourceModel]),
   ],
-  controllers: [AdminProductController],
+  // The shelf comes first: `/stats` is no product id.
+  controllers: [ProductShelfController, AdminProductController, ProductController],
   providers: [
+    { provide: PRODUCT_CATALOG, useClass: SequelizeProductCatalog },
+    { provide: PRODUCT_SHELF, useClass: SequelizeProductShelf },
     { provide: PRODUCT_REPOSITORY, useClass: SequelizeProductRepository },
     { provide: PRODUCT_READER, useClass: SequelizeProductReader },
     { provide: PRODUCT_RECORDS, useClass: SequelizeProductRecords },
     { provide: SALE_ITEM_REPOSITORY, useClass: SequelizeSaleItemRepository },
     { provide: RECEIVABLE_PRODUCT_REPOSITORY, useClass: SequelizeReceivableProductRepository },
     { provide: PRODUCT_PRICES_REPOSITORY, useClass: SequelizeProductPricesRepository },
+    { provide: TRADE_PRODUCT_READER, useClass: SequelizeTradeProductReader },
+    { provide: SellerListingsFacade, useClass: SequelizeSellerListings },
     SequelizeProductCounter,
     SequelizeProductConditions,
     ProductAdder,
@@ -62,8 +88,19 @@ import { ProductsFacade } from './products.facade.js';
     UploadProductPicturesHandler,
     VerifyOwnershipHandler,
     GetProductHandler,
+    ProductCards,
+    SalePricesRegistry,
+    ListProductsHandler,
+    GetProductFiltersHandler,
+    GetProductPageHandler,
+    ListRelatedProductsHandler,
+    ListModelCombinationsHandler,
+    ListShelfHandler,
+    ListShelfByModelHandler,
+    GetShelfStatsHandler,
     ProductsFacade,
+    TradeProductsFacade,
   ],
-  exports: [ProductsFacade],
+  exports: [ProductsFacade, SellerListingsFacade, TradeProductsFacade],
 })
 export class ProductsModule {}

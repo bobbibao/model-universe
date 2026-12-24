@@ -1,8 +1,19 @@
-import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
+import {
+  type ArgumentsHost,
+  Catch,
+  type ExceptionFilter,
+  HttpException,
+  HttpStatus,
+  Inject,
+  Logger,
+  Optional,
+} from '@nestjs/common';
 import type { Response } from 'express';
 import { z } from 'zod';
+import { type IIncidentLog, INCIDENT_LOG } from '#common/application/incident-log.interface.js';
 import { DomainError, type ErrorCode } from '#common/domain/domain.error.js';
 import { RateLimitedError } from '#common/domain/rate-limited.error.js';
+import type { IActorRequest } from '../auth/actor-request.interface.js';
 import { type ApiError, apiErrorSchema } from './api-error.schema.js';
 
 const DOMAIN_STATUS: Record<ErrorCode, HttpStatus> = {
@@ -36,15 +47,39 @@ const clientErrorSchema = z.object({
 export class ApiExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(ApiExceptionFilter.name);
 
+  constructor(@Optional() @Inject(INCIDENT_LOG) private readonly incidents?: IIncidentLog) {}
+
   catch(exception: unknown, host: ArgumentsHost): void {
-    const response = host.switchToHttp().getResponse<Response>();
+    const http = host.switchToHttp();
+    const response = http.getResponse<Response>();
     const { status, body } = this.describe(exception);
+    const reference = this.report(exception, { status, body }, http.getRequest<IActorRequest>());
     if (response.headersSent) {
       response.destroy();
       return;
     }
     if (exception instanceof RateLimitedError) response.setHeader('Retry-After', exception.retryAfterSeconds);
-    response.status(status).json(body);
+    response.status(status).json({ ...body, ...(reference !== undefined && { reference }) });
+  }
+
+  /** Tells the shop about a failure of ours or of a service we need; a refusal of the framework is neither. */
+  private report(
+    exception: unknown,
+    { status, body }: { readonly status: number; readonly body: ApiError },
+    { method, originalUrl, actor }: IActorRequest,
+  ): string | undefined {
+    const isFailure = status >= 500 && !(exception instanceof HttpException && this.isExpected(status));
+    if (!isFailure) return undefined;
+    return this.incidents?.report({
+      source: 'api',
+      where: `${method} ${originalUrl.replace(/\?.*$/, '')}`,
+      message: exception instanceof Error ? exception.message : String(exception),
+      code: body.reason ?? body.code,
+      status,
+      userId: actor?.userId,
+      role: actor?.role,
+      detail: exception instanceof Error ? exception.stack : undefined,
+    });
   }
 
   private describe(exception: unknown): { readonly status: number; readonly body: ApiError } {

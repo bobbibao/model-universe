@@ -25,9 +25,10 @@ import { TakeBuybackStepHandler } from './application/commands/take-buyback-step
 import { TakeIntoStockHandler } from './application/commands/take-into-stock/take-into-stock.handler.js';
 import { TakePawnStepHandler } from './application/commands/take-pawn-step/take-pawn-step.handler.js';
 import { BUYBACK_REPOSITORY } from './application/ports/buyback.repository.interface.js';
-import { CATALOG } from './application/ports/catalog.interface.js';
+import { ConditionsModule } from '../../catalog/conditions/index.js';
 import { InventoryModule } from '../../catalog/inventory/index.js';
 import { MediaModule } from '../../catalog/media/index.js';
+import { ProductsModule } from '../../catalog/products/index.js';
 import { EVIDENCE_STORE } from './application/ports/evidence.store.interface.js';
 import { LISTING_REVIEW_REPOSITORY } from './application/ports/listing-review.repository.interface.js';
 import { PAWN_REPOSITORY } from './application/ports/pawn.repository.interface.js';
@@ -60,7 +61,6 @@ import { MediaEvidenceStore } from './infrastructure/media/media-evidence.store.
 import { SequelizeListingReviewRepository } from './infrastructure/persistence/sequelize-listing-review.repository.js';
 import { SequelizePawnRepository } from './infrastructure/persistence/sequelize-pawn.repository.js';
 import { SequelizeShopRecords } from './infrastructure/persistence/sequelize-shop.records.js';
-import { SequelizeCatalog } from './infrastructure/persistence/sequelize.catalog.js';
 import { AdminBuybackController } from './presentation/admin/admin-buyback.controller.js';
 import { AdminPawnDisposalController } from './presentation/admin/admin-pawn-disposal.controller.js';
 import { AdminPawnController } from './presentation/admin/admin-pawn.controller.js';
@@ -71,11 +71,13 @@ import { TradeInFacade } from './trade-in.facade.js';
 
 @Module({
   imports: [
+    ConditionsModule,
     CqrsModule,
     InventoryModule,
     MediaModule,
     OrdersModule,
     PaymentsModule,
+    ProductsModule,
     RefundsModule,
     SequelizeModule.forFeature([
       BuybackEventModel,
@@ -100,7 +102,6 @@ import { TradeInFacade } from './trade-in.facade.js';
     { provide: BUYBACK_REPOSITORY, useClass: SequelizeBuybackRepository },
     { provide: PAWN_REPOSITORY, useClass: SequelizePawnRepository },
     { provide: LISTING_REVIEW_REPOSITORY, useClass: SequelizeListingReviewRepository },
-    { provide: CATALOG, useClass: SequelizeCatalog },
     { provide: EVIDENCE_STORE, useClass: MediaEvidenceStore },
     { provide: SHOP_RECORDS, useClass: SequelizeShopRecords },
     {

@@ -8,7 +8,7 @@ import { omit } from '#common/domain/omit.js';
 import { tradeInEvidenceAddedEvent } from '#events/trade-in.events.js';
 import { parsePawnPolicy } from '../../../domain/pawn-interest.policy.js';
 import type { IGovernanceRecord, Pawn } from '../../../domain/pawn.entity.js';
-import { CATALOG, type ICatalog } from '../../ports/catalog.interface.js';
+import { TradeProductsFacade } from '../../../../../catalog/products/index.js';
 import { EVIDENCE_STORE, type IEvidenceStore } from '../../ports/evidence.store.interface.js';
 import { type IPawnRepository, PAWN_REPOSITORY } from '../../ports/pawn.repository.interface.js';
 import { type IShopRecords, SHOP_RECORDS } from '../../ports/shop-records.interface.js';
@@ -31,7 +31,7 @@ export class TakePawnStepHandler implements ICommandHandler<TakePawnStepCommand>
     @Inject(PAWN_REPOSITORY) private readonly pawns: IPawnRepository,
     @Inject(EVIDENCE_STORE) private readonly evidence: IEvidenceStore,
     @Inject(SHOP_RECORDS) private readonly records: IShopRecords,
-    @Inject(CATALOG) private readonly catalog: ICatalog,
+    private readonly products: TradeProductsFacade,
     @Inject(EVENT_PUBLISHER) private readonly events: IEventPublisher,
     private readonly changer: PawnChanger,
   ) {}
@@ -124,7 +124,7 @@ export class TakePawnStepHandler implements ICommandHandler<TakePawnStepCommand>
   private async dispute(pawn: Pawn, reason: string, { actorUserId, now, transaction }: IStepContext): Promise<Details> {
     const details = pawn.raiseDispute({ by: actorUserId, at: now.toISOString(), reason });
     const { productId } = pawn.props;
-    if (productId !== null) await this.catalog.quarantine(productId, transaction);
+    if (productId !== null) await this.products.quarantine(productId, transaction);
     return details;
   }
 

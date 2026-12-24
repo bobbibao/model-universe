@@ -19,24 +19,30 @@ export interface IModelFamily {
   readonly brandName: string;
   readonly modelCode: string | null;
   readonly scale: string | null;
-}
-
-export interface INewModelFamily extends Omit<IModelFamily, 'id'> {
   /** What all its products have in common, for the ones added later. */
   readonly identity: object;
 }
 
-const toFamily = ({ id, partnerId, name, brandName, modelCode, scale }: ModelFamilyModel): IModelFamily => ({
+export type INewModelFamily = Omit<IModelFamily, 'id'>;
+
+const toFamily = ({ id, partnerId, name, brandName, modelCode, scale, identity }: ModelFamilyModel): IModelFamily => ({
   id: id as number,
   partnerId,
   name,
   brandName,
   modelCode,
   scale,
+  identity,
 });
 
 /** The key of today's catalog: upper case and extra spaces do not make another model. */
-const identityKey = ({ partnerId, brandName, modelCode, name, scale }: Omit<IModelFamily, 'id'>): string => {
+const identityKey = ({
+  partnerId,
+  brandName,
+  modelCode,
+  name,
+  scale,
+}: Omit<IModelFamily, 'id' | 'identity'>): string => {
   const normalized = [brandName, modelCode, name, scale].map((text) =>
     (text ?? '').trim().toLocaleLowerCase().replaceAll(/\s+/g, ' '),
   );
