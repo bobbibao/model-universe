@@ -49,6 +49,11 @@ import { SequelizeProductPricesRepository } from './infrastructure/persistence/s
 import { SequelizeReceivableProductRepository } from './infrastructure/persistence/sequelize-receivable-product.repository.js';
 import { SequelizeSaleItemRepository } from './infrastructure/persistence/sequelize-sale-item.repository.js';
 import { ProductsFacade } from './products.facade.js';
+import { TRADE_PRODUCT_READER } from './application/ports/trade-product.reader.interface.js';
+import { SequelizeTradeProductReader } from './infrastructure/persistence/sequelize-trade-product.reader.js';
+import { SequelizeSellerListings } from './infrastructure/persistence/sequelize-seller-listings.js';
+import { SellerListingsFacade } from './seller-listings.facade.js';
+import { TradeProductsFacade } from './trade-products.facade.js';
 
 @Module({
   imports: [
@@ -69,6 +74,8 @@ import { ProductsFacade } from './products.facade.js';
     { provide: SALE_ITEM_REPOSITORY, useClass: SequelizeSaleItemRepository },
     { provide: RECEIVABLE_PRODUCT_REPOSITORY, useClass: SequelizeReceivableProductRepository },
     { provide: PRODUCT_PRICES_REPOSITORY, useClass: SequelizeProductPricesRepository },
+    { provide: TRADE_PRODUCT_READER, useClass: SequelizeTradeProductReader },
+    { provide: SellerListingsFacade, useClass: SequelizeSellerListings },
     SequelizeProductCounter,
     SequelizeProductConditions,
     ProductAdder,
@@ -92,7 +99,8 @@ import { ProductsFacade } from './products.facade.js';
     ListShelfByModelHandler,
     GetShelfStatsHandler,
     ProductsFacade,
+    TradeProductsFacade,
   ],
-  exports: [ProductsFacade],
+  exports: [ProductsFacade, SellerListingsFacade, TradeProductsFacade],
 })
 export class ProductsModule {}
