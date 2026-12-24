@@ -1,7 +1,7 @@
 """What a finished customer turn teaches. The shop's worker runs it after the reply, as `system`, and stores the result.
 
-It has no tools and no store: `{request: {messages, known, memory}}` in, `{facts, costVnd}` out: the customer's full list,
-and what the model cost.
+It has no tools and no store: `{request: {messages, known, memory}}` in, `{facts, costVnd}` out. The facts are the
+customer's full list; the cost is that of the model.
 """
 
 from __future__ import annotations
