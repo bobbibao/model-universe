@@ -275,6 +275,12 @@ describe('money staff saw at the bank', () => {
     expect(await events('reservations.PaymentUnallocated.v1')).toMatchObject([
       { reservationId: id, amountVnd: 900_000 },
     ]);
+    // The customer learns neither who looked at the bank account nor what they wrote down there.
+    const { payments, events: history } = await own(id);
+    const entry = ['action', 'createdAt', 'id', 'reason'];
+    const payment = ['amountVnd', 'createdAt', 'externalReference', 'id', 'kind', 'reason'];
+    expect(new Set(payments.map((one) => Object.keys(one).sort().join()))).toEqual(new Set([payment.join()]));
+    expect(new Set(history.map((one) => Object.keys(one).sort().join()))).toEqual(new Set([entry.join()]));
     // Nothing counts until staff settled it.
     expect(await transfer(id, 1)).toMatchObject({ paidVnd: 200_000 });
     await askForDelivery(id, 'delivery', 409);
