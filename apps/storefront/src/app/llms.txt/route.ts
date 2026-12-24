@@ -1,5 +1,7 @@
 import { getPublicCategories, isIndexableCategory } from '@/features/catalog/data';
+import { shopTerms } from '@/features/catalog/shop-terms';
 import { GUIDES } from '@/features/guides/data';
+import { LOCALES } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 import { CONTACT } from '@/lib/contact';
 import { getStorefrontEnv } from '@/lib/env';
@@ -36,6 +38,9 @@ export async function GET(): Promise<Response> {
     '',
     '## Dịch vụ / Services',
     ...SHOP_SERVICES.map((service) => `- [${tVi(service.key)}](${base}/vi${service.path}): ${tEn(service.key)}`),
+    '',
+    '## Mua hàng / Buying',
+    ...LOCALES.map((locale) => `- ${shopTerms(locale).join(' ')}`),
     '',
     '## Trang chính / Key pages',
     `- [Cửa hàng – tất cả mô hình](${base}/vi/cua-hang)`,

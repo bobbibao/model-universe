@@ -2,9 +2,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET as getLlmsTxt } from '@/app/llms.txt/route';
 import manifest from '@/app/manifest';
 import robots from '@/app/robots';
-import sitemap from '@/app/sitemap';
+import { GET as getSitemapIndex } from '@/app/sitemap.xml/route';
+import { GET as getSitemapFile } from '@/app/sitemaps/[file]/route';
 import { GUIDES } from '@/features/guides/data';
+import { SITEMAP_KINDS, type SitemapKind } from '@/seo/sitemap';
 import { stubShopApi, stubShopApiFailure } from './fake-shop-api';
+
+const getSitemap = (file: string): Promise<Response> =>
+  getSitemapFile(new Request(`https://modeluniverse.vn/sitemaps/${file}`), { params: Promise.resolve({ file }) });
+const sitemapOf = async (kind: SitemapKind) => {
+  const xml = await (await getSitemap(`${kind}.xml`)).text();
+  return { xml, pages: [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, page]) => page ?? '') };
+};
 
 describe('sitemap, robots, manifest, and llms.txt', () => {
   beforeEach(() => {
@@ -17,46 +26,59 @@ describe('sitemap, robots, manifest, and llms.txt', () => {
     vi.unstubAllGlobals();
   });
 
-  it('lists every public page, guide, category, and canonical product with vi/en alternates', async () => {
-    const entries = await sitemap();
-    const urls = entries.map((entry) => entry.url);
+  it('names a sitemap for each kind of page, with its newest change', async () => {
+    const answer = await getSitemapIndex();
+    expect(answer.headers.get('content-type')).toContain('application/xml');
+    const xml = await answer.text();
+    expect(xml).toContain('<sitemapindex');
+    for (const kind of SITEMAP_KINDS) expect(xml).toContain(`<loc>https://modeluniverse.vn/sitemaps/${kind}.xml</loc>`);
+    expect(xml).toContain('/sitemaps/products.xml</loc><lastmod>2026-12-20T02:00:00.000Z</lastmod>');
+    expect(xml).toContain('/sitemaps/guides.xml</loc><lastmod>2026-11-14</lastmod>');
+  });
 
-    expect(urls).toContain('https://modeluniverse.vn/vi');
-    expect(urls).toContain('https://modeluniverse.vn/vi/cua-hang');
-    expect(urls).toContain('https://modeluniverse.vn/vi/services');
-    expect(urls).toContain('https://modeluniverse.vn/vi/services/sell');
-    expect(urls).toContain('https://modeluniverse.vn/vi/services/trade');
-    expect(urls).toContain('https://modeluniverse.vn/vi/services/pawn');
-    expect(urls).toContain('https://modeluniverse.vn/vi/services/loyalty');
-    expect(urls).toContain('https://modeluniverse.vn/vi/services/partner');
-    expect(urls).toContain('https://modeluniverse.vn/vi/uu-dai');
-    expect(urls).toContain('https://modeluniverse.vn/vi/contact');
-    expect(urls).toContain('https://modeluniverse.vn/vi/about');
-    expect(urls).toContain('https://modeluniverse.vn/vi/huong-dan');
-    expect(urls).not.toContain('https://modeluniverse.vn/vi/assistant');
+  it('lists the public pages, in both languages', async () => {
+    const { pages, xml } = await sitemapOf('pages');
+    const paths = ['', '/cua-hang', '/huong-dan', '/services', '/services/sell', '/services/trade', '/services/pawn'];
+    for (const path of [...paths, '/services/loyalty', '/services/partner', '/uu-dai', '/contact', '/about'])
+      for (const locale of ['vi', 'en']) expect(pages).toContain(`https://modeluniverse.vn/${locale}${path}`);
+    expect(pages).not.toContain('https://modeluniverse.vn/vi/assistant');
+    expect(xml).toContain(
+      '<xhtml:link rel="alternate" hreflang="x-default" href="https://modeluniverse.vn/vi/contact"/>',
+    );
+    // Nobody knows when this page changed, so it says nothing of it.
+    expect(xml).toContain('<loc>https://modeluniverse.vn/vi/contact</loc><xhtml:link');
+  });
 
-    for (const guide of GUIDES) {
-      expect(urls).toContain(`https://modeluniverse.vn/vi/huong-dan/${guide.slug}`);
-    }
-    expect(urls.filter((url) => url.includes('/cua-hang/'))).toEqual([
+  it('lists the guides and the categories with their dates', async () => {
+    const guides = await sitemapOf('guides');
+    for (const { slug, updated } of GUIDES)
+      expect(guides.xml).toContain(
+        `<loc>https://modeluniverse.vn/vi/huong-dan/${slug}</loc><lastmod>${updated}</lastmod>`,
+      );
+    const categories = await sitemapOf('categories');
+    expect(categories.pages).toEqual([
       'https://modeluniverse.vn/vi/cua-hang/mo-hinh-gunpla',
+      'https://modeluniverse.vn/en/cua-hang/mo-hinh-gunpla',
     ]);
-    // One address for a model in all its conditions.
-    expect(urls.filter((url) => url.includes('/san-pham/'))).toEqual([
+    expect(categories.xml).toContain('<lastmod>2026-12-20T02:00:00.000Z</lastmod>');
+  });
+
+  it('gives a model in all its conditions one address, the newest date and its pictures', async () => {
+    const { pages, xml } = await sitemapOf('products');
+    expect(pages.filter((page) => page.includes('/vi/'))).toEqual([
       'https://modeluniverse.vn/vi/san-pham/mg-rx-78-2-new',
       'https://modeluniverse.vn/vi/san-pham/motor-nuclear-ao-bing',
     ]);
-    for (const entry of entries) {
-      expect(entry.alternates?.languages).toEqual({
-        vi: entry.url,
-        en: entry.url.replace('/vi', '/en'),
-      });
-    }
+    expect(xml).toContain('mg-rx-78-2-new</loc><lastmod>2026-12-20T02:00:00.000Z</lastmod>');
+    expect(xml).toContain('<image:loc>https://modeluniverse.vn/uploads/rx-78.webp</image:loc>');
   });
 
-  it('lists the rest of the site while the catalog cannot be read', async () => {
+  it('lists the other pages while the catalog cannot be read, and lets search engines ask for it again', async () => {
     stubShopApiFailure();
-    expect((await sitemap()).map(({ url }) => url)).toContain('https://modeluniverse.vn/vi/cua-hang');
+    expect((await sitemapOf('pages')).pages).toContain('https://modeluniverse.vn/vi/cua-hang');
+    expect((await getSitemapIndex()).status).toBe(200);
+    expect((await getSitemap('products.xml')).status).toBe(503);
+    expect((await getSitemap('orders.xml')).status).toBe(404);
   });
 
   it('publishes robots.txt with sitemap and private disallows', () => {
@@ -85,12 +107,14 @@ describe('sitemap, robots, manifest, and llms.txt', () => {
     expect(body).toContain('https://modeluniverse.vn/vi/services/sell');
     expect(body).toContain('https://modeluniverse.vn/vi/huong-dan/gunpla-la-gi-phan-biet-hg-rg-mg-pg');
     expect(body).toContain('https://modeluniverse.vn/vi/cua-hang/mo-hinh-gunpla');
+    expect(body).toContain('đổi trả trong 30 ngày');
+    expect(body).toContain('return within 30 days');
     expect(body).not.toContain('/assistant');
   });
 
   it('names the assistant once it answers customers', async () => {
     vi.stubEnv('SHOP_HAS_ASSISTANT', 'true');
-    expect((await sitemap()).map(({ url }) => url)).toContain('https://modeluniverse.vn/vi/assistant');
+    expect((await sitemapOf('pages')).pages).toContain('https://modeluniverse.vn/vi/assistant');
     expect(await (await getLlmsTxt()).text()).toContain('https://modeluniverse.vn/vi/assistant');
   });
 });

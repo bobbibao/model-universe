@@ -29,6 +29,7 @@ export interface IProductCard
       | 'slug'
       | 'sold'
       | 'stock'
+      | 'updatedAt'
       | 'uuid'
     > {
   readonly category: ICategoryLabel | null;
@@ -71,5 +72,4 @@ export interface IAdminProductCard
       | 'receivedAt'
       | 'sellingPriceVnd'
       | 'sku'
-      | 'updatedAt'
     > {}

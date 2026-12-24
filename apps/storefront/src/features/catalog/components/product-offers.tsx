@@ -3,7 +3,7 @@
 import { earnedPoints } from '@mu/domain';
 import { Icon, type IconName, useCountdown } from '@mu/ui';
 import { useTranslations } from 'next-intl';
-import { FREESHIP_TIERS } from '@/lib/shipping-offers';
+import { freeshipTierFor } from '@/lib/shipping-offers';
 import { useShopFormat } from '@/lib/use-shop-format';
 import type { ProductCardView } from '../data';
 
@@ -33,23 +33,22 @@ export const ProductOffers = ({ product }: { readonly product: ProductCardView }
   const t = useTranslations('product');
   const { money } = useShopFormat();
   const { salePriceVnd: paidVnd, listPriceVnd, discountEndsAt } = product;
-  const reached = FREESHIP_TIERS.findLast(({ minOrderVnd }) => paidVnd >= minOrderVnd);
-  const [firstTier] = FREESHIP_TIERS;
+  const { code, minOrderVnd, maxShippingVnd } = freeshipTierFor(paidVnd);
   const points = earnedPoints(paidVnd);
 
-  const offers: IOffer[] = [];
-  if (reached)
-    offers.push({
-      iconName: 'truck',
-      title: t('freeshipTitle', { amount: money(reached.maxShippingVnd) }),
-      text: t('freeshipText', { code: reached.code, amount: money(reached.minOrderVnd) }),
-    });
-  else if (firstTier)
-    offers.push({
-      iconName: 'truck',
-      title: t('freeshipLater'),
-      text: t('freeshipLaterText', { amount: money(firstTier.minOrderVnd) }),
-    });
+  const offers: IOffer[] = [
+    paidVnd >= minOrderVnd
+      ? {
+          iconName: 'truck',
+          title: t('freeshipTitle', { amount: money(maxShippingVnd) }),
+          text: t('freeshipText', { code, amount: money(minOrderVnd) }),
+        }
+      : {
+          iconName: 'truck',
+          title: t('freeshipLater'),
+          text: t('freeshipLaterText', { amount: money(minOrderVnd) }),
+        },
+  ];
   if (points > 0) offers.push({ iconName: 'coin', title: t('pointsTitle', { points }), text: t('pointsText') });
 
   return (

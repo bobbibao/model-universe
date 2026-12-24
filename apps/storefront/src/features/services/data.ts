@@ -109,7 +109,7 @@ export const serviceDetail = (locale: Locale, service: CollectorServiceKey): ISe
   const t = textsFor(locale, 'serviceDetails');
   return {
     headline: t(`${service}.headline`),
-    lead: t(`${service}.lead`),
+    lead: t(`${service}.lead`, SERVICE_FACTS),
     highlight: t(`${service}.highlight`, SERVICE_FACTS),
     steps: Object.values(getMessagesForLocale(locale).serviceDetails[service].steps),
   };

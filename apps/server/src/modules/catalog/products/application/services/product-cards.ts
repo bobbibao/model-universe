@@ -54,6 +54,7 @@ export class ProductCards {
         discountPercent: price.discountPercent,
         discountEndsAt: price.discountEndsAt,
         saleEventId: price.saleEventId,
+        updatedAt: product.updatedAt,
       };
     });
   }
@@ -66,10 +67,10 @@ export class ProductCards {
         const card = cards.get(product.id);
         if (!card) return [];
         const { sku, importPriceVnd, sellingPriceVnd, isArchived, listingStatus, inventoryStatus } = product;
-        const { receivedAt, createdAt, updatedAt } = product;
+        const { receivedAt, createdAt } = product;
         const staffOnly = {
           ...{ sku, importPriceVnd, sellingPriceVnd, isArchived, listingStatus, inventoryStatus },
-          ...{ receivedAt, createdAt, updatedAt },
+          ...{ receivedAt, createdAt },
           needsReview: product.needsReview,
         };
         return [[product.id, { ...card, ...staffOnly }]];

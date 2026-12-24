@@ -24826,6 +24826,8 @@ export interface operations {
                             slug: string;
                             sold: number;
                             stock: number;
+                            /** Format: date-time */
+                            updatedAt: string;
                             /** Format: uuid */
                             uuid: string;
                         }[];
@@ -24879,6 +24881,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -24926,6 +24930,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -24975,6 +24981,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25024,6 +25032,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25072,6 +25082,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25119,6 +25131,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25167,6 +25181,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25216,6 +25232,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25268,6 +25286,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25316,6 +25336,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25368,6 +25390,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25417,6 +25441,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25474,6 +25500,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25521,6 +25549,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25577,6 +25607,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25622,6 +25654,8 @@ export interface operations {
                             slug: string;
                             sold: number;
                             stock: number;
+                            /** Format: date-time */
+                            updatedAt: string;
                             /** Format: uuid */
                             uuid: string;
                         }[];
@@ -30521,6 +30555,8 @@ export interface operations {
                             slug: string;
                             sold: number;
                             stock: number;
+                            /** Format: date-time */
+                            updatedAt: string;
                             /** Format: uuid */
                             uuid: string;
                         }[];
@@ -30670,6 +30706,8 @@ export interface operations {
                             slug: string;
                             sold: number;
                             stock: number;
+                            /** Format: date-time */
+                            updatedAt: string;
                             /** Format: uuid */
                             uuid: string;
                         }[];
@@ -30683,6 +30721,8 @@ export interface operations {
                         slug: string;
                         sold: number;
                         stock: number;
+                        /** Format: date-time */
+                        updatedAt: string;
                         /** Format: uuid */
                         uuid: string;
                         weight: string | null;
@@ -30752,6 +30792,8 @@ export interface operations {
                             slug: string;
                             sold: number;
                             stock: number;
+                            /** Format: date-time */
+                            updatedAt: string;
                             /** Format: uuid */
                             uuid: string;
                         };
@@ -31304,6 +31346,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -31352,6 +31396,8 @@ export interface operations {
                                     slug: string;
                                     sold: number;
                                     stock: number;
+                                    /** Format: date-time */
+                                    updatedAt: string;
                                     /** Format: uuid */
                                     uuid: string;
                                 };
