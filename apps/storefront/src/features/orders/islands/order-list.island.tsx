@@ -83,12 +83,17 @@ const OrderCard = ({ order }: { readonly order: Order }) => {
 };
 
 /** The orders of the customer by what happens to them, and the checkout that still waits for its payment. */
-export const OrderListIsland = () => {
+export interface IOrderListIslandProps {
+  /** From the address of the page. */
+  readonly initialTab?: string | readonly string[] | undefined;
+}
+
+export const OrderListIsland = ({ initialTab }: IOrderListIslandProps) => {
   const t = useTranslations('orders');
   const problemText = useAccountProblem();
   const checkout = useOpenCheckout();
   const ownReviews = useOwnReviews();
-  const [tab, setTab] = useState<Tab>('all');
+  const [tab, setTab] = useState(() => TABS.find((value) => value === initialTab) ?? 'all');
   const [page, setPage] = useState(1);
   const [orders, setOrders] = useState<OrderPage>();
   const [counts, setCounts] = useState<Readonly<Record<string, number>>>({});

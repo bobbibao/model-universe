@@ -7,6 +7,7 @@ import {
   type IBannerSlide,
   type IProductCardData,
 } from '@mu/ui';
+import type { ReactNode } from 'react';
 import { ShopProductCardIsland } from '@/features/catalog/islands/shop-product-card.island';
 import type { Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
@@ -21,6 +22,8 @@ export interface IHomeShowcaseIslandProps {
   readonly bestSellersNote: string;
   readonly seeAllLabel: string;
   readonly products: readonly IProductCardData[];
+  /** Between the banners and the best sellers. */
+  readonly children?: ReactNode;
 }
 
 export const HomeShowcaseIsland = ({
@@ -31,6 +34,7 @@ export const HomeShowcaseIsland = ({
   bestSellersNote,
   seeAllLabel,
   products,
+  children,
 }: IHomeShowcaseIslandProps) => {
   const renderBannerLink = ({ href, className, title, children }: IBannerLinkRenderProps) => (
     <Link href={href} className={className} title={title}>
@@ -43,6 +47,8 @@ export const HomeShowcaseIsland = ({
       <section className="mu-wrap pt-6 pb-2">
         <BannerCarousel slides={slides} label={bannerLabel} autoplayMs={6000} isLoop renderLink={renderBannerLink} />
       </section>
+
+      {children}
 
       <SlidingShelf
         title={bestSellersTitle}

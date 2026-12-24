@@ -1,6 +1,7 @@
 import { AnnouncementTicker, Icon, StoreLayout } from '@mu/ui';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
+import { ReviewReminderIsland } from '@/features/reviews/islands/review-reminder.island';
 import { type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { textsFor } from '@/i18n/texts';
@@ -57,6 +58,7 @@ export const StorefrontShell = async ({ locale, children }: IStorefrontShellProp
         />
       }
       footer={<StorefrontFooter locale={locale} />}
+      floatingSlot={<ReviewReminderIsland />}
       mobileNav={
         <nav aria-label={tNav('quickNav')} className="grid grid-cols-5 px-2 py-1.5">
           {MOBILE_QUICK_NAV_ITEMS.map((item) => (

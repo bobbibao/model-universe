@@ -2881,5 +2881,55 @@
     "homeTitle": "Người mua nói gì",
     "homeText": "Đánh giá thật từ khách đã nhận hàng.",
     "topRated": "Đánh giá cao"
+  },
+  "recommendations": {
+    "label": "Chiến lược gợi ý mô hình",
+    "seeAll": "Xem tất cả",
+    "tabs": {
+      "for_you": "Dành cho bạn",
+      "trending": "Xu hướng",
+      "budget_alternative": "Hợp ngân sách",
+      "bought_together": "Mua cùng nhau",
+      "similar": "Tương tự",
+      "related": "Liên quan",
+      "cart_addon": "Mua kèm"
+    },
+    "sections": {
+      "for_you": {
+        "title": "Hợp gu sưu tầm của bạn",
+        "note": "Gợi ý từ lịch sử xem, danh mục yêu thích và khoảng giá bạn thường chọn."
+      },
+      "trending": {
+        "title": "Đang được săn đón nhiều nhất",
+        "note": "Những mẫu Gunpla và Metal Build được cộng đồng quan tâm nhất tuần này."
+      },
+      "budget_alternative": {
+        "title": "Lựa chọn giá tốt & 2hand sẵn kho",
+        "note": "Các bộ kit dễ tiếp cận hoặc có phiên bản đã qua sử dụng được kiểm định kỹ."
+      },
+      "similar": {
+        "title": "Mô hình tương tự",
+        "note": "Cùng phân khúc, tỉ lệ và phong cách thiết kế với mẫu bạn đang xem."
+      },
+      "bought_together": {
+        "title": "Thường được mua cùng nhau",
+        "note": "Kết hợp được nhiều người chơi lựa chọn trong cùng một đơn hàng."
+      },
+      "related": {
+        "title": "Mô hình liên quan đáng chú ý",
+        "note": "Gợi ý bổ sung từ các thương hiệu và tỉ lệ liên quan."
+      },
+      "cart_addon": {
+        "title": "Mua kèm tối ưu Freeship & ưu đãi",
+        "note": "Các mẫu vừa tầm giá giúp mở khóa miễn phí vận chuyển hoặc ghép đơn tiện lợi."
+      }
+    }
+  },
+  "reviewReminder": {
+    "label": "Đánh giá nhận điểm",
+    "title": "{count, plural, other {# sản phẩm chờ đánh giá}}",
+    "body": "Nhận đến +{points} điểm khi đánh giá kèm ảnh",
+    "review": "Đánh giá ngay",
+    "later": "Để sau"
   }
 }

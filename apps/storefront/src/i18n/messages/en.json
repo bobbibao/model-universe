@@ -2881,5 +2881,55 @@
     "homeTitle": "What buyers say",
     "homeText": "Real reviews from customers who received their models.",
     "topRated": "Top rated"
+  },
+  "recommendations": {
+    "label": "Model recommendation strategies",
+    "seeAll": "See all",
+    "tabs": {
+      "for_you": "For You",
+      "trending": "Trending",
+      "budget_alternative": "Budget Friendly",
+      "bought_together": "Bought Together",
+      "similar": "Similar",
+      "related": "Related",
+      "cart_addon": "Add-ons"
+    },
+    "sections": {
+      "for_you": {
+        "title": "Matches your collector profile",
+        "note": "Tailored from your browsing history, favorite grades and habitual price range."
+      },
+      "trending": {
+        "title": "Most sought-after models",
+        "note": "Gunpla and Metal Build kits getting the most collector attention this week."
+      },
+      "budget_alternative": {
+        "title": "Budget-friendly & pre-owned deals",
+        "note": "Accessible kits and inspected pre-owned options ready to ship."
+      },
+      "similar": {
+        "title": "Similar models in stock",
+        "note": "Same grade, scale and design lineage as the model you are viewing."
+      },
+      "bought_together": {
+        "title": "Frequently bought together",
+        "note": "Popular pairings collectors often add to the same order."
+      },
+      "related": {
+        "title": "Related models to explore",
+        "note": "Complementary kits across sibling scales and series."
+      },
+      "cart_addon": {
+        "title": "Smart add-ons for Free Shipping",
+        "note": "Right-sized kits that pair with your bag and help unlock free delivery."
+      }
+    }
+  },
+  "reviewReminder": {
+    "label": "Review for points",
+    "title": "{count, plural, one {# product to review} other {# products to review}}",
+    "body": "Earn up to +{points} points with photo reviews",
+    "review": "Review now",
+    "later": "Later"
   }
 }
