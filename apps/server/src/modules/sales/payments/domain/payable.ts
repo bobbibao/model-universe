@@ -1,6 +1,6 @@
 import { transferMemo } from '@mu/domain';
 
-export type PayableType = 'order' | 'checkout_session';
+export type PayableType = 'order' | 'checkout_session' | 'reservation';
 
 /** What a payment is for. Its module registers an `IPayableSource`; payments never imports that module. */
 export interface IPayableRef {
@@ -11,14 +11,28 @@ export interface IPayableRef {
 interface IPayableTypeRules {
   readonly memo: (id: number) => string;
   readonly label: string;
-  /** Query parameter of the thank-you page the customer returns to. */
-  readonly returnParameter: string;
+  /** The page the customer returns to; payOS adds its own parameters. */
+  readonly returnPath: (id: number, outcome: 'return' | 'cancel') => string;
   readonly maxAttempts: number;
 }
 
+const thankYou = (parameter: string) => (id: number, outcome: 'return' | 'cancel') =>
+  `thank-you?${parameter}=${id}&payment=${outcome}`;
+
 const PAYABLE_TYPE_RULES = {
-  order: { memo: transferMemo, label: 'Đơn hàng', returnParameter: 'orderId', maxAttempts: 50 },
-  checkout_session: { memo: (id) => `MUC${id}`, label: 'Thanh toán', returnParameter: 'session', maxAttempts: 99 },
+  order: { memo: transferMemo, label: 'Đơn hàng', returnPath: thankYou('orderId'), maxAttempts: 50 },
+  checkout_session: {
+    memo: (id) => `MUC${id}`,
+    label: 'Thanh toán',
+    returnPath: thankYou('session'),
+    maxAttempts: 99,
+  },
+  reservation: {
+    memo: (id) => `H${id}`,
+    label: 'Cọc giữ hàng',
+    returnPath: (id) => `reservations?hold=${id}`,
+    maxAttempts: 99,
+  },
 } as const satisfies Record<PayableType, IPayableTypeRules>;
 
 /** Banks show at most 9 characters for an account that is not linked to payOS. */
@@ -32,7 +46,7 @@ export const maxPaymentAttempts = ({ type }: IPayableRef): number => PAYABLE_TYP
 export type Locale = 'vi' | 'en';
 
 export const returnPath = ({ type, id }: IPayableRef, locale: Locale, outcome: 'return' | 'cancel'): string =>
-  `/${locale}/thank-you?${PAYABLE_TYPE_RULES[type].returnParameter}=${id}&payment=${outcome}`;
+  `/${locale}/${PAYABLE_TYPE_RULES[type].returnPath(id, outcome)}`;
 
 export interface IBuyer {
   readonly name: string;
@@ -60,5 +74,6 @@ export interface IPayableSnapshot {
   /** Delivered, and the cash on delivery is not confirmed yet. */
   readonly awaitsCollection: boolean;
   readonly paymentDueAt: Date;
-  readonly buyer: IBuyer;
+  /** `null` when the module does not know the contact. */
+  readonly buyer: IBuyer | null;
 }

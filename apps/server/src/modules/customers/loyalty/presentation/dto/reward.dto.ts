@@ -12,6 +12,12 @@ export const requestKeySchema = z
   .toUpperCase();
 export const reasonSchema = z.string().trim().min(1).max(1000);
 
+/** A day or moment in any form a browser sends. */
+export const dateTextSchema = z
+  .string()
+  .max(40)
+  .refine((date) => Number.isFinite(Date.parse(date)), 'Enter a date.');
+
 export const redeemRewardSchema = z.object({ rewardKey: z.string().max(40), requestKey: requestKeySchema });
 export type RedeemRewardDto = z.output<typeof redeemRewardSchema>;
 

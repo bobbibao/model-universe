@@ -73,7 +73,7 @@ export class OrdersFacade {
     return this.orders.listReadyToShip(limit);
   }
 
-  /** Staff who make the waybill confirm the order with it. */
+  /** Staff who make the waybill, or hand a held order over to delivery, confirm the order with it. */
   async confirm(orderId: number, staffUserId: number, transaction: ITransaction): Promise<void> {
     const order = await this.lockOne(orderId, transaction);
     if (!order.confirm(staffUserId, new Date())) return;

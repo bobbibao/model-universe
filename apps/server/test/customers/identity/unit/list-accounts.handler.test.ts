@@ -18,8 +18,8 @@ const setUp = (buyers: number) => {
   const directory = {
     search: vi.fn<IAccountDirectory['search']>(() => Promise.resolve({ items: [], page: 1, perPage: 10, total: 0 })),
     count: vi.fn<IAccountDirectory['count']>(({ ids }) => Promise.resolve(ids?.length ?? 0)),
-    contactsOf: vi.fn<IAccountDirectory['contactsOf']>(() => Promise.resolve(new Map())),
     findEmail: vi.fn(),
+    contactsOf: vi.fn<IAccountDirectory['contactsOf']>(() => Promise.resolve(new Map())),
     namesOf: vi.fn<IAccountDirectory['namesOf']>(() => Promise.resolve(new Map())),
   };
   return { source, purchases, directory };

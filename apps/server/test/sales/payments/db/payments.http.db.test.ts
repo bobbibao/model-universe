@@ -153,7 +153,9 @@ it('refuses an order id that is not a number', async () => {
 
 it('describes its routes and answers in OpenAPI', () => {
   const { paths } = createApiDocument(bed.app);
-  const own = Object.keys(paths).filter((path) => /payment|collection|refund/.test(path) && !path.includes('/pawn/'));
+  const own = Object.keys(paths).filter(
+    (path) => /payment|collection|refund/.test(path) && !/\/pawn\/|reservations/.test(path),
+  );
   expect(own).toHaveLength(17);
   expect(paths).toHaveProperty(
     ['/api/v1/orders/{orderId}/payment', 'get', 'responses', '200', 'content', 'application/json', 'schema'],
