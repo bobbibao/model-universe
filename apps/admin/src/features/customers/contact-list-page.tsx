@@ -28,7 +28,11 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const status = CONTACT_STATUSES.find((known) => known === search.get('status'));
   const page = Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
   const query = { page, perPage: PER_PAGE, ...(q && { q }), ...(status && { status }) };
-  return { q, status, messages: bodyOf(await shopApi.GET('/api/v1/admin/contacts', { params: { query } })) };
+  const [messages, waiting] = await Promise.all([
+    shopApi.GET('/api/v1/admin/contacts', { params: { query } }),
+    shopApi.GET('/api/v1/admin/contacts', { params: { query: { status: 'NEW', perPage: 1 } } }),
+  ]);
+  return { q, status, messages: bodyOf(messages), waitingCount: bodyOf(waiting).total };
 };
 
 const ContactBadge = ({ status }: Pick<ContactMessage, 'status'>) => (
@@ -37,7 +41,7 @@ const ContactBadge = ({ status }: Pick<ContactMessage, 'status'>) => (
 
 /** What people wrote in the contact form of the shop. */
 export const Page = () => {
-  const { q, status, messages } = useLoaderData<typeof loader>();
+  const { q, status, messages, waitingCount } = useLoaderData<typeof loader>();
   const [, setSearch] = useSearchParams();
   const isLoading = useNavigation().state === 'loading';
   const { revalidate } = useRevalidator();
@@ -119,7 +123,7 @@ export const Page = () => {
   return (
     <ListPage
       title="Tin nhắn liên hệ"
-      subtitle={`${messages.total} tin nhắn`}
+      subtitle={`${messages.total} tin nhắn · ${waitingCount} tin mới`}
       filters={
         <FilterBar
           className="border-0 bg-transparent p-0 shadow-none dark:bg-transparent"
