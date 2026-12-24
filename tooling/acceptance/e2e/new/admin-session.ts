@@ -4,7 +4,7 @@ import { type BrowserContext } from '@playwright/test';
 import { resumeAdminSession, signInToAdmin } from '../../src/recording/admin-sign-in.ts';
 import { type ICookie } from '../../src/recording/api-client.ts';
 import { ACCOUNTS } from '../../src/shop/environment.ts';
-import { STORE_URL } from '../targets.ts';
+import { STORE_URL } from './targets.ts';
 
 const EMPLOYEES = ['admin', 'finance', 'staff'] as const;
 type Employee = (typeof EMPLOYEES)[number];
