@@ -458,8 +458,17 @@ describe('staff', () => {
     const refund = (await post(`orders/${orderId}/refund-to-source`, finance).expect(200)).body as IRefundView;
     expect((await sendPayout(refund)).status).toBe(409);
     const approved = await approve(refund);
-    const answers = await Promise.all([sendPayout(approved), sendPayout(approved, finance)]);
-    expect(answers.map(({ status }) => status).toSorted()).toEqual([200, 409]);
+    // The second press comes while payOS has the first and did not answer yet.
+    let second: number | undefined;
+    bed.payoutGateway.duringCreate = async () => {
+      second = (await sendPayout(approved, finance)).status;
+    };
+    expect((await sendPayout(approved)).status).toBe(200);
+    expect(second).toBe(409);
+    // Who presses after that learns that it is done.
+    expect((await sendPayout(approved, finance)).body).toMatchObject({ status: 'completed' });
+    const together = await Promise.all([sendPayout(approved), sendPayout(approved, finance)]);
+    expect(together.map(({ status }) => status)).toEqual([200, 200]);
     expect(bed.payoutGateway.sent).toHaveLength(1);
   });
 
