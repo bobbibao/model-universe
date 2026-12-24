@@ -67,11 +67,13 @@ const NewListing = ({ partner }: { readonly partner: Partner }) => {
   const t = useTranslations('partnerListings');
   const router = useRouter();
   const { notify } = useToast();
-  const keyOf = useRequestKey();
+  const withKey = useRequestKey();
 
   const create = async (body: ListingContent): Promise<void> => {
-    const params = { header: { 'idempotency-key': keyOf(body) } };
-    const { id } = await answerOf(visitorApi().POST('/api/v1/partners/listings', { params, body }));
+    const { id } = await withKey(body, (requestKey) => {
+      const params = { header: { 'idempotency-key': requestKey } };
+      return answerOf(visitorApi().POST('/api/v1/partners/listings', { params, body }));
+    });
     notify({ tone: 'success', title: t('draftSaved') });
     router.replace(`/partner/inventory?tin=${String(id)}`);
   };

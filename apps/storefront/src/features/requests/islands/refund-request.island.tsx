@@ -25,7 +25,7 @@ export const RefundRequestIsland = ({ maxVnd, onSend }: IRefundRequestIslandProp
   const t = useTranslations('requests');
   const { locale, money } = useShopFormat();
   const { notify } = useToast();
-  const keyOf = useRequestKey();
+  const withKey = useRequestKey();
   const { isSending, problem, setProblem, send } = useSending();
   const [isOpen, setIsOpen] = useState(false);
   const [amountVnd, setAmountVnd] = useState<number | null>(maxVnd);
@@ -49,7 +49,7 @@ export const RefundRequestIsland = ({ maxVnd, onSend }: IRefundRequestIslandProp
     const account = { bank, number: digits, holder: holder.trim() };
     const request = { amountVnd, reason: reason.trim(), account };
     await send(async () => {
-      await onSend(request, keyOf(request));
+      await withKey(request, (requestKey) => onSend(request, requestKey));
       notify({ tone: 'success', title: t('refundSent') });
       setIsOpen(false);
     });
