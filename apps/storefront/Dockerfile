@@ -10,7 +10,10 @@ COPY . .
 RUN pnpm install --offline --frozen-lockfile --filter "@mu/storefront..."
 # Guides and service pages are made here once, with the address of the shop in them.
 ARG SHOP_PUBLIC_URL
-RUN test -n "$SHOP_PUBLIC_URL" && SHOP_PUBLIC_URL="$SHOP_PUBLIC_URL" NEXT_TELEMETRY_DISABLED=1 \
+# Whether the pages lead to the assistant, which needs the Agent Server.
+ARG SHOP_HAS_ASSISTANT=false
+RUN test -n "$SHOP_PUBLIC_URL" && SHOP_PUBLIC_URL="$SHOP_PUBLIC_URL" SHOP_HAS_ASSISTANT="$SHOP_HAS_ASSISTANT" \
+    NEXT_TELEMETRY_DISABLED=1 \
     pnpm --filter "@mu/storefront..." build
 
 FROM node:26-slim AS runtime

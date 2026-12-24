@@ -10,6 +10,8 @@ import { HomeReviews } from '@/features/reviews/components/home-reviews';
 import { listLatestReviews } from '@/features/reviews/data';
 import { COLLECTOR_SERVICES } from '@/features/services/data';
 import { getHomeBannerSlides } from '../data';
+import { RecommendationsIsland } from '@/features/recommendations/islands/recommendations.island';
+import { PageTexts } from '@/i18n/page-texts';
 import { HomeShowcaseIsland } from '../islands/home-showcase.island';
 
 export interface IHomeViewProps {
@@ -53,7 +55,11 @@ export const HomeView = async ({ locale }: IHomeViewProps) => {
         bestSellersNote={t('bestSellersNote')}
         seeAllLabel={t('seeAll')}
         products={sellers.map(toProductCardData)}
-      />
+      >
+        <PageTexts locale={locale} namespaces={['recommendations']}>
+          <RecommendationsIsland surface="home" className="mu-wrap pt-14" />
+        </PageTexts>
+      </HomeShowcaseIsland>
 
       <section className="mu-wrap pt-16" aria-labelledby="home-categories-heading">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">

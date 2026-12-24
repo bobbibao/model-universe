@@ -20,20 +20,28 @@ interface IWantedLine {
 }
 const NOT_WANTED: IWantedLine = { quantity: 0, reason: undefined };
 
+interface IReturnWish extends IWantedLine {
+  readonly orderItemId: number;
+}
+
 export interface IReturnRequestIslandProps {
   readonly order: Order;
   readonly lines: OrderReturns['lines'];
+  /** What the customer said already. */
+  readonly initial?: { readonly lines: readonly IReturnWish[]; readonly note?: string | undefined } | undefined;
   readonly onClose: () => void;
   readonly onRequested: () => void;
 }
 
 /** What goes back and why, with the video of opening the parcel. */
-export const ReturnRequestIsland = ({ order, lines, onClose, onRequested }: IReturnRequestIslandProps) => {
+export const ReturnRequestIsland = ({ order, lines, initial, onClose, onRequested }: IReturnRequestIslandProps) => {
   const t = useTranslations('returns');
   const { notify } = useToast();
   const problemText = useAccountProblem();
-  const [wanted, setWanted] = useState<Readonly<Record<number, IWantedLine>>>({});
-  const [note, setNote] = useState('');
+  const [wanted, setWanted] = useState<Readonly<Record<number, IWantedLine>>>(() =>
+    Object.fromEntries((initial?.lines ?? []).map(({ orderItemId, ...line }) => [orderItemId, line])),
+  );
+  const [note, setNote] = useState(initial?.note ?? '');
   const [isSending, setIsSending] = useState(false);
   const [problem, setProblem] = useState<string>();
   const evidence = useEvidence('return', () => {

@@ -11,7 +11,8 @@ import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
-
+const address = vi.hoisted(() => ({ search: '' }));
+vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(address.search) }));
 vi.mock('@/i18n/navigation', () => ({
   useRouter: () => router,
   usePathname: () => '/order-history',
@@ -99,6 +100,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   localStorage.clear();
+  address.search = '';
 });
 
 describe('the bag', () => {
@@ -125,6 +127,17 @@ describe('the bag', () => {
         isCourierDelivery: false,
       },
     ]);
+  });
+
+  it('starts with the code of the link that led here', async () => {
+    address.search = 'coupon=SALE10';
+    const { callsOf } = fakeVisitorApi(CHECKOUT);
+    show(await CartPage(props()));
+
+    await waitFor(() => {
+      expect(callsOf(QUOTE).at(-1)).toMatchObject({ couponCode: 'SALE10' });
+    });
+    expect(callsOf('POST /api/v1/vouchers/evaluate').at(-1)).toMatchObject({ codes: ['SALE10'] });
   });
 
   it('keeps what cannot be bought out of the order until the customer decides', async () => {

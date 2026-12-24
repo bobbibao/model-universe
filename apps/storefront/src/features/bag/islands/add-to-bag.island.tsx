@@ -3,6 +3,7 @@
 import { Button, Icon, QuantityStepper, useToast } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { recordEvent } from '@/features/recommendations/behavior';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useBag } from '../use-bag';
 
@@ -26,6 +27,7 @@ export const AddToBagIsland = ({ productId, name, stock, isHoldable }: IAddToBag
 
   const handleAdd = (): void => {
     add({ productId, quantity: Math.min(quantity, left) });
+    recordEvent({ eventType: 'add_to_cart', productId, surface: 'product_detail' });
     setQuantity(1);
     notify({
       tone: 'success',

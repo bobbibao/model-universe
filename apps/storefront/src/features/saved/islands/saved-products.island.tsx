@@ -3,8 +3,9 @@
 import { useToast } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { createContext, useContext, type ReactNode } from 'react';
+import { recordEvent, surfaceOf } from '@/features/recommendations/behavior';
 import { useMember } from '@/features/session/use-member';
-import { useRouter } from '@/i18n/navigation';
+import { usePathname, useRouter } from '@/i18n/navigation';
 import type { AnswerOf } from '@/lib/api-answer';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
 import { type IOwnList, useOwnList } from '../use-own-list';
@@ -39,6 +40,7 @@ export const useWishlist = () => {
   const t = useTranslations('saved');
   const { notify } = useToast();
   const router = useRouter();
+  const pathname = usePathname();
   const isMember = useMember();
   const { wishlist } = useSavedProducts();
   const { items, change } = wishlist;
@@ -56,6 +58,7 @@ export const useWishlist = () => {
       ? await remove(saved)
       : await change(productId, () => answerOf(visitorApi().POST('/api/v1/wishlist', { body: { productId } })));
     if (!isDone) return;
+    if (!saved) recordEvent({ eventType: 'wishlist_add', productId, surface: surfaceOf(pathname) });
     notify({
       tone: saved ? 'info' : 'success',
       title: t(saved ? 'removed' : 'added'),

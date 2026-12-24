@@ -1,11 +1,13 @@
 'use client';
 
 import { Button, CheckoutLayout, ConfirmDialog, EmptyState, FormField, Icon, Skeleton, Textarea } from '@mu/ui';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
 import { useShownProblem } from '@/features/account/use-account-problem';
 import { countOf } from '@/features/bag/bag';
 import { useBag } from '@/features/bag/use-bag';
+import { RecommendationsIsland } from '@/features/recommendations/islands/recommendations.island';
 import { Notice } from '@/features/session/components/notice';
 import { type Account, useSession } from '@/features/session/islands/session-provider.island';
 import { signInPath } from '@/features/session/return-path';
@@ -21,6 +23,7 @@ import { type IDeliverySetup, useDeliverySetup } from '../use-delivery-setup';
 import { useOpenCheckout } from '../use-open-checkout';
 import { usePlaceOrder } from '../use-place-order';
 import { type IChosenCodes, type PricedBag, usePricedBag } from '../use-priced-bag';
+import { CODE_PARAMS } from '../use-voucher-check';
 import { DeliverySectionIsland } from './delivery-section.island';
 import { OpenCheckoutIsland } from './open-checkout.island';
 import { VoucherSectionIsland } from './voucher-section.island';
@@ -66,6 +69,16 @@ const LinesCard = ({ bag }: { readonly bag: PricedBag }) => {
   );
 };
 
+/** What goes well with the goods of the bag, once the shop named their prices. */
+const BagRecommendations = ({ quote }: Pick<PricedBag, 'quote'>) =>
+  quote ? (
+    <RecommendationsIsland
+      surface="cart"
+      bag={{ productIds: quote.lines.map(({ productId }) => productId), subtotalVnd: quote.subtotalVnd }}
+      className="mu-wrap py-12"
+    />
+  ) : null;
+
 interface IHeaderProps {
   /** The title of the page, above whatever the bag has to say. */
   readonly header: ReactNode;
@@ -77,25 +90,47 @@ const GuestBag = ({ header }: IHeaderProps) => {
   const bag = usePricedBag({ items, customerId: null, delivery: null, codes: { typed: [] }, isReady: true });
 
   return (
-    <CheckoutLayout
-      header={header}
-      summaryAriaLabel={t('summary')}
-      summary={
-        <SectionCard title={t('summary')}>
-          <OrderTotal bag={bag} delivery="unknown" />
-          <Button asChild size="lg" isFullWidth className="mt-5">
-            <Link href={signInPath(CART_PATH)}>{t('signIn')}</Link>
-          </Button>
-          <p className="mt-3 text-sm leading-6 text-muted">{t('signInNote')}</p>
-        </SectionCard>
-      }
-    >
-      <LinesCard bag={bag} />
-    </CheckoutLayout>
+    <>
+      <CheckoutLayout
+        header={header}
+        summaryAriaLabel={t('summary')}
+        summary={
+          <SectionCard title={t('summary')}>
+            <OrderTotal bag={bag} delivery="unknown" />
+            <Button asChild size="lg" isFullWidth className="mt-5">
+              <Link href={signInPath(CART_PATH)}>{t('signIn')}</Link>
+            </Button>
+            <p className="mt-3 text-sm leading-6 text-muted">{t('signInNote')}</p>
+          </SectionCard>
+        }
+      >
+        <LinesCard bag={bag} />
+      </CheckoutLayout>
+      <BagRecommendations quote={bag.quote} />
+    </>
   );
 };
 
 type DeliveryKind = 'carrier' | 'pickup' | 'by-hand' | 'unknown';
+
+/** The codes the customer chose, first those of the link to this page: the assistant leads here with one. */
+const useChosenCodes = () => {
+  const search = useSearchParams();
+  const coupon = search.get(CODE_PARAMS.discount) ?? undefined;
+  const freeship = search.get(CODE_PARAMS.freeship) ?? undefined;
+  const linked: IChosenCodes = {
+    ...(coupon !== undefined && { coupon }),
+    ...(freeship !== undefined && { freeship }),
+    typed: [coupon, freeship].filter((code) => code !== undefined),
+  };
+  const link = linked.typed.join(' ');
+  const [chosen, setChosen] = useState({ link, codes: linked });
+  if (chosen.link !== link) setChosen({ link, codes: linked });
+  const setCodes = (codes: IChosenCodes): void => {
+    setChosen({ link, codes });
+  };
+  return [chosen.codes, setCodes] as const;
+};
 
 const useCheckoutForm = (account: Account, setup: IDeliverySetup) => {
   const { items } = useBag();
@@ -109,7 +144,7 @@ const useCheckoutForm = (account: Account, setup: IDeliverySetup) => {
   });
   const [message, setMessage] = useState('');
   const [plan, setPlan] = useState<PaymentPlan>('deposit');
-  const [codes, setCodes] = useState<IChosenCodes>({ typed: [] });
+  const [codes, setCodes] = useChosenCodes();
 
   const isPickup = method === 'DIRECT_MEETING';
   const address = setup.addresses.find(({ id }) => id === addressId) ?? setup.addresses[0];
@@ -306,6 +341,7 @@ const CustomerBag = ({ header, account, setup, putAddress }: ICustomerBagProps) 
           />
         </SectionCard>
       </CheckoutLayout>
+      <BagRecommendations quote={bag.quote} />
 
       <ConfirmDialog
         isOpen={order.hasNoQr}

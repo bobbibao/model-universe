@@ -20,7 +20,17 @@ export default async function CartPage({ params }: ILocalePageProps) {
   return (
     <PageTexts
       locale={locale}
-      namespaces={['addressPicker', 'addresses', 'bag', 'checkout', 'payment', 'refusals', 'tiers', 'visit']}
+      namespaces={[
+        'addressPicker',
+        'addresses',
+        'bag',
+        'checkout',
+        'payment',
+        'recommendations',
+        'refusals',
+        'tiers',
+        'visit',
+      ]}
     >
       <BagIsland
         header={

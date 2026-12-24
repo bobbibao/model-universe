@@ -195,6 +195,7 @@ export default async function ProductPage(props: IProductPageProps) {
       <JsonLdScript data={[productSchema, breadcrumbs]} />
       <ProductDetailView
         locale={locale}
+        listingId={page.id}
         product={product}
         units={page.products.map((unit) => ({
           ...unit,

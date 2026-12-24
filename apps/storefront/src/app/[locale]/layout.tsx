@@ -4,9 +4,11 @@ import { Be_Vietnam_Pro } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
+import { AssistantProvider } from '@/features/assistant/islands/assistant-provider.island';
 import { SavedProductsProvider } from '@/features/saved/islands/saved-products.island';
 import { SessionProvider } from '@/features/session/islands/session-provider.island';
 import { StorefrontShell } from '@/features/shell/components/storefront-shell';
+import { AttributionIsland } from '@/features/shell/islands/attribution.island';
 import { isLocale, LOCALES } from '@/i18n/config';
 import { getClientMessages } from '@/i18n/messages';
 import { getStorefrontEnv } from '@/lib/env';
@@ -49,10 +51,13 @@ export default async function LocaleRootLayout({
     <html lang={locale} suppressHydrationWarning data-scroll-behavior="smooth" className={uiFont.variable}>
       <body suppressHydrationWarning className="min-h-screen bg-paper font-sans text-ink antialiased">
         <NextIntlClientProvider locale={locale} messages={getClientMessages(locale)} timeZone={SHOP_TIME_ZONE}>
+          <AttributionIsland />
           <ToastProvider>
             <SessionProvider>
               <SavedProductsProvider>
-                <StorefrontShell locale={locale}>{children}</StorefrontShell>
+                <AssistantProvider>
+                  <StorefrontShell locale={locale}>{children}</StorefrontShell>
+                </AssistantProvider>
               </SavedProductsProvider>
             </SessionProvider>
           </ToastProvider>

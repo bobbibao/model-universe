@@ -1,7 +1,7 @@
 import { Button, DetailPage, formatDateTime, FormPageSection, Icon, Image, Money } from '@mu/ui';
 import type { ReactNode } from 'react';
 import { Link, type LoaderFunctionArgs, useLoaderData, useOutletContext, useRevalidator } from 'react-router';
-import { OrderRefundSection } from '../refunds/order-refund-section';
+import { RefundSection } from '../refunds/refund-section';
 import { SaleRefundSection } from '../refunds/sale-refund-section';
 import { type IAdminSession, mayManageRefunds } from '../session/session';
 import { loadDelivery } from '../shipping/delivery';
@@ -147,8 +147,9 @@ export const Page = () => {
           <ProcessSection {...work} canCancel={isAdmin} />
           {order.paymentPlan || order.transfers.length > 0 ? <MoneySection {...work} canRecord={isAdmin} /> : null}
           {isAdmin && order.status === 'CANCELLED' && order.prepaidVnd > 0 ? (
-            <OrderRefundSection
-              orderId={order.id}
+            <RefundSection
+              kind="order"
+              id={order.id}
               refundableVnd={order.refundableVnd}
               canManage={mayManageRefunds(session)}
               onRequested={revalidate}

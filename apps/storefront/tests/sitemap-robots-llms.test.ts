@@ -87,4 +87,10 @@ describe('sitemap, robots, manifest, and llms.txt', () => {
     expect(body).toContain('https://modeluniverse.vn/vi/cua-hang/mo-hinh-gunpla');
     expect(body).not.toContain('/assistant');
   });
+
+  it('names the assistant once it answers customers', async () => {
+    vi.stubEnv('SHOP_HAS_ASSISTANT', 'true');
+    expect((await sitemap()).map(({ url }) => url)).toContain('https://modeluniverse.vn/vi/assistant');
+    expect(await (await getLlmsTxt()).text()).toContain('https://modeluniverse.vn/vi/assistant');
+  });
 });

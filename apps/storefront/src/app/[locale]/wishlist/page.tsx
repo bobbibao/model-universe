@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { AccountPageView } from '@/features/account/components/account-page-view';
+import { RecommendationsIsland } from '@/features/recommendations/islands/recommendations.island';
 import { SavedListIsland } from '@/features/saved/islands/saved-list.island';
 import { isLocale } from '@/i18n/config';
 import { localizedPrivateMetadata } from '@/seo/metadata';
@@ -15,8 +16,9 @@ export default async function WishlistPage({ params }: ILocalePageProps) {
   if (!isLocale(locale)) notFound();
 
   return (
-    <AccountPageView locale={locale} namespaces={['wishlist']}>
+    <AccountPageView locale={locale} namespaces={['recommendations', 'wishlist']}>
       <SavedListIsland locale={locale} />
+      <RecommendationsIsland surface="wishlist" className="pt-12" />
     </AccountPageView>
   );
 }

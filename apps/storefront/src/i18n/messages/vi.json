@@ -378,7 +378,8 @@
     "store": "Cửa hàng",
     "services": "Dịch vụ",
     "deals": "Ưu đãi",
-    "home": "Trang chủ"
+    "home": "Trang chủ",
+    "assistant": "Trợ lý AI"
   },
   "pages": {
     "about": {
@@ -455,6 +456,10 @@
       "description": "Mô hình đang giảm giá trong sự kiện sale của Model Universe, tồn kho thực.",
       "ended": "Sự kiện ưu đãi này đã kết thúc.",
       "currentOffers": "Ưu đãi đang diễn ra"
+    },
+    "assistant": {
+      "title": "Trợ Lý AI Tư Vấn Mô Hình: Tìm Kit, So Sánh Mẫu",
+      "description": "Hỏi trợ lý AI của Model Universe để tìm mô hình Gunpla, Mecha theo ngân sách, so sánh mẫu, xem đánh giá và chuẩn bị giỏ hàng. Chỉ tư vấn mô hình shop đang bán."
     }
   },
   "catalog": {
@@ -2881,5 +2886,193 @@
     "homeTitle": "Người mua nói gì",
     "homeText": "Đánh giá thật từ khách đã nhận hàng.",
     "topRated": "Đánh giá cao"
+  },
+  "assistant": {
+    "open": "Mở trợ lý chọn kit",
+    "launcher": "Trợ lý chọn kit",
+    "name": "Trợ lý mô hình",
+    "panelNote": "Tra cứu danh mục và hỗ trợ mua sắm",
+    "openPage": "Mở trang trợ lý",
+    "close": "Thu gọn trợ lý",
+    "eyebrow": "CHỌN MÔ HÌNH CÙNG TRỢ LÝ",
+    "title": "Một người bạn. Nhiều cách giúp.",
+    "intro": "Tìm đúng mô hình, hiểu rõ lựa chọn và mua sắm thuận tiện hơn.",
+    "features": {
+      "find": {
+        "title": "Tìm theo nhu cầu của bạn",
+        "note": "Chia sẻ dòng mô hình, ngân sách và điều bạn ưu tiên."
+      },
+      "compare": {
+        "title": "Hiểu trước khi chọn",
+        "note": "So sánh thông số và đánh giá có nguồn từ cửa hàng."
+      },
+      "act": {
+        "title": "Bạn xác nhận mỗi thao tác",
+        "note": "Xem lại giỏ hàng, thanh toán và yêu cầu hỗ trợ trước khi gửi."
+      }
+    },
+    "welcome": "Bạn đang tìm mô hình nào?",
+    "welcomeNote": "Cùng tìm hiểu mô hình phù hợp và xem lại từng thao tác trước khi xác nhận.",
+    "example": "Thử hỏi: “Tìm mô hình HG dưới 1 triệu” hoặc “So sánh hai mô hình này”.",
+    "starters": {
+      "find": {
+        "title": "Tìm mô hình phù hợp",
+        "question": "Giúp tôi tìm mô hình phù hợp với sở thích và ngân sách."
+      },
+      "orders": {
+        "title": "Hỗ trợ đơn hàng",
+        "question": "Giúp tôi kiểm tra đơn hàng của tôi và các thao tác có thể thực hiện."
+      },
+      "draft": {
+        "title": "Soạn lời nhắn và đánh giá",
+        "question": "Giúp tôi soạn liên hệ hoặc đánh giá mô hình từ trải nghiệm thật của tôi."
+      }
+    },
+    "conversation": "Cuộc trò chuyện với trợ lý",
+    "you": "Bạn",
+    "question": "Tin nhắn cho trợ lý",
+    "placeholder": "Bạn đang tìm mô hình nào?",
+    "send": "Gửi tin nhắn",
+    "note": "Trợ lý gợi ý, bạn quyết định. Giá và tồn kho được kiểm tra khi thực hiện.",
+    "startAgain": "Chat mới",
+    "steps": {
+      "thinking": "Đang hiểu yêu cầu",
+      "analyzing": "Đang đối chiếu thông tin vừa tìm",
+      "writing": "Đang viết câu trả lời",
+      "cached": "Đã có câu trả lời sẵn"
+    },
+    "reads": {
+      "search_products": "Tìm mô hình phù hợp",
+      "catalog_filters": "Xem bộ lọc danh mục",
+      "product_details": "Đọc thông số sản phẩm",
+      "product_reviews": "Đọc đánh giá của người mua",
+      "store_policies": "Xem chính sách cửa hàng",
+      "my_orders": "Xem đơn hàng của bạn",
+      "my_order": "Xem chi tiết đơn hàng",
+      "my_wishlist": "Xem danh sách yêu thích",
+      "return_options": "Kiểm tra điều kiện trả hàng",
+      "review_eligibility": "Kiểm tra quyền đánh giá",
+      "cart_quote": "Kiểm tra giá trong giỏ",
+      "other": "Đọc dữ liệu cửa hàng"
+    },
+    "unavailable": "Trợ lý hiện chưa kết nối. Bạn vẫn có thể mua sắm và thử lại sau.",
+    "timedOut": "Trợ lý mất nhiều thời gian hơn dự kiến. Bạn có thể thử lại hoặc tiếp tục mua sắm.",
+    "browse": "Khám phá mô hình",
+    "contactShop": "Liên hệ cửa hàng",
+    "ask": "Hỏi về mô hình này",
+    "askAbout": "Tư vấn giúp tôi mô hình #{id} ({name}) dựa trên thông tin cửa hàng.",
+    "add": "Thêm vào giỏ",
+    "signInFirst": "Đăng nhập để trợ lý hỗ trợ thao tác này.",
+    "signIn": "Đăng nhập",
+    "actionOutdated": "Đề xuất trước đó · Hãy gửi yêu cầu mới để dùng dữ liệu hiện tại.",
+    "productNumber": "Sản phẩm #{id}",
+    "quantity": "Số lượng",
+    "notInBag": "Sản phẩm này không còn trong giỏ.",
+    "clearNote": "Xóa tất cả {count} sản phẩm khỏi giỏ hàng hiện tại.",
+    "code": "Mã giảm giá",
+    "notSaved": "Sản phẩm không còn trong danh sách yêu thích.",
+    "actions": {
+      "navigate": "Mở trang",
+      "cart_add": "Thêm vào giỏ",
+      "cart_update": "Cập nhật số lượng",
+      "cart_remove": "Xóa khỏi giỏ",
+      "cart_clear": "Làm trống giỏ",
+      "wishlist_add": "Lưu yêu thích",
+      "wishlist_remove": "Bỏ yêu thích",
+      "apply_coupon": "Áp dụng mã giảm giá",
+      "contact": "Gửi liên hệ",
+      "review": "Đăng đánh giá",
+      "cancel_order": "Hủy đơn hàng",
+      "return_request": "Gửi yêu cầu trả hàng",
+      "update_profile": "Cập nhật tài khoản",
+      "checkout": "Mở giỏ để đặt hàng",
+      "logout": "Đăng xuất"
+    },
+    "contact": {
+      "name": "Họ tên",
+      "email": "Email phản hồi",
+      "phone": "Điện thoại",
+      "company": "Công ty",
+      "message": "Nội dung gửi cửa hàng",
+      "nameMissing": "Hãy nhập họ tên.",
+      "emailInvalid": "Email chưa đúng.",
+      "messageShort": "Hãy viết ít nhất 10 ký tự."
+    },
+    "done": {
+      "added": "Đã thêm {quantity} {name} vào giỏ.",
+      "updated": "Đã cập nhật {name} thành {quantity} sản phẩm.",
+      "removed": "Đã xóa sản phẩm khỏi giỏ.",
+      "cleared": "Đã làm trống giỏ hàng.",
+      "saved": "Đã thêm vào danh sách yêu thích.",
+      "unsaved": "Đã xóa khỏi danh sách yêu thích.",
+      "couponApplied": "Đã áp dụng mã {code}.",
+      "contactSent": "Đã gửi tin nhắn cho cửa hàng.",
+      "reviewed": "Đã đăng đánh giá của bạn.",
+      "profileUpdated": "Đã cập nhật thông tin tài khoản.",
+      "orderCancelled": "Đã hủy đơn {code}.",
+      "cancelAsked": "Đã gửi yêu cầu hủy đơn {code}. Shop sẽ trả lời bạn.",
+      "returnAsked": "Đã gửi yêu cầu trả hàng cho đơn {code}."
+    },
+    "sources": "Xem thêm:",
+    "addNamed": "Thêm {name} vào giỏ",
+    "askNamed": "Hỏi về {name}",
+    "soldOut": "Hết hàng",
+    "actionDone": "Đã thực hiện.",
+    "noneLeft": "Shop không còn thêm mô hình này.",
+    "decrease": "Giảm số lượng",
+    "increase": "Tăng số lượng",
+    "emptyBag": "Giỏ hàng đang trống.",
+    "checkoutNote": "Giỏ có {count} sản phẩm. Bạn xem tổng tiền, địa chỉ và cách thanh toán ở trang giỏ hàng rồi mới đặt.",
+    "order": "Đơn hàng {code}"
+  },
+  "recommendations": {
+    "label": "Chiến lược gợi ý mô hình",
+    "seeAll": "Xem tất cả",
+    "tabs": {
+      "for_you": "Dành cho bạn",
+      "trending": "Xu hướng",
+      "budget_alternative": "Hợp ngân sách",
+      "bought_together": "Mua cùng nhau",
+      "similar": "Tương tự",
+      "related": "Liên quan",
+      "cart_addon": "Mua kèm"
+    },
+    "sections": {
+      "for_you": {
+        "title": "Hợp gu sưu tầm của bạn",
+        "note": "Gợi ý từ lịch sử xem, danh mục yêu thích và khoảng giá bạn thường chọn."
+      },
+      "trending": {
+        "title": "Đang được săn đón nhiều nhất",
+        "note": "Những mẫu Gunpla và Metal Build được cộng đồng quan tâm nhất tuần này."
+      },
+      "budget_alternative": {
+        "title": "Lựa chọn giá tốt & 2hand sẵn kho",
+        "note": "Các bộ kit dễ tiếp cận hoặc có phiên bản đã qua sử dụng được kiểm định kỹ."
+      },
+      "similar": {
+        "title": "Mô hình tương tự",
+        "note": "Cùng phân khúc, tỉ lệ và phong cách thiết kế với mẫu bạn đang xem."
+      },
+      "bought_together": {
+        "title": "Thường được mua cùng nhau",
+        "note": "Kết hợp được nhiều người chơi lựa chọn trong cùng một đơn hàng."
+      },
+      "related": {
+        "title": "Mô hình liên quan đáng chú ý",
+        "note": "Gợi ý bổ sung từ các thương hiệu và tỉ lệ liên quan."
+      },
+      "cart_addon": {
+        "title": "Mua kèm tối ưu Freeship & ưu đãi",
+        "note": "Các mẫu vừa tầm giá giúp mở khóa miễn phí vận chuyển hoặc ghép đơn tiện lợi."
+      }
+    }
+  },
+  "reviewReminder": {
+    "label": "Đánh giá nhận điểm",
+    "title": "{count, plural, other {# sản phẩm chờ đánh giá}}",
+    "body": "Nhận đến +{points} điểm khi đánh giá kèm ảnh",
+    "review": "Đánh giá ngay",
+    "later": "Để sau"
   }
 }
