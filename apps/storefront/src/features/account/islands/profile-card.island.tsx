@@ -25,7 +25,14 @@ const valuesOf = ({ lastName, firstName, phone, address }: Account): ProfileValu
   address: address ?? '',
 });
 
-const ProfileForm = ({ onClose }: { readonly onClose: () => void }) => {
+export interface IProfileFormIslandProps {
+  /** Changes the customer asked for and still has to save. */
+  readonly proposed?: Partial<ProfileValues> | undefined;
+  readonly onClose: () => void;
+  readonly onSaved?: (() => void) | undefined;
+}
+
+export const ProfileFormIsland = ({ proposed, onClose, onSaved }: IProfileFormIslandProps) => {
   const t = useTranslations('account');
   const account = useAccount();
   const { setAccount } = useSession();
@@ -50,7 +57,7 @@ const ProfileForm = ({ onClose }: { readonly onClose: () => void }) => {
   }, [t, saved.phone, saved.address]);
   const { control, handleSubmit, formState } = useForm<ProfileValues>({
     resolver: zodResolver(schema),
-    defaultValues: saved,
+    defaultValues: { ...saved, ...proposed },
   });
 
   const save = async (values: ProfileValues): Promise<void> => {
@@ -66,6 +73,7 @@ const ProfileForm = ({ onClose }: { readonly onClose: () => void }) => {
       const { user } = await answerOf(visitorApi().PUT('/api/v1/users/me', { body: changes }));
       setAccount(user);
       notify({ tone: 'success', title: t('saved') });
+      onSaved?.();
       onClose();
     } catch (error) {
       setProblem(problemText(error));
@@ -136,7 +144,7 @@ export const ProfileCardIsland = () => {
         ))}
       </dl>
       <Modal isOpen={isEditing} onOpenChange={setIsEditing} title={t('edit')} closeLabel={t('cancel')}>
-        <ProfileForm
+        <ProfileFormIsland
           onClose={() => {
             setIsEditing(false);
           }}
