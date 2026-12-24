@@ -1,5 +1,6 @@
 # The new platform: PostgreSQL, Redis, the migrations, the api and worker processes from one image, and Caddy.
-# (infra/docker-compose.yml is today's stack.)
+# (infra/docker-compose.yml is today's stack.) The profile `assistant` adds the Agent Server, which answers customers and
+# the admins' questions; COMPOSE_PROFILES in the env file switches it on.
 #
 #   cp infra/platform.env.example infra/.env.platform     # then fill it in
 #   docker compose -f infra/compose.yaml --env-file infra/.env.platform up --build --wait
@@ -84,6 +85,16 @@ x-server-env: &server-env
   TIKTOK_PIXEL_ID: ${TIKTOK_PIXEL_ID:-}
   AGENT_API_TOKEN: ${AGENT_API_TOKEN:-}
   AGENT_APPROVAL_SECRET: ${AGENT_APPROVAL_SECRET:-}
+  AGENT_SERVER_URL: ${AGENT_SERVER_URL:-}
+  AGENT_ACTOR_SECRET: ${AGENT_ACTOR_SECRET:-}
+  R2_ENDPOINT: ${R2_ENDPOINT:-}
+  R2_PRIVATE_BUCKET: ${R2_PRIVATE_BUCKET:-mu-private}
+  R2_PRIVATE_ACCESS_KEY_ID: ${R2_PRIVATE_ACCESS_KEY_ID:-}
+  R2_PRIVATE_SECRET_ACCESS_KEY: ${R2_PRIVATE_SECRET_ACCESS_KEY:-}
+  R2_PUBLIC_BUCKET: ${R2_PUBLIC_BUCKET:-mu-media}
+  R2_PUBLIC_ACCESS_KEY_ID: ${R2_PUBLIC_ACCESS_KEY_ID:-}
+  R2_PUBLIC_SECRET_ACCESS_KEY: ${R2_PUBLIC_SECRET_ACCESS_KEY:-}
+  MEDIA_PUBLIC_URL: ${MEDIA_PUBLIC_URL:-}
 
 x-after-migrate: &after-migrate
   migrate: { condition: service_completed_successfully }
@@ -174,6 +185,60 @@ services:
     networks: [data, app]
     restart: unless-stopped
 
+  # The read-only role for the shop's views, and the agent's own database. Runs at every start and sets the passwords.
+  agent-setup:
+    profiles: [assistant]
+    image: pgvector/pgvector:pg18
+    environment:
+      PGHOST: postgres
+      PGUSER: mu
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      CI_READER_PASSWORD: ${CI_READER_PASSWORD:-}
+      SHOP_AGENT_PASSWORD: ${SHOP_AGENT_PASSWORD:-}
+    volumes: [./sql:/sql:ro]
+    entrypoint: [bash, /sql/agent-setup.sh]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
+    networks: [data]
+
+  # LangGraph on Aegra. It reads the shop as `ci_reader` and writes only through the Agent API.
+  # Once after the first start: `run --rm agent sh -c 'shop-agent ingest && shop-agent sync-crons'` indexes the shop's own
+  # documents and starts the schedules of the admins' agent. Customers get answers without it.
+  agent:
+    profiles: [assistant]
+    image: model-universe/agent:${SERVER_TAG:-local}
+    build: ../apps/agent-service
+    init: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    # This manifest is for models that run at a provider.
+    command: [aegra, serve, --host, 0.0.0.0, --port, '2026', --config, /app/aegra.hosted.json]
+    environment:
+      APP_ENV: production
+      LLM_PROFILE: ${LLM_PROFILE:-google}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      LLM_DAILY_BUDGET_USD: ${LLM_DAILY_BUDGET_USD:-2}
+      DATABASE_URL: postgresql://shop_agent:${SHOP_AGENT_PASSWORD:-}@postgres:5432/shop_agent
+      SHOP_READ_DSN: postgresql://ci_reader:${CI_READER_PASSWORD:-}@postgres:5432/model_universe
+      REDIS_BROKER_ENABLED: 'true'
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/1
+      SHOP_API_BASE_URL: http://api:3000/api/agent/v1
+      SHOP_API_TOKEN: ${AGENT_API_TOKEN:-}
+      AGENT_ACTOR_SECRET: ${AGENT_ACTOR_SECRET:-}
+      AGENT_SERVER_URL: http://agent:2026
+    depends_on:
+      agent-setup: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      api: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:2026/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [data, app]
+    restart: unless-stopped
+
   storefront:
     image: model-universe/storefront:${SERVER_TAG:-local}
     build:
@@ -182,6 +247,10 @@ services:
       args:
         SHOP_PUBLIC_URL: ${SHOP_PUBLIC_URL:?set it in infra/.env.platform}
         SHOP_HAS_ASSISTANT: ${SHOP_HAS_ASSISTANT:-false}
+        META_PIXEL_ID: ${META_PIXEL_ID:-}
+        GOOGLE_TAG_ID: ${GOOGLE_TAG_ID:-}
+        GOOGLE_ADS_CONVERSION_LABEL: ${GOOGLE_ADS_CONVERSION_LABEL:-}
+        TIKTOK_PIXEL_ID: ${TIKTOK_PIXEL_ID:-}
     init: true
     read_only: true
     # What Next.js keeps of pictures and pages between requests.
@@ -192,6 +261,10 @@ services:
       SHOP_PUBLIC_URL: ${SHOP_PUBLIC_URL}
       SHOP_API_URL: http://api:3000
       SHOP_HAS_ASSISTANT: ${SHOP_HAS_ASSISTANT:-false}
+      META_PIXEL_ID: ${META_PIXEL_ID:-}
+      GOOGLE_TAG_ID: ${GOOGLE_TAG_ID:-}
+      GOOGLE_ADS_CONVERSION_LABEL: ${GOOGLE_ADS_CONVERSION_LABEL:-}
+      TIKTOK_PIXEL_ID: ${TIKTOK_PIXEL_ID:-}
       NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION:-}
       NEXT_PUBLIC_BING_SITE_VERIFICATION: ${NEXT_PUBLIC_BING_SITE_VERIFICATION:-}
     depends_on:

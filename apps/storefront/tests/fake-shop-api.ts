@@ -85,7 +85,7 @@ const pageOf = (key: string) => {
 };
 
 const hour = 3_600_000;
-const eventOf = (id: number, status: 'running' | 'upcoming' | 'ended', startsIn: number): SaleEvent => ({
+export const saleEventOf = (id: number, status: 'running' | 'upcoming' | 'ended', startsIn: number): SaleEvent => ({
   id,
   kind: 'manual',
   title: `Sale ${String(id)}`,
@@ -106,7 +106,7 @@ const eventOf = (id: number, status: 'running' | 'upcoming' | 'ended', startsIn:
           },
         ],
 });
-const EVENTS = [eventOf(1, 'running', -10), eventOf(2, 'upcoming', 24), eventOf(3, 'ended', -100)];
+const EVENTS = [saleEventOf(1, 'running', -10), saleEventOf(2, 'upcoming', 24), saleEventOf(3, 'ended', -100)];
 
 const answerTo = ({ pathname, searchParams }: URL): unknown => {
   const [, , , resource, key, detail] = pathname.split('/');

@@ -16,7 +16,7 @@ export interface IRewardDialogIslandProps {
 
 /** Shows what somebody just got: points, or a code to copy. */
 export const RewardDialogIsland = ({ reward, balance, onClose }: IRewardDialogIslandProps) => {
-  const t = useTranslations('promotions');
+  const t = useTranslations('reward');
   const { locale } = useShopFormat();
   const copy = useCopy();
   const code = reward?.code;
@@ -37,8 +37,9 @@ export const RewardDialogIsland = ({ reward, balance, onClose }: IRewardDialogIs
           <Icon name={code ? 'ticket' : 'gift'} size={26} />
         </span>
         {points > 0 ? (
-          <p className="text-title-md font-semibold text-brand tabular-nums">{t('missionPoints', { points })}</p>
+          <p className="text-title-md font-semibold text-brand tabular-nums">{t('points', { points })}</p>
         ) : null}
+        {reward?.from === undefined ? null : <p className="text-sm text-ink">{reward.from}</p>}
         {points > 0 && balance !== undefined ? (
           <p className="text-sm text-muted">{t('balance', { points: balance.toLocaleString(locale) })}</p>
         ) : null}
@@ -63,6 +64,13 @@ export const RewardDialogIsland = ({ reward, balance, onClose }: IRewardDialogIs
             </div>
           </>
         ) : null}
+        {reward?.from === undefined ? null : (
+          <Button asChild className="mt-2">
+            <Link href="/services/loyalty" onClick={onClose}>
+              {t('openWallet')}
+            </Link>
+          </Button>
+        )}
       </div>
     </Modal>
   );
