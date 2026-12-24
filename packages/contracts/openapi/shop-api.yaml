@@ -50893,6 +50893,11 @@ paths:
             maximum: 100
             minimum: 1
             type: integer
+        - in: query
+          name: isRead
+          required: false
+          schema:
+            type: string
       responses:
         "200":
           content:
@@ -50947,11 +50952,16 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  unreadCount:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                 required:
                   - items
                   - page
                   - perPage
                   - total
+                  - unreadCount
                 type: object
           description: ""
         default:
@@ -50964,6 +50974,25 @@ paths:
         - access_token: []
         - __Host-mu_admin: []
       summary: What the shop told this customer, the latest first
+      tags:
+        - notifications
+  /api/v1/notifications/read:
+    put:
+      operationId: NoticesController_markAllRead_v1
+      parameters: []
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: The customer read everything
       tags:
         - notifications
   /api/v1/notifications/{noticeId}/read:
@@ -65687,6 +65716,46 @@ paths:
       summary: "One sale: upcoming, running or ended"
       tags:
         - loyalty
+  /api/v1/sellers/{partnerId}:
+    get:
+      operationId: SellerController_get_v1
+      parameters:
+        - in: path
+          name: partnerId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  displayName:
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - displayName
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: A seller whose identity and payout account the shop checked; any other is a 404
+      tags:
+        - marketplace
   /api/v1/shipping/address-suggestions:
     get:
       operationId: ShippingController_search_v1
