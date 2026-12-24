@@ -26,7 +26,7 @@ export const newReference = (): string =>
 const clip = (text: string, length: number): string => (text.length > length ? `${text.slice(0, length - 1)}…` : text);
 /** The log is never deleted, so email addresses, phone and account numbers do not enter it. */
 const withoutPersonalData = (text: string): string =>
-  text.replaceAll(/[^\s@"'<>()]+@[^\s@"'<>()]+/g, '[email]').replaceAll(/\+?\d(?:[ .-]?\d){8,}/g, '[number]');
+  text.replaceAll(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, '[email]').replaceAll(/\+?\d(?:[ .-]?\d){8,}/g, '[number]');
 
 export const toDetails = ({
   source,
