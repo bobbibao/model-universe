@@ -164,7 +164,7 @@ export const Page = () => {
             badge: String(refunds.length),
             content:
               refunds.length === 0 ? (
-                <p className="rounded-card border border-ivory-line p-8 text-center text-sm text-muted dark:border-strokedark">
+                <p className="rounded-card border border-ivory-line p-8 text-center text-sm text-muted dark:border-strokedark dark:text-bodydark">
                   {key === 'open' ? 'Không có khoản hoàn nào chờ xử lý.' : 'Chưa có hồ sơ trong mục này.'}
                 </p>
               ) : (

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { addToBag, countOf, parseBag, setQuantity } from '@/features/bag/bag';
 import { shownTotalVnd } from '@/features/checkout/checkout';
 import { isSlotPossible, meetingDays } from '@/features/checkout/meeting';
-import { bankNameOf } from '@/features/payment/banks';
 import { idParam } from '@/lib/search-params';
 
 describe('the bag of a browser', () => {
@@ -56,11 +55,6 @@ describe('a visit to the shop', () => {
   ] as const)('on %s at %s is possible: %s', (day, slot, isPossible) => {
     expect(isSlotPossible(day, slot, 24, now)).toBe(isPossible);
   });
-});
-
-it('names the bank of a QR code, but no bank it does not know', () => {
-  expect(bankNameOf('970416')).toBe('ACB');
-  expect(bankNameOf('000000')).toBeNull();
 });
 
 it.each([

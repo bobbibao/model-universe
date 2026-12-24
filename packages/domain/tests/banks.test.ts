@@ -4,6 +4,7 @@ import { BANKS, bankNameOf } from '../src/index.js';
 describe('the banks', () => {
   it('names a bank by its number, and none it does not know', () => {
     expect(bankNameOf('970436')).toBe('Vietcombank');
+    expect(bankNameOf('970416')).toBe('ACB');
     expect(bankNameOf('000000')).toBeNull();
     expect(bankNameOf(null)).toBeNull();
   });
