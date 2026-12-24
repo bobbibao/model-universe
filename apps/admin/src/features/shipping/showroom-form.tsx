@@ -4,7 +4,7 @@ import { Alert } from '../../components/alert';
 import { TextField } from '../../components/fields';
 import { useWrite } from '../../lib/use-write';
 import { type DeliverySetup, saveShowroom } from './setup';
-import { completeValues, type IWholeFieldSpec, WholeFields } from './whole-fields';
+import { completeValues, type IWholeFieldSpec, WholeFields } from '../../components/whole-fields';
 
 const TEXT_FIELDS = [
   { key: 'name', label: 'Tên hiển thị', maxLength: 120, min: 1 },

@@ -129,6 +129,17 @@ const createValueFormatter =
     return formatValue?.(value) ?? value.toLocaleString(locale === 'en' ? 'en-GB' : 'vi-VN');
   };
 
+/** More dates than this on the axis of a line run into each other. */
+const MAX_AXIS_STEPS = 12;
+
+// ApexCharts draws its words in one dark gray, which nobody can read on a dark card.
+const CHART_LOOK = [
+  '[&_.apexcharts-tooltip]:text-ink',
+  'dark:[&_.apexcharts-gridline]:stroke-strokedark',
+  'dark:[&_.apexcharts-legend-text]:text-bodydark!',
+  'dark:[&_.apexcharts-xaxis-label]:fill-bodydark dark:[&_.apexcharts-yaxis-label]:fill-bodydark',
+].join(' ');
+
 export interface IChartCardProps {
   readonly title: string;
   readonly subtitle?: string | undefined;
@@ -166,7 +177,7 @@ export const ChartCard = ({
       {headerAction !== undefined ? <div className="shrink-0">{headerAction}</div> : null}
     </div>
 
-    <div className="mt-4">
+    <div className={cn('mt-4', CHART_LOOK)}>
       {isLoading ? (
         <div className="flex h-60 items-center justify-center" aria-busy="true">
           <Spinner size="lg" label={loadingLabel} />
@@ -186,7 +197,8 @@ export interface ILineChartCardProps {
   readonly headerAction?: ReactNode | undefined;
   readonly categories: readonly string[];
   readonly seriesName: string;
-  readonly values: readonly number[];
+  /** `null` leaves a gap: nobody knows the value, which is not the same as 0. */
+  readonly values: readonly (number | null)[];
   readonly color?: string | undefined;
   readonly isLoading?: boolean | undefined;
   readonly locale?: UiLocale | undefined;
@@ -230,7 +242,7 @@ export const LineChartCard = ({
       fill: { type: 'gradient', gradient: { opacityFrom: 0.45, opacityTo: 0.05 } },
       dataLabels: { enabled: false },
       markers: { size: 4 },
-      xaxis: { categories: [...categories] },
+      xaxis: { categories: [...categories], tickAmount: Math.min(categories.length - 1, MAX_AXIS_STEPS) },
       yaxis: { labels: { formatter } },
       tooltip: { y: { formatter } },
     }),

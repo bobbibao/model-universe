@@ -1,8 +1,7 @@
-import { FilterBar, Select, useDebouncedValue } from '@mu/ui';
-import { useEffect, useEffectEvent, useState } from 'react';
+import { FilterBar, Select } from '@mu/ui';
+import { useSearchText } from '../../lib/use-search-text';
 import { ATTENTION_OPTIONS, CHANNEL_OPTIONS, type IOrderQuery, NO_FILTERS, STATUS_OPTIONS } from './order-query';
 
-const SEARCH_DELAY_MS = 400;
 const ALL = 'all';
 
 interface IOrderFiltersProps {
@@ -12,14 +11,9 @@ interface IOrderFiltersProps {
 }
 
 export const OrderFilters = ({ query, isLoading, onChange }: IOrderFiltersProps) => {
-  const [text, setText] = useState(query.q);
-  const wanted = useDebouncedValue(text.trim(), SEARCH_DELAY_MS);
-  const search = useEffectEvent((q: string) => {
-    if (q !== query.q) onChange({ q });
+  const [text, setText] = useSearchText(query.q, (q) => {
+    onChange({ q });
   });
-  useEffect(() => {
-    search(wanted);
-  }, [wanted]);
 
   const filters = [
     { key: 'status', label: 'Trạng thái đơn', all: 'Mọi trạng thái', options: STATUS_OPTIONS },

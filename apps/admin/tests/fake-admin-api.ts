@@ -38,6 +38,10 @@ export const refusal = (status: number, reason: string, headers: Record<string, 
 
 type Responder = (body: unknown) => IAnswer;
 
+/** The shell asks the Agent Server how many proposals wait, which is a POST that writes nothing. */
+export const isWrite = (call: string): boolean =>
+  call.startsWith('POST') && call !== 'POST agent/server/threads/search';
+
 interface ICall {
   readonly call: string;
   readonly body: unknown;

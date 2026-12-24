@@ -1,0 +1,221 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { isWrite, refusal, signedIn, stubAdminApi } from './fake-admin-api';
+import { openAdmin } from './render-admin';
+import { bookedOrder, costType, expenseOf } from './report-fixtures';
+
+const PERIOD = 'from=2026-12-01&to=2026-12-24';
+const pageOf = (items: readonly unknown[]) => ({ body: { items, total: items.length, page: 1, perPage: 20 } });
+const books = {
+  'GET me': () => ({ body: signedIn('ADMIN') }),
+  'GET finance/cost-types': () => ({
+    body: [
+      costType(),
+      costType({ id: 2, name: 'Phí giao', basis: 'PARCEL', unit: 'kiện', category: 'SHIPPING' }),
+      costType({ id: 3, name: 'Đóng gói đơn', basis: 'ORDER', unit: 'đơn' }),
+      costType({ id: 4, name: 'Loại cũ', isActive: false }),
+    ],
+  }),
+  'GET finance/expenses': () => pageOf([expenseOf()]),
+  'GET finance/orders': () => pageOf([bookedOrder()]),
+};
+
+const choose = async (field: RegExp, option: RegExp): Promise<void> => {
+  await userEvent.click(screen.getByRole('combobox', { name: field }));
+  await userEvent.click(await screen.findByRole('option', { name: option }));
+};
+
+describe('expenses', () => {
+  const openForm = async () => {
+    await userEvent.click(await screen.findByRole('button', { name: 'Ghi nhận chi phí' }));
+    return screen.findByRole('dialog');
+  };
+  const submit = (dialog: HTMLElement) =>
+    userEvent.click(within(dialog).getByRole('button', { name: 'Ghi nhận chi phí' }));
+
+  it('records a cost with the version of its type and one key', async () => {
+    const calls = stubAdminApi({
+      ...books,
+      'POST finance/expenses': () => ({ body: { id: 12, amountVnd: 20_000 } }),
+    });
+    openAdmin(`/finance?${PERIOD}`);
+    const dialog = await openForm();
+    await choose(/Loại chi phí/, /Thùng carton/);
+    await userEvent.type(within(dialog).getByLabelText(/Mã đơn hàng/), 'MU5');
+    await userEvent.clear(within(dialog).getByLabelText(/Lượng dùng/));
+    await userEvent.type(within(dialog).getByLabelText(/Lượng dùng/), '2,5');
+    await userEvent.type(within(dialog).getByLabelText(/Chứng từ/), 'Phiếu mua 01');
+    await submit(dialog);
+
+    expect(await screen.findByText(/Đã ghi nhận chi phí 20\.000/)).toBeInTheDocument();
+    const [sent] = calls.filter(({ call }) => call === 'POST finance/expenses');
+    expect(sent?.body).toMatchObject({
+      ...{ costTypeId: 1, expectedTypeVersion: 3, quantity: 2.5, unitCostVnd: 8_000, orderId: 5, note: 'Phiếu mua 01' },
+    });
+    expect(sent?.requestKey).toMatch(/^[\da-f-]{36}$/);
+  });
+
+  it.each([
+    [/Đóng gói đơn/, null, 'Loại này tính theo đơn, cần mã đơn.'],
+    [/Phí giao/, '1,5', 'Nhập số lớn hơn 0, tối đa 3 số lẻ.'],
+    [/Thùng carton/, '0', 'Nhập số lớn hơn 0, tối đa 3 số lẻ.'],
+  ])('does not send %s with the quantity %s', async (type, quantity, said) => {
+    const calls = stubAdminApi(books);
+    openAdmin(`/finance?${PERIOD}`);
+    const dialog = await openForm();
+    await choose(/Loại chi phí/, type);
+    if (quantity) {
+      await userEvent.clear(within(dialog).getByLabelText(/Lượng dùng/));
+      await userEvent.type(within(dialog).getByLabelText(/Lượng dùng/), quantity);
+    }
+    await userEvent.type(within(dialog).getByLabelText(/Chứng từ/), 'Phiếu mua 01');
+    await submit(dialog);
+
+    expect(await within(dialog).findByText(said)).toBeInTheDocument();
+    expect(calls.some(({ call }) => isWrite(call))).toBe(false);
+  });
+
+  it('offers no retired type, and keeps the form when the server refuses', async () => {
+    stubAdminApi({ ...books, 'POST finance/expenses': () => refusal(409, 'COST_TYPE_CHANGED') });
+    openAdmin(`/finance?${PERIOD}`);
+    const dialog = await openForm();
+    await userEvent.click(screen.getByRole('combobox', { name: /Loại chi phí/ }));
+    expect(screen.queryByRole('option', { name: /Loại cũ/ })).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('option', { name: /Thùng carton/ }));
+    await userEvent.type(within(dialog).getByLabelText(/Chứng từ/), 'Phiếu mua 01');
+    await submit(dialog);
+
+    expect(await within(dialog).findByText(/Loại chi phí vừa thay đổi/)).toBeInTheDocument();
+  });
+
+  it('corrects an entry with an opposite one, once', async () => {
+    const calls = stubAdminApi({
+      ...books,
+      'GET finance/expenses': () =>
+        pageOf([
+          expenseOf({ id: 13, reversesId: 12, amountVnd: -20_000 }),
+          expenseOf({ id: 12, isReversed: true }),
+          expenseOf(),
+        ]),
+      'POST finance/expenses/11/reverse': () => ({ body: { id: 14 } }),
+    });
+    openAdmin(`/finance?${PERIOD}`);
+    const buttons = await screen.findAllByRole('button', { name: /Đảo chi phí/ });
+    expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual(['Đảo chi phí #11']);
+    await userEvent.click(screen.getByRole('button', { name: 'Đảo chi phí #11' }));
+    await userEvent.type(await screen.findByLabelText(/Lý do điều chỉnh/), 'Nhập sai');
+    await userEvent.click(screen.getByRole('button', { name: 'Đảo khoản này' }));
+
+    expect(await screen.findByText('Đã đảo chi phí #11.')).toBeInTheDocument();
+    const [sent] = calls.filter(({ call }) => call === 'POST finance/expenses/11/reverse');
+    expect(sent).toMatchObject({ body: { note: 'Nhập sai' }, requestKey: expect.any(String) as string });
+  });
+});
+
+describe('cost types', () => {
+  it('saves a change against the version on the screen', async () => {
+    const calls = stubAdminApi({ ...books, 'PUT finance/cost-types/1': () => refusal(409, 'COST_TYPE_CHANGED') });
+    openAdmin('/finance?tab=types');
+    await userEvent.click(await screen.findByRole('button', { name: 'Sửa Thùng carton' }));
+    const price = await screen.findByLabelText(/Đơn giá thường dùng/);
+    await userEvent.clear(price);
+    await userEvent.type(price, '9000');
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu loại chi phí' }));
+
+    expect(await screen.findByText(/Loại chi phí vừa thay đổi/)).toBeInTheDocument();
+    const [sent] = calls.filter(({ call }) => call.startsWith('PUT'));
+    expect(sent?.body).toMatchObject({ name: 'Thùng carton', unitCostVnd: 9_000, expectedVersion: 3 });
+  });
+
+  it('asks before it removes one', async () => {
+    const calls = stubAdminApi({ ...books, 'POST finance/cost-types/1/remove': () => ({ body: costType() }) });
+    openAdmin('/finance?tab=types');
+    await userEvent.click(await screen.findByRole('button', { name: 'Xóa Thùng carton' }));
+    expect(calls.some(({ call }) => isWrite(call))).toBe(false);
+    await userEvent.click(await screen.findByRole('button', { name: 'Xóa' }));
+
+    expect(await screen.findByText('Đã xóa Thùng carton khỏi danh mục.')).toBeInTheDocument();
+    expect(calls.find(({ call }) => isWrite(call))?.body).toEqual({ expectedVersion: 3 });
+  });
+});
+
+describe('order costs', () => {
+  const detail = { ...bookedOrder(), expenses: [], shipments: [], reviews: [] };
+
+  it('does not confirm costs with a line left empty, and saves an unknown cost as unknown', async () => {
+    const calls = stubAdminApi({
+      ...books,
+      'GET finance/orders/5': () => ({ body: detail }),
+      'POST finance/orders/5/reviews': () => ({ body: {} }),
+    });
+    openAdmin(`/finance?tab=orders&${PERIOD}`);
+    await userEvent.click(await screen.findByRole('button', { name: 'Đối soát MU5' }));
+    await userEvent.type(await screen.findByLabelText(/Căn cứ đối soát/), 'Phiếu nhập 7');
+    const reviewed = screen.getByRole('checkbox', { name: /Tôi đã kiểm tra giá vốn/ });
+    const save = screen.getByRole('button', { name: 'Lưu đối soát' });
+    await userEvent.click(reviewed);
+    await userEvent.click(save);
+    expect(screen.getByText('Hãy nhập giá vốn của mọi dòng hàng trước.')).toBeInTheDocument();
+    expect(calls.some(({ call }) => isWrite(call))).toBe(false);
+
+    await userEvent.click(reviewed);
+    await userEvent.click(save);
+    expect(await screen.findByText('Đã lưu đối soát đơn MU5.')).toBeInTheDocument();
+    expect(calls.find(({ call }) => isWrite(call))?.body).toEqual({
+      ...{ expectedVersion: 0, costsReviewed: false, note: 'Phiếu nhập 7' },
+      items: [{ orderItemId: 51, unitCostVnd: null }],
+    });
+  });
+
+  it('asks for a new confirmation after a cost changed', async () => {
+    const review = {
+      ...{ version: 2, costsReviewed: true, note: 'Lần 2', reviewedByUserId: 7 },
+      ...{ createdAt: '2026-12-11T03:00:00.000Z', items: [{ orderItemId: 51, unitCostVnd: 400_000 }] },
+    };
+    stubAdminApi({ ...books, 'GET finance/orders/5': () => ({ body: { ...detail, review, reviews: [review] } }) });
+    openAdmin(`/finance?tab=orders&${PERIOD}`);
+    await userEvent.click(await screen.findByRole('button', { name: 'Đối soát MU5' }));
+    const reviewed = await screen.findByRole('checkbox', { name: /Tôi đã kiểm tra giá vốn/ });
+    expect(reviewed).toBeChecked();
+    await userEvent.type(screen.getByLabelText(/Giá vốn một chiếc/), '1');
+    expect(reviewed).not.toBeChecked();
+  });
+
+  it('searches within the period', async () => {
+    const calls = stubAdminApi(books);
+    const { address } = openAdmin(`/finance?tab=orders&${PERIOD}`);
+    await userEvent.type(await screen.findByRole('searchbox', { name: 'Tìm đơn để đối soát' }), 'MU5{Enter}');
+    await waitFor(() => {
+      expect(address()).toBe(`/finance?tab=orders&${PERIOD}&q=MU5`);
+    });
+    expect(calls.findLast(({ call }) => call === 'GET finance/orders')?.search).toContain('q=MU5');
+  });
+});
+
+describe('differences', () => {
+  it('says what each side holds, and leads to the record', async () => {
+    stubAdminApi({
+      ...books,
+      'GET finance/differences': () => ({
+        body: [
+          { kind: 'order_deposit', recordId: 5, productId: null, expected: 90_000, actual: 0 },
+          { kind: 'product_stock', recordId: 3, productId: 3, expected: 4, actual: 5 },
+        ],
+      }),
+    });
+    openAdmin('/finance?tab=differences');
+
+    const money = await screen.findByRole('region', { name: 'Tiền trả trước của đơn' });
+    expect(money).toHaveTextContent(/Đơn ghi 90\.000\s₫ · Sổ thanh toán 0\s₫/);
+    expect(within(money).getByRole('link', { name: 'MU5' })).toHaveAttribute('href', '/orders/5');
+    const stock = screen.getByRole('region', { name: 'Tồn kho của sản phẩm' });
+    expect(stock).toHaveTextContent('Theo sổ kho 4 chiếc · Đang ghi 5 chiếc');
+  });
+
+  it('says so when everything agrees', async () => {
+    stubAdminApi({ ...books, 'GET finance/differences': () => ({ body: [] }) });
+    openAdmin('/finance?tab=differences');
+    expect(await screen.findByText(/đang khớp nhau/)).toBeInTheDocument();
+  });
+});

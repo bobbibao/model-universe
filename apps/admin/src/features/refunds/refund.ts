@@ -22,6 +22,9 @@ export const REFUND_STATUSES: Readonly<Record<Refund['status'], { readonly label
     rejected: { label: 'Từ chối hoặc thất bại', look: 'danger' },
   };
 
+/** Still waits for somebody. */
+export const OPEN_REFUNDS: readonly Refund['status'][] = ['requested', 'approved', 'reconciliation'];
+
 /** Why the money cannot go back to the account that paid. */
 export const OBSTACLE_LABELS: Readonly<Record<NonNullable<RefundPreview['obstacle']>, string>> = {
   no_source: 'Khoản này không được trả qua payOS (chuyển khoản tay hoặc tiền mặt).',
