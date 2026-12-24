@@ -1,18 +1,30 @@
 'use client';
 
-import { Badge, Breadcrumb, EmptyState, ProductCard, type IBreadcrumbItem, type IProductCardLinkProps } from '@mu/ui';
+import {
+  Badge,
+  Breadcrumb,
+  EmptyState,
+  type IBreadcrumbItem,
+  type IProductCardLinkProps,
+  Pagination,
+  ProductCard,
+} from '@mu/ui';
 import { isEnglish, localizePath, type Locale } from '@/i18n/config';
-import { Link } from '@/i18n/navigation';
-import { toProductCardData } from '@/features/home/data';
-import type { IFakeCategory, IFakeProduct } from '../data';
+import { Link, useRouter } from '@/i18n/navigation';
+import type { IFilterChoices, ProductList, PublicCategory } from '../data';
+import { CatalogFiltersIsland } from '../islands/catalog-filters.island';
+import { toProductCardData } from '../product-card';
+import { catalogQueryString, type ICatalogSearch } from '../search';
 
 export interface ICatalogViewProps {
   readonly locale: Locale;
   readonly title: string;
   readonly description: string;
   readonly activeCategorySlug?: string | undefined;
-  readonly categories: readonly IFakeCategory[];
-  readonly products: readonly IFakeProduct[];
+  readonly categories: readonly PublicCategory[];
+  readonly choices: IFilterChoices;
+  readonly search: ICatalogSearch;
+  readonly products: ProductList;
 }
 
 export const CatalogView = ({
@@ -21,8 +33,12 @@ export const CatalogView = ({
   description,
   activeCategorySlug,
   categories,
-  products,
+  choices,
+  search,
+  products: { items, page, perPage, total },
 }: ICatalogViewProps) => {
+  const router = useRouter();
+  const path = activeCategorySlug ? `/cua-hang/${activeCategorySlug}` : '/cua-hang';
   const isEn = isEnglish(locale);
   const breadcrumbs: readonly IBreadcrumbItem[] = activeCategorySlug
     ? [
@@ -45,7 +61,7 @@ export const CatalogView = ({
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-title-lg font-semibold text-navy-950">{title}</h1>
           <Badge tone="navy" appearance="soft">
-            {isEn ? `${products.length} items` : `${products.length} sản phẩm`}
+            {isEn ? `${String(total)} items` : `${String(total)} sản phẩm`}
           </Badge>
         </div>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">{description}</p>
@@ -80,17 +96,17 @@ export const CatalogView = ({
         })}
       </nav>
 
-      {products.length === 0 ? (
+      <CatalogFiltersIsland locale={locale} path={path} search={search} choices={choices} />
+
+      {items.length === 0 ? (
         <EmptyState
           iconName="box"
-          title={isEn ? 'No kits in this category yet' : 'Chưa có sản phẩm trong danh mục này'}
-          description={
-            isEn ? 'Browse all available model kits in the store.' : 'Xem toàn bộ mô hình đang có tại cửa hàng.'
-          }
+          title={isEn ? 'No matching kits' : 'Chưa có mô hình phù hợp'}
+          description={isEn ? 'Try other filters or another keyword.' : 'Thử bộ lọc khác hoặc đổi từ khóa.'}
         />
       ) : (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {products.map((product) => (
+          {items.map((product) => (
             <ProductCard
               key={product.id}
               product={toProductCardData(product)}
@@ -100,6 +116,26 @@ export const CatalogView = ({
           ))}
         </div>
       )}
+
+      <Pagination
+        className="mt-8"
+        page={page}
+        totalPages={Math.ceil(total / perPage)}
+        onPageChange={(next) => {
+          const query = catalogQueryString({ ...search, page: next });
+          router.push(query ? `${path}?${query}` : path);
+        }}
+        labels={
+          isEn
+            ? {
+                navigationLabel: 'Pages',
+                previousLabel: 'Previous',
+                nextLabel: 'Next',
+                pageLabel: (target) => `Page ${String(target)}`,
+              }
+            : undefined
+        }
+      />
     </div>
   );
 };

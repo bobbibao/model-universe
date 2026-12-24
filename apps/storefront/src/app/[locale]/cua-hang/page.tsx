@@ -1,15 +1,23 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { CatalogView } from '@/features/catalog/components/catalog-view';
-import { getPublicCategories, getPublicProducts } from '@/features/catalog/data';
+import { getFilterChoices, getPublicCategories, isIndexableCategory, listProducts } from '@/features/catalog/data';
+import { type PageSearchParams, parseCatalogSearch, toProductListQuery } from '@/features/catalog/search';
 import { isEnglish, isLocale } from '@/i18n/config';
 import { getSiteUrl } from '@/lib/env';
 import { breadcrumbSchema, organizationId, productItemList, websiteId } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
 import { pageMetadata } from '@/seo/metadata';
 
+/** Prices and stock are those of the moment. */
+export const dynamic = 'force-dynamic';
+
 interface ILocalePageProps {
   readonly params: Promise<{ readonly locale: string }>;
+}
+
+interface IShopPageProps extends ILocalePageProps {
+  readonly searchParams: Promise<PageSearchParams>;
 }
 
 export async function generateMetadata({ params }: ILocalePageProps): Promise<Metadata> {
@@ -40,13 +48,17 @@ export async function generateMetadata({ params }: ILocalePageProps): Promise<Me
   });
 }
 
-export default async function ShopPage({ params }: ILocalePageProps) {
+export default async function ShopPage({ params, searchParams }: IShopPageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const isEn = isEnglish(locale);
   const base = getSiteUrl();
-  const categories = getPublicCategories();
-  const products = getPublicProducts();
+  const search = parseCatalogSearch(await searchParams);
+  const [categories, choices, products] = await Promise.all([
+    getPublicCategories(),
+    getFilterChoices(),
+    listProducts(toProductListQuery(search)),
+  ]);
 
   return (
     <>
@@ -59,7 +71,7 @@ export default async function ShopPage({ params }: ILocalePageProps) {
             url: `${base}/${locale}/cua-hang`,
             isPartOf: { '@id': websiteId(base) },
             provider: { '@id': organizationId(base) },
-            ...(products.length > 0 ? { mainEntity: productItemList(base, locale, products) } : {}),
+            ...(products.items.length > 0 ? { mainEntity: productItemList(base, locale, products.items) } : {}),
           },
           breadcrumbSchema(base, locale, [[isEn ? 'Store' : 'Cửa hàng', '/cua-hang']]),
         ]}
@@ -72,7 +84,9 @@ export default async function ShopPage({ params }: ILocalePageProps) {
             ? 'New and pre-owned Gunpla, mecha, and Chinese model kits with transparent condition notes and nationwide COD shipping.'
             : 'Mô hình Gunpla, Mecha và kit Trung Quốc New & 2hand với tình trạng ghi rõ từng món và giao hàng COD toàn quốc.'
         }
-        categories={categories}
+        categories={categories.filter(isIndexableCategory)}
+        choices={choices}
+        search={search}
         products={products}
       />
     </>

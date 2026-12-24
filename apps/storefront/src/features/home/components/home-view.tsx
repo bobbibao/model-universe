@@ -2,31 +2,42 @@ import { Badge, Icon } from '@mu/ui';
 import { getTranslations } from 'next-intl/server';
 import { isEnglish, type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
-import { getPublicCategories, getPublicProducts } from '@/features/catalog/data';
+import { getPublicCategories, isIndexableCategory, listFeaturedProducts, listProducts } from '@/features/catalog/data';
+import { toProductCardData } from '@/features/catalog/product-card';
 import { GUIDES } from '@/features/guides/data';
 import { COLLECTOR_SERVICES } from '@/features/services/data';
-import { getHomeBannerSlides, toProductCardData } from '../data';
+import { getHomeBannerSlides } from '../data';
 import { HomeShowcaseIsland } from '../islands/home-showcase.island';
 
 export interface IHomeViewProps {
   readonly locale: Locale;
 }
 
+const BEST_SELLERS = 12;
+
 export const HomeView = async ({ locale }: IHomeViewProps) => {
-  const [tHome, tExperience] = await Promise.all([
+  const [tHome, tExperience, featured, sellers, categories] = await Promise.all([
     getTranslations({ locale, namespace: 'home' }),
     getTranslations({ locale, namespace: 'experience' }),
+    // The page has enough to say without the catalog, so a failure of the API does not take it down.
+    listFeaturedProducts().catch(() => []),
+    listProducts({ isInStock: 'true', sort: 'best_selling', perPage: BEST_SELLERS })
+      .then(({ items }) => items)
+      .catch(() => []),
+    getPublicCategories().catch(() => []),
   ]);
   const isEn = isEnglish(locale);
 
-  const slides = getHomeBannerSlides(locale, {
-    heroTitle: tHome('heroTitle'),
-    heroLead: tHome('heroLead'),
-    heroPrimary: tHome('heroPrimary'),
-    heroSecondary: tHome('heroSecondary'),
-  });
-  const products = getPublicProducts().map(toProductCardData);
-  const categories = getPublicCategories();
+  const slides = getHomeBannerSlides(
+    locale,
+    {
+      heroTitle: tHome('heroTitle'),
+      heroLead: tHome('heroLead'),
+      heroPrimary: tHome('heroPrimary'),
+      heroSecondary: tHome('heroSecondary'),
+    },
+    featured,
+  );
 
   return (
     <div className="pb-16">
@@ -37,7 +48,7 @@ export const HomeView = async ({ locale }: IHomeViewProps) => {
         bestSellersTitle={isEn ? 'Best sellers' : 'Bán chạy nhất'}
         bestSellersNote={isEn ? 'What collectors buy most right now.' : 'Những mô hình được săn nhiều nhất lúc này.'}
         seeAllLabel={isEn ? 'See all' : 'Xem tất cả'}
-        products={products}
+        products={sellers.map(toProductCardData)}
       />
 
       <section className="mu-wrap pt-16" aria-labelledby="home-categories-heading">
@@ -54,7 +65,7 @@ export const HomeView = async ({ locale }: IHomeViewProps) => {
           </Link>
         </div>
         <nav aria-label={tHome('gradeTitle')} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((category) => (
+          {categories.filter(isIndexableCategory).map((category) => (
             <Link
               key={category.slug}
               href={`/cua-hang/${category.slug}`}

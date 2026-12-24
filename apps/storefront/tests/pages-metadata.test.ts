@@ -15,16 +15,19 @@ import { generateMetadata as reserveMetadata } from '@/app/[locale]/services/res
 import { generateMetadata as sellMetadata } from '@/app/[locale]/services/sell/page';
 import { generateMetadata as tradeMetadata } from '@/app/[locale]/services/trade/page';
 import { generateMetadata as dealsMetadata } from '@/app/[locale]/uu-dai/page';
+import { stubShopApi } from './fake-shop-api';
 
 const base = 'https://modeluniverse.vn';
 
 describe('localized route metadata parity', () => {
   beforeEach(() => {
     vi.stubEnv('SHOP_PUBLIC_URL', base);
+    stubShopApi();
   });
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
   });
 
   it.each([
@@ -65,9 +68,10 @@ describe('localized route metadata parity', () => {
     expect(categoryMeta.alternates?.canonical).toBe(`${base}/en/cua-hang/mo-hinh-gunpla`);
 
     const productMeta = await productMetadata({
-      params: Promise.resolve({ locale: 'vi', slug: 'motor-nuclear-mnp-xh03-ao-bing' }),
+      params: Promise.resolve({ locale: 'vi', slug: 'motor-nuclear-ao-bing' }),
+      searchParams: Promise.resolve({}),
     });
-    expect(productMeta.alternates?.canonical).toBe(`${base}/vi/san-pham/motor-nuclear-mnp-xh03-ao-bing`);
+    expect(productMeta.alternates?.canonical).toBe(`${base}/vi/san-pham/motor-nuclear-ao-bing`);
     expect(productMeta.openGraph?.images).toBeDefined();
   });
 

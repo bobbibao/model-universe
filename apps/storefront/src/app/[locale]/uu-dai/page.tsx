@@ -1,12 +1,15 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { DealsView } from '@/features/catalog/components/deals-view';
-import { getPublicProducts } from '@/features/catalog/data';
+import { listDiscountedProducts } from '@/features/catalog/data';
 import { isEnglish, isLocale } from '@/i18n/config';
 import { getSiteUrl } from '@/lib/env';
 import { breadcrumbSchema } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
 import { pageMetadata } from '@/seo/metadata';
+
+/** Prices and stock are those of the moment. */
+export const dynamic = 'force-dynamic';
 
 interface ILocalePageProps {
   readonly params: Promise<{ readonly locale: string }>;
@@ -35,7 +38,8 @@ export default async function PromotionsPage({ params }: ILocalePageProps) {
   if (!isLocale(locale)) notFound();
   const isEn = isEnglish(locale);
   const base = getSiteUrl();
-  const discountedProducts = getPublicProducts().filter((product) => Boolean(product.salePriceVnd));
+  // The vouchers of the page do not need the catalog.
+  const discountedProducts = await listDiscountedProducts().catch(() => []);
 
   return (
     <>

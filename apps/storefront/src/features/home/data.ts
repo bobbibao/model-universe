@@ -1,29 +1,7 @@
-import { formatVnd, type IBannerSlide, type IProductCardData } from '@mu/ui';
+import { formatVnd, type IBannerSlide } from '@mu/ui';
 import { isEnglish, type Locale } from '@/i18n/config';
 import { FREESHIP_TIERS } from '@/seo/metadata';
-import { getPublicProducts, type IFakeProduct } from '@/features/catalog/data';
-
-export const toProductCardData = (product: IFakeProduct): IProductCardData => ({
-  id: String(product.id),
-  name: product.name,
-  href: `/san-pham/${product.slug}`,
-  imageUrl: product.imageUrl,
-  brandName: product.brandName,
-  priceVnd: product.priceVnd,
-  salePriceVnd: product.salePriceVnd,
-  memberPriceVnd: product.memberPriceVnd,
-  discountPercent: product.discountPercent,
-  rating: product.rating,
-  reviewCount: product.reviewCount,
-  soldCount: product.soldCount,
-  stock: product.stock,
-  isSoldOut: product.stock <= 0,
-  isFreeShipping: product.isFreeShipping,
-  conditionBadge:
-    product.condition === 'new' ? 'New' : product.conditionPercent ? `2hand / ${product.conditionPercent}%` : '2hand',
-  conditionTone: product.condition === 'new' ? 'brand' : 'gold',
-  tags: [product.scale],
-});
+import type { ProductCardView } from '@/features/catalog/data';
 
 export const getHomeBannerSlides = (
   locale: Locale,
@@ -33,11 +11,11 @@ export const getHomeBannerSlides = (
     readonly heroPrimary: string;
     readonly heroSecondary: string;
   },
+  featured: readonly ProductCardView[],
 ): readonly IBannerSlide[] => {
   const isEn = isEnglish(locale);
   const topTier = FREESHIP_TIERS[FREESHIP_TIERS.length - 1];
-  const featured = getPublicProducts().slice(0, 3);
-  const photos = featured.map((product) => ({
+  const photos = featured.slice(0, 3).map((product) => ({
     id: String(product.id),
     src: product.imageUrl,
     alt: product.name,

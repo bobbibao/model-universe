@@ -7,6 +7,9 @@ import { organizationSchema, websiteSchema } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
 import { pageMetadata } from '@/seo/metadata';
 
+/** Prices and stock are those of the moment. */
+export const dynamic = 'force-dynamic';
+
 interface ILocalePageProps {
   readonly params: Promise<{ readonly locale: string }>;
 }

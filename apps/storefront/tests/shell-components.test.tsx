@@ -1,4 +1,3 @@
-import { ToastProvider } from '@mu/ui';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -46,10 +45,11 @@ const contactLabels: IContactFormLabels = {
   message: 'Message',
   messagePlaceholder: 'Write your message',
   send: 'Send inquiry',
-  sending: 'Sending…',
   privacy: 'Used only to reply.',
-  thanks: 'Message received',
-  reply: 'We will get back to you soon.',
+  ready: 'Your message is ready',
+  readyHint: 'Choose how to send it.',
+  viaMessenger: 'Send with Messenger',
+  viaEmail: 'Send by email',
   sendAnother: 'Send another',
   nameError: 'Enter your name',
   emailError: 'Enter a valid email',
@@ -131,12 +131,8 @@ describe('storefront interactive islands', () => {
     expect(screen.getByText('How fast is buyback?')).toBeInTheDocument();
   });
 
-  it('validates and submits the contact form with React Hook Form + zod', async () => {
-    render(
-      <ToastProvider>
-        <ContactFormIsland labels={contactLabels} />
-      </ToastProvider>,
-    );
+  it('checks the contact form and hands the message to a channel the shop reads', async () => {
+    render(<ContactFormIsland labels={contactLabels} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Send inquiry' }));
     expect(await screen.findByText('Enter your name')).toBeInTheDocument();
@@ -150,7 +146,15 @@ describe('storefront interactive islands', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Send inquiry' }));
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Message received' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Your message is ready' })).toBeInTheDocument();
     });
+    const text = '[Kit advice] Looking for MG Sazabi Ver.Ka in stock.\nBao Le · bao@example.com';
+    expect(screen.getByRole('link', { name: 'Send with Messenger' })).toHaveAttribute(
+      'href',
+      `https://m.me/modeluniverse.vn?text=${encodeURIComponent(text)}`,
+    );
+    expect(screen.getByRole('link', { name: 'Send by email' }).getAttribute('href')).toContain(
+      encodeURIComponent(text),
+    );
   });
 });

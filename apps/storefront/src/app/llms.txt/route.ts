@@ -14,9 +14,9 @@ import {
 export const dynamic = 'force-dynamic';
 
 // /llms.txt: plain summary of the shop for AI assistants and answer engines built from the same schema.org facts.
-export function GET(): Response {
+export async function GET(): Promise<Response> {
   const base = getSiteUrl();
-  const categories = getPublicCategories().filter(isIndexableCategory);
+  const categories = (await getPublicCategories().catch(() => [])).filter(isIndexableCategory);
   const lines = [
     `# ${SITE_NAME} (${SITE_ALTERNATE_NAMES[0]})`,
     '',

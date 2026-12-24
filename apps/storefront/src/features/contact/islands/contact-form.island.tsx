@@ -1,11 +1,11 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Badge, Button, ControlledFormField, Icon, Input, PhoneInput, Textarea, useToast } from '@mu/ui';
+import { Badge, Button, ControlledFormField, Icon, Input, PhoneInput, Textarea } from '@mu/ui';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { CONTACT, isShopOpen } from '@/lib/contact';
+import { CONTACT, isShopOpen, messengerWithText } from '@/lib/contact';
 import { CONTACT_TOPIC_KEYS, type ContactTopicKey } from '../data';
 
 export interface IContactFormLabels {
@@ -24,10 +24,11 @@ export interface IContactFormLabels {
   readonly message: string;
   readonly messagePlaceholder: string;
   readonly send: string;
-  readonly sending: string;
   readonly privacy: string;
-  readonly thanks: string;
-  readonly reply: string;
+  readonly ready: string;
+  readonly readyHint: string;
+  readonly viaMessenger: string;
+  readonly viaEmail: string;
   readonly sendAnother: string;
   readonly nameError: string;
   readonly emailError: string;
@@ -83,10 +84,12 @@ export const ShopStatusBadgeIsland = ({
   );
 };
 
+const emailWithText = (subject: string, text: string): string =>
+  `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+
 export const ContactFormIsland = ({ labels }: IContactFormIslandProps) => {
-  const { notify } = useToast();
   const [selectedTopic, setSelectedTopic] = useState<ContactTopicKey>('topicAdviceTitle');
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [readyMessage, setReadyMessage] = useState<string | undefined>(undefined);
 
   const schema = z.object({
     name: z.string().trim().min(1, labels.nameError),
@@ -96,12 +99,7 @@ export const ContactFormIsland = ({ labels }: IContactFormIslandProps) => {
     message: z.string().trim().min(10, labels.messageError).max(1900),
   });
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-    formState: { isSubmitting },
-  } = useForm<IContactFormValues>({
+  const { control, handleSubmit, reset } = useForm<IContactFormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
       name: '',
@@ -112,15 +110,10 @@ export const ContactFormIsland = ({ labels }: IContactFormIslandProps) => {
     },
   });
 
-  const handleValidSubmit = (): void => {
-    // Contact API is not wired yet; confirm locally with a toast so the storefront shell remains testable end-to-end.
-    setIsSubmitted(true);
-    reset();
-    notify({
-      tone: 'success',
-      title: labels.thanks,
-      description: `${labels.reply} (${CONTACT.phoneDisplay})`,
-    });
+  // The new server has no contact messages yet, so the visitor sends the text in a channel the shop reads.
+  const handleValidSubmit = ({ name, email, phone, company, message }: IContactFormValues): void => {
+    const sender = [name, company, phone, email].filter(Boolean).join(' · ');
+    setReadyMessage(`[${labels.topicLabels[selectedTopic]}] ${message}\n${sender}`);
   };
 
   return (
@@ -133,19 +126,31 @@ export const ContactFormIsland = ({ labels }: IContactFormIslandProps) => {
       </h2>
       <p className="mt-2 text-sm text-muted">{labels.formIntro}</p>
 
-      {isSubmitted ? (
+      {readyMessage !== undefined ? (
         <div className="mt-6 rounded-card border border-brand/25 bg-brand-soft/60 p-6 text-center" role="status">
           <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-brand text-brand-ink">
             <Icon name="check" size={22} />
           </span>
-          <h3 className="mt-4 text-title-xsm font-semibold text-navy-950">{labels.thanks}</h3>
-          <p className="mt-2 text-sm text-muted">{labels.reply}</p>
-          <div className="mt-6">
+          <h3 className="mt-4 text-title-xsm font-semibold text-navy-950">{labels.ready}</h3>
+          <p className="mt-2 text-sm text-muted">{labels.readyHint}</p>
+          <p className="mt-4 rounded-control bg-surface p-4 text-left text-sm whitespace-pre-line text-ink">
+            {readyMessage}
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Button asChild variant="primary">
+              <a href={messengerWithText(readyMessage)} target="_blank" rel="noopener noreferrer">
+                {labels.viaMessenger}
+              </a>
+            </Button>
+            <Button asChild variant="secondary">
+              <a href={emailWithText(labels.topicLabels[selectedTopic], readyMessage)}>{labels.viaEmail}</a>
+            </Button>
             <Button
               type="button"
-              variant="secondary"
+              variant="ghost"
               onClick={() => {
-                setIsSubmitted(false);
+                setReadyMessage(undefined);
+                reset();
               }}
             >
               {labels.sendAnother}
@@ -285,8 +290,8 @@ export const ContactFormIsland = ({ labels }: IContactFormIslandProps) => {
             )}
           />
 
-          <Button type="submit" variant="primary" isFullWidth isLoading={isSubmitting}>
-            {isSubmitting ? labels.sending : labels.send}
+          <Button type="submit" variant="primary" isFullWidth>
+            {labels.send}
           </Button>
           <p className="text-xs text-muted">{labels.privacy}</p>
         </form>

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { getPublicCategories, getPublicProducts, isIndexableCategory } from '@/features/catalog/data';
+import { getPublicCategories, isIndexableCategory, listAllProducts } from '@/features/catalog/data';
 import { GUIDES } from '@/features/guides/data';
 import { getSiteUrl } from '@/lib/env';
 import { familyCanonicals, sitemapXmlUrl } from '@/seo/metadata';
@@ -7,7 +7,7 @@ import { familyCanonicals, sitemapXmlUrl } from '@/seo/metadata';
 export const dynamic = 'force-dynamic';
 
 // /sitemap.xml: complete index of indexable public storefront pages in both vi and en, matching web-ecommerce output.
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = getSiteUrl();
   const toAbsolute = (url: string): string =>
     /^https?:\/\//.test(url) ? url : `${base}${url.startsWith('/') ? '' : '/'}${url}`;
@@ -31,8 +31,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...(extra.images?.length ? { images: [...extra.images] } : {}),
   });
 
-  const categories = getPublicCategories();
-  const products = getPublicProducts();
+  // Without the catalog the rest of the site is still worth listing.
+  const [categories, products] = await Promise.all([
+    getPublicCategories().catch(() => []),
+    listAllProducts().catch(() => []),
+  ]);
 
   return [
     entry('', 1.0, 'daily'),
@@ -51,7 +54,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...categories.filter(isIndexableCategory).map((category) => entry(`/cua-hang/${category.slug}`, 0.85, 'daily')),
     ...familyCanonicals(products).map((product) =>
       entry(`/san-pham/${product.slug}`, 0.8, 'daily', {
-        lastModified: product.updatedAt,
         images: product.imageUrl ? [sitemapXmlUrl(toAbsolute(product.imageUrl))] : [],
       }),
     ),

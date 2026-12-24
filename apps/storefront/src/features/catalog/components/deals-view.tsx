@@ -4,12 +4,12 @@ import { Badge, Breadcrumb, formatVnd, Icon, ProductCard, type IProductCardLinkP
 import { isEnglish, localizePath, type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { FREESHIP_TIERS } from '@/seo/metadata';
-import { toProductCardData } from '@/features/home/data';
-import type { IFakeProduct } from '../data';
+import type { ProductCardView } from '../data';
+import { toProductCardData } from '../product-card';
 
 export interface IDealsViewProps {
   readonly locale: Locale;
-  readonly products: readonly IFakeProduct[];
+  readonly products: readonly ProductCardView[];
 }
 
 export const DealsView = ({ locale, products }: IDealsViewProps) => {
@@ -59,21 +59,23 @@ export const DealsView = ({ locale, products }: IDealsViewProps) => {
         </div>
       </section>
 
-      <section className="mt-10" aria-labelledby="deals-products-heading">
-        <h2 id="deals-products-heading" className="mb-5 text-title-md font-semibold text-navy-950">
-          {isEn ? 'Highlighted kits' : 'Mô hình ưu đãi nổi bật'}
-        </h2>
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {products.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={toProductCardData(product)}
-              locale={locale}
-              renderLink={renderCardLink}
-            />
-          ))}
-        </div>
-      </section>
+      {products.length > 0 ? (
+        <section className="mt-10" aria-labelledby="deals-products-heading">
+          <h2 id="deals-products-heading" className="mb-5 text-title-md font-semibold text-navy-950">
+            {isEn ? 'Highlighted kits' : 'Mô hình ưu đãi nổi bật'}
+          </h2>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {products.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={toProductCardData(product)}
+                locale={locale}
+                renderLink={renderCardLink}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 };
