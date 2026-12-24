@@ -3,6 +3,7 @@ import { formatVnd } from '@mu/ui';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { ProductDetailView } from '@/features/catalog/components/product-detail-view';
+import { PurchaseTerms } from '@/features/catalog/components/purchase-terms';
 import { getPublicProduct, listAllProducts, listRelatedProducts, type ProductPageView } from '@/features/catalog/data';
 import { seoConditionOf } from '@/features/catalog/product-card';
 import { getProductReviews } from '@/features/reviews/data';
@@ -199,6 +200,9 @@ export default async function ProductPage(props: IProductPageProps) {
           related={related}
           hasAssistant={getStorefrontEnv().hasAssistant}
           sellerName={seller?.displayName}
+          terms={
+            <PurchaseTerms locale={locale} product={product} conditionText={productConditionLabel(product, locale)} />
+          }
           reviews={
             reviews ? (
               <PageTexts locale={locale} namespaces={['refusals', 'requests', 'reviews']}>

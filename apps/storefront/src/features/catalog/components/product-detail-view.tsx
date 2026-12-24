@@ -16,7 +16,6 @@ import { toPrices } from '../product-card';
 import { RecommendationsIsland } from '@/features/recommendations/islands/recommendations.island';
 import { ProductVisitIsland } from '@/features/recommendations/islands/visit.island';
 import { ProductGrid } from './product-grid';
-import { PurchaseTerms } from './purchase-terms';
 import { ProductOffers } from './product-offers';
 import { OwnModelLinks, ShoppingPromises } from './product-services';
 
@@ -31,6 +30,8 @@ export interface IProductDetailViewProps {
   readonly related: readonly ProductCardView[];
   /** Of a model that a partner sells. */
   readonly sellerName?: string | undefined;
+  /** Price, delivery, payment and returns in sentences. */
+  readonly terms?: ReactNode;
   /** What buyers say about the model. */
   readonly reviews?: ReactNode;
   readonly hasAssistant?: boolean | undefined;
@@ -56,6 +57,7 @@ export const ProductDetailView = ({
   units,
   related,
   sellerName,
+  terms,
   reviews,
   hasAssistant = false,
 }: IProductDetailViewProps) => {
@@ -220,7 +222,7 @@ export const ProductDetailView = ({
             {t('unboxing')}
           </p>
 
-          <PurchaseTerms locale={locale} product={product} conditionText={conditionText ?? ''} />
+          {terms}
 
           <div className="flex flex-wrap gap-3 pt-2">
             <Button asChild variant={product.partnerId === null ? 'secondary' : 'primary'}>
