@@ -1,25 +1,14 @@
 'use client';
 
-import {
-  Badge,
-  Breadcrumb,
-  Button,
-  Divider,
-  formatVnd,
-  Icon,
-  type IProductCardLinkProps,
-  PriceTag,
-  ProductCard,
-  ProductGallery,
-  Rating,
-} from '@mu/ui';
+import { Badge, Breadcrumb, Button, Divider, formatVnd, Icon, PriceTag, ProductGallery, Rating } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { AddToBagIsland } from '@/features/bag/islands/add-to-bag.island';
 import { isEnglish, localizePath, type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { CONTACT, messengerWithText } from '@/lib/contact';
 import type { ProductCardView, ProductPageView, ProductUnitView } from '../data';
-import { toPrices, toProductCardData } from '../product-card';
+import { toPrices } from '../product-card';
+import { ProductGrid } from './product-grid';
 
 export interface IProductDetailViewProps {
   readonly locale: Locale;
@@ -29,12 +18,6 @@ export interface IProductDetailViewProps {
   readonly units: readonly (ProductUnitView & { readonly href: string; readonly conditionText: string })[];
   readonly related: readonly ProductCardView[];
 }
-
-const renderCardLink = ({ href, className, 'aria-label': ariaLabel, children }: IProductCardLinkProps) => (
-  <Link href={href} className={className} aria-label={ariaLabel}>
-    {children}
-  </Link>
-);
 
 const Facts = ({ rows }: { readonly rows: readonly (readonly [string, string | null | undefined])[] }) => (
   <dl className="grid grid-cols-2 gap-3 text-sm">
@@ -146,8 +129,24 @@ export const ProductDetailView = ({ locale, product, units, related }: IProductD
           ) : null}
 
           {product.partnerId === null ? (
-            <AddToBagIsland key={product.id} productId={product.id} name={product.name} stock={product.stock} />
-          ) : null}
+            <AddToBagIsland
+              key={product.id}
+              productId={product.id}
+              name={product.name}
+              stock={product.stock}
+              isHoldable={product.isHoldable}
+            />
+          ) : (
+            <p className="flex flex-wrap items-center gap-x-3 text-sm text-ink">
+              {t('partnerNote')}
+              <Link
+                href={`/sellers/${String(product.partnerId)}`}
+                className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline"
+              >
+                {t('sellerStore')}
+              </Link>
+            </p>
+          )}
 
           {description ? (
             <p className="text-sm leading-relaxed whitespace-pre-line text-ink-muted">{description}</p>
@@ -199,16 +198,7 @@ export const ProductDetailView = ({ locale, product, units, related }: IProductD
           <h2 id="related-products-heading" className="mb-5 text-title-md font-semibold text-navy-950">
             {t('related')}
           </h2>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {related.map((item) => (
-              <ProductCard
-                key={item.id}
-                product={toProductCardData(item)}
-                locale={locale}
-                renderLink={renderCardLink}
-              />
-            ))}
-          </div>
+          <ProductGrid locale={locale} products={related} />
         </section>
       ) : null}
     </div>
