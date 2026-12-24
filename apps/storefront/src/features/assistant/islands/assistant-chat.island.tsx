@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { type SyntheticEvent, useEffect, useRef } from 'react';
 import { useAccountProblem } from '@/features/account/use-account-problem';
 import { Notice } from '@/features/session/components/notice';
+import { useSession } from '@/features/session/islands/session-provider.island';
 import { Link } from '@/i18n/navigation';
 import { AssistantFailure, type AssistantReply, type IDraftAnswer } from '../assistant';
 import { AssistantAnswer } from '../components/assistant-answer';
@@ -111,6 +112,7 @@ const Sources = ({ sources }: Pick<AssistantReply, 'sources'>) => {
 
 const Composer = () => {
   const t = useTranslations('assistant');
+  const { account } = useSession();
   const { messages, answer, question, setQuestion, send, startAgain } = useAssistant();
   const field = useRef<HTMLTextAreaElement>(null);
   const isAnswering = answer !== undefined;
@@ -155,7 +157,18 @@ const Composer = () => {
         </IconButton>
       </div>
       <div className="mt-1 flex items-center justify-between gap-3">
-        <p className="text-xs leading-5 text-muted">{t('note')}</p>
+        <p className="text-xs leading-5 text-muted">
+          {t('note')}
+          {account ? (
+            <>
+              {' '}
+              {t('memoryNote')}{' '}
+              <Link href="/account/assistant" className="font-semibold text-brand underline underline-offset-2">
+                {t('memoryLink')}
+              </Link>
+            </>
+          ) : null}
+        </p>
         {messages.length > 0 ? (
           <Button type="button" size="sm" variant="ghost" className="shrink-0" onClick={startAgain}>
             {t('startAgain')}
