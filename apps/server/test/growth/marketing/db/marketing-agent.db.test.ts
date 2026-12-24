@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { UNIT_OF_WORK, type IUnitOfWork } from '#common/application/unit-of-work.interface.js';
 import { addDays, businessDay } from '#common/domain/business-day.js';
@@ -137,6 +138,15 @@ describe('a post of the agent', () => {
     expect(await undo(way)).toBe('post post-one deleted from the Page');
     expect(await undo(way)).toBe('post post-one already removed');
     expect(bed.page.calls.map(([method]) => method)).toEqual(['publish', 'remove']);
+  });
+
+  it('carries the price on its photo', async () => {
+    const photo = sharp({ create: { width: 200, height: 150, channels: 3, background: '#203040' } });
+    bed.remotePhotos.set('https://shop.example/rx-78-2.webp', await photo.png().toBuffer());
+    await applied('marketing/campaigns', campaignBody);
+    await applied('marketing/posts', { ref: 'post-one', campaign_ref: CAMPAIGN, message: 'New', sku: 'KIT-1' });
+    bed.remotePhotos.clear();
+    expect(bed.page.posts[0]?.imageUrls).toEqual([expect.stringContaining('https://media.example/shared/')]);
   });
 });
 
