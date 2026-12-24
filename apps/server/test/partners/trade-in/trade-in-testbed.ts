@@ -4,6 +4,7 @@ import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import request from 'supertest';
 import { expect } from 'vitest';
+import { OBJECT_STORAGE } from '#common/application/object-storage.interface.js';
 import type { IBuybackView } from '#modules/partners/trade-in/application/queries/buyback.view.js';
 import type { IPawnView } from '#modules/partners/trade-in/application/queries/pawn.view.js';
 import type { TradeInEvidencePurpose } from '#modules/partners/trade-in/application/ports/evidence.store.interface.js';
@@ -13,6 +14,7 @@ import type { IPawnProps } from '#modules/partners/trade-in/domain/pawn.entity.j
 import { ConfirmRefundCommand } from '#modules/sales/refunds/application/commands/confirm-refund/confirm-refund.command.js';
 import { TRANSFER_PHOTO_STORE } from '#modules/sales/refunds/application/ports/transfer-photo.store.interface.js';
 import { FakeTransferPhotoStore } from '#test/fakes/fake-transfer-photo.store.js';
+import { InMemoryObjectStorage } from '#test/fakes/in-memory-object.storage.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { startApi } from '#test/support/test-apps.js';
 
@@ -99,7 +101,12 @@ export interface ISaleInput {
 export const createTradeInTestbed = async () => {
   const transferPhotos = new FakeTransferPhotoStore();
   const app = await startApi({
-    override: (builder) => builder.overrideProvider(TRANSFER_PHOTO_STORE).useValue(transferPhotos),
+    override: (builder) =>
+      builder
+        .overrideProvider(TRANSFER_PHOTO_STORE)
+        .useValue(transferPhotos)
+        .overrideProvider(OBJECT_STORAGE)
+        .useValue(new InMemoryObjectStorage()),
   });
   const sequelize = app.get(Sequelize);
   const run = (sql: string, replacements: Record<string, unknown> = {}) => sequelize.query(sql, { replacements });
@@ -207,15 +214,22 @@ export const createTradeInTestbed = async () => {
     return answer.body as T;
   };
 
+  const stockMovementsOf = (cause: string, causeId: number) =>
+    sequelize.query(
+      `SELECT product_id AS "productId", quantity_change AS "change" FROM inventory.stock_movement
+        WHERE cause = :cause AND cause_id = :causeId`,
+      { replacements: { cause, causeId }, type: QueryTypes.SELECT },
+    );
+
   const addEvidence = (
     ownerUserId: number,
     purpose: TradeInEvidencePurpose,
     { mimeType = 'image/webp', sha256 = '' } = {},
   ) =>
     insert(
-      `INSERT INTO policies.commerce_evidence
-         (owner_user_id, purpose, disk_key, original_name, mime_type, size_bytes, sha256, created_at)
-       VALUES (:ownerUserId, :purpose, :key, 'tep-mau', :mimeType, 100, :sha256, now())`,
+      `INSERT INTO media.media_object
+         (uploaded_by_user_id, purpose, upload_id, key, original_name, mime_type, size_bytes, sha256)
+       VALUES (:ownerUserId, :purpose, gen_random_uuid(), :key, 'tep-mau', :mimeType, 100, :sha256)`,
       { ownerUserId, purpose, key: randomUUID(), mimeType, sha256: sha256 || randomUUID() },
     );
   const addPhotos = (ownerUserId: number, purpose: 'buyback' | 'pawn', count = 3) =>
@@ -499,6 +513,7 @@ export const createTradeInTestbed = async () => {
     addModel,
     productOf,
     addEvidence,
+    stockMovementsOf,
     addPhotos,
     approvePolicy,
     buybackBody,

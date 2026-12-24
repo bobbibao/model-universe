@@ -1,7 +1,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { IListingPhoto } from '#modules/partners/marketplace/domain/listing-photo.js';
-import { pictureExtension } from '#modules/partners/marketplace/domain/listing-photo.js';
+import { isPicture } from '#modules/partners/marketplace/domain/listing-photo.js';
 import {
   assertShowsUnit,
   type IListingContent,
@@ -145,8 +145,8 @@ it('gives a product page the address the shop gives it today', async () => {
 });
 
 it('knows a picture by its first bytes', () => {
-  expect(pictureExtension(Buffer.from('ffd8ffe0', 'hex'))).toBe('.jpg');
-  expect(pictureExtension(Buffer.from('89504e470d0a1a0a00', 'hex'))).toBe('.png');
-  expect(pictureExtension(Buffer.from('RIFF1234WEBPVP8 '))).toBe('.webp');
-  for (const other of ['GIF89a', 'RIFF1234WAVE', '<svg/>', '']) expect(pictureExtension(Buffer.from(other))).toBeNull();
+  expect(isPicture(Buffer.from('ffd8ffe0', 'hex'))).toBe(true);
+  expect(isPicture(Buffer.from('89504e470d0a1a0a00', 'hex'))).toBe(true);
+  expect(isPicture(Buffer.from('RIFF1234WEBPVP8 '))).toBe(true);
+  for (const other of ['GIF89a', 'RIFF1234WAVE', '<svg/>', '']) expect(isPicture(Buffer.from(other))).toBe(false);
 });

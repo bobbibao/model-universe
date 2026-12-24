@@ -1,7 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { IListingView } from '#modules/partners/marketplace/application/queries/listing.view.js';
@@ -16,17 +13,13 @@ import {
 } from '../marketplace-testbed.js';
 
 let bed: MarketplaceTestbed;
-let uploadFolder: string;
 let seller: Awaited<ReturnType<MarketplaceTestbed['addSeller']>>;
 beforeAll(async () => {
-  uploadFolder = await mkdtemp(join(tmpdir(), 'mu-uploads-'));
-  process.env.UPLOAD_DIR = uploadFolder;
   bed = await createMarketplaceTestbed();
   seller = await bed.addSeller();
 });
 afterAll(async () => {
   await bed.app.close();
-  await rm(uploadFolder, { recursive: true });
 });
 beforeEach(() => bed.takeEvents());
 
@@ -248,26 +241,26 @@ describe('pictures', () => {
       .set(actor)
       .field('publicationConsent', consent)
       .attach('files', file, { filename: '../ảnh.png', contentType: 'image/png' });
-  const filesOnDisk = () => readdir(join(uploadFolder, 'products')).catch(() => []);
+  const storedPictures = () => [...bed.storage.objects.keys()];
 
   it('are kept with the consent of a verified seller', async () => {
     const saved = await upload(seller.actor, png);
     expect(saved.status).toBe(200);
     expect(saved.body).toMatchObject([
-      { ownerUserId: seller.userId, url: expect.stringMatching(/^\/uploads\/products\/[0-9a-f-]{36}\.png$/) },
+      { ownerUserId: seller.userId, url: expect.stringMatching(/^https:\/\/media\.example\/.*[0-9a-f-]{36}\.png$/) },
     ]);
-    expect(await filesOnDisk()).toHaveLength(1);
+    expect(storedPictures()).toHaveLength(1);
   });
 
   it('are refused without consent, by their real content, and from anybody else', async () => {
-    const before = await filesOnDisk();
+    const before = storedPictures();
     expect((await upload(seller.actor, png, 'false')).status).toBe(400);
     const fake = await upload(seller.actor, Buffer.from('not a picture'));
     expect(fake.status).toBe(400);
     expect(fake.body).toMatchObject({ reason: 'PARTNER_PHOTOS_INVALID' });
     expect((await upload(customer(await bed.newCustomer()), png)).status).toBe(409);
     expect((await upload({}, png)).status).toBe(401);
-    expect(await filesOnDisk()).toEqual(before);
+    expect(storedPictures()).toEqual(before);
   });
 });
 

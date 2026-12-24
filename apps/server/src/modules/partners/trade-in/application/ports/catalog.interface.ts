@@ -12,6 +12,8 @@ export interface ICatalogProduct extends IReferencePrices {
   readonly sku: string;
   readonly slug: string;
   readonly imageUrl: string;
+  /** The main photo is one the shop uploaded, not a picture from elsewhere. */
+  readonly hasUploadedPhoto: boolean;
   readonly brandName: string;
   readonly modelCode: string | null;
   readonly condition: string;
@@ -47,22 +49,7 @@ export interface INewVariant {
   readonly approvedByUserId: number;
 }
 
-/** Where a unit in stock came from. */
-export interface IStockSource {
-  readonly type: TradeInService;
-  readonly id: number;
-}
-
-export interface IStockIntake {
-  readonly productId: number;
-  readonly source: IStockSource;
-  readonly unitCostVnd: number;
-  readonly actorUserId: number;
-  /** The proof that the shop owns the unit, when it is recorded with the product. */
-  readonly ownershipReference: string | null;
-}
-
-/** The products, conditions and stock of the shop. Their own modules take over behind this port. */
+/** The products and conditions of the shop. Their own modules take over behind this port. */
 export interface ICatalog {
   /** Definitions and identities of products change one at a time. */
   lockIdentities(transaction: ITransaction): Promise<void>;
@@ -83,15 +70,9 @@ export interface ICatalog {
   addVariant(variant: INewVariant, transaction: ITransaction): Promise<ICatalogProduct>;
   /** Photos, price, SKU and condition: what a review before the sale is about. */
   listingDigest(productId: number, transaction?: ITransaction): Promise<string>;
-  /** The product a unit was taken into stock as. */
-  findIntake(source: IStockSource, transaction: ITransaction): Promise<number | null>;
-  /** Adds one unit; it stays hidden until it is published. */
-  takeIn(intake: IStockIntake, transaction: ITransaction): Promise<void>;
   putOnSale(productId: number, transaction: ITransaction): Promise<void>;
   /** Hides a product somebody else may own. */
   quarantine(productId: number, transaction: ITransaction): Promise<void>;
-  /** Hands one unit over in a trade. */
-  handOver(productId: number, transaction: ITransaction): Promise<void>;
 }
 
 export const CATALOG = Symbol('CATALOG');
