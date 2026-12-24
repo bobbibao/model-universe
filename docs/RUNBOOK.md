@@ -148,6 +148,12 @@ docker compose -f infra/compose.yaml --env-file infra/.env.platform run --rm age
   sh -c "shop-agent snapshot --check && shop-agent ingest && shop-agent sync-crons"
 ```
 
+Without a key of a provider the assistant can be tried with a model on this machine: `COMPOSE_PROFILES=assistant,local-llm`,
+`LLM_PROFILE=local`, and once `docker compose … exec ollama ollama pull bge-m3` and `… pull qwen3.5:9b` (the model of the
+profile, for 8 GB of a graphics card). On 4 cores without one only `LLM_MODEL=ollama:qwen3.5:2b` answers in time, in 30 to 85
+seconds, and it makes up product names and rules: good for a look at the pages, never for customers. Products, prices and
+steps on the cards come from the server with any model; the sentences are the model's own.
+
 To switch the assistant off: `SHOP_HAS_ASSISTANT=false`, empty `COMPOSE_PROFILES`, `AGENT_SERVER_URL` and
 `AGENT_ACTOR_SECRET`, then build and start again. Its memory of customers has a switch of its own on the admin site.
 
