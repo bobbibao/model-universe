@@ -23,11 +23,10 @@ export type CampaignPage = AnswerOf<'AdminCompetitorCampaignsController_list_v1'
 export type CampaignDraft = BodyOf<'AdminCompetitorCampaignsController_add_v1'>;
 export type MarketSource = AnswerOf<'AdminMarketController_listSources_v1'>[number];
 
-export const MARKET_PATH = '/agent/market';
 export const PER_PAGE = 20;
 export const MAX_LENGTHS = { name: 100, notes: 2_000, title: 255, address: 255 } as const;
 
-export const pageOf = (search: URLSearchParams): number => Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
+const pageOf = (search: URLSearchParams): number => Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
 
 export const competitorOptions = (competitors: readonly Competitor[]) =>
   competitors.map(({ id, name }) => ({ value: String(id), label: name }));

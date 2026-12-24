@@ -95,7 +95,7 @@ export const linesOf = (text: string): string[] =>
 
 const isPost = ({ channel }: Pick<IDraftForm, 'channel'>): boolean => channel === 'facebook';
 
-export const formOf = ({ content }: Draft): IDraftForm => {
+const formOf = ({ content }: Draft): IDraftForm => {
   const { scheduledAt, startsAt, durationDays, headlines, descriptions, keywords, ...rest } = content;
   const plannedAt = isPost(content) ? scheduledAt : startsAt;
   return {
@@ -109,7 +109,7 @@ export const formOf = ({ content }: Draft): IDraftForm => {
 };
 
 /** A new draft with the content of one that was sent. */
-export const copyOf = (draft: Draft): IDraftForm => ({
+const copyOf = (draft: Draft): IDraftForm => ({
   ...formOf(draft),
   name: `${draft.content.name} (bản sao)`.slice(0, LIMITS.name),
   plannedAt: '',
