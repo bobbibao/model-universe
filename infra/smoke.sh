@@ -50,6 +50,14 @@ curl --silent "$base/vi/about" | grep -q "rel=\"canonical\" href=\"http://localh
 headers=$(curl --silent --head "$base/api/health/live")
 [[ "${headers,,}" == *'x-content-type-options: nosniff'* ]] || fail 'the security headers are missing'
 
+picture=/uploads/products/a%20b.webp
+[[ "$(status $picture)" == 404 ]] || fail 'without a media host an old picture must be 404'
+MEDIA_PUBLIC_URL=https://media.example compose up --detach --no-deps --wait caddy >/dev/null 2>&1 || fail 'the proxy does not start with a media host'
+for path in $picture /images/catalog/a.webp; do
+  [[ "$(status $path) $(location $path)" == "301 https://media.example$path" ]] || fail "an old picture must move to the media host: $path"
+done
+[[ "$(status /images/store/og-cover.jpg)" == 200 ]] || fail 'a picture of the pages must stay'
+
 again=$(compose run --rm migrate 2>/dev/null) || fail 'the migrations do not run a second time'
 [[ "$again" == *none* ]] || fail "the second migration run was not empty: $again"
 

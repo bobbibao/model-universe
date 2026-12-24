@@ -6,7 +6,7 @@ import { RefundsFacade } from '../../../../refunds/index.js';
 import type { Hold } from '../../../domain/hold.entity.js';
 import { HOLD_REPOSITORY, type IHoldEvent, type IHoldRepository } from '../../ports/hold.repository.interface.js';
 import { IdentityFacade } from '../../../../../customers/identity/index.js';
-import { type HoldEventView, toHoldMoney, toHoldView } from '../hold.view.js';
+import { type HoldEventView, toHoldMoney, toHoldCustomer, toHoldView } from '../hold.view.js';
 import { GetHoldQuery, type IHoldDetailView } from './get-hold.query.js';
 
 /** Their note was written by whoever looked at the bank account. */
@@ -41,7 +41,7 @@ export class GetHoldHandler implements IQueryHandler<GetHoldQuery> {
     ]);
     return {
       ...toHoldView(hold, new Date()),
-      customer: customers.get(customerUserId) ?? null,
+      customer: toHoldCustomer(customers.get(customerUserId)),
       events: canSeeMoney ? events : events.flatMap(withoutMoney),
       money: canSeeMoney ? await this.money(hold) : null,
     };

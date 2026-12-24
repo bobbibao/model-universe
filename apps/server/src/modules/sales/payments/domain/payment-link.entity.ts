@@ -4,7 +4,12 @@ export const OPEN_LINK_STATUSES = ['PENDING', 'PROCESSING'] as const;
 /** How a link ends without money, in the words of payOS. */
 export const CLOSED_LINK_STATUSES = ['CANCELLED', 'EXPIRED', 'FAILED'] as const;
 export type ClosedLinkStatus = (typeof CLOSED_LINK_STATUSES)[number];
-export type PaymentLinkStatus = (typeof OPEN_LINK_STATUSES)[number] | ClosedLinkStatus | 'UNDERPAID' | 'PAID';
+/**
+ * `RECONCILIATION`: a link of the old shop whose money its hold could not take. The money waits on the hold as
+ * `unallocated_receipt`, where a person decides about it; the link itself never changes again.
+ */
+export type PaymentLinkStatus =
+  (typeof OPEN_LINK_STATUSES)[number] | ClosedLinkStatus | 'UNDERPAID' | 'PAID' | 'RECONCILIATION';
 
 /** What the checkout needs to show the QR itself. */
 export interface IPaymentLinkDetails {
@@ -91,7 +96,7 @@ export class PaymentLink {
 
   /** Real money arrived. It counts even on a link that expired or was cancelled meanwhile. */
   confirm(transferredVnd: number, externalReference: string, paidAt: Date): void {
-    if (this.isPaid) return;
+    if (this.isPaid || this.current.status === 'RECONCILIATION') return;
     const status = transferredVnd < this.current.amountVnd ? 'UNDERPAID' : 'PAID';
     this.current = { ...this.current, status, externalReference, paidAt };
   }
