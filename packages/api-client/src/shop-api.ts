@@ -3108,6 +3108,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/condition-cases/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The product sold in exactly this condition, with its selling price; never a cost */
+        post: operations["ConditionCaseController_match_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/condition-nodes": {
         parameters: {
             query?: never;
@@ -19294,6 +19311,60 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ConditionCaseController_match_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    conditionNodeIds?: number[];
+                    /** @enum {string} */
+                    itemTypeKey?: "new" | "preowned";
+                    modelFamilyId?: number;
+                    otherCondition?: string;
+                    /** @enum {string} */
+                    referenceCondition?: "new" | "preowned";
+                    referenceProductId?: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        approvedAt: string | null;
+                        /** Format: date-time */
+                        capturedAt: string;
+                        conditionNodeIds: number[];
+                        /** @enum {string} */
+                        itemTypeKey: "new" | "preowned";
+                        labels: string[];
+                        modelFamilyId: number | null;
+                        otherCondition: string;
+                        productId: number | null;
+                        salePriceVnd: number | null;
+                    };
+                };
             };
             /** @description Any error. */
             default: {

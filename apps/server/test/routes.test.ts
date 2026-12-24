@@ -42,7 +42,7 @@ it('finds a route without an access decorator', async () => {
 });
 
 /** Loads the whole app, which takes long while other tests run beside it. */
-const LOAD_TIMEOUT_MS = 30_000;
+const LOAD_TIMEOUT_MS = 90_000;
 
 it(
   'gives every route of the api an access decorator',

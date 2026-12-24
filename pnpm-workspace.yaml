@@ -1,6 +1,8 @@
 # Only the new platform. apps/web-ecommerce (Yarn) and apps/agent-service (uv) keep their own tools until cutover.
 packages:
+  - apps/admin
   - apps/server
+  - apps/storefront
   - packages/*
   - tooling/*
 
@@ -18,7 +20,9 @@ minimumReleaseAgeStrict: true
 
 # Install scripts of dependencies do not run unless they are listed as true. These are optional native speed-ups.
 allowBuilds:
+  '@parcel/watcher': false
   '@scarf/scarf': false
+  '@swc/core': false
   cpu-features: false
   esbuild: true # its binary is a dependency already; Vite and Storybook do not start without this step
   msgpackr-extract: false
