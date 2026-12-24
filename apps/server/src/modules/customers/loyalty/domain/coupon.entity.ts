@@ -81,6 +81,17 @@ export class Coupon {
     return this.current.source === 'loyalty';
   }
 
+  /** Whether nothing is left of it: a customer has no use for seeing it. */
+  get isSpent(): boolean {
+    const { code, usedAt, reservedOrderId, usageLimit, usageCount, budgetVnd, budgetUsedVnd } = this.current;
+    return (
+      RETIRED_CODE.test(code) ||
+      (usedAt ?? reservedOrderId) !== null ||
+      (usageLimit !== null && usageCount >= usageLimit) ||
+      (budgetVnd !== null && budgetUsedVnd >= budgetVnd)
+    );
+  }
+
   /** As a main voucher of the voucher rules. */
   get voucher(): IVoucher {
     const coupon = this.current;
@@ -121,6 +132,12 @@ export class Coupon {
     if (claimLimit !== null && claimedCount >= claimLimit)
       throw new ConflictError('Every code was saved already.', { reason: 'DROP_SOLD_OUT' });
     if (!isTierAtLeast(tier.name, minTier)) throw tierTooLow(minTier);
+  }
+
+  /** The same without the cart: whether this customer can use it at all now. */
+  assertLive(subtotalVnd: number, userId: number, now: Date): void {
+    const refusal = this.lifeRefusal(subtotalVnd, userId, now);
+    if (refusal) throw refusal;
   }
 
   private lifeRefusal(subtotalVnd: number, userId: number | null, now: Date): DomainError | null {

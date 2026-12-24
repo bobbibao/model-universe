@@ -10,6 +10,10 @@ export interface IShopRecords {
     productIds: readonly number[],
     transaction?: ITransaction,
   ): Promise<ReadonlyMap<number, Pick<IPriceEvidence, 'isListPriceVerified' | 'approvedPriceVnd'>>>;
+  /** By SKU. */
+  findProductNames(
+    skus: readonly string[],
+  ): Promise<ReadonlyMap<string, { readonly id: number; readonly name: string }>>;
 }
 
 export interface IVoucherPolicyRecord {

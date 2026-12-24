@@ -538,6 +538,42 @@ export interface paths {
         patch: operations["AdminConditionTypesController_update_v1"];
         trace?: never;
     };
+    "/api/v1/admin/coupons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Codes of the shop and of its members */
+        get: operations["AdminCouponsController_list_v1"];
+        put?: never;
+        /** Add a code */
+        post: operations["AdminCouponsController_add_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/coupons/{couponId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the terms of a code */
+        put: operations["AdminCouponsController_change_v1"];
+        post?: never;
+        /** Delete a code nobody used */
+        delete: operations["AdminCouponsController_remove_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/finance/cost-types": {
         parameters: {
             query?: never;
@@ -840,6 +876,419 @@ export interface paths {
         put?: never;
         /** Record that a gift was handed over or sent */
         post: operations["AdminLoyaltyController_fulfillGift_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/market/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The sales and promotions of competitors, the latest seen first */
+        get: operations["AdminCompetitorCampaignsController_list_v1"];
+        put?: never;
+        /** Add a campaign somebody saw */
+        post: operations["AdminCompetitorCampaignsController_add_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/market/campaigns/{campaignId}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete a campaign */
+        post: operations["AdminCompetitorCampaignsController_remove_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/market/competitors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The shops we compare ourselves with, by name */
+        get: operations["AdminCompetitorsController_list_v1"];
+        put?: never;
+        /** Add a competitor */
+        post: operations["AdminCompetitorsController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/market/competitors/{competitorId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a competitor */
+        put: operations["AdminCompetitorsController_update_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/market/competitors/{competitorId}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete a competitor with the prices and campaigns seen there */
+        post: operations["AdminCompetitorsController_remove_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/market/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The seasons people buy presents for that are not over, the soonest first */
+        get: operations["AdminMarketController_listEvents_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/market/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What competitors asked, the latest first, beside our own product */
+        get: operations["AdminCompetitorPricesController_list_v1"];
+        put?: never;
+        /** Add a price somebody saw */
+        post: operations["AdminCompetitorPricesController_add_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/market/prices/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add the prices of a file like the template: every row, or none and what is wrong with each */
+        post: operations["AdminCompetitorPricesController_import_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/market/prices/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An example of the file to import */
+        get: operations["AdminCompetitorPricesController_template_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/market/prices/{priceId}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete a price */
+        post: operations["AdminCompetitorPricesController_remove_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/market/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How the last run of each collector went */
+        get: operations["AdminMarketController_listSources_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/ads/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause every ad of the agent */
+        post: operations["AdminMarketingController_pauseAgentAds_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/ads/{ref}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause one ad */
+        post: operations["AdminMarketingController_pauseAd_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a picture or an MP4 video for posts and ads: one file, at most 50 MB */
+        post: operations["AdminMarketingController_addAsset_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The campaigns of the agent, the latest first, with their ads, posts and promotions */
+        get: operations["AdminMarketingController_campaigns_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/campaigns/{ref}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End a campaign for good: its codes, discounts and ads */
+        post: operations["AdminMarketingController_endCampaign_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Posts and ads admins wrote, the latest first, with what became of them */
+        get: operations["AdminMarketingDraftsController_list_v1"];
+        put?: never;
+        /** Write a post or an ad down; nothing is sent */
+        post: operations["AdminMarketingDraftsController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/drafts/{draftId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of them */
+        get: operations["AdminMarketingDraftsController_get_v1"];
+        /** Change a draft that was not sent yet */
+        put: operations["AdminMarketingDraftsController_change_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/drafts/{draftId}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start its ad, which costs money from now on */
+        post: operations["AdminMarketingDraftsController_activate_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/drafts/{draftId}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End it for good: an ad stops, a planned post is deleted, a post that is up stays */
+        post: operations["AdminMarketingDraftsController_end_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/drafts/{draftId}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause its ad */
+        post: operations["AdminMarketingDraftsController_pause_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/drafts/{draftId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post it on the Facebook Page, or create the ad: paused, with its whole budget reserved this month */
+        post: operations["AdminMarketingDraftsController_publish_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a draft can be made of, and which channels are connected */
+        get: operations["AdminMarketingController_options_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/scorecard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** This month against its target, and what the campaigns of the agent brought and cost */
+        get: operations["AdminMarketingController_scorecard_v1"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2300,6 +2749,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/coupons/{code}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a code gives, or why I cannot use it now */
+        get: operations["CouponsController_preview_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/files/{fileId}": {
         parameters: {
             query?: never;
@@ -2995,6 +3461,40 @@ export interface paths {
         get: operations["ValuationController_get_v1"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vouchers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The codes I can use */
+        get: operations["VouchersController_wallet_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vouchers/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What each of my codes does for a cart, and the best ones */
+        post: operations["VouchersController_compare_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6213,6 +6713,366 @@ export interface operations {
             };
         };
     };
+    AdminCouponsController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                search?: string;
+                status?: "active" | "expired" | "inactive" | null;
+                sort?: "id" | "code" | "discountPercent" | "usageCount" | "startsAt" | "expiresAt";
+                direction?: "asc" | "desc";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** @enum {string} */
+                            benefitType: "discount" | "freeship";
+                            budgetUsedVnd: number;
+                            budgetVnd: number | null;
+                            /** @enum {string} */
+                            cartType: "any" | "single" | "basket";
+                            claimLimit: number | null;
+                            claimedCount: number;
+                            code: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            description: string | null;
+                            discountPercent: number;
+                            eligibleSkus: string[] | null;
+                            excludedSkus: string[] | null;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            fixedAmountVnd: number;
+                            id: number;
+                            isActive: boolean;
+                            isClaimRequired: boolean;
+                            isProfitGuarded: boolean;
+                            isPublic: boolean;
+                            /** @enum {string} */
+                            kind: "standard" | "member" | "member_template";
+                            maxDiscountVnd: number | null;
+                            maxShippingVnd: number | null;
+                            minOrderVnd: number;
+                            /** @enum {string|null} */
+                            minTier: "MEMBER" | "BRONZE" | "SILVER" | "GOLD" | "PLATINUM" | "EMERALD" | "DIAMOND" | null;
+                            ownerUserId: number | null;
+                            source: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            title: string;
+                            usageCount: number;
+                            usageLimit: number | null;
+                            /** Format: date-time */
+                            usedAt: string | null;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCouponsController_add_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default discount
+                     * @enum {string}
+                     */
+                    benefitType?: "discount" | "freeship";
+                    /** @default null */
+                    budgetVnd?: number | null;
+                    /**
+                     * @default any
+                     * @enum {string}
+                     */
+                    cartType?: "any" | "single" | "basket";
+                    /** @default null */
+                    claimLimit?: number | null;
+                    code: string;
+                    /** @default null */
+                    description?: string | null;
+                    /** @default 0 */
+                    discountPercent?: number;
+                    /** @default null */
+                    eligibleSkus?: string[] | null;
+                    /** @default null */
+                    excludedSkus?: string[] | null;
+                    expiresAt: string;
+                    /** @default true */
+                    isActive?: boolean;
+                    /** @default false */
+                    isClaimRequired?: boolean;
+                    /** @default false */
+                    isProfitGuarded?: boolean;
+                    /** @default false */
+                    isPublic?: boolean;
+                    /**
+                     * @default standard
+                     * @enum {string}
+                     */
+                    kind?: "standard" | "member_template";
+                    /** @default null */
+                    maxDiscountVnd?: number | null;
+                    /** @default null */
+                    maxShippingVnd?: number | null;
+                    /** @default 0 */
+                    minOrderVnd?: number;
+                    /**
+                     * @default null
+                     * @enum {string|null}
+                     */
+                    minTier?: "MEMBER" | "BRONZE" | "SILVER" | "GOLD" | "PLATINUM" | "EMERALD" | "DIAMOND" | null;
+                    startsAt: string;
+                    title: string;
+                    /** @default null */
+                    usageLimit?: number | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        benefitType: "discount" | "freeship";
+                        budgetUsedVnd: number;
+                        budgetVnd: number | null;
+                        /** @enum {string} */
+                        cartType: "any" | "single" | "basket";
+                        claimLimit: number | null;
+                        claimedCount: number;
+                        code: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        description: string | null;
+                        discountPercent: number;
+                        eligibleSkus: string[] | null;
+                        excludedSkus: string[] | null;
+                        /** Format: date-time */
+                        expiresAt: string;
+                        fixedAmountVnd: number;
+                        id: number;
+                        isActive: boolean;
+                        isClaimRequired: boolean;
+                        isProfitGuarded: boolean;
+                        isPublic: boolean;
+                        /** @enum {string} */
+                        kind: "standard" | "member" | "member_template";
+                        maxDiscountVnd: number | null;
+                        maxShippingVnd: number | null;
+                        minOrderVnd: number;
+                        /** @enum {string|null} */
+                        minTier: "MEMBER" | "BRONZE" | "SILVER" | "GOLD" | "PLATINUM" | "EMERALD" | "DIAMOND" | null;
+                        ownerUserId: number | null;
+                        source: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        title: string;
+                        usageCount: number;
+                        usageLimit: number | null;
+                        /** Format: date-time */
+                        usedAt: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCouponsController_change_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                couponId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default discount
+                     * @enum {string}
+                     */
+                    benefitType?: "discount" | "freeship";
+                    /** @default null */
+                    budgetVnd?: number | null;
+                    /**
+                     * @default any
+                     * @enum {string}
+                     */
+                    cartType?: "any" | "single" | "basket";
+                    /** @default null */
+                    claimLimit?: number | null;
+                    code: string;
+                    /** @default null */
+                    description?: string | null;
+                    /** @default 0 */
+                    discountPercent?: number;
+                    /** @default null */
+                    eligibleSkus?: string[] | null;
+                    /** @default null */
+                    excludedSkus?: string[] | null;
+                    expiresAt: string;
+                    /** @default true */
+                    isActive?: boolean;
+                    /** @default false */
+                    isClaimRequired?: boolean;
+                    /** @default false */
+                    isProfitGuarded?: boolean;
+                    /** @default false */
+                    isPublic?: boolean;
+                    /**
+                     * @default standard
+                     * @enum {string}
+                     */
+                    kind?: "standard" | "member_template";
+                    /** @default null */
+                    maxDiscountVnd?: number | null;
+                    /** @default null */
+                    maxShippingVnd?: number | null;
+                    /** @default 0 */
+                    minOrderVnd?: number;
+                    /**
+                     * @default null
+                     * @enum {string|null}
+                     */
+                    minTier?: "MEMBER" | "BRONZE" | "SILVER" | "GOLD" | "PLATINUM" | "EMERALD" | "DIAMOND" | null;
+                    startsAt: string;
+                    title: string;
+                    /** @default null */
+                    usageLimit?: number | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        benefitType: "discount" | "freeship";
+                        budgetUsedVnd: number;
+                        budgetVnd: number | null;
+                        /** @enum {string} */
+                        cartType: "any" | "single" | "basket";
+                        claimLimit: number | null;
+                        claimedCount: number;
+                        code: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        description: string | null;
+                        discountPercent: number;
+                        eligibleSkus: string[] | null;
+                        excludedSkus: string[] | null;
+                        /** Format: date-time */
+                        expiresAt: string;
+                        fixedAmountVnd: number;
+                        id: number;
+                        isActive: boolean;
+                        isClaimRequired: boolean;
+                        isProfitGuarded: boolean;
+                        isPublic: boolean;
+                        /** @enum {string} */
+                        kind: "standard" | "member" | "member_template";
+                        maxDiscountVnd: number | null;
+                        maxShippingVnd: number | null;
+                        minOrderVnd: number;
+                        /** @enum {string|null} */
+                        minTier: "MEMBER" | "BRONZE" | "SILVER" | "GOLD" | "PLATINUM" | "EMERALD" | "DIAMOND" | null;
+                        ownerUserId: number | null;
+                        source: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        title: string;
+                        usageCount: number;
+                        usageLimit: number | null;
+                        /** Format: date-time */
+                        usedAt: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCouponsController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                couponId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     AdminCostTypesController_list_v1: {
         parameters: {
             query?: never;
@@ -7414,6 +8274,1607 @@ export interface operations {
                         /** @enum {string} */
                         status: "issued" | "requested" | "fulfilled";
                         userId: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCompetitorCampaignsController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            category: string | null;
+                            competitor: {
+                                id: number;
+                                name: string;
+                            };
+                            discountPercent: number | null;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            id: number;
+                            /** Format: date-time */
+                            observedAt: string;
+                            /** @enum {string} */
+                            source: "manual" | "csv" | "scraper" | "fixture";
+                            /** Format: date-time */
+                            startsAt: string | null;
+                            title: string;
+                            url: string | null;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCompetitorCampaignsController_add_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default null */
+                    category?: string | null;
+                    competitorId: number;
+                    /** @default null */
+                    discountPercent?: number | null;
+                    /**
+                     * Format: date
+                     * @default null
+                     */
+                    endsOn?: string | null;
+                    /**
+                     * Format: date
+                     * @default null
+                     */
+                    startsOn?: string | null;
+                    title: string;
+                    /**
+                     * Format: uri
+                     * @default null
+                     */
+                    url?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        category: string | null;
+                        competitor: {
+                            id: number;
+                            name: string;
+                        };
+                        discountPercent: number | null;
+                        /** Format: date-time */
+                        endsAt: string | null;
+                        id: number;
+                        /** Format: date-time */
+                        observedAt: string;
+                        /** @enum {string} */
+                        source: "manual" | "csv" | "scraper" | "fixture";
+                        /** Format: date-time */
+                        startsAt: string | null;
+                        title: string;
+                        url: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCompetitorCampaignsController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaignId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        removed: true;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCompetitorsController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        isActive: boolean;
+                        name: string;
+                        notes: string | null;
+                        website: string | null;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCompetitorsController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default true */
+                    isActive?: boolean;
+                    name: string;
+                    /** @default null */
+                    notes?: string | null;
+                    /**
+                     * Format: uri
+                     * @default null
+                     */
+                    website?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        isActive: boolean;
+                        name: string;
+                        notes: string | null;
+                        website: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCompetitorsController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                competitorId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default true */
+                    isActive?: boolean;
+                    name: string;
+                    /** @default null */
+                    notes?: string | null;
+                    /**
+                     * Format: uri
+                     * @default null
+                     */
+                    website?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        isActive: boolean;
+                        name: string;
+                        notes: string | null;
+                        website: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCompetitorsController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                competitorId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        removed: true;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketController_listEvents_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        categories: string[];
+                        code: string;
+                        /** Format: date */
+                        endsOn: string;
+                        id: number;
+                        leadDays: number;
+                        name: string;
+                        /** Format: date */
+                        startsOn: string;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCompetitorPricesController_list_v1: {
+        parameters: {
+            query?: {
+                competitorId?: number;
+                page?: number;
+                perPage?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            competitor: {
+                                id: number;
+                                name: string;
+                            };
+                            confidence: number;
+                            id: number;
+                            isWatched: boolean;
+                            /** Format: date-time */
+                            observedAt: string;
+                            ourProduct: {
+                                id: number;
+                                listPriceVnd: number;
+                                name: string;
+                                sku: string;
+                            } | null;
+                            priceVnd: number;
+                            /** @enum {string} */
+                            source: "manual" | "csv" | "scraper" | "fixture";
+                            title: string | null;
+                            url: string | null;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCompetitorPricesController_add_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    competitorId: number;
+                    /** @default false */
+                    isWatched?: boolean;
+                    /** Format: date */
+                    observedOn?: string;
+                    priceVnd: number;
+                    /** @default null */
+                    sku?: string | null;
+                    /** @default null */
+                    title?: string | null;
+                    /**
+                     * Format: uri
+                     * @default null
+                     */
+                    url?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        confidence: number;
+                        id: number;
+                        isWatched: boolean;
+                        /** Format: date-time */
+                        observedAt: string;
+                        priceVnd: number;
+                        /** @enum {string} */
+                        source: "manual" | "csv" | "scraper" | "fixture";
+                        title: string | null;
+                        url: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCompetitorPricesController_import_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    csv: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        imported: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCompetitorPricesController_template_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCompetitorPricesController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                priceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        removed: true;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketController_listSources_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        detail: string | null;
+                        /** Format: date-time */
+                        lastRunAt: string | null;
+                        /** Format: date-time */
+                        lastSuccessAt: string | null;
+                        name: string;
+                        /** @enum {string} */
+                        status: "ok" | "degraded" | "blocked" | "off";
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingController_pauseAgentAds_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        stoppedAds: number;
+                        unconfirmedAds: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingController_pauseAd_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        stoppedAds: number;
+                        unconfirmedAds: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingController_addAsset_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        /** @enum {string} */
+                        kind: "image" | "video";
+                        title: string;
+                        url: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingController_campaigns_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        activeAds: number;
+                        items: {
+                            activeDiscounts: number;
+                            ads: {
+                                dailyBudgetVnd: number;
+                                /** Format: date-time */
+                                endsAt: string | null;
+                                /** @enum {string} */
+                                objective: "traffic" | "conversions";
+                                /** @enum {string} */
+                                platform: "meta" | "google" | "tiktok";
+                                ref: string;
+                                spentVnd: number;
+                                /** @enum {string} */
+                                status: "creating" | "paused" | "active" | "ended" | "reverted";
+                                totalBudgetVnd: number;
+                            }[];
+                            budgetVnd: number;
+                            channels: ("promotion" | "facebook_post" | "ads_meta" | "ads_google" | "ads_tiktok")[];
+                            coupons: {
+                                code: string;
+                                isUsable: boolean;
+                                percent: number;
+                            }[];
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            /** @enum {string} */
+                            kind: "promotion" | "content" | "ads" | "mixed";
+                            name: string;
+                            /** @enum {string} */
+                            objective: "sales" | "traffic" | "awareness" | "clearance";
+                            posts: {
+                                /** Format: date-time */
+                                at: string | null;
+                                link: string | null;
+                                ref: string;
+                                /** @enum {string} */
+                                status: "publishing" | "scheduled" | "published" | "unconfirmed" | "removed" | "failed";
+                            }[];
+                            ref: string;
+                            /** Format: date-time */
+                            startsAt: string | null;
+                            /** @enum {string} */
+                            status: "draft" | "active" | "paused" | "ended" | "reverted";
+                            threadId: string | null;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingController_endCampaign_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        endedCoupons: number;
+                        endedDiscounts: number;
+                        stoppedAds: number;
+                        unconfirmedAds: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingDraftsController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** @enum {string|null} */
+                            adStatus: "creating" | "paused" | "active" | "ended" | "reverted" | null;
+                            /** @enum {string|null} */
+                            campaignStatus: "draft" | "active" | "paused" | "ended" | "reverted" | null;
+                            content: {
+                                adText: string;
+                                audience: string;
+                                brief: string;
+                                /** @enum {string} */
+                                channel: "facebook" | "meta" | "google" | "tiktok";
+                                dailyBudgetVnd: number;
+                                descriptions: string[];
+                                durationDays: number;
+                                headline: string;
+                                headlines: string[];
+                                keywords: string[];
+                                linkPath: string;
+                                mediaKeys: string[];
+                                message: string;
+                                name: string;
+                                /** @enum {string} */
+                                objective: "traffic" | "conversions";
+                                primaryText: string;
+                                /** Format: date-time */
+                                scheduledAt: string | null;
+                                skus: string[];
+                                /** Format: date-time */
+                                startsAt: string | null;
+                                tone: string;
+                            };
+                            createdByUserId: number;
+                            externalId: string | null;
+                            id: number;
+                            /** @enum {string|null} */
+                            postStatus: "publishing" | "scheduled" | "published" | "unconfirmed" | "removed" | "failed" | null;
+                            ref: string;
+                            /** @enum {string} */
+                            status: "draft" | "submitted";
+                            /** Format: date-time */
+                            updatedAt: string;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingDraftsController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default  */
+                    adText?: string;
+                    /** @default  */
+                    audience?: string;
+                    /** @default  */
+                    brief?: string;
+                    /** @enum {string} */
+                    channel: "facebook" | "meta" | "google" | "tiktok";
+                    /** @default 100000 */
+                    dailyBudgetVnd?: number;
+                    /** @default [] */
+                    descriptions?: string[];
+                    /** @default 7 */
+                    durationDays?: number;
+                    /** @default  */
+                    headline?: string;
+                    /** @default [] */
+                    headlines?: string[];
+                    /** @default [] */
+                    keywords?: string[];
+                    /** @default / */
+                    linkPath?: string;
+                    /** @default [] */
+                    mediaKeys?: string[];
+                    /** @default  */
+                    message?: string;
+                    name: string;
+                    /**
+                     * @default traffic
+                     * @enum {string}
+                     */
+                    objective?: "traffic" | "conversions";
+                    /** @default  */
+                    primaryText?: string;
+                    /** Format: date-time */
+                    scheduledAt?: string | null;
+                    /** @default [] */
+                    skus?: string[];
+                    /** Format: date-time */
+                    startsAt?: string | null;
+                    /** @default  */
+                    tone?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        adStatus: "creating" | "paused" | "active" | "ended" | "reverted" | null;
+                        /** @enum {string|null} */
+                        campaignStatus: "draft" | "active" | "paused" | "ended" | "reverted" | null;
+                        content: {
+                            adText: string;
+                            audience: string;
+                            brief: string;
+                            /** @enum {string} */
+                            channel: "facebook" | "meta" | "google" | "tiktok";
+                            dailyBudgetVnd: number;
+                            descriptions: string[];
+                            durationDays: number;
+                            headline: string;
+                            headlines: string[];
+                            keywords: string[];
+                            linkPath: string;
+                            mediaKeys: string[];
+                            message: string;
+                            name: string;
+                            /** @enum {string} */
+                            objective: "traffic" | "conversions";
+                            primaryText: string;
+                            /** Format: date-time */
+                            scheduledAt: string | null;
+                            skus: string[];
+                            /** Format: date-time */
+                            startsAt: string | null;
+                            tone: string;
+                        };
+                        createdByUserId: number;
+                        externalId: string | null;
+                        id: number;
+                        /** @enum {string|null} */
+                        postStatus: "publishing" | "scheduled" | "published" | "unconfirmed" | "removed" | "failed" | null;
+                        ref: string;
+                        /** @enum {string} */
+                        status: "draft" | "submitted";
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingDraftsController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draftId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        adStatus: "creating" | "paused" | "active" | "ended" | "reverted" | null;
+                        /** @enum {string|null} */
+                        campaignStatus: "draft" | "active" | "paused" | "ended" | "reverted" | null;
+                        content: {
+                            adText: string;
+                            audience: string;
+                            brief: string;
+                            /** @enum {string} */
+                            channel: "facebook" | "meta" | "google" | "tiktok";
+                            dailyBudgetVnd: number;
+                            descriptions: string[];
+                            durationDays: number;
+                            headline: string;
+                            headlines: string[];
+                            keywords: string[];
+                            linkPath: string;
+                            mediaKeys: string[];
+                            message: string;
+                            name: string;
+                            /** @enum {string} */
+                            objective: "traffic" | "conversions";
+                            primaryText: string;
+                            /** Format: date-time */
+                            scheduledAt: string | null;
+                            skus: string[];
+                            /** Format: date-time */
+                            startsAt: string | null;
+                            tone: string;
+                        };
+                        createdByUserId: number;
+                        externalId: string | null;
+                        id: number;
+                        /** @enum {string|null} */
+                        postStatus: "publishing" | "scheduled" | "published" | "unconfirmed" | "removed" | "failed" | null;
+                        ref: string;
+                        /** @enum {string} */
+                        status: "draft" | "submitted";
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingDraftsController_change_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draftId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default  */
+                    adText?: string;
+                    /** @default  */
+                    audience?: string;
+                    /** @default  */
+                    brief?: string;
+                    /** @enum {string} */
+                    channel: "facebook" | "meta" | "google" | "tiktok";
+                    /** @default 100000 */
+                    dailyBudgetVnd?: number;
+                    /** @default [] */
+                    descriptions?: string[];
+                    /** @default 7 */
+                    durationDays?: number;
+                    /** @default  */
+                    headline?: string;
+                    /** @default [] */
+                    headlines?: string[];
+                    /** @default [] */
+                    keywords?: string[];
+                    /** @default / */
+                    linkPath?: string;
+                    /** @default [] */
+                    mediaKeys?: string[];
+                    /** @default  */
+                    message?: string;
+                    name: string;
+                    /**
+                     * @default traffic
+                     * @enum {string}
+                     */
+                    objective?: "traffic" | "conversions";
+                    /** @default  */
+                    primaryText?: string;
+                    /** Format: date-time */
+                    scheduledAt?: string | null;
+                    /** @default [] */
+                    skus?: string[];
+                    /** Format: date-time */
+                    startsAt?: string | null;
+                    /** @default  */
+                    tone?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        adStatus: "creating" | "paused" | "active" | "ended" | "reverted" | null;
+                        /** @enum {string|null} */
+                        campaignStatus: "draft" | "active" | "paused" | "ended" | "reverted" | null;
+                        content: {
+                            adText: string;
+                            audience: string;
+                            brief: string;
+                            /** @enum {string} */
+                            channel: "facebook" | "meta" | "google" | "tiktok";
+                            dailyBudgetVnd: number;
+                            descriptions: string[];
+                            durationDays: number;
+                            headline: string;
+                            headlines: string[];
+                            keywords: string[];
+                            linkPath: string;
+                            mediaKeys: string[];
+                            message: string;
+                            name: string;
+                            /** @enum {string} */
+                            objective: "traffic" | "conversions";
+                            primaryText: string;
+                            /** Format: date-time */
+                            scheduledAt: string | null;
+                            skus: string[];
+                            /** Format: date-time */
+                            startsAt: string | null;
+                            tone: string;
+                        };
+                        createdByUserId: number;
+                        externalId: string | null;
+                        id: number;
+                        /** @enum {string|null} */
+                        postStatus: "publishing" | "scheduled" | "published" | "unconfirmed" | "removed" | "failed" | null;
+                        ref: string;
+                        /** @enum {string} */
+                        status: "draft" | "submitted";
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingDraftsController_activate_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draftId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        adStatus: "creating" | "paused" | "active" | "ended" | "reverted" | null;
+                        /** @enum {string|null} */
+                        campaignStatus: "draft" | "active" | "paused" | "ended" | "reverted" | null;
+                        content: {
+                            adText: string;
+                            audience: string;
+                            brief: string;
+                            /** @enum {string} */
+                            channel: "facebook" | "meta" | "google" | "tiktok";
+                            dailyBudgetVnd: number;
+                            descriptions: string[];
+                            durationDays: number;
+                            headline: string;
+                            headlines: string[];
+                            keywords: string[];
+                            linkPath: string;
+                            mediaKeys: string[];
+                            message: string;
+                            name: string;
+                            /** @enum {string} */
+                            objective: "traffic" | "conversions";
+                            primaryText: string;
+                            /** Format: date-time */
+                            scheduledAt: string | null;
+                            skus: string[];
+                            /** Format: date-time */
+                            startsAt: string | null;
+                            tone: string;
+                        };
+                        createdByUserId: number;
+                        externalId: string | null;
+                        id: number;
+                        /** @enum {string|null} */
+                        postStatus: "publishing" | "scheduled" | "published" | "unconfirmed" | "removed" | "failed" | null;
+                        ref: string;
+                        /** @enum {string} */
+                        status: "draft" | "submitted";
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingDraftsController_end_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draftId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        adStatus: "creating" | "paused" | "active" | "ended" | "reverted" | null;
+                        /** @enum {string|null} */
+                        campaignStatus: "draft" | "active" | "paused" | "ended" | "reverted" | null;
+                        content: {
+                            adText: string;
+                            audience: string;
+                            brief: string;
+                            /** @enum {string} */
+                            channel: "facebook" | "meta" | "google" | "tiktok";
+                            dailyBudgetVnd: number;
+                            descriptions: string[];
+                            durationDays: number;
+                            headline: string;
+                            headlines: string[];
+                            keywords: string[];
+                            linkPath: string;
+                            mediaKeys: string[];
+                            message: string;
+                            name: string;
+                            /** @enum {string} */
+                            objective: "traffic" | "conversions";
+                            primaryText: string;
+                            /** Format: date-time */
+                            scheduledAt: string | null;
+                            skus: string[];
+                            /** Format: date-time */
+                            startsAt: string | null;
+                            tone: string;
+                        };
+                        createdByUserId: number;
+                        externalId: string | null;
+                        id: number;
+                        /** @enum {string|null} */
+                        postStatus: "publishing" | "scheduled" | "published" | "unconfirmed" | "removed" | "failed" | null;
+                        ref: string;
+                        /** @enum {string} */
+                        status: "draft" | "submitted";
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingDraftsController_pause_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draftId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        adStatus: "creating" | "paused" | "active" | "ended" | "reverted" | null;
+                        /** @enum {string|null} */
+                        campaignStatus: "draft" | "active" | "paused" | "ended" | "reverted" | null;
+                        content: {
+                            adText: string;
+                            audience: string;
+                            brief: string;
+                            /** @enum {string} */
+                            channel: "facebook" | "meta" | "google" | "tiktok";
+                            dailyBudgetVnd: number;
+                            descriptions: string[];
+                            durationDays: number;
+                            headline: string;
+                            headlines: string[];
+                            keywords: string[];
+                            linkPath: string;
+                            mediaKeys: string[];
+                            message: string;
+                            name: string;
+                            /** @enum {string} */
+                            objective: "traffic" | "conversions";
+                            primaryText: string;
+                            /** Format: date-time */
+                            scheduledAt: string | null;
+                            skus: string[];
+                            /** Format: date-time */
+                            startsAt: string | null;
+                            tone: string;
+                        };
+                        createdByUserId: number;
+                        externalId: string | null;
+                        id: number;
+                        /** @enum {string|null} */
+                        postStatus: "publishing" | "scheduled" | "published" | "unconfirmed" | "removed" | "failed" | null;
+                        ref: string;
+                        /** @enum {string} */
+                        status: "draft" | "submitted";
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingDraftsController_publish_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draftId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        adStatus: "creating" | "paused" | "active" | "ended" | "reverted" | null;
+                        /** @enum {string|null} */
+                        campaignStatus: "draft" | "active" | "paused" | "ended" | "reverted" | null;
+                        content: {
+                            adText: string;
+                            audience: string;
+                            brief: string;
+                            /** @enum {string} */
+                            channel: "facebook" | "meta" | "google" | "tiktok";
+                            dailyBudgetVnd: number;
+                            descriptions: string[];
+                            durationDays: number;
+                            headline: string;
+                            headlines: string[];
+                            keywords: string[];
+                            linkPath: string;
+                            mediaKeys: string[];
+                            message: string;
+                            name: string;
+                            /** @enum {string} */
+                            objective: "traffic" | "conversions";
+                            primaryText: string;
+                            /** Format: date-time */
+                            scheduledAt: string | null;
+                            skus: string[];
+                            /** Format: date-time */
+                            startsAt: string | null;
+                            tone: string;
+                        };
+                        createdByUserId: number;
+                        externalId: string | null;
+                        id: number;
+                        /** @enum {string|null} */
+                        postStatus: "publishing" | "scheduled" | "published" | "unconfirmed" | "removed" | "failed" | null;
+                        ref: string;
+                        /** @enum {string} */
+                        status: "draft" | "submitted";
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingController_options_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        assets: {
+                            id: number;
+                            /** @enum {string} */
+                            kind: "image" | "video";
+                            title: string;
+                            url: string;
+                        }[];
+                        modes: {
+                            /** @enum {string} */
+                            facebook: "off" | "fake" | "live";
+                            /** @enum {string} */
+                            google: "off" | "fake" | "live";
+                            /** @enum {string} */
+                            meta: "off" | "fake" | "live";
+                            /** @enum {string} */
+                            tiktok: "off" | "fake" | "live";
+                        };
+                        products: {
+                            id: number;
+                            imageUrl: string;
+                            images: {
+                                id: number;
+                                url: string;
+                            }[];
+                            listPriceVnd: number;
+                            name: string;
+                            sku: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingController_scorecard_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        adCapVnd: number;
+                        attributedRevenueVnd: number;
+                        incrementalProfitVnd: number;
+                        month: string;
+                        outcomes: {
+                            inconclusive?: number;
+                            negative?: number;
+                            positive?: number;
+                        };
+                        paceVnd: number | null;
+                        platforms: {
+                            conversionValueVnd: number;
+                            /** @enum {string} */
+                            platform: "meta" | "google" | "tiktok";
+                            returnOnSpend: number | null;
+                            spendVnd: number;
+                        }[];
+                        revenueVnd: number;
+                        spendVnd: number;
+                        targetVnd: number | null;
                     };
                 };
             };
@@ -13834,6 +16295,51 @@ export interface operations {
             };
         };
     };
+    CouponsController_preview_v1: {
+        parameters: {
+            query: {
+                subtotalVnd: number;
+            };
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        benefitType: "discount" | "freeship";
+                        /** @enum {string} */
+                        cartType: "any" | "single" | "basket";
+                        code: string;
+                        discountPercent: number;
+                        /** Format: date-time */
+                        expiresAt: string;
+                        fixedAmountVnd: number;
+                        maxDiscountVnd: number | null;
+                        maxShippingVnd: number | null;
+                        minOrderVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     UploadController_read_v1: {
         parameters: {
             query?: never;
@@ -17173,6 +19679,171 @@ export interface operations {
                             sku: string;
                             slug: string;
                         };
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    VouchersController_wallet_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        memberCode: string | null;
+                        ruleVersion: string;
+                        vouchers: {
+                            /** @enum {string} */
+                            benefitType: "discount" | "freeship";
+                            /** @enum {string} */
+                            cartType: "any" | "single" | "basket";
+                            code: string;
+                            description: string | null;
+                            discountPercent: number;
+                            excludedProducts: {
+                                items: {
+                                    id: number;
+                                    name: string;
+                                }[];
+                                more: number;
+                            } | null;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            fixedAmountVnd: number;
+                            id: number;
+                            isClaimRequired: boolean;
+                            isPersonal: boolean;
+                            maxDiscountVnd: number | null;
+                            maxShippingVnd: number | null;
+                            minOrderVnd: number;
+                            /** @enum {string|null} */
+                            minTier: "MEMBER" | "BRONZE" | "SILVER" | "GOLD" | "PLATINUM" | "EMERALD" | "DIAMOND" | null;
+                            onlyProducts: {
+                                items: {
+                                    id: number;
+                                    name: string;
+                                }[];
+                                more: number;
+                            } | null;
+                            source: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            title: string;
+                            usesLeft: number | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    VouchersController_compare_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default [] */
+                    codes?: string[];
+                    items: {
+                        productId: number;
+                        quantity: number;
+                    }[];
+                    /** @default 0 */
+                    shippingFeeVnd?: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        bestCode: string | null;
+                        bestFreeshipCode: string | null;
+                        options: {
+                            /** @enum {string} */
+                            benefitType: "discount" | "freeship";
+                            /** @enum {string} */
+                            cartType: "any" | "single" | "basket";
+                            code: string;
+                            description: string | null;
+                            discountPercent: number;
+                            discountVnd: number;
+                            excludedProducts: {
+                                items: {
+                                    id: number;
+                                    name: string;
+                                }[];
+                                more: number;
+                            } | null;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            fixedAmountVnd: number;
+                            id: number;
+                            isClaimRequired: boolean;
+                            isPersonal: boolean;
+                            maxDiscountVnd: number | null;
+                            maxShippingVnd: number | null;
+                            minOrderVnd: number;
+                            /** @enum {string|null} */
+                            minTier: "MEMBER" | "BRONZE" | "SILVER" | "GOLD" | "PLATINUM" | "EMERALD" | "DIAMOND" | null;
+                            missingVnd: number;
+                            onlyProducts: {
+                                items: {
+                                    id: number;
+                                    name: string;
+                                }[];
+                                more: number;
+                            } | null;
+                            rankDiscountVnd: number;
+                            rankRefusal: string | null;
+                            refusal: string | null;
+                            source: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            title: string;
+                            usesLeft: number | null;
+                        }[];
+                        rank: {
+                            bps: number;
+                            capVnd: number;
+                            code: string;
+                        } | null;
+                        ruleVersion: string;
+                        unpricedProductIds: number[];
                     };
                 };
             };
