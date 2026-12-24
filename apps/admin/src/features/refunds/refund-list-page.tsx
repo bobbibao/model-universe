@@ -17,9 +17,9 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 const PURPOSES: Readonly<Record<Refund['purpose'], { readonly label: string; readonly path: (id: number) => string }>> =
   {
     purchase_refund: { label: 'Hoàn đơn hàng', path: (id) => `/orders/${id}` },
-    hold_refund: { label: 'Hoàn cọc giữ hàng', path: () => '/reservations' },
-    pawn_credit_refund: { label: 'Hoàn tiền gia hạn cầm cố', path: () => '/pawn' },
-    pawn_disposal_surplus: { label: 'Trả tiền dư xử lý tài sản', path: () => '/pawn' },
+    hold_refund: { label: 'Hoàn cọc giữ hàng', path: (id) => `/reservations/${id}` },
+    pawn_credit_refund: { label: 'Hoàn tiền gia hạn cầm cố', path: (id) => `/pawn/${id}` },
+    pawn_disposal_surplus: { label: 'Trả tiền dư xử lý tài sản', path: (id) => `/pawn/${id}` },
   };
 
 const ACTIONS: Readonly<Record<string, string>> = {
