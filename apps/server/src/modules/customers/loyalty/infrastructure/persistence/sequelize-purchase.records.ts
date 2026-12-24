@@ -3,6 +3,7 @@ import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
+import { PoliciesFacade } from '../../../../operations/policies/index.js';
 import type {
   IHeldPurchase,
   IPointsPolicyRecord,
@@ -21,21 +22,20 @@ const IS_DISPUTED = `EXISTS (SELECT 1 FROM returns.return_request request
       OR request.resolution_status IN ('pending', 'offered', 'accepted', 'rejected')))`;
 
 /**
- * Reads, and never writes, the tables of policies, orders, refunds and returns. Orders will call loyalty at checkout,
+ * Reads, and never writes, the tables of orders, refunds and returns. Orders will call loyalty at checkout,
  * so loyalty cannot call orders.
  */
 @Injectable()
 export class SequelizePurchaseRecords implements IPurchaseRecords {
-  constructor(private readonly sequelize: Sequelize) {}
+  constructor(
+    private readonly sequelize: Sequelize,
+    private readonly policies: PoliciesFacade,
+  ) {}
 
   async findPointsPolicy(transaction?: ITransaction): Promise<IPointsPolicyRecord | null> {
-    const [policy] = await this.select<IPointsPolicyRecord>(
-      `SELECT version, settings, first_value(created_at) OVER (ORDER BY version) AS "firstApprovedAt"
-         FROM policies.commerce_policy WHERE name = 'loyalty' ORDER BY version DESC LIMIT 1`,
-      {},
-      transaction,
-    );
-    return policy ?? null;
+    const policy = await this.policies.findLatest('loyalty', transaction);
+    const firstApprovedAt = policy && (await this.policies.firstApprovedAt('loyalty', transaction));
+    return firstApprovedAt && { ...policy, firstApprovedAt };
   }
 
   async findPurchase(orderId: number, transaction: ITransaction): Promise<IPurchase | null> {

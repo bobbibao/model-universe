@@ -49,6 +49,8 @@ export interface IPawnRepository {
   list(userId?: number): Promise<Pawn[]>;
   /** Running contracts that are due before this moment. */
   listDue(before: Date): Promise<number[]>;
+  /** Whether one of these products is a unit whose contract ended with its disposal. */
+  hasDisposedUnit(productIds: readonly number[], transaction: ITransaction): Promise<boolean>;
   addEvent(event: INewRequestEvent, transaction: ITransaction): Promise<void>;
   /** The oldest first. */
   listEvents(id: number, transaction?: ITransaction): Promise<IRequestEvent[]>;

@@ -6030,6 +6030,192 @@ paths:
       summary: Remove an address from the book; orders keep theirs
       tags:
         - addresses
+  /api/v1/admin/agent/actions:
+    get:
+      operationId: AdminAgentActionsController_list_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: writeClass
+          required: false
+          schema:
+            enum:
+              - shop_change
+              - protective
+              - ingestion
+            type: string
+        - in: query
+          name: text
+          required: false
+          schema:
+            maxLength: 100
+            minLength: 1
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        actionId:
+                          nullable: true
+                          type: string
+                        answer:
+                          additionalProperties: false
+                          properties:
+                            detail:
+                              type: string
+                            ref:
+                              type: string
+                          required:
+                            - ref
+                            - detail
+                          type: object
+                        approvalMode:
+                          nullable: true
+                          type: string
+                        approverUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        endpoint:
+                          type: string
+                        grantJti:
+                          nullable: true
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        idempotencyKey:
+                          type: string
+                        modelProfile:
+                          nullable: true
+                          type: string
+                        optionId:
+                          nullable: true
+                          type: string
+                        policyVersion:
+                          nullable: true
+                          type: string
+                        promptVersion:
+                          nullable: true
+                          type: string
+                        revertedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        revertedByKey:
+                          nullable: true
+                          type: string
+                        riskTier:
+                          nullable: true
+                          type: string
+                        runId:
+                          nullable: true
+                          type: string
+                        status:
+                          enum:
+                            - pending
+                            - applied
+                            - reverted
+                            - failed
+                          type: string
+                        stepNo:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        threadId:
+                          nullable: true
+                          type: string
+                        traceId:
+                          nullable: true
+                          type: string
+                        writeClass:
+                          nullable: true
+                          type: string
+                      required:
+                        - id
+                        - idempotencyKey
+                        - endpoint
+                        - status
+                        - answer
+                        - revertedByKey
+                        - revertedAt
+                        - threadId
+                        - runId
+                        - optionId
+                        - actionId
+                        - stepNo
+                        - writeClass
+                        - approvalMode
+                        - approverUserId
+                        - grantJti
+                        - riskTier
+                        - policyVersion
+                        - modelProfile
+                        - promptVersion
+                        - traceId
+                        - createdAt
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - items
+                  - page
+                  - perPage
+                  - total
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What the agent changed and who allowed it, the latest first
+      tags:
+        - agent
   /api/v1/admin/audit/check:
     get:
       operationId: AdminAuditEventsController_check_v1
@@ -19676,6 +19862,144 @@ paths:
       summary: Request the refund of a cancelled order for its customer, such as a guest
       tags:
         - refunds
+  /api/v1/admin/orders/{orderId}/sale-refunds:
+    post:
+      operationId: SaleRefundController_record_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                externalReference:
+                  pattern: ^[A-Z0-9][A-Z0-9:/._-]{7,127}$
+                  type: string
+                isMoneyVerified:
+                  enum:
+                    - true
+                  type: boolean
+                lineRefunds:
+                  items:
+                    properties:
+                      merchandiseVnd:
+                        maximum: 2147483647
+                        minimum: 0
+                        type: integer
+                      orderItemId:
+                        maximum: 2147483647
+                        minimum: 1
+                        type: integer
+                    required:
+                      - orderItemId
+                      - merchandiseVnd
+                    type: object
+                  maxItems: 100
+                  minItems: 1
+                  nullable: true
+                  type: array
+                merchandiseVnd:
+                  maximum: 2147483647
+                  minimum: 0
+                  type: integer
+                reason:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+                shippingVnd:
+                  default: 0
+                  maximum: 2147483647
+                  minimum: 0
+                  type: integer
+              required:
+                - externalReference
+                - merchandiseVnd
+                - reason
+                - isMoneyVerified
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  actorUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  externalReference:
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  lineRefunds:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        merchandiseVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        orderItemId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - orderItemId
+                        - merchandiseVnd
+                      type: object
+                    nullable: true
+                    type: array
+                  merchandiseVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reason:
+                    type: string
+                  shippingVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - orderId
+                  - actorUserId
+                  - externalReference
+                  - merchandiseVnd
+                  - shippingVnd
+                  - lineRefunds
+                  - reason
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Record money that already went back for a delivered order
+      tags:
+        - returns
   /api/v1/admin/orders/{orderId}/shipments:
     get:
       operationId: OrderShipmentController_get_v1
@@ -27512,6 +27836,206 @@ paths:
       summary: Record a repayment of the loan; safe to repeat
       tags:
         - trade-in
+  /api/v1/admin/policies:
+    get:
+      operationId: AdminPoliciesController_list_v1
+      parameters:
+        - in: query
+          name: name
+          required: false
+          schema:
+            enum:
+              - reservation
+              - loyalty
+              - pawn
+              - marketplace
+              - buyback
+              - voucher
+            type: string
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        approvedByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        name:
+                          type: string
+                        reason:
+                          type: string
+                        settings:
+                          additionalProperties: {}
+                          type: object
+                        version:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - name
+                        - version
+                        - settings
+                        - reason
+                        - approvedByUserId
+                        - createdAt
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - items
+                  - page
+                  - perPage
+                  - total
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Approved policies and scopes of admins by name, the latest version first
+      tags:
+        - policies
+  /api/v1/admin/policies/{name}/approval:
+    post:
+      operationId: AdminPoliciesController_approve_v1
+      parameters:
+        - in: path
+          name: name
+          required: true
+          schema:
+            enum:
+              - reservation
+              - loyalty
+              - pawn
+              - marketplace
+              - buyback
+              - voucher
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                expectedVersion:
+                  maximum: 9007199254740991
+                  minimum: 0
+                  type: integer
+                isConfirmed:
+                  enum:
+                    - true
+                  type: boolean
+                reason:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+                settings:
+                  additionalProperties: {}
+                  type: object
+              required:
+                - expectedVersion
+                - settings
+                - reason
+                - isConfirmed
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  approvedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  name:
+                    type: string
+                  reason:
+                    type: string
+                  settings:
+                    additionalProperties: {}
+                    type: object
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - name
+                  - version
+                  - settings
+                  - reason
+                  - approvedByUserId
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Approve new settings of a policy, as its next version
+      tags:
+        - policies
   /api/v1/admin/pricing/costs/{costProfileId}/approval:
     post:
       operationId: PricingController_approveCosts_v1
@@ -37404,6 +37928,2349 @@ paths:
       summary: Ask for the money of an ended hold to go back; a second person decides
       tags:
         - reservations
+  /api/v1/admin/returns:
+    get:
+      operationId: AdminReturnController_list_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: status
+          required: false
+          schema:
+            enum:
+              - REQUESTED
+              - RECEIVED
+              - REJECTED
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        adminNote:
+                          nullable: true
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        customer:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            email:
+                              type: string
+                            id:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            name:
+                              type: string
+                            phone:
+                              nullable: true
+                              type: string
+                          required:
+                            - id
+                            - name
+                            - email
+                            - phone
+                          type: object
+                        customerNote:
+                          nullable: true
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        lines:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              condition:
+                                enum:
+                                  - new
+                                  - open_box
+                                  - damaged
+                                nullable: true
+                                type: string
+                              id:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              imageUrl:
+                                type: string
+                              orderItemId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              productId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              productName:
+                                type: string
+                              quantity:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              reason:
+                                enum:
+                                  - defective
+                                  - not_as_described
+                                  - changed_mind
+                                  - other
+                                  - wrong_item
+                                  - missing_accessories
+                                  - undisclosed_defect
+                                  - shipping_damage
+                                type: string
+                              refundAmountVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                nullable: true
+                                type: integer
+                              restockedAt:
+                                format: date-time
+                                nullable: true
+                                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                type: string
+                              unitPriceVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                            required:
+                              - id
+                              - orderItemId
+                              - productId
+                              - productName
+                              - imageUrl
+                              - unitPriceVnd
+                              - quantity
+                              - reason
+                              - condition
+                              - refundAmountVnd
+                              - restockedAt
+                            type: object
+                          type: array
+                        orderId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        processedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        receivedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        resolutionStatus:
+                          enum:
+                            - pending
+                            - offered
+                            - accepted
+                            - rejected
+                            - resolved
+                          nullable: true
+                          type: string
+                        resolutionTerms:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            details:
+                              type: string
+                            outcome:
+                              enum:
+                                - parts
+                                - exchange
+                                - repair
+                                - partial_refund
+                                - full_refund
+                                - compensation
+                              type: string
+                            refundVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            replacement:
+                              additionalProperties: false
+                              nullable: true
+                              properties:
+                                assemblyState:
+                                  type: string
+                                boxCondition:
+                                  nullable: true
+                                  type: string
+                                condition:
+                                  type: string
+                                defects:
+                                  items:
+                                    type: string
+                                  type: array
+                                imageUrl:
+                                  type: string
+                                includedAccessories:
+                                  items:
+                                    type: string
+                                  type: array
+                                name:
+                                  type: string
+                                productId:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                quantity:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                scale:
+                                  nullable: true
+                                  type: string
+                                sku:
+                                  type: string
+                              required:
+                                - productId
+                                - name
+                                - sku
+                                - imageUrl
+                                - quantity
+                                - condition
+                                - scale
+                                - defects
+                                - includedAccessories
+                                - assemblyState
+                                - boxCondition
+                              type: object
+                          required:
+                            - outcome
+                            - details
+                            - refundVnd
+                          type: object
+                        resolutionVersion:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        status:
+                          enum:
+                            - REQUESTED
+                            - RECEIVED
+                            - REJECTED
+                          type: string
+                      required:
+                        - id
+                        - orderId
+                        - status
+                        - customerNote
+                        - adminNote
+                        - receivedAt
+                        - processedAt
+                        - resolutionVersion
+                        - resolutionStatus
+                        - resolutionTerms
+                        - createdAt
+                        - lines
+                        - customer
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - items
+                  - page
+                  - perPage
+                  - total
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Returns, those that wait for the shop first
+      tags:
+        - returns
+  /api/v1/admin/returns/{returnId}:
+    get:
+      operationId: AdminReturnController_get_v1
+      parameters:
+        - in: path
+          name: returnId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  adminNote:
+                    nullable: true
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  customer:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      email:
+                        type: string
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      name:
+                        type: string
+                      phone:
+                        nullable: true
+                        type: string
+                    required:
+                      - id
+                      - name
+                      - email
+                      - phone
+                    type: object
+                  customerNote:
+                    nullable: true
+                    type: string
+                  events:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        action:
+                          enum:
+                            - offered
+                            - accepted
+                            - rejected
+                            - resolved
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        fulfillment:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            details:
+                              type: string
+                            externalReference:
+                              type: string
+                          required:
+                            - externalReference
+                            - details
+                          type: object
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        note:
+                          nullable: true
+                          type: string
+                        version:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - action
+                        - version
+                        - note
+                        - fulfillment
+                        - createdAt
+                      type: object
+                    type: array
+                  evidence:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        mimeType:
+                          type: string
+                        originalName:
+                          type: string
+                      required:
+                        - id
+                        - originalName
+                        - mimeType
+                      type: object
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  lines:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        condition:
+                          enum:
+                            - new
+                            - open_box
+                            - damaged
+                          nullable: true
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        orderItemId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productName:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reason:
+                          enum:
+                            - defective
+                            - not_as_described
+                            - changed_mind
+                            - other
+                            - wrong_item
+                            - missing_accessories
+                            - undisclosed_defect
+                            - shipping_damage
+                          type: string
+                        refundAmountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        restockedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        unitPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - orderItemId
+                        - productId
+                        - productName
+                        - imageUrl
+                        - unitPriceVnd
+                        - quantity
+                        - reason
+                        - condition
+                        - refundAmountVnd
+                        - restockedAt
+                      type: object
+                    type: array
+                  order:
+                    additionalProperties: false
+                    properties:
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      deliveredAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      totalVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - totalVnd
+                      - deliveredAt
+                      - createdAt
+                    type: object
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  processedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  receivedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  refundLimits:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      lines:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            lineId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            maxVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - lineId
+                            - maxVnd
+                          type: object
+                        type: array
+                      orderVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - orderVnd
+                      - lines
+                    type: object
+                  resolutionStatus:
+                    enum:
+                      - pending
+                      - offered
+                      - accepted
+                      - rejected
+                      - resolved
+                    nullable: true
+                    type: string
+                  resolutionTerms:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      details:
+                        type: string
+                      outcome:
+                        enum:
+                          - parts
+                          - exchange
+                          - repair
+                          - partial_refund
+                          - full_refund
+                          - compensation
+                        type: string
+                      refundVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      replacement:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          assemblyState:
+                            type: string
+                          boxCondition:
+                            nullable: true
+                            type: string
+                          condition:
+                            type: string
+                          defects:
+                            items:
+                              type: string
+                            type: array
+                          imageUrl:
+                            type: string
+                          includedAccessories:
+                            items:
+                              type: string
+                            type: array
+                          name:
+                            type: string
+                          productId:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          quantity:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          scale:
+                            nullable: true
+                            type: string
+                          sku:
+                            type: string
+                        required:
+                          - productId
+                          - name
+                          - sku
+                          - imageUrl
+                          - quantity
+                          - condition
+                          - scale
+                          - defects
+                          - includedAccessories
+                          - assemblyState
+                          - boxCondition
+                        type: object
+                    required:
+                      - outcome
+                      - details
+                      - refundVnd
+                    type: object
+                  resolutionVersion:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - REQUESTED
+                      - RECEIVED
+                      - REJECTED
+                    type: string
+                required:
+                  - id
+                  - orderId
+                  - status
+                  - customerNote
+                  - adminNote
+                  - receivedAt
+                  - processedAt
+                  - resolutionVersion
+                  - resolutionStatus
+                  - resolutionTerms
+                  - createdAt
+                  - lines
+                  - evidence
+                  - events
+                  - customer
+                  - order
+                  - refundLimits
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: One return, with its files, its offers and, for an admin, how much may go back
+      tags:
+        - returns
+  /api/v1/admin/returns/{returnId}/intake:
+    put:
+      operationId: AdminReturnController_review_v1
+      parameters:
+        - in: path
+          name: returnId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - properties:
+                    decision:
+                      enum:
+                        - RECEIVED
+                      type: string
+                    findings:
+                      items:
+                        properties:
+                          condition:
+                            enum:
+                              - new
+                              - open_box
+                              - damaged
+                            type: string
+                          lineId:
+                            maximum: 2147483647
+                            minimum: 1
+                            type: integer
+                          refundAmountVnd:
+                            maximum: 2147483647
+                            minimum: 0
+                            type: integer
+                        required:
+                          - lineId
+                          - condition
+                          - refundAmountVnd
+                        type: object
+                      maxItems: 100
+                      minItems: 1
+                      type: array
+                    note:
+                      maxLength: 1000
+                      nullable: true
+                      type: string
+                  required:
+                    - decision
+                    - findings
+                  type: object
+                - properties:
+                    decision:
+                      enum:
+                        - REJECTED
+                      type: string
+                    note:
+                      maxLength: 1000
+                      minLength: 1
+                      type: string
+                  required:
+                    - decision
+                    - note
+                  type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  adminNote:
+                    nullable: true
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  customer:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      email:
+                        type: string
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      name:
+                        type: string
+                      phone:
+                        nullable: true
+                        type: string
+                    required:
+                      - id
+                      - name
+                      - email
+                      - phone
+                    type: object
+                  customerNote:
+                    nullable: true
+                    type: string
+                  events:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        action:
+                          enum:
+                            - offered
+                            - accepted
+                            - rejected
+                            - resolved
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        fulfillment:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            details:
+                              type: string
+                            externalReference:
+                              type: string
+                          required:
+                            - externalReference
+                            - details
+                          type: object
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        note:
+                          nullable: true
+                          type: string
+                        version:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - action
+                        - version
+                        - note
+                        - fulfillment
+                        - createdAt
+                      type: object
+                    type: array
+                  evidence:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        mimeType:
+                          type: string
+                        originalName:
+                          type: string
+                      required:
+                        - id
+                        - originalName
+                        - mimeType
+                      type: object
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  lines:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        condition:
+                          enum:
+                            - new
+                            - open_box
+                            - damaged
+                          nullable: true
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        orderItemId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productName:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reason:
+                          enum:
+                            - defective
+                            - not_as_described
+                            - changed_mind
+                            - other
+                            - wrong_item
+                            - missing_accessories
+                            - undisclosed_defect
+                            - shipping_damage
+                          type: string
+                        refundAmountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        restockedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        unitPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - orderItemId
+                        - productId
+                        - productName
+                        - imageUrl
+                        - unitPriceVnd
+                        - quantity
+                        - reason
+                        - condition
+                        - refundAmountVnd
+                        - restockedAt
+                      type: object
+                    type: array
+                  order:
+                    additionalProperties: false
+                    properties:
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      deliveredAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      totalVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - totalVnd
+                      - deliveredAt
+                      - createdAt
+                    type: object
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  processedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  receivedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  refundLimits:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      lines:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            lineId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            maxVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - lineId
+                            - maxVnd
+                          type: object
+                        type: array
+                      orderVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - orderVnd
+                      - lines
+                    type: object
+                  resolutionStatus:
+                    enum:
+                      - pending
+                      - offered
+                      - accepted
+                      - rejected
+                      - resolved
+                    nullable: true
+                    type: string
+                  resolutionTerms:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      details:
+                        type: string
+                      outcome:
+                        enum:
+                          - parts
+                          - exchange
+                          - repair
+                          - partial_refund
+                          - full_refund
+                          - compensation
+                        type: string
+                      refundVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      replacement:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          assemblyState:
+                            type: string
+                          boxCondition:
+                            nullable: true
+                            type: string
+                          condition:
+                            type: string
+                          defects:
+                            items:
+                              type: string
+                            type: array
+                          imageUrl:
+                            type: string
+                          includedAccessories:
+                            items:
+                              type: string
+                            type: array
+                          name:
+                            type: string
+                          productId:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          quantity:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          scale:
+                            nullable: true
+                            type: string
+                          sku:
+                            type: string
+                        required:
+                          - productId
+                          - name
+                          - sku
+                          - imageUrl
+                          - quantity
+                          - condition
+                          - scale
+                          - defects
+                          - includedAccessories
+                          - assemblyState
+                          - boxCondition
+                        type: object
+                    required:
+                      - outcome
+                      - details
+                      - refundVnd
+                    type: object
+                  resolutionVersion:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - REQUESTED
+                      - RECEIVED
+                      - REJECTED
+                    type: string
+                required:
+                  - id
+                  - orderId
+                  - status
+                  - customerNote
+                  - adminNote
+                  - receivedAt
+                  - processedAt
+                  - resolutionVersion
+                  - resolutionStatus
+                  - resolutionTerms
+                  - createdAt
+                  - lines
+                  - evidence
+                  - events
+                  - customer
+                  - order
+                  - refundLimits
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Say what arrived and in which condition, or reject the return
+      tags:
+        - returns
+  /api/v1/admin/returns/{returnId}/items/{lineId}/restock:
+    put:
+      operationId: AdminReturnController_restock_v1
+      parameters:
+        - in: path
+          name: returnId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: path
+          name: lineId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  adminNote:
+                    nullable: true
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  customer:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      email:
+                        type: string
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      name:
+                        type: string
+                      phone:
+                        nullable: true
+                        type: string
+                    required:
+                      - id
+                      - name
+                      - email
+                      - phone
+                    type: object
+                  customerNote:
+                    nullable: true
+                    type: string
+                  events:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        action:
+                          enum:
+                            - offered
+                            - accepted
+                            - rejected
+                            - resolved
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        fulfillment:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            details:
+                              type: string
+                            externalReference:
+                              type: string
+                          required:
+                            - externalReference
+                            - details
+                          type: object
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        note:
+                          nullable: true
+                          type: string
+                        version:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - action
+                        - version
+                        - note
+                        - fulfillment
+                        - createdAt
+                      type: object
+                    type: array
+                  evidence:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        mimeType:
+                          type: string
+                        originalName:
+                          type: string
+                      required:
+                        - id
+                        - originalName
+                        - mimeType
+                      type: object
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  lines:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        condition:
+                          enum:
+                            - new
+                            - open_box
+                            - damaged
+                          nullable: true
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        orderItemId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productName:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reason:
+                          enum:
+                            - defective
+                            - not_as_described
+                            - changed_mind
+                            - other
+                            - wrong_item
+                            - missing_accessories
+                            - undisclosed_defect
+                            - shipping_damage
+                          type: string
+                        refundAmountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        restockedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        unitPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - orderItemId
+                        - productId
+                        - productName
+                        - imageUrl
+                        - unitPriceVnd
+                        - quantity
+                        - reason
+                        - condition
+                        - refundAmountVnd
+                        - restockedAt
+                      type: object
+                    type: array
+                  order:
+                    additionalProperties: false
+                    properties:
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      deliveredAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      totalVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - totalVnd
+                      - deliveredAt
+                      - createdAt
+                    type: object
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  processedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  receivedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  refundLimits:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      lines:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            lineId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            maxVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - lineId
+                            - maxVnd
+                          type: object
+                        type: array
+                      orderVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - orderVnd
+                      - lines
+                    type: object
+                  resolutionStatus:
+                    enum:
+                      - pending
+                      - offered
+                      - accepted
+                      - rejected
+                      - resolved
+                    nullable: true
+                    type: string
+                  resolutionTerms:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      details:
+                        type: string
+                      outcome:
+                        enum:
+                          - parts
+                          - exchange
+                          - repair
+                          - partial_refund
+                          - full_refund
+                          - compensation
+                        type: string
+                      refundVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      replacement:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          assemblyState:
+                            type: string
+                          boxCondition:
+                            nullable: true
+                            type: string
+                          condition:
+                            type: string
+                          defects:
+                            items:
+                              type: string
+                            type: array
+                          imageUrl:
+                            type: string
+                          includedAccessories:
+                            items:
+                              type: string
+                            type: array
+                          name:
+                            type: string
+                          productId:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          quantity:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          scale:
+                            nullable: true
+                            type: string
+                          sku:
+                            type: string
+                        required:
+                          - productId
+                          - name
+                          - sku
+                          - imageUrl
+                          - quantity
+                          - condition
+                          - scale
+                          - defects
+                          - includedAccessories
+                          - assemblyState
+                          - boxCondition
+                        type: object
+                    required:
+                      - outcome
+                      - details
+                      - refundVnd
+                    type: object
+                  resolutionVersion:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - REQUESTED
+                      - RECEIVED
+                      - REJECTED
+                    type: string
+                required:
+                  - id
+                  - orderId
+                  - status
+                  - customerNote
+                  - adminNote
+                  - receivedAt
+                  - processedAt
+                  - resolutionVersion
+                  - resolutionStatus
+                  - resolutionTerms
+                  - createdAt
+                  - lines
+                  - evidence
+                  - events
+                  - customer
+                  - order
+                  - refundLimits
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Put received goods back on the shelf, once
+      tags:
+        - returns
+  /api/v1/admin/returns/{returnId}/resolution:
+    post:
+      operationId: AdminReturnController_offer_v1
+      parameters:
+        - in: path
+          name: returnId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - properties:
+                    details:
+                      maxLength: 1000
+                      minLength: 1
+                      type: string
+                    expectedVersion:
+                      maximum: 9007199254740991
+                      minimum: 0
+                      type: integer
+                    outcome:
+                      enum:
+                        - repair
+                      type: string
+                  required:
+                    - expectedVersion
+                    - details
+                    - outcome
+                  type: object
+                - properties:
+                    details:
+                      maxLength: 1000
+                      minLength: 1
+                      type: string
+                    expectedVersion:
+                      maximum: 9007199254740991
+                      minimum: 0
+                      type: integer
+                    outcome:
+                      enum:
+                        - parts
+                        - exchange
+                      type: string
+                    productId:
+                      maximum: 2147483647
+                      minimum: 1
+                      type: integer
+                    quantity:
+                      maximum: 999
+                      minimum: 1
+                      type: integer
+                  required:
+                    - expectedVersion
+                    - details
+                    - outcome
+                    - productId
+                    - quantity
+                  type: object
+                - properties:
+                    details:
+                      maxLength: 1000
+                      minLength: 1
+                      type: string
+                    expectedVersion:
+                      maximum: 9007199254740991
+                      minimum: 0
+                      type: integer
+                    outcome:
+                      enum:
+                        - partial_refund
+                        - full_refund
+                        - compensation
+                      type: string
+                    refundVnd:
+                      maximum: 2147483647
+                      minimum: 1
+                      type: integer
+                  required:
+                    - expectedVersion
+                    - details
+                    - outcome
+                    - refundVnd
+                  type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  adminNote:
+                    nullable: true
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  customer:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      email:
+                        type: string
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      name:
+                        type: string
+                      phone:
+                        nullable: true
+                        type: string
+                    required:
+                      - id
+                      - name
+                      - email
+                      - phone
+                    type: object
+                  customerNote:
+                    nullable: true
+                    type: string
+                  events:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        action:
+                          enum:
+                            - offered
+                            - accepted
+                            - rejected
+                            - resolved
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        fulfillment:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            details:
+                              type: string
+                            externalReference:
+                              type: string
+                          required:
+                            - externalReference
+                            - details
+                          type: object
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        note:
+                          nullable: true
+                          type: string
+                        version:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - action
+                        - version
+                        - note
+                        - fulfillment
+                        - createdAt
+                      type: object
+                    type: array
+                  evidence:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        mimeType:
+                          type: string
+                        originalName:
+                          type: string
+                      required:
+                        - id
+                        - originalName
+                        - mimeType
+                      type: object
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  lines:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        condition:
+                          enum:
+                            - new
+                            - open_box
+                            - damaged
+                          nullable: true
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        orderItemId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productName:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reason:
+                          enum:
+                            - defective
+                            - not_as_described
+                            - changed_mind
+                            - other
+                            - wrong_item
+                            - missing_accessories
+                            - undisclosed_defect
+                            - shipping_damage
+                          type: string
+                        refundAmountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        restockedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        unitPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - orderItemId
+                        - productId
+                        - productName
+                        - imageUrl
+                        - unitPriceVnd
+                        - quantity
+                        - reason
+                        - condition
+                        - refundAmountVnd
+                        - restockedAt
+                      type: object
+                    type: array
+                  order:
+                    additionalProperties: false
+                    properties:
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      deliveredAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      totalVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - totalVnd
+                      - deliveredAt
+                      - createdAt
+                    type: object
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  processedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  receivedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  refundLimits:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      lines:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            lineId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            maxVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - lineId
+                            - maxVnd
+                          type: object
+                        type: array
+                      orderVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - orderVnd
+                      - lines
+                    type: object
+                  resolutionStatus:
+                    enum:
+                      - pending
+                      - offered
+                      - accepted
+                      - rejected
+                      - resolved
+                    nullable: true
+                    type: string
+                  resolutionTerms:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      details:
+                        type: string
+                      outcome:
+                        enum:
+                          - parts
+                          - exchange
+                          - repair
+                          - partial_refund
+                          - full_refund
+                          - compensation
+                        type: string
+                      refundVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      replacement:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          assemblyState:
+                            type: string
+                          boxCondition:
+                            nullable: true
+                            type: string
+                          condition:
+                            type: string
+                          defects:
+                            items:
+                              type: string
+                            type: array
+                          imageUrl:
+                            type: string
+                          includedAccessories:
+                            items:
+                              type: string
+                            type: array
+                          name:
+                            type: string
+                          productId:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          quantity:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          scale:
+                            nullable: true
+                            type: string
+                          sku:
+                            type: string
+                        required:
+                          - productId
+                          - name
+                          - sku
+                          - imageUrl
+                          - quantity
+                          - condition
+                          - scale
+                          - defects
+                          - includedAccessories
+                          - assemblyState
+                          - boxCondition
+                        type: object
+                    required:
+                      - outcome
+                      - details
+                      - refundVnd
+                    type: object
+                  resolutionVersion:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - REQUESTED
+                      - RECEIVED
+                      - REJECTED
+                    type: string
+                required:
+                  - id
+                  - orderId
+                  - status
+                  - customerNote
+                  - adminNote
+                  - receivedAt
+                  - processedAt
+                  - resolutionVersion
+                  - resolutionStatus
+                  - resolutionTerms
+                  - createdAt
+                  - lines
+                  - evidence
+                  - events
+                  - customer
+                  - order
+                  - refundLimits
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Offer the customer goods, a repair or money
+      tags:
+        - returns
+  /api/v1/admin/returns/{returnId}/resolution/fulfill:
+    post:
+      operationId: AdminReturnController_fulfill_v1
+      parameters:
+        - in: path
+          name: returnId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                details:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+                expectedVersion:
+                  maximum: 9007199254740991
+                  minimum: 0
+                  type: integer
+                externalReference:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+                isHandoverVerified:
+                  default: false
+                  type: boolean
+                isMoneyVerified:
+                  default: false
+                  type: boolean
+              required:
+                - expectedVersion
+                - externalReference
+                - details
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  adminNote:
+                    nullable: true
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  customer:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      email:
+                        type: string
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      name:
+                        type: string
+                      phone:
+                        nullable: true
+                        type: string
+                    required:
+                      - id
+                      - name
+                      - email
+                      - phone
+                    type: object
+                  customerNote:
+                    nullable: true
+                    type: string
+                  events:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        action:
+                          enum:
+                            - offered
+                            - accepted
+                            - rejected
+                            - resolved
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        fulfillment:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            details:
+                              type: string
+                            externalReference:
+                              type: string
+                          required:
+                            - externalReference
+                            - details
+                          type: object
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        note:
+                          nullable: true
+                          type: string
+                        version:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - action
+                        - version
+                        - note
+                        - fulfillment
+                        - createdAt
+                      type: object
+                    type: array
+                  evidence:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        mimeType:
+                          type: string
+                        originalName:
+                          type: string
+                      required:
+                        - id
+                        - originalName
+                        - mimeType
+                      type: object
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  lines:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        condition:
+                          enum:
+                            - new
+                            - open_box
+                            - damaged
+                          nullable: true
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        orderItemId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productName:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reason:
+                          enum:
+                            - defective
+                            - not_as_described
+                            - changed_mind
+                            - other
+                            - wrong_item
+                            - missing_accessories
+                            - undisclosed_defect
+                            - shipping_damage
+                          type: string
+                        refundAmountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        restockedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        unitPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - orderItemId
+                        - productId
+                        - productName
+                        - imageUrl
+                        - unitPriceVnd
+                        - quantity
+                        - reason
+                        - condition
+                        - refundAmountVnd
+                        - restockedAt
+                      type: object
+                    type: array
+                  order:
+                    additionalProperties: false
+                    properties:
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      deliveredAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      totalVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - totalVnd
+                      - deliveredAt
+                      - createdAt
+                    type: object
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  processedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  receivedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  refundLimits:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      lines:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            lineId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            maxVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - lineId
+                            - maxVnd
+                          type: object
+                        type: array
+                      orderVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - orderVnd
+                      - lines
+                    type: object
+                  resolutionStatus:
+                    enum:
+                      - pending
+                      - offered
+                      - accepted
+                      - rejected
+                      - resolved
+                    nullable: true
+                    type: string
+                  resolutionTerms:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      details:
+                        type: string
+                      outcome:
+                        enum:
+                          - parts
+                          - exchange
+                          - repair
+                          - partial_refund
+                          - full_refund
+                          - compensation
+                        type: string
+                      refundVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      replacement:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          assemblyState:
+                            type: string
+                          boxCondition:
+                            nullable: true
+                            type: string
+                          condition:
+                            type: string
+                          defects:
+                            items:
+                              type: string
+                            type: array
+                          imageUrl:
+                            type: string
+                          includedAccessories:
+                            items:
+                              type: string
+                            type: array
+                          name:
+                            type: string
+                          productId:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          quantity:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          scale:
+                            nullable: true
+                            type: string
+                          sku:
+                            type: string
+                        required:
+                          - productId
+                          - name
+                          - sku
+                          - imageUrl
+                          - quantity
+                          - condition
+                          - scale
+                          - defects
+                          - includedAccessories
+                          - assemblyState
+                          - boxCondition
+                        type: object
+                    required:
+                      - outcome
+                      - details
+                      - refundVnd
+                    type: object
+                  resolutionVersion:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - REQUESTED
+                      - RECEIVED
+                      - REJECTED
+                    type: string
+                required:
+                  - id
+                  - orderId
+                  - status
+                  - customerNote
+                  - adminNote
+                  - receivedAt
+                  - processedAt
+                  - resolutionVersion
+                  - resolutionStatus
+                  - resolutionTerms
+                  - createdAt
+                  - lines
+                  - evidence
+                  - events
+                  - customer
+                  - order
+                  - refundLimits
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Say that the shop did what the customer accepted
+      tags:
+        - returns
   /api/v1/admin/sales:
     get:
       operationId: AdminSalesController_list_v1
@@ -57870,6 +60737,1258 @@ paths:
       summary: Ask for the money of an ended hold back, to an account the customer names
       tags:
         - reservations
+  /api/v1/returns:
+    post:
+      operationId: ReturnController_request_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                evidenceIds:
+                  items:
+                    maximum: 2147483647
+                    minimum: 1
+                    type: integer
+                  maxItems: 12
+                  type: array
+                lines:
+                  items:
+                    properties:
+                      orderItemId:
+                        maximum: 2147483647
+                        minimum: 1
+                        type: integer
+                      quantity:
+                        maximum: 999
+                        minimum: 1
+                        type: integer
+                      reason:
+                        enum:
+                          - defective
+                          - not_as_described
+                          - changed_mind
+                          - other
+                          - wrong_item
+                          - missing_accessories
+                          - undisclosed_defect
+                          - shipping_damage
+                        type: string
+                    required:
+                      - orderItemId
+                      - quantity
+                      - reason
+                    type: object
+                  maxItems: 100
+                  minItems: 1
+                  type: array
+                note:
+                  maxLength: 1000
+                  nullable: true
+                  type: string
+                orderId:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+              required:
+                - orderId
+                - lines
+                - evidenceIds
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  adminNote:
+                    nullable: true
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  customerNote:
+                    nullable: true
+                    type: string
+                  events:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        action:
+                          enum:
+                            - offered
+                            - accepted
+                            - rejected
+                            - resolved
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        fulfillment:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            details:
+                              type: string
+                            externalReference:
+                              type: string
+                          required:
+                            - externalReference
+                            - details
+                          type: object
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        note:
+                          nullable: true
+                          type: string
+                        version:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - action
+                        - version
+                        - note
+                        - fulfillment
+                        - createdAt
+                      type: object
+                    type: array
+                  evidence:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        mimeType:
+                          type: string
+                        originalName:
+                          type: string
+                      required:
+                        - id
+                        - originalName
+                        - mimeType
+                      type: object
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  lines:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        condition:
+                          enum:
+                            - new
+                            - open_box
+                            - damaged
+                          nullable: true
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        orderItemId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productName:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reason:
+                          enum:
+                            - defective
+                            - not_as_described
+                            - changed_mind
+                            - other
+                            - wrong_item
+                            - missing_accessories
+                            - undisclosed_defect
+                            - shipping_damage
+                          type: string
+                        refundAmountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        restockedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        unitPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - orderItemId
+                        - productId
+                        - productName
+                        - imageUrl
+                        - unitPriceVnd
+                        - quantity
+                        - reason
+                        - condition
+                        - refundAmountVnd
+                        - restockedAt
+                      type: object
+                    type: array
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  processedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  receivedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  resolutionStatus:
+                    enum:
+                      - pending
+                      - offered
+                      - accepted
+                      - rejected
+                      - resolved
+                    nullable: true
+                    type: string
+                  resolutionTerms:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      details:
+                        type: string
+                      outcome:
+                        enum:
+                          - parts
+                          - exchange
+                          - repair
+                          - partial_refund
+                          - full_refund
+                          - compensation
+                        type: string
+                      refundVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      replacement:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          assemblyState:
+                            type: string
+                          boxCondition:
+                            nullable: true
+                            type: string
+                          condition:
+                            type: string
+                          defects:
+                            items:
+                              type: string
+                            type: array
+                          imageUrl:
+                            type: string
+                          includedAccessories:
+                            items:
+                              type: string
+                            type: array
+                          name:
+                            type: string
+                          productId:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          quantity:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          scale:
+                            nullable: true
+                            type: string
+                          sku:
+                            type: string
+                        required:
+                          - productId
+                          - name
+                          - sku
+                          - imageUrl
+                          - quantity
+                          - condition
+                          - scale
+                          - defects
+                          - includedAccessories
+                          - assemblyState
+                          - boxCondition
+                        type: object
+                    required:
+                      - outcome
+                      - details
+                      - refundVnd
+                    type: object
+                  resolutionVersion:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - REQUESTED
+                      - RECEIVED
+                      - REJECTED
+                    type: string
+                required:
+                  - id
+                  - orderId
+                  - status
+                  - customerNote
+                  - adminNote
+                  - receivedAt
+                  - processedAt
+                  - resolutionVersion
+                  - resolutionStatus
+                  - resolutionTerms
+                  - createdAt
+                  - lines
+                  - evidence
+                  - events
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Ask to give goods back, with a video of opening the parcel
+      tags:
+        - returns
+  /api/v1/returns/orders/{orderId}:
+    get:
+      operationId: ReturnController_options_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  deadline:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  lines:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        orderItemId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        returnable:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - orderItemId
+                        - returnable
+                      type: object
+                    type: array
+                  refusal:
+                    enum:
+                      - not_delivered
+                      - window_ended
+                    nullable: true
+                    type: string
+                  returns:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        adminNote:
+                          nullable: true
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        customerNote:
+                          nullable: true
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        lines:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              condition:
+                                enum:
+                                  - new
+                                  - open_box
+                                  - damaged
+                                nullable: true
+                                type: string
+                              id:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              imageUrl:
+                                type: string
+                              orderItemId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              productId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              productName:
+                                type: string
+                              quantity:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              reason:
+                                enum:
+                                  - defective
+                                  - not_as_described
+                                  - changed_mind
+                                  - other
+                                  - wrong_item
+                                  - missing_accessories
+                                  - undisclosed_defect
+                                  - shipping_damage
+                                type: string
+                              refundAmountVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                nullable: true
+                                type: integer
+                              restockedAt:
+                                format: date-time
+                                nullable: true
+                                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                type: string
+                              unitPriceVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                            required:
+                              - id
+                              - orderItemId
+                              - productId
+                              - productName
+                              - imageUrl
+                              - unitPriceVnd
+                              - quantity
+                              - reason
+                              - condition
+                              - refundAmountVnd
+                              - restockedAt
+                            type: object
+                          type: array
+                        orderId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        processedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        receivedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        resolutionStatus:
+                          enum:
+                            - pending
+                            - offered
+                            - accepted
+                            - rejected
+                            - resolved
+                          nullable: true
+                          type: string
+                        resolutionTerms:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            details:
+                              type: string
+                            outcome:
+                              enum:
+                                - parts
+                                - exchange
+                                - repair
+                                - partial_refund
+                                - full_refund
+                                - compensation
+                              type: string
+                            refundVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            replacement:
+                              additionalProperties: false
+                              nullable: true
+                              properties:
+                                assemblyState:
+                                  type: string
+                                boxCondition:
+                                  nullable: true
+                                  type: string
+                                condition:
+                                  type: string
+                                defects:
+                                  items:
+                                    type: string
+                                  type: array
+                                imageUrl:
+                                  type: string
+                                includedAccessories:
+                                  items:
+                                    type: string
+                                  type: array
+                                name:
+                                  type: string
+                                productId:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                quantity:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                scale:
+                                  nullable: true
+                                  type: string
+                                sku:
+                                  type: string
+                              required:
+                                - productId
+                                - name
+                                - sku
+                                - imageUrl
+                                - quantity
+                                - condition
+                                - scale
+                                - defects
+                                - includedAccessories
+                                - assemblyState
+                                - boxCondition
+                              type: object
+                          required:
+                            - outcome
+                            - details
+                            - refundVnd
+                          type: object
+                        resolutionVersion:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        status:
+                          enum:
+                            - REQUESTED
+                            - RECEIVED
+                            - REJECTED
+                          type: string
+                      required:
+                        - id
+                        - orderId
+                        - status
+                        - customerNote
+                        - adminNote
+                        - receivedAt
+                        - processedAt
+                        - resolutionVersion
+                        - resolutionStatus
+                        - resolutionTerms
+                        - createdAt
+                        - lines
+                      type: object
+                    type: array
+                required:
+                  - refusal
+                  - deadline
+                  - lines
+                  - returns
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: What of an order can be returned, and its returns so far
+      tags:
+        - returns
+  /api/v1/returns/{returnId}:
+    get:
+      operationId: ReturnController_get_v1
+      parameters:
+        - in: path
+          name: returnId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  adminNote:
+                    nullable: true
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  customerNote:
+                    nullable: true
+                    type: string
+                  events:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        action:
+                          enum:
+                            - offered
+                            - accepted
+                            - rejected
+                            - resolved
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        fulfillment:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            details:
+                              type: string
+                            externalReference:
+                              type: string
+                          required:
+                            - externalReference
+                            - details
+                          type: object
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        note:
+                          nullable: true
+                          type: string
+                        version:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - action
+                        - version
+                        - note
+                        - fulfillment
+                        - createdAt
+                      type: object
+                    type: array
+                  evidence:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        mimeType:
+                          type: string
+                        originalName:
+                          type: string
+                      required:
+                        - id
+                        - originalName
+                        - mimeType
+                      type: object
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  lines:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        condition:
+                          enum:
+                            - new
+                            - open_box
+                            - damaged
+                          nullable: true
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        orderItemId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productName:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reason:
+                          enum:
+                            - defective
+                            - not_as_described
+                            - changed_mind
+                            - other
+                            - wrong_item
+                            - missing_accessories
+                            - undisclosed_defect
+                            - shipping_damage
+                          type: string
+                        refundAmountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        restockedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        unitPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - orderItemId
+                        - productId
+                        - productName
+                        - imageUrl
+                        - unitPriceVnd
+                        - quantity
+                        - reason
+                        - condition
+                        - refundAmountVnd
+                        - restockedAt
+                      type: object
+                    type: array
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  processedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  receivedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  resolutionStatus:
+                    enum:
+                      - pending
+                      - offered
+                      - accepted
+                      - rejected
+                      - resolved
+                    nullable: true
+                    type: string
+                  resolutionTerms:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      details:
+                        type: string
+                      outcome:
+                        enum:
+                          - parts
+                          - exchange
+                          - repair
+                          - partial_refund
+                          - full_refund
+                          - compensation
+                        type: string
+                      refundVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      replacement:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          assemblyState:
+                            type: string
+                          boxCondition:
+                            nullable: true
+                            type: string
+                          condition:
+                            type: string
+                          defects:
+                            items:
+                              type: string
+                            type: array
+                          imageUrl:
+                            type: string
+                          includedAccessories:
+                            items:
+                              type: string
+                            type: array
+                          name:
+                            type: string
+                          productId:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          quantity:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          scale:
+                            nullable: true
+                            type: string
+                          sku:
+                            type: string
+                        required:
+                          - productId
+                          - name
+                          - sku
+                          - imageUrl
+                          - quantity
+                          - condition
+                          - scale
+                          - defects
+                          - includedAccessories
+                          - assemblyState
+                          - boxCondition
+                        type: object
+                    required:
+                      - outcome
+                      - details
+                      - refundVnd
+                    type: object
+                  resolutionVersion:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - REQUESTED
+                      - RECEIVED
+                      - REJECTED
+                    type: string
+                required:
+                  - id
+                  - orderId
+                  - status
+                  - customerNote
+                  - adminNote
+                  - receivedAt
+                  - processedAt
+                  - resolutionVersion
+                  - resolutionStatus
+                  - resolutionTerms
+                  - createdAt
+                  - lines
+                  - evidence
+                  - events
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: One return, with its files and the offers of the shop
+      tags:
+        - returns
+  /api/v1/returns/{returnId}/decision:
+    post:
+      operationId: ReturnController_answer_v1
+      parameters:
+        - in: path
+          name: returnId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                decision:
+                  enum:
+                    - accepted
+                    - rejected
+                  type: string
+                expectedVersion:
+                  maximum: 9007199254740991
+                  minimum: 0
+                  type: integer
+                note:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+              required:
+                - expectedVersion
+                - decision
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  adminNote:
+                    nullable: true
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  customerNote:
+                    nullable: true
+                    type: string
+                  events:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        action:
+                          enum:
+                            - offered
+                            - accepted
+                            - rejected
+                            - resolved
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        fulfillment:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            details:
+                              type: string
+                            externalReference:
+                              type: string
+                          required:
+                            - externalReference
+                            - details
+                          type: object
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        note:
+                          nullable: true
+                          type: string
+                        version:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - action
+                        - version
+                        - note
+                        - fulfillment
+                        - createdAt
+                      type: object
+                    type: array
+                  evidence:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        mimeType:
+                          type: string
+                        originalName:
+                          type: string
+                      required:
+                        - id
+                        - originalName
+                        - mimeType
+                      type: object
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  lines:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        condition:
+                          enum:
+                            - new
+                            - open_box
+                            - damaged
+                          nullable: true
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        orderItemId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productName:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reason:
+                          enum:
+                            - defective
+                            - not_as_described
+                            - changed_mind
+                            - other
+                            - wrong_item
+                            - missing_accessories
+                            - undisclosed_defect
+                            - shipping_damage
+                          type: string
+                        refundAmountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        restockedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        unitPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - orderItemId
+                        - productId
+                        - productName
+                        - imageUrl
+                        - unitPriceVnd
+                        - quantity
+                        - reason
+                        - condition
+                        - refundAmountVnd
+                        - restockedAt
+                      type: object
+                    type: array
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  processedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  receivedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  resolutionStatus:
+                    enum:
+                      - pending
+                      - offered
+                      - accepted
+                      - rejected
+                      - resolved
+                    nullable: true
+                    type: string
+                  resolutionTerms:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      details:
+                        type: string
+                      outcome:
+                        enum:
+                          - parts
+                          - exchange
+                          - repair
+                          - partial_refund
+                          - full_refund
+                          - compensation
+                        type: string
+                      refundVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      replacement:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          assemblyState:
+                            type: string
+                          boxCondition:
+                            nullable: true
+                            type: string
+                          condition:
+                            type: string
+                          defects:
+                            items:
+                              type: string
+                            type: array
+                          imageUrl:
+                            type: string
+                          includedAccessories:
+                            items:
+                              type: string
+                            type: array
+                          name:
+                            type: string
+                          productId:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          quantity:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          scale:
+                            nullable: true
+                            type: string
+                          sku:
+                            type: string
+                        required:
+                          - productId
+                          - name
+                          - sku
+                          - imageUrl
+                          - quantity
+                          - condition
+                          - scale
+                          - defects
+                          - includedAccessories
+                          - assemblyState
+                          - boxCondition
+                        type: object
+                    required:
+                      - outcome
+                      - details
+                      - refundVnd
+                    type: object
+                  resolutionVersion:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - REQUESTED
+                      - RECEIVED
+                      - REJECTED
+                    type: string
+                required:
+                  - id
+                  - orderId
+                  - status
+                  - customerNote
+                  - adminNote
+                  - receivedAt
+                  - processedAt
+                  - resolutionVersion
+                  - resolutionStatus
+                  - resolutionTerms
+                  - createdAt
+                  - lines
+                  - evidence
+                  - events
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Accept the offer of the shop, or ask for another one
+      tags:
+        - returns
   /api/v1/sales:
     get:
       operationId: SalesController_list_v1

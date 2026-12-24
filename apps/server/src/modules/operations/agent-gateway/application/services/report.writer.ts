@@ -1,0 +1,36 @@
+import { Inject, Injectable } from '@nestjs/common';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { MarketFacade } from '../../../../growth/market/index.js';
+import { MarketingFacade } from '../../../../growth/marketing/index.js';
+import type { AgentReport } from '../agent-order.js';
+import { ADMIN_NOTICES, type IAdminNotices } from '../ports/admin-notices.interface.js';
+import {
+  AGENT_SETTINGS_REPOSITORY,
+  type IAgentSettingsRepository,
+} from '../ports/agent-settings.repository.interface.js';
+
+/** Data the agent brings. Answers with one line for its record. */
+@Injectable()
+export class ReportWriter {
+  constructor(
+    @Inject(AGENT_SETTINGS_REPOSITORY) private readonly settings: IAgentSettingsRepository,
+    @Inject(ADMIN_NOTICES) private readonly notices: IAdminNotices,
+    private readonly market: MarketFacade,
+    private readonly marketing: MarketingFacade,
+  ) {}
+
+  async write(report: Exclude<AgentReport, { kind: 'metrics' }>, transaction: ITransaction): Promise<string> {
+    if (report.kind === 'market') return this.market.recordObservations(report.report, transaction);
+    if (report.kind === 'notice') {
+      const problem = await this.notices.add(report.notice, transaction);
+      return problem ?? `kept for the admins: ${report.notice.subject}`;
+    }
+    const { verdict, threadId, capability } = report.outcome;
+    const isToBeAskedAgain = await this.marketing.recordOutcome(report.outcome, transaction);
+    const demoted = isToBeAskedAgain
+      ? await this.settings.demote([capability], '2 kết quả âm liên tiếp', transaction)
+      : [];
+    const detail = `outcome ${verdict} for ${threadId} (${capability})`;
+    return demoted.length ? `${detail}; demoted to ask: ${demoted.join(', ')}` : detail;
+  }
+}

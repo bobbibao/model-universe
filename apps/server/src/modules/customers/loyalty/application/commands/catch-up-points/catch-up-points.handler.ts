@@ -40,7 +40,9 @@ export class CatchUpPointsHandler implements ICommandHandler<CatchUpPointsComman
     for (;;) {
       const batch = { orders: 0, points: 0 };
       for (const orderId of await this.purchases.listWithoutPoints(BEGINNING, cutoff, BATCH_SIZE)) {
-        const points = await this.commandBus.execute(new CreditOrderPointsCommand(orderId, { staffUserId, reason }));
+        const points = await this.commandBus.execute(
+          new CreditOrderPointsCommand(orderId, { catchUp: { staffUserId, reason } }),
+        );
         if (points === null) continue;
         batch.orders++;
         batch.points += points;

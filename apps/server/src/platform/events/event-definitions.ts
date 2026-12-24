@@ -44,6 +44,15 @@ import {
   waybillFailedEvent,
 } from '#events/shipping.events.js';
 import {
+  returnReceivedEvent,
+  returnRejectedEvent,
+  returnRequestedEvent,
+  saleRefundedEvent,
+  supportAnsweredEvent,
+  supportCompletedEvent,
+  supportOfferedEvent,
+} from '#events/returns.events.js';
+import {
   buybackEvidenceRequestedEvent,
   buybackOfferedEvent,
   buybackReceivedEvent,
@@ -76,6 +85,13 @@ const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
   refundDecidedEvent,
   refundNeedsAttentionEvent,
   refundCompletedEvent,
+  returnRequestedEvent,
+  returnReceivedEvent,
+  returnRejectedEvent,
+  supportOfferedEvent,
+  supportAnsweredEvent,
+  supportCompletedEvent,
+  saleRefundedEvent,
   partnerReviewRequestedEvent,
   partnerDecidedEvent,
   listingSubmittedEvent,

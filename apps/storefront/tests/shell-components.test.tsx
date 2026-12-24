@@ -68,6 +68,8 @@ describe('storefront interactive islands', () => {
           navGuides: 'Hướng dẫn',
           navSearch: 'Tìm kiếm',
           navContact: 'Liên hệ',
+          navSignIn: 'Đăng nhập',
+          navAccount: 'Tài khoản',
           mainNav: 'Điều hướng chính',
           menuNav: 'Menu',
           menu: 'Mở menu',

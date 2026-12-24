@@ -8,10 +8,11 @@ import {
   isIndexableCategory,
   listProducts,
 } from '@/features/catalog/data';
-import { type PageSearchParams, parseCatalogSearch, toProductListQuery } from '@/features/catalog/search';
+import { parseCatalogSearch, toProductListQuery } from '@/features/catalog/search';
 import { isLocale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 import { getSiteUrl } from '@/lib/env';
+import type { PageSearchParams } from '@/lib/search-params';
 import { breadcrumbSchema, organizationId, productItemList } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
 import { bareCategoryName, categoryKitName, pageMetadata } from '@/seo/metadata';

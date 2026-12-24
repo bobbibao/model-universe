@@ -5,6 +5,10 @@ export type AdPlatformName = (typeof AD_PLATFORMS)[number];
 export const GROWTH_CAPABILITIES = ['promotion', 'facebook_post', 'ads_meta', 'ads_google', 'ads_tiktok'] as const;
 export type GrowthCapability = (typeof GROWTH_CAPABILITIES)[number];
 
+/** Everything the agent may do; an outcome can be measured for each. */
+export const AGENT_CAPABILITIES = [...GROWTH_CAPABILITIES, 'inventory', 'ops_tasks'] as const;
+export type AgentCapability = (typeof AGENT_CAPABILITIES)[number];
+
 /** `shadow` only proposes, `ask` waits for a person, `auto_low` acts alone inside the low-risk caps. */
 export type AutonomyMode = 'off' | 'shadow' | 'ask' | 'auto_low';
 
