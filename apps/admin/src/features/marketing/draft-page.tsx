@@ -329,14 +329,16 @@ export const Page = () => {
             )}
           </div>
         </FormPageSection>
-        <DraftProducts
-          products={options.products}
-          skus={form.skus}
-          onChange={(skus) => {
-            change(withProducts(options, form, skus));
-          }}
-        />
-        {form.channel === 'google' ? null : (
+        {isSent ? null : (
+          <DraftProducts
+            products={options.products}
+            skus={form.skus}
+            onChange={(skus) => {
+              change(withProducts(options, form, skus));
+            }}
+          />
+        )}
+        {isSent || form.channel === 'google' ? null : (
           <DraftMedia
             choices={choices}
             mediaKeys={form.mediaKeys}

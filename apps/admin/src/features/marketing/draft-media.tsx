@@ -1,4 +1,4 @@
-import { Button, FormPageSection, IconButton, Image } from '@mu/ui';
+import { Button, FormPageSection, Icon, IconButton, Image } from '@mu/ui';
 import { useRef, useState } from 'react';
 import { Alert } from '../../components/alert';
 import { problemMessage } from '../../lib/api-problem';
@@ -79,32 +79,35 @@ export const DraftMedia = ({ choices, mediaKeys, isVideo, canTakeMany, onChange,
                   {canTakeMany ? (
                     <IconButton
                       variant="ghost"
-                      icon="chevron-left"
-                      label={`Đưa ảnh ${index + 1} lên trước`}
+                      aria-label={`Đưa ảnh ${index + 1} lên trước`}
                       disabled={index === 0}
                       onClick={() => {
                         move(index, -1);
                       }}
-                    />
+                    >
+                      <Icon name="chevron-left" size={18} />
+                    </IconButton>
                   ) : null}
                   <IconButton
                     variant="ghost"
-                    icon="close"
-                    label={`Bỏ tệp ${index + 1}`}
+                    aria-label={`Bỏ tệp ${index + 1}`}
                     onClick={() => {
                       toggle(choice.key);
                     }}
-                  />
+                  >
+                    <Icon name="close" size={18} />
+                  </IconButton>
                   {canTakeMany ? (
                     <IconButton
                       variant="ghost"
-                      icon="chevron-right"
-                      label={`Đưa ảnh ${index + 1} ra sau`}
+                      aria-label={`Đưa ảnh ${index + 1} ra sau`}
                       disabled={index === chosen.length - 1}
                       onClick={() => {
                         move(index, 1);
                       }}
-                    />
+                    >
+                      <Icon name="chevron-right" size={18} />
+                    </IconButton>
                   ) : null}
                 </span>
               </li>

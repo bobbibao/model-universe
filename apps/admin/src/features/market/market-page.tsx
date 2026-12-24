@@ -20,15 +20,21 @@ export const Page = () => {
   const data = useLoaderData<typeof loadMarket>();
   const [, setSearch] = useSearchParams();
   return (
-    <ListPage title="Dữ liệu thị trường" subtitle="Agent đọc các dữ liệu này khi phân tích giá và khuyến mãi.">
-      <Tabs
-        items={TABS}
-        value={data.tab}
-        listLabel="Các loại dữ liệu"
-        onValueChange={(tab) => {
-          setSearch({ tab });
-        }}
-      />
+    <ListPage
+      title="Dữ liệu thị trường"
+      subtitle="Agent đọc các dữ liệu này khi phân tích giá và khuyến mãi."
+      contentClassName="flex flex-col gap-6"
+      tabs={
+        <Tabs
+          items={TABS}
+          value={data.tab}
+          listLabel="Các loại dữ liệu"
+          onValueChange={(tab) => {
+            setSearch({ tab });
+          }}
+        />
+      }
+    >
       {data.tab === 'competitors' ? <Competitors competitors={data.competitors} /> : null}
       {data.tab === 'prices' ? <CompetitorPrices {...data} /> : null}
       {data.tab === 'campaigns' ? <CompetitorCampaigns {...data} /> : null}
