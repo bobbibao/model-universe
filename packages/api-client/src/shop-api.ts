@@ -1445,6 +1445,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/reports/best-customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The customers who bought most, cancelled orders left out */
+        get: operations["AdminReportsController_bestCustomers_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/best-products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The products sold most often, cancelled orders left out */
+        get: operations["AdminReportsController_bestProducts_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/business": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Revenue, cost, expenses and profit of a period; this month unless told otherwise */
+        get: operations["AdminReportsController_business_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/distributions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Orders by status, products by category and stock, accounts by role */
+        get: operations["AdminReportsController_distributions_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/monthly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Orders placed, new customers and goods received by month, the oldest first */
+        get: operations["AdminReportsController_monthly_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/stock-adjustments": {
         parameters: {
             query?: never;
@@ -3684,6 +3769,63 @@ export interface components {
                 referencePriceVnd: number | null;
                 ruleVersion: string;
             } | null;
+        };
+        PeriodSummary: {
+            aovVnd: number | null;
+            cancelledOrders: number;
+            cogsVnd: number | null;
+            expenseGroups: {
+                amountVnd: number;
+                /** @enum {string} */
+                category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "OTHER";
+            }[];
+            expenseVnd: number;
+            grossMerchandiseVnd: number | null;
+            knownCogsVnd: number;
+            marginPercent: number | null;
+            markdownVnd: number | null;
+            merchandiseRefundVnd: number;
+            netMerchandiseVnd: number;
+            netRevenueVnd: number;
+            netShippingVnd: number;
+            orderDiscountVnd: number;
+            orders: number;
+            profitVnd: number | null;
+            promotions: {
+                confirmedShopFundedVnd: number;
+                memberVnd: number;
+                rankVnd: number;
+                shippingSupportVnd: number;
+                totalVnd: number | null;
+                unclassifiedVnd: number;
+                voucherVnd: number;
+            };
+            quality: {
+                mismatchOrders: number;
+                missingCostUnits: number;
+                missingDeliveryDates: number;
+                missingListUnits: number;
+                missingRestockUnits: number;
+                partnerUnits: number;
+                unreviewedOrders: number;
+            };
+            refundedOrders: number;
+            shippingSupportVnd: number;
+            soldMerchandiseVnd: number;
+            soldUnits: number;
+            topProducts: {
+                merchandiseVnd: number;
+                name: string;
+                productId: number;
+                quantity: number;
+            }[];
+            topProductsByRevenue: {
+                merchandiseVnd: number;
+                name: string;
+                productId: number;
+                quantity: number;
+            }[];
+            verifiedCashNetVnd: number;
         };
     };
     responses: never;
@@ -10274,6 +10416,226 @@ export interface operations {
                         status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
                         version: number;
                     };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReportsController_bestCustomers_v1: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        email: string;
+                        name: string;
+                        orders: number;
+                        spentVnd: number;
+                        userId: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReportsController_bestProducts_v1: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name: string;
+                        productId: number;
+                        quantity: number;
+                        revenueVnd: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReportsController_business_v1: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        current: components["schemas"]["PeriodSummary"];
+                        /** Format: date */
+                        from: string;
+                        /** @enum {string} */
+                        granularity: "day" | "month";
+                        previous: components["schemas"]["PeriodSummary"];
+                        /** Format: date */
+                        previousFrom: string;
+                        /** Format: date */
+                        previousTo: string;
+                        series: {
+                            /** Format: date */
+                            date: string;
+                            expenseVnd: number;
+                            netRevenueVnd: number;
+                            profitVnd: number | null;
+                            verifiedCashNetVnd: number;
+                        }[];
+                        stock: {
+                            aging: {
+                                id: number;
+                                /** Format: date-time */
+                                lastReceivedAt: string;
+                                name: string;
+                                stock: number;
+                            }[];
+                            /** Format: date-time */
+                            asOf: string;
+                            referenceValueVnd: number;
+                            uncostedUnits: number;
+                            undatedUnits: number;
+                            units: number;
+                        };
+                        /** Format: date */
+                        to: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReportsController_distributions_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        categoryShare: {
+                            label: string;
+                            value: number;
+                        }[];
+                        orderStatus: {
+                            label: string;
+                            value: number;
+                        }[];
+                        stockAvailability: {
+                            inStock: number;
+                            outOfStock: number;
+                        };
+                        userRoles: {
+                            label: string;
+                            value: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReportsController_monthly_v1: {
+        parameters: {
+            query?: {
+                months?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        discountVnd: number;
+                        importCostVnd: number;
+                        month: string;
+                        newCustomers: number;
+                        orders: number;
+                        revenueVnd: number;
+                    }[];
                 };
             };
             /** @description Any error. */
