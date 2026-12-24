@@ -102,8 +102,9 @@ describe('adding a product', () => {
 
   it('refuses the same combination and the same SKU, also at the same moment', async () => {
     const name = `Một mẫu ${randomUUID()}`;
-    const answers = await Promise.all(Array.from({ length: 5 }, () => post('', sheet({ name }))));
-    expect(answers.map(({ status }) => status).toSorted()).toEqual([201, 409, 409, 409, 409]);
+    // More at once than the database pool has connections: none may need a second one while it waits.
+    const answers = await Promise.all(Array.from({ length: 15 }, () => post('', sheet({ name }))));
+    expect(answers.map(({ status }) => status).toSorted()).toEqual([201, ...Array.from({ length: 14 }, () => 409)]);
     expect(answers.find(({ status }) => status === 409)?.body).toMatchObject({ reason: 'COMBINATION_EXISTS' });
     const { sku } = await add();
     expect((await post('', sheet({ sku }))).body).toMatchObject({ reason: 'SKU_TAKEN' });
