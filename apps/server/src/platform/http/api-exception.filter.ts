@@ -57,6 +57,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
           error: exception.message,
           code: exception.code,
           ...(exception.reason !== undefined && { reason: exception.reason }),
+          ...(exception.details && { details: [...exception.details] }),
           ...(exception.isRetryable && { retryable: true }),
         },
       };

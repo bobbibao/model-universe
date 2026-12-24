@@ -34,6 +34,7 @@ in `package.json`).
 | `partners/marketplace` | Goods other people sell in the shop: sellers and their review, listings, the guarantee a seller leaves with the shop              |
 | `partners/trade-in`    | Units customers bring: buyback and trades, loans on a unit and what follows when they are not repaid, the quote on a product page |
 | `operations/finance`   | What the shop spends: cost types, the append-only book of expenses, and what the goods of each order really cost                  |
+| `growth/market`        | Competitors with their prices and campaigns, the calendar of seasons, and what the collectors of the agent report                 |
 
 ### Why "events" appears four times
 
