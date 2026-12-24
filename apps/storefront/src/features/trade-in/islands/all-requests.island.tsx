@@ -60,29 +60,8 @@ const RequestSearch = ({ buybacks, pawns }: IRequests) => {
   const ofFilter = (chosen: Filter) => found.filter((row) => chosen === 'all' || filterOf(row) === chosen);
   const shown = ofFilter(filter);
 
-  return (
-    <div className="space-y-5">
-      <Input
-        type="search"
-        value={text}
-        aria-label={t('all.search')}
-        placeholder={t('all.search')}
-        onChange={(event) => {
-          setText(event.target.value);
-          setLimit(SHOWN);
-        }}
-      />
-      <Tabs
-        variant="pill"
-        listLabel={t('all.filters')}
-        value={filter}
-        onValueChange={(value) => {
-          setFilter(FILTERS.find((key) => key === value) ?? 'all');
-          setLimit(SHOWN);
-        }}
-        items={FILTERS.map((key) => ({ value: key, label: `${t(`all.${key}`)} (${String(ofFilter(key).length)})` }))}
-        className="max-w-full"
-      />
+  const list = (
+    <>
       {shown.length === 0 ? (
         <p role="status" className="text-sm text-muted">
           {t('all.nothingFound')}
@@ -108,6 +87,37 @@ const RequestSearch = ({ buybacks, pawns }: IRequests) => {
           {t('showMore')}
         </Button>
       ) : null}
+    </>
+  );
+
+  return (
+    <div className="space-y-5">
+      <Input
+        type="search"
+        value={text}
+        aria-label={t('all.search')}
+        placeholder={t('all.search')}
+        onChange={(event) => {
+          setText(event.target.value);
+          setLimit(SHOWN);
+        }}
+      />
+      <Tabs
+        variant="pill"
+        listLabel={t('all.filters')}
+        value={filter}
+        onValueChange={(value) => {
+          setFilter(FILTERS.find((key) => key === value) ?? 'all');
+          setLimit(SHOWN);
+        }}
+        items={FILTERS.map((key) => ({
+          value: key,
+          label: `${t(`all.${key}`)} (${String(ofFilter(key).length)})`,
+          content: list,
+        }))}
+        className="max-w-full"
+        panelClassName="mt-5 space-y-5"
+      />
     </div>
   );
 };

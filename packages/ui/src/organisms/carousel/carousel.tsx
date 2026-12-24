@@ -17,6 +17,7 @@ import { Icon, type IconName } from '../../atoms/icon';
 import { Image } from '../../atoms/image';
 import { Skeleton } from '../../atoms/skeleton';
 import { useCountdown } from '../../hooks/use-countdown';
+import { useMotionPause } from '../../hooks/use-motion-pause';
 import { usePrefersReducedMotion } from '../../hooks/use-prefers-reduced-motion';
 import { cn } from '../../lib/cn';
 import type { UiLocale } from '../../lib/format-vnd';
@@ -99,7 +100,8 @@ export const Carousel = ({
   onSelectSlide,
 }: ICarouselProps): JSX.Element => {
   const isReducedMotion = usePrefersReducedMotion();
-  const isAutoplayActive = typeof autoplayMs === 'number' && autoplayMs > 0 && !isReducedMotion;
+  const [isMotionPaused] = useMotionPause();
+  const isAutoplayActive = typeof autoplayMs === 'number' && autoplayMs > 0 && !isReducedMotion && !isMotionPaused;
 
   const plugins = useMemo(
     () =>
@@ -267,7 +269,7 @@ export const Carousel = ({
                         'block h-2 rounded-full transition-[width,background-color] duration-300',
                         isActive
                           ? 'mu-carousel-dot-active w-[26px] bg-ink dark:bg-white'
-                          : 'w-2 bg-[#d6d3c9] dark:bg-navy-700',
+                          : 'w-2 bg-field dark:bg-navy-700',
                         isActive && isAutoplayActive && 'is-autoplay',
                       )}
                     />
@@ -761,17 +763,23 @@ export interface IAnnouncementTickerItem {
 export interface IAnnouncementTickerProps {
   readonly items: readonly IAnnouncementTickerItem[];
   readonly ariaLabel: string;
+  readonly pauseLabel?: string | undefined;
+  readonly playLabel?: string | undefined;
   readonly durationSeconds?: number | undefined;
   readonly className?: string | undefined;
 }
 
+/** Runs across the top of every page, and holds the button that stops all that moves on it by itself. */
 export const AnnouncementTicker = ({
   items,
   ariaLabel,
+  pauseLabel = 'Dừng chuyển động',
+  playLabel = 'Tiếp tục chuyển động',
   durationSeconds,
   className,
 }: IAnnouncementTickerProps): JSX.Element | null => {
   const isReducedMotion = usePrefersReducedMotion();
+  const [isMotionPaused, setIsMotionPaused] = useMotionPause();
 
   if (items.length === 0) {
     return null;
@@ -806,15 +814,38 @@ export const AnnouncementTicker = ({
       role="region"
       aria-label={ariaLabel}
       data-reduced-motion={isReducedMotion ? 'true' : 'false'}
-      className={cn('mu-ticker dark:border-strokedark dark:bg-boxdark', className)}
+      className={cn('mu-ticker relative dark:border-strokedark dark:bg-boxdark', className)}
     >
       <div
-        className={cn('mu-ticker-track', isReducedMotion && 'w-full flex-wrap justify-center !animate-none')}
-        style={trackStyle}
+        // What does not run any more is read by scrolling.
+        {...(isMotionPaused && !isReducedMotion && { tabIndex: 0, role: 'group', 'aria-label': ariaLabel })}
+        className={cn(isMotionPaused && !isReducedMotion && 'overflow-x-auto pr-11 no-scrollbar')}
       >
-        {renderGroup(false)}
-        {!isReducedMotion ? renderGroup(true) : null}
+        <div
+          className={cn(
+            'mu-ticker-track',
+            isReducedMotion && 'w-full flex-wrap justify-center !animate-none',
+            isMotionPaused && '!animate-none',
+          )}
+          style={trackStyle}
+        >
+          {renderGroup(false)}
+          {isReducedMotion || isMotionPaused ? null : renderGroup(true)}
+        </div>
       </div>
+      {isReducedMotion ? null : (
+        <button
+          type="button"
+          aria-label={isMotionPaused ? playLabel : pauseLabel}
+          title={isMotionPaused ? playLabel : pauseLabel}
+          onClick={() => {
+            setIsMotionPaused(!isMotionPaused);
+          }}
+          className="absolute inset-y-0 right-0 inline-flex w-11 cursor-pointer items-center justify-center border-l border-line bg-surface text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand dark:border-strokedark dark:bg-boxdark dark:text-store-muted"
+        >
+          <Icon name={isMotionPaused ? 'play' : 'pause'} size={15} />
+        </button>
+      )}
     </div>
   );
 };

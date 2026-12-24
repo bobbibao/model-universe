@@ -59,6 +59,8 @@
   --color-muted: #546474;
   --color-line: rgb(16 42 67 / 0.12);
   --color-line-strong: rgb(16 42 67 / 0.26);
+  /* The edge of what people fill in, tick or press: 3:1 or more on paper and white. */
+  --color-field: #7b8794;
 
   /* Marketplace price & sale palette */
   --color-sale: #c2331b;
@@ -103,6 +105,11 @@
   --color-success: #219653;
   --color-danger: #d34053;
   --color-warning: #ffa70b;
+
+  /* The same tones as text, a little darker: 4.5:1 or more on paper, white and the soft ground of a notice. */
+  --text-color-brand: #077d59;
+  --text-color-danger: #b83245;
+  --text-color-success: #187a43;
 
   --color-store: #102a43;
   --color-store-panel: #163652;
@@ -200,6 +207,13 @@
       transform: rotate(360deg);
     }
   }
+}
+
+/* On the dark ground of the admin site the lighter tones are the readable ones. */
+.dark {
+  --text-color-brand: var(--color-brand);
+  --text-color-danger: var(--color-danger);
+  --text-color-success: var(--color-success);
 }
 
 :root {

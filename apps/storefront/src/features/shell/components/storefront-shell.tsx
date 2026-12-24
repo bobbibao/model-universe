@@ -45,7 +45,14 @@ export const StorefrontShell = async ({ locale, children }: IStorefrontShellProp
   return (
     <StoreLayout
       skipToContentLabel={t('skipToContent')}
-      announcementBar={<AnnouncementTicker items={tickerItems} ariaLabel={t('promises')} />}
+      announcementBar={
+        <AnnouncementTicker
+          items={tickerItems}
+          ariaLabel={t('promises')}
+          pauseLabel={t('pauseMotion')}
+          playLabel={t('playMotion')}
+        />
+      }
       header={
         <StorefrontHeaderIsland
           locale={locale}
@@ -65,7 +72,7 @@ export const StorefrontShell = async ({ locale, children }: IStorefrontShellProp
             menuNav: tNav('menuNav'),
             menu: tNav('menu'),
             closeMenu: t('closeMenu'),
-            languageSwitch: locale === 'vi' ? 'Switch to English' : 'Chuyển sang tiếng Việt',
+            languageSwitch: locale === 'vi' ? 'EN: switch to English' : 'VI: chuyển sang tiếng Việt',
           }}
         />
       }

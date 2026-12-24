@@ -159,8 +159,8 @@ describe('the holds of a customer', () => {
         },
       },
     );
-    expect(await screen.findByRole('link', { name: 'Mở lượt giữ hàng #5' })).toHaveTextContent('Chuyển cọc');
-    expect(screen.getByRole('link', { name: 'Mở lượt giữ hàng #4' })).toHaveAttribute('href', '/reservations?hold=4');
+    expect(await screen.findByRole('link', { name: /^Chuyển cọc.*#5$/ })).toBeVisible();
+    expect(screen.getByRole('link', { name: /^Xem chi tiết.*#4$/ })).toHaveAttribute('href', '/reservations?hold=4');
     expect(screen.getByText(/^Giữ đến .*03\/01\/2027/)).toBeInTheDocument();
     expect(screen.getByText(/thanh toán theo đơn #21/)).toBeInTheDocument();
   });

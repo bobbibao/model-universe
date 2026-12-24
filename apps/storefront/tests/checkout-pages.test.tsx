@@ -338,7 +338,7 @@ describe('the orders of a customer', () => {
   it('lists them with what is paid', async () => {
     fakeVisitorApi(LIST);
     show(await OrderHistoryPage(props()));
-    expect(await screen.findByRole('link', { name: 'Mở đơn MU21' })).toHaveAttribute('href', '/order-history?order=21');
+    expect(await screen.findByRole('link', { name: /MU21$/ })).toHaveAttribute('href', '/order-history?order=21');
     expect(screen.getByText('Đã thanh toán 90.000 ₫')).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /Chờ giao hàng/ })).toHaveTextContent('1');
   });

@@ -118,7 +118,7 @@ describe('saving a product', () => {
     await waitFor(() => {
       expect(api.callsOf(RESTOCKS)).toHaveLength(1);
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Báo khi MG Zaku có hàng' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Báo khi có hàng: MG Zaku' }));
     expect(await screen.findByText('Mô hình vừa có hàng trở lại. Hãy tải lại trang để mua.')).toBeInTheDocument();
     expect(api.callsOf('PUT /api/v1/restocks/40')).toEqual([{ isActive: true }]);
   });
@@ -142,7 +142,7 @@ describe('the pages of saved products', () => {
 
     expect(await screen.findByText('3 mô hình đã lưu')).toBeInTheDocument();
     const cardOf = (name: string) => within(screen.getByRole('heading', { name }).closest('article')!);
-    expect(cardOf('HG Barbatos').getByRole('button', { name: 'Báo khi HG Barbatos có hàng' })).toBeInTheDocument();
+    expect(cardOf('HG Barbatos').getByRole('button', { name: 'Báo khi có hàng: HG Barbatos' })).toBeInTheDocument();
     expect(cardOf('PG Unleashed').getAllByText('Ngừng kinh doanh').length).toBeGreaterThan(0);
     expect(cardOf('PG Unleashed').queryByRole('link')).toBeNull();
     expect(screen.getAllByRole('button', { name: 'Chuyển vào giỏ' })).toHaveLength(1);
@@ -169,7 +169,7 @@ describe('the pages of saved products', () => {
 
     expect(await screen.findByText('Mô hình không còn bán')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'MG Zaku' })).toHaveAttribute('href', '/shop/product/40');
-    fireEvent.click(screen.getByRole('button', { name: 'Tắt báo có hàng của MG Zaku' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tắt báo: MG Zaku' }));
     expect(await screen.findByText('Đã dừng thông báo tồn kho.')).toBeInTheDocument();
     expect(api.callsOf('PUT /api/v1/restocks/40')).toEqual([{ isActive: false }]);
   });

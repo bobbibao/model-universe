@@ -48,7 +48,7 @@ describe('SiteHeader', () => {
     expect(screen.getByLabelText('Search store')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument();
 
-    const cartLink = screen.getByRole('link', { name: 'Giỏ hàng (4)' });
+    const cartLink = screen.getByRole('link', { name: 'Giỏ hàng: 4' });
     expect(cartLink).toHaveAttribute('href', '/cart');
     expect(within(cartLink).getByText('4')).toBeInTheDocument();
   });
@@ -67,7 +67,7 @@ describe('SiteHeader', () => {
       />,
     );
 
-    const cartButton = screen.getByRole('button', { name: 'Cart (128)' });
+    const cartButton = screen.getByRole('button', { name: 'Cart: 128' });
     expect(within(cartButton).getByText('99+')).toBeInTheDocument();
 
     await user.click(cartButton);

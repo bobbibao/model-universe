@@ -9,8 +9,8 @@ import { useWishlist } from '@/features/saved/islands/saved-products.island';
 import { Link, useRouter } from '@/i18n/navigation';
 import type { IShopProductCardData } from '../product-card';
 
-const renderCardLink = ({ href, className, 'aria-label': ariaLabel, children }: IProductCardLinkProps) => (
-  <Link href={href} className={className} aria-label={ariaLabel}>
+const renderCardLink = ({ href, className, children }: IProductCardLinkProps) => (
+  <Link href={href} className={className}>
     {children}
   </Link>
 );

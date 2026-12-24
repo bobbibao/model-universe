@@ -280,7 +280,7 @@
     "beyondTheBox": "Beyond the box",
     "servicesTitle": "Buyback, trade and pawn",
     "allServices": "All collector services",
-    "collectorServices": "Collector services",
+    "collectorServices": "Services for collectors",
     "operations": "Service operations",
     "serviceNames": {
       "reserve": "Reserve",
@@ -729,6 +729,8 @@
   "shell": {
     "closeMenu": "Close menu",
     "promises": "Shop promises",
+    "pauseMotion": "Pause motion",
+    "playMotion": "Resume motion",
     "skipToContent": "Skip to main content"
   },
   "promises": {
@@ -971,7 +973,7 @@
     "orders": "Orders",
     "holds": "Holds",
     "notices": "Notifications",
-    "unreadNotices": "({count} unread)",
+    "unreadNotices": "unread",
     "assistant": "Assistant",
     "services": "Service requests"
   },
@@ -1343,7 +1345,6 @@
       "cancelled": "Cancelled"
     },
     "orderTitle": "Order {code}",
-    "openOrder": "Open order {code}",
     "placedAt": "Placed {time}",
     "firstItem": "{name} and {more} more",
     "payBy": "Pay before {time}, or the order is cancelled.",
@@ -1643,7 +1644,6 @@
     "empty": "You hold no model yet",
     "emptyHint": "Open the page of a model in stock and choose “Hold with a deposit”.",
     "holdTitle": "Hold #{id}",
-    "openHold": "Open hold #{id}",
     "allHolds": "All holds",
     "noHold": "This hold is not in your account",
     "askedAt": "Asked {time}",
@@ -1809,7 +1809,6 @@
     "showMore": "Show more",
     "detail": "Details",
     "continue": "Continue",
-    "openRequest": "Open request {code}",
     "allRequests": "All requests",
     "noRequest": "This request is not in your account",
     "sentAt": "{code} · sent {time}",
@@ -2737,8 +2736,8 @@
     "unsave": "Remove {name} from saved",
     "alertStarted": "Stock alert on. We will tell you when the model is back.",
     "alertStopped": "Stock alert stopped.",
-    "startAlertOf": "Tell me when {name} is back",
-    "stopAlertOf": "Stop the stock alert of {name}",
+    "startAlertOf": "Notify me: {name}",
+    "stopAlertOf": "Stop alert: {name}",
     "alertNote": "The shop tells you once when the model is back. The alert does not hold stock for you.",
     "alertGone": "Model no longer sold",
     "refusals": {

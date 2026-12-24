@@ -63,7 +63,7 @@ export const ServiceFaqIsland = ({ items }: { readonly items: readonly IServiceQ
               )}
             >
               {t(key)}
-              <span className="tabular-nums opacity-70">{ofTopic(key).length}</span>
+              <span className="tabular-nums">{ofTopic(key).length}</span>
             </button>
           ))}
         </div>

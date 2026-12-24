@@ -73,7 +73,6 @@ export interface IProductCardData {
 export interface IProductCardLinkProps {
   readonly href: string;
   readonly className: string;
-  readonly 'aria-label'?: string | undefined;
   readonly children: ReactNode;
 }
 
@@ -229,7 +228,7 @@ export const ProductCard = ({
   const hasFooterAction = footerAction !== undefined && footerAction !== null && footerAction !== false;
   const hasHref = typeof product.href === 'string' && product.href.trim().length > 0;
 
-  const renderCardLink = (linkClassName: string, children: ReactNode, ariaLabel?: string): ReactNode => {
+  const renderCardLink = (linkClassName: string, children: ReactNode): ReactNode => {
     if (!hasHref) {
       return <div className={linkClassName}>{children}</div>;
     }
@@ -237,12 +236,11 @@ export const ProductCard = ({
       return renderLink({
         href: product.href,
         className: linkClassName,
-        'aria-label': ariaLabel,
         children,
       });
     }
     return (
-      <a href={product.href} className={linkClassName} aria-label={ariaLabel}>
+      <a href={product.href} className={linkClassName}>
         {children}
       </a>
     );
@@ -336,7 +334,6 @@ export const ProductCard = ({
         {renderCardLink(
           'relative block overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand',
           stageContent,
-          product.name,
         )}
 
         {onToggleSave !== undefined && (
