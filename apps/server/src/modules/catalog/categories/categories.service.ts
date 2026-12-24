@@ -13,6 +13,12 @@ const toAdminCategory = (row: CategoryModel): AdminCategoryDto => ({
   createdAt: (row.createdAt as Date).toISOString(),
 });
 
+export interface ICategoryLabel {
+  readonly id: number;
+  readonly name: string;
+  readonly slug: string;
+}
+
 @Injectable()
 export class CategoriesService {
   private productCounter: IProductCounter | undefined;
@@ -41,6 +47,12 @@ export class CategoriesService {
       slug,
       productCount: counts.get(id as number) ?? 0,
     }));
+  }
+
+  /** By id, to show or find the category of a product. */
+  async byId(): Promise<ReadonlyMap<number, ICategoryLabel>> {
+    const rows = await CategoryModel.findAll({ attributes: ['id', 'name', 'slug'] });
+    return new Map(rows.map(({ id, name, slug }) => [id as number, { id: id as number, name, slug }]));
   }
 
   /** Every category with the number of all its products, archived ones included. */
