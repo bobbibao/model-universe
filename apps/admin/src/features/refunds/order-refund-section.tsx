@@ -11,15 +11,17 @@ import { RefundRequestForm } from './refund-request-form';
 
 interface IOrderRefundSectionProps {
   readonly orderId: number;
-  readonly prepaidVnd: number;
+  /** What can still be asked back; refunds that are on their way are taken off. */
+  readonly refundableVnd: number;
   /** Only an admin trusted with money sees where the payment came from and what is owed. */
   readonly canManage: boolean;
+  readonly onRequested: () => Promise<void>;
 }
 
 const LIMIT_TEXT = 'Tài khoản lấy từ dữ liệu có chữ ký của payOS, không ai sửa được.';
 
 /** The money of a cancelled order: back to the account that paid, or to one the customer names. */
-export const OrderRefundSection = ({ orderId, prepaidVnd, canManage }: IOrderRefundSectionProps) => {
+export const OrderRefundSection = ({ orderId, refundableVnd, canManage, onRequested }: IOrderRefundSectionProps) => {
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem } = useWrite();
   const [preview, setPreview] = useState<RefundPreview>();
@@ -56,7 +58,8 @@ export const OrderRefundSection = ({ orderId, prepaidVnd, canManage }: IOrderRef
   };
 
   const obstacle = preview?.obstacle ?? null;
-  const isSettled = obstacle === 'nothing_owed' || obstacle === 'existing_refund';
+  const isSettled =
+    obstacle === 'nothing_owed' || obstacle === 'existing_refund' || (!canManage && refundableVnd === 0);
 
   return (
     <FormPageSection title="Hoàn tiền cho khách">
@@ -82,6 +85,7 @@ export const OrderRefundSection = ({ orderId, prepaidVnd, canManage }: IOrderRef
           </Button>
         </div>
       ) : null}
+      {!canManage && refundableVnd === 0 ? <Alert tone="info">{OBSTACLE_LABELS.nothing_owed}</Alert> : null}
       {obstacle ? <Alert tone="info">{OBSTACLE_LABELS[obstacle]}</Alert> : null}
       {isSettled || (canManage && !preview) ? null : (
         <details className="border-t border-ivory-line text-sm dark:border-strokedark" open={obstacle !== null}>
@@ -89,8 +93,10 @@ export const OrderRefundSection = ({ orderId, prepaidVnd, canManage }: IOrderRef
           <RefundRequestForm
             key={preview?.amountVnd}
             orderId={orderId}
-            amountVnd={preview?.amountVnd ?? prepaidVnd}
-            onRequested={load}
+            amountVnd={preview?.amountVnd ?? refundableVnd}
+            onRequested={async () => {
+              await Promise.all([load(), onRequested()]);
+            }}
           />
         </details>
       )}
