@@ -43,7 +43,11 @@ import { AgentWriteGate } from './application/services/agent-write.gate.js';
 import { MarketingMediaFinder } from './application/services/marketing-media.finder.js';
 import { PostPublisher } from './application/services/post.publisher.js';
 import { UnsentWithdrawer } from './application/services/unsent.withdrawer.js';
-import { createAdPlatforms, createFacebookPage } from './infrastructure/marketing-accounts.js';
+import {
+  createConversionAccounts,
+  createAdPlatforms,
+  createFacebookPage,
+} from './infrastructure/marketing-accounts.js';
 import { AdCampaignModel } from './infrastructure/persistence/ad-campaign.model.js';
 import { AdMetricDailyModel } from './infrastructure/persistence/ad-metric-daily.model.js';
 import { MarketingAssetModel } from './infrastructure/persistence/marketing-asset.model.js';
@@ -79,13 +83,23 @@ import { HttpsPhotoDownload } from './infrastructure/photos/https-photo.download
 import { SharpPhotoArtist } from './infrastructure/photos/sharp-photo.artist.js';
 import { AdminPhotoTextController } from './presentation/admin/admin-photo-text.controller.js';
 import { AdminMarketingController } from './presentation/admin/admin-marketing.controller.js';
+import { IdentityModule } from '../../customers/identity/index.js';
+import { OrdersModule } from '../../sales/orders/index.js';
+import { SendConversionsHandler } from './application/commands/send-conversions/send-conversions.handler.js';
+import { NotePurchaseOnOrderPlacedHandler } from './application/event-handlers/note-purchase-on-order-placed.handler.js';
+import { CONVERSION_ACCOUNTS } from './application/ports/conversion-account.interface.js';
+import { CONVERSION_REPOSITORY } from './application/ports/conversion.repository.interface.js';
+import { ConversionEventModel } from './infrastructure/persistence/conversion-event.model.js';
+import { SequelizeConversionRepository } from './infrastructure/persistence/sequelize-conversion.repository.js';
 
 @Module({
   imports: [
     CqrsModule,
     PricingModule,
+    IdentityModule,
     LoyaltyModule,
     MediaModule,
+    OrdersModule,
     SequelizeModule.forFeature([
       MarketingCampaignModel,
       MarketingPostModel,
@@ -97,11 +111,14 @@ import { AdminMarketingController } from './presentation/admin/admin-marketing.c
       AdCampaignModel,
       AdMetricDailyModel,
       PostMetricDailyModel,
+      ConversionEventModel,
     ]),
   ],
   controllers: [AdminPhotoTextController, AdminMarketingDraftsController, AdminMarketingController],
   providers: [
     { provide: AD_PLATFORM_ACCOUNTS, inject: [ConfigService], useFactory: createAdPlatforms },
+    { provide: CONVERSION_ACCOUNTS, inject: [ConfigService], useFactory: createConversionAccounts },
+    { provide: CONVERSION_REPOSITORY, useClass: SequelizeConversionRepository },
     { provide: FACEBOOK_PAGE, inject: [ConfigService], useFactory: createFacebookPage },
     {
       provide: MARKETING_OPTIONS,
@@ -145,6 +162,8 @@ import { AdminMarketingController } from './presentation/admin/admin-marketing.c
     RecordOutcomeHandler,
     SyncMetricsHandler,
     FollowUpDeliveriesHandler,
+    SendConversionsHandler,
+    NotePurchaseOnOrderPlacedHandler,
     GetOptionsHandler,
     GetPhotoTextHandler,
     FindPhotoPlaceHandler,

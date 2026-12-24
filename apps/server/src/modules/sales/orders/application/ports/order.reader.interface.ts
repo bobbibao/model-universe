@@ -2,7 +2,7 @@ import type { IPage, IPageRequest } from '#common/application/page.interface.js'
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { ICustomerPurchases } from '../../../../customers/identity/index.js';
 import type { IDirectSale } from '../../domain/new-order.js';
-import type { IOrderLine, Order, OrderStatus } from '../../domain/order.entity.js';
+import type { IOrder, IOrderLine, Order, OrderStatus } from '../../domain/order.entity.js';
 
 /** What people read about an order and no rule needs. */
 export interface IOrderDetails {
@@ -46,6 +46,16 @@ export type IOrderDelivery = Pick<
   | 'meeting'
   | 'handoverCode'
 >;
+
+/** What an ad platform may hear of an order, as far as the customer agreed. */
+export interface IPurchaseFacts extends Pick<IOrder, 'totalVnd' | 'phone'> {
+  readonly placedAt: Date;
+  /** The click on an ad that brought the customer. */
+  readonly clickId: string | null;
+  readonly clickIdType: string | null;
+  readonly hasMarketingConsent: boolean;
+  readonly lines: readonly Pick<IOrderLine, 'productId' | 'quantity' | 'unitPriceVnd'>[];
+}
 
 export interface IReadOrder {
   readonly order: Order;
@@ -97,6 +107,7 @@ export interface IBoughtProduct {
 }
 
 export interface IOrderReader {
+  findPurchase(orderId: number): Promise<IPurchaseFacts | null>;
   read(orderId: number, transaction?: ITransaction): Promise<IReadOrder | null>;
   /** Courier orders in progress with their upfront money and no open cancellation request, the oldest first. */
   listPaidForCourier(limit: number): Promise<IReadOrder[]>;

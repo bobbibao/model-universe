@@ -12,7 +12,7 @@ import { PlaceOrderCommand } from '../../application/commands/place-order/place-
 import type { ICheckoutView } from '../../application/queries/checkout.view.js';
 import { GetCheckoutQuery } from '../../application/queries/get-checkout/get-checkout.query.js';
 import { ListOpenCheckoutsQuery } from '../../application/queries/list-open-checkouts/list-open-checkouts.query.js';
-import { readAttribution } from '../attribution.cookie.js';
+import { readVisit } from '../visit.cookies.js';
 import {
   checkoutResponseSchema,
   checkoutsResponseSchema,
@@ -43,7 +43,7 @@ export class CheckoutController {
     @Req() request: Request,
   ): Promise<ICheckoutView> {
     const { quoteId, locale } = dto;
-    const options = { quoteId, locale, attribution: readAttribution(request) };
+    const options = { quoteId, locale, visit: readVisit(request) };
     const id = await this.commandBus.execute(
       new OpenCheckoutCommand(userId, dto.requestKey, toCheckoutRequest(dto), options),
     );
@@ -87,7 +87,7 @@ export class CheckoutController {
     @CurrentActor() { userId }: IActor,
     @Req() request: Request,
   ): Promise<{ orderId: number }> {
-    const options = { quoteId: dto.quoteId, attribution: readAttribution(request) };
+    const options = { quoteId: dto.quoteId, visit: readVisit(request) };
     const orderId = await this.commandBus.execute(
       new PlaceOrderCommand(userId, dto.requestKey, toCheckoutRequest(dto), options),
     );

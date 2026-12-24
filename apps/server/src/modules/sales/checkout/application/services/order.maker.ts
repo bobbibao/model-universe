@@ -74,7 +74,7 @@ export class OrderMaker {
   /** The order, with its stock taken and its vouchers used. Answers with its id. */
   async make(
     draft: IOrderDraft,
-    origin: Pick<INewOrder, 'attribution' | 'checkoutKey' | 'checkoutDigest'>,
+    origin: Pick<INewOrder, 'attribution' | 'hasMarketingConsent' | 'checkoutKey' | 'checkoutDigest'>,
     transaction: ITransaction,
     quoteId: string | null = null,
   ): Promise<number> {

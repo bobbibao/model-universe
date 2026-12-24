@@ -8,7 +8,14 @@ import type { IPagePost } from '#modules/growth/marketing/application/ports/face
 import { PlatformError } from '#modules/growth/marketing/domain/platform.error.js';
 import { FacebookGraphPage } from '#modules/growth/marketing/infrastructure/facebook/facebook-graph.page.js';
 import { GoogleAdsPlatform } from '#modules/growth/marketing/infrastructure/google/google-ads.platform.js';
-import { createAdPlatforms, createFacebookPage } from '#modules/growth/marketing/infrastructure/marketing-accounts.js';
+import { GoogleConversionAccount } from '#modules/growth/marketing/infrastructure/conversions/google-conversion.account.js';
+import { MetaConversionAccount } from '#modules/growth/marketing/infrastructure/conversions/meta-conversion.account.js';
+import { TiktokConversionAccount } from '#modules/growth/marketing/infrastructure/conversions/tiktok-conversion.account.js';
+import {
+  createAdPlatforms,
+  createConversionAccounts,
+  createFacebookPage,
+} from '#modules/growth/marketing/infrastructure/marketing-accounts.js';
 import { MetaAdsPlatform } from '#modules/growth/marketing/infrastructure/meta/meta-ads.platform.js';
 import { TiktokAdsPlatform } from '#modules/growth/marketing/infrastructure/tiktok/tiktok-ads.platform.js';
 import type { Env } from '#platform/config/env.schema.js';
@@ -458,6 +465,46 @@ describe('Google Ads', () => {
   });
 });
 
+describe('a purchase', () => {
+  const event = { event_id: '7' };
+
+  it('reaches the pixel of Meta', async () => {
+    await new MetaConversionAccount({ pixelId: 'px', token: 'secret', version: 'v24.0', baseUrl }).send(event);
+    expect(sent()).toEqual(['POST /v24.0/px/events']);
+    expect(requests[0]).toMatchObject({ headers: { authorization: 'Bearer secret' }, body: { data: [event] } });
+  });
+
+  it('reaches TikTok, whose refusal comes with status 200', async () => {
+    const account = new TiktokConversionAccount({ pixelId: 'px', token: 'secret', baseUrl });
+    answers = { '/track/': { code: 0 } };
+    await account.send(event);
+    expect(requests[0]).toMatchObject({
+      ...{ path: '/event/track/', headers: { 'access-token': 'secret' } },
+      body: { event_source: 'web', event_source_id: 'px', data: [event] },
+    });
+    answers = { '/track/': { code: 40_100, message: 'Slow down' } };
+    await expect(account.send(event)).rejects.toMatchObject({ message: 'TikTok: Slow down', isRetryable: true });
+  });
+
+  it('reaches the conversion action of Google, whose refusal comes with status 200', async () => {
+    const keys = { clientId: 'c', clientSecret: 's', developerToken: 'd', refreshToken: 'r', customerId: '12' };
+    const account = new GoogleConversionAccount({
+      ...{ ...keys, loginCustomerId: undefined, conversionActionId: '9', baseUrl, tokenUrl: `${baseUrl}/token` },
+    });
+    answers = { '/token': { access_token: 'fresh', expires_in: 3600 }, ':uploadClickConversions': {} };
+    await account.send({ gclid: 'click' });
+    expect(sent()).toEqual(['POST /token', 'POST /customers/12:uploadClickConversions']);
+    expect(requests[1]!.body).toEqual({
+      conversions: [{ gclid: 'click', conversionAction: 'customers/12/conversionActions/9' }],
+      partialFailure: true,
+    });
+    answers[':uploadClickConversions'] = { partialFailureError: { message: 'Too old' } };
+    await expect(account.send({ gclid: 'click' })).rejects.toMatchObject({
+      ...{ message: 'Google Ads: Too old', isRetryable: false },
+    });
+  });
+});
+
 describe('the accounts of an environment', () => {
   const PAGE = { FACEBOOK_PAGE_ID: 'page', FACEBOOK_PAGE_ACCESS_TOKEN: 'secret', META_GRAPH_API_VERSION: 'v24.0' };
   const MODES = {
@@ -465,6 +512,7 @@ describe('the accounts of an environment', () => {
     META_ADS_MODE: 'fake',
     GOOGLE_ADS_MODE: 'fake',
     TIKTOK_ADS_MODE: 'fake',
+    CONVERSIONS_MODE: 'fake',
   };
   const config = (env: object) => new ConfigService<Env, true>({ ...MODES, ...env });
   const modes = (env: object) => {
@@ -484,6 +532,15 @@ describe('the accounts of an environment', () => {
     ).rejects.toMatchObject({
       reason: 'PLATFORM_NOT_CONNECTED',
     });
+  });
+
+  it('report purchases where there is a pixel: simulated, and in production only with the key of the platform', () => {
+    const accounts = (env: object) =>
+      [...createConversionAccounts(config(env))].map(([platform, { mode }]) => `${platform} ${mode}`);
+    const pixels = { META_PIXEL_ID: 'px', TIKTOK_PIXEL_ID: 'px', META_CAPI_TOKEN: 'secret' };
+    expect(accounts({ NODE_ENV: 'development' })).toEqual([]);
+    expect(accounts({ NODE_ENV: 'development', ...pixels })).toEqual(['meta fake', 'tiktok fake']);
+    expect(accounts({ NODE_ENV: 'production', ...pixels })).toEqual(['meta live']);
   });
 
   it('stop the server when a live one has no keys', () => {

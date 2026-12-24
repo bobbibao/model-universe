@@ -13,6 +13,7 @@ export class CheckoutSessionModel extends Model {
   };
   @Column(DataType.JSONB) declare shippingQuote: Record<string, unknown> | null;
   @Column(DataType.JSONB) declare attribution: Record<string, unknown> | null;
+  @Column(DataType.JSONB) declare consent: { readonly marketing?: boolean } | null;
   @Column({ type: DataType.TEXT, allowNull: false }) declare paymentPlan: string;
   @Column(DataType.INTEGER) declare depositVnd: number | null;
   @Column({ type: DataType.INTEGER, allowNull: false }) declare totalVnd: number;

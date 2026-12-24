@@ -75,5 +75,6 @@ export class OrderModel extends Model {
   @Column(DataType.TEXT) declare clickId: string | null;
   @Column(DataType.TEXT) declare clickIdType: string | null;
   @Column(DataType.TEXT) declare landingPath: string | null;
+  @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: false }) declare hasMarketingConsent: boolean;
   @HasMany(() => OrderItemModel, 'orderId') declare items: OrderItemModel[];
 }

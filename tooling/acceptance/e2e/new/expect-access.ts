@@ -8,9 +8,11 @@ const FIND_BARRIERS = `axe.run(document, { runOnly: ${JSON.stringify(RULES)}, re
   ({ violations }) => violations.flatMap(({ id, nodes }) =>
     nodes.map(({ target, html, failureSummary }) => [id, target.join(' '), html.slice(0, 200), failureSummary].join(' | '))))`;
 
-/** A button that fades to its colour is measured at the end of it. What never ends is not waited for. */
-const FADES = `Promise.allSettled(document.getAnimations()
-  .filter(({ effect }) => effect.getComputedTiming().endTime !== Infinity).map(({ finished }) => finished)).then(() => {})`;
+/** A button that fades to its colour is measured at the end of it. What does not end soon is not waited for. */
+const FADES = `Promise.race([
+  Promise.allSettled(document.getAnimations().map(({ finished }) => finished)),
+  new Promise((resolve) => setTimeout(resolve, 500)),
+]).then(() => {})`;
 
 /** Every barrier of a run is listed, not only the first. */
 export const expectAccess = async (page: Page, place: string): Promise<void> => {

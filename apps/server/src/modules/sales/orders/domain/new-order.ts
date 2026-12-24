@@ -62,5 +62,7 @@ export interface INewOrder extends OrderAmounts, Pick<IOrder, 'couponCode' | 'fr
   readonly checkoutKey: string | null;
   readonly checkoutDigest: string | null;
   readonly attribution: IAttribution | null;
+  /** Only then an ad platform may learn who bought. */
+  readonly hasMarketingConsent: boolean;
   readonly lines: readonly Omit<IOrder['lines'][number], 'id'>[];
 }
