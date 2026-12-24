@@ -37,8 +37,7 @@ export const bandsOf = (edges: readonly number[], rows: readonly IBandRow[]): IB
     .map(({ band, count, amountVnd }) => ({ from: edges[band - 1] ?? 0, to: edges[band] ?? null, count, amountVnd }))
     .toSorted((one, other) => one.from - other.from);
 
-export const daysBetween = (from: Date, to: Date): number =>
-  Math.max(0, Math.floor((to.getTime() - from.getTime()) / DAY_MS));
+const daysBetween = (from: Date, to: Date): number => Math.max(0, Math.floor((to.getTime() - from.getTime()) / DAY_MS));
 
 export const CUSTOMER_SEGMENTS = ['new', 'active', 'at_risk', 'lapsed', 'browsing', 'dormant'] as const;
 export type CustomerSegment = (typeof CUSTOMER_SEGMENTS)[number];

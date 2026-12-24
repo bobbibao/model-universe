@@ -86,9 +86,7 @@ const Directory = ({ report }: { readonly report: CustomerStatistics }) => {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">
-          Danh sách khách hàng
-        </h2>
+        <h2 className="text-lg font-semibold">Danh sách khách hàng</h2>
         <Button
           size="sm"
           variant="secondary"

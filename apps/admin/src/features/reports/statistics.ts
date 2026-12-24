@@ -78,7 +78,7 @@ export const named = (slices: readonly Slice[], labels: Labels = {}): Slice[] =>
   slices.map((slice) => ({ ...slice, label: labels[slice.label] ?? (slice.label || 'Khác') }));
 
 /** The lower edge belongs to the band and the upper one to the next. */
-export const bandText = ({ from, to }: Band, textOf: (edge: number) => string): string => {
+const bandText = ({ from, to }: Band, textOf: (edge: number) => string): string => {
   if (to === null) return `Từ ${textOf(from)}`;
   return from === 0 ? `Dưới ${textOf(to)}` : `${textOf(from)} đến dưới ${textOf(to)}`;
 };
