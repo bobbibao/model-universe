@@ -56,7 +56,7 @@ test('nor do the pages of an account, an order and a form', async ({ page }, { p
     .filter({ hasText: MODELS.returned.name })
     .getByRole('link', { name: /MU\d+$/ })
     .click();
-  await expect(main.getByRole('heading', { name: /^Đơn MU/ })).toBeVisible();
+  await expect(main.getByRole('heading', { level: 2, name: /^Đơn MU/ })).toBeVisible();
   await expectAccess(page, 'an order');
   await open(page, '/vi/account/addresses');
   await main
