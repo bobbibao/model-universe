@@ -1,6 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { isUpfrontPaid } from '../../../domain/receipt.policy.js';
+import { type IPaymentOptions, PAYMENT_OPTIONS } from '../../commands/create-payment-link/payment-options.interface.js';
 import { PayableRegistry } from '../../services/payable.registry.js';
 import { toPaymentLinkView } from '../payment-link.view.js';
 import { type IPaymentGateway, PAYMENT_GATEWAY } from '../../ports/payment-gateway.interface.js';
@@ -12,6 +13,7 @@ export class GetPaymentStatusHandler implements IQueryHandler<GetPaymentStatusQu
   constructor(
     @Inject(PAYMENT_GATEWAY) private readonly gateway: IPaymentGateway,
     @Inject(PAYMENT_LINK_REPOSITORY) private readonly links: IPaymentLinkRepository,
+    @Inject(PAYMENT_OPTIONS) private readonly options: IPaymentOptions,
     private readonly payables: PayableRegistry,
   ) {}
 
@@ -27,6 +29,7 @@ export class GetPaymentStatusHandler implements IQueryHandler<GetPaymentStatusQu
       upfrontDueVnd,
       paymentDueAt,
       link: link && toPaymentLinkView(link),
+      receivingAccount: this.gateway.isEnabled ? null : this.options.receivingAccount,
     };
   }
 }

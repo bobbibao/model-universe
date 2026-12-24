@@ -5,19 +5,15 @@
  *
  * The database is dropped and created again, so its name must end in `_test`. Needs `yarn build` in apps/web-ecommerce.
  */
-import { execFileSync, spawn } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { disposableDatabase } from './disposable-database.ts';
 import { FakePayos } from './fake-payos.ts';
 import { APP_DIR, PAYOS_CHECKSUM_KEY, RECORDED_AT, seedEnvironment, shopEnvironment } from './environment.ts';
-import { Mailbox } from './mailbox.ts';
+import { openMailbox } from './open-mailbox.ts';
 import { createOutsideWorld } from './outside-world.ts';
-
-const databaseUrl = new URL(process.env.ACCEPTANCE_DATABASE_URL ?? '');
-const database = databaseUrl.pathname.slice(1);
-if (!/^[a-z0-9_]+_test$/.test(database))
-  throw new Error('ACCEPTANCE_DATABASE_URL must name a database that ends in _test.');
 
 const port = Number(process.env.PORT ?? 6150);
 const outsidePort = port + 1;
@@ -26,14 +22,7 @@ const today = process.argv.includes('--real-time') ? new Date() : RECORDED_AT;
 const clockOffsetMs = today === RECORDED_AT ? RECORDED_AT.getTime() - Date.now() : 0;
 const workDir = mkdtempSync(path.join(tmpdir(), 'mu-acceptance-'));
 
-const psql = (target: string, ...statements: string[]) => {
-  const url = new URL(databaseUrl);
-  url.pathname = `/${target}`;
-  execFileSync('psql', [url.href, '-qv', 'ON_ERROR_STOP=1', ...statements.flatMap((sql) => ['-c', sql])], {
-    stdio: 'inherit',
-  });
-};
-psql('postgres', `DROP DATABASE IF EXISTS ${database} WITH (FORCE)`, `CREATE DATABASE ${database}`);
+const { url: databaseUrl, name: database, psql } = disposableDatabase();
 // The shop also asks the database for the time, so its clock moves with the shop's.
 psql(
   database,
@@ -43,15 +32,7 @@ psql(
   `ALTER DATABASE ${database} SET search_path = public, acceptance_clock, pg_catalog`,
 );
 
-const certificate = { key: path.join(workDir, 'mail.key'), cert: path.join(workDir, 'mail.crt') };
-execFileSync(
-  'openssl',
-  `req -x509 -newkey rsa:2048 -nodes -days 3650 -subj /CN=localhost -addext subjectAltName=DNS:localhost
-   -keyout ${certificate.key} -out ${certificate.cert}`.split(/\s+/),
-  { stdio: 'ignore' },
-);
-const mailbox = new Mailbox({ key: readFileSync(certificate.key), cert: readFileSync(certificate.cert) });
-mailbox.createServer().listen(mailPort, 'localhost');
+const mailbox = openMailbox(workDir, mailPort);
 createOutsideWorld(new FakePayos(PAYOS_CHECKSUM_KEY), mailbox).listen(outsidePort, '127.0.0.1');
 
 const env = shopEnvironment({ databaseUrl, port, outsidePort, mailPort, workDir, clockOffsetMs });

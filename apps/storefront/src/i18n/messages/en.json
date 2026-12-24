@@ -1400,7 +1400,6 @@
     "dueUntil": "Pay by {time}.",
     "showQr": "Show the payment QR code",
     "waitingPayment": "Waiting for your payment. This page updates when it arrives.",
-    "transferByHand": "The shop will send you its account. Write {memo} as the memo of the transfer.",
     "trackingTitle": "Shipment tracking",
     "noWaybill": "The shop is preparing your order. The tracking code will show here.",
     "carrier": "Carrier",

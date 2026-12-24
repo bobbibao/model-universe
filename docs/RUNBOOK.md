@@ -196,6 +196,21 @@ carrier and the map, the one after receives the mail; the shop cannot reach anyt
 | `pnpm e2e` | Opens the storefront and the admin at 390 and 1440 px (`STORE_URL`, `ADMIN_URL`, `OUTSIDE_URL`, `E2E_CHROMIUM_PATH`). `SERVER=new` runs the flows of the new sites (`e2e/new`), on a database where no employee has an authenticator app yet |
 | `pnpm seo --expected <url> --actual <url>` | Compares what search engines read on every page of both sitemaps |
 
+The flows of a customer run against the new shop with made-up goods and customers: find a model, bag, sign up, order with
+a transfer by hand, cancel, ask for a return, hold a model, write to the shop. Every service outside is a local fake.
+
+```bash
+pnpm --filter @mu/server build && SHOP_PUBLIC_URL=http://localhost:6250 pnpm --filter "@mu/storefront..." build
+cd tooling/acceptance
+export ACCEPTANCE_DATABASE_URL=postgres://postgres@localhost:5432/flows_test   # dropped and created again
+export ACCEPTANCE_REDIS_URL=redis://localhost:6379/9                           # this database is emptied
+pnpm new-shop                                                                  # port 6250; the fakes and the processes use the five after it
+pnpm flows                                                                     # in a second terminal, at 390 and 1440 px
+```
+
+`pnpm flows` fills the shop once, so start `pnpm new-shop` again before the next run. The machine needs PostgreSQL with
+pgvector and `psql`, Redis, `openssl`, and Chrome or `E2E_CHROMIUM_PATH`.
+
 Another server needs the same data and clock: the seed at `SEED_NOW=2026-12-15T03:00:00.000Z`, the accounts and settings
 of `src/shop/environment.ts`, and `src/shop/preload.ts` loaded with `node --import`.
 

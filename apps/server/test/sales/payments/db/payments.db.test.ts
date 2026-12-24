@@ -518,7 +518,9 @@ describe('what the customer sees', () => {
 
   it('the open QR until the money arrives', async () => {
     const id = await bed.orders.add();
-    expect(await status(id, 1)).toMatchObject({ onlinePayment: true, paid: false, link: null });
+    expect(await status(id, 1)).toMatchObject({
+      ...{ onlinePayment: true, paid: false, link: null, receivingAccount: null },
+    });
     const code = await openLink(orderRef(id));
     expect(await status(id, 1)).toMatchObject({
       upfrontDueVnd: 200_000,

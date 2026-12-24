@@ -1,7 +1,10 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-export const APP_DIR = path.resolve(import.meta.dirname, '../../../../apps/web-ecommerce');
+const APPS_DIR = path.resolve(import.meta.dirname, '../../../../apps');
+export const APP_DIR = path.join(APPS_DIR, 'web-ecommerce');
+export const SERVER_DIR = path.join(APPS_DIR, 'server');
+export const STOREFRONT_DIR = path.join(APPS_DIR, 'storefront');
 
 /** Every recording happens at this moment, so seeded orders, vouchers and "last 30 days" are the same on any day. */
 export const RECORDED_AT = new Date('2026-12-15T03:00:00.000Z');
@@ -102,6 +105,60 @@ export const shopEnvironment = ({
     ZALO_MODE: 'off',
     UPLOAD_DIR: path.join(workDir, 'uploads'),
     PRIVATE_UPLOAD_DIR: path.join(workDir, 'private-uploads'),
+  };
+};
+
+interface INewShopOptions {
+  readonly databaseUrl: URL;
+  readonly redisUrl: string;
+  readonly publicUrl: string;
+  readonly ports: Readonly<Record<'api' | 'worker' | 'mail' | 'outside', number>>;
+  readonly workDir: string;
+}
+
+/** The api and the worker of the new server. Without payOS keys a customer pays by a transfer of their own. */
+export const newShopEnvironment = ({
+  databaseUrl,
+  redisUrl,
+  publicUrl,
+  ports,
+  workDir,
+}: INewShopOptions): Record<string, string> => {
+  const outside = `http://localhost:${ports.outside}`;
+  return {
+    PATH: process.env.PATH ?? '',
+    HOME: workDir,
+    NODE_ENV: 'production',
+    NODE_OPTIONS: `--import ${import.meta.resolve('./new-shop-preload.ts')}`,
+    NODE_EXTRA_CA_CERTS: path.join(workDir, 'mail.crt'),
+    ACCEPTANCE_OUTSIDE_URL: outside,
+    LOG_LEVEL: 'warn',
+    PORT: String(ports.api),
+    WORKER_HEALTH_PORT: String(ports.worker),
+    DATABASE_URL: databaseUrl.href,
+    REDIS_URL: redisUrl,
+    SHOP_PUBLIC_URL: publicUrl,
+    ADMIN_EMAIL: ACCOUNTS.admin.email,
+    ADMIN_PASSWORD: ACCOUNTS.admin.password,
+    SECOND_FACTOR_KEY: Buffer.from(TEST_KEY).subarray(0, 32).toString('base64'),
+    SHOP_BANK_NAME: 'Test Bank',
+    SHOP_BANK_ACCOUNT: '000000000000',
+    SHOP_BANK_HOLDER: 'MODEL UNIVERSE TEST',
+    SMTP_HOST: 'localhost',
+    SMTP_PORT: String(ports.mail),
+    SMTP_FROM: 'shop@test.example',
+    GEOCODER_URL: `${outside}/map`,
+    SUPERAI_TOKEN: TEST_KEY,
+    R2_ENDPOINT: `${outside}/files`,
+    R2_PRIVATE_ACCESS_KEY_ID: 'acceptance',
+    R2_PRIVATE_SECRET_ACCESS_KEY: TEST_KEY,
+    R2_PUBLIC_ACCESS_KEY_ID: 'acceptance',
+    R2_PUBLIC_SECRET_ACCESS_KEY: TEST_KEY,
+    MEDIA_PUBLIC_URL: `${outside}/files/mu-media`,
+    FACEBOOK_PAGE_MODE: 'fake',
+    META_ADS_MODE: 'fake',
+    GOOGLE_ADS_MODE: 'fake',
+    TIKTOK_ADS_MODE: 'fake',
   };
 };
 
