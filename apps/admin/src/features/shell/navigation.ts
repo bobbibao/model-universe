@@ -30,7 +30,15 @@ const NAVIGATION: readonly INavigationGroup[] = [
     items: [
       { path: '/dashboard', label: 'Bảng điều hành', iconName: 'dashboard', isForStaff: true },
       { path: '/analytics', label: 'Thống kê & báo cáo', iconName: 'trend' },
-      { path: '/finance', label: 'Chi phí & đối soát', iconName: 'receipt' },
+      {
+        path: '/finance',
+        label: 'Chi phí & đối soát',
+        iconName: 'receipt',
+        pages: [
+          { path: '/finance', label: 'Chi phí & đối soát' },
+          { path: '/finance/refunds', label: 'Hoàn tiền' },
+        ],
+      },
     ],
   },
   {

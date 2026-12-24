@@ -34072,7 +34072,7 @@ paths:
       parameters:
         - in: query
           name: before
-          required: true
+          required: false
           schema:
             maximum: 2147483647
             minimum: 1

@@ -15,6 +15,7 @@
     "@langchain/core": "^1.5.7",
     "@langchain/langgraph-sdk": "^1.18.3",
     "@mu/api-client": "workspace:*",
+    "@mu/domain": "workspace:*",
     "@mu/ui": "workspace:*",
     "qrcode.react": "^4.2.0",
     "react": "^19.3.0",
