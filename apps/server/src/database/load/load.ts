@@ -30,6 +30,14 @@ import { toMarkdown } from './report.js';
  *  8. Start the worker, then let the web addresses and webhooks point to the new shop. Until this step the way back is to
  *     start the old server again; after it, orders exist that the old shop does not know.
  *
+ * infra/rehearse.sh does steps 2 to 5, 7 and 8 with a made-up shop. Seconds on a machine with local buckets, for 1,000
+ * customers, 5,000 orders and 75 MB of pictures, and for ten times as much:
+ *
+ *     dump and restore 1 / 3, tables 2 / 2, load 3 / 20, files 5 / 27, start 18 / 18; in all about 30 / 70
+ *
+ * The files go to R2 over the internet, so they take as long as their size asks for. Copy them days before; on the day
+ * only the new ones are sent.
+ *
  * Everybody signs in again: sessions of the old shop are not carried over, passwords are.
  */
 
