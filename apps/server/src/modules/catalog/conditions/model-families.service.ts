@@ -82,4 +82,9 @@ export class ModelFamiliesService {
     });
     return toFamily(row);
   }
+
+  /** Its key stays: the next product under the old name still belongs to it. */
+  async rename(id: number, family: Omit<INewModelFamily, 'partnerId'>, transaction: ITransaction): Promise<void> {
+    await ModelFamilyModel.update({ ...family }, { where: { id }, transaction: toSequelizeTransaction(transaction) });
+  }
 }

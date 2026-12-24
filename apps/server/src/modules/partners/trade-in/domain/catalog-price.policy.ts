@@ -1,5 +1,5 @@
+import { buybackPriceVnd } from '@mu/domain';
 import { InvalidRequestError } from '#common/domain/errors.js';
-import { buybackPriceVnd } from './buyback-price.policy.js';
 import type { ItemType } from './condition-case.policy.js';
 
 const MAX_SELLING_PRICE_VND = 1_000_000_000;
