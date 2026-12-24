@@ -29,6 +29,8 @@ export interface ICustomerContact {
   readonly phone: string | null;
 }
 
+export type ICustomerName = Pick<IAccountProps, 'id' | 'email' | 'firstName' | 'lastName'>;
+
 interface IStaffAccount extends IAccountProps {
   readonly isGoogleLinked: boolean;
 }
@@ -67,6 +69,15 @@ export class IdentityFacade {
   async findContact(userId: number): Promise<ICustomerContact | null> {
     const contact = (await this.contactsOf([userId])).get(userId);
     return contact ? { id: userId, name: contact.name, email: contact.email, phone: contact.phone } : null;
+  }
+
+  /** The same with the parts of their names, for a list. */
+  async listNames(userIds: readonly number[]): Promise<ICustomerName[]> {
+    const ids = [...new Set(userIds)];
+    if (ids.length === 0) return [];
+    const page = { sort: 'id', direction: 'asc', page: 1, perPage: ids.length } as const;
+    const { items } = await this.directory.search({ ids }, page);
+    return items.map(({ props: { id, email, firstName, lastName } }) => ({ id, email, firstName, lastName }));
   }
 
   /** Where to write to everybody who runs the shop. */

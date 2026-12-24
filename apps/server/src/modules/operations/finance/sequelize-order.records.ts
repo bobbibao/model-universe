@@ -21,7 +21,7 @@ const ORDERS = `
 const IS_FOUND = `sale.created_at >= :startsAt AND sale.created_at < :endsAt
   AND (sale.recipient_name ILIKE :pattern OR sale.id::text = :search)`;
 
-/** Reads, and never writes, the tables of orders and shipping. */
+/** Reads, and never writes, the tables of orders and shipping: a search and its count over both an order and its lines. */
 @Injectable()
 export class SequelizeOrderRecords implements IOrderRecords {
   constructor(private readonly sequelize: Sequelize) {}

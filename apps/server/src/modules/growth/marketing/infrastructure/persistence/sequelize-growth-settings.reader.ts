@@ -33,7 +33,10 @@ const settingsSchema = z
     modes,
   }));
 
-/** Until the gateway of the agent is a module here, its settings are read from its table. */
+/**
+ * Reads, and never writes, the settings of the agent. Its gateway calls this module, so asking the facade of the gateway
+ * would close a circle.
+ */
 @Injectable()
 export class SequelizeGrowthSettingsReader implements IGrowthSettingsReader {
   constructor(private readonly sequelize: Sequelize) {}

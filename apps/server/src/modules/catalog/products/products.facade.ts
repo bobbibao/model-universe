@@ -20,6 +20,7 @@ import {
   RECEIVABLE_PRODUCT_REPOSITORY,
 } from './application/ports/receivable-product.repository.interface.js';
 import {
+  type IProductName,
   type ISaleItemRepository,
   type IStockChange,
   SALE_ITEM_REPOSITORY,
@@ -90,6 +91,11 @@ export class ProductsFacade {
     transaction: ITransaction,
   ): Promise<ReadonlyMap<number, ISaleItem>> {
     return byId(await this.items.lock(productIds, transaction));
+  }
+
+  /** The id and name behind each SKU, whatever the state of the product; an unknown one is missing. */
+  findNamesBySku(skus: readonly string[], transaction?: ITransaction): Promise<ReadonlyMap<string, IProductName>> {
+    return this.items.findNames(skus, transaction);
   }
 
   /** What customers review, by the id of any of its products; an unknown id is missing. */

@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type { IPage, IPageRequest } from '#common/application/page.interface.js';
 import { businessTime } from '#common/domain/business-day.js';
 import { InvalidRequestError, NotFoundError } from '#common/domain/errors.js';
@@ -9,7 +9,6 @@ import { CompetitorModel } from './competitor.model.js';
 import { CompetitorsService } from './competitors.service.js';
 import { priceErrors } from './market.policy.js';
 import { readPriceFile } from './price-file.js';
-import { type IProductLookup, PRODUCT_LOOKUP } from './product-lookup.interface.js';
 
 const toPrice = (row: CompetitorPriceModel): AddedPriceDto => ({
   id: row.id as number,
@@ -27,7 +26,6 @@ export class CompetitorPricesService {
   constructor(
     private readonly competitors: CompetitorsService,
     private readonly products: ProductsFacade,
-    @Inject(PRODUCT_LOOKUP) private readonly lookup: IProductLookup,
   ) {}
 
   /** What competitors asked, the latest first, beside our own product. */
@@ -64,11 +62,11 @@ export class CompetitorPricesService {
   async add({ competitorId, sku, observedOn, ...price }: AddPriceDto): Promise<AddedPriceDto> {
     const now = new Date();
     const observedAt = observedOn === undefined ? now : businessTime(observedOn, '12:00');
-    const [competitor, ids] = await Promise.all([
+    const [competitor, named] = await Promise.all([
       this.competitors.find(competitorId),
-      this.lookup.findIdsBySku(sku === null ? [] : [sku]),
+      this.products.findNamesBySku(sku === null ? [] : [sku]),
     ]);
-    const ourProductId = sku === null ? undefined : ids.get(sku);
+    const ourProductId = sku === null ? undefined : named.get(sku)?.id;
     const details = priceErrors({ ...price, competitor, sku, isKnownSku: ourProductId !== undefined, observedAt }, now);
     if (details.length)
       throw new InvalidRequestError('The price is not valid.', { reason: 'COMPETITOR_PRICE_INVALID', details });
@@ -87,14 +85,14 @@ export class CompetitorPricesService {
   async import(csv: string): Promise<number> {
     const { rows, errors } = readPriceFile(csv);
     const now = new Date();
-    const [competitors, ids] = await Promise.all([
+    const [competitors, named] = await Promise.all([
       this.competitors.listByName(),
-      this.lookup.findIdsBySku([...new Set(rows.flatMap(({ values }) => values.sku ?? []))]),
+      this.products.findNamesBySku(rows.flatMap(({ values }) => values.sku ?? [])),
     ]);
     const details = [...errors];
     const prices = rows.map(({ number, values: { competitor: name, sku, observed_at, price_vnd, url, title } }) => {
       const competitor = competitors.get(name.toLowerCase()) ?? null;
-      const ourProductId = sku === null ? undefined : ids.get(sku);
+      const ourProductId = sku === null ? undefined : named.get(sku)?.id;
       const observedAt = observed_at ?? now;
       const problems = priceErrors(
         { competitor, sku, isKnownSku: ourProductId !== undefined, url, observedAt, isWatched: false },
