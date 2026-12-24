@@ -6,7 +6,7 @@ import { type JSX, type Ref } from 'react';
 import { cn } from '../../lib/cn';
 
 export const selectTriggerVariants = cva(
-  'inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-control border border-stroke bg-surface px-3.5 py-2.5 text-left text-sm text-ink transition focus-visible:border-brand focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand disabled:cursor-not-allowed disabled:bg-whiter disabled:opacity-60 data-[placeholder]:text-muted dark:border-form-strokedark dark:bg-form-input dark:text-white',
+  'inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-control border border-stroke bg-surface px-3.5 py-2.5 text-left text-sm text-ink transition focus-visible:border-brand focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand disabled:cursor-not-allowed disabled:bg-whiter dark:disabled:bg-boxdark-2 disabled:opacity-60 data-[placeholder]:text-muted dark:border-form-strokedark dark:bg-form-input dark:text-white',
   {
     variants: {
       selectSize: {
