@@ -125,13 +125,12 @@ export const BannerShowcase: Story = {
   render: () => <BannerCarousel slides={SAMPLE_BANNERS} />,
 };
 
-export const RankedSlidingShelf: Story = {
+export const ShelfWithAside: Story = {
   render: () => (
     <SlidingShelf
       title="Bán chạy tuần này"
       note="Các bộ kit được đặt nhiều nhất tại Model Universe"
       moreHref="/cua-hang?sort=best-sellers"
-      isRanked
       aside={
         <Button variant="secondary" size="sm">
           Lọc theo tỉ lệ

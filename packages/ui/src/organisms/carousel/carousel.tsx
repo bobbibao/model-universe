@@ -34,7 +34,8 @@ export const carouselVariants = cva('mu-carousel relative', {
   variants: {
     arrowPlacement: {
       outside: '',
-      inside: '',
+      /** Beside the dots, for slides whose text and buttons reach the edges. */
+      below: '',
     },
   },
   defaultVariants: {
@@ -64,7 +65,9 @@ export interface ICarouselProps extends VariantProps<typeof carouselVariants> {
 }
 
 const ARROW_BASE_CLASS =
-  'absolute top-1/2 z-10 grid h-11 w-11 min-h-11 min-w-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-ivory-line bg-white/95 text-ink shadow-mu-sm transition-[opacity,transform,background-color] duration-200 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:pointer-events-none disabled:opacity-0 dark:border-strokedark dark:bg-boxdark/95 dark:text-white dark:hover:bg-boxdark';
+  'grid h-11 w-11 min-h-11 min-w-11 cursor-pointer place-items-center rounded-full border border-ivory-line bg-white/95 text-ink shadow-mu-sm transition-[opacity,transform,background-color] duration-200 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:pointer-events-none disabled:opacity-0 dark:border-strokedark dark:bg-boxdark/95 dark:text-white dark:hover:bg-boxdark';
+
+const ARROW_OUTSIDE_CLASS = 'absolute top-1/2 z-10 -translate-y-1/2';
 
 export const Carousel = ({
   children,
@@ -166,8 +169,36 @@ export const Carousel = ({
   }, [autoplayMs, gap, slideBasis]);
 
   const hasMultipleSnaps = snapPoints.length > 1;
-  const prevPositionClass = arrowPlacement === 'inside' ? 'left-4' : 'left-2 sm:-left-3.5';
-  const nextPositionClass = arrowPlacement === 'inside' ? 'right-4' : 'right-2 sm:-right-3.5';
+  const isArrowsBelow = arrowPlacement === 'below';
+  const hasArrows = shouldShowArrows && hasMultipleSnaps;
+  const hasDots = shouldShowDots && hasMultipleSnaps;
+
+  const previousArrow = (
+    <button
+      type="button"
+      aria-label={previousLabel}
+      disabled={!canScrollPrev}
+      onClick={() => {
+        emblaApi?.scrollPrev();
+      }}
+      className={cn(ARROW_BASE_CLASS, !isArrowsBelow && [ARROW_OUTSIDE_CLASS, 'left-2 sm:-left-3.5'])}
+    >
+      <Icon name="chevron-left" size={18} strokeWidth={2} />
+    </button>
+  );
+  const nextArrow = (
+    <button
+      type="button"
+      aria-label={nextLabel}
+      disabled={!canScrollNext}
+      onClick={() => {
+        emblaApi?.scrollNext();
+      }}
+      className={cn(ARROW_BASE_CLASS, !isArrowsBelow && [ARROW_OUTSIDE_CLASS, 'right-2 sm:-right-3.5'])}
+    >
+      <Icon name="chevron-right" size={18} strokeWidth={2} />
+    </button>
+  );
 
   return (
     <div
@@ -198,61 +229,45 @@ export const Carousel = ({
         </div>
       </div>
 
-      {shouldShowArrows && hasMultipleSnaps ? (
+      {hasArrows && !isArrowsBelow ? (
         <>
-          <button
-            type="button"
-            aria-label={previousLabel}
-            disabled={!canScrollPrev}
-            onClick={() => {
-              emblaApi?.scrollPrev();
-            }}
-            className={cn(ARROW_BASE_CLASS, prevPositionClass)}
-          >
-            <Icon name="chevron-left" size={18} strokeWidth={2} />
-          </button>
-          <button
-            type="button"
-            aria-label={nextLabel}
-            disabled={!canScrollNext}
-            onClick={() => {
-              emblaApi?.scrollNext();
-            }}
-            className={cn(ARROW_BASE_CLASS, nextPositionClass)}
-          >
-            <Icon name="chevron-right" size={18} strokeWidth={2} />
-          </button>
+          {previousArrow}
+          {nextArrow}
         </>
       ) : null}
 
-      {shouldShowDots && hasMultipleSnaps ? (
+      {hasDots || (hasArrows && isArrowsBelow) ? (
         <div className="mt-3.5 flex items-center justify-center gap-1">
-          {snapPoints.map((_, index) => {
-            const isActive = index === selectedIndex;
-            return (
-              <button
-                type="button"
-                key={isActive ? `active-${selectedIndex}` : index}
-                aria-label={dotLabel ? dotLabel(index) : `Trang ${index + 1}`}
-                aria-current={isActive ? 'true' : undefined}
-                onClick={() => {
-                  emblaApi?.scrollTo(index);
-                }}
-                className="inline-flex min-h-11 min-w-7 cursor-pointer items-center justify-center rounded-full px-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'block h-2 rounded-full transition-[width,background-color] duration-300',
-                    isActive
-                      ? 'mu-carousel-dot-active w-[26px] bg-ink dark:bg-white'
-                      : 'w-2 bg-[#d6d3c9] dark:bg-navy-700',
-                    isActive && isAutoplayActive && 'is-autoplay',
-                  )}
-                />
-              </button>
-            );
-          })}
+          {hasArrows && isArrowsBelow ? previousArrow : null}
+          {hasDots
+            ? snapPoints.map((_, index) => {
+                const isActive = index === selectedIndex;
+                return (
+                  <button
+                    type="button"
+                    key={isActive ? `active-${selectedIndex}` : index}
+                    aria-label={dotLabel ? dotLabel(index) : `Trang ${index + 1}`}
+                    aria-current={isActive ? 'true' : undefined}
+                    onClick={() => {
+                      emblaApi?.scrollTo(index);
+                    }}
+                    className="inline-flex min-h-11 min-w-7 cursor-pointer items-center justify-center rounded-full px-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'block h-2 rounded-full transition-[width,background-color] duration-300',
+                        isActive
+                          ? 'mu-carousel-dot-active w-[26px] bg-ink dark:bg-white'
+                          : 'w-2 bg-[#d6d3c9] dark:bg-navy-700',
+                        isActive && isAutoplayActive && 'is-autoplay',
+                      )}
+                    />
+                  </button>
+                );
+              })
+            : null}
+          {hasArrows && isArrowsBelow ? nextArrow : null}
         </div>
       ) : null}
     </div>
@@ -501,7 +516,7 @@ export const BannerCarousel = ({
       shouldShowArrows={shouldShowArrows}
       slideBasis="100%"
       gap="0px"
-      arrowPlacement="inside"
+      arrowPlacement="below"
       className={className}
     >
       {slides.map((slide, slideIndex) => {
@@ -617,8 +632,6 @@ export interface ISlidingShelfProps {
   readonly itemKeys?: readonly string[] | undefined;
   readonly isLoading?: boolean | undefined;
   readonly skeletonCount?: number | undefined;
-  readonly isRanked?: boolean | undefined;
-  readonly maxRank?: number | undefined;
   readonly autoplayMs?: number | undefined;
   readonly isLoop?: boolean | undefined;
   readonly slideBasis?: string | undefined;
@@ -641,8 +654,6 @@ export const SlidingShelf = ({
   itemKeys,
   isLoading = false,
   skeletonCount = 5,
-  isRanked = false,
-  maxRank = 10,
   autoplayMs = 4200,
   isLoop,
   slideBasis,
@@ -711,18 +722,9 @@ export const SlidingShelf = ({
           className={cn(slideBasis === undefined && DEFAULT_SHELF_SLIDE_VARS)}
         >
           {itemList.map((item, index) => {
-            const isRankedItem = isRanked && index < maxRank;
             const itemKey = itemKeys?.[index] ?? String(index);
             return (
-              <div key={itemKey} className="relative h-full min-w-0">
-                {isRankedItem ? (
-                  <span
-                    data-rank={index + 1}
-                    className="pointer-events-none absolute top-3 left-3 z-10 grid h-6 min-w-8 place-items-center rounded-md bg-navy-900 px-1.5 text-[13px] font-semibold tabular-nums text-gold"
-                  >
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                ) : null}
+              <div key={itemKey} className="h-full min-w-0">
                 {item}
               </div>
             );
