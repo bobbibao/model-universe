@@ -20,6 +20,8 @@ export interface IProductDetailViewProps {
   /** The model in every condition, this one included. */
   readonly units: readonly (ProductUnitView & { readonly href: string; readonly conditionText: string })[];
   readonly related: readonly ProductCardView[];
+  /** Of a model that a partner sells. */
+  readonly sellerName?: string | undefined;
   /** What buyers say about the model. */
   readonly reviews?: ReactNode;
 }
@@ -37,7 +39,14 @@ const Facts = ({ rows }: { readonly rows: readonly (readonly [string, string | n
   </dl>
 );
 
-export const ProductDetailView = ({ locale, product, units, related, reviews }: IProductDetailViewProps) => {
+export const ProductDetailView = ({
+  locale,
+  product,
+  units,
+  related,
+  sellerName,
+  reviews,
+}: IProductDetailViewProps) => {
   const t = useTranslations('product');
   const tCrumb = useTranslations('crumbs');
   const conditionText = units.find(({ id }) => id === product.id)?.conditionText;
@@ -148,7 +157,7 @@ export const ProductDetailView = ({ locale, product, units, related, reviews }: 
           ) : null}
           {product.partnerId === null ? null : (
             <p className="flex flex-wrap items-center gap-x-3 text-sm text-ink">
-              {t('partnerNote')}
+              {sellerName === undefined ? t('partnerNote') : t('soldBy', { name: sellerName })}
               <Link
                 href={`/sellers/${String(product.partnerId)}`}
                 className="inline-flex min-h-11 items-center font-semibold text-brand hover:underline"

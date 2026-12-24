@@ -1,25 +1,26 @@
 'use client';
 
-import { Breadcrumb, EmptyState, Pagination } from '@mu/ui';
+import { Breadcrumb, EmptyState, Icon, Pagination } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { ProductGrid } from '@/features/catalog/components/product-grid';
 import type { ProductList } from '@/features/catalog/data';
 import { type Locale, localizePath } from '@/i18n/config';
 import { useRouter } from '@/i18n/navigation';
+import type { Seller } from './data';
 
 export interface ISellerViewProps {
   readonly locale: Locale;
-  readonly sellerId: number;
+  readonly seller: Seller;
   readonly products: ProductList;
 }
 
 /** What a partner sells in the shop. */
-export const SellerView = ({ locale, sellerId, products: { items, page, perPage, total } }: ISellerViewProps) => {
+export const SellerView = ({ locale, seller, products: { items, page, perPage, total } }: ISellerViewProps) => {
   const t = useTranslations('seller');
   const tCatalog = useTranslations('catalog');
   const tCrumb = useTranslations('crumbs');
   const router = useRouter();
-  const path = `/sellers/${String(sellerId)}`;
+  const path = `/sellers/${String(seller.id)}`;
 
   return (
     <div className="mu-wrap py-10">
@@ -27,20 +28,20 @@ export const SellerView = ({ locale, sellerId, products: { items, page, perPage,
         items={[
           { label: tCrumb('home'), href: localizePath(locale, '/') },
           { label: tCrumb('store'), href: localizePath(locale, '/cua-hang') },
-          { label: t('title') },
+          { label: seller.displayName },
         ]}
         className="mb-4"
       />
       <header className="mb-6 max-w-3xl">
-        <h1 className="text-title-lg font-semibold text-navy-950">{t('title')}</h1>
-        {/* Only goods of sellers the shop has verified are public; about an empty address nobody knows. */}
-        {total === 0 ? null : (
-          <>
-            <p className="mt-3 leading-7 text-ink">{t('verified')}</p>
-            <p className="mt-1 text-sm leading-6 text-muted">{t('verificationNote')}</p>
-            <p className="mt-1 text-sm leading-6 text-muted">{t('separate')}</p>
-          </>
-        )}
+        <p className="text-xs font-semibold tracking-wider text-brand uppercase">{t('title')}</p>
+        <h1 className="mt-2 text-title-lg font-semibold wrap-anywhere text-navy-950">{seller.displayName}</h1>
+        {/* The server shows a seller only once the shop has verified them. */}
+        <p className="mt-3 flex items-start gap-2 leading-7 text-ink">
+          <Icon name="shield" size={18} className="mt-1.5 shrink-0 text-brand" />
+          {t('verified')}
+        </p>
+        <p className="mt-1 text-sm leading-6 text-muted">{t('verificationNote')}</p>
+        <p className="mt-1 text-sm leading-6 text-muted">{t('separate')}</p>
       </header>
       {total === 0 ? (
         <EmptyState iconName="box" title={t('empty')} />

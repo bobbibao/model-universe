@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { listProducts } from '@/features/catalog/data';
+import { getSeller } from '@/features/sellers/data';
 import { SellerView } from '@/features/sellers/seller-view';
 import { isLocale } from '@/i18n/config';
 import { PageTexts } from '@/i18n/page-texts';
@@ -22,11 +23,15 @@ export default async function SellerPage({ params, searchParams }: ISellerPagePr
   const [{ locale, id }, search] = await Promise.all([params, searchParams]);
   const sellerId = idParam(id);
   if (!isLocale(locale) || sellerId === null) notFound();
-  const products = await listProducts({ partnerId: sellerId, page: idParam(search.page) ?? 1, perPage: PER_PAGE });
+  const [seller, products] = await Promise.all([
+    getSeller(sellerId),
+    listProducts({ partnerId: sellerId, page: idParam(search.page) ?? 1, perPage: PER_PAGE }),
+  ]);
+  if (!seller) notFound();
 
   return (
     <PageTexts locale={locale} namespaces={['seller']}>
-      <SellerView locale={locale} sellerId={sellerId} products={products} />
+      <SellerView locale={locale} seller={seller} products={products} />
     </PageTexts>
   );
 }

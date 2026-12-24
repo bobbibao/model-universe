@@ -41,18 +41,15 @@ describe('the page of a seller', () => {
     const api = stubShopApi();
     renderPage(await sellerPage('4'));
 
-    screen.getByRole('heading', { level: 1, name: 'Gian hàng đối tác' });
+    screen.getByRole('heading', { level: 1, name: 'Kệ Gundam An' });
     screen.getByText(/^Danh tính và tài khoản nhận tiền đã được/);
     expect(screen.getAllByRole('link', { name: /MG RX-78-2/ }).length).toBeGreaterThan(0);
-    expect(api.askedFor()).toEqual(['products?partnerId=4&page=1&perPage=12']);
+    expect(api.askedFor()).toEqual(['sellers/4', 'products?partnerId=4&page=1&perPage=12']);
   });
 
-  it('claims nothing about a seller without goods', async () => {
-    vi.stubGlobal('fetch', () => Promise.resolve(Response.json({ items: [], page: 1, perPage: 12, total: 0 })));
-    renderPage(await sellerPage('99'));
-
-    screen.getByText('Đối tác chưa có mô hình đang được công khai.');
-    expect(screen.queryByText(/^Danh tính và tài khoản nhận tiền đã được/)).toBeNull();
+  it('is not found for a partner the shop has not verified', async () => {
+    stubShopApi();
+    await expect(sellerPage('99')).rejects.toThrow('404');
   });
 
   it('is not found under an address that is no number', async () => {
