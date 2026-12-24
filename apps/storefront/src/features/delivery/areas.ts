@@ -2,7 +2,6 @@ import { stripAreaPrefix, type AddressMode, type IAddressDraft, type IAddressUni
 import type { AnswerOf } from '@/lib/api-answer';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
 
-export type DeliveryConfig = AnswerOf<'/api/v1/shipping/config'>;
 export type Place = NonNullable<AnswerOf<'/api/v1/shipping/place'>['place']>;
 type AreaNames = Pick<Place, 'province' | 'district' | 'ward'>;
 type Areas = Pick<
