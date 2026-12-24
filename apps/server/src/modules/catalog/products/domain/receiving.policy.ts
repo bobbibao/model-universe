@@ -5,6 +5,7 @@ export interface IReceivableProduct {
   readonly id: number;
   readonly sku: string;
   readonly partnerId: number | null;
+  readonly modelFamilyId: number | null;
   readonly itemType: ItemType;
   /** Its picture shows the goods themselves; otherwise it is a picture of the model from elsewhere. */
   readonly hasUploadedPhoto: boolean;
@@ -12,6 +13,8 @@ export interface IReceivableProduct {
   readonly combinationKey: string | null;
   readonly catalogReviewRequired: boolean;
   readonly inventoryStatus: string;
+  /** The cost of its latest receipt. */
+  readonly importPriceVnd: number;
 }
 
 /** Whether the shop may take in goods as this product. */
@@ -38,4 +41,18 @@ export const assertUnitReceivable = (product: IReceivableProduct): void => {
     });
   if (!product.hasUploadedPhoto)
     throw new ConflictError(`${product.sku} needs a real photo of the unit first.`, { reason: 'REAL_PHOTO_REQUIRED' });
+};
+
+/** Whether units of one product may turn out to be the other: the same model of the shop in another condition. */
+export const assertTransferable = (from: IReceivableProduct, to: IReceivableProduct): void => {
+  const isSorted = [from, to].every(
+    ({ partnerId, combinationKey, catalogReviewRequired }) =>
+      partnerId === null && combinationKey !== null && !catalogReviewRequired,
+  );
+  if (!isSorted || from.modelFamilyId === null || from.modelFamilyId !== to.modelFamilyId)
+    throw new ConflictError('Choose two checked combinations of one model of the shop.', {
+      reason: 'NOT_THE_SAME_MODEL',
+    });
+  if ([from, to].some(({ inventoryStatus }) => inventoryStatus !== 'available'))
+    throw new ConflictError('One of the products is held back.', { reason: 'PRODUCT_NOT_RECEIVABLE' });
 };

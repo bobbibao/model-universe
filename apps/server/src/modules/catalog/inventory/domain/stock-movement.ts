@@ -20,6 +20,7 @@ export interface IStockCause {
     | 'return_item'
     | 'stock_adjustment'
     | 'stock_import'
+    | 'stock_transfer'
     | 'support_case';
   readonly id: number;
 }

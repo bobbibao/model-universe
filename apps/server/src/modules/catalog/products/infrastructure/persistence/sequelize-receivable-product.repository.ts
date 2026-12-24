@@ -26,11 +26,13 @@ export class SequelizeReceivableProductRepository implements IReceivableProductR
       id: row.id as number,
       sku: row.sku,
       partnerId: row.partnerId,
+      modelFamilyId: row.modelFamilyId,
       itemType: row.itemTypeKey,
       hasUploadedPhoto: this.media.isUploadedPicture(row.imageUrl),
       combinationKey: row.combinationKey,
       catalogReviewRequired: row.catalogReviewRequired,
       inventoryStatus: row.inventoryStatus,
+      importPriceVnd: row.importPriceVnd,
     }));
   }
 
