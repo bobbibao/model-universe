@@ -1101,6 +1101,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a product without stock; what staff add waits for an admin */
+        post: operations["AdminProductController_add_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give up to 50 products the same conditions, or feature them: all or none */
+        post: operations["AdminProductController_editInBulk_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/pictures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload up to 10 pictures for products; answers with their addresses */
+        post: operations["AdminProductController_uploadPictures_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/{productId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One product with everything staff see, and the others of its model */
+        get: operations["AdminProductController_get_v1"];
+        put?: never;
+        post?: never;
+        /** Take a product off sale; it is archived, never deleted */
+        delete: operations["AdminProductController_archive_v1"];
+        options?: never;
+        head?: never;
+        /** Change a product; staff change only what is not on sale yet */
+        patch: operations["AdminProductController_edit_v1"];
+        trace?: never;
+    };
+    "/api/v1/admin/products/{productId}/conditions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add the model of this product in another condition, hidden until it is published */
+        post: operations["AdminProductController_addCondition_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/{productId}/ownership": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record the proof that the shop owns the goods, so that customers can hold them */
+        post: operations["AdminProductController_verifyOwnership_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/products/{productId}/stock-adjustments": {
         parameters: {
             query?: never;
@@ -8035,6 +8139,927 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminProductController_add_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default unassembled
+                     * @enum {string}
+                     */
+                    assemblyState?: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                    boxCondition?: string | null;
+                    brandName: string;
+                    /** @default null */
+                    categoryId?: number | null;
+                    /** @default [] */
+                    conditionNodeIds?: number[];
+                    conditionNote?: string | null;
+                    /** @default null */
+                    conditionPercent?: number | null;
+                    /** @default [] */
+                    defects?: string[];
+                    description?: string | null;
+                    descriptionEn?: string | null;
+                    descriptionVi?: string | null;
+                    dimensions?: string | null;
+                    imageUrl: string;
+                    /** @default [] */
+                    images?: string[];
+                    /** @default 0 */
+                    importPriceVnd?: number;
+                    /** @default [] */
+                    includedAccessories?: string[];
+                    /**
+                     * @default available
+                     * @enum {string}
+                     */
+                    inventoryStatus?: "available" | "quarantine" | "donation_pending" | "recycle";
+                    /** @default true */
+                    isArchived?: boolean;
+                    /** @default false */
+                    isFeatured?: boolean;
+                    /** @default true */
+                    isServiceReference?: boolean;
+                    /**
+                     * @default new
+                     * @enum {string}
+                     */
+                    itemType?: "new" | "preowned";
+                    /** @default [] */
+                    missingAccessories?: string[];
+                    modelCode?: string | null;
+                    modelFamilyId?: number;
+                    name: string;
+                    /** @default null */
+                    packaging?: {
+                        /** @default true */
+                        fragile?: boolean;
+                        heightCm: number;
+                        lengthCm: number;
+                        /**
+                         * @default flat
+                         * @enum {string}
+                         */
+                        orientation?: "any" | "flat";
+                        weightGram: number;
+                        widthCm: number;
+                    } | null;
+                    /** Format: date-time */
+                    receivedAt?: string;
+                    scale?: string | null;
+                    sellingPriceVnd: number;
+                    sku: string;
+                    /** @default null */
+                    supplierId?: number | null;
+                    weight?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                        boxCondition: string | null;
+                        brandName: string;
+                        buybackPriceVnd: number | null;
+                        categoryId: number | null;
+                        combinationKey: string | null;
+                        conditionLabels: string[];
+                        conditionNodeIds: number[];
+                        conditionNote: string | null;
+                        conditionPercent: number | null;
+                        defects: string[];
+                        description: string | null;
+                        descriptionEn: string | null;
+                        descriptionVi: string | null;
+                        dimensions: string | null;
+                        id: number;
+                        imageUrl: string;
+                        images: string[];
+                        importPriceVnd: number;
+                        includedAccessories: string[];
+                        /** @enum {string} */
+                        inventoryStatus: "available" | "quarantine" | "donation_pending" | "recycle";
+                        isArchived: boolean;
+                        isFeatured: boolean;
+                        isIdentityLocked: boolean;
+                        isServiceReference: boolean;
+                        /** @enum {string} */
+                        itemType: "new" | "preowned";
+                        listPriceVnd: number;
+                        listingStatus: string;
+                        missingAccessories: string[];
+                        modelCode: string | null;
+                        modelFamilyId: number | null;
+                        name: string;
+                        needsReview: boolean;
+                        ownershipReference: string | null;
+                        /** Format: date-time */
+                        ownershipVerifiedAt: string | null;
+                        packaging: {
+                            fragile: boolean;
+                            heightCm: number;
+                            lengthCm: number;
+                            /** @enum {string} */
+                            orientation: "any" | "flat";
+                            weightGram: number;
+                            widthCm: number;
+                        } | null;
+                        partnerId: number | null;
+                        products: {
+                            buybackPriceVnd: number | null;
+                            conditionLabels: string[];
+                            conditionNodeIds: number[];
+                            id: number;
+                            imageUrl: string;
+                            importPriceVnd: number;
+                            /** @enum {string} */
+                            inventoryStatus: "available" | "quarantine" | "donation_pending" | "recycle";
+                            isArchived: boolean;
+                            /** @enum {string} */
+                            itemType: "new" | "preowned";
+                            listPriceVnd: number;
+                            name: string;
+                            sellingPriceVnd: number | null;
+                            sku: string;
+                            stock: number;
+                        }[];
+                        /** Format: date-time */
+                        receivedAt: string;
+                        requiresIntake: boolean;
+                        salesChannel: string;
+                        scale: string | null;
+                        /** Format: date-time */
+                        sellingPriceApprovedAt: string | null;
+                        sellingPriceApprovedByUserId: number | null;
+                        sellingPriceVnd: number | null;
+                        sku: string;
+                        slug: string;
+                        sold: number;
+                        source: {
+                            catalogKey: string;
+                            imageSearchUrl: string | null;
+                            imageSourceUrl: string | null;
+                            imageStatus: string;
+                            manufacturerSku: string | null;
+                            notes: string | null;
+                            priceSource: string | null;
+                            productType: string | null;
+                            retailerSku: string | null;
+                            sourceUrl: string | null;
+                            variantName: string | null;
+                            verification: string | null;
+                        } | null;
+                        stock: number;
+                        supplierId: number | null;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        weight: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminProductController_editInBulk_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    changes: {
+                        conditionNodeIds?: number[];
+                        isFeatured?: boolean;
+                        /** @enum {string} */
+                        itemType?: "new" | "preowned";
+                    };
+                    items: {
+                        /** Format: date-time */
+                        expectedUpdatedAt: string;
+                        productId: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        selectedCount: number;
+                        updatedCount: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminProductController_uploadPictures_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminProductController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                        boxCondition: string | null;
+                        brandName: string;
+                        buybackPriceVnd: number | null;
+                        categoryId: number | null;
+                        combinationKey: string | null;
+                        conditionLabels: string[];
+                        conditionNodeIds: number[];
+                        conditionNote: string | null;
+                        conditionPercent: number | null;
+                        defects: string[];
+                        description: string | null;
+                        descriptionEn: string | null;
+                        descriptionVi: string | null;
+                        dimensions: string | null;
+                        id: number;
+                        imageUrl: string;
+                        images: string[];
+                        importPriceVnd: number;
+                        includedAccessories: string[];
+                        /** @enum {string} */
+                        inventoryStatus: "available" | "quarantine" | "donation_pending" | "recycle";
+                        isArchived: boolean;
+                        isFeatured: boolean;
+                        isIdentityLocked: boolean;
+                        isServiceReference: boolean;
+                        /** @enum {string} */
+                        itemType: "new" | "preowned";
+                        listPriceVnd: number;
+                        listingStatus: string;
+                        missingAccessories: string[];
+                        modelCode: string | null;
+                        modelFamilyId: number | null;
+                        name: string;
+                        needsReview: boolean;
+                        ownershipReference: string | null;
+                        /** Format: date-time */
+                        ownershipVerifiedAt: string | null;
+                        packaging: {
+                            fragile: boolean;
+                            heightCm: number;
+                            lengthCm: number;
+                            /** @enum {string} */
+                            orientation: "any" | "flat";
+                            weightGram: number;
+                            widthCm: number;
+                        } | null;
+                        partnerId: number | null;
+                        products: {
+                            buybackPriceVnd: number | null;
+                            conditionLabels: string[];
+                            conditionNodeIds: number[];
+                            id: number;
+                            imageUrl: string;
+                            importPriceVnd: number;
+                            /** @enum {string} */
+                            inventoryStatus: "available" | "quarantine" | "donation_pending" | "recycle";
+                            isArchived: boolean;
+                            /** @enum {string} */
+                            itemType: "new" | "preowned";
+                            listPriceVnd: number;
+                            name: string;
+                            sellingPriceVnd: number | null;
+                            sku: string;
+                            stock: number;
+                        }[];
+                        /** Format: date-time */
+                        receivedAt: string;
+                        requiresIntake: boolean;
+                        salesChannel: string;
+                        scale: string | null;
+                        /** Format: date-time */
+                        sellingPriceApprovedAt: string | null;
+                        sellingPriceApprovedByUserId: number | null;
+                        sellingPriceVnd: number | null;
+                        sku: string;
+                        slug: string;
+                        sold: number;
+                        source: {
+                            catalogKey: string;
+                            imageSearchUrl: string | null;
+                            imageSourceUrl: string | null;
+                            imageStatus: string;
+                            manufacturerSku: string | null;
+                            notes: string | null;
+                            priceSource: string | null;
+                            productType: string | null;
+                            retailerSku: string | null;
+                            sourceUrl: string | null;
+                            variantName: string | null;
+                            verification: string | null;
+                        } | null;
+                        stock: number;
+                        supplierId: number | null;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        weight: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminProductController_archive_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminProductController_edit_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    assemblyState?: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                    boxCondition?: string | null;
+                    brandName?: string;
+                    categoryId?: number | null;
+                    conditionNodeIds?: number[];
+                    conditionNote?: string | null;
+                    conditionPercent?: number | null;
+                    defects?: string[];
+                    description?: string | null;
+                    descriptionEn?: string | null;
+                    descriptionVi?: string | null;
+                    dimensions?: string | null;
+                    expectedListPriceVnd?: number;
+                    imageUrl?: string;
+                    images?: string[];
+                    includedAccessories?: string[];
+                    /** @enum {string} */
+                    inventoryStatus?: "available" | "quarantine" | "donation_pending" | "recycle";
+                    isArchived?: boolean;
+                    isFeatured?: boolean;
+                    isServiceReference?: boolean;
+                    /** @enum {string} */
+                    itemType?: "new" | "preowned";
+                    missingAccessories?: string[];
+                    modelCode?: string | null;
+                    name?: string;
+                    packaging?: {
+                        /** @default true */
+                        fragile?: boolean;
+                        heightCm: number;
+                        lengthCm: number;
+                        /**
+                         * @default flat
+                         * @enum {string}
+                         */
+                        orientation?: "any" | "flat";
+                        weightGram: number;
+                        widthCm: number;
+                    } | null;
+                    /** Format: date-time */
+                    receivedAt?: string;
+                    scale?: string | null;
+                    sellingPriceVnd?: number;
+                    sku?: string;
+                    supplierId?: number | null;
+                    weight?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                        boxCondition: string | null;
+                        brandName: string;
+                        buybackPriceVnd: number | null;
+                        categoryId: number | null;
+                        combinationKey: string | null;
+                        conditionLabels: string[];
+                        conditionNodeIds: number[];
+                        conditionNote: string | null;
+                        conditionPercent: number | null;
+                        defects: string[];
+                        description: string | null;
+                        descriptionEn: string | null;
+                        descriptionVi: string | null;
+                        dimensions: string | null;
+                        id: number;
+                        imageUrl: string;
+                        images: string[];
+                        importPriceVnd: number;
+                        includedAccessories: string[];
+                        /** @enum {string} */
+                        inventoryStatus: "available" | "quarantine" | "donation_pending" | "recycle";
+                        isArchived: boolean;
+                        isFeatured: boolean;
+                        isIdentityLocked: boolean;
+                        isServiceReference: boolean;
+                        /** @enum {string} */
+                        itemType: "new" | "preowned";
+                        listPriceVnd: number;
+                        listingStatus: string;
+                        missingAccessories: string[];
+                        modelCode: string | null;
+                        modelFamilyId: number | null;
+                        name: string;
+                        needsReview: boolean;
+                        ownershipReference: string | null;
+                        /** Format: date-time */
+                        ownershipVerifiedAt: string | null;
+                        packaging: {
+                            fragile: boolean;
+                            heightCm: number;
+                            lengthCm: number;
+                            /** @enum {string} */
+                            orientation: "any" | "flat";
+                            weightGram: number;
+                            widthCm: number;
+                        } | null;
+                        partnerId: number | null;
+                        products: {
+                            buybackPriceVnd: number | null;
+                            conditionLabels: string[];
+                            conditionNodeIds: number[];
+                            id: number;
+                            imageUrl: string;
+                            importPriceVnd: number;
+                            /** @enum {string} */
+                            inventoryStatus: "available" | "quarantine" | "donation_pending" | "recycle";
+                            isArchived: boolean;
+                            /** @enum {string} */
+                            itemType: "new" | "preowned";
+                            listPriceVnd: number;
+                            name: string;
+                            sellingPriceVnd: number | null;
+                            sku: string;
+                            stock: number;
+                        }[];
+                        /** Format: date-time */
+                        receivedAt: string;
+                        requiresIntake: boolean;
+                        salesChannel: string;
+                        scale: string | null;
+                        /** Format: date-time */
+                        sellingPriceApprovedAt: string | null;
+                        sellingPriceApprovedByUserId: number | null;
+                        sellingPriceVnd: number | null;
+                        sku: string;
+                        slug: string;
+                        sold: number;
+                        source: {
+                            catalogKey: string;
+                            imageSearchUrl: string | null;
+                            imageSourceUrl: string | null;
+                            imageStatus: string;
+                            manufacturerSku: string | null;
+                            notes: string | null;
+                            priceSource: string | null;
+                            productType: string | null;
+                            retailerSku: string | null;
+                            sourceUrl: string | null;
+                            variantName: string | null;
+                            verification: string | null;
+                        } | null;
+                        stock: number;
+                        supplierId: number | null;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        weight: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminProductController_addCondition_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default unassembled
+                     * @enum {string}
+                     */
+                    assemblyState?: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                    boxCondition?: string | null;
+                    /** @default [] */
+                    conditionNodeIds?: number[];
+                    conditionNote?: string | null;
+                    /** @default null */
+                    conditionPercent?: number | null;
+                    /** @default [] */
+                    defects?: string[];
+                    imageUrl?: string;
+                    /** @default [] */
+                    images?: string[];
+                    /** @default 0 */
+                    importPriceVnd?: number;
+                    /** @default [] */
+                    includedAccessories?: string[];
+                    /**
+                     * @default available
+                     * @enum {string}
+                     */
+                    inventoryStatus?: "available" | "quarantine" | "donation_pending" | "recycle";
+                    /** @default true */
+                    isServiceReference?: boolean;
+                    /** @enum {string} */
+                    itemType: "new" | "preowned";
+                    /** @default [] */
+                    missingAccessories?: string[];
+                    /** Format: date-time */
+                    receivedAt?: string;
+                    sellingPriceVnd: number;
+                    sku?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                        boxCondition: string | null;
+                        brandName: string;
+                        buybackPriceVnd: number | null;
+                        categoryId: number | null;
+                        combinationKey: string | null;
+                        conditionLabels: string[];
+                        conditionNodeIds: number[];
+                        conditionNote: string | null;
+                        conditionPercent: number | null;
+                        defects: string[];
+                        description: string | null;
+                        descriptionEn: string | null;
+                        descriptionVi: string | null;
+                        dimensions: string | null;
+                        id: number;
+                        imageUrl: string;
+                        images: string[];
+                        importPriceVnd: number;
+                        includedAccessories: string[];
+                        /** @enum {string} */
+                        inventoryStatus: "available" | "quarantine" | "donation_pending" | "recycle";
+                        isArchived: boolean;
+                        isFeatured: boolean;
+                        isIdentityLocked: boolean;
+                        isServiceReference: boolean;
+                        /** @enum {string} */
+                        itemType: "new" | "preowned";
+                        listPriceVnd: number;
+                        listingStatus: string;
+                        missingAccessories: string[];
+                        modelCode: string | null;
+                        modelFamilyId: number | null;
+                        name: string;
+                        needsReview: boolean;
+                        ownershipReference: string | null;
+                        /** Format: date-time */
+                        ownershipVerifiedAt: string | null;
+                        packaging: {
+                            fragile: boolean;
+                            heightCm: number;
+                            lengthCm: number;
+                            /** @enum {string} */
+                            orientation: "any" | "flat";
+                            weightGram: number;
+                            widthCm: number;
+                        } | null;
+                        partnerId: number | null;
+                        products: {
+                            buybackPriceVnd: number | null;
+                            conditionLabels: string[];
+                            conditionNodeIds: number[];
+                            id: number;
+                            imageUrl: string;
+                            importPriceVnd: number;
+                            /** @enum {string} */
+                            inventoryStatus: "available" | "quarantine" | "donation_pending" | "recycle";
+                            isArchived: boolean;
+                            /** @enum {string} */
+                            itemType: "new" | "preowned";
+                            listPriceVnd: number;
+                            name: string;
+                            sellingPriceVnd: number | null;
+                            sku: string;
+                            stock: number;
+                        }[];
+                        /** Format: date-time */
+                        receivedAt: string;
+                        requiresIntake: boolean;
+                        salesChannel: string;
+                        scale: string | null;
+                        /** Format: date-time */
+                        sellingPriceApprovedAt: string | null;
+                        sellingPriceApprovedByUserId: number | null;
+                        sellingPriceVnd: number | null;
+                        sku: string;
+                        slug: string;
+                        sold: number;
+                        source: {
+                            catalogKey: string;
+                            imageSearchUrl: string | null;
+                            imageSourceUrl: string | null;
+                            imageStatus: string;
+                            manufacturerSku: string | null;
+                            notes: string | null;
+                            priceSource: string | null;
+                            productType: string | null;
+                            retailerSku: string | null;
+                            sourceUrl: string | null;
+                            variantName: string | null;
+                            verification: string | null;
+                        } | null;
+                        stock: number;
+                        supplierId: number | null;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        weight: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminProductController_verifyOwnership_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {boolean} */
+                    ownershipVerified: true;
+                    reference: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        assemblyState: "unassembled" | "partially_assembled" | "assembled" | "painted";
+                        boxCondition: string | null;
+                        brandName: string;
+                        buybackPriceVnd: number | null;
+                        categoryId: number | null;
+                        combinationKey: string | null;
+                        conditionLabels: string[];
+                        conditionNodeIds: number[];
+                        conditionNote: string | null;
+                        conditionPercent: number | null;
+                        defects: string[];
+                        description: string | null;
+                        descriptionEn: string | null;
+                        descriptionVi: string | null;
+                        dimensions: string | null;
+                        id: number;
+                        imageUrl: string;
+                        images: string[];
+                        importPriceVnd: number;
+                        includedAccessories: string[];
+                        /** @enum {string} */
+                        inventoryStatus: "available" | "quarantine" | "donation_pending" | "recycle";
+                        isArchived: boolean;
+                        isFeatured: boolean;
+                        isIdentityLocked: boolean;
+                        isServiceReference: boolean;
+                        /** @enum {string} */
+                        itemType: "new" | "preowned";
+                        listPriceVnd: number;
+                        listingStatus: string;
+                        missingAccessories: string[];
+                        modelCode: string | null;
+                        modelFamilyId: number | null;
+                        name: string;
+                        needsReview: boolean;
+                        ownershipReference: string | null;
+                        /** Format: date-time */
+                        ownershipVerifiedAt: string | null;
+                        packaging: {
+                            fragile: boolean;
+                            heightCm: number;
+                            lengthCm: number;
+                            /** @enum {string} */
+                            orientation: "any" | "flat";
+                            weightGram: number;
+                            widthCm: number;
+                        } | null;
+                        partnerId: number | null;
+                        products: {
+                            buybackPriceVnd: number | null;
+                            conditionLabels: string[];
+                            conditionNodeIds: number[];
+                            id: number;
+                            imageUrl: string;
+                            importPriceVnd: number;
+                            /** @enum {string} */
+                            inventoryStatus: "available" | "quarantine" | "donation_pending" | "recycle";
+                            isArchived: boolean;
+                            /** @enum {string} */
+                            itemType: "new" | "preowned";
+                            listPriceVnd: number;
+                            name: string;
+                            sellingPriceVnd: number | null;
+                            sku: string;
+                            stock: number;
+                        }[];
+                        /** Format: date-time */
+                        receivedAt: string;
+                        requiresIntake: boolean;
+                        salesChannel: string;
+                        scale: string | null;
+                        /** Format: date-time */
+                        sellingPriceApprovedAt: string | null;
+                        sellingPriceApprovedByUserId: number | null;
+                        sellingPriceVnd: number | null;
+                        sku: string;
+                        slug: string;
+                        sold: number;
+                        source: {
+                            catalogKey: string;
+                            imageSearchUrl: string | null;
+                            imageSourceUrl: string | null;
+                            imageStatus: string;
+                            manufacturerSku: string | null;
+                            notes: string | null;
+                            priceSource: string | null;
+                            productType: string | null;
+                            retailerSku: string | null;
+                            sourceUrl: string | null;
+                            variantName: string | null;
+                            verification: string | null;
+                        } | null;
+                        stock: number;
+                        supplierId: number | null;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        weight: string | null;
+                    };
+                };
             };
             /** @description Any error. */
             default: {

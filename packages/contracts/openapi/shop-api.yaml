@@ -15581,6 +15581,2803 @@ paths:
       summary: Approve the selling price S, so the shop offers to buy the model back
       tags:
         - pricing
+  /api/v1/admin/products:
+    post:
+      operationId: AdminProductController_add_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                assemblyState:
+                  default: unassembled
+                  enum:
+                    - unassembled
+                    - partially_assembled
+                    - assembled
+                    - painted
+                  type: string
+                boxCondition:
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                brandName:
+                  maxLength: 255
+                  minLength: 1
+                  type: string
+                categoryId:
+                  default: null
+                  maximum: 2147483647
+                  minimum: 1
+                  nullable: true
+                  type: integer
+                conditionNodeIds:
+                  default: []
+                  items:
+                    maximum: 2147483647
+                    minimum: 1
+                    type: integer
+                  maxItems: 100
+                  type: array
+                conditionNote:
+                  maxLength: 20000
+                  nullable: true
+                  type: string
+                conditionPercent:
+                  default: null
+                  maximum: 100
+                  minimum: 1
+                  nullable: true
+                  type: integer
+                defects:
+                  default: []
+                  items:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                  maxItems: 30
+                  type: array
+                description:
+                  maxLength: 20000
+                  nullable: true
+                  type: string
+                descriptionEn:
+                  maxLength: 20000
+                  nullable: true
+                  type: string
+                descriptionVi:
+                  maxLength: 20000
+                  nullable: true
+                  type: string
+                dimensions:
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                imageUrl:
+                  maxLength: 255
+                  minLength: 1
+                  type: string
+                images:
+                  default: []
+                  items:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                  maxItems: 10
+                  type: array
+                importPriceVnd:
+                  default: 0
+                  maximum: 2147483647
+                  minimum: 0
+                  type: integer
+                includedAccessories:
+                  default: []
+                  items:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                  maxItems: 30
+                  type: array
+                inventoryStatus:
+                  default: available
+                  enum:
+                    - available
+                    - quarantine
+                    - donation_pending
+                    - recycle
+                  type: string
+                isArchived:
+                  default: true
+                  type: boolean
+                isFeatured:
+                  default: false
+                  type: boolean
+                isServiceReference:
+                  default: true
+                  type: boolean
+                itemType:
+                  default: new
+                  enum:
+                    - new
+                    - preowned
+                  type: string
+                missingAccessories:
+                  default: []
+                  items:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                  maxItems: 30
+                  type: array
+                modelCode:
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                modelFamilyId:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                name:
+                  maxLength: 255
+                  minLength: 1
+                  type: string
+                packaging:
+                  additionalProperties: false
+                  default: null
+                  nullable: true
+                  properties:
+                    fragile:
+                      default: true
+                      type: boolean
+                    heightCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                    lengthCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                    orientation:
+                      default: flat
+                      enum:
+                        - any
+                        - flat
+                      type: string
+                    weightGram:
+                      maximum: 50000
+                      minimum: 1
+                      type: integer
+                    widthCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                  required:
+                    - lengthCm
+                    - widthCm
+                    - heightCm
+                    - weightGram
+                  type: object
+                receivedAt:
+                  format: date-time
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  type: string
+                scale:
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                sellingPriceVnd:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                sku:
+                  maxLength: 255
+                  minLength: 1
+                  type: string
+                supplierId:
+                  default: null
+                  maximum: 2147483647
+                  minimum: 1
+                  nullable: true
+                  type: integer
+                weight:
+                  maxLength: 255
+                  nullable: true
+                  type: string
+              required:
+                - name
+                - brandName
+                - sku
+                - imageUrl
+                - sellingPriceVnd
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  assemblyState:
+                    enum:
+                      - unassembled
+                      - partially_assembled
+                      - assembled
+                      - painted
+                    type: string
+                  boxCondition:
+                    nullable: true
+                    type: string
+                  brandName:
+                    type: string
+                  buybackPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  categoryId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  combinationKey:
+                    nullable: true
+                    type: string
+                  conditionLabels:
+                    items:
+                      type: string
+                    type: array
+                  conditionNodeIds:
+                    items:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    type: array
+                  conditionNote:
+                    nullable: true
+                    type: string
+                  conditionPercent:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  defects:
+                    items:
+                      type: string
+                    type: array
+                  description:
+                    nullable: true
+                    type: string
+                  descriptionEn:
+                    nullable: true
+                    type: string
+                  descriptionVi:
+                    nullable: true
+                    type: string
+                  dimensions:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  imageUrl:
+                    type: string
+                  images:
+                    items:
+                      type: string
+                    type: array
+                  importPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  includedAccessories:
+                    items:
+                      type: string
+                    type: array
+                  inventoryStatus:
+                    enum:
+                      - available
+                      - quarantine
+                      - donation_pending
+                      - recycle
+                    type: string
+                  isArchived:
+                    type: boolean
+                  isFeatured:
+                    type: boolean
+                  isIdentityLocked:
+                    type: boolean
+                  isServiceReference:
+                    type: boolean
+                  itemType:
+                    enum:
+                      - new
+                      - preowned
+                    type: string
+                  listPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  listingStatus:
+                    type: string
+                  missingAccessories:
+                    items:
+                      type: string
+                    type: array
+                  modelCode:
+                    nullable: true
+                    type: string
+                  modelFamilyId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  name:
+                    type: string
+                  needsReview:
+                    type: boolean
+                  ownershipReference:
+                    nullable: true
+                    type: string
+                  ownershipVerifiedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  packaging:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      fragile:
+                        type: boolean
+                      heightCm:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      lengthCm:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      orientation:
+                        enum:
+                          - any
+                          - flat
+                        type: string
+                      weightGram:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      widthCm:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - lengthCm
+                      - widthCm
+                      - heightCm
+                      - weightGram
+                      - fragile
+                      - orientation
+                    type: object
+                  partnerId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  products:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        buybackPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        conditionLabels:
+                          items:
+                            type: string
+                          type: array
+                        conditionNodeIds:
+                          items:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          type: array
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        importPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        inventoryStatus:
+                          enum:
+                            - available
+                            - quarantine
+                            - donation_pending
+                            - recycle
+                          type: string
+                        isArchived:
+                          type: boolean
+                        itemType:
+                          enum:
+                            - new
+                            - preowned
+                          type: string
+                        listPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        name:
+                          type: string
+                        sellingPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        sku:
+                          type: string
+                        stock:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - sku
+                        - name
+                        - itemType
+                        - conditionNodeIds
+                        - conditionLabels
+                        - sellingPriceVnd
+                        - listPriceVnd
+                        - buybackPriceVnd
+                        - importPriceVnd
+                        - stock
+                        - imageUrl
+                        - isArchived
+                        - inventoryStatus
+                      type: object
+                    type: array
+                  receivedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  requiresIntake:
+                    type: boolean
+                  salesChannel:
+                    type: string
+                  scale:
+                    nullable: true
+                    type: string
+                  sellingPriceApprovedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  sellingPriceApprovedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  sellingPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  sku:
+                    type: string
+                  slug:
+                    type: string
+                  sold:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  source:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      catalogKey:
+                        type: string
+                      imageSearchUrl:
+                        nullable: true
+                        type: string
+                      imageSourceUrl:
+                        nullable: true
+                        type: string
+                      imageStatus:
+                        type: string
+                      manufacturerSku:
+                        nullable: true
+                        type: string
+                      notes:
+                        nullable: true
+                        type: string
+                      priceSource:
+                        nullable: true
+                        type: string
+                      productType:
+                        nullable: true
+                        type: string
+                      retailerSku:
+                        nullable: true
+                        type: string
+                      sourceUrl:
+                        nullable: true
+                        type: string
+                      variantName:
+                        nullable: true
+                        type: string
+                      verification:
+                        nullable: true
+                        type: string
+                    required:
+                      - catalogKey
+                      - manufacturerSku
+                      - variantName
+                      - productType
+                      - imageStatus
+                      - imageSourceUrl
+                      - imageSearchUrl
+                      - retailerSku
+                      - verification
+                      - sourceUrl
+                      - priceSource
+                      - notes
+                    type: object
+                  stock:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  supplierId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  updatedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  weight:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - sku
+                  - name
+                  - itemType
+                  - conditionNodeIds
+                  - conditionLabels
+                  - sellingPriceVnd
+                  - listPriceVnd
+                  - buybackPriceVnd
+                  - importPriceVnd
+                  - stock
+                  - imageUrl
+                  - isArchived
+                  - inventoryStatus
+                  - partnerId
+                  - slug
+                  - brandName
+                  - modelCode
+                  - scale
+                  - description
+                  - descriptionEn
+                  - descriptionVi
+                  - categoryId
+                  - supplierId
+                  - weight
+                  - dimensions
+                  - packaging
+                  - assemblyState
+                  - boxCondition
+                  - conditionNote
+                  - conditionPercent
+                  - includedAccessories
+                  - missingAccessories
+                  - defects
+                  - images
+                  - receivedAt
+                  - isServiceReference
+                  - isFeatured
+                  - modelFamilyId
+                  - combinationKey
+                  - needsReview
+                  - sellingPriceApprovedAt
+                  - sellingPriceApprovedByUserId
+                  - sold
+                  - listingStatus
+                  - requiresIntake
+                  - salesChannel
+                  - ownershipVerifiedAt
+                  - ownershipReference
+                  - updatedAt
+                  - isIdentityLocked
+                  - source
+                  - products
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Add a product without stock; what staff add waits for an admin
+      tags:
+        - products
+  /api/v1/admin/products/bulk:
+    post:
+      operationId: AdminProductController_editInBulk_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                changes:
+                  additionalProperties: false
+                  properties:
+                    conditionNodeIds:
+                      items:
+                        maximum: 2147483647
+                        minimum: 1
+                        type: integer
+                      maxItems: 100
+                      type: array
+                    isFeatured:
+                      type: boolean
+                    itemType:
+                      enum:
+                        - new
+                        - preowned
+                      type: string
+                  type: object
+                items:
+                  items:
+                    additionalProperties: false
+                    properties:
+                      expectedUpdatedAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      productId:
+                        maximum: 2147483647
+                        minimum: 1
+                        type: integer
+                    required:
+                      - productId
+                      - expectedUpdatedAt
+                    type: object
+                  maxItems: 50
+                  minItems: 1
+                  type: array
+              required:
+                - items
+                - changes
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  selectedCount:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  updatedCount:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - selectedCount
+                  - updatedCount
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: "Give up to 50 products the same conditions, or feature them: all or none"
+      tags:
+        - products
+  /api/v1/admin/products/pictures:
+    post:
+      operationId: AdminProductController_uploadPictures_v1
+      parameters: []
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                items:
+                  type: string
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Upload up to 10 pictures for products; answers with their addresses
+      tags:
+        - products
+  /api/v1/admin/products/{productId}:
+    delete:
+      operationId: AdminProductController_archive_v1
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Take a product off sale; it is archived, never deleted
+      tags:
+        - products
+    get:
+      operationId: AdminProductController_get_v1
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  assemblyState:
+                    enum:
+                      - unassembled
+                      - partially_assembled
+                      - assembled
+                      - painted
+                    type: string
+                  boxCondition:
+                    nullable: true
+                    type: string
+                  brandName:
+                    type: string
+                  buybackPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  categoryId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  combinationKey:
+                    nullable: true
+                    type: string
+                  conditionLabels:
+                    items:
+                      type: string
+                    type: array
+                  conditionNodeIds:
+                    items:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    type: array
+                  conditionNote:
+                    nullable: true
+                    type: string
+                  conditionPercent:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  defects:
+                    items:
+                      type: string
+                    type: array
+                  description:
+                    nullable: true
+                    type: string
+                  descriptionEn:
+                    nullable: true
+                    type: string
+                  descriptionVi:
+                    nullable: true
+                    type: string
+                  dimensions:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  imageUrl:
+                    type: string
+                  images:
+                    items:
+                      type: string
+                    type: array
+                  importPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  includedAccessories:
+                    items:
+                      type: string
+                    type: array
+                  inventoryStatus:
+                    enum:
+                      - available
+                      - quarantine
+                      - donation_pending
+                      - recycle
+                    type: string
+                  isArchived:
+                    type: boolean
+                  isFeatured:
+                    type: boolean
+                  isIdentityLocked:
+                    type: boolean
+                  isServiceReference:
+                    type: boolean
+                  itemType:
+                    enum:
+                      - new
+                      - preowned
+                    type: string
+                  listPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  listingStatus:
+                    type: string
+                  missingAccessories:
+                    items:
+                      type: string
+                    type: array
+                  modelCode:
+                    nullable: true
+                    type: string
+                  modelFamilyId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  name:
+                    type: string
+                  needsReview:
+                    type: boolean
+                  ownershipReference:
+                    nullable: true
+                    type: string
+                  ownershipVerifiedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  packaging:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      fragile:
+                        type: boolean
+                      heightCm:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      lengthCm:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      orientation:
+                        enum:
+                          - any
+                          - flat
+                        type: string
+                      weightGram:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      widthCm:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - lengthCm
+                      - widthCm
+                      - heightCm
+                      - weightGram
+                      - fragile
+                      - orientation
+                    type: object
+                  partnerId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  products:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        buybackPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        conditionLabels:
+                          items:
+                            type: string
+                          type: array
+                        conditionNodeIds:
+                          items:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          type: array
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        importPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        inventoryStatus:
+                          enum:
+                            - available
+                            - quarantine
+                            - donation_pending
+                            - recycle
+                          type: string
+                        isArchived:
+                          type: boolean
+                        itemType:
+                          enum:
+                            - new
+                            - preowned
+                          type: string
+                        listPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        name:
+                          type: string
+                        sellingPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        sku:
+                          type: string
+                        stock:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - sku
+                        - name
+                        - itemType
+                        - conditionNodeIds
+                        - conditionLabels
+                        - sellingPriceVnd
+                        - listPriceVnd
+                        - buybackPriceVnd
+                        - importPriceVnd
+                        - stock
+                        - imageUrl
+                        - isArchived
+                        - inventoryStatus
+                      type: object
+                    type: array
+                  receivedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  requiresIntake:
+                    type: boolean
+                  salesChannel:
+                    type: string
+                  scale:
+                    nullable: true
+                    type: string
+                  sellingPriceApprovedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  sellingPriceApprovedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  sellingPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  sku:
+                    type: string
+                  slug:
+                    type: string
+                  sold:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  source:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      catalogKey:
+                        type: string
+                      imageSearchUrl:
+                        nullable: true
+                        type: string
+                      imageSourceUrl:
+                        nullable: true
+                        type: string
+                      imageStatus:
+                        type: string
+                      manufacturerSku:
+                        nullable: true
+                        type: string
+                      notes:
+                        nullable: true
+                        type: string
+                      priceSource:
+                        nullable: true
+                        type: string
+                      productType:
+                        nullable: true
+                        type: string
+                      retailerSku:
+                        nullable: true
+                        type: string
+                      sourceUrl:
+                        nullable: true
+                        type: string
+                      variantName:
+                        nullable: true
+                        type: string
+                      verification:
+                        nullable: true
+                        type: string
+                    required:
+                      - catalogKey
+                      - manufacturerSku
+                      - variantName
+                      - productType
+                      - imageStatus
+                      - imageSourceUrl
+                      - imageSearchUrl
+                      - retailerSku
+                      - verification
+                      - sourceUrl
+                      - priceSource
+                      - notes
+                    type: object
+                  stock:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  supplierId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  updatedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  weight:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - sku
+                  - name
+                  - itemType
+                  - conditionNodeIds
+                  - conditionLabels
+                  - sellingPriceVnd
+                  - listPriceVnd
+                  - buybackPriceVnd
+                  - importPriceVnd
+                  - stock
+                  - imageUrl
+                  - isArchived
+                  - inventoryStatus
+                  - partnerId
+                  - slug
+                  - brandName
+                  - modelCode
+                  - scale
+                  - description
+                  - descriptionEn
+                  - descriptionVi
+                  - categoryId
+                  - supplierId
+                  - weight
+                  - dimensions
+                  - packaging
+                  - assemblyState
+                  - boxCondition
+                  - conditionNote
+                  - conditionPercent
+                  - includedAccessories
+                  - missingAccessories
+                  - defects
+                  - images
+                  - receivedAt
+                  - isServiceReference
+                  - isFeatured
+                  - modelFamilyId
+                  - combinationKey
+                  - needsReview
+                  - sellingPriceApprovedAt
+                  - sellingPriceApprovedByUserId
+                  - sold
+                  - listingStatus
+                  - requiresIntake
+                  - salesChannel
+                  - ownershipVerifiedAt
+                  - ownershipReference
+                  - updatedAt
+                  - isIdentityLocked
+                  - source
+                  - products
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: One product with everything staff see, and the others of its model
+      tags:
+        - products
+    patch:
+      operationId: AdminProductController_edit_v1
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                assemblyState:
+                  enum:
+                    - unassembled
+                    - partially_assembled
+                    - assembled
+                    - painted
+                  type: string
+                boxCondition:
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                brandName:
+                  maxLength: 255
+                  minLength: 1
+                  type: string
+                categoryId:
+                  maximum: 2147483647
+                  minimum: 1
+                  nullable: true
+                  type: integer
+                conditionNodeIds:
+                  items:
+                    maximum: 2147483647
+                    minimum: 1
+                    type: integer
+                  maxItems: 100
+                  type: array
+                conditionNote:
+                  maxLength: 20000
+                  nullable: true
+                  type: string
+                conditionPercent:
+                  maximum: 100
+                  minimum: 1
+                  nullable: true
+                  type: integer
+                defects:
+                  items:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                  maxItems: 30
+                  type: array
+                description:
+                  maxLength: 20000
+                  nullable: true
+                  type: string
+                descriptionEn:
+                  maxLength: 20000
+                  nullable: true
+                  type: string
+                descriptionVi:
+                  maxLength: 20000
+                  nullable: true
+                  type: string
+                dimensions:
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                expectedListPriceVnd:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                imageUrl:
+                  maxLength: 255
+                  minLength: 1
+                  type: string
+                images:
+                  items:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                  maxItems: 10
+                  type: array
+                includedAccessories:
+                  items:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                  maxItems: 30
+                  type: array
+                inventoryStatus:
+                  enum:
+                    - available
+                    - quarantine
+                    - donation_pending
+                    - recycle
+                  type: string
+                isArchived:
+                  type: boolean
+                isFeatured:
+                  type: boolean
+                isServiceReference:
+                  type: boolean
+                itemType:
+                  enum:
+                    - new
+                    - preowned
+                  type: string
+                missingAccessories:
+                  items:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                  maxItems: 30
+                  type: array
+                modelCode:
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                name:
+                  maxLength: 255
+                  minLength: 1
+                  type: string
+                packaging:
+                  additionalProperties: false
+                  nullable: true
+                  properties:
+                    fragile:
+                      default: true
+                      type: boolean
+                    heightCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                    lengthCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                    orientation:
+                      default: flat
+                      enum:
+                        - any
+                        - flat
+                      type: string
+                    weightGram:
+                      maximum: 50000
+                      minimum: 1
+                      type: integer
+                    widthCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                  required:
+                    - lengthCm
+                    - widthCm
+                    - heightCm
+                    - weightGram
+                  type: object
+                receivedAt:
+                  format: date-time
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  type: string
+                scale:
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                sellingPriceVnd:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                sku:
+                  maxLength: 255
+                  minLength: 1
+                  type: string
+                supplierId:
+                  maximum: 2147483647
+                  minimum: 1
+                  nullable: true
+                  type: integer
+                weight:
+                  maxLength: 255
+                  nullable: true
+                  type: string
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  assemblyState:
+                    enum:
+                      - unassembled
+                      - partially_assembled
+                      - assembled
+                      - painted
+                    type: string
+                  boxCondition:
+                    nullable: true
+                    type: string
+                  brandName:
+                    type: string
+                  buybackPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  categoryId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  combinationKey:
+                    nullable: true
+                    type: string
+                  conditionLabels:
+                    items:
+                      type: string
+                    type: array
+                  conditionNodeIds:
+                    items:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    type: array
+                  conditionNote:
+                    nullable: true
+                    type: string
+                  conditionPercent:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  defects:
+                    items:
+                      type: string
+                    type: array
+                  description:
+                    nullable: true
+                    type: string
+                  descriptionEn:
+                    nullable: true
+                    type: string
+                  descriptionVi:
+                    nullable: true
+                    type: string
+                  dimensions:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  imageUrl:
+                    type: string
+                  images:
+                    items:
+                      type: string
+                    type: array
+                  importPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  includedAccessories:
+                    items:
+                      type: string
+                    type: array
+                  inventoryStatus:
+                    enum:
+                      - available
+                      - quarantine
+                      - donation_pending
+                      - recycle
+                    type: string
+                  isArchived:
+                    type: boolean
+                  isFeatured:
+                    type: boolean
+                  isIdentityLocked:
+                    type: boolean
+                  isServiceReference:
+                    type: boolean
+                  itemType:
+                    enum:
+                      - new
+                      - preowned
+                    type: string
+                  listPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  listingStatus:
+                    type: string
+                  missingAccessories:
+                    items:
+                      type: string
+                    type: array
+                  modelCode:
+                    nullable: true
+                    type: string
+                  modelFamilyId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  name:
+                    type: string
+                  needsReview:
+                    type: boolean
+                  ownershipReference:
+                    nullable: true
+                    type: string
+                  ownershipVerifiedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  packaging:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      fragile:
+                        type: boolean
+                      heightCm:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      lengthCm:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      orientation:
+                        enum:
+                          - any
+                          - flat
+                        type: string
+                      weightGram:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      widthCm:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - lengthCm
+                      - widthCm
+                      - heightCm
+                      - weightGram
+                      - fragile
+                      - orientation
+                    type: object
+                  partnerId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  products:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        buybackPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        conditionLabels:
+                          items:
+                            type: string
+                          type: array
+                        conditionNodeIds:
+                          items:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          type: array
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        importPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        inventoryStatus:
+                          enum:
+                            - available
+                            - quarantine
+                            - donation_pending
+                            - recycle
+                          type: string
+                        isArchived:
+                          type: boolean
+                        itemType:
+                          enum:
+                            - new
+                            - preowned
+                          type: string
+                        listPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        name:
+                          type: string
+                        sellingPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        sku:
+                          type: string
+                        stock:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - sku
+                        - name
+                        - itemType
+                        - conditionNodeIds
+                        - conditionLabels
+                        - sellingPriceVnd
+                        - listPriceVnd
+                        - buybackPriceVnd
+                        - importPriceVnd
+                        - stock
+                        - imageUrl
+                        - isArchived
+                        - inventoryStatus
+                      type: object
+                    type: array
+                  receivedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  requiresIntake:
+                    type: boolean
+                  salesChannel:
+                    type: string
+                  scale:
+                    nullable: true
+                    type: string
+                  sellingPriceApprovedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  sellingPriceApprovedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  sellingPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  sku:
+                    type: string
+                  slug:
+                    type: string
+                  sold:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  source:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      catalogKey:
+                        type: string
+                      imageSearchUrl:
+                        nullable: true
+                        type: string
+                      imageSourceUrl:
+                        nullable: true
+                        type: string
+                      imageStatus:
+                        type: string
+                      manufacturerSku:
+                        nullable: true
+                        type: string
+                      notes:
+                        nullable: true
+                        type: string
+                      priceSource:
+                        nullable: true
+                        type: string
+                      productType:
+                        nullable: true
+                        type: string
+                      retailerSku:
+                        nullable: true
+                        type: string
+                      sourceUrl:
+                        nullable: true
+                        type: string
+                      variantName:
+                        nullable: true
+                        type: string
+                      verification:
+                        nullable: true
+                        type: string
+                    required:
+                      - catalogKey
+                      - manufacturerSku
+                      - variantName
+                      - productType
+                      - imageStatus
+                      - imageSourceUrl
+                      - imageSearchUrl
+                      - retailerSku
+                      - verification
+                      - sourceUrl
+                      - priceSource
+                      - notes
+                    type: object
+                  stock:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  supplierId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  updatedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  weight:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - sku
+                  - name
+                  - itemType
+                  - conditionNodeIds
+                  - conditionLabels
+                  - sellingPriceVnd
+                  - listPriceVnd
+                  - buybackPriceVnd
+                  - importPriceVnd
+                  - stock
+                  - imageUrl
+                  - isArchived
+                  - inventoryStatus
+                  - partnerId
+                  - slug
+                  - brandName
+                  - modelCode
+                  - scale
+                  - description
+                  - descriptionEn
+                  - descriptionVi
+                  - categoryId
+                  - supplierId
+                  - weight
+                  - dimensions
+                  - packaging
+                  - assemblyState
+                  - boxCondition
+                  - conditionNote
+                  - conditionPercent
+                  - includedAccessories
+                  - missingAccessories
+                  - defects
+                  - images
+                  - receivedAt
+                  - isServiceReference
+                  - isFeatured
+                  - modelFamilyId
+                  - combinationKey
+                  - needsReview
+                  - sellingPriceApprovedAt
+                  - sellingPriceApprovedByUserId
+                  - sold
+                  - listingStatus
+                  - requiresIntake
+                  - salesChannel
+                  - ownershipVerifiedAt
+                  - ownershipReference
+                  - updatedAt
+                  - isIdentityLocked
+                  - source
+                  - products
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Change a product; staff change only what is not on sale yet
+      tags:
+        - products
+  /api/v1/admin/products/{productId}/conditions:
+    post:
+      operationId: AdminProductController_addCondition_v1
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                assemblyState:
+                  default: unassembled
+                  enum:
+                    - unassembled
+                    - partially_assembled
+                    - assembled
+                    - painted
+                  type: string
+                boxCondition:
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                conditionNodeIds:
+                  default: []
+                  items:
+                    maximum: 2147483647
+                    minimum: 1
+                    type: integer
+                  maxItems: 100
+                  type: array
+                conditionNote:
+                  maxLength: 20000
+                  nullable: true
+                  type: string
+                conditionPercent:
+                  default: null
+                  maximum: 100
+                  minimum: 1
+                  nullable: true
+                  type: integer
+                defects:
+                  default: []
+                  items:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                  maxItems: 30
+                  type: array
+                imageUrl:
+                  maxLength: 255
+                  minLength: 1
+                  type: string
+                images:
+                  default: []
+                  items:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                  maxItems: 10
+                  type: array
+                importPriceVnd:
+                  default: 0
+                  maximum: 2147483647
+                  minimum: 0
+                  type: integer
+                includedAccessories:
+                  default: []
+                  items:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                  maxItems: 30
+                  type: array
+                inventoryStatus:
+                  default: available
+                  enum:
+                    - available
+                    - quarantine
+                    - donation_pending
+                    - recycle
+                  type: string
+                isServiceReference:
+                  default: true
+                  type: boolean
+                itemType:
+                  enum:
+                    - new
+                    - preowned
+                  type: string
+                missingAccessories:
+                  default: []
+                  items:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                  maxItems: 30
+                  type: array
+                receivedAt:
+                  format: date-time
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  type: string
+                sellingPriceVnd:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                sku:
+                  maxLength: 255
+                  minLength: 1
+                  type: string
+              required:
+                - itemType
+                - sellingPriceVnd
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  assemblyState:
+                    enum:
+                      - unassembled
+                      - partially_assembled
+                      - assembled
+                      - painted
+                    type: string
+                  boxCondition:
+                    nullable: true
+                    type: string
+                  brandName:
+                    type: string
+                  buybackPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  categoryId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  combinationKey:
+                    nullable: true
+                    type: string
+                  conditionLabels:
+                    items:
+                      type: string
+                    type: array
+                  conditionNodeIds:
+                    items:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    type: array
+                  conditionNote:
+                    nullable: true
+                    type: string
+                  conditionPercent:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  defects:
+                    items:
+                      type: string
+                    type: array
+                  description:
+                    nullable: true
+                    type: string
+                  descriptionEn:
+                    nullable: true
+                    type: string
+                  descriptionVi:
+                    nullable: true
+                    type: string
+                  dimensions:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  imageUrl:
+                    type: string
+                  images:
+                    items:
+                      type: string
+                    type: array
+                  importPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  includedAccessories:
+                    items:
+                      type: string
+                    type: array
+                  inventoryStatus:
+                    enum:
+                      - available
+                      - quarantine
+                      - donation_pending
+                      - recycle
+                    type: string
+                  isArchived:
+                    type: boolean
+                  isFeatured:
+                    type: boolean
+                  isIdentityLocked:
+                    type: boolean
+                  isServiceReference:
+                    type: boolean
+                  itemType:
+                    enum:
+                      - new
+                      - preowned
+                    type: string
+                  listPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  listingStatus:
+                    type: string
+                  missingAccessories:
+                    items:
+                      type: string
+                    type: array
+                  modelCode:
+                    nullable: true
+                    type: string
+                  modelFamilyId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  name:
+                    type: string
+                  needsReview:
+                    type: boolean
+                  ownershipReference:
+                    nullable: true
+                    type: string
+                  ownershipVerifiedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  packaging:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      fragile:
+                        type: boolean
+                      heightCm:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      lengthCm:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      orientation:
+                        enum:
+                          - any
+                          - flat
+                        type: string
+                      weightGram:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      widthCm:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - lengthCm
+                      - widthCm
+                      - heightCm
+                      - weightGram
+                      - fragile
+                      - orientation
+                    type: object
+                  partnerId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  products:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        buybackPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        conditionLabels:
+                          items:
+                            type: string
+                          type: array
+                        conditionNodeIds:
+                          items:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          type: array
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        importPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        inventoryStatus:
+                          enum:
+                            - available
+                            - quarantine
+                            - donation_pending
+                            - recycle
+                          type: string
+                        isArchived:
+                          type: boolean
+                        itemType:
+                          enum:
+                            - new
+                            - preowned
+                          type: string
+                        listPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        name:
+                          type: string
+                        sellingPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        sku:
+                          type: string
+                        stock:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - sku
+                        - name
+                        - itemType
+                        - conditionNodeIds
+                        - conditionLabels
+                        - sellingPriceVnd
+                        - listPriceVnd
+                        - buybackPriceVnd
+                        - importPriceVnd
+                        - stock
+                        - imageUrl
+                        - isArchived
+                        - inventoryStatus
+                      type: object
+                    type: array
+                  receivedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  requiresIntake:
+                    type: boolean
+                  salesChannel:
+                    type: string
+                  scale:
+                    nullable: true
+                    type: string
+                  sellingPriceApprovedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  sellingPriceApprovedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  sellingPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  sku:
+                    type: string
+                  slug:
+                    type: string
+                  sold:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  source:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      catalogKey:
+                        type: string
+                      imageSearchUrl:
+                        nullable: true
+                        type: string
+                      imageSourceUrl:
+                        nullable: true
+                        type: string
+                      imageStatus:
+                        type: string
+                      manufacturerSku:
+                        nullable: true
+                        type: string
+                      notes:
+                        nullable: true
+                        type: string
+                      priceSource:
+                        nullable: true
+                        type: string
+                      productType:
+                        nullable: true
+                        type: string
+                      retailerSku:
+                        nullable: true
+                        type: string
+                      sourceUrl:
+                        nullable: true
+                        type: string
+                      variantName:
+                        nullable: true
+                        type: string
+                      verification:
+                        nullable: true
+                        type: string
+                    required:
+                      - catalogKey
+                      - manufacturerSku
+                      - variantName
+                      - productType
+                      - imageStatus
+                      - imageSourceUrl
+                      - imageSearchUrl
+                      - retailerSku
+                      - verification
+                      - sourceUrl
+                      - priceSource
+                      - notes
+                    type: object
+                  stock:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  supplierId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  updatedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  weight:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - sku
+                  - name
+                  - itemType
+                  - conditionNodeIds
+                  - conditionLabels
+                  - sellingPriceVnd
+                  - listPriceVnd
+                  - buybackPriceVnd
+                  - importPriceVnd
+                  - stock
+                  - imageUrl
+                  - isArchived
+                  - inventoryStatus
+                  - partnerId
+                  - slug
+                  - brandName
+                  - modelCode
+                  - scale
+                  - description
+                  - descriptionEn
+                  - descriptionVi
+                  - categoryId
+                  - supplierId
+                  - weight
+                  - dimensions
+                  - packaging
+                  - assemblyState
+                  - boxCondition
+                  - conditionNote
+                  - conditionPercent
+                  - includedAccessories
+                  - missingAccessories
+                  - defects
+                  - images
+                  - receivedAt
+                  - isServiceReference
+                  - isFeatured
+                  - modelFamilyId
+                  - combinationKey
+                  - needsReview
+                  - sellingPriceApprovedAt
+                  - sellingPriceApprovedByUserId
+                  - sold
+                  - listingStatus
+                  - requiresIntake
+                  - salesChannel
+                  - ownershipVerifiedAt
+                  - ownershipReference
+                  - updatedAt
+                  - isIdentityLocked
+                  - source
+                  - products
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Add the model of this product in another condition, hidden until it is published
+      tags:
+        - products
+  /api/v1/admin/products/{productId}/ownership:
+    post:
+      operationId: AdminProductController_verifyOwnership_v1
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                ownershipVerified:
+                  enum:
+                    - true
+                  type: boolean
+                reference:
+                  maxLength: 1000
+                  minLength: 8
+                  type: string
+              required:
+                - ownershipVerified
+                - reference
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  assemblyState:
+                    enum:
+                      - unassembled
+                      - partially_assembled
+                      - assembled
+                      - painted
+                    type: string
+                  boxCondition:
+                    nullable: true
+                    type: string
+                  brandName:
+                    type: string
+                  buybackPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  categoryId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  combinationKey:
+                    nullable: true
+                    type: string
+                  conditionLabels:
+                    items:
+                      type: string
+                    type: array
+                  conditionNodeIds:
+                    items:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    type: array
+                  conditionNote:
+                    nullable: true
+                    type: string
+                  conditionPercent:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  defects:
+                    items:
+                      type: string
+                    type: array
+                  description:
+                    nullable: true
+                    type: string
+                  descriptionEn:
+                    nullable: true
+                    type: string
+                  descriptionVi:
+                    nullable: true
+                    type: string
+                  dimensions:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  imageUrl:
+                    type: string
+                  images:
+                    items:
+                      type: string
+                    type: array
+                  importPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  includedAccessories:
+                    items:
+                      type: string
+                    type: array
+                  inventoryStatus:
+                    enum:
+                      - available
+                      - quarantine
+                      - donation_pending
+                      - recycle
+                    type: string
+                  isArchived:
+                    type: boolean
+                  isFeatured:
+                    type: boolean
+                  isIdentityLocked:
+                    type: boolean
+                  isServiceReference:
+                    type: boolean
+                  itemType:
+                    enum:
+                      - new
+                      - preowned
+                    type: string
+                  listPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  listingStatus:
+                    type: string
+                  missingAccessories:
+                    items:
+                      type: string
+                    type: array
+                  modelCode:
+                    nullable: true
+                    type: string
+                  modelFamilyId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  name:
+                    type: string
+                  needsReview:
+                    type: boolean
+                  ownershipReference:
+                    nullable: true
+                    type: string
+                  ownershipVerifiedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  packaging:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      fragile:
+                        type: boolean
+                      heightCm:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      lengthCm:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      orientation:
+                        enum:
+                          - any
+                          - flat
+                        type: string
+                      weightGram:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      widthCm:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - lengthCm
+                      - widthCm
+                      - heightCm
+                      - weightGram
+                      - fragile
+                      - orientation
+                    type: object
+                  partnerId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  products:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        buybackPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        conditionLabels:
+                          items:
+                            type: string
+                          type: array
+                        conditionNodeIds:
+                          items:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          type: array
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        importPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        inventoryStatus:
+                          enum:
+                            - available
+                            - quarantine
+                            - donation_pending
+                            - recycle
+                          type: string
+                        isArchived:
+                          type: boolean
+                        itemType:
+                          enum:
+                            - new
+                            - preowned
+                          type: string
+                        listPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        name:
+                          type: string
+                        sellingPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        sku:
+                          type: string
+                        stock:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - sku
+                        - name
+                        - itemType
+                        - conditionNodeIds
+                        - conditionLabels
+                        - sellingPriceVnd
+                        - listPriceVnd
+                        - buybackPriceVnd
+                        - importPriceVnd
+                        - stock
+                        - imageUrl
+                        - isArchived
+                        - inventoryStatus
+                      type: object
+                    type: array
+                  receivedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  requiresIntake:
+                    type: boolean
+                  salesChannel:
+                    type: string
+                  scale:
+                    nullable: true
+                    type: string
+                  sellingPriceApprovedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  sellingPriceApprovedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  sellingPriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  sku:
+                    type: string
+                  slug:
+                    type: string
+                  sold:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  source:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      catalogKey:
+                        type: string
+                      imageSearchUrl:
+                        nullable: true
+                        type: string
+                      imageSourceUrl:
+                        nullable: true
+                        type: string
+                      imageStatus:
+                        type: string
+                      manufacturerSku:
+                        nullable: true
+                        type: string
+                      notes:
+                        nullable: true
+                        type: string
+                      priceSource:
+                        nullable: true
+                        type: string
+                      productType:
+                        nullable: true
+                        type: string
+                      retailerSku:
+                        nullable: true
+                        type: string
+                      sourceUrl:
+                        nullable: true
+                        type: string
+                      variantName:
+                        nullable: true
+                        type: string
+                      verification:
+                        nullable: true
+                        type: string
+                    required:
+                      - catalogKey
+                      - manufacturerSku
+                      - variantName
+                      - productType
+                      - imageStatus
+                      - imageSourceUrl
+                      - imageSearchUrl
+                      - retailerSku
+                      - verification
+                      - sourceUrl
+                      - priceSource
+                      - notes
+                    type: object
+                  stock:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  supplierId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  updatedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  weight:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - sku
+                  - name
+                  - itemType
+                  - conditionNodeIds
+                  - conditionLabels
+                  - sellingPriceVnd
+                  - listPriceVnd
+                  - buybackPriceVnd
+                  - importPriceVnd
+                  - stock
+                  - imageUrl
+                  - isArchived
+                  - inventoryStatus
+                  - partnerId
+                  - slug
+                  - brandName
+                  - modelCode
+                  - scale
+                  - description
+                  - descriptionEn
+                  - descriptionVi
+                  - categoryId
+                  - supplierId
+                  - weight
+                  - dimensions
+                  - packaging
+                  - assemblyState
+                  - boxCondition
+                  - conditionNote
+                  - conditionPercent
+                  - includedAccessories
+                  - missingAccessories
+                  - defects
+                  - images
+                  - receivedAt
+                  - isServiceReference
+                  - isFeatured
+                  - modelFamilyId
+                  - combinationKey
+                  - needsReview
+                  - sellingPriceApprovedAt
+                  - sellingPriceApprovedByUserId
+                  - sold
+                  - listingStatus
+                  - requiresIntake
+                  - salesChannel
+                  - ownershipVerifiedAt
+                  - ownershipReference
+                  - updatedAt
+                  - isIdentityLocked
+                  - source
+                  - products
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Record the proof that the shop owns the goods, so that customers can hold them
+      tags:
+        - products
   /api/v1/admin/products/{productId}/stock-adjustments:
     get:
       operationId: StockController_listAdjustments_v1

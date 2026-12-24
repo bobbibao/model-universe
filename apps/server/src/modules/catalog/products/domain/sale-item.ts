@@ -1,7 +1,7 @@
 import type { ItemType } from './item-type.policy.js';
 
 /** The retail box as shipped; `null` on a product means its grade's typical box is used. */
-interface IPackaging {
+export interface IPackaging {
   readonly lengthCm: number;
   readonly widthCm: number;
   readonly heightCm: number;
