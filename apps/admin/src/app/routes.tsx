@@ -43,6 +43,7 @@ const pages: readonly IPage[] = [
   { path: '/coupons', load: () => import('../features/coupons/coupon-list-page') },
   { path: '/loyalty', load: () => import('../features/loyalty/loyalty-page') },
   { path: '/loyalty/claims/:claimId', load: () => import('../features/loyalty/claim-page') },
+  { path: '/recommendations', load: () => import('../features/recommendations/recommendations-page') },
   { path: '/marketing', load: () => import('../features/marketing/draft-list-page') },
   { path: '/marketing/new', load: () => import('../features/marketing/draft-page') },
   { path: '/marketing/:draftId', load: () => import('../features/marketing/draft-page') },
