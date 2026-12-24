@@ -40,6 +40,7 @@ type AdminPermission =
   | 'products:manage'
   | 'refunds:confirm'
   | 'refunds:manage'
+  | 'shipping:manage'
   | 'trade-in:compliance'
   | 'trade-in:finance'
   | 'trade-in:manage';

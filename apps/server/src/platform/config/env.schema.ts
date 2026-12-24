@@ -67,6 +67,18 @@ export const envSchema = z
     PAYOS_LINK_MINUTES: z.coerce.number().int().min(5).max(1440).default(30),
     /** How long an order waits for a transfer made by hand. */
     ORDER_PAYMENT_HOURS: z.coerce.number().int().min(1).max(72).default(24),
+    /** The most a courier collects on delivery; the customer pays the rest upfront. */
+    SHIPPING_COD_LIMIT_VND: z.coerce.number().int().min(1).default(50_000_000),
+    /** The API token of the shop's SuperAI account. Without it fees are estimated and no courier can be booked. */
+    SUPERAI_TOKEN: optionalSecret,
+    /** `simulate`: waybills get made-up codes, because SuperAI has no sandbox and `live` books real couriers. */
+    SUPERAI_ORDER_MODE: z.enum(['live', 'simulate']).default('simulate'),
+    /** Address search by Openmap.vn; without it Photon answers, which needs no key. */
+    OPENMAP_API_KEY: optionalSecret,
+    /** The browser sees this one, so limit it to the shop's address at Openmap. */
+    OPENMAP_MAP_KEY: optionalSecret,
+    /** The public Photon, or a copy hosted by the shop. */
+    GEOCODER_URL: optionalUrl.transform((url) => url ?? 'https://photon.komoot.io'),
     /** The payOS account that pays refunds; its keys are not those of the payment links. */
     PAYOS_PAYOUT_CLIENT_ID: optionalSecret,
     PAYOS_PAYOUT_API_KEY: optionalSecret,

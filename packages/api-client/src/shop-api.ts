@@ -1165,6 +1165,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/shipping/cartons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add a carton, or change the one with this code */
+        put: operations["DeliverySetupController_saveCarton_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/shipping/origin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Choose the warehouse where carriers pick parcels up */
+        put: operations["DeliverySetupController_saveOrigin_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/shipping/packing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set how orders are packed and what the carriers accept */
+        put: operations["DeliverySetupController_savePacking_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/shipping/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The warehouse, the showroom, the packing rules and the cartons */
+        get: operations["DeliverySetupController_setup_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/shipping/showroom": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Describe where customers collect orders */
+        put: operations["DeliverySetupController_saveShowroom_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/stock-adjustments": {
         parameters: {
             query?: never;
@@ -1588,6 +1673,23 @@ export interface paths {
         put?: never;
         /** Send more photos, send the unit, or decide about an offer */
         post: operations["BuybackController_act_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cart/delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What each carrier takes to bring this cart to an address */
+        post: operations["CartController_delivery_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2070,6 +2172,142 @@ export interface paths {
         put?: never;
         /** Sign or refuse the statement about the sale of the unit */
         post: operations["PawnController_decideDisposal_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shipping/address-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find an address by a few words of it */
+        get: operations["ShippingController_search_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shipping/communes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The wards of a district, or of a province with two levels */
+        get: operations["ShippingController_communes_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shipping/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How the page lets customers choose an address */
+        get: operations["ShippingController_config_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shipping/districts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The districts of a province */
+        get: operations["ShippingController_districts_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shipping/place": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The position and the area names of a chosen suggestion */
+        get: operations["ShippingController_place_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shipping/provinces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The provinces the carriers know */
+        get: operations["ShippingController_provinces_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shipping/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The address under a pin on the map */
+        get: operations["ShippingController_reverse_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shipping/showroom": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where customers collect orders */
+        get: operations["ShippingController_showroom_v1"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8372,6 +8610,403 @@ export interface operations {
             };
         };
     };
+    DeliverySetupController_saveCarton_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                    costVnd: number;
+                    innerHeightCm: number;
+                    innerLengthCm: number;
+                    innerWidthCm: number;
+                    /** @default true */
+                    isActive?: boolean;
+                    maxLoadGram: number;
+                    name: string;
+                    outerHeightCm: number;
+                    outerLengthCm: number;
+                    outerWidthCm: number;
+                    tareWeightGram: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                        costVnd: number;
+                        innerHeightCm: number;
+                        innerLengthCm: number;
+                        innerWidthCm: number;
+                        /** @default true */
+                        isActive: boolean;
+                        maxLoadGram: number;
+                        name: string;
+                        outerHeightCm: number;
+                        outerLengthCm: number;
+                        outerWidthCm: number;
+                        tareWeightGram: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    DeliverySetupController_saveOrigin_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    address?: string;
+                    /** @default true */
+                    autoCreate?: boolean;
+                    communeName?: string;
+                    defaultPackage: {
+                        heightCm: number;
+                        lengthCm: number;
+                        weightGram: number;
+                        widthCm: number;
+                    };
+                    districtName?: string;
+                    phone?: string;
+                    provinceName?: string;
+                    /**
+                     * @default 1
+                     * @enum {string}
+                     */
+                    viewConfig?: "1" | "2" | "3";
+                    warehouseCode: string;
+                    warehouseName?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        address: string;
+                        autoCreate: boolean;
+                        communeName: string;
+                        defaultPackage: {
+                            heightCm: number;
+                            lengthCm: number;
+                            weightGram: number;
+                            widthCm: number;
+                        };
+                        districtName: string;
+                        phone: string | null;
+                        provinceName: string;
+                        /** @enum {string} */
+                        viewConfig: "1" | "2" | "3";
+                        warehouseCode: string;
+                        warehouseName: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    DeliverySetupController_savePacking_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    carriers: {
+                        key: string;
+                        maxSideCm: number;
+                        maxSumCm: number;
+                        maxWeightGram: number;
+                        /** @default false */
+                        verified?: boolean;
+                        volumetricDivisor: number;
+                    }[];
+                    fallback: {
+                        heightCm: number;
+                        lengthCm: number;
+                        /**
+                         * @default flat
+                         * @enum {string}
+                         */
+                        orientation?: "flat" | "any";
+                        weightGram: number;
+                        widthCm: number;
+                    };
+                    settings: {
+                        handlingVndPerParcel: number;
+                        maxParcelsPerOrder: number;
+                        maxStackLoadGram: number;
+                        paddingCm: number;
+                        splitPenaltyVnd: number;
+                        wrapCm: number;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        carriers: {
+                            key: string;
+                            maxSideCm: number;
+                            maxSumCm: number;
+                            maxWeightGram: number;
+                            /** @default false */
+                            verified: boolean;
+                            volumetricDivisor: number;
+                        }[];
+                        fallback: {
+                            heightCm: number;
+                            lengthCm: number;
+                            /**
+                             * @default flat
+                             * @enum {string}
+                             */
+                            orientation: "flat" | "any";
+                            weightGram: number;
+                            widthCm: number;
+                        };
+                        settings: {
+                            handlingVndPerParcel: number;
+                            maxParcelsPerOrder: number;
+                            maxStackLoadGram: number;
+                            maxUnits: number;
+                            minSupportRatio: number;
+                            paddingCm: number;
+                            splitPenaltyVnd: number;
+                            wrapCm: number;
+                        };
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    DeliverySetupController_setup_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        carrier: {
+                            isEnabled: boolean;
+                            /** @enum {string} */
+                            mode: "live" | "simulate";
+                            warehouses: {
+                                address: string;
+                                code: string;
+                                communeName: string;
+                                districtName: string;
+                                isActive: boolean;
+                                name: string;
+                                phone: string | null;
+                                provinceName: string;
+                            }[];
+                        };
+                        cartons: {
+                            code: string;
+                            costVnd: number;
+                            innerHeightCm: number;
+                            innerLengthCm: number;
+                            innerWidthCm: number;
+                            /** @default true */
+                            isActive: boolean;
+                            maxLoadGram: number;
+                            name: string;
+                            outerHeightCm: number;
+                            outerLengthCm: number;
+                            outerWidthCm: number;
+                            tareWeightGram: number;
+                        }[];
+                        origin: {
+                            address: string;
+                            autoCreate: boolean;
+                            communeName: string;
+                            defaultPackage: {
+                                heightCm: number;
+                                lengthCm: number;
+                                weightGram: number;
+                                widthCm: number;
+                            };
+                            districtName: string;
+                            phone: string | null;
+                            provinceName: string;
+                            /** @enum {string} */
+                            viewConfig: "1" | "2" | "3";
+                            warehouseCode: string;
+                            warehouseName: string;
+                        } | null;
+                        packing: {
+                            carriers: {
+                                key: string;
+                                maxSideCm: number;
+                                maxSumCm: number;
+                                maxWeightGram: number;
+                                /** @default false */
+                                verified: boolean;
+                                volumetricDivisor: number;
+                            }[];
+                            fallback: {
+                                heightCm: number;
+                                lengthCm: number;
+                                /**
+                                 * @default flat
+                                 * @enum {string}
+                                 */
+                                orientation: "flat" | "any";
+                                weightGram: number;
+                                widthCm: number;
+                            };
+                            settings: {
+                                handlingVndPerParcel: number;
+                                maxParcelsPerOrder: number;
+                                maxStackLoadGram: number;
+                                maxUnits: number;
+                                minSupportRatio: number;
+                                paddingCm: number;
+                                splitPenaltyVnd: number;
+                                wrapCm: number;
+                            };
+                        };
+                        showroom: {
+                            address: string;
+                            city: string;
+                            directions: string | null;
+                            latitude: number | null;
+                            leadHours: number;
+                            longitude: number | null;
+                            name: string;
+                            openingHours: string | null;
+                            phone: string | null;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    DeliverySetupController_saveShowroom_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    address: string;
+                    city: string;
+                    directions?: string | null;
+                    /** @default null */
+                    latitude?: number | null;
+                    /** @default 24 */
+                    leadHours?: number;
+                    /** @default null */
+                    longitude?: number | null;
+                    name: string;
+                    openingHours?: string | null;
+                    phone?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        address: string;
+                        city: string;
+                        directions: string | null;
+                        latitude: number | null;
+                        leadHours: number;
+                        longitude: number | null;
+                        name: string;
+                        openingHours: string | null;
+                        phone: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     StockController_adjust_v1: {
         parameters: {
             query?: never;
@@ -9825,6 +10460,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Buyback"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CartController_delivery_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    address: {
+                        communeCode: string;
+                        /** @default  */
+                        communeName?: string;
+                        /** @default  */
+                        districtCode?: string;
+                        /** @default  */
+                        districtName?: string;
+                        /** @default null */
+                        latitude?: number | null;
+                        /** @default null */
+                        longitude?: number | null;
+                        provinceCode: string;
+                        /** @default  */
+                        provinceName?: string;
+                        street: string;
+                    };
+                    items: {
+                        productId: number;
+                        quantity: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        carrier: {
+                            carrierId: number;
+                            carrierName: string;
+                            estimatedDelivery: string | null;
+                            estimatedPickup: string | null;
+                            feeVnd: number;
+                            insuranceFeeVnd: number;
+                            shipmentFeeVnd: number;
+                        } | null;
+                        feeVnd: number;
+                        options: {
+                            carrierId: number;
+                            carrierName: string;
+                            estimatedDelivery: string | null;
+                            estimatedPickup: string | null;
+                            feeVnd: number;
+                            insuranceFeeVnd: number;
+                            shipmentFeeVnd: number;
+                        }[];
+                        parcels: number;
+                        /** @enum {string} */
+                        source: "superai" | "estimate";
+                    };
                 };
             };
             /** @description Any error. */
@@ -12693,6 +13405,304 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Pawn"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ShippingController_search_v1: {
+        parameters: {
+            query: {
+                q: string;
+                province?: string;
+                level?: "2" | "3";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        district: string | null;
+                        label: string;
+                        latitude: number | null;
+                        longitude: number | null;
+                        placeId: string | null;
+                        province: string | null;
+                        street: string;
+                        ward: string | null;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ShippingController_communes_v1: {
+        parameters: {
+            query?: {
+                district?: string;
+                province?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                        name: string;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ShippingController_config_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        codLimitVnd: number;
+                        hasAreas: boolean;
+                        mapStyleUrl: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ShippingController_districts_v1: {
+        parameters: {
+            query: {
+                province: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                        name: string;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ShippingController_place_v1: {
+        parameters: {
+            query: {
+                id: string;
+                level?: "2" | "3";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        place: {
+                            district: string | null;
+                            label: string;
+                            latitude: number | null;
+                            longitude: number | null;
+                            placeId: string | null;
+                            province: string | null;
+                            street: string;
+                            ward: string | null;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ShippingController_provinces_v1: {
+        parameters: {
+            query?: {
+                level?: "2" | "3";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                        name: string;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ShippingController_reverse_v1: {
+        parameters: {
+            query: {
+                lat: number;
+                lng: number;
+                level?: "2" | "3";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        place: {
+                            district: string | null;
+                            label: string;
+                            latitude: number | null;
+                            longitude: number | null;
+                            placeId: string | null;
+                            province: string | null;
+                            street: string;
+                            ward: string | null;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ShippingController_showroom_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        showroom: {
+                            address: string;
+                            city: string;
+                            directions: string | null;
+                            latitude: number | null;
+                            leadHours: number;
+                            longitude: number | null;
+                            name: string;
+                            openingHours: string | null;
+                            phone: string | null;
+                        } | null;
+                    };
                 };
             };
             /** @description Any error. */

@@ -5,11 +5,11 @@ import { StockFacade } from '../../../../catalog/inventory/index.js';
 import { IdentityFacade } from '../../../../customers/identity/index.js';
 import { LoyaltyFacade } from '../../../../customers/loyalty/index.js';
 import { type INewOrder, OrdersFacade } from '../../../orders/index.js';
+import type { IShippingQuote } from '../../../shipping/index.js';
 import { subtotalVnd } from '../../domain/cart.js';
 import type { ICheckoutRequest, IDeliveryPlan } from '../../domain/checkout-request.js';
 import { type IOrderTotals, orderTotals } from '../../domain/order-totals.js';
 import { CHECKOUT_OPTIONS, type ICheckoutOptions } from '../ports/checkout-options.interface.js';
-import type { IDeliveryQuote } from '../ports/delivery.interface.js';
 import { CartPricer, type IOrderableLine, type IPricedCart, isOrderable, quoteContent } from './cart.pricer.js';
 import { DeliveryPlanner, meetingOf } from './delivery.planner.js';
 import { toOrderLine } from './order-line.js';
@@ -21,7 +21,7 @@ export interface IOrderDraft {
   readonly customerUserId: number;
   readonly request: ICheckoutRequest;
   readonly plan: IDeliveryPlan;
-  readonly shippingQuote: Pick<IDeliveryQuote, 'feeVnd'> | null;
+  readonly shippingQuote: Pick<IShippingQuote, 'feeVnd'> | null;
 }
 
 interface ICheckedCart {

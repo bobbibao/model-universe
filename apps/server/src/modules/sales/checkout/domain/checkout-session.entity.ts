@@ -15,7 +15,7 @@ export interface ICheckoutSession extends IOrderTotals {
   readonly request: ICheckoutRequest;
   readonly plan: IDeliveryPlan;
   /** The fee and packing the customer saw; the order keeps them. */
-  readonly shippingQuote: Readonly<Record<string, unknown>> | null;
+  readonly shippingQuote: object | null;
   readonly attribution: Readonly<Record<string, unknown>> | null;
   readonly status: CheckoutStatus;
   readonly expiresAt: Date;

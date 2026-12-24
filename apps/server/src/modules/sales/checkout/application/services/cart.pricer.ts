@@ -42,8 +42,12 @@ export class CartPricer {
   ) {}
 
   async price(cart: ICart): Promise<IPricedCart> {
-    const lines = await this.priceLines(mergeCartItems(cart.items));
+    const lines = await this.findLines(cart.items);
     return { lines, benefits: await this.loyalty.quote({ ...cart, lines: lines.filter(isOrderable) }) };
+  }
+
+  findLines(items: readonly ICartItem[]): Promise<IPricedLine[]> {
+    return this.priceLines(mergeCartItems(items));
   }
 
   /** For an order: until the transaction ends nobody else changes these products. */

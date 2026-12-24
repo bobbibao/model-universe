@@ -16816,6 +16816,1026 @@ paths:
       summary: Ask payOS what became of the payout; sends nothing
       tags:
         - refunds
+  /api/v1/admin/shipping/cartons:
+    put:
+      operationId: DeliverySetupController_saveCarton_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                code:
+                  pattern: ^[A-Z0-9-]{2,32}$
+                  type: string
+                costVnd:
+                  maximum: 1000000
+                  minimum: 0
+                  type: integer
+                innerHeightCm:
+                  maximum: 200
+                  minimum: 1
+                  type: integer
+                innerLengthCm:
+                  maximum: 200
+                  minimum: 1
+                  type: integer
+                innerWidthCm:
+                  maximum: 200
+                  minimum: 1
+                  type: integer
+                isActive:
+                  default: true
+                  type: boolean
+                maxLoadGram:
+                  maximum: 100000
+                  minimum: 100
+                  type: integer
+                name:
+                  maxLength: 80
+                  minLength: 1
+                  type: string
+                outerHeightCm:
+                  maximum: 210
+                  minimum: 1
+                  type: integer
+                outerLengthCm:
+                  maximum: 210
+                  minimum: 1
+                  type: integer
+                outerWidthCm:
+                  maximum: 210
+                  minimum: 1
+                  type: integer
+                tareWeightGram:
+                  maximum: 10000
+                  minimum: 0
+                  type: integer
+              required:
+                - code
+                - name
+                - innerLengthCm
+                - innerWidthCm
+                - innerHeightCm
+                - outerLengthCm
+                - outerWidthCm
+                - outerHeightCm
+                - tareWeightGram
+                - costVnd
+                - maxLoadGram
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    code:
+                      pattern: ^[A-Z0-9-]{2,32}$
+                      type: string
+                    costVnd:
+                      maximum: 1000000
+                      minimum: 0
+                      type: integer
+                    innerHeightCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                    innerLengthCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                    innerWidthCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                    isActive:
+                      default: true
+                      type: boolean
+                    maxLoadGram:
+                      maximum: 100000
+                      minimum: 100
+                      type: integer
+                    name:
+                      maxLength: 80
+                      minLength: 1
+                      type: string
+                    outerHeightCm:
+                      maximum: 210
+                      minimum: 1
+                      type: integer
+                    outerLengthCm:
+                      maximum: 210
+                      minimum: 1
+                      type: integer
+                    outerWidthCm:
+                      maximum: 210
+                      minimum: 1
+                      type: integer
+                    tareWeightGram:
+                      maximum: 10000
+                      minimum: 0
+                      type: integer
+                  required:
+                    - code
+                    - name
+                    - innerLengthCm
+                    - innerWidthCm
+                    - innerHeightCm
+                    - outerLengthCm
+                    - outerWidthCm
+                    - outerHeightCm
+                    - tareWeightGram
+                    - costVnd
+                    - maxLoadGram
+                    - isActive
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Add a carton, or change the one with this code
+      tags:
+        - shipping
+  /api/v1/admin/shipping/origin:
+    put:
+      operationId: DeliverySetupController_saveOrigin_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                address:
+                  maxLength: 255
+                  type: string
+                autoCreate:
+                  default: true
+                  type: boolean
+                communeName:
+                  maxLength: 120
+                  type: string
+                defaultPackage:
+                  properties:
+                    heightCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                    lengthCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                    weightGram:
+                      maximum: 50000
+                      minimum: 1
+                      type: integer
+                    widthCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                  required:
+                    - lengthCm
+                    - widthCm
+                    - heightCm
+                    - weightGram
+                  type: object
+                districtName:
+                  maxLength: 120
+                  type: string
+                phone:
+                  maxLength: 20
+                  type: string
+                provinceName:
+                  maxLength: 120
+                  type: string
+                viewConfig:
+                  default: "1"
+                  enum:
+                    - "1"
+                    - "2"
+                    - "3"
+                  type: string
+                warehouseCode:
+                  pattern: ^[A-Za-z0-9_-]{3,40}$
+                  type: string
+                warehouseName:
+                  maxLength: 120
+                  type: string
+              required:
+                - warehouseCode
+                - defaultPackage
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  address:
+                    type: string
+                  autoCreate:
+                    type: boolean
+                  communeName:
+                    type: string
+                  defaultPackage:
+                    additionalProperties: false
+                    properties:
+                      heightCm:
+                        maximum: 200
+                        minimum: 1
+                        type: integer
+                      lengthCm:
+                        maximum: 200
+                        minimum: 1
+                        type: integer
+                      weightGram:
+                        maximum: 50000
+                        minimum: 1
+                        type: integer
+                      widthCm:
+                        maximum: 200
+                        minimum: 1
+                        type: integer
+                    required:
+                      - lengthCm
+                      - widthCm
+                      - heightCm
+                      - weightGram
+                    type: object
+                  districtName:
+                    type: string
+                  phone:
+                    nullable: true
+                    type: string
+                  provinceName:
+                    type: string
+                  viewConfig:
+                    enum:
+                      - "1"
+                      - "2"
+                      - "3"
+                    type: string
+                  warehouseCode:
+                    type: string
+                  warehouseName:
+                    type: string
+                required:
+                  - warehouseCode
+                  - warehouseName
+                  - phone
+                  - address
+                  - communeName
+                  - districtName
+                  - provinceName
+                  - viewConfig
+                  - defaultPackage
+                  - autoCreate
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Choose the warehouse where carriers pick parcels up
+      tags:
+        - shipping
+  /api/v1/admin/shipping/packing:
+    put:
+      operationId: DeliverySetupController_savePacking_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                carriers:
+                  items:
+                    properties:
+                      key:
+                        pattern: ^(default|\d{1,4})$
+                        type: string
+                      maxSideCm:
+                        maximum: 300
+                        minimum: 10
+                        type: integer
+                      maxSumCm:
+                        maximum: 600
+                        minimum: 20
+                        type: integer
+                      maxWeightGram:
+                        maximum: 100000
+                        minimum: 500
+                        type: integer
+                      verified:
+                        default: false
+                        type: boolean
+                      volumetricDivisor:
+                        maximum: 10000
+                        minimum: 1000
+                        type: integer
+                    required:
+                      - key
+                      - maxWeightGram
+                      - maxSideCm
+                      - maxSumCm
+                      - volumetricDivisor
+                    type: object
+                  maxItems: 50
+                  type: array
+                fallback:
+                  properties:
+                    heightCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                    lengthCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                    orientation:
+                      default: flat
+                      enum:
+                        - flat
+                        - any
+                      type: string
+                    weightGram:
+                      maximum: 50000
+                      minimum: 1
+                      type: integer
+                    widthCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                  required:
+                    - lengthCm
+                    - widthCm
+                    - heightCm
+                    - weightGram
+                  type: object
+                settings:
+                  properties:
+                    handlingVndPerParcel:
+                      maximum: 1000000
+                      minimum: 0
+                      type: integer
+                    maxParcelsPerOrder:
+                      maximum: 10
+                      minimum: 1
+                      type: integer
+                    maxStackLoadGram:
+                      maximum: 50000
+                      minimum: 0
+                      type: integer
+                    paddingCm:
+                      maximum: 10
+                      minimum: 0
+                      type: integer
+                    splitPenaltyVnd:
+                      maximum: 1000000
+                      minimum: 0
+                      type: integer
+                    wrapCm:
+                      maximum: 5
+                      minimum: 0
+                      type: integer
+                  required:
+                    - paddingCm
+                    - wrapCm
+                    - maxStackLoadGram
+                    - handlingVndPerParcel
+                    - splitPenaltyVnd
+                    - maxParcelsPerOrder
+                  type: object
+              required:
+                - settings
+                - carriers
+                - fallback
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  carriers:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        key:
+                          pattern: ^(default|\d{1,4})$
+                          type: string
+                        maxSideCm:
+                          maximum: 300
+                          minimum: 10
+                          type: integer
+                        maxSumCm:
+                          maximum: 600
+                          minimum: 20
+                          type: integer
+                        maxWeightGram:
+                          maximum: 100000
+                          minimum: 500
+                          type: integer
+                        verified:
+                          default: false
+                          type: boolean
+                        volumetricDivisor:
+                          maximum: 10000
+                          minimum: 1000
+                          type: integer
+                      required:
+                        - key
+                        - maxWeightGram
+                        - maxSideCm
+                        - maxSumCm
+                        - volumetricDivisor
+                        - verified
+                      type: object
+                    type: array
+                  fallback:
+                    additionalProperties: false
+                    properties:
+                      heightCm:
+                        maximum: 200
+                        minimum: 1
+                        type: integer
+                      lengthCm:
+                        maximum: 200
+                        minimum: 1
+                        type: integer
+                      orientation:
+                        default: flat
+                        enum:
+                          - flat
+                          - any
+                        type: string
+                      weightGram:
+                        maximum: 50000
+                        minimum: 1
+                        type: integer
+                      widthCm:
+                        maximum: 200
+                        minimum: 1
+                        type: integer
+                    required:
+                      - lengthCm
+                      - widthCm
+                      - heightCm
+                      - weightGram
+                      - orientation
+                    type: object
+                  settings:
+                    additionalProperties: false
+                    properties:
+                      handlingVndPerParcel:
+                        maximum: 1000000
+                        minimum: 0
+                        type: integer
+                      maxParcelsPerOrder:
+                        maximum: 10
+                        minimum: 1
+                        type: integer
+                      maxStackLoadGram:
+                        maximum: 50000
+                        minimum: 0
+                        type: integer
+                      maxUnits:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      minSupportRatio:
+                        type: number
+                      paddingCm:
+                        maximum: 10
+                        minimum: 0
+                        type: integer
+                      splitPenaltyVnd:
+                        maximum: 1000000
+                        minimum: 0
+                        type: integer
+                      wrapCm:
+                        maximum: 5
+                        minimum: 0
+                        type: integer
+                    required:
+                      - paddingCm
+                      - wrapCm
+                      - maxStackLoadGram
+                      - handlingVndPerParcel
+                      - splitPenaltyVnd
+                      - maxParcelsPerOrder
+                      - minSupportRatio
+                      - maxUnits
+                    type: object
+                required:
+                  - settings
+                  - carriers
+                  - fallback
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Set how orders are packed and what the carriers accept
+      tags:
+        - shipping
+  /api/v1/admin/shipping/setup:
+    get:
+      operationId: DeliverySetupController_setup_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  carrier:
+                    additionalProperties: false
+                    properties:
+                      isEnabled:
+                        type: boolean
+                      mode:
+                        enum:
+                          - live
+                          - simulate
+                        type: string
+                      warehouses:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            address:
+                              type: string
+                            code:
+                              type: string
+                            communeName:
+                              type: string
+                            districtName:
+                              type: string
+                            isActive:
+                              type: boolean
+                            name:
+                              type: string
+                            phone:
+                              nullable: true
+                              type: string
+                            provinceName:
+                              type: string
+                          required:
+                            - phone
+                            - address
+                            - communeName
+                            - districtName
+                            - provinceName
+                            - code
+                            - name
+                            - isActive
+                          type: object
+                        type: array
+                    required:
+                      - isEnabled
+                      - mode
+                      - warehouses
+                    type: object
+                  cartons:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        code:
+                          pattern: ^[A-Z0-9-]{2,32}$
+                          type: string
+                        costVnd:
+                          maximum: 1000000
+                          minimum: 0
+                          type: integer
+                        innerHeightCm:
+                          maximum: 200
+                          minimum: 1
+                          type: integer
+                        innerLengthCm:
+                          maximum: 200
+                          minimum: 1
+                          type: integer
+                        innerWidthCm:
+                          maximum: 200
+                          minimum: 1
+                          type: integer
+                        isActive:
+                          default: true
+                          type: boolean
+                        maxLoadGram:
+                          maximum: 100000
+                          minimum: 100
+                          type: integer
+                        name:
+                          maxLength: 80
+                          minLength: 1
+                          type: string
+                        outerHeightCm:
+                          maximum: 210
+                          minimum: 1
+                          type: integer
+                        outerLengthCm:
+                          maximum: 210
+                          minimum: 1
+                          type: integer
+                        outerWidthCm:
+                          maximum: 210
+                          minimum: 1
+                          type: integer
+                        tareWeightGram:
+                          maximum: 10000
+                          minimum: 0
+                          type: integer
+                      required:
+                        - code
+                        - name
+                        - innerLengthCm
+                        - innerWidthCm
+                        - innerHeightCm
+                        - outerLengthCm
+                        - outerWidthCm
+                        - outerHeightCm
+                        - tareWeightGram
+                        - costVnd
+                        - maxLoadGram
+                        - isActive
+                      type: object
+                    type: array
+                  origin:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      address:
+                        type: string
+                      autoCreate:
+                        type: boolean
+                      communeName:
+                        type: string
+                      defaultPackage:
+                        additionalProperties: false
+                        properties:
+                          heightCm:
+                            maximum: 200
+                            minimum: 1
+                            type: integer
+                          lengthCm:
+                            maximum: 200
+                            minimum: 1
+                            type: integer
+                          weightGram:
+                            maximum: 50000
+                            minimum: 1
+                            type: integer
+                          widthCm:
+                            maximum: 200
+                            minimum: 1
+                            type: integer
+                        required:
+                          - lengthCm
+                          - widthCm
+                          - heightCm
+                          - weightGram
+                        type: object
+                      districtName:
+                        type: string
+                      phone:
+                        nullable: true
+                        type: string
+                      provinceName:
+                        type: string
+                      viewConfig:
+                        enum:
+                          - "1"
+                          - "2"
+                          - "3"
+                        type: string
+                      warehouseCode:
+                        type: string
+                      warehouseName:
+                        type: string
+                    required:
+                      - warehouseCode
+                      - warehouseName
+                      - phone
+                      - address
+                      - communeName
+                      - districtName
+                      - provinceName
+                      - viewConfig
+                      - defaultPackage
+                      - autoCreate
+                    type: object
+                  packing:
+                    additionalProperties: false
+                    properties:
+                      carriers:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            key:
+                              pattern: ^(default|\d{1,4})$
+                              type: string
+                            maxSideCm:
+                              maximum: 300
+                              minimum: 10
+                              type: integer
+                            maxSumCm:
+                              maximum: 600
+                              minimum: 20
+                              type: integer
+                            maxWeightGram:
+                              maximum: 100000
+                              minimum: 500
+                              type: integer
+                            verified:
+                              default: false
+                              type: boolean
+                            volumetricDivisor:
+                              maximum: 10000
+                              minimum: 1000
+                              type: integer
+                          required:
+                            - key
+                            - maxWeightGram
+                            - maxSideCm
+                            - maxSumCm
+                            - volumetricDivisor
+                            - verified
+                          type: object
+                        type: array
+                      fallback:
+                        additionalProperties: false
+                        properties:
+                          heightCm:
+                            maximum: 200
+                            minimum: 1
+                            type: integer
+                          lengthCm:
+                            maximum: 200
+                            minimum: 1
+                            type: integer
+                          orientation:
+                            default: flat
+                            enum:
+                              - flat
+                              - any
+                            type: string
+                          weightGram:
+                            maximum: 50000
+                            minimum: 1
+                            type: integer
+                          widthCm:
+                            maximum: 200
+                            minimum: 1
+                            type: integer
+                        required:
+                          - lengthCm
+                          - widthCm
+                          - heightCm
+                          - weightGram
+                          - orientation
+                        type: object
+                      settings:
+                        additionalProperties: false
+                        properties:
+                          handlingVndPerParcel:
+                            maximum: 1000000
+                            minimum: 0
+                            type: integer
+                          maxParcelsPerOrder:
+                            maximum: 10
+                            minimum: 1
+                            type: integer
+                          maxStackLoadGram:
+                            maximum: 50000
+                            minimum: 0
+                            type: integer
+                          maxUnits:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          minSupportRatio:
+                            type: number
+                          paddingCm:
+                            maximum: 10
+                            minimum: 0
+                            type: integer
+                          splitPenaltyVnd:
+                            maximum: 1000000
+                            minimum: 0
+                            type: integer
+                          wrapCm:
+                            maximum: 5
+                            minimum: 0
+                            type: integer
+                        required:
+                          - paddingCm
+                          - wrapCm
+                          - maxStackLoadGram
+                          - handlingVndPerParcel
+                          - splitPenaltyVnd
+                          - maxParcelsPerOrder
+                          - minSupportRatio
+                          - maxUnits
+                        type: object
+                    required:
+                      - settings
+                      - carriers
+                      - fallback
+                    type: object
+                  showroom:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      address:
+                        type: string
+                      city:
+                        type: string
+                      directions:
+                        nullable: true
+                        type: string
+                      latitude:
+                        nullable: true
+                        type: number
+                      leadHours:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      longitude:
+                        nullable: true
+                        type: number
+                      name:
+                        type: string
+                      openingHours:
+                        nullable: true
+                        type: string
+                      phone:
+                        nullable: true
+                        type: string
+                    required:
+                      - name
+                      - address
+                      - city
+                      - phone
+                      - openingHours
+                      - directions
+                      - latitude
+                      - longitude
+                      - leadHours
+                    type: object
+                required:
+                  - origin
+                  - showroom
+                  - packing
+                  - cartons
+                  - carrier
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The warehouse, the showroom, the packing rules and the cartons
+      tags:
+        - shipping
+  /api/v1/admin/shipping/showroom:
+    put:
+      operationId: DeliverySetupController_saveShowroom_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                address:
+                  maxLength: 255
+                  minLength: 4
+                  type: string
+                city:
+                  maxLength: 120
+                  minLength: 1
+                  type: string
+                directions:
+                  maxLength: 500
+                  nullable: true
+                  type: string
+                latitude:
+                  default: null
+                  maximum: 24
+                  minimum: 8
+                  nullable: true
+                  type: number
+                leadHours:
+                  default: 24
+                  maximum: 168
+                  minimum: 1
+                  type: integer
+                longitude:
+                  default: null
+                  maximum: 110
+                  minimum: 102
+                  nullable: true
+                  type: number
+                name:
+                  maxLength: 120
+                  minLength: 1
+                  type: string
+                openingHours:
+                  maxLength: 200
+                  nullable: true
+                  type: string
+                phone:
+                  maxLength: 20
+                  nullable: true
+                  type: string
+              required:
+                - name
+                - address
+                - city
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  address:
+                    type: string
+                  city:
+                    type: string
+                  directions:
+                    nullable: true
+                    type: string
+                  latitude:
+                    nullable: true
+                    type: number
+                  leadHours:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  longitude:
+                    nullable: true
+                    type: number
+                  name:
+                    type: string
+                  openingHours:
+                    nullable: true
+                    type: string
+                  phone:
+                    nullable: true
+                    type: string
+                required:
+                  - name
+                  - address
+                  - city
+                  - phone
+                  - openingHours
+                  - directions
+                  - latitude
+                  - longitude
+                  - leadHours
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Describe where customers collect orders
+      tags:
+        - shipping
   /api/v1/admin/stock-adjustments:
     post:
       operationId: StockController_adjust_v1
@@ -19884,6 +20904,199 @@ paths:
       summary: Send more photos, send the unit, or decide about an offer
       tags:
         - trade-in
+  /api/v1/cart/delivery:
+    post:
+      operationId: CartController_delivery_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                address:
+                  properties:
+                    communeCode:
+                      maxLength: 16
+                      minLength: 1
+                      type: string
+                    communeName:
+                      default: ""
+                      maxLength: 500
+                      type: string
+                    districtCode:
+                      default: ""
+                      maxLength: 16
+                      type: string
+                    districtName:
+                      default: ""
+                      maxLength: 500
+                      type: string
+                    latitude:
+                      default: null
+                      maximum: 24
+                      minimum: 8
+                      nullable: true
+                      type: number
+                    longitude:
+                      default: null
+                      maximum: 110
+                      minimum: 102
+                      nullable: true
+                      type: number
+                    provinceCode:
+                      maxLength: 16
+                      minLength: 1
+                      type: string
+                    provinceName:
+                      default: ""
+                      maxLength: 500
+                      type: string
+                    street:
+                      maxLength: 255
+                      minLength: 4
+                      type: string
+                  required:
+                    - provinceCode
+                    - communeCode
+                    - street
+                  type: object
+                items:
+                  items:
+                    properties:
+                      productId:
+                        maximum: 2147483647
+                        minimum: 1
+                        type: integer
+                      quantity:
+                        maximum: 999
+                        minimum: 1
+                        type: integer
+                    required:
+                      - productId
+                      - quantity
+                    type: object
+                  maxItems: 100
+                  minItems: 1
+                  type: array
+              required:
+                - items
+                - address
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  carrier:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      carrierId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      carrierName:
+                        type: string
+                      estimatedDelivery:
+                        nullable: true
+                        type: string
+                      estimatedPickup:
+                        nullable: true
+                        type: string
+                      feeVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      insuranceFeeVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      shipmentFeeVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - carrierId
+                      - carrierName
+                      - shipmentFeeVnd
+                      - insuranceFeeVnd
+                      - feeVnd
+                      - estimatedPickup
+                      - estimatedDelivery
+                    type: object
+                  feeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  options:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        carrierId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        carrierName:
+                          type: string
+                        estimatedDelivery:
+                          nullable: true
+                          type: string
+                        estimatedPickup:
+                          nullable: true
+                          type: string
+                        feeVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        insuranceFeeVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        shipmentFeeVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - carrierId
+                        - carrierName
+                        - shipmentFeeVnd
+                        - insuranceFeeVnd
+                        - feeVnd
+                        - estimatedPickup
+                        - estimatedDelivery
+                      type: object
+                    type: array
+                  parcels:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  source:
+                    enum:
+                      - superai
+                      - estimate
+                    type: string
+                required:
+                  - feeVnd
+                  - carrier
+                  - options
+                  - source
+                  - parcels
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: What each carrier takes to bring this cart to an address
+      tags:
+        - checkout
   /api/v1/cart/quote:
     post:
       operationId: CartController_quote_v1
@@ -27508,6 +28721,480 @@ paths:
       summary: Sign or refuse the statement about the sale of the unit
       tags:
         - trade-in
+  /api/v1/shipping/address-suggestions:
+    get:
+      operationId: ShippingController_search_v1
+      parameters:
+        - in: query
+          name: q
+          required: true
+          schema:
+            maxLength: 200
+            minLength: 3
+            type: string
+        - in: query
+          name: province
+          required: false
+          schema:
+            default: ""
+            maxLength: 100
+            type: string
+        - in: query
+          name: level
+          required: false
+          schema:
+            default: "3"
+            enum:
+              - "2"
+              - "3"
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    district:
+                      nullable: true
+                      type: string
+                    label:
+                      type: string
+                    latitude:
+                      nullable: true
+                      type: number
+                    longitude:
+                      nullable: true
+                      type: number
+                    placeId:
+                      nullable: true
+                      type: string
+                    province:
+                      nullable: true
+                      type: string
+                    street:
+                      type: string
+                    ward:
+                      nullable: true
+                      type: string
+                  required:
+                    - label
+                    - street
+                    - province
+                    - district
+                    - ward
+                    - latitude
+                    - longitude
+                    - placeId
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: Find an address by a few words of it
+      tags:
+        - shipping
+  /api/v1/shipping/communes:
+    get:
+      operationId: ShippingController_communes_v1
+      parameters:
+        - in: query
+          name: district
+          required: false
+          schema:
+            maxLength: 40
+            minLength: 1
+            type: string
+        - in: query
+          name: province
+          required: false
+          schema:
+            maxLength: 40
+            minLength: 1
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    code:
+                      type: string
+                    name:
+                      type: string
+                  required:
+                    - code
+                    - name
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: The wards of a district, or of a province with two levels
+      tags:
+        - shipping
+  /api/v1/shipping/config:
+    get:
+      operationId: ShippingController_config_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  codLimitVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  hasAreas:
+                    type: boolean
+                  mapStyleUrl:
+                    nullable: true
+                    type: string
+                required:
+                  - hasAreas
+                  - codLimitVnd
+                  - mapStyleUrl
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: How the page lets customers choose an address
+      tags:
+        - shipping
+  /api/v1/shipping/districts:
+    get:
+      operationId: ShippingController_districts_v1
+      parameters:
+        - in: query
+          name: province
+          required: true
+          schema:
+            maxLength: 40
+            minLength: 1
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    code:
+                      type: string
+                    name:
+                      type: string
+                  required:
+                    - code
+                    - name
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: The districts of a province
+      tags:
+        - shipping
+  /api/v1/shipping/place:
+    get:
+      operationId: ShippingController_place_v1
+      parameters:
+        - in: query
+          name: id
+          required: true
+          schema:
+            pattern: ^[A-Za-z0-9_.:=-]{6,300}$
+            type: string
+        - in: query
+          name: level
+          required: false
+          schema:
+            default: "3"
+            enum:
+              - "2"
+              - "3"
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  place:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      district:
+                        nullable: true
+                        type: string
+                      label:
+                        type: string
+                      latitude:
+                        nullable: true
+                        type: number
+                      longitude:
+                        nullable: true
+                        type: number
+                      placeId:
+                        nullable: true
+                        type: string
+                      province:
+                        nullable: true
+                        type: string
+                      street:
+                        type: string
+                      ward:
+                        nullable: true
+                        type: string
+                    required:
+                      - label
+                      - street
+                      - province
+                      - district
+                      - ward
+                      - latitude
+                      - longitude
+                      - placeId
+                    type: object
+                required:
+                  - place
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: The position and the area names of a chosen suggestion
+      tags:
+        - shipping
+  /api/v1/shipping/provinces:
+    get:
+      operationId: ShippingController_provinces_v1
+      parameters:
+        - in: query
+          name: level
+          required: false
+          schema:
+            default: "3"
+            enum:
+              - "2"
+              - "3"
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    code:
+                      type: string
+                    name:
+                      type: string
+                  required:
+                    - code
+                    - name
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: The provinces the carriers know
+      tags:
+        - shipping
+  /api/v1/shipping/reverse:
+    get:
+      operationId: ShippingController_reverse_v1
+      parameters:
+        - in: query
+          name: lat
+          required: true
+          schema:
+            maximum: 24
+            minimum: 8
+            type: number
+        - in: query
+          name: lng
+          required: true
+          schema:
+            maximum: 110
+            minimum: 102
+            type: number
+        - in: query
+          name: level
+          required: false
+          schema:
+            default: "3"
+            enum:
+              - "2"
+              - "3"
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  place:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      district:
+                        nullable: true
+                        type: string
+                      label:
+                        type: string
+                      latitude:
+                        nullable: true
+                        type: number
+                      longitude:
+                        nullable: true
+                        type: number
+                      placeId:
+                        nullable: true
+                        type: string
+                      province:
+                        nullable: true
+                        type: string
+                      street:
+                        type: string
+                      ward:
+                        nullable: true
+                        type: string
+                    required:
+                      - label
+                      - street
+                      - province
+                      - district
+                      - ward
+                      - latitude
+                      - longitude
+                      - placeId
+                    type: object
+                required:
+                  - place
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: The address under a pin on the map
+      tags:
+        - shipping
+  /api/v1/shipping/showroom:
+    get:
+      operationId: ShippingController_showroom_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  showroom:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      address:
+                        type: string
+                      city:
+                        type: string
+                      directions:
+                        nullable: true
+                        type: string
+                      latitude:
+                        nullable: true
+                        type: number
+                      leadHours:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      longitude:
+                        nullable: true
+                        type: number
+                      name:
+                        type: string
+                      openingHours:
+                        nullable: true
+                        type: string
+                      phone:
+                        nullable: true
+                        type: string
+                    required:
+                      - name
+                      - address
+                      - city
+                      - phone
+                      - openingHours
+                      - directions
+                      - latitude
+                      - longitude
+                      - leadHours
+                    type: object
+                required:
+                  - showroom
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: Where customers collect orders
+      tags:
+        - shipping
   /api/v1/uploads:
     post:
       operationId: UploadController_start_v1
