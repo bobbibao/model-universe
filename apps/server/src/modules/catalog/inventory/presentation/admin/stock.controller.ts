@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Headers, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { Idempotent } from '@nestjs/idempotency';
-import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { IPage } from '#common/application/page.interface.js';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
@@ -12,6 +12,7 @@ import {
   type IStockAdjustmentResult,
 } from '../../application/commands/adjust-stock/adjust-stock.command.js';
 import { ReceiveStockCommand } from '../../application/commands/receive-stock/receive-stock.command.js';
+import { TransferStockCommand } from '../../application/commands/transfer-stock/transfer-stock.command.js';
 import { GetStockImportQuery } from '../../application/queries/get-stock-import/get-stock-import.query.js';
 import {
   type IStockAdjustmentView,
@@ -30,6 +31,8 @@ import {
   stockAdjustmentsResponseSchema,
   stockImportPageResponseSchema,
   stockImportResponseSchema,
+  type TransferStockDto,
+  transferStockSchema,
 } from '../dto/stock.dto.js';
 
 @ApiTags('inventory')
@@ -83,6 +86,20 @@ export class StockController {
     @CurrentActor() { userId }: IActor,
   ): Promise<IStockAdjustmentResult> {
     return this.commandBus.execute(new AdjustStockCommand(items, correction, { reason, note }, userId));
+  }
+
+  @Post('stock-transfers')
+  @HttpCode(204)
+  @RequirePermission('inventory:manage')
+  @Idempotent({ required: true })
+  @ApiOperation({ summary: 'Move units to the product of the same model in another condition' })
+  @ApiNoContentResponse()
+  transfer(
+    @Body({ schema: transferStockSchema }) transfer: TransferStockDto,
+    @Headers('idempotency-key') requestKey: string,
+    @CurrentActor() { userId }: IActor,
+  ): Promise<void> {
+    return this.commandBus.execute(new TransferStockCommand(transfer, userId, requestKey));
   }
 
   @Get('products/:productId/stock-adjustments')

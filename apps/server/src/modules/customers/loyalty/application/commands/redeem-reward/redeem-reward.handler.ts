@@ -95,11 +95,18 @@ export class RedeemRewardHandler implements ICommandHandler<RedeemRewardCommand>
     const days = policy.settings.voucherExpiryDays;
     if (typeof days !== 'number' || days < 1) throw policyMissing();
     const now = new Date();
-    const couponId = await this.coupons.addReward(
+    const couponId = await this.coupons.addMemberCoupon(
       {
         code: `MU-${randomBytes(10).toString('hex').toUpperCase()}`,
         ownerUserId: userId,
-        reward,
+        title: 'Model Universe member reward',
+        benefitType: 'discount',
+        discountPercent: reward.kind === 'percent' ? reward.amount : 0,
+        fixedAmountVnd: reward.kind === 'fixed' ? reward.amount : 0,
+        maxDiscountVnd: reward.maxDiscountVnd,
+        maxShippingVnd: null,
+        minOrderVnd: reward.minOrderVnd,
+        isProfitGuarded: false,
         startsAt: now,
         expiresAt: new Date(now.getTime() + days * DAY_MS),
         policySnapshot: { name: 'loyalty', version: policy.version, settings: policy.settings },

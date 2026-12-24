@@ -68,11 +68,21 @@ export const giftResponseSchema = z.object({
   isActive: z.boolean(),
 });
 
+export const ledgerKindSchema = z.enum([
+  'earn',
+  'reverse',
+  'redeem',
+  'adjust',
+  'historical',
+  'checkin',
+  'wheel',
+  'mission',
+]);
 export const memberLedgerResponseSchema = z.object({
   id: z.int(),
   userId: z.int(),
   sourceReference: text,
-  kind: z.enum(['earn', 'reverse', 'redeem', 'adjust', 'historical']),
+  kind: ledgerKindSchema,
   balanceDelta: z.int(),
   lifetimeDelta: z.int(),
   usedDelta: z.int(),

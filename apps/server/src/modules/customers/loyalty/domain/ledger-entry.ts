@@ -4,7 +4,7 @@ export interface INewLedgerEntry {
   readonly actorUserId: number;
   /** Unique: the same reason never gives points twice. */
   readonly sourceReference: string;
-  readonly kind: 'earn' | 'reverse' | 'redeem' | 'adjust' | 'historical';
+  readonly kind: 'earn' | 'reverse' | 'redeem' | 'adjust' | 'historical' | 'checkin' | 'wheel' | 'mission';
   /** Points to spend. */
   readonly balanceDelta: number;
   /** Points that count for the tier. */
