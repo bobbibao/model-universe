@@ -47,6 +47,7 @@ export const printQueueResponseSchema = z.object({
       orderId: z.int(),
       orderCode: z.string(),
       isPlanned: z.boolean(),
+      isOnItsWay: z.boolean(),
       missingParcels: count,
       recipientName: z.string(),
       address: z.string(),

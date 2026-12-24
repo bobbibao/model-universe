@@ -410,6 +410,62 @@ describe('tracking', () => {
   });
 });
 
+describe('a parcel that is left behind', () => {
+  const move = (id: number, shipmentId: number, status: string) =>
+    call('post', `admin/orders/${id}/shipments/${shipmentId}/status`, { body: { status } });
+  /** The first of two parcels is with its customer, the second has no waybill. */
+  const halfDelivered = async () => {
+    const id = await addOrder({ quantity: 4, prepaid_vnd: 200_001 });
+    const [first] = (await book(id)).shipments;
+    expect(first!.parcelCount).toBe(2);
+    await move(id, first!.id, 'PICKED_UP');
+    await move(id, first!.id, 'DELIVERED');
+    return { id, first: first! };
+  };
+
+  it('keeps its order on the way and still gets a waybill, which collects the rest', async () => {
+    const { id, first } = await halfDelivered();
+    expect(await orderOf(id)).toMatchObject({ status: 'SHIPPED' });
+    expect(await book(id, {}, { status: 409 })).toMatchObject({ reason: 'PREPAYMENT_REQUIRED' });
+
+    const [second] = (await book(id, { parcelIndex: 2 })).shipments;
+    expect(second).toMatchObject({ parcelIndex: 2, status: 'AWAITING_PICKUP' });
+    expect(first.codAmountVnd + second!.codAmountVnd).toBe(799_999);
+    expect(await book(id, { parcelIndex: 2 }, { status: 409 })).toMatchObject({ reason: 'PREPAYMENT_REQUIRED' });
+
+    await move(id, second!.id, 'PICKED_UP');
+    expect(await orderOf(id)).toMatchObject({ status: 'SHIPPED' });
+    await move(id, second!.id, 'DELIVERED');
+    expect(await orderOf(id)).toMatchObject({ status: 'DELIVERED' });
+    expect((await events()).filter((topic) => topic === 'orders.OrderDelivered.v1')).toHaveLength(1);
+  });
+
+  it('gets one waybill of two people who ask, and another after a cancelled one', async () => {
+    const { id } = await halfDelivered();
+    const answers = await Promise.all(
+      [1, 2].map((index) =>
+        request(app.getHttpServer())
+          .post(`/api/v1/admin/orders/${id}/shipments`)
+          .set(signedInAs(staff))
+          .send({ requestKey: `second-${id}-${index}`, parcelIndex: 2 }),
+      ),
+    );
+    expect(answers.map(({ status }) => status).toSorted()).toEqual([200, 409]);
+    const { shipments } = await call('get', `admin/orders/${id}/shipments`);
+    const second = shipments.find(({ parcelIndex }) => parcelIndex === 2)!;
+    await call('post', `admin/orders/${id}/shipments/${second.id}/cancel`, { body: { reason: 'Nhầm hãng' } });
+    expect((await book(id, { parcelIndex: 2 })).shipments).toHaveLength(3);
+  });
+
+  it('is booked by staff, never by the minute job', async () => {
+    const { id } = await halfDelivered();
+    await call('put', 'admin/shipping/origin', { body: { ...origin, autoCreate: true } });
+    await shipping.bookReadyOrders();
+    await call('put', 'admin/shipping/origin', { body: origin });
+    expect((await call('get', `admin/orders/${id}/shipments`)).shipments).toHaveLength(1);
+  });
+});
+
 describe('the packing plan', () => {
   const replan = (id: number, body: object, options: ICall = {}) =>
     call('post', `admin/orders/${id}/package-plan`, { actor: staff, ...options, body });

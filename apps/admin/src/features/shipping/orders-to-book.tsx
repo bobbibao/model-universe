@@ -11,6 +11,7 @@ interface IWaitingOrder {
   readonly orderId: number;
   readonly orderCode: string;
   readonly isPlanned: boolean;
+  readonly isOnItsWay: boolean;
   readonly missingParcels: number;
   readonly recipientName: string;
   readonly address: string;
@@ -28,10 +29,10 @@ export const OrdersToBook = ({ orders, onChanged }: IOrdersToBookProps) => {
   const [bookingId, setBookingId] = useState<number>();
   if (orders.length === 0) return null;
 
-  const book = async ({ orderId, orderCode }: IWaitingOrder): Promise<void> => {
+  const book = async ({ orderId, orderCode, isOnItsWay }: IWaitingOrder): Promise<void> => {
     setBookingId(orderId);
     const { isDone } = await write(async () => {
-      for (const parcelIndex of parcelsToBook(await loadDelivery(orderId)))
+      for (const parcelIndex of parcelsToBook(await loadDelivery(orderId), isOnItsWay))
         await bookWaybill(orderId, {
           parcelIndex,
           requestKey: headersFor({ orderId, parcelIndex })['idempotency-key'],
@@ -44,12 +45,12 @@ export const OrdersToBook = ({ orders, onChanged }: IOrdersToBookProps) => {
   return (
     <FormPageSection
       title={`${orders.length} đơn đã trả trước nhưng chưa đủ vận đơn`}
-      description="Hệ thống tự thử lại với đơn đã xác nhận. Bạn cũng có thể tạo ngay tại đây."
+      description="Hệ thống tự thử lại với đơn đã xác nhận mà chưa gửi kiện nào. Bạn cũng có thể tạo ngay tại đây."
     >
       {problem ? <Alert>{problem}</Alert> : null}
       <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
         {orders.map((order) => {
-          const { orderId, orderCode, isPlanned, missingParcels, recipientName, address } = order;
+          const { orderId, orderCode, isPlanned, isOnItsWay, missingParcels, recipientName, address } = order;
           return (
             <li key={orderId} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
               <div className="min-w-48 grow basis-0">
@@ -61,6 +62,9 @@ export const OrdersToBook = ({ orders, onChanged }: IOrdersToBookProps) => {
                   {address}
                   {missingParcels > 1 ? ` · ${missingParcels} kiện` : ''}
                 </p>
+                {isOnItsWay ? (
+                  <p className="text-danger">Các kiện khác đã gửi, còn thiếu {missingParcels} kiện.</p>
+                ) : null}
               </div>
               {isPlanned ? (
                 <Button

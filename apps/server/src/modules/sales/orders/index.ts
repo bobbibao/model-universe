@@ -4,5 +4,5 @@ export type { IWaybills, WaybillState } from './application/ports/waybills.inter
 export type { IOwnOrderView } from './application/queries/order.view.js';
 export type { IOrder } from './domain/order.entity.js';
 export type { INewOrder } from './domain/new-order.js';
-export { OrdersFacade } from './orders.facade.js';
+export { type ICourierOrder, OrdersFacade } from './orders.facade.js';
 export { OrdersModule } from './orders.module.js';

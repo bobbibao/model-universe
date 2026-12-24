@@ -21,7 +21,8 @@ export const DeliverySection = ({ order, delivery, canManage, onChanged }: IDeli
   const { write, headersFor, isBusy, problem } = useWrite();
   const { plan, shipments } = delivery;
   const isOrderOpen = order.status === 'PROCESSING';
-  const missing = isOrderOpen ? parcelsToBook(delivery) : [];
+  const isOnItsWay = order.status === 'SHIPPED';
+  const missing = isOrderOpen || isOnItsWay ? parcelsToBook(delivery, isOnItsWay) : [];
   const canBook = missing.length > 0 && !awaitsUpfront(order) && !hasOpenCancelRequest(order);
   const isUnderway = shipments.some(
     ({ mode, status }) => mode === 'live' && !['DELIVERED', 'RETURNED', 'CANCELLED'].includes(status),
@@ -75,13 +76,18 @@ export const DeliverySection = ({ order, delivery, canManage, onChanged }: IDeli
             : 'Hãy trả lời yêu cầu hủy của khách trước khi tạo vận đơn.'}
         </Alert>
       ) : null}
+      {isOnItsWay && canBook ? (
+        <Alert tone="warning">
+          Các kiện khác đã gửi, còn {missing.length} kiện chưa có vận đơn. Đơn chỉ hoàn tất khi mọi kiện đã giao.
+        </Alert>
+      ) : null}
       {canBook && plan ? (
         <div className="space-y-2">
           <Button isLoading={isBusy} onClick={() => void bookAll()}>
             Tạo vận đơn cho {missing.length} kiện
           </Button>
           <p className="text-sm text-muted dark:text-bodydark">
-            Tạo vận đơn cũng xác nhận đơn hàng. Với vận đơn thật, hãng sẽ tới kho lấy hàng.
+            {isOrderOpen ? 'Tạo vận đơn cũng xác nhận đơn hàng. ' : ''}Với vận đơn thật, hãng sẽ tới kho lấy hàng.
           </p>
         </div>
       ) : null}

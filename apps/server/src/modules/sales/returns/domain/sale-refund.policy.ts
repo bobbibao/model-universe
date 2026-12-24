@@ -18,6 +18,8 @@ export interface IRefundAmounts {
 export interface IRefundableSale extends ISale {
   readonly paymentStatus: string;
   readonly shippingFeeVnd: number;
+  /** What a voucher took off the fee: the customer never paid it. */
+  readonly shippingDiscountVnd: number;
 }
 
 const total = (values: readonly number[]): number => values.reduce((sum, value) => sum + value, 0);
@@ -67,7 +69,11 @@ export const refundLeft = (sale: IRefundableSale, earlier: readonly IRefundAmoun
   isRefundable(sale)
     ? {
         merchandiseVnd: paidForGoodsVnd(sale) - total(earlier.map(({ merchandiseVnd }) => merchandiseVnd)),
-        shippingVnd: sale.shippingFeeVnd - total(earlier.map(({ shippingVnd }) => shippingVnd)),
+        // An earlier refund may have been higher, by the limit of its time.
+        shippingVnd: Math.max(
+          0,
+          sale.shippingFeeVnd - sale.shippingDiscountVnd - total(earlier.map(({ shippingVnd }) => shippingVnd)),
+        ),
       }
     : { merchandiseVnd: 0, shippingVnd: 0 };
 
