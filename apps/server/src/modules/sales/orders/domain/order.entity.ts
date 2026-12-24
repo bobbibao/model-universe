@@ -81,6 +81,12 @@ export class Order {
     return this.current.paymentPlan !== null && this.current.status === 'PROCESSING';
   }
 
+  /** What the customer still has to pay. */
+  get outstandingVnd(): number {
+    const { paymentStatus, status, totalVnd, prepaidVnd } = this.current;
+    return paymentStatus === 'PAID' || status === 'CANCELLED' ? 0 : Math.max(0, totalVnd - prepaidVnd);
+  }
+
   get awaitsCollection(): boolean {
     const order = this.current;
     return order.requiresCollectionConfirmation && order.status === 'DELIVERED' && order.paymentStatus !== 'PAID';

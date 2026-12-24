@@ -8,6 +8,12 @@ export interface INewLedgerEntry extends ILedgerEntry {
   readonly reason: string;
 }
 
+/** An entry as it is kept. `collection`: the cash on delivery that arrived in full. */
+export interface IOrderTransfer extends INewLedgerEntry {
+  readonly id: number;
+  readonly createdAt: Date;
+}
+
 /** What a payment was for: an order, also when a checkout session became it, or a hold. */
 export interface IPaidRecord {
   readonly type: 'order' | 'reservation';
@@ -25,6 +31,8 @@ export interface IPaymentLedger {
   lockReference(externalReference: string, transaction: ITransaction): Promise<void>;
   /** The entry of this transfer in any ledger of the shop, however its reference was written. */
   findByReference(externalReference: string, transaction: ITransaction): Promise<IRecordedTransfer | null>;
+  /** Every entry of these orders, the oldest first; the ids count upfront money and collections apart. */
+  listOfOrders(orderIds: readonly number[]): Promise<IOrderTransfer[]>;
   /** The upfront money of the order that went back to the customer. */
   refundedVnd(orderId: number, transaction: ITransaction): Promise<number>;
   add(entry: INewLedgerEntry, transaction: ITransaction): Promise<void>;

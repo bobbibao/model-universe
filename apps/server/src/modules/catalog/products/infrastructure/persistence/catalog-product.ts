@@ -1,5 +1,5 @@
 import { literal, Op, type WhereOptions } from 'sequelize';
-import { containsPattern } from '#database/contains-pattern.js';
+import { containsPattern } from '#database/folded-search.js';
 import type { ICatalogProduct, IProductFilter } from '../../application/ports/product.catalog.interface.js';
 import { itemTypeOf } from '../../domain/item-type.policy.js';
 import { searchTermsOf } from '../../domain/search-query.policy.js';

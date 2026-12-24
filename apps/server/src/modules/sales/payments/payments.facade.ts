@@ -6,6 +6,7 @@ import { ReconcilePayableCommand } from './application/commands/reconcile-payabl
 import type { IPayableSource } from './application/ports/payable-source.interface.js';
 import {
   type INewLedgerEntry,
+  type IOrderTransfer,
   type IPaidRecord,
   type IPaymentLedger,
   type IPaymentSource,
@@ -51,6 +52,11 @@ export class PaymentsFacade {
   /** Every payment payOS confirmed for this record, the oldest first. */
   listSources(record: IPaidRecord, transaction: ITransaction): Promise<IPaymentSource[]> {
     return this.ledger.listSources(record, transaction);
+  }
+
+  /** The recorded money of these orders, the oldest first. */
+  listTransfers(orderIds: readonly number[]): Promise<IOrderTransfer[]> {
+    return this.ledger.listOfOrders(orderIds);
   }
 
   /** The upfront money of the order that went back to the customer. */
