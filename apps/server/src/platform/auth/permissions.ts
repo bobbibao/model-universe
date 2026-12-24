@@ -32,6 +32,7 @@ type AdminPermission =
   | 'accounts:manage'
   | 'accounts:read'
   | 'accounts:reset-second-factor'
+  | 'agent:manage'
   | 'audit:manage'
   | 'audit:read'
   | 'finance:manage'
@@ -42,6 +43,7 @@ type AdminPermission =
   | 'marketplace:manage'
   | 'orders:cancel'
   | 'payments:record'
+  | 'policies:manage'
   | 'pricing:manage'
   | 'products:manage'
   | 'products:verify-ownership'
@@ -52,6 +54,7 @@ type AdminPermission =
   | 'reservations:compliance'
   | 'reservations:finance'
   | 'reservations:manage'
+  | 'returns:manage'
   | 'trade-in:compliance'
   | 'trade-in:finance'
   | 'trade-in:manage';

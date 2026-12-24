@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { BANK_REFERENCE_PATTERN } from '#common/domain/bank-reference.js';
 
 export const POSTGRES_INTEGER_MAX = 2_147_483_647;
 
@@ -18,7 +19,4 @@ export const bankReferenceSchema = z
   .string()
   .trim()
   .toUpperCase()
-  .regex(
-    /^[A-Z0-9][A-Z0-9:/._-]{7,127}$/,
-    'Use the bank reference: 8 to 128 letters, digits, ":", "/", ".", "_" or "-".',
-  );
+  .regex(BANK_REFERENCE_PATTERN, 'Use the bank reference: 8 to 128 letters, digits, ":", "/", ".", "_" or "-".');

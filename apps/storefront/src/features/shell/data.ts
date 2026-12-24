@@ -17,7 +17,7 @@ export const PRIMARY_NAV_ROUTES: readonly IStorefrontNavRoute[] = [
 ] as const;
 
 export interface IMobileQuickNavItem {
-  readonly key: 'home' | 'mobileShop' | 'servicesShort' | 'contact';
+  readonly key: 'home' | 'mobileShop' | 'servicesShort' | 'contact' | 'account';
   readonly href: string;
   readonly iconName: IconName;
 }
@@ -27,6 +27,7 @@ export const MOBILE_QUICK_NAV_ITEMS: readonly IMobileQuickNavItem[] = [
   { key: 'mobileShop', href: '/cua-hang', iconName: 'box' },
   { key: 'servicesShort', href: '/services', iconName: 'exchange' },
   { key: 'contact', href: '/contact', iconName: 'phone' },
+  { key: 'account', href: '/user-profile', iconName: 'user' },
 ] as const;
 
 export const getAnnouncementItems = (locale: Locale): readonly IAnnouncementTickerItem[] => {

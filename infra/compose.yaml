@@ -70,6 +70,8 @@ x-server-env: &server-env
   TIKTOK_ADVERTISER_ID: ${TIKTOK_ADVERTISER_ID:-}
   TIKTOK_IDENTITY_ID: ${TIKTOK_IDENTITY_ID:-}
   TIKTOK_PIXEL_ID: ${TIKTOK_PIXEL_ID:-}
+  AGENT_API_TOKEN: ${AGENT_API_TOKEN:-}
+  AGENT_APPROVAL_SECRET: ${AGENT_APPROVAL_SECRET:-}
 
 x-after-migrate: &after-migrate
   migrate: { condition: service_completed_successfully }

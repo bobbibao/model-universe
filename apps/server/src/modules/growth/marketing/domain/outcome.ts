@@ -1,4 +1,4 @@
-import type { GrowthCapability } from './capability.js';
+import type { AgentCapability } from './capability.js';
 
 export type OutcomeVerdict = 'positive' | 'negative' | 'inconclusive';
 
@@ -6,7 +6,7 @@ export type OutcomeVerdict = 'positive' | 'negative' | 'inconclusive';
 export interface IMeasuredOutcome {
   readonly threadId: string;
   readonly campaignRef: string | null;
-  readonly capability: GrowthCapability;
+  readonly capability: AgentCapability;
   readonly verdict: OutcomeVerdict;
   readonly incrementalRevenueVnd: number;
   readonly incrementalProfitVnd: number;

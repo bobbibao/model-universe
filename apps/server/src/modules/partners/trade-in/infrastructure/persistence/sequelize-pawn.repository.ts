@@ -118,6 +118,14 @@ export class SequelizePawnRepository implements IPawnRepository {
     return rows.map(({ id }) => id as number);
   }
 
+  async hasDisposedUnit(productIds: readonly number[], transaction: ITransaction): Promise<boolean> {
+    const disposed = await PawnContractModel.count({
+      where: { productId: [...productIds], status: 'disposed' },
+      ...optionally(transaction),
+    });
+    return disposed > 0;
+  }
+
   async addEvent({ requestId, ...event }: INewRequestEvent, transaction: ITransaction): Promise<void> {
     await PawnEventModel.create({ ...event, pawnContractId: requestId }, optionally(transaction));
   }

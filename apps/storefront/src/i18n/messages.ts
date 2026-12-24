@@ -14,7 +14,13 @@ export const getMessagesForLocale = (locale: Locale): StorefrontMessages => MESS
 /** What client components read; the other texts stay on the server. */
 const CLIENT_NAMESPACES = ['catalog', 'crumbs', 'deals', 'errorPage', 'notFound', 'product', 'sales'] as const;
 
-export const getClientMessages = (locale: Locale): Partial<StorefrontMessages> => {
+type MessageNamespace = keyof StorefrontMessages;
+
+/** `extra` are the namespaces of a page whose texts the other pages do not need. */
+export const getClientMessages = (
+  locale: Locale,
+  extra: readonly MessageNamespace[] = [],
+): Partial<StorefrontMessages> => {
   const messages = getMessagesForLocale(locale);
-  return Object.fromEntries(CLIENT_NAMESPACES.map((namespace) => [namespace, messages[namespace]]));
+  return Object.fromEntries([...CLIENT_NAMESPACES, ...extra].map((namespace) => [namespace, messages[namespace]]));
 };

@@ -2,6 +2,7 @@ import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { RefundsFacade } from '../../../../refunds/index.js';
 import { type IOrderReader, ORDER_READER, type OrderTab } from '../../ports/order.reader.interface.js';
+import { ReturnRegistry } from '../../services/return.registry.js';
 import { CountOwnOrdersQuery, type OrderCounts } from './count-own-orders.query.js';
 
 @QueryHandler(CountOwnOrdersQuery)
@@ -9,6 +10,7 @@ export class CountOwnOrdersHandler implements IQueryHandler<CountOwnOrdersQuery>
   constructor(
     @Inject(ORDER_READER) private readonly orders: IOrderReader,
     private readonly refunds: RefundsFacade,
+    private readonly returns: ReturnRegistry,
   ) {}
 
   async execute({ customerUserId }: CountOwnOrdersQuery): Promise<OrderCounts> {
@@ -31,7 +33,10 @@ export class CountOwnOrdersHandler implements IQueryHandler<CountOwnOrdersQuery>
         .filter(({ status }) => status === 'completed')
         .map(({ entityId }) => entityId),
     );
-    return cancelled.filter(({ id, owedVnd, awaitsAnswer }) => awaitsAnswer || (owedVnd > 0 && !paidBack.has(id)))
-      .length;
+    const open = cancelled.filter(
+      ({ id, owedVnd, awaitsAnswer }) => awaitsAnswer || (owedVnd > 0 && !paidBack.has(id)),
+    );
+    const returned = (await this.returns.listOrdersOf(customerUserId)).filter(({ isWaiting }) => isWaiting);
+    return new Set([...open.map(({ id }) => id), ...returned.map(({ orderId }) => orderId)]).size;
   }
 }

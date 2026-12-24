@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type { IOutcomeRepository } from '../../application/ports/outcome.repository.interface.js';
-import type { GrowthCapability } from '../../domain/capability.js';
+import type { AgentCapability } from '../../domain/capability.js';
 import type { IMeasuredOutcome, OutcomeVerdict } from '../../domain/outcome.js';
 import { MarketingOutcomeModel } from './marketing-outcome.model.js';
 
@@ -13,7 +13,7 @@ export class SequelizeOutcomeRepository implements IOutcomeRepository {
   }
 
   async latestVerdicts(
-    capability: GrowthCapability,
+    capability: AgentCapability,
     limit: number,
     transaction: ITransaction,
   ): Promise<OutcomeVerdict[]> {

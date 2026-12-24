@@ -61,7 +61,9 @@ const TABS: Readonly<Record<OrderTab, WhereOptions>> = {
   returns: { [Op.or]: [{ status: 'CANCELLED' }, { cancelRequest: { [Op.ne]: null } }] },
 };
 
-const inTab = (userId: number, tab: OrderTab): WhereOptions => ({ [Op.and]: [{ userId }, TABS[tab]] });
+const inTab = (userId: number, tab: OrderTab, returnedOrderIds: readonly number[] = []): WhereOptions => ({
+  [Op.and]: [{ userId }, returnedOrderIds.length ? { [Op.or]: [TABS[tab], { id: [...returnedOrderIds] }] } : TABS[tab]],
+});
 
 const ATTENTIONS: Readonly<Record<NonNullable<IOrderSearch['attention']>, string>> = {
   unpaid: `${OUTSTANDING} > 0`,
@@ -96,8 +98,13 @@ export class SequelizeOrderReader implements IOrderReader {
     return new Map(rows.map((row) => [row.id as number, toOrder(row).props.lines]));
   }
 
-  listOfCustomer(customerUserId: number, tab: OrderTab, page: IPageRequest): Promise<IPage<IReadOrder>> {
-    return this.list(inTab(customerUserId, tab), page, ['createdAt', 'desc']);
+  listOfCustomer(
+    customerUserId: number,
+    tab: OrderTab,
+    page: IPageRequest,
+    returnedOrderIds?: readonly number[],
+  ): Promise<IPage<IReadOrder>> {
+    return this.list(inTab(customerUserId, tab, returnedOrderIds), page, ['createdAt', 'desc']);
   }
 
   countOfCustomer(customerUserId: number, tab: OrderTab): Promise<number> {

@@ -16,6 +16,19 @@ export interface IWalletCoupon {
   readonly description: string | null;
 }
 
+/** A code of the agent for everybody, which the gateway held against its limits. */
+export interface IAgentCoupon {
+  readonly code: string;
+  readonly title: string;
+  readonly discountPercent: number;
+  readonly startsAt: Date;
+  readonly expiresAt: Date;
+  readonly minOrderVnd: number;
+  readonly usageLimit: number | null;
+  readonly campaignRef: string | null;
+  readonly agentActionId: number;
+}
+
 export interface ICouponRepository {
   find(code: string): Promise<Coupon | null>;
   /** Nobody else uses or changes the code until the transaction ends. */
@@ -26,6 +39,12 @@ export interface ICouponRepository {
   settleOrder(orderId: number, now: Date): Promise<void>;
   /** Nobody can use the running codes the agent made for this campaign any more. Answers how many that were. */
   endCampaign(campaignRef: string, transaction: ITransaction): Promise<number>;
+  addAgentCoupon(coupon: IAgentCoupon, transaction: ITransaction): Promise<number>;
+  /** One code of the agent, by its text or its id; `false` when it did not run any more. */
+  endAgentCoupon(
+    coupon: { readonly code: string } | { readonly id: number },
+    transaction: ITransaction,
+  ): Promise<boolean>;
   /** The customer saved the coupon to the wallet. */
   hasClaimed(couponId: number, userId: number, transaction?: ITransaction): Promise<boolean>;
   addMemberCoupon(coupon: INewMemberCoupon, transaction: ITransaction): Promise<number>;

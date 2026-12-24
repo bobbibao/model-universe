@@ -57,7 +57,7 @@ export interface IReadOrder {
   readonly details: IOrderDetails;
 }
 
-/** How a customer finds an order. `returns`: cancelled, or the customer asked to cancel. */
+/** How a customer finds an order. `returns`: cancelled, or the customer asked to cancel or to return goods. */
 export const ORDER_TABS = ['all', 'to_pay', 'to_ship', 'shipping', 'returns'] as const;
 export type OrderTab = (typeof ORDER_TABS)[number];
 
@@ -99,7 +99,13 @@ export interface IOrderReader {
   listPaidForCourier(limit: number): Promise<IReadOrder[]>;
   /** What was bought, by order. */
   listLines(orderIds: readonly number[]): Promise<ReadonlyMap<number, readonly IOrderLine[]>>;
-  listOfCustomer(customerUserId: number, tab: OrderTab, page: IPageRequest): Promise<IPage<IReadOrder>>;
+  /** `returnedOrderIds`: they belong to the tab `returns` too. */
+  listOfCustomer(
+    customerUserId: number,
+    tab: OrderTab,
+    page: IPageRequest,
+    returnedOrderIds?: readonly number[],
+  ): Promise<IPage<IReadOrder>>;
   countOfCustomer(customerUserId: number, tab: OrderTab): Promise<number>;
   listCancelled(customerUserId: number): Promise<ICancelledOrder[]>;
   search(search: IOrderSearch): Promise<IPage<IReadOrder>>;

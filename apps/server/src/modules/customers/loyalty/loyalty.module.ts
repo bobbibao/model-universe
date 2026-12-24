@@ -6,6 +6,7 @@ import { MediaModule } from '../../catalog/media/index.js';
 import { PricingModule } from '../../catalog/pricing/index.js';
 import { ProductsModule } from '../../catalog/products/index.js';
 import { IdentityModule } from '../identity/index.js';
+import { PoliciesModule } from '../../operations/policies/index.js';
 import { SubmitClaimHandler } from './application/commands/submit-claim/submit-claim.handler.js';
 import { ReviewClaimHandler } from './application/commands/review-claim/review-claim.handler.js';
 import { GetClaimHandler } from './application/queries/get-claim/get-claim.handler.js';
@@ -59,6 +60,8 @@ import { GetMyPromotionsHandler } from './application/queries/get-my-promotions/
 import { RECONCILIATION_REPOSITORY } from './application/ports/reconciliation.repository.interface.js';
 import { SequelizeReconciliationRepository } from './infrastructure/persistence/sequelize-reconciliation.repository.js';
 import { PromotionReconciliationModel } from './infrastructure/persistence/promotion-reconciliation.model.js';
+import { CalculateVoucherLimitsHandler } from './application/queries/calculate-voucher-limits/calculate-voucher-limits.handler.js';
+import { SimulateCouponHandler } from './application/queries/simulate-coupon/simulate-coupon.handler.js';
 import { AddGiftHandler } from './application/commands/add-gift/add-gift.handler.js';
 import { AdjustPointsHandler } from './application/commands/adjust-points/adjust-points.handler.js';
 import { CatchUpPointsHandler } from './application/commands/catch-up-points/catch-up-points.handler.js';
@@ -80,6 +83,7 @@ import { RewardReviewHandler } from './application/commands/reward-review/reward
 import { SettleOrderCouponsHandler } from './application/commands/settle-order-coupons/settle-order-coupons.handler.js';
 import { CreditPointsOnOrderCompletedHandler } from './application/event-handlers/credit-points-on-order-completed.handler.js';
 import { RecountPointsOnRefundCompletedHandler } from './application/event-handlers/recount-points-on-refund-completed.handler.js';
+import { RecountPointsOnSaleRefundedHandler } from './application/event-handlers/recount-points-on-sale-refunded.handler.js';
 import { RewardProfileOnProfileCompletedHandler } from './application/event-handlers/reward-profile-on-profile-completed.handler.js';
 import { SettleCouponsOnOrderCompletedHandler } from './application/event-handlers/settle-coupons-on-order-completed.handler.js';
 import { COUPON_REPOSITORY } from './application/ports/coupon.repository.interface.js';
@@ -103,6 +107,7 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     IdentityModule,
     InventoryModule,
     MediaModule,
+    PoliciesModule,
     PricingModule,
     ProductsModule,
     SequelizeModule.forFeature([
@@ -144,6 +149,8 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     CreditOrderPointsHandler,
     CreditMaturedOrdersHandler,
     AddGiftHandler,
+    SimulateCouponHandler,
+    CalculateVoucherLimitsHandler,
     ReconcilePromotionsHandler,
     ListReconciliationsHandler,
     GetPromotionsHandler,
@@ -189,6 +196,7 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     SettleCouponsOnOrderCompletedHandler,
     CreditPointsOnOrderCompletedHandler,
     RecountPointsOnRefundCompletedHandler,
+    RecountPointsOnSaleRefundedHandler,
     RewardProfileOnProfileCompletedHandler,
     LoyaltyFacade,
   ],
