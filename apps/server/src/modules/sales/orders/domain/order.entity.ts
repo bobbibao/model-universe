@@ -16,7 +16,7 @@ const NEXT_STATUSES: Readonly<Record<OrderStatus, readonly OrderStatus[]>> = {
   CANCELLED: [],
 };
 
-interface IOrderLine {
+export interface IOrderLine {
   readonly id: number;
   readonly productId: number;
   readonly productName: string;

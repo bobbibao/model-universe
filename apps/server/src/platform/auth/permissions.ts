@@ -54,6 +54,7 @@ type AdminPermission =
   | 'reservations:compliance'
   | 'reservations:finance'
   | 'reservations:manage'
+  | 'returns:manage'
   | 'trade-in:compliance'
   | 'trade-in:finance'
   | 'trade-in:manage';

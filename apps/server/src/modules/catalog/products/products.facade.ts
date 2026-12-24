@@ -85,6 +85,11 @@ export class ProductsFacade {
     return byId(await this.items.lock(productIds, transaction));
   }
 
+  /** The product under which these goods are sold now: another one after two entries of the same goods were merged. */
+  async currentIdOf(productId: number, transaction: ITransaction): Promise<number> {
+    return (await this.items.findMergedInto(productId, transaction)) ?? productId;
+  }
+
   /** Only for `inventory`, which writes the stock ledger with it. Other modules use `StockFacade`. */
   changeStock(change: IStockChange, transaction: ITransaction): Promise<number | null> {
     return this.items.changeStock(change, transaction);

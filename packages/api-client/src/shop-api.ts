@@ -1586,6 +1586,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders/{orderId}/sale-refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record money that already went back for a delivered order */
+        post: operations["SaleRefundController_record_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/orders/{orderId}/shipments": {
         parameters: {
             query?: never;
@@ -2656,6 +2673,108 @@ export interface paths {
         put?: never;
         /** Ask for the money of an ended hold to go back; a second person decides */
         post: operations["AdminReservationController_requestRefund_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Returns, those that wait for the shop first */
+        get: operations["AdminReturnController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/returns/{returnId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One return, with its files, its offers and, for an admin, how much may go back */
+        get: operations["AdminReturnController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/returns/{returnId}/intake": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Say what arrived and in which condition, or reject the return */
+        put: operations["AdminReturnController_review_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/returns/{returnId}/items/{lineId}/restock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put received goods back on the shelf, once */
+        put: operations["AdminReturnController_restock_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/returns/{returnId}/resolution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Offer the customer goods, a repair or money */
+        post: operations["AdminReturnController_offer_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/returns/{returnId}/resolution/fulfill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Say that the shop did what the customer accepted */
+        post: operations["AdminReturnController_fulfill_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4385,6 +4504,74 @@ export interface paths {
         put?: never;
         /** Ask for the money of an ended hold back, to an account the customer names */
         post: operations["ReservationController_requestRefund_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask to give goods back, with a video of opening the parcel */
+        post: operations["ReturnController_request_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/returns/orders/{orderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What of an order can be returned, and its returns so far */
+        get: operations["ReturnController_options_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/returns/{returnId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One return, with its files and the offers of the shop */
+        get: operations["ReturnController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/returns/{returnId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept the offer of the shop, or ask for another one */
+        post: operations["ReturnController_answer_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12504,6 +12691,66 @@ export interface operations {
             };
         };
     };
+    SaleRefundController_record_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    externalReference: string;
+                    /** @enum {boolean} */
+                    isMoneyVerified: true;
+                    lineRefunds?: {
+                        merchandiseVnd: number;
+                        orderItemId: number;
+                    }[] | null;
+                    merchandiseVnd: number;
+                    reason: string;
+                    /** @default 0 */
+                    shippingVnd?: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        actorUserId: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        externalReference: string;
+                        id: number;
+                        lineRefunds: {
+                            merchandiseVnd: number;
+                            orderItemId: number;
+                        }[] | null;
+                        merchandiseVnd: number;
+                        orderId: number;
+                        reason: string;
+                        shippingVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     OrderShipmentController_get_v1: {
         parameters: {
             query?: never;
@@ -18815,6 +19062,748 @@ export interface operations {
                         id: number;
                         /** @enum {string} */
                         status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReturnController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                status?: "REQUESTED" | "RECEIVED" | "REJECTED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            adminNote: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            customer: {
+                                email: string;
+                                id: number;
+                                name: string;
+                                phone: string | null;
+                            } | null;
+                            customerNote: string | null;
+                            id: number;
+                            lines: {
+                                /** @enum {string|null} */
+                                condition: "new" | "open_box" | "damaged" | null;
+                                id: number;
+                                imageUrl: string;
+                                orderItemId: number;
+                                productId: number;
+                                productName: string;
+                                quantity: number;
+                                /** @enum {string} */
+                                reason: "defective" | "not_as_described" | "changed_mind" | "other" | "wrong_item" | "missing_accessories" | "undisclosed_defect" | "shipping_damage";
+                                refundAmountVnd: number | null;
+                                /** Format: date-time */
+                                restockedAt: string | null;
+                                unitPriceVnd: number;
+                            }[];
+                            orderId: number;
+                            /** Format: date-time */
+                            processedAt: string | null;
+                            /** Format: date-time */
+                            receivedAt: string | null;
+                            /** @enum {string|null} */
+                            resolutionStatus: "pending" | "offered" | "accepted" | "rejected" | "resolved" | null;
+                            resolutionTerms: {
+                                details: string;
+                                /** @enum {string} */
+                                outcome: "parts" | "exchange" | "repair" | "partial_refund" | "full_refund" | "compensation";
+                                refundVnd: number;
+                                replacement?: {
+                                    assemblyState: string;
+                                    boxCondition: string | null;
+                                    condition: string;
+                                    defects: string[];
+                                    imageUrl: string;
+                                    includedAccessories: string[];
+                                    name: string;
+                                    productId: number;
+                                    quantity: number;
+                                    scale: string | null;
+                                    sku: string;
+                                } | null;
+                            } | null;
+                            resolutionVersion: number;
+                            /** @enum {string} */
+                            status: "REQUESTED" | "RECEIVED" | "REJECTED";
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReturnController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                returnId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        adminNote: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customer: {
+                            email: string;
+                            id: number;
+                            name: string;
+                            phone: string | null;
+                        } | null;
+                        customerNote: string | null;
+                        events: {
+                            /** @enum {string} */
+                            action: "offered" | "accepted" | "rejected" | "resolved";
+                            /** Format: date-time */
+                            createdAt: string;
+                            fulfillment: {
+                                details: string;
+                                externalReference: string;
+                            } | null;
+                            id: number;
+                            note: string | null;
+                            version: number;
+                        }[];
+                        evidence: {
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                        }[];
+                        id: number;
+                        lines: {
+                            /** @enum {string|null} */
+                            condition: "new" | "open_box" | "damaged" | null;
+                            id: number;
+                            imageUrl: string;
+                            orderItemId: number;
+                            productId: number;
+                            productName: string;
+                            quantity: number;
+                            /** @enum {string} */
+                            reason: "defective" | "not_as_described" | "changed_mind" | "other" | "wrong_item" | "missing_accessories" | "undisclosed_defect" | "shipping_damage";
+                            refundAmountVnd: number | null;
+                            /** Format: date-time */
+                            restockedAt: string | null;
+                            unitPriceVnd: number;
+                        }[];
+                        order: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            deliveredAt: string | null;
+                            totalVnd: number;
+                        };
+                        orderId: number;
+                        /** Format: date-time */
+                        processedAt: string | null;
+                        /** Format: date-time */
+                        receivedAt: string | null;
+                        refundLimits: {
+                            lines: {
+                                lineId: number;
+                                maxVnd: number;
+                            }[];
+                            orderVnd: number;
+                        } | null;
+                        /** @enum {string|null} */
+                        resolutionStatus: "pending" | "offered" | "accepted" | "rejected" | "resolved" | null;
+                        resolutionTerms: {
+                            details: string;
+                            /** @enum {string} */
+                            outcome: "parts" | "exchange" | "repair" | "partial_refund" | "full_refund" | "compensation";
+                            refundVnd: number;
+                            replacement?: {
+                                assemblyState: string;
+                                boxCondition: string | null;
+                                condition: string;
+                                defects: string[];
+                                imageUrl: string;
+                                includedAccessories: string[];
+                                name: string;
+                                productId: number;
+                                quantity: number;
+                                scale: string | null;
+                                sku: string;
+                            } | null;
+                        } | null;
+                        resolutionVersion: number;
+                        /** @enum {string} */
+                        status: "REQUESTED" | "RECEIVED" | "REJECTED";
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReturnController_review_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                returnId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    decision: "RECEIVED";
+                    findings: {
+                        /** @enum {string} */
+                        condition: "new" | "open_box" | "damaged";
+                        lineId: number;
+                        refundAmountVnd: number;
+                    }[];
+                    note?: string | null;
+                } | {
+                    /** @enum {string} */
+                    decision: "REJECTED";
+                    note: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        adminNote: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customer: {
+                            email: string;
+                            id: number;
+                            name: string;
+                            phone: string | null;
+                        } | null;
+                        customerNote: string | null;
+                        events: {
+                            /** @enum {string} */
+                            action: "offered" | "accepted" | "rejected" | "resolved";
+                            /** Format: date-time */
+                            createdAt: string;
+                            fulfillment: {
+                                details: string;
+                                externalReference: string;
+                            } | null;
+                            id: number;
+                            note: string | null;
+                            version: number;
+                        }[];
+                        evidence: {
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                        }[];
+                        id: number;
+                        lines: {
+                            /** @enum {string|null} */
+                            condition: "new" | "open_box" | "damaged" | null;
+                            id: number;
+                            imageUrl: string;
+                            orderItemId: number;
+                            productId: number;
+                            productName: string;
+                            quantity: number;
+                            /** @enum {string} */
+                            reason: "defective" | "not_as_described" | "changed_mind" | "other" | "wrong_item" | "missing_accessories" | "undisclosed_defect" | "shipping_damage";
+                            refundAmountVnd: number | null;
+                            /** Format: date-time */
+                            restockedAt: string | null;
+                            unitPriceVnd: number;
+                        }[];
+                        order: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            deliveredAt: string | null;
+                            totalVnd: number;
+                        };
+                        orderId: number;
+                        /** Format: date-time */
+                        processedAt: string | null;
+                        /** Format: date-time */
+                        receivedAt: string | null;
+                        refundLimits: {
+                            lines: {
+                                lineId: number;
+                                maxVnd: number;
+                            }[];
+                            orderVnd: number;
+                        } | null;
+                        /** @enum {string|null} */
+                        resolutionStatus: "pending" | "offered" | "accepted" | "rejected" | "resolved" | null;
+                        resolutionTerms: {
+                            details: string;
+                            /** @enum {string} */
+                            outcome: "parts" | "exchange" | "repair" | "partial_refund" | "full_refund" | "compensation";
+                            refundVnd: number;
+                            replacement?: {
+                                assemblyState: string;
+                                boxCondition: string | null;
+                                condition: string;
+                                defects: string[];
+                                imageUrl: string;
+                                includedAccessories: string[];
+                                name: string;
+                                productId: number;
+                                quantity: number;
+                                scale: string | null;
+                                sku: string;
+                            } | null;
+                        } | null;
+                        resolutionVersion: number;
+                        /** @enum {string} */
+                        status: "REQUESTED" | "RECEIVED" | "REJECTED";
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReturnController_restock_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                returnId: number;
+                lineId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        adminNote: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customer: {
+                            email: string;
+                            id: number;
+                            name: string;
+                            phone: string | null;
+                        } | null;
+                        customerNote: string | null;
+                        events: {
+                            /** @enum {string} */
+                            action: "offered" | "accepted" | "rejected" | "resolved";
+                            /** Format: date-time */
+                            createdAt: string;
+                            fulfillment: {
+                                details: string;
+                                externalReference: string;
+                            } | null;
+                            id: number;
+                            note: string | null;
+                            version: number;
+                        }[];
+                        evidence: {
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                        }[];
+                        id: number;
+                        lines: {
+                            /** @enum {string|null} */
+                            condition: "new" | "open_box" | "damaged" | null;
+                            id: number;
+                            imageUrl: string;
+                            orderItemId: number;
+                            productId: number;
+                            productName: string;
+                            quantity: number;
+                            /** @enum {string} */
+                            reason: "defective" | "not_as_described" | "changed_mind" | "other" | "wrong_item" | "missing_accessories" | "undisclosed_defect" | "shipping_damage";
+                            refundAmountVnd: number | null;
+                            /** Format: date-time */
+                            restockedAt: string | null;
+                            unitPriceVnd: number;
+                        }[];
+                        order: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            deliveredAt: string | null;
+                            totalVnd: number;
+                        };
+                        orderId: number;
+                        /** Format: date-time */
+                        processedAt: string | null;
+                        /** Format: date-time */
+                        receivedAt: string | null;
+                        refundLimits: {
+                            lines: {
+                                lineId: number;
+                                maxVnd: number;
+                            }[];
+                            orderVnd: number;
+                        } | null;
+                        /** @enum {string|null} */
+                        resolutionStatus: "pending" | "offered" | "accepted" | "rejected" | "resolved" | null;
+                        resolutionTerms: {
+                            details: string;
+                            /** @enum {string} */
+                            outcome: "parts" | "exchange" | "repair" | "partial_refund" | "full_refund" | "compensation";
+                            refundVnd: number;
+                            replacement?: {
+                                assemblyState: string;
+                                boxCondition: string | null;
+                                condition: string;
+                                defects: string[];
+                                imageUrl: string;
+                                includedAccessories: string[];
+                                name: string;
+                                productId: number;
+                                quantity: number;
+                                scale: string | null;
+                                sku: string;
+                            } | null;
+                        } | null;
+                        resolutionVersion: number;
+                        /** @enum {string} */
+                        status: "REQUESTED" | "RECEIVED" | "REJECTED";
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReturnController_offer_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                returnId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    details: string;
+                    expectedVersion: number;
+                    /** @enum {string} */
+                    outcome: "repair";
+                } | {
+                    details: string;
+                    expectedVersion: number;
+                    /** @enum {string} */
+                    outcome: "parts" | "exchange";
+                    productId: number;
+                    quantity: number;
+                } | {
+                    details: string;
+                    expectedVersion: number;
+                    /** @enum {string} */
+                    outcome: "partial_refund" | "full_refund" | "compensation";
+                    refundVnd: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        adminNote: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customer: {
+                            email: string;
+                            id: number;
+                            name: string;
+                            phone: string | null;
+                        } | null;
+                        customerNote: string | null;
+                        events: {
+                            /** @enum {string} */
+                            action: "offered" | "accepted" | "rejected" | "resolved";
+                            /** Format: date-time */
+                            createdAt: string;
+                            fulfillment: {
+                                details: string;
+                                externalReference: string;
+                            } | null;
+                            id: number;
+                            note: string | null;
+                            version: number;
+                        }[];
+                        evidence: {
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                        }[];
+                        id: number;
+                        lines: {
+                            /** @enum {string|null} */
+                            condition: "new" | "open_box" | "damaged" | null;
+                            id: number;
+                            imageUrl: string;
+                            orderItemId: number;
+                            productId: number;
+                            productName: string;
+                            quantity: number;
+                            /** @enum {string} */
+                            reason: "defective" | "not_as_described" | "changed_mind" | "other" | "wrong_item" | "missing_accessories" | "undisclosed_defect" | "shipping_damage";
+                            refundAmountVnd: number | null;
+                            /** Format: date-time */
+                            restockedAt: string | null;
+                            unitPriceVnd: number;
+                        }[];
+                        order: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            deliveredAt: string | null;
+                            totalVnd: number;
+                        };
+                        orderId: number;
+                        /** Format: date-time */
+                        processedAt: string | null;
+                        /** Format: date-time */
+                        receivedAt: string | null;
+                        refundLimits: {
+                            lines: {
+                                lineId: number;
+                                maxVnd: number;
+                            }[];
+                            orderVnd: number;
+                        } | null;
+                        /** @enum {string|null} */
+                        resolutionStatus: "pending" | "offered" | "accepted" | "rejected" | "resolved" | null;
+                        resolutionTerms: {
+                            details: string;
+                            /** @enum {string} */
+                            outcome: "parts" | "exchange" | "repair" | "partial_refund" | "full_refund" | "compensation";
+                            refundVnd: number;
+                            replacement?: {
+                                assemblyState: string;
+                                boxCondition: string | null;
+                                condition: string;
+                                defects: string[];
+                                imageUrl: string;
+                                includedAccessories: string[];
+                                name: string;
+                                productId: number;
+                                quantity: number;
+                                scale: string | null;
+                                sku: string;
+                            } | null;
+                        } | null;
+                        resolutionVersion: number;
+                        /** @enum {string} */
+                        status: "REQUESTED" | "RECEIVED" | "REJECTED";
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReturnController_fulfill_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                returnId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    details: string;
+                    expectedVersion: number;
+                    externalReference: string;
+                    /** @default false */
+                    isHandoverVerified?: boolean;
+                    /** @default false */
+                    isMoneyVerified?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        adminNote: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customer: {
+                            email: string;
+                            id: number;
+                            name: string;
+                            phone: string | null;
+                        } | null;
+                        customerNote: string | null;
+                        events: {
+                            /** @enum {string} */
+                            action: "offered" | "accepted" | "rejected" | "resolved";
+                            /** Format: date-time */
+                            createdAt: string;
+                            fulfillment: {
+                                details: string;
+                                externalReference: string;
+                            } | null;
+                            id: number;
+                            note: string | null;
+                            version: number;
+                        }[];
+                        evidence: {
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                        }[];
+                        id: number;
+                        lines: {
+                            /** @enum {string|null} */
+                            condition: "new" | "open_box" | "damaged" | null;
+                            id: number;
+                            imageUrl: string;
+                            orderItemId: number;
+                            productId: number;
+                            productName: string;
+                            quantity: number;
+                            /** @enum {string} */
+                            reason: "defective" | "not_as_described" | "changed_mind" | "other" | "wrong_item" | "missing_accessories" | "undisclosed_defect" | "shipping_damage";
+                            refundAmountVnd: number | null;
+                            /** Format: date-time */
+                            restockedAt: string | null;
+                            unitPriceVnd: number;
+                        }[];
+                        order: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            deliveredAt: string | null;
+                            totalVnd: number;
+                        };
+                        orderId: number;
+                        /** Format: date-time */
+                        processedAt: string | null;
+                        /** Format: date-time */
+                        receivedAt: string | null;
+                        refundLimits: {
+                            lines: {
+                                lineId: number;
+                                maxVnd: number;
+                            }[];
+                            orderVnd: number;
+                        } | null;
+                        /** @enum {string|null} */
+                        resolutionStatus: "pending" | "offered" | "accepted" | "rejected" | "resolved" | null;
+                        resolutionTerms: {
+                            details: string;
+                            /** @enum {string} */
+                            outcome: "parts" | "exchange" | "repair" | "partial_refund" | "full_refund" | "compensation";
+                            refundVnd: number;
+                            replacement?: {
+                                assemblyState: string;
+                                boxCondition: string | null;
+                                condition: string;
+                                defects: string[];
+                                imageUrl: string;
+                                includedAccessories: string[];
+                                name: string;
+                                productId: number;
+                                quantity: number;
+                                scale: string | null;
+                                sku: string;
+                            } | null;
+                        } | null;
+                        resolutionVersion: number;
+                        /** @enum {string} */
+                        status: "REQUESTED" | "RECEIVED" | "REJECTED";
                     };
                 };
             };
@@ -26884,6 +27873,415 @@ export interface operations {
                         id: number;
                         /** @enum {string} */
                         status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReturnController_request_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    evidenceIds: number[];
+                    lines: {
+                        orderItemId: number;
+                        quantity: number;
+                        /** @enum {string} */
+                        reason: "defective" | "not_as_described" | "changed_mind" | "other" | "wrong_item" | "missing_accessories" | "undisclosed_defect" | "shipping_damage";
+                    }[];
+                    note?: string | null;
+                    orderId: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        adminNote: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customerNote: string | null;
+                        events: {
+                            /** @enum {string} */
+                            action: "offered" | "accepted" | "rejected" | "resolved";
+                            /** Format: date-time */
+                            createdAt: string;
+                            fulfillment: {
+                                details: string;
+                                externalReference: string;
+                            } | null;
+                            id: number;
+                            note: string | null;
+                            version: number;
+                        }[];
+                        evidence: {
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                        }[];
+                        id: number;
+                        lines: {
+                            /** @enum {string|null} */
+                            condition: "new" | "open_box" | "damaged" | null;
+                            id: number;
+                            imageUrl: string;
+                            orderItemId: number;
+                            productId: number;
+                            productName: string;
+                            quantity: number;
+                            /** @enum {string} */
+                            reason: "defective" | "not_as_described" | "changed_mind" | "other" | "wrong_item" | "missing_accessories" | "undisclosed_defect" | "shipping_damage";
+                            refundAmountVnd: number | null;
+                            /** Format: date-time */
+                            restockedAt: string | null;
+                            unitPriceVnd: number;
+                        }[];
+                        orderId: number;
+                        /** Format: date-time */
+                        processedAt: string | null;
+                        /** Format: date-time */
+                        receivedAt: string | null;
+                        /** @enum {string|null} */
+                        resolutionStatus: "pending" | "offered" | "accepted" | "rejected" | "resolved" | null;
+                        resolutionTerms: {
+                            details: string;
+                            /** @enum {string} */
+                            outcome: "parts" | "exchange" | "repair" | "partial_refund" | "full_refund" | "compensation";
+                            refundVnd: number;
+                            replacement?: {
+                                assemblyState: string;
+                                boxCondition: string | null;
+                                condition: string;
+                                defects: string[];
+                                imageUrl: string;
+                                includedAccessories: string[];
+                                name: string;
+                                productId: number;
+                                quantity: number;
+                                scale: string | null;
+                                sku: string;
+                            } | null;
+                        } | null;
+                        resolutionVersion: number;
+                        /** @enum {string} */
+                        status: "REQUESTED" | "RECEIVED" | "REJECTED";
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReturnController_options_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        deadline: string | null;
+                        lines: {
+                            orderItemId: number;
+                            returnable: number;
+                        }[];
+                        /** @enum {string|null} */
+                        refusal: "not_delivered" | "window_ended" | null;
+                        returns: {
+                            adminNote: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            customerNote: string | null;
+                            id: number;
+                            lines: {
+                                /** @enum {string|null} */
+                                condition: "new" | "open_box" | "damaged" | null;
+                                id: number;
+                                imageUrl: string;
+                                orderItemId: number;
+                                productId: number;
+                                productName: string;
+                                quantity: number;
+                                /** @enum {string} */
+                                reason: "defective" | "not_as_described" | "changed_mind" | "other" | "wrong_item" | "missing_accessories" | "undisclosed_defect" | "shipping_damage";
+                                refundAmountVnd: number | null;
+                                /** Format: date-time */
+                                restockedAt: string | null;
+                                unitPriceVnd: number;
+                            }[];
+                            orderId: number;
+                            /** Format: date-time */
+                            processedAt: string | null;
+                            /** Format: date-time */
+                            receivedAt: string | null;
+                            /** @enum {string|null} */
+                            resolutionStatus: "pending" | "offered" | "accepted" | "rejected" | "resolved" | null;
+                            resolutionTerms: {
+                                details: string;
+                                /** @enum {string} */
+                                outcome: "parts" | "exchange" | "repair" | "partial_refund" | "full_refund" | "compensation";
+                                refundVnd: number;
+                                replacement?: {
+                                    assemblyState: string;
+                                    boxCondition: string | null;
+                                    condition: string;
+                                    defects: string[];
+                                    imageUrl: string;
+                                    includedAccessories: string[];
+                                    name: string;
+                                    productId: number;
+                                    quantity: number;
+                                    scale: string | null;
+                                    sku: string;
+                                } | null;
+                            } | null;
+                            resolutionVersion: number;
+                            /** @enum {string} */
+                            status: "REQUESTED" | "RECEIVED" | "REJECTED";
+                        }[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReturnController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                returnId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        adminNote: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customerNote: string | null;
+                        events: {
+                            /** @enum {string} */
+                            action: "offered" | "accepted" | "rejected" | "resolved";
+                            /** Format: date-time */
+                            createdAt: string;
+                            fulfillment: {
+                                details: string;
+                                externalReference: string;
+                            } | null;
+                            id: number;
+                            note: string | null;
+                            version: number;
+                        }[];
+                        evidence: {
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                        }[];
+                        id: number;
+                        lines: {
+                            /** @enum {string|null} */
+                            condition: "new" | "open_box" | "damaged" | null;
+                            id: number;
+                            imageUrl: string;
+                            orderItemId: number;
+                            productId: number;
+                            productName: string;
+                            quantity: number;
+                            /** @enum {string} */
+                            reason: "defective" | "not_as_described" | "changed_mind" | "other" | "wrong_item" | "missing_accessories" | "undisclosed_defect" | "shipping_damage";
+                            refundAmountVnd: number | null;
+                            /** Format: date-time */
+                            restockedAt: string | null;
+                            unitPriceVnd: number;
+                        }[];
+                        orderId: number;
+                        /** Format: date-time */
+                        processedAt: string | null;
+                        /** Format: date-time */
+                        receivedAt: string | null;
+                        /** @enum {string|null} */
+                        resolutionStatus: "pending" | "offered" | "accepted" | "rejected" | "resolved" | null;
+                        resolutionTerms: {
+                            details: string;
+                            /** @enum {string} */
+                            outcome: "parts" | "exchange" | "repair" | "partial_refund" | "full_refund" | "compensation";
+                            refundVnd: number;
+                            replacement?: {
+                                assemblyState: string;
+                                boxCondition: string | null;
+                                condition: string;
+                                defects: string[];
+                                imageUrl: string;
+                                includedAccessories: string[];
+                                name: string;
+                                productId: number;
+                                quantity: number;
+                                scale: string | null;
+                                sku: string;
+                            } | null;
+                        } | null;
+                        resolutionVersion: number;
+                        /** @enum {string} */
+                        status: "REQUESTED" | "RECEIVED" | "REJECTED";
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReturnController_answer_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                returnId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    decision: "accepted" | "rejected";
+                    expectedVersion: number;
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        adminNote: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customerNote: string | null;
+                        events: {
+                            /** @enum {string} */
+                            action: "offered" | "accepted" | "rejected" | "resolved";
+                            /** Format: date-time */
+                            createdAt: string;
+                            fulfillment: {
+                                details: string;
+                                externalReference: string;
+                            } | null;
+                            id: number;
+                            note: string | null;
+                            version: number;
+                        }[];
+                        evidence: {
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                        }[];
+                        id: number;
+                        lines: {
+                            /** @enum {string|null} */
+                            condition: "new" | "open_box" | "damaged" | null;
+                            id: number;
+                            imageUrl: string;
+                            orderItemId: number;
+                            productId: number;
+                            productName: string;
+                            quantity: number;
+                            /** @enum {string} */
+                            reason: "defective" | "not_as_described" | "changed_mind" | "other" | "wrong_item" | "missing_accessories" | "undisclosed_defect" | "shipping_damage";
+                            refundAmountVnd: number | null;
+                            /** Format: date-time */
+                            restockedAt: string | null;
+                            unitPriceVnd: number;
+                        }[];
+                        orderId: number;
+                        /** Format: date-time */
+                        processedAt: string | null;
+                        /** Format: date-time */
+                        receivedAt: string | null;
+                        /** @enum {string|null} */
+                        resolutionStatus: "pending" | "offered" | "accepted" | "rejected" | "resolved" | null;
+                        resolutionTerms: {
+                            details: string;
+                            /** @enum {string} */
+                            outcome: "parts" | "exchange" | "repair" | "partial_refund" | "full_refund" | "compensation";
+                            refundVnd: number;
+                            replacement?: {
+                                assemblyState: string;
+                                boxCondition: string | null;
+                                condition: string;
+                                defects: string[];
+                                imageUrl: string;
+                                includedAccessories: string[];
+                                name: string;
+                                productId: number;
+                                quantity: number;
+                                scale: string | null;
+                                sku: string;
+                            } | null;
+                        } | null;
+                        resolutionVersion: number;
+                        /** @enum {string} */
+                        status: "REQUESTED" | "RECEIVED" | "REJECTED";
                     };
                 };
             };
