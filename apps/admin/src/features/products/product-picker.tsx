@@ -1,0 +1,93 @@
+import { FormField, Input, useDebouncedValue } from '@mu/ui';
+import { type ReactNode, useEffect, useState } from 'react';
+import { bodyOf } from '../../lib/api-answer';
+import { problemMessage } from '../../lib/api-problem';
+import { shopApi } from '../../lib/shop-api';
+import type { ProductRow } from './product';
+
+const RESULTS = 10;
+
+interface IProductPickerProps {
+  readonly label: ReactNode;
+  readonly takenIds?: readonly number[];
+  readonly onPick: (product: ProductRow) => void;
+}
+
+/** Finds one product by its name, brand or SKU. */
+export const ProductPicker = ({ label, takenIds = [], onPick }: IProductPickerProps) => {
+  const [text, setText] = useState('');
+  const wanted = useDebouncedValue(text.trim());
+  const [found, setFound] = useState<readonly ProductRow[]>();
+  const [problem, setProblem] = useState<string>();
+
+  useEffect(() => {
+    if (!wanted) return;
+    let isCurrent = true;
+    const search = async (): Promise<void> => {
+      try {
+        const query = { q: wanted, perPage: RESULTS, sort: 'name', direction: 'asc' } as const;
+        const { items } = bodyOf(await shopApi.GET('/api/v1/admin/products', { params: { query } }));
+        if (!isCurrent) return;
+        setFound(items);
+        setProblem(undefined);
+      } catch (error) {
+        if (isCurrent) setProblem(problemMessage(error));
+      }
+    };
+    void search();
+    return () => {
+      isCurrent = false;
+    };
+  }, [wanted]);
+
+  return (
+    <div className="flex flex-col gap-2">
+      <FormField label={label} error={problem}>
+        {(attrs) => (
+          <Input
+            {...attrs}
+            type="search"
+            autoComplete="off"
+            placeholder="Tìm theo tên hoặc SKU…"
+            value={text}
+            onChange={(event) => {
+              setText(event.target.value);
+            }}
+          />
+        )}
+      </FormField>
+      {text.trim() && found ? (
+        <ul
+          aria-label="Sản phẩm tìm thấy"
+          className="max-h-72 overflow-y-auto rounded-control border border-ivory-line dark:border-strokedark"
+        >
+          {found.length === 0 ? <li className="px-4 py-3 text-sm text-muted">Không tìm thấy sản phẩm.</li> : null}
+          {found.map((product) => {
+            const isTaken = takenIds.includes(product.id);
+            return (
+              <li key={product.id}>
+                <button
+                  type="button"
+                  disabled={isTaken}
+                  onClick={() => {
+                    setText('');
+                    setFound(undefined);
+                    onPick(product);
+                  }}
+                  className="flex min-h-11 w-full cursor-pointer flex-col px-4 py-2 text-left text-sm hover:bg-fill disabled:cursor-not-allowed disabled:opacity-60 dark:hover:bg-meta-4"
+                >
+                  <span className="font-medium">{product.name}</span>
+                  <span className="text-xs text-muted dark:text-bodydark">
+                    {product.sku} · Tồn {product.stock}
+                    {product.isArchived ? ' · Tạm ngưng' : ''}
+                    {isTaken ? ' · Đã chọn' : ''}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </div>
+  );
+};
