@@ -133,6 +133,7 @@ export const RecommendationsIsland = ({
       }
       moreLabel={t('seeAll')}
       moreHref="/cua-hang"
+      locale={locale}
       renderLink={renderLink}
       className={className}
       itemKeys={section.items.map(({ product }) => String(product.id))}

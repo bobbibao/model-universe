@@ -2,10 +2,12 @@ import { Badge, Breadcrumb, Button, Icon } from '@mu/ui';
 import { getTranslations } from 'next-intl/server';
 import { localizePath, type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
+import { ChannelMark } from '@/features/shell/components/channel-mark';
 import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
 import { CONTACT } from '@/lib/contact';
 import { OTHER_CHANNELS, QUICK_CHANNELS } from '../data';
+import { CopyButtonIsland } from '../islands/copy-button.island';
 import { ContactFormIsland, ShopStatusBadgeIsland } from '../islands/contact-form.island';
 
 export interface IContactViewProps {
@@ -55,9 +57,13 @@ export const ContactView = async ({ locale }: IContactViewProps) => {
                 className="flex min-h-16 items-center justify-between gap-4 rounded-card border border-white/15 bg-navy-900/75 px-5 py-3.5 text-white transition-colors hover:border-brand-glow hover:bg-navy-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-glow"
               >
                 <span className="flex items-center gap-3.5">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand text-brand-ink">
-                    <Icon name={channel.iconName} size={18} />
-                  </span>
+                  {channel.mark ? (
+                    <ChannelMark name={channel.mark} size={40} />
+                  ) : (
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-brand-ink">
+                      <Icon name="phone" size={18} />
+                    </span>
+                  )}
                   <span className="flex flex-col">
                     <strong className="text-sm font-semibold">{tContact(channel.titleKey)}</strong>
                     <small className="text-xs text-navy-300">
@@ -101,12 +107,12 @@ export const ContactView = async ({ locale }: IContactViewProps) => {
               <h3 className="mt-3 text-base font-semibold text-navy-950">{tContact('topicOrderTitle')}</h3>
               <p className="mt-1.5 text-sm text-muted">{tContact('topicOrderText')}</p>
             </div>
-            <a
-              href={CONTACT.tel}
+            <Link
+              href="/order-history"
               className="mt-4 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand hover:underline"
             >
-              {tContact('call')} {CONTACT.phoneDisplay}
-            </a>
+              {tContact('topicOrderAction')} →
+            </Link>
           </article>
 
           <article className="flex flex-col justify-between rounded-card border border-ivory-line bg-surface p-5 shadow-mu-sm">
@@ -184,25 +190,32 @@ export const ContactView = async ({ locale }: IContactViewProps) => {
             <h2 id="contact-other-channels" className="text-title-xsm font-semibold text-navy-950">
               {tContact('otherChannels')}
             </h2>
-            <ul className="mt-4 divide-y divide-ivory-line">
-              {OTHER_CHANNELS.map((channel) => (
-                <li key={channel.key} className="py-3 first:pt-0 last:pb-0">
-                  <a
-                    href={channel.href}
-                    target={channel.isExternal ? '_blank' : undefined}
-                    rel={channel.isExternal ? 'noopener noreferrer' : undefined}
-                    className="flex min-h-11 items-start gap-3 rounded-control transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                  >
-                    <Icon name={channel.iconName} size={18} className="mt-1 shrink-0 text-navy-700" />
-                    <span className="flex flex-col">
-                      <small className="text-xs text-muted">{tContact(channel.labelKey)}</small>
-                      <strong className="text-sm font-semibold text-ink">{channel.value}</strong>
-                      <span className="text-xs text-muted">{tContact(channel.noteKey)}</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <PageTexts locale={locale} namespaces={['contactHub']}>
+              <ul className="mt-4 divide-y divide-ivory-line">
+                {OTHER_CHANNELS.map((channel) => (
+                  <li key={channel.key} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                    <a
+                      href={channel.href}
+                      target={channel.isExternal ? '_blank' : undefined}
+                      rel={channel.isExternal ? 'noopener noreferrer' : undefined}
+                      className="flex min-h-11 items-start gap-3 rounded-control transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                    >
+                      {channel.mark ? (
+                        <ChannelMark name={channel.mark} size={20} />
+                      ) : (
+                        <Icon name="mail" size={18} className="mt-1 shrink-0 text-navy-700" />
+                      )}
+                      <span className="flex flex-col">
+                        <small className="text-xs text-muted">{tContact(channel.labelKey)}</small>
+                        <strong className="text-sm font-semibold text-ink">{channel.value}</strong>
+                        <span className="text-xs text-muted">{tContact(channel.noteKey)}</span>
+                      </span>
+                    </a>
+                    {channel.isExternal ? null : <CopyButtonIsland value={channel.value} />}
+                  </li>
+                ))}
+              </ul>
+            </PageTexts>
           </section>
         </div>
 

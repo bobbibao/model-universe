@@ -48,7 +48,9 @@ export interface ISiteHeaderProps {
   readonly brand: ReactNode;
   readonly navItems: readonly ISiteNavItem[];
   readonly searchSlot?: ReactNode | undefined;
+  /** Hidden on a phone, where `compactActionsSlot` stands. */
   readonly actionsSlot?: ReactNode | undefined;
+  readonly compactActionsSlot?: ReactNode | undefined;
   readonly mobileFooterSlot?: ReactNode | undefined;
   readonly cartCount?: number | undefined;
   readonly cartHref?: string | undefined;
@@ -72,6 +74,7 @@ export const SiteHeader = ({
   navItems,
   searchSlot,
   actionsSlot,
+  compactActionsSlot,
   mobileFooterSlot,
   cartCount,
   cartHref,
@@ -188,6 +191,9 @@ export const SiteHeader = ({
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           {actionsSlot !== undefined ? <div className="hidden items-center gap-1.5 sm:flex">{actionsSlot}</div> : null}
+          {compactActionsSlot !== undefined ? (
+            <div className="flex items-center sm:hidden">{compactActionsSlot}</div>
+          ) : null}
 
           {hasCartTrigger ? (
             cartHref !== undefined ? (

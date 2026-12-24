@@ -3,10 +3,12 @@ import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { localizePath, type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
+import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
 import { CONTACT } from '@/lib/contact';
 import { FaqAccordionIsland } from '@/features/guides/islands/faq-accordion.island';
 import { ALL_SERVICES, type CollectorServiceKey, type IServiceQuestion, serviceDetail } from '../data';
+import { ServiceHelp } from './service-help';
 
 export interface IServiceDetailViewProps {
   readonly locale: Locale;
@@ -124,6 +126,11 @@ export const ServiceDetailView = async ({
             <FaqAccordionIsland items={faqItems} />
           </section>
         ) : null}
+        <div className="mt-6">
+          <PageTexts locale={locale} namespaces={['serviceGuide']}>
+            <ServiceHelp />
+          </PageTexts>
+        </div>
       </div>
     </div>
   );

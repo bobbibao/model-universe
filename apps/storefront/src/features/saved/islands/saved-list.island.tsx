@@ -81,7 +81,7 @@ export const SavedListIsland = ({ locale }: { readonly locale: Locale }) => {
         </Notice>
       )}
       {!items && problem === undefined ? (
-        <div role="status" className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div role="status" className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           <span className="sr-only">{t('loading')}</span>
           <Skeleton className="h-80 rounded-panel" />
           <Skeleton className="h-80 rounded-panel" />
@@ -100,7 +100,7 @@ export const SavedListIsland = ({ locale }: { readonly locale: Locale }) => {
         />
       ) : null}
       {items && items.length > 0 ? (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {items.map((item) => (
             <ShopProductCardIsland
               key={item.id}

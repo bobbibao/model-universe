@@ -5,17 +5,22 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import { countOf } from '@/features/bag/bag';
 import { useBag } from '@/features/bag/use-bag';
+import { SEARCH_FIELD_ID } from '@/features/catalog/search';
 import { useSession } from '@/features/session/islands/session-provider.island';
 import { type Locale } from '@/i18n/config';
 import { Link, usePathname } from '@/i18n/navigation';
 import { BrandWordmark } from '../components/brand-wordmark';
 import { PRIMARY_NAV_ROUTES } from '../data';
 
+const ASSISTANT_PATH = '/assistant';
+
 interface IStorefrontHeaderLabels {
   readonly navCatalog: string;
   readonly navOffers: string;
   readonly navServices: string;
   readonly navGuides: string;
+  /** Without it the shop has no assistant. */
+  readonly navAssistant?: string | undefined;
   readonly navSearch: string;
   readonly navSaved: string;
   readonly navContact: string;
@@ -53,6 +58,17 @@ const LocaleSwitchLink = ({ locale, label }: { readonly locale: Locale; readonly
   );
 };
 
+const SearchLink = ({ label }: { readonly label: string }) => (
+  <Link
+    href={`/cua-hang#${SEARCH_FIELD_ID}`}
+    aria-label={label}
+    title={label}
+    className="inline-flex h-11 w-11 items-center justify-center rounded-full text-cream transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-glow"
+  >
+    <Icon name="search" size={19} />
+  </Link>
+);
+
 const AccountLink = ({ labels }: Pick<IStorefrontHeaderIslandProps, 'labels'>) => {
   const { status } = useSession();
   const isSignedIn = status === 'signed-in';
@@ -88,12 +104,28 @@ export const StorefrontHeaderIsland = ({ locale, labels }: IStorefrontHeaderIsla
 
   const isRouteActive = (href: string): boolean => pathname === href || pathname.startsWith(`${href}/`);
 
-  const navItems: readonly ISiteNavItem[] = PRIMARY_NAV_ROUTES.map((item) => ({
-    key: item.key,
-    label: routeLabels[item.key],
-    href: item.href,
-    isActive: isRouteActive(item.href),
-  }));
+  const navItems: readonly ISiteNavItem[] = [
+    ...PRIMARY_NAV_ROUTES.map(({ key, href }) => ({ key, label: routeLabels[key], href })),
+    ...(labels.navAssistant === undefined
+      ? []
+      : [{ key: 'assistant', label: labels.navAssistant, href: ASSISTANT_PATH }]),
+  ].map((item) => ({ ...item, isActive: isRouteActive(item.href) }));
+
+  const localeSwitch = (
+    <Suspense
+      fallback={
+        <a
+          href={locale === 'vi' ? '/en' : '/vi'}
+          aria-label={labels.languageSwitch}
+          className="inline-flex h-11 min-w-11 items-center justify-center rounded-control border border-white/15 px-3 text-xs font-semibold tracking-wider text-cream"
+        >
+          {locale === 'vi' ? 'EN' : 'VI'}
+        </a>
+      }
+    >
+      <LocaleSwitchLink locale={locale} label={labels.languageSwitch} />
+    </Suspense>
+  );
 
   const renderHeaderLink = ({ href, className, children, ariaCurrent, ariaLabel, onClick }: ISiteHeaderLinkProps) => (
     <Link href={href} className={className} aria-current={ariaCurrent} aria-label={ariaLabel} onClick={onClick}>
@@ -116,27 +148,8 @@ export const StorefrontHeaderIsland = ({ locale, labels }: IStorefrontHeaderIsla
       cartLabel={labels.navCart}
       actionsSlot={
         <div className="flex items-center gap-1.5">
-          <Suspense
-            fallback={
-              <a
-                href={locale === 'vi' ? '/en' : '/vi'}
-                aria-label={labels.languageSwitch}
-                className="inline-flex h-11 min-w-11 items-center justify-center rounded-control border border-white/15 px-3 text-xs font-semibold tracking-wider text-cream"
-              >
-                {locale === 'vi' ? 'EN' : 'VI'}
-              </a>
-            }
-          >
-            <LocaleSwitchLink locale={locale} label={labels.languageSwitch} />
-          </Suspense>
-          <Link
-            href="/cua-hang"
-            aria-label={labels.navSearch}
-            title={labels.navSearch}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-cream transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-glow"
-          >
-            <Icon name="search" size={19} />
-          </Link>
+          {localeSwitch}
+          <SearchLink label={labels.navSearch} />
           <Link
             href="/wishlist"
             aria-label={labels.navSaved}
@@ -155,8 +168,18 @@ export const StorefrontHeaderIsland = ({ locale, labels }: IStorefrontHeaderIsla
           </Link>
         </div>
       }
+      compactActionsSlot={
+        <span className="max-[374px]:hidden">
+          <SearchLink label={labels.navSearch} />
+        </span>
+      }
       mobileFooterSlot={
         <div className="grid grid-cols-1 gap-2">
+          <div className="flex items-center justify-between">
+            {localeSwitch}
+            <SearchLink label={labels.navSearch} />
+            <AccountLink labels={labels} />
+          </div>
           <Link
             href="/wishlist"
             className="flex min-h-11 items-center justify-center gap-2 rounded-control border border-white/15 px-4 text-sm font-medium text-cream transition-colors hover:border-brand-glow hover:text-white"

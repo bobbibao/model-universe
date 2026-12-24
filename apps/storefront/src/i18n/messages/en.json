@@ -115,7 +115,9 @@
     "quickShortCall": "Call",
     "quickShortZalo": "Zalo",
     "quickShortMessenger": "Messenger",
-    "addressLine": "730/126 Lê Đức Thọ, An Hội Đông (Gò Vấp), Ho Chi Minh City"
+    "addressLine": "730/126 Lê Đức Thọ, An Hội Đông (Gò Vấp), Ho Chi Minh City",
+    "copyNamed": "Copy {value}",
+    "copyFailed": "Could not copy. Select the text and copy it by hand."
   },
   "studioContent": {
     "aboutEyebrow": "For the collectors",
@@ -261,7 +263,8 @@
     "heroWhere": "At the Gò Vấp showroom, or by post from anywhere in Vietnam",
     "statSell": "top buyback price, of the real selling price",
     "statPawn": "pawn amount, of the real selling price",
-    "statHold": "days a deposit holds a kit"
+    "statHold": "days a deposit holds a kit",
+    "factLoyalty": "Points & tier perks"
   },
   "experience": {
     "heroEyebrow": "For the next generation of collectors",
@@ -540,23 +543,61 @@
     "hold": "Hold with a deposit",
     "partnerNote": "This model is sold by a partner of the shop.",
     "sellerStore": "View the seller storefront",
-    "soldBy": "This model is sold by {name}, a partner of the shop."
+    "soldBy": "This model is sold by {name}, a partner of the shop.",
+    "saleEndsIn": "This price ends in",
+    "daysAndClock": "{days}d {clock}",
+    "offers": "Offers with this product",
+    "freeshipTitle": "Free shipping up to {amount}",
+    "freeshipText": "With the {code} code on orders from {amount}.",
+    "freeshipLater": "Free shipping available",
+    "freeshipLaterText": "For orders from {amount}.",
+    "pointsTitle": "Earn {points} points",
+    "pointsText": "Once the order is complete. Trade points for vouchers; higher tiers take more off with a voucher.",
+    "own": {
+      "title": "Own this model?",
+      "sell": "Sell it to us",
+      "trade": "Trade it in",
+      "pawn": "Pawn it"
+    },
+    "promises": {
+      "title": "Shopping services",
+      "delivery": "Nationwide delivery",
+      "deliveryNote": "Shipping calculated in the bag",
+      "payment": "Bank transfer / COD",
+      "paymentNote": "Deposit first, balance on delivery",
+      "returns": "Returns support",
+      "returnsNote": "Subject to policy and disclosed condition"
+    },
+    "purchase": "Purchase",
+    "chooseAndBuy": "Choose & buy",
+    "tellMe": "Notify me",
+    "unboxing": "Record a continuous unboxing video to help us review any missing items or damage.",
+    "askAssistant": "Ask about this model",
+    "question": "Explain model #{id} ({name}): verified specifications, condition, pros and cons, and what buyers say.",
+    "assembly": {
+      "title": "Assembly",
+      "unassembled": "Unassembled",
+      "partially_assembled": "Partially assembled",
+      "assembled": "Assembled",
+      "painted": "Painted / customized"
+    },
+    "noDefects": "No issues recorded",
+    "toInspect": "Requires inspection"
   },
   "homePage": {
     "allGuides": "All guides",
     "guides": "Collector guides",
     "learnMore": "Learn more",
-    "kitCount": "{count} kits",
-    "allCategories": "All categories",
     "seeAll": "See all",
     "bestSellersNote": "What collectors buy most right now.",
     "bestSellers": "Best sellers",
     "highlights": "Storefront highlights",
-    "dealsAction": "Explore deals",
-    "dealsText": "Clear condition notes on every pre-owned kit, shockproof packing and nationwide cash-on-delivery shipping.",
-    "dealsTitle": "Free shipping up to {maxShipping}",
-    "dealsKicker": "Shipping & Member Deals",
-    "readOn": "Read on"
+    "readOn": "Read on",
+    "newest": "New arrivals",
+    "newestNote": "Fresh on the shelves this week.",
+    "under": "Great kits under 1,000,000 VND",
+    "underNote": "Easy first builds and gifts.",
+    "browseBrand": "Browse models"
   },
   "serviceDetails": {
     "sell": {
@@ -678,14 +719,6 @@
       }
     }
   },
-  "serviceFacts": {
-    "loyalty": "Points & tier perks",
-    "reserve": "From {percent}% · {minDays}–{maxDays}d",
-    "partner": "Consign & list",
-    "pawn": "{percent}% · 0.3%/day",
-    "trade": "Flexible top-up",
-    "sell": "Up to {percent}%"
-  },
   "shell": {
     "closeMenu": "Close menu",
     "promises": "Shop promises",
@@ -792,7 +825,8 @@
     "open": "See the event page",
     "products": "{count, plural, one {# model} other {# models}} on offer",
     "productsLater": "On sale when the event starts",
-    "soldOut": "The models of this event are sold out."
+    "soldOut": "The models of this event are sold out.",
+    "seeEvent": "See all {count} models"
   },
   "signUp": {
     "title": "Create an account",
@@ -931,7 +965,8 @@
     "holds": "Holds",
     "notices": "Notifications",
     "unreadNotices": "({count} unread)",
-    "assistant": "Assistant"
+    "assistant": "Assistant",
+    "services": "Service requests"
   },
   "membership": {
     "title": "Membership",
@@ -2143,7 +2178,17 @@
       "review": "What the sale brought has changed. The shop has to send a new settlement for both sides to sign."
     },
     "moreHint": "Photos (JPG, PNG, WebP) up to 10 MB, videos up to 100 MB. Only you and the shop can see them.",
-    "morePhotosHint": "JPG, PNG or WebP, up to 10 MB each. Only you and the shop can see them."
+    "morePhotosHint": "JPG, PNG or WebP, up to 10 MB each. Only you and the shop can see them.",
+    "all": {
+      "guest": "Sign in to see every model you offered to sell, trade or pawn.",
+      "search": "Search by code or model name",
+      "filters": "State of the requests",
+      "all": "All",
+      "yourTurn": "Needs you",
+      "shopTurn": "Shop is working on it",
+      "over": "Finished or closed",
+      "nothingFound": "There is no such request."
+    }
   },
   "partner": {
     "guest": "Sign in to apply as a seller and follow your application.",
@@ -2350,7 +2395,10 @@
       "submitted": "In review",
       "approved": "Approved",
       "rejected": "Refused"
-    }
+    },
+    "wheelPrizePoints": "+{points} pts",
+    "wheelPrizePercent": "{percent}% off",
+    "wheelPrizeNone": "Better luck"
   },
   "notices": {
     "title": "Notifications",
@@ -3116,5 +3164,33 @@
       "habits": "Buying habits, worked out from your orders",
       "preferences": "What you told the assistant"
     }
+  },
+  "homeOffers": {
+    "endsIn": "Ends in",
+    "flashUpTo": "Up to {percent}% off, while stocks last.",
+    "shopNow": "Shop now",
+    "vouchersKicker": "Daily voucher drops",
+    "vouchersTitle": "Offers for your next build",
+    "vouchersText": "Find the right voucher and save an offer for your order.",
+    "collect": "Save vouchers",
+    "freeshipKicker": "Free shipping",
+    "freeshipTitle": "Free shipping up to {amount} on eligible orders",
+    "fromOrder": "Orders from {amount}",
+    "seeCodes": "See shipping codes",
+    "memberKicker": "Model Universe membership",
+    "memberTitle": "Earn points, move up, unlock more",
+    "memberText": "Earn points on every order and trade them for vouchers; higher tiers take more off with a voucher.",
+    "memberCta": "See benefits",
+    "doors": "Offer shortcuts",
+    "doorVouchers": "Vouchers",
+    "doorFreeship": "Free shipping",
+    "doorCheckin": "Check in",
+    "doorCheckedIn": "Checked in",
+    "doorWheel": "Lucky wheel",
+    "doorFlash": "Flash sale",
+    "doorMember": "Membership",
+    "todayVouchers": "Today's vouchers",
+    "seeAll": "See all",
+    "flashSale": "Flash sale"
   }
 }

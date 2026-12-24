@@ -2,6 +2,7 @@ import { cleanup, act, fireEvent, screen, waitFor, within } from '@testing-libra
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AssistantPage from '@/app/[locale]/assistant/page';
+import { AskAboutIsland } from '@/features/assistant/islands/ask-about.island';
 import { AssistantLauncherIsland } from '@/features/assistant/islands/assistant-launcher.island';
 import { AssistantProvider } from '@/features/assistant/islands/assistant-provider.island';
 import { SavedProductsProvider } from '@/features/saved/islands/saved-products.island';
@@ -368,6 +369,21 @@ describe('the button of the assistant', () => {
     });
     press('Mở trợ lý chọn kit');
     expect(await screen.findByText('Chào bạn.')).toBeInTheDocument();
+  });
+
+  it('opens with the question of a product page in its field', async () => {
+    page.path = '/san-pham/mg-rx-78-2';
+    fakeVisitorApi(GUEST);
+    renderPage(
+      wrap(
+        <>
+          <AskAboutIsland label="Hỏi về mẫu này" question="Mẫu này thế nào?" />
+          {button}
+        </>,
+      ),
+    );
+    press('Hỏi về mẫu này');
+    expect(await screen.findByRole('textbox', { name: 'Tin nhắn cho trợ lý' })).toHaveValue('Mẫu này thế nào?');
   });
 
   it.each(['/assistant', '/auth/signin'])('stays away from %s', (path) => {

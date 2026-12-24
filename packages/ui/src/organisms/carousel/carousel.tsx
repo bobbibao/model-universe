@@ -19,6 +19,7 @@ import { Skeleton } from '../../atoms/skeleton';
 import { useCountdown } from '../../hooks/use-countdown';
 import { usePrefersReducedMotion } from '../../hooks/use-prefers-reduced-motion';
 import { cn } from '../../lib/cn';
+import type { UiLocale } from '../../lib/format-vnd';
 
 interface ICarouselStyle extends CSSProperties {
   '--autoplay'?: string;
@@ -43,6 +44,11 @@ export const carouselVariants = cva('mu-carousel relative', {
   },
 });
 
+const CAROUSEL_LABELS = {
+  vi: { previous: 'Trang trước', next: 'Trang sau', page: 'Trang' },
+  en: { previous: 'Previous page', next: 'Next page', page: 'Page' },
+} as const satisfies Record<UiLocale, object>;
+
 export interface ICarouselProps extends VariantProps<typeof carouselVariants> {
   readonly children: ReactNode;
   readonly label: string;
@@ -57,6 +63,7 @@ export interface ICarouselProps extends VariantProps<typeof carouselVariants> {
   readonly isDragFree?: boolean | undefined;
   readonly slideBasis?: string | undefined;
   readonly gap?: string | undefined;
+  readonly locale?: UiLocale | undefined;
   readonly previousLabel?: string | undefined;
   readonly nextLabel?: string | undefined;
   readonly slideLabel?: ((index: number, total: number) => string) | undefined;
@@ -84,8 +91,9 @@ export const Carousel = ({
   slideBasis,
   gap,
   arrowPlacement = 'outside',
-  previousLabel = 'Trang trước',
-  nextLabel = 'Trang sau',
+  locale = 'vi',
+  previousLabel = CAROUSEL_LABELS[locale].previous,
+  nextLabel = CAROUSEL_LABELS[locale].next,
   slideLabel,
   dotLabel,
   onSelectSlide,
@@ -246,7 +254,7 @@ export const Carousel = ({
                   <button
                     type="button"
                     key={isActive ? `active-${selectedIndex}` : index}
-                    aria-label={dotLabel ? dotLabel(index) : `Trang ${index + 1}`}
+                    aria-label={dotLabel ? dotLabel(index) : `${CAROUSEL_LABELS[locale].page} ${index + 1}`}
                     aria-current={isActive ? 'true' : undefined}
                     onClick={() => {
                       emblaApi?.scrollTo(index);
@@ -324,6 +332,7 @@ export interface IBannerCarouselProps {
   readonly shouldShowDots?: boolean | undefined;
   readonly shouldShowArrows?: boolean | undefined;
   readonly renderLink?: ((props: IBannerLinkRenderProps) => ReactNode) | undefined;
+  readonly locale?: UiLocale | undefined;
   readonly className?: string | undefined;
 }
 
@@ -499,6 +508,7 @@ export const BannerCarousel = ({
   shouldShowDots = true,
   shouldShowArrows = true,
   renderLink,
+  locale,
   className,
 }: IBannerCarouselProps): JSX.Element | null => {
   if (slides.length === 0) {
@@ -517,6 +527,7 @@ export const BannerCarousel = ({
       slideBasis="100%"
       gap="0px"
       arrowPlacement="below"
+      locale={locale}
       className={className}
     >
       {slides.map((slide, slideIndex) => {
@@ -636,6 +647,8 @@ export interface ISlidingShelfProps {
   readonly isLoop?: boolean | undefined;
   readonly slideBasis?: string | undefined;
   readonly gap?: string | undefined;
+  readonly arrowPlacement?: ICarouselProps['arrowPlacement'];
+  readonly locale?: UiLocale | undefined;
   readonly className?: string | undefined;
 }
 
@@ -658,6 +671,8 @@ export const SlidingShelf = ({
   isLoop,
   slideBasis,
   gap = '20px',
+  arrowPlacement,
+  locale,
   className,
 }: ISlidingShelfProps): JSX.Element | null => {
   const itemList = items ?? [];
@@ -718,6 +733,8 @@ export const SlidingShelf = ({
           shouldShowDots={false}
           slideBasis={slideBasis}
           gap={gap}
+          arrowPlacement={arrowPlacement}
+          locale={locale}
           viewportClassName="pt-1 pb-2"
           className={cn(slideBasis === undefined && DEFAULT_SHELF_SLIDE_VARS)}
         >

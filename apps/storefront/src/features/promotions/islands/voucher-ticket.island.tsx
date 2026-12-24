@@ -78,7 +78,7 @@ export const VoucherTicketIsland = ({ voucher, savedCode, isBusy, onSave }: IVou
   };
 
   return (
-    <article className="flex overflow-hidden rounded-panel border border-ivory-line bg-surface shadow-mu-sm">
+    <article className="flex h-full overflow-hidden rounded-panel border border-ivory-line bg-surface shadow-mu-sm">
       <div
         className={cn(
           'flex w-28 shrink-0 flex-col items-center justify-center gap-1 border-r border-dashed border-ivory-line p-3 text-center',

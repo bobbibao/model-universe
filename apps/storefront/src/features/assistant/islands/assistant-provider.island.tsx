@@ -31,6 +31,9 @@ interface IConversation {
 const NEW_CONVERSATION: IConversation = { messages: [], doneActions: new Set() };
 
 interface IAssistant extends IConversation {
+  /** Whether the conversation is open beside the page. */
+  readonly isPanelOpen: boolean;
+  readonly setIsPanelOpen: (isOpen: boolean) => void;
   /** What stands in the field for the next question. */
   readonly question: string;
   readonly setQuestion: (question: string) => void;
@@ -57,6 +60,7 @@ export const AssistantProvider = ({ children }: { readonly children: ReactNode }
   const { status, account } = useSession();
   const [conversation, setConversation] = useState(NEW_CONVERSATION);
   const [question, setQuestion] = useState('');
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
   const asking = useRef<AbortController>(undefined);
   const { messages } = conversation;
 
@@ -134,8 +138,8 @@ export const AssistantProvider = ({ children }: { readonly children: ReactNode }
   }, []);
 
   const assistant = useMemo(
-    () => ({ ...conversation, question, setQuestion, send, startAgain, finishAction }),
-    [conversation, question, send, startAgain, finishAction],
+    () => ({ ...conversation, isPanelOpen, setIsPanelOpen, question, setQuestion, send, startAgain, finishAction }),
+    [conversation, isPanelOpen, question, send, startAgain, finishAction],
   );
   return <AssistantContext value={assistant}>{children}</AssistantContext>;
 };

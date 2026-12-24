@@ -125,7 +125,7 @@ export const ProductReviewsIsland = ({ product, rating, latest }: IProductReview
     <section
       id="reviews"
       aria-labelledby="reviews-title"
-      className="mt-12 scroll-mt-28 rounded-panel border border-ivory-line bg-surface p-6 shadow-mu-sm lg:p-8"
+      className="mt-12 scroll-mt-8 rounded-panel border border-ivory-line bg-surface p-6 shadow-mu-sm lg:p-8"
     >
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
