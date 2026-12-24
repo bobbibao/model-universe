@@ -187,6 +187,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   STOCK_PARTNER_OWNED: 'Đối tác quản lý tồn kho của sản phẩm này.',
   STOCK_RANGE: 'Tồn kho sau điều chỉnh phải từ 0 đến 100.000.',
   STOCK_UNCHANGED: 'Tồn kho không thay đổi.',
+  SUPPLIER_IN_USE: 'Nhà cung cấp vẫn còn sản phẩm hoặc phiếu nhập kho. Hãy chuyển sang ngừng hợp tác thay vì xóa.',
   SUPPLIER_UNAVAILABLE: 'Nhà cung cấp này không còn hoạt động.',
   TASK_CANCELLED: 'Agent đã rút lại công việc này.',
   TOO_MANY_REQUESTS: 'Có quá nhiều yêu cầu cùng lúc.',
