@@ -257,7 +257,7 @@ describe('the browsers of a customer', () => {
     await subscribe('b').expect(204);
     await notify('order_confirmed');
     await sendDue();
-    expect(push.sent.map(({ endpoint }) => endpoint)).toEqual([browser('a').endpoint, browser('b').endpoint]);
+    expect(push.sent.map(({ endpoint }) => endpoint).toSorted()).toEqual([browser('a').endpoint, browser('b').endpoint]);
     expect(push.sent[0]?.message.title).toBe('Về order_confirmed');
     expect(push.sent[0]?.message.url).toMatch(/\/vi\/account\/notifications$/);
   });
