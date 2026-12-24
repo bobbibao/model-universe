@@ -105,7 +105,7 @@ export const ContactFormIsland = ({ labels }: IContactFormIslandProps) => {
   const {
     control,
     handleSubmit,
-    reset,
+    resetField,
     formState: { isSubmitting },
   } = useForm<IContactFormValues>({
     resolver: zodResolver(schema),
@@ -136,7 +136,7 @@ export const ContactFormIsland = ({ labels }: IContactFormIslandProps) => {
     try {
       await answerOf(visitorApi().POST('/api/v1/contact', { body: { ...values, message } }));
       setIsSent(true);
-      reset();
+      resetField('message');
     } catch (error) {
       setFailure({ text: refusalText(error), message });
     }
