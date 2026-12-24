@@ -254,6 +254,39 @@ describe('the checkout', () => {
   });
 });
 
+describe('the contact of a new customer', () => {
+  const KEEP = 'POST /api/v1/users/me/checkout-contact';
+
+  it('is kept from the checkout, before any order', async () => {
+    const newcomer = { ...ACCOUNT, phone: null, address: null };
+    const { callsOf } = fakeVisitorApi({
+      ...CHECKOUT,
+      [ME]: { body: { user: newcomer } },
+      [KEEP]: { body: { saved: ['phone', 'address'] } },
+    });
+    show(await CartPage(props()));
+    await waitFor(() => {
+      expect(callsOf(KEEP)).toEqual([
+        expect.objectContaining({
+          phone: HOME.shipping.phone,
+          street: HOME.shipping.address,
+          city: HOME.shipping.city,
+        }),
+      ]);
+    });
+  });
+
+  it('is left alone when the account has both', async () => {
+    const { callsOf } = fakeVisitorApi(CHECKOUT);
+    show(await CartPage(props()));
+    await screen.findByText('907.000 ₫');
+    await new Promise((resolve) => {
+      setTimeout(resolve, 1200);
+    });
+    expect(callsOf(KEEP)).toEqual([]);
+  });
+});
+
 describe('after the payment page', () => {
   it('goes to the order when it exists', async () => {
     fakeVisitorApi({

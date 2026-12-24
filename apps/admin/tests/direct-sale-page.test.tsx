@@ -32,6 +32,7 @@ const openSale = (answers: Answers = {}) => {
     'GET products': () => ({ body: { items: [AERIAL, OF_PARTNER], page: 1, perPage: 10, total: 2 } }),
     'GET direct-sales/customers': () => ({ body: [CUSTOMER] }),
     'GET orders/21': () => ({ body: orderOf() }),
+    'GET notifications/orders/21': () => ({ body: { alerts: [], customerNotices: [] } }),
     'GET orders/21/shipments': () => ({ body: deliveryOf() }),
     [QUOTE]: quoteOf(500_000, 8),
     [SELL]: () => ({ status: 201, body: { orderId: 21 } }),

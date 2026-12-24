@@ -9,7 +9,10 @@ import { deliveryOf } from './shipping-fixtures';
 
 type Answers = Parameters<typeof stubAdminApi>[0];
 
-const DELIVERY: Answers = { 'GET orders/21/shipments': () => ({ body: deliveryOf() }) };
+const DELIVERY: Answers = {
+  'GET notifications/orders/21': () => ({ body: { alerts: [], customerNotices: [] } }),
+  'GET orders/21/shipments': () => ({ body: deliveryOf() }),
+};
 
 const openPage = (path: string, answers: Answers, { scopes = ['finance'], isOwner = false } = {}) => {
   const calls = stubAdminApi({
