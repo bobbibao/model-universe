@@ -4,9 +4,9 @@ import { Link, Navigate, Outlet, useLoaderData, useLocation, useNavigate } from 
 import { signInPath } from '../session/return-path';
 import type { IAdminSession } from '../session/session';
 import { AccountMenu } from './account-menu';
+import { AlertBell } from './alert-bell';
 import { ColorModeButton } from './color-mode-button';
 import { InboxLink } from './inbox-link';
-import { LiveAlerts } from './live-alerts';
 import { MobileMenu } from './mobile-menu';
 import { destinationsOf, findDestination, menuOf } from './navigation';
 
@@ -76,13 +76,13 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
             }}
           />
           {session.role === 'ADMIN' ? <InboxLink /> : null}
+          <AlertBell isAdmin={session.role === 'ADMIN'} />
           <ColorModeButton />
           <AccountMenu session={session} />
         </>
       }
     >
       <title>{`${title} | Model Universe`}</title>
-      <LiveAlerts />
       <Outlet context={session} />
     </AdminLayout>
   );

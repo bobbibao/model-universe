@@ -1,5 +1,6 @@
-import { Controller, Get, Param, Put, Query } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Headers, type MessageEvent, Param, Put, Query, Sse } from '@nestjs/common';
+import { ApiOkResponse, ApiOperation, ApiProduces, ApiTags } from '@nestjs/swagger';
+import type { Observable } from 'rxjs';
 import type { IPage } from '#common/application/page.interface.js';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
@@ -7,6 +8,8 @@ import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
 import { DeliveriesService } from './deliveries.service.js';
 import { InboxService } from './inbox.service.js';
+import { LiveNoticesService } from './live-notices.service.js';
+import { lastKnownId } from './last-known-id.js';
 import {
   type AdminNoticeDto,
   adminNoticePageResponseSchema,
@@ -20,10 +23,11 @@ import {
   listAlertsSchema,
   type ListDeliveriesDto,
   listDeliveriesSchema,
-  type LiveAlertsDto,
   type LiveAlertsResponseDto,
   liveAlertsResponseSchema,
-  liveAlertsSchema,
+  type LiveDto,
+  liveSchema,
+  liveStaffNewsSchema,
   type OrderMessagesDto,
   orderMessagesResponseSchema,
   type PageQueryDto,
@@ -37,6 +41,7 @@ export class AdminNotificationsController {
   constructor(
     private readonly inbox: InboxService,
     private readonly deliveries: DeliveriesService,
+    private readonly live: LiveNoticesService,
   ) {}
 
   @Get('alerts')
@@ -51,8 +56,22 @@ export class AdminNotificationsController {
   @RequirePermission('notifications:read')
   @ApiOperation({ summary: 'New alerts about orders since the one the page showed last' })
   @ApiOkResponse({ standardSchema: liveAlertsResponseSchema })
-  listLiveAlerts(@Query({ schema: liveAlertsSchema }) { after }: LiveAlertsDto): Promise<LiveAlertsResponseDto> {
+  listLiveAlerts(@Query({ schema: liveSchema }) { after }: LiveDto): Promise<LiveAlertsResponseDto> {
     return this.inbox.listLiveAlerts(after);
+  }
+
+  @Sse('alerts/stream')
+  @RequirePermission('notifications:read')
+  @ApiOperation({ summary: 'The same as server-sent events, with the number of open alerts' })
+  @ApiProduces('text/event-stream')
+  @ApiOkResponse({ standardSchema: liveStaffNewsSchema })
+  streamAlerts(
+    @Query({ schema: liveSchema }) { after }: LiveDto,
+    @Headers('last-event-id') lastEventId: string | undefined,
+    @CurrentActor() { userId }: IActor,
+  ): Observable<MessageEvent> {
+    const read = (id: number | undefined) => this.inbox.readStaffNews(id);
+    return this.live.stream({ inbox: 'staff', userId, after: lastKnownId(lastEventId) ?? after, read });
   }
 
   @Put('alerts/:alertId/resolution')

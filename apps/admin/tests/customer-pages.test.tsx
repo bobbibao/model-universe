@@ -13,7 +13,6 @@ const openPage = (path: string, answers: Answers, role: 'ADMIN' | 'STAFF' = 'ADM
   const calls = stubAdminApi({
     'GET me': () => ({ body: signedIn(role) }),
     'POST agent/server/threads/search': () => ({ body: [] }),
-    'GET notifications/alerts/live': () => ({ body: { latestId: 0, alerts: [] } }),
     ...answers,
   });
   const sent = (call: string) => calls.filter((made) => made.call === call).map(({ body }) => body);
@@ -180,4 +179,61 @@ it('keeps customers from staff, who still answer the messages', async () => {
   await user.click(screen.getByRole('button', { name: 'Đánh dấu đã xử lý' }));
   expect(await screen.findByText('Đã đánh dấu là đã xử lý.')).toBeInTheDocument();
   expect(sent('PUT contacts/9/status')).toEqual([{ status: 'HANDLED' }]);
+});
+
+const colleague = { ...profile, account: { ...profile.account, id: 9, role: 'ADMIN' } };
+const COLLEAGUE: Answers = {
+  'GET users/9/profile': () => ({ body: colleague }),
+  'GET commerce/access': () => ({
+    body: { canAssign: true, ...pageOf({ ...account, id: 9, role: 'ADMIN', commerceScopes: ['finance'] }) },
+  }),
+};
+
+it('lets the owner choose what an admin decides about money, with a reason', async () => {
+  const { sent, user } = openPage('/customers/9', {
+    ...COLLEAGUE,
+    'GET me': () => ({ body: signedIn('ADMIN', true) }),
+    'POST commerce/access/9': () => ({ body: { user: account } }),
+  });
+  const finance = await screen.findByRole('checkbox', { name: /Finance/ });
+  expect(finance).toBeChecked();
+  await user.click(finance);
+  await user.click(screen.getByRole('checkbox', { name: /Compliance/ }));
+  await user.click(screen.getByRole('button', { name: 'Lưu quyền' }));
+  expect(sent('POST commerce/access/9')).toEqual([]);
+  await user.type(screen.getByRole('textbox', { name: /Lý do/ }), 'Đổi việc');
+  await user.click(screen.getByRole('button', { name: 'Lưu quyền' }));
+  expect(await screen.findByText('Đã lưu quyền.')).toBeInTheDocument();
+  expect(sent('POST commerce/access/9')).toEqual([{ scopes: ['compliance'], reason: 'Đổi việc' }]);
+});
+
+it('resets a lost authenticator app only after the password of the owner', async () => {
+  let isRight = false;
+  const { sent, user } = openPage('/customers/9', {
+    ...COLLEAGUE,
+    'GET me': () => ({ body: signedIn('ADMIN', true) }),
+    'POST step-up': () =>
+      isRight ? { status: 204 } : { status: 401, body: { code: 'unauthorized', message: '-', reason: 'PASSWORD' } },
+    'DELETE users/9/second-factor': () => ({ status: 204 }),
+  });
+  const password = await screen.findByLabelText(/Mật khẩu của bạn/);
+  const reset = screen.getByRole('button', { name: 'Đặt lại ứng dụng xác thực' });
+  await user.click(reset);
+  expect(sent('POST step-up')).toEqual([]);
+  await user.type(password, 'sai');
+  await user.click(reset);
+  expect(await screen.findByRole('alert')).toBeInTheDocument();
+  expect(sent('DELETE users/9/second-factor')).toEqual([]);
+  isRight = true;
+  await user.type(password, 'đúng');
+  await user.click(reset);
+  expect(await screen.findByText(/Đã đặt lại/)).toBeInTheDocument();
+  expect(sent('DELETE users/9/second-factor')).toHaveLength(1);
+});
+
+it('shows the permissions of a colleague to nobody but the owner', async () => {
+  const { searches } = openPage('/customers/9', COLLEAGUE);
+  await screen.findByRole('heading', { name: /Nguyễn An/ });
+  expect(screen.queryByText('Quyền và xác thực')).not.toBeInTheDocument();
+  expect(searches('GET commerce/access')).toEqual([]);
 });

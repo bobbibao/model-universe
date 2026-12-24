@@ -2544,7 +2544,38 @@
       "all": "All",
       "unread": "Unread"
     },
-    "allRead": "You have read everything."
+    "allRead": "You have read everything.",
+    "preferences": {
+      "title": "How you hear from us",
+      "retry": "Try again",
+      "channels": {
+        "inbox": "Account page",
+        "email": "Email",
+        "browser": "Browser"
+      },
+      "topics": {
+        "service": "Orders, payments and contracts",
+        "delivery": "Delivery progress",
+        "loyalty": "Member points",
+        "voucher": "Vouchers about to expire",
+        "restock": "Models back in stock"
+      },
+      "hints": {
+        "service": "Includes refunds, holds, buyback, pawn and consignment. We always send these by email and to your account page.",
+        "delivery": "When your order is packed, picked up and on its way.",
+        "loyalty": "When you earn points.",
+        "voucher": "Before a voucher in your wallet expires.",
+        "restock": "When a model you are waiting for is available."
+      },
+      "browser": {
+        "on": "This browser shows our notices, even when the site is closed.",
+        "off": "This browser does not show our notices yet.",
+        "blocked": "Your browser blocks notifications. Allow them in the browser settings.",
+        "unsupported": "This browser cannot show notices. On an iPhone, add the site to your home screen and open it from there.",
+        "start": "Turn on in this browser",
+        "stop": "Turn off in this browser"
+      }
+    }
   },
   "seller": {
     "title": "Seller storefront",

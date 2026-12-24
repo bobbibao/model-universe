@@ -15,6 +15,9 @@ import type { IChatMessage } from './chat-notifier.interface.js';
 import { CustomerNoticeModel } from './customer-notice.model.js';
 import { NOTICES_PER_DAY } from './delivery.policy.js';
 import { DeliveryModel, type DeliverySource } from './delivery.model.js';
+import { LiveNoticesService } from './live-notices.service.js';
+import { PreferencesService } from './preferences.service.js';
+import type { PushMessage } from './push-sender.interface.js';
 import { renderAlert } from './notice-email.js';
 
 const TITLE_LENGTH = 255;
@@ -71,23 +74,38 @@ export class NoticesService {
     config: ConfigService<Env, true>,
     private readonly identity: IdentityFacade,
     private readonly sequelize: Sequelize,
+    private readonly preferences: PreferencesService,
+    private readonly live: LiveNoticesService,
   ) {
     this.shopUrl = config.get('SHOP_PUBLIC_URL', { infer: true });
   }
 
   async notifyCustomer({ customerUserId, email, ...notice }: ICustomerNotice, unit: ITransaction): Promise<void> {
     if (customerUserId === null) return;
+    const { hasInbox, hasEmail, hasPush } = await this.preferences.choiceFor(customerUserId, notice.kind, unit);
+    const now = new Date();
     const [row, isNew] = await CustomerNoticeModel.findOrCreate({
       where: { dedupeKey: notice.dedupeKey },
-      defaults: { ...notice, userId: customerUserId, availableAt: new Date() },
+      // Kept in any case, for the staff and against telling it twice; a cancelled one is not in the inbox.
+      defaults: { ...notice, userId: customerUserId, availableAt: now, cancelledAt: hasInbox ? null : now },
       transaction: toSequelizeTransaction(unit),
     });
-    if (!isNew || !email) return;
+    if (!isNew) return;
+    if (hasInbox) this.live.announceAfterCommit(customerUserId, unit);
+    if (!email) return;
     const customer = (await this.identity.contactsOf([customerUserId], unit)).get(customerUserId);
     if (!customer?.isActive) return;
     const { html: body, ...message } = email;
-    const delivery = { channel: 'email' as const, recipient: customer.email, body, ...message };
-    await this.addDeliveries([delivery], 'customer_notification', row.id as number, unit);
+    const push: PushMessage = { title: email.subject, url: `${this.shopUrl}/vi/account/notifications` };
+    const browsers = hasPush ? await this.preferences.browsersOf(customerUserId, unit) : [];
+    const deliveries: NewDelivery[] = [
+      ...(hasEmail ? [{ channel: 'email' as const, recipient: customer.email, body, ...message }] : []),
+      ...browsers.map((browserId) => ({
+        ...{ channel: 'push' as const, recipient: String(browserId), subject: email.subject },
+        body: JSON.stringify(push),
+      })),
+    ];
+    await this.addDeliveries(deliveries, 'customer_notification', row.id as number, unit);
   }
 
   async alertAdmins({ lines, page, ...alert }: IAlert, unit: ITransaction): Promise<void> {
@@ -100,6 +118,7 @@ export class NoticesService {
       transaction: toSequelizeTransaction(unit),
     });
     if (!isNew) return;
+    this.live.announceAfterCommit('staff', unit);
     const link =
       orderId === null
         ? { text: 'Mở trang quản trị', url: this.adminUrl(page ?? 'alerts') }

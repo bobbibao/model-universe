@@ -110,7 +110,8 @@ A baseline for a new profile is written once with `--update-baseline`, in its ow
 
 ## 10. The new platform on your machine
 
-The new platform is `apps/server`, `packages/*` and `tooling/*`. It runs beside today's shop and shares nothing with
+The new platform is `apps/server` (api and worker), `apps/storefront` (the shop), `apps/admin` (the admin site),
+`packages/*` and `tooling/*`. It runs beside today's shop and shares nothing with
 it: own containers, own volumes, own ports. Code rules: `AGENTS.md`.
 
 ### Start everything
@@ -118,19 +119,37 @@ it: own containers, own volumes, own ports. Code rules: `AGENTS.md`.
 Needs Docker with Compose.
 
 ```bash
-cp infra/platform.env.example infra/.env.platform    # git-ignored; fill in the two passwords
+cp infra/platform.env.example infra/.env.platform    # git-ignored; fill in the passwords and secrets
 docker compose -f infra/compose.yaml --env-file infra/.env.platform up --build --wait
 curl http://localhost:8080/api/health/ready
 ```
 
-PostgreSQL and Redis start first, then the migrations run once, then the api and the worker, then Caddy, the only
-service with a port (127.0.0.1). Without payOS credentials the shop keeps the manual bank transfer.
+PostgreSQL and Redis start first, then the migrations run once, then the api and the worker, then the storefront, then
+Caddy, the only service with a port (127.0.0.1). The shop is at `/`, the admin site at `/admin/`. Without payOS credentials
+the shop keeps the manual bank transfer; without the `R2_*` values nobody can upload files.
 
 | Service | Command in the shared image | Health |
 |---|---|---|
 | `api` | `node dist/src/main.js` | `/api/health/live`, `/api/health/ready` |
 | `worker` | `node dist/src/worker.js` | port 3001, inside the network: `/health/live`, `/health/ready` |
 | `migrate` | `node dist/src/database/migrate.js` | exits 0 |
+
+The profile `assistant` (`COMPOSE_PROFILES` in the env file) adds the Agent Server for the shopping assistant and the agent
+pages of the admin site:
+
+| Service | What it does |
+|---|---|
+| `agent-setup` | creates `ci_reader` and the agent's own database, and sets both passwords; runs at every start |
+| `agent` | Aegra with the graphs of `apps/agent-service`; stops at once without the key of its models (`GOOGLE_API_KEY`) |
+
+```bash
+# Once after the first start, and again after a change of the shop's own documents:
+docker compose -f infra/compose.yaml --env-file infra/.env.platform run --rm agent \
+  sh -c "shop-agent snapshot --check && shop-agent ingest && shop-agent sync-crons"
+```
+
+To switch the assistant off: `SHOP_HAS_ASSISTANT=false`, empty `COMPOSE_PROFILES`, `AGENT_SERVER_URL` and
+`AGENT_ACTOR_SECRET`, then build and start again. Its memory of customers has a switch of its own on the admin site.
 
 `down` stops the stack and keeps its data; `down --volumes` deletes the data too.
 
@@ -168,7 +187,7 @@ carrier and the map, the one after receives the mail; the shop cannot reach anyt
 | `pnpm compare --base-url <url> --outside-url <url> [--server new]` | Checks a freshly started server. `--server new` uses the paths and answers of `apps/server`, described in `src/recording/new-server.ts` |
 | `pnpm record` | Writes the recordings again from a freshly started copy of today's shop |
 | `pnpm inventory` | Lists every route of today's shop, with callers, inputs, answers, errors and tests, in `.artifacts/ROUTES.md` |
-| `pnpm e2e` | Opens the storefront and the admin at 390 and 1440 px (`STORE_URL`, `ADMIN_URL`, `OUTSIDE_URL`, `SERVER`, `E2E_CHROMIUM_PATH`) |
+| `pnpm e2e` | Opens the storefront and the admin at 390 and 1440 px (`STORE_URL`, `ADMIN_URL`, `OUTSIDE_URL`, `E2E_CHROMIUM_PATH`). `SERVER=new` runs the flows of the new sites (`e2e/new`), on a database where no employee has an authenticator app yet |
 | `pnpm seo --expected <url> --actual <url>` | Compares what search engines read on every page of both sitemaps |
 
 The flows of a customer run against the new shop with made-up goods and customers: find a model, bag, sign up, order with
@@ -515,11 +534,17 @@ Before the switch:
 
 - [ ] The business rules in `apps/web-ecommerce/docs/business/` are in `docs/`, next to `docs/BUSINESS_RULES.md`. They
       are the rules of the shop, not of the old program.
-- [ ] The old data is converted with the script on the branch `tools/import-old-shop`. The new tables differ from the old
-      ones, so restoring a dump is not enough.
+- [ ] The old data and files are converted with the scripts on the branch `tools/import-old-shop`; the header of
+      `apps/server/src/database/load/load.ts` there has every step in order. The new tables differ from the old ones, so
+      restoring a dump is not enough. The whole move was rehearsed with a fresh copy and without the keys of mail, payOS,
+      SuperAI, Facebook and Telegram: the worker sends what is still waiting to be sent.
+- [ ] Both R2 buckets have a CORS rule that allows `PUT` from the address of the shop, and the public one its own domain.
+- [ ] Every value of `infra/platform.env.example` is set or left empty on purpose. A copy of `SECOND_FACTOR_KEY` is kept
+      outside the server: without it no employee can sign in.
+- [ ] Every employee has an authenticator app at hand; the first sign-in sets it up.
+- [ ] `admin.<shop>` leads to the same Caddy as the shop. `/vi/admin/*` already goes to the new pages.
 - [ ] Refunds are paid by hand (`REFUND_PAYOUT_WAY=manual`). Only for `payos`: the payout keys (`PAYOS_PAYOUT_*`) are
       set, and the IPv4 address of the new machine is on the payout allowlist.
-- [ ] `ci_reader` exists in the new database (`infra/sql/ci_reader.sql`), so that the agent can read the `analytics` views.
 
 Removal list. The live shop still uses all of this; it goes away only after the switch:
 

@@ -5,7 +5,8 @@ interface IMessageStatesProps {
   readonly messages: readonly MessageState[];
   /** The message that is being sent again. */
   readonly busyId: number | undefined;
-  readonly onRetry: (deliveryId: number) => void;
+  /** Left out for who may only read. */
+  readonly onRetry: ((deliveryId: number) => void) | undefined;
 }
 
 /** Whether each message went out, and another try for one that did not. */
@@ -20,7 +21,7 @@ export const MessageStates = ({ messages, busyId, onRetry }: IMessageStatesProps
           {message.sentAt ? (
             <span className="text-xs text-muted dark:text-bodydark">{formatDateTime(message.sentAt)}</span>
           ) : null}
-          {isStuck(message) ? (
+          {onRetry && isStuck(message) ? (
             <Button
               variant="ghost"
               size="sm"

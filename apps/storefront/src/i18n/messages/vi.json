@@ -2544,7 +2544,38 @@
       "all": "Tất cả",
       "unread": "Chưa đọc"
     },
-    "allRead": "Bạn đã đọc hết thông báo."
+    "allRead": "Bạn đã đọc hết thông báo.",
+    "preferences": {
+      "title": "Cách nhận thông báo",
+      "retry": "Thử lại",
+      "channels": {
+        "inbox": "Trên trang tài khoản",
+        "email": "Email",
+        "browser": "Trình duyệt"
+      },
+      "topics": {
+        "service": "Đơn hàng, thanh toán và hợp đồng",
+        "delivery": "Hành trình giao hàng",
+        "loyalty": "Điểm thành viên",
+        "voucher": "Voucher sắp hết hạn",
+        "restock": "Mô hình có hàng trở lại"
+      },
+      "hints": {
+        "service": "Gồm hoàn tiền, giữ hàng, thu mua, cầm cố và ký gửi. Shop luôn gửi các thông báo này qua email và trang tài khoản.",
+        "delivery": "Khi đơn được đóng gói, lấy hàng và trên đường tới bạn.",
+        "loyalty": "Khi bạn được cộng điểm.",
+        "voucher": "Trước khi voucher trong ví hết hạn.",
+        "restock": "Khi mô hình bạn chờ có hàng."
+      },
+      "browser": {
+        "on": "Trình duyệt này đang hiện thông báo, kể cả khi bạn không mở trang.",
+        "off": "Trình duyệt này chưa hiện thông báo của shop.",
+        "blocked": "Trình duyệt đang chặn thông báo. Hãy cho phép trong phần cài đặt của trình duyệt.",
+        "unsupported": "Trình duyệt này không hiện được thông báo. Trên iPhone, hãy thêm trang vào màn hình chính rồi mở từ đó.",
+        "start": "Bật trên trình duyệt này",
+        "stop": "Tắt trên trình duyệt này"
+      }
+    }
   },
   "seller": {
     "title": "Gian hàng đối tác",

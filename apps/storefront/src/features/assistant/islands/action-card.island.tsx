@@ -12,6 +12,7 @@ import { bagPathWith, useVoucherCheck } from '@/features/checkout/use-voucher-ch
 import { ReviewDialogIsland } from '@/features/reviews/islands/review-form.island';
 import { useWishlist } from '@/features/saved/islands/saved-products.island';
 import { Notice } from '@/features/session/components/notice';
+import { stopBrowserPush } from '@/features/notices/browser-push';
 import { useSession } from '@/features/session/islands/session-provider.island';
 import { signInPath } from '@/features/session/return-path';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
@@ -366,6 +367,7 @@ const ActionBody = ({ action, onDone }: Pick<IActionCardIslandProps, 'action'> &
           label={t('actions.logout')}
           onDone={onDone}
           run={async () => {
+            await stopBrowserPush().catch(() => undefined);
             await answerOf(visitorApi().POST('/api/v1/auth/logout'));
             setAccount(null);
             router.push('/');
