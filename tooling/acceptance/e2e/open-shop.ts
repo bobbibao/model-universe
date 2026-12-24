@@ -1,5 +1,6 @@
 import { runScenario } from '../src/recording/run-scenario.ts';
 import { opening } from '../src/scenarios/opening.ts';
+import { saveAdminSessions } from './new/admin-session.ts';
 import { OUTSIDE_URL, SERVER, STORE_URL } from './targets.ts';
 
 /** Staff, stock and approved rules, as an owner sets them up; on a second run the shop just refuses to repeat them. */
@@ -12,4 +13,5 @@ export default async () => {
     startedAt: new Date(),
   });
   if (stoppedBy !== undefined) throw new Error(`The shop at ${STORE_URL} is not ready: ${stoppedBy}`);
+  if (SERVER === 'new') await saveAdminSessions();
 };
