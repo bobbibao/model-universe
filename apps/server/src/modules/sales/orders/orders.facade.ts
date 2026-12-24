@@ -15,7 +15,7 @@ import type { IWaybills } from './application/ports/waybills.interface.js';
 import { OrderMover } from './application/services/order.mover.js';
 import { WaybillRegistry } from './application/services/waybill.registry.js';
 import type { INewOrder } from './domain/new-order.js';
-import type { IOrder, Order } from './domain/order.entity.js';
+import type { IOrder, IOrderLine, Order } from './domain/order.entity.js';
 
 const DELIVERED_LIMIT = 50;
 
@@ -66,6 +66,20 @@ export class OrdersFacade {
   /** Where the order goes; `null` for an order that does not exist. */
   async findDelivery(orderId: number, transaction?: ITransaction): Promise<IOrderDelivery | null> {
     return (await this.reader.read(orderId, transaction))?.details ?? null;
+  }
+
+  /**
+   * Courier orders in progress with their upfront money and no open cancellation request, confirmed or not, the oldest
+   * first.
+   */
+  async listPaidForCourier(limit: number): Promise<{ readonly order: IOrder; readonly delivery: IOrderDelivery }[]> {
+    const orders = await this.reader.listPaidForCourier(limit);
+    return orders.map(({ order, details }) => ({ order: order.props, delivery: details }));
+  }
+
+  /** What was bought, by order. */
+  listLines(orderIds: readonly number[]): Promise<ReadonlyMap<number, readonly IOrderLine[]>> {
+    return this.reader.listLines(orderIds);
   }
 
   /** Confirmed courier orders with their upfront money and no open cancellation request, the oldest first. */

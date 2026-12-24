@@ -37,6 +37,16 @@ export interface IRecordedShipmentEvent extends IShipmentEvent {
   readonly createdAt: Date;
 }
 
+/** Which labels of the parcels at the shop. */
+export const PRINT_STATES = ['unprinted', 'printed', 'all'] as const;
+export type PrintState = (typeof PRINT_STATES)[number];
+
+export interface IPrintQueueFilter {
+  readonly state: PrintState;
+  /** Waybills made from the first moment until just before the second. */
+  readonly made?: { readonly from: Date; readonly to: Date } | undefined;
+}
+
 export interface IShipmentRepository {
   add(shipment: NewShipment, transaction: ITransaction): Promise<number>;
   find(id: number): Promise<Shipment | null>;
@@ -46,6 +56,16 @@ export interface IShipmentRepository {
   lock(id: number, transaction: ITransaction): Promise<Shipment | null>;
   /** All waybills of the order, the cancelled ones too, the oldest first. */
   listOfOrder(orderId: number, transaction?: ITransaction): Promise<Shipment[]>;
+  /** The oldest first; those that do not exist are left out. */
+  list(ids: readonly number[]): Promise<Shipment[]>;
+  /** The same, and nobody else changes them until the transaction ends. */
+  lockAll(ids: readonly number[], transaction: ITransaction): Promise<Shipment[]>;
+  /** Waybills of parcels that are still at the shop, the oldest first. */
+  listAtShop(filter: IPrintQueueFilter, limit: number): Promise<Shipment[]>;
+  countAtShop(): Promise<Readonly<Record<Exclude<PrintState, 'all'>, number>>>;
+  /** By order, how many of its parcels have a waybill; orders without one are left out. */
+  countParcelsWithWaybill(orderIds: readonly number[]): Promise<ReadonlyMap<number, number>>;
+  markPrinted(ids: readonly number[], printBatchId: number, now: Date, transaction: ITransaction): Promise<void>;
   /** Of these orders those where every parcel has, or had, a waybill. */
   listFullyBooked(orderIds: readonly number[]): Promise<ReadonlySet<number>>;
   /** Live waybills nobody asked about since then, the longest first. */

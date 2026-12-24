@@ -20,6 +20,7 @@ import {
   areasSchema,
   bookedSchema,
   envelopeSchema,
+  labelTokenSchema,
   noticeSchema,
   quotesSchema,
   trackedSchema,
@@ -31,6 +32,8 @@ import {
 const TIMEOUT_MS = 15_000;
 const DAY_MS = 86_400_000;
 const MAX_NOTE_LENGTH = 500;
+/** The whole label of the carrier, on paper of 100 x 150 mm. */
+const LABEL_SIZE = 'S10';
 
 interface IRequest {
   readonly method: 'GET' | 'POST';
@@ -164,6 +167,14 @@ export class SuperAiGateway implements ICarrierGateway {
     await this.withAccountOf((token) =>
       this.send({ method: 'POST', path: '/orders/cancel', body: { code: trackingNumber } }, token),
     );
+  }
+
+  async findLabelsUrl(trackingNumbers: readonly string[]): Promise<string> {
+    const request = { method: 'POST', path: '/orders/token', body: { code: trackingNumbers } } as const;
+    const { token } = await this.withAccountOf((account) =>
+      this.retried.execute(async () => labelTokenSchema.parse(await this.send(request, account))),
+    );
+    return `${this.options.baseUrl}/v1/platform/orders/label?token=${encodeURIComponent(token)}&size=${LABEL_SIZE}`;
   }
 
   async track(trackingNumber: string): Promise<ICarrierReport> {

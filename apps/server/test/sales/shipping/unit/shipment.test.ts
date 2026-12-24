@@ -55,6 +55,7 @@ const shipmentIn = (status: ShipmentStatus, changes: Partial<IShipment> = {}): S
     failureReason: null,
     lastSyncedAt: null,
     printedAt: null,
+    printCount: 0,
     createdAt: BOOKED_AT,
     ...changes,
   });

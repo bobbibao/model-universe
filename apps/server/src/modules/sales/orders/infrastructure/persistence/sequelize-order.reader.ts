@@ -15,8 +15,9 @@ import type {
   IReadOrder,
   OrderTab,
 } from '../../application/ports/order.reader.interface.js';
+import type { IOrderLine } from '../../domain/order.entity.js';
 import { OrderModel } from './order.model.js';
-import { LINES, toOrder } from './to-order.js';
+import { LINES, PAID_FOR_COURIER, toOrder } from './to-order.js';
 
 const toDetails = (row: OrderModel): IOrderDetails => ({
   salesChannel: row.salesChannel,
@@ -78,6 +79,21 @@ export class SequelizeOrderReader implements IOrderReader {
       transaction: transaction ? toSequelizeTransaction(transaction) : null,
     });
     return row && toRead(row);
+  }
+
+  async listPaidForCourier(limit: number): Promise<IReadOrder[]> {
+    const rows = await OrderModel.findAll({
+      where: PAID_FOR_COURIER,
+      include: [LINES],
+      order: [['id', 'ASC']],
+      limit,
+    });
+    return rows.map(toRead);
+  }
+
+  async listLines(orderIds: readonly number[]): Promise<ReadonlyMap<number, readonly IOrderLine[]>> {
+    const rows = await OrderModel.findAll({ where: { id: [...new Set(orderIds)] }, include: [LINES] });
+    return new Map(rows.map((row) => [row.id as number, toOrder(row).props.lines]));
   }
 
   listOfCustomer(customerUserId: number, tab: OrderTab, page: IPageRequest): Promise<IPage<IReadOrder>> {

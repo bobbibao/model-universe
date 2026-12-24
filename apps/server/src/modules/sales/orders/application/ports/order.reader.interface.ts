@@ -1,7 +1,7 @@
 import type { IPage, IPageRequest } from '#common/application/page.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { ICustomerPurchases } from '../../../../customers/identity/index.js';
-import type { Order, OrderStatus } from '../../domain/order.entity.js';
+import type { IOrderLine, Order, OrderStatus } from '../../domain/order.entity.js';
 
 /** A sale staff made at the counter or on the phone. */
 export interface IDirectSale {
@@ -95,6 +95,10 @@ export interface ICancelledOrder {
 
 export interface IOrderReader {
   read(orderId: number, transaction?: ITransaction): Promise<IReadOrder | null>;
+  /** Courier orders in progress with their upfront money and no open cancellation request, the oldest first. */
+  listPaidForCourier(limit: number): Promise<IReadOrder[]>;
+  /** What was bought, by order. */
+  listLines(orderIds: readonly number[]): Promise<ReadonlyMap<number, readonly IOrderLine[]>>;
   listOfCustomer(customerUserId: number, tab: OrderTab, page: IPageRequest): Promise<IPage<IReadOrder>>;
   countOfCustomer(customerUserId: number, tab: OrderTab): Promise<number>;
   listCancelled(customerUserId: number): Promise<ICancelledOrder[]>;
