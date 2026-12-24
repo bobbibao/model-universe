@@ -63,7 +63,7 @@ export type ListShelfDto = z.output<typeof listShelfSchema>;
 const nullableText = z.string().nullable();
 const texts = z.array(z.string());
 const time = z.iso.datetime();
-export const productCardSchema = z.object({
+export const productCardResponseSchema = z.object({
   id: z.int(),
   uuid: z.uuid(),
   slug: z.string(),
@@ -94,9 +94,9 @@ export const productCardSchema = z.object({
   saleEventId: z.int().nullable(),
 });
 const pageFields = { page: z.int(), perPage: z.int(), total: z.int() };
-export const productCardsResponseSchema = z.object({ ...pageFields, items: z.array(productCardSchema) });
+export const productCardsResponseSchema = z.object({ ...pageFields, items: z.array(productCardResponseSchema) });
 
-const unitSchema = productCardSchema.extend({
+const unitSchema = productCardResponseSchema.extend({
   sku: z.string(),
   conditionNote: nullableText,
   boxCondition: nullableText,
@@ -121,7 +121,7 @@ export const productFiltersResponseSchema = z.object({
   maxListPriceVnd: z.int(),
 });
 export const relatedProductsResponseSchema = z.array(
-  z.object({ product: productCardSchema, reason: z.enum(['category', 'brand', 'scale', 'price', 'discover']) }),
+  z.object({ product: productCardResponseSchema, reason: z.enum(['category', 'brand', 'scale', 'price', 'discover']) }),
 );
 export const combinationsResponseSchema = z.array(
   z.object({
@@ -132,7 +132,7 @@ export const combinationsResponseSchema = z.array(
   }),
 );
 
-const adminCardSchema = productCardSchema.extend({
+const adminCardSchema = productCardResponseSchema.extend({
   sku: z.string(),
   importPriceVnd: z.int(),
   sellingPriceVnd: z.int().nullable(),

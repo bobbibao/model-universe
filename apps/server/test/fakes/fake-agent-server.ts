@@ -12,12 +12,20 @@ interface IReceived {
 export const startAgentServer = async () => {
   const received: IReceived[] = [];
   const answers = new Map<string, { readonly status: number; readonly body: unknown }>();
+  const runs: { readonly event: string; readonly data: unknown }[][] = [];
   let closedStreams = 0;
   const server = createServer((request, response) => {
     const handle = async () => {
       const route = `${request.method} ${request.url}`;
       const body = await text(request);
       received.push({ route, headers: request.headers, body: body === '' ? undefined : JSON.parse(body) });
+      const run = route === 'POST /runs/stream' ? runs.shift() : undefined;
+      if (run) {
+        response.writeHead(200, { 'Content-Type': 'text/event-stream' });
+        for (const { event, data } of run) response.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+        response.end();
+        return;
+      }
       if (route.endsWith('/stream')) {
         response.writeHead(200, { 'Content-Type': 'text/event-stream' }).write('event: metadata\ndata: {}\n\n');
         // The run goes on until the browser leaves.
@@ -34,10 +42,13 @@ export const startAgentServer = async () => {
     url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
     received,
     answer: (route: string, body: unknown, status = 200) => answers.set(route, { status, body }),
+    /** The next run without a thread sends these events and ends; without one it goes on until somebody leaves. */
+    run: (...events: { readonly event: string; readonly data: unknown }[]) => runs.push(events),
     closedStreams: () => closedStreams,
     reset: () => {
       received.length = 0;
       answers.clear();
+      runs.length = 0;
     },
     close: () => {
       server.closeAllConnections();

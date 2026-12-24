@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { idSchema } from '#platform/http/request.schema.js';
-import { productCardSchema } from '../../catalog/products/index.js';
+import { productCardResponseSchema } from '../../catalog/products/index.js';
 import { RECOMMENDATION_REASONS } from './recommendation.policy.js';
 import {
   RECOMMENDATION_EVENTS,
@@ -53,7 +53,7 @@ export type RecommendationsQueryDto = z.output<typeof recommendationsQuerySchema
 
 const recommendations = z.array(
   z.object({
-    product: productCardSchema,
+    product: productCardResponseSchema,
     reason: z.enum(RECOMMENDATION_REASONS),
     strategy,
     savingVnd: z.int().nullable(),

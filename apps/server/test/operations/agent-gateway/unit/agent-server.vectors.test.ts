@@ -23,8 +23,14 @@ it('the token for the Agent Server is the one the contract shows', async () => {
       ),
     })
     .parse(read('actor-token.json'));
-  const { token, claims } = vectors.find(({ name }) => name === 'web-owner')!;
-  expect(await signActorToken(Number(claims!.sub), secret, claims!.iat)).toBe(token);
+  for (const [name, role] of [
+    ['web-owner', 'owner'],
+    ['web-customer', 'customer'],
+    ['web-guest', 'customer'],
+  ] as const) {
+    const { token, claims } = vectors.find((vector) => vector.name === name)!;
+    expect(await signActorToken({ role, subject: claims!.sub }, secret, claims!.iat)).toBe(token);
+  }
 });
 
 describe('the write tools of the copilot', () => {
