@@ -1,7 +1,8 @@
+import { isInConditionBranch } from '@mu/domain';
 import { Button, Checkbox, FormField } from '@mu/ui';
 import { Alert } from '../../components/alert';
 import { SelectField, TextAreaField, TextField } from '../../components/fields';
-import { type ConditionNode, isInBranch, ITEM_TYPE_OPTIONS, pathLabel } from './condition-tree';
+import { type ConditionNode, ITEM_TYPE_OPTIONS, pathLabel } from './condition-tree';
 import type { ConditionDraft } from './condition-writes';
 
 const PURPOSES = [
@@ -50,7 +51,7 @@ export const ConditionForm = ({
     onDraftChange({ ...draft, ...change });
   };
   const parents = nodes
-    .filter(({ id }) => !node || !isInBranch(id, node.id, nodes))
+    .filter(({ id }) => !node || !isInConditionBranch(id, node.id, nodes))
     .map(({ id }) => ({ value: String(id), label: pathLabel(id, nodes) }));
 
   return (

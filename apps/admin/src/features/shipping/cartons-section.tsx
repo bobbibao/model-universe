@@ -5,7 +5,7 @@ import { TextField } from '../../components/fields';
 import { useWrite } from '../../lib/use-write';
 import { kg } from './delivery';
 import { type Carton, saveCarton } from './setup';
-import { completeValues, type IWholeFieldSpec, WholeFields, type WholeValues } from './whole-fields';
+import { completeValues, type IWholeFieldSpec, WholeFields, type WholeValues } from '../../components/whole-fields';
 
 const CODE = /^[A-Z0-9-]{2,32}$/;
 const NAME_MAX = 80;

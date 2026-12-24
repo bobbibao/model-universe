@@ -6099,6 +6099,8 @@ paths:
                           minimum: -9007199254740991
                           nullable: true
                           type: integer
+                        canRevert:
+                          type: boolean
                         createdAt:
                           format: date-time
                           pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
@@ -6168,6 +6170,7 @@ paths:
                         - status
                         - answer
                         - revertedByKey
+                        - canRevert
                         - revertedAt
                         - threadId
                         - runId
@@ -6214,6 +6217,42 @@ paths:
       security:
         - __Host-mu_admin: []
       summary: What the agent changed and who allowed it, the latest first
+      tags:
+        - agent
+  /api/v1/admin/agent/actions/{key}/revert:
+    post:
+      operationId: AdminAgentActionsController_revert_v1
+      parameters:
+        - in: path
+          name: key
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  detail:
+                    type: string
+                  ref:
+                    type: string
+                required:
+                  - ref
+                  - detail
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Take back what the agent did; a second time changes nothing
       tags:
         - agent
   /api/v1/admin/agent/settings:
@@ -9578,6 +9617,197 @@ paths:
       summary: Rename, describe, order or retire a condition; the rules only of an added one
       tags:
         - conditions
+  /api/v1/admin/contacts:
+    get:
+      operationId: AdminContactsController_list_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: q
+          required: false
+          schema:
+            default: ""
+            maxLength: 150
+            type: string
+        - in: query
+          name: status
+          required: false
+          schema:
+            enum:
+              - NEW
+              - HANDLED
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        company:
+                          nullable: true
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        email:
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        message:
+                          type: string
+                        name:
+                          type: string
+                        phone:
+                          nullable: true
+                          type: string
+                        status:
+                          enum:
+                            - NEW
+                            - HANDLED
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - email
+                        - phone
+                        - company
+                        - message
+                        - status
+                        - createdAt
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - items
+                  - page
+                  - perPage
+                  - total
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What people wrote to the shop, the latest first
+      tags:
+        - contact
+  /api/v1/admin/contacts/{messageId}/status:
+    put:
+      operationId: AdminContactsController_setStatus_v1
+      parameters:
+        - in: path
+          name: messageId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                status:
+                  enum:
+                    - NEW
+                    - HANDLED
+                  type: string
+              required:
+                - status
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  company:
+                    nullable: true
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  email:
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  message:
+                    type: string
+                  name:
+                    type: string
+                  phone:
+                    nullable: true
+                    type: string
+                  status:
+                    enum:
+                      - NEW
+                      - HANDLED
+                    type: string
+                required:
+                  - id
+                  - name
+                  - email
+                  - phone
+                  - company
+                  - message
+                  - status
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Mark a message as handled, or as new again
+      tags:
+        - contact
   /api/v1/admin/coupons:
     get:
       operationId: AdminCouponsController_list_v1
@@ -49326,6 +49556,54 @@ paths:
       summary: Record the choice of a visitor in the cookie banner, without who it was
       tags:
         - consent
+  /api/v1/contact:
+    post:
+      operationId: ContactController_send_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                company:
+                  maxLength: 120
+                  nullable: true
+                  type: string
+                email:
+                  maxLength: 255
+                  type: string
+                message:
+                  maxLength: 2000
+                  minLength: 10
+                  type: string
+                name:
+                  maxLength: 120
+                  minLength: 1
+                  type: string
+                phone:
+                  nullable: true
+                  pattern: ^(\+?[0-9\s.-]{8,15})?$
+                  type: string
+              required:
+                - name
+                - email
+                - message
+              type: object
+        required: true
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: Write to the shop
+      tags:
+        - contact
   /api/v1/coupons/{code}/validate:
     get:
       operationId: CouponsController_preview_v1
@@ -60097,6 +60375,8 @@ paths:
                     minimum: -9007199254740991
                     type: integer
                   ruleVersion:
+                    enum:
+                      - hold-deposit-2026-10-28
                     type: string
                   terms:
                     type: string
@@ -63205,6 +63485,118 @@ paths:
       summary: Ask for the money of an ended hold back, to an account the customer names
       tags:
         - reservations
+  /api/v1/restocks:
+    get:
+      operationId: RestocksController_list_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    isActive:
+                      type: boolean
+                    notifiedAt:
+                      format: date-time
+                      nullable: true
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      type: string
+                    product:
+                      additionalProperties: false
+                      nullable: true
+                      properties:
+                        name:
+                          type: string
+                        slug:
+                          type: string
+                        stock:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - slug
+                        - name
+                        - stock
+                      type: object
+                    productId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - productId
+                    - isActive
+                    - notifiedAt
+                    - product
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: The products the customer waits for or was told about, the latest first
+      tags:
+        - restocks
+  /api/v1/restocks/{productId}:
+    put:
+      operationId: RestocksController_follow_v1
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                isActive:
+                  type: boolean
+              required:
+                - isActive
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  isActive:
+                    type: boolean
+                  productId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - productId
+                  - isActive
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Wait for a sold-out product, or stop waiting
+      tags:
+        - restocks
   /api/v1/returns:
     post:
       operationId: ReturnController_request_v1
@@ -66436,6 +66828,164 @@ paths:
       summary: What each of my codes does for a cart, and the best ones
       tags:
         - loyalty
+  /api/v1/wishlist:
+    get:
+      operationId: WishlistController_list_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    createdAt:
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      type: string
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    isAvailable:
+                      type: boolean
+                    product:
+                      additionalProperties: false
+                      properties:
+                        brandName:
+                          type: string
+                        discountPercent:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        listPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        name:
+                          type: string
+                        salePriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        slug:
+                          type: string
+                        stock:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - slug
+                        - name
+                        - brandName
+                        - imageUrl
+                        - listPriceVnd
+                        - salePriceVnd
+                        - discountPercent
+                        - stock
+                      type: object
+                    productId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - id
+                    - productId
+                    - createdAt
+                    - isAvailable
+                    - product
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: The products the customer keeps an eye on, the latest first
+      tags:
+        - wishlist
+    post:
+      operationId: WishlistController_add_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                productId:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+              required:
+                - productId
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  productId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - productId
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Add a product; one that is there already stays as it is
+      tags:
+        - wishlist
+  /api/v1/wishlist/{itemId}:
+    delete:
+      operationId: WishlistController_remove_v1
+      parameters:
+        - in: path
+          name: itemId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Take a product off the list
+      tags:
+        - wishlist
 servers:
   - url: /
 tags: []

@@ -12,13 +12,22 @@ interface IUserProfilePageProps {
   readonly searchParams: Promise<PageSearchParams>;
 }
 
+/** Emails and bookmarks of the shop open these parts of the account here. */
+const MOVED_SECTIONS: ReadonlyMap<string, string> = new Map([
+  ['addresses', '/account/addresses'],
+  ['inbox', '/account/notifications'],
+  ['loyalty', '/services/loyalty'],
+  ['membership', '/services/loyalty'],
+  ['orders', '/order-history'],
+]);
+
 export const generateMetadata = localizedPrivateMetadata('account');
 
 export default async function UserProfilePage({ params, searchParams }: IUserProfilePageProps) {
   const [{ locale }, { section }] = await Promise.all([params, searchParams]);
   if (!isLocale(locale)) notFound();
-  // Emails and bookmarks of the shop use this address for the address book.
-  if (section === 'addresses') redirect(localizePath(locale, '/account/addresses'));
+  const moved = MOVED_SECTIONS.get(String(section));
+  if (moved) redirect(localizePath(locale, moved));
 
   return (
     <AccountPageView locale={locale}>

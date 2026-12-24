@@ -3,17 +3,19 @@
 import { Button, Icon, QuantityStepper, useToast } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { useRouter } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { useBag } from '../use-bag';
 
 export interface IAddToBagIslandProps {
   readonly productId: number;
   readonly name: string;
   readonly stock: number;
+  /** Whether a deposit can keep it. */
+  readonly isHoldable: boolean;
 }
 
 /** The page has to give it a `key` for each product, so that the quantity starts again. */
-export const AddToBagIsland = ({ productId, name, stock }: IAddToBagIslandProps) => {
+export const AddToBagIsland = ({ productId, name, stock, isHoldable }: IAddToBagIslandProps) => {
   const t = useTranslations('product');
   const router = useRouter();
   const { notify } = useToast();
@@ -61,6 +63,14 @@ export const AddToBagIsland = ({ productId, name, stock }: IAddToBagIslandProps)
           <Icon name="bag" size={18} />
           {t(stock > 0 ? 'addToBag' : 'soldOut')}
         </Button>
+        {isHoldable && stock > 0 ? (
+          <Button asChild size="lg" variant="secondary" className="grow sm:grow-0">
+            <Link href={`/reservations?product=${String(productId)}&quantity=${String(quantity)}`}>
+              <Icon name="calendar" size={18} />
+              {t('hold')}
+            </Link>
+          </Button>
+        ) : null}
       </div>
       {inBag > 0 ? (
         <p className="mt-2 text-sm text-muted" role="status">

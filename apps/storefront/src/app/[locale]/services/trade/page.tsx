@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ServiceDetailView } from '@/features/services/components/service-detail-view';
 import { faqForService } from '@/features/services/data';
+import { TradeInSection } from '@/features/trade-in/components/trade-in-section';
 import { isLocale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 import { getSiteUrl } from '@/lib/env';
@@ -51,7 +52,9 @@ export default async function TradeModelsPage({ params }: ILocalePageProps) {
           faqSchema(questions),
         ]}
       />
-      <ServiceDetailView locale={locale} serviceKey="trade" faqTitle={t('faqTitle')} faqItems={questions} />
+      <ServiceDetailView locale={locale} serviceKey="trade" faqTitle={t('faqTitle')} faqItems={questions}>
+        <TradeInSection locale={locale} service="trade" />
+      </ServiceDetailView>
     </>
   );
 }

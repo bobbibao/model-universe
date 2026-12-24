@@ -400,7 +400,7 @@ const DataTableView = <TData extends RowData>({
         role="region"
         aria-label={typeof title === 'string' ? title : resolvedLabels.tableRegion}
         tabIndex={0}
-        className="max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand"
+        className="relative max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand"
       >
         <table id={tableId} className="w-full border-collapse text-left">
           {typeof title === 'string' ? <caption className="sr-only">{title}</caption> : null}

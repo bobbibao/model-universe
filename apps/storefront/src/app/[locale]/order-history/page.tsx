@@ -20,7 +20,7 @@ export default async function OrderHistoryPage({ params, searchParams }: IOrderH
   const orderId = idParam(order);
 
   return (
-    <AccountPageView locale={locale} namespaces={['conditions', 'orders', 'payment', 'returns', 'visit']}>
+    <AccountPageView locale={locale} namespaces={['conditions', 'orders', 'payment', 'requests', 'returns', 'visit']}>
       {orderId === null ? <OrderListIsland /> : <OrderDetailIsland key={orderId} orderId={orderId} />}
     </AccountPageView>
   );

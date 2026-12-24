@@ -67,3 +67,6 @@ export const pawnDueEvent = defineEvent(
     stage: z.enum(['ten_days_left', 'five_days_left', 'grace', 'overdue_review']),
   }),
 );
+
+/** A step in a loan the customer can read about: a quote, the contract, the unit, money or the end of it. */
+export const pawnChangedEvent = defineEvent('tradeIn.PawnChanged.v1', buyback.extend({ action: z.string() }));

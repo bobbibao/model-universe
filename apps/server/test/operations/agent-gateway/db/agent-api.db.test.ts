@@ -107,6 +107,25 @@ describe('a revert', () => {
     expect((await bed.call('actions/b:revert/revert')).status).toBe(400);
     expect((await bed.call('actions/unknown/revert')).status).toBe(404);
   });
+
+  it('by an admin is kept with their name, once, and only where there is a way back', async () => {
+    const revert = async (key: string, actor = bed.admin) => {
+      const { status, body } = await bed.http().post(`/api/v1/admin/agent/actions/${key}/revert`).set(actor);
+      return { status, body: body as { detail?: string; reason?: string } };
+    };
+    await bed.approved('tasks', TASK, 'a');
+    expect((await revert('a', signedInAs({ userId: 1, role: 'STAFF' }))).status).toBe(403);
+    const answers = await Promise.all(Array.from({ length: 5 }, () => revert('a')));
+    expect(answers.filter(({ body }) => body.detail?.startsWith('reverted tasks: '))).toHaveLength(1);
+    const [reverted] = await bed.select<{ key: string }>(
+      `SELECT reverted_by_key AS key FROM agent_gateway.agent_action WHERE idempotency_key = 'a'`,
+    );
+    expect(await bed.action(reverted!.key)).toMatchObject({ approvalMode: 'admin', approverUserId: 9 });
+    expect(await revert(reverted!.key)).toMatchObject({ status: 400 });
+    expect((await revert('unknown')).status).toBe(404);
+    await bed.call('marketing/metrics/sync', { key: 'm' });
+    expect(await revert('m')).toMatchObject({ status: 409, body: { reason: 'NOTHING_TO_UNDO' } });
+  });
 });
 
 describe('marketing of the agent', () => {

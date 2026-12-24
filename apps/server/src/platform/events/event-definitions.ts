@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import { contactReceivedEvent, productRestockedEvent } from '#events/engagement.events.js';
 import { incidentReportedEvent } from '#events/audit.events.js';
 import type { IEventDefinition } from '#events/define-event.js';
 import {
@@ -21,7 +22,7 @@ import {
   orderShippedEvent,
 } from '#events/orders.events.js';
 import { profileCompletedEvent } from '#events/identity.events.js';
-import { pointsEarnedEvent, promotionProblemsFoundEvent } from '#events/loyalty.events.js';
+import { pointsEarnedEvent, promotionProblemsFoundEvent, voucherExpiringEvent } from '#events/loyalty.events.js';
 import { stockReceivedEvent } from '#events/inventory.events.js';
 import { adsStoppedEvent } from '#events/marketing.events.js';
 import { paymentConfirmedEvent, paymentProblemDetectedEvent } from '#events/payments.events.js';
@@ -60,6 +61,7 @@ import {
   buybackOfferedEvent,
   buybackReceivedEvent,
   conditionCaseDecidedEvent,
+  pawnChangedEvent,
   pawnDueEvent,
   tradeInEvidenceAddedEvent,
   tradeInRequestedEvent,
@@ -111,9 +113,13 @@ const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
   buybackEvidenceRequestedEvent,
   buybackOfferedEvent,
   buybackReceivedEvent,
+  pawnChangedEvent,
   pawnDueEvent,
   profileCompletedEvent,
   pointsEarnedEvent,
+  voucherExpiringEvent,
+  contactReceivedEvent,
+  productRestockedEvent,
   promotionProblemsFoundEvent,
   stockReceivedEvent,
   adsStoppedEvent,

@@ -12,6 +12,8 @@ export interface IGroupUpdate {
   readonly id: number;
   /** `null` for a chat that is not a group. */
   readonly group: { readonly chatId: string; readonly title: string } | null;
+  /** Who wrote it or added the bot; `null` when Telegram does not say. */
+  readonly senderId: number | null;
   readonly text: string;
 }
 
@@ -19,6 +21,8 @@ export interface IChatNotifier {
   isConfigured(): boolean;
   /** The id of the message. Throws when it was not taken. */
   send(chatId: string, message: IChatMessage): Promise<string>;
+  /** Whether this person is in the group now. Throws when Telegram does not know the group or the person. */
+  isMember(chatId: string, userId: number): Promise<boolean>;
   /** What happened from this update on; the ones before it are done and never come again. */
   listUpdates(fromId?: number): Promise<readonly IGroupUpdate[]>;
 }
