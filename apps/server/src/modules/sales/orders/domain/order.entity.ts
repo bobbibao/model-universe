@@ -52,6 +52,9 @@ export interface IOrder {
   /** The customer asked; staff answer, because there is money to give back or a waybill to cancel. */
   readonly cancelRequest: ICancelRequest | null;
   readonly couponCode: string | null;
+  /** What the voucher itself took off, without the rank benefit. */
+  readonly voucherDiscountVnd: number;
+  readonly freeshipCode: string | null;
   readonly recipientName: string;
   readonly phone: string;
   readonly paymentDueAt: Date | null;

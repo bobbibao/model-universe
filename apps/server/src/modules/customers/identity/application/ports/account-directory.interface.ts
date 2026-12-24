@@ -33,6 +33,7 @@ export interface IAccountDirectory {
   count(filter: IAccountFilter): Promise<number>;
   /** By id; an unknown id is missing, and somebody without a name has the email address instead. */
   namesOf(userIds: readonly number[]): Promise<ReadonlyMap<number, string>>;
+  findEmail(userId: number): Promise<string | null>;
 }
 
 export const ACCOUNT_DIRECTORY = Symbol('ACCOUNT_DIRECTORY');

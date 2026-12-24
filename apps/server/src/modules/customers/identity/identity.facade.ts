@@ -28,6 +28,11 @@ export class IdentityFacade {
     await this.contacts.learn(userId, contactFromOrder(order), transaction);
   }
 
+  /** Where to write to the owner of this account; `null` without one. */
+  findEmail(userId: number): Promise<string | null> {
+    return this.directory.findEmail(userId);
+  }
+
   /** The names staff see, by account id; somebody without a name is shown by email address. */
   namesOf(userIds: readonly number[]): Promise<ReadonlyMap<number, string>> {
     return this.directory.namesOf(userIds);

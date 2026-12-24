@@ -34,6 +34,13 @@ export const toStoredCancelRequest = (request: ICancelRequest): IStoredCancelReq
   decidedAt: request.decidedAt?.toISOString() ?? null,
 });
 
+/** Orders from before the voucher rules keep no such part; their voucher was the whole discount. */
+const voucherDiscountOf = ({ benefitSnapshot, discountVnd }: OrderModel): number => {
+  const voucher = benefitSnapshot?.voucher as { readonly discountVnd?: unknown } | null | undefined;
+  if (voucher === undefined) return discountVnd;
+  return typeof voucher?.discountVnd === 'number' ? voucher.discountVnd : 0;
+};
+
 export const toOrder = (row: OrderModel): Order =>
   Order.restore({
     id: row.id as number,
@@ -52,6 +59,8 @@ export const toOrder = (row: OrderModel): Order =>
     requiresCollectionConfirmation: row.requiresCollectionConfirmation,
     cancellationFeeVnd: row.cancellationFeeVnd,
     couponCode: row.couponCode,
+    voucherDiscountVnd: voucherDiscountOf(row),
+    freeshipCode: row.freeshipCode,
     recipientName: row.recipientName,
     phone: row.phone,
     cancellation: toCancellation(row),

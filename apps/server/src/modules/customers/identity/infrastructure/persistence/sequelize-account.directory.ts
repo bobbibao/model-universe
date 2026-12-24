@@ -51,6 +51,11 @@ export class SequelizeAccountDirectory implements IAccountDirectory {
     return UserModel.count({ where: toWhere(filter) });
   }
 
+  async findEmail(userId: number): Promise<string | null> {
+    const row = await UserModel.findByPk(userId, { attributes: ['email'] });
+    return row?.email ?? null;
+  }
+
   async namesOf(userIds: readonly number[]): Promise<ReadonlyMap<number, string>> {
     const ids = [...new Set(userIds)];
     if (!ids.length) return new Map();

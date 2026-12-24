@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { col, fn, literal, Op, where, type WhereOptions } from 'sequelize';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import type { IOrderRepository } from '../../application/ports/order.repository.interface.js';
+import type { IOrderRepository, IPlacedOrder } from '../../application/ports/order.repository.interface.js';
+import type { INewOrder } from '../../domain/new-order.js';
 import type { Order } from '../../domain/order.entity.js';
 import { OrderItemModel } from './order-item.model.js';
 import { OrderModel } from './order.model.js';
@@ -28,6 +29,45 @@ const listIds = async (conditions: readonly WhereOptions[], limit: number): Prom
 
 @Injectable()
 export class SequelizeOrderRepository implements IOrderRepository {
+  async add(order: INewOrder, transaction: ITransaction): Promise<number> {
+    const { customerUserId, recipient, area, attribution, lines, ...facts } = order;
+    const isPaidUpfront = order.upfrontDueVnd === order.totalVnd;
+    const row = await OrderModel.create(
+      {
+        ...facts,
+        ...recipient,
+        ...area,
+        ...attribution,
+        userId: customerUserId,
+        salesChannel: 'WEBSITE',
+        status: 'PROCESSING',
+        paymentStatus: 'PENDING',
+        prepaidVnd: 0,
+        cancellationFeeVnd: 0,
+        // A deposit leaves the rest to cash on delivery.
+        paymentSource: isPaidUpfront ? 'BANK_TRANSFER' : 'TRANSFER_PLUS_COD',
+        requiresCollectionConfirmation: true,
+        estimatedShippingFeeVnd: order.shippingFeeVnd,
+        shippingFeePayer: order.fulfillmentMethod === 'COURIER_COD' ? 'shop' : null,
+      },
+      inside(transaction),
+    );
+    const orderId = row.id as number;
+    await OrderItemModel.bulkCreate(
+      lines.map(({ snapshot, ...line }) => ({ ...line, orderId, modelSnapshot: snapshot })),
+      inside(transaction),
+    );
+    return orderId;
+  }
+
+  async findPlaced(customerUserId: number, checkoutKey: string): Promise<IPlacedOrder | null> {
+    const row = await OrderModel.findOne({
+      attributes: ['id', 'checkoutDigest'],
+      where: { userId: customerUserId, checkoutKey },
+    });
+    return row && { orderId: row.id as number, checkoutDigest: row.checkoutDigest };
+  }
+
   async find(id: number, transaction?: ITransaction): Promise<Order | null> {
     const row = await OrderModel.findByPk(id, { include: [LINES], ...inside(transaction) });
     return row && toOrder(row);

@@ -16,6 +16,7 @@ import {
   orderCompletedEvent,
   orderConfirmedEvent,
   orderDeliveredEvent,
+  orderPlacedEvent,
   orderShippedEvent,
 } from '#events/orders.events.js';
 import { profileCompletedEvent } from '#events/identity.events.js';
@@ -40,6 +41,7 @@ import {
 
 const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
   orderConfirmedEvent,
+  orderPlacedEvent,
   orderShippedEvent,
   orderDeliveredEvent,
   orderCancelledEvent,
