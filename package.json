@@ -64,6 +64,9 @@
         ]
       },
       "apps/storefront": {
+        "entry": [
+          "public/sw.js"
+        ],
         "ignoreDependencies": [
           "tailwindcss"
         ]
