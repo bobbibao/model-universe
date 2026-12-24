@@ -25,17 +25,19 @@ const NOTE_MAX = 500;
 export interface ICancelOrderIslandProps {
   readonly order: Order;
   readonly hasWaybill: boolean;
+  /** What the customer said already. */
+  readonly initialNote?: string | undefined;
   readonly onCancelled: (order: Order) => void;
 }
 
 /** Cancels an order nobody paid for at once; with money or a waybill it asks the shop. */
-export const CancelOrderIsland = ({ order, hasWaybill, onCancelled }: ICancelOrderIslandProps) => {
+export const CancelOrderIsland = ({ order, hasWaybill, initialNote = '', onCancelled }: ICancelOrderIslandProps) => {
   const t = useTranslations('orders');
   const { notify } = useToast();
   const problemText = useAccountProblem();
   const [isOpen, setIsOpen] = useState(false);
   const [reason, setReason] = useState<Reason>();
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState(initialNote);
   const [problem, setProblem] = useState<string>();
   const isRequest = order.prepaidVnd > 0 || hasWaybill;
   const isNoteShort = reason === 'other' && note.trim().length < NOTE_MIN;

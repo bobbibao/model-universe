@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, CheckoutLayout, ConfirmDialog, EmptyState, FormField, Icon, Skeleton, Textarea } from '@mu/ui';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
 import { useShownProblem } from '@/features/account/use-account-problem';
@@ -22,6 +23,7 @@ import { type IDeliverySetup, useDeliverySetup } from '../use-delivery-setup';
 import { useOpenCheckout } from '../use-open-checkout';
 import { usePlaceOrder } from '../use-place-order';
 import { type IChosenCodes, type PricedBag, usePricedBag } from '../use-priced-bag';
+import { CODE_PARAMS } from '../use-voucher-check';
 import { DeliverySectionIsland } from './delivery-section.island';
 import { OpenCheckoutIsland } from './open-checkout.island';
 import { VoucherSectionIsland } from './voucher-section.island';
@@ -111,6 +113,25 @@ const GuestBag = ({ header }: IHeaderProps) => {
 
 type DeliveryKind = 'carrier' | 'pickup' | 'by-hand' | 'unknown';
 
+/** The codes the customer chose, first those of the link to this page: the assistant leads here with one. */
+const useChosenCodes = () => {
+  const search = useSearchParams();
+  const coupon = search.get(CODE_PARAMS.discount) ?? undefined;
+  const freeship = search.get(CODE_PARAMS.freeship) ?? undefined;
+  const linked: IChosenCodes = {
+    ...(coupon !== undefined && { coupon }),
+    ...(freeship !== undefined && { freeship }),
+    typed: [coupon, freeship].filter((code) => code !== undefined),
+  };
+  const link = linked.typed.join(' ');
+  const [chosen, setChosen] = useState({ link, codes: linked });
+  if (chosen.link !== link) setChosen({ link, codes: linked });
+  const setCodes = (codes: IChosenCodes): void => {
+    setChosen({ link, codes });
+  };
+  return [chosen.codes, setCodes] as const;
+};
+
 const useCheckoutForm = (account: Account, setup: IDeliverySetup) => {
   const { items } = useBag();
   const [method, setMethod] = useState<DeliveryMethod>('COURIER_COD');
@@ -123,7 +144,7 @@ const useCheckoutForm = (account: Account, setup: IDeliverySetup) => {
   });
   const [message, setMessage] = useState('');
   const [plan, setPlan] = useState<PaymentPlan>('deposit');
-  const [codes, setCodes] = useState<IChosenCodes>({ typed: [] });
+  const [codes, setCodes] = useChosenCodes();
 
   const isPickup = method === 'DIRECT_MEETING';
   const address = setup.addresses.find(({ id }) => id === addressId) ?? setup.addresses[0];
