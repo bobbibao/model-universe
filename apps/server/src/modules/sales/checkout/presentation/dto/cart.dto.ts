@@ -1,0 +1,75 @@
+import { z } from 'zod';
+import { idSchema, POSTGRES_INTEGER_MAX } from '#platform/http/request.schema.js';
+import { MAX_CART_LINES, MAX_LINE_QUANTITY } from '../../domain/cart.js';
+
+const couponCodeSchema = z
+  .string()
+  .trim()
+  .max(64)
+  .nullish()
+  .transform((code) => (code === '' ? null : (code ?? null)));
+
+export const quoteCartSchema = z.object({
+  items: z
+    .array(z.object({ productId: idSchema, quantity: z.int().min(1).max(MAX_LINE_QUANTITY) }))
+    .max(MAX_CART_LINES),
+  couponCode: couponCodeSchema,
+  freeshipCode: couponCodeSchema,
+  /** The fee the page shows for the delivery; an order computes its own. */
+  shippingFeeVnd: z.int().min(0).max(POSTGRES_INTEGER_MAX).default(0),
+});
+export type QuoteCartDto = z.output<typeof quoteCartSchema>;
+
+const refusal = z
+  .enum(['SKU_INELIGIBLE', 'MISSING_DATA', 'MINIMUM_ORDER', 'CART_TYPE', 'NO_SHIPPING_FEE', 'NOT_FOR_THIS_CART'])
+  .nullable();
+const isoTime = z.iso.datetime();
+
+export const cartResponseSchema = z.object({
+  quote: z.object({ id: z.string(), expiresAt: isoTime }).nullable(),
+  lines: z.array(
+    z.object({
+      productId: z.int(),
+      quantity: z.int(),
+      status: z.enum(['OK', 'UNAVAILABLE', 'OUT_OF_STOCK', 'INSUFFICIENT_STOCK']),
+      availableStock: z.int(),
+      lineTotalVnd: z.int(),
+      product: z
+        .object({
+          id: z.int(),
+          slug: z.string(),
+          name: z.string(),
+          brandName: z.string(),
+          imageUrl: z.string(),
+          partnerId: z.int().nullable(),
+          listPriceVnd: z.int(),
+          salePriceVnd: z.int(),
+          discountPercent: z.number(),
+          discountEndsAt: isoTime.nullable(),
+          saleEventId: z.int().nullable(),
+          condition: z.string(),
+          itemType: z.string(),
+          modelFamilyId: z.int().nullable(),
+          conditionNodeIds: z.array(z.int()),
+          conditionLabels: z.array(z.string()),
+        })
+        .nullable(),
+    }),
+  ),
+  subtotalVnd: z.int(),
+  benefitSubtotalVnd: z.int(),
+  discountVnd: z.int(),
+  totalVnd: z.int(),
+  couponCode: z.string().nullable(),
+  voucherDiscountVnd: z.int(),
+  voucherRefusal: refusal,
+  rank: z.object({ code: z.string(), bps: z.int(), capVnd: z.int() }).nullable(),
+  rankDiscountVnd: z.int(),
+  rankRefusal: refusal,
+  freeshipCode: z.string().nullable(),
+  shippingDiscountVnd: z.int(),
+  freeshipRefusal: refusal,
+  earnedPoints: z.int(),
+  itemCount: z.int(),
+  hasIssues: z.boolean(),
+});

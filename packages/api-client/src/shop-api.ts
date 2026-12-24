@@ -1594,6 +1594,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cart/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What this cart costs now; codes need a signed-in customer */
+        post: operations["CartController_quote_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/categories": {
         parameters: {
             query?: never;
@@ -9755,6 +9772,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Buyback"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CartController_quote_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    couponCode?: string | null;
+                    freeshipCode?: string | null;
+                    items: {
+                        productId: number;
+                        quantity: number;
+                    }[];
+                    /** @default 0 */
+                    shippingFeeVnd?: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        benefitSubtotalVnd: number;
+                        couponCode: string | null;
+                        discountVnd: number;
+                        earnedPoints: number;
+                        freeshipCode: string | null;
+                        /** @enum {string|null} */
+                        freeshipRefusal: "SKU_INELIGIBLE" | "MISSING_DATA" | "MINIMUM_ORDER" | "CART_TYPE" | "NO_SHIPPING_FEE" | "NOT_FOR_THIS_CART" | null;
+                        hasIssues: boolean;
+                        itemCount: number;
+                        lines: {
+                            availableStock: number;
+                            lineTotalVnd: number;
+                            product: {
+                                brandName: string;
+                                condition: string;
+                                conditionLabels: string[];
+                                conditionNodeIds: number[];
+                                /** Format: date-time */
+                                discountEndsAt: string | null;
+                                discountPercent: number;
+                                id: number;
+                                imageUrl: string;
+                                itemType: string;
+                                listPriceVnd: number;
+                                modelFamilyId: number | null;
+                                name: string;
+                                partnerId: number | null;
+                                saleEventId: number | null;
+                                salePriceVnd: number;
+                                slug: string;
+                            } | null;
+                            productId: number;
+                            quantity: number;
+                            /** @enum {string} */
+                            status: "OK" | "UNAVAILABLE" | "OUT_OF_STOCK" | "INSUFFICIENT_STOCK";
+                        }[];
+                        quote: {
+                            /** Format: date-time */
+                            expiresAt: string;
+                            id: string;
+                        } | null;
+                        rank: {
+                            bps: number;
+                            capVnd: number;
+                            code: string;
+                        } | null;
+                        rankDiscountVnd: number;
+                        /** @enum {string|null} */
+                        rankRefusal: "SKU_INELIGIBLE" | "MISSING_DATA" | "MINIMUM_ORDER" | "CART_TYPE" | "NO_SHIPPING_FEE" | "NOT_FOR_THIS_CART" | null;
+                        shippingDiscountVnd: number;
+                        subtotalVnd: number;
+                        totalVnd: number;
+                        voucherDiscountVnd: number;
+                        /** @enum {string|null} */
+                        voucherRefusal: "SKU_INELIGIBLE" | "MISSING_DATA" | "MINIMUM_ORDER" | "CART_TYPE" | "NO_SHIPPING_FEE" | "NOT_FOR_THIS_CART" | null;
+                    };
                 };
             };
             /** @description Any error. */

@@ -19884,6 +19884,310 @@ paths:
       summary: Send more photos, send the unit, or decide about an offer
       tags:
         - trade-in
+  /api/v1/cart/quote:
+    post:
+      operationId: CartController_quote_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                couponCode:
+                  maxLength: 64
+                  nullable: true
+                  type: string
+                freeshipCode:
+                  maxLength: 64
+                  nullable: true
+                  type: string
+                items:
+                  items:
+                    properties:
+                      productId:
+                        maximum: 2147483647
+                        minimum: 1
+                        type: integer
+                      quantity:
+                        maximum: 999
+                        minimum: 1
+                        type: integer
+                    required:
+                      - productId
+                      - quantity
+                    type: object
+                  maxItems: 100
+                  type: array
+                shippingFeeVnd:
+                  default: 0
+                  maximum: 2147483647
+                  minimum: 0
+                  type: integer
+              required:
+                - items
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  benefitSubtotalVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  couponCode:
+                    nullable: true
+                    type: string
+                  discountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  earnedPoints:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  freeshipCode:
+                    nullable: true
+                    type: string
+                  freeshipRefusal:
+                    enum:
+                      - SKU_INELIGIBLE
+                      - MISSING_DATA
+                      - MINIMUM_ORDER
+                      - CART_TYPE
+                      - NO_SHIPPING_FEE
+                      - NOT_FOR_THIS_CART
+                    nullable: true
+                    type: string
+                  hasIssues:
+                    type: boolean
+                  itemCount:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  lines:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        availableStock:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        lineTotalVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        product:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            brandName:
+                              type: string
+                            condition:
+                              type: string
+                            conditionLabels:
+                              items:
+                                type: string
+                              type: array
+                            conditionNodeIds:
+                              items:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              type: array
+                            discountEndsAt:
+                              format: date-time
+                              nullable: true
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                              type: string
+                            discountPercent:
+                              type: number
+                            id:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            imageUrl:
+                              type: string
+                            itemType:
+                              type: string
+                            listPriceVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            modelFamilyId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              nullable: true
+                              type: integer
+                            name:
+                              type: string
+                            partnerId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              nullable: true
+                              type: integer
+                            saleEventId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              nullable: true
+                              type: integer
+                            salePriceVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            slug:
+                              type: string
+                          required:
+                            - id
+                            - slug
+                            - name
+                            - brandName
+                            - imageUrl
+                            - partnerId
+                            - listPriceVnd
+                            - salePriceVnd
+                            - discountPercent
+                            - discountEndsAt
+                            - saleEventId
+                            - condition
+                            - itemType
+                            - modelFamilyId
+                            - conditionNodeIds
+                            - conditionLabels
+                          type: object
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        status:
+                          enum:
+                            - OK
+                            - UNAVAILABLE
+                            - OUT_OF_STOCK
+                            - INSUFFICIENT_STOCK
+                          type: string
+                      required:
+                        - productId
+                        - quantity
+                        - status
+                        - availableStock
+                        - lineTotalVnd
+                        - product
+                      type: object
+                    type: array
+                  quote:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      expiresAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      id:
+                        type: string
+                    required:
+                      - id
+                      - expiresAt
+                    type: object
+                  rank:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      bps:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      capVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      code:
+                        type: string
+                    required:
+                      - code
+                      - bps
+                      - capVnd
+                    type: object
+                  rankDiscountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  rankRefusal:
+                    enum:
+                      - SKU_INELIGIBLE
+                      - MISSING_DATA
+                      - MINIMUM_ORDER
+                      - CART_TYPE
+                      - NO_SHIPPING_FEE
+                      - NOT_FOR_THIS_CART
+                    nullable: true
+                    type: string
+                  shippingDiscountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  subtotalVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  totalVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  voucherDiscountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  voucherRefusal:
+                    enum:
+                      - SKU_INELIGIBLE
+                      - MISSING_DATA
+                      - MINIMUM_ORDER
+                      - CART_TYPE
+                      - NO_SHIPPING_FEE
+                      - NOT_FOR_THIS_CART
+                    nullable: true
+                    type: string
+                required:
+                  - quote
+                  - lines
+                  - subtotalVnd
+                  - benefitSubtotalVnd
+                  - discountVnd
+                  - totalVnd
+                  - couponCode
+                  - voucherDiscountVnd
+                  - voucherRefusal
+                  - rank
+                  - rankDiscountVnd
+                  - rankRefusal
+                  - freeshipCode
+                  - shippingDiscountVnd
+                  - freeshipRefusal
+                  - earnedPoints
+                  - itemCount
+                  - hasIssues
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+        - access_token: []
+      summary: What this cart costs now; codes need a signed-in customer
+      tags:
+        - checkout
   /api/v1/categories:
     get:
       operationId: CategoriesController_list_v1
