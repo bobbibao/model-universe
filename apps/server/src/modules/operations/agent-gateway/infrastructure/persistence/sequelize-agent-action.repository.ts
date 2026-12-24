@@ -50,6 +50,7 @@ const toView = (row: AgentActionModel): IAgentActionView => ({
   status: row.status,
   answer: row.responseBody,
   revertedByKey: row.revertedByKey,
+  canRevert: row.status === 'applied' && row.undoData !== null,
   revertedAt: row.revertedAt,
   threadId: row.threadId,
   runId: row.runId,
@@ -93,7 +94,7 @@ export class SequelizeAgentActionRepository implements IAgentActionRepository {
   async close(
     id: number,
     answer: IAgentAnswer,
-    { context, traceId, status, undo, writeClass, approval, grant }: IAgentActionAudit,
+    { context, traceId, status, undo, writeClass, approval, grant, adminId }: IAgentActionAudit,
     transaction: ITransaction,
   ): Promise<void> {
     const approver = Number(grant?.sub);
@@ -106,7 +107,7 @@ export class SequelizeAgentActionRepository implements IAgentActionRepository {
         ...(undo && { undoData: undo }),
         writeClass,
         approvalMode: approval,
-        approverUserId: Number.isInteger(approver) ? approver : null,
+        approverUserId: adminId ?? (Number.isInteger(approver) ? approver : null),
         grantJti: grant?.jti ?? null,
         policyVersion: POLICY_VERSION,
         traceId,

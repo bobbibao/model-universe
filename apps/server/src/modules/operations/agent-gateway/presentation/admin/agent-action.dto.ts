@@ -18,6 +18,7 @@ const agentActionResponseSchema = z.object({
   /** What the agent was answered. */
   answer: z.object({ ref: z.string(), detail: z.string() }),
   revertedByKey: text,
+  canRevert: z.boolean(),
   revertedAt: z.iso.datetime().nullable(),
   threadId: text,
   runId: text,
@@ -25,7 +26,7 @@ const agentActionResponseSchema = z.object({
   actionId: text,
   stepNo: z.int().nullable(),
   writeClass: text,
-  /** `grant`: a person approved it; `auto_low`: the owner's mode for the capability allowed it. */
+  /** `admin`: a person did it on the admin site; `grant`: a person approved it; `auto_low`: the owner's mode for the capability allowed it. */
   approvalMode: text,
   approverUserId: z.int().nullable(),
   grantJti: text,
@@ -36,6 +37,8 @@ const agentActionResponseSchema = z.object({
   traceId: text,
   createdAt: z.iso.datetime(),
 });
+
+export const revertedActionResponseSchema = z.object({ ref: z.string(), detail: z.string() });
 
 export const agentActionPageResponseSchema = z.object({
   items: z.array(agentActionResponseSchema),

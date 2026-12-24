@@ -14,13 +14,19 @@ const MESSAGES: Readonly<Record<string, string>> = {
   TOO_MANY_REQUESTS: 'Có quá nhiều yêu cầu cùng lúc.',
   ADDRESS_INCOMPLETE: 'Đơn thiếu tên, số điện thoại hoặc địa chỉ đầy đủ của người nhận.',
   ADDRESS_INVALID: 'Địa chỉ không khớp danh mục của đơn vị vận chuyển.',
+  AGENT_NOT_CONFIGURED: 'Máy chủ chưa kết nối dịch vụ AI. Hãy báo người quản lý hệ thống.',
+  AGENT_REFUSED_SHOP: 'Dịch vụ AI không nhận ra cửa hàng. Hãy báo người quản lý hệ thống.',
+  AGENT_UNAVAILABLE: 'Dịch vụ AI tạm thời không trả lời. Vui lòng thử lại sau ít phút.',
   ALREADY_PAID: 'Đơn này đã thu đủ tiền.',
   ALREADY_RESOLVED: 'Yêu cầu này đã hoàn tất.',
   ALREADY_RESTOCKED: 'Hàng này đã được nhập lại kho.',
   ALREADY_REVIEWED: 'Yêu cầu này đã được kiểm tra. Hãy tải lại trang.',
   BALANCE_REQUIRED: 'Số tiền còn phải thu vừa thay đổi. Hãy tải lại trang và thu đúng số mới.',
+  BRAND_NOT_APPROVED:
+    'Hãy duyệt tài liệu thương hiệu trước. Trước đó các năng lực bán hàng chỉ được tắt hoặc quan sát.',
   BULK_PRODUCT_CHANGED:
     'Có sản phẩm vừa thay đổi hoặc không đủ điều kiện, nên chưa sản phẩm nào được sửa. Hãy tải lại và chọn lại.',
+  CALLS_CHANGED: 'Thao tác chờ duyệt đã thay đổi. Hãy tải lại trang.',
   CANCEL_REASON_REQUIRED: 'Hãy chọn lý do; lý do khác hoặc lời từ chối cần ít nhất 10 ký tự.',
   CANCEL_REQUEST_PENDING: 'Khách đang yêu cầu hủy. Hãy xử lý yêu cầu hủy trước.',
   CARRIER_REFUSED: 'SuperAI từ chối yêu cầu này. Hãy kiểm tra địa chỉ, kiện hàng và kho lấy hàng.',
@@ -40,12 +46,15 @@ const MESSAGES: Readonly<Record<string, string>> = {
   CONDITION_IN_USE: 'Có sản phẩm hoặc lịch sử đang dùng tình trạng này. Hãy ngừng dùng thay vì xóa.',
   CONDITION_PARENT_INVALID: 'Nhánh cha không tồn tại hoặc nằm bên dưới nhánh này.',
   CORRECTION_REASON: 'Hãy ghi lý do sửa trạng thái.',
+  EDIT_NOT_VALID: 'Nội dung điều chỉnh không hợp lệ.',
+  FIELD_NOT_EDITABLE: 'Có ô không được phép sửa trong phương án này.',
   FILE_CHANGED: 'Tệp bị thay đổi trong lúc kiểm tra. Hãy tải lên lại.',
   FILE_SIZE: 'Ảnh quá lớn.',
   FILE_TYPE: 'Chỉ nhận ảnh JPG, PNG hoặc WebP.',
   FINANCE_SCOPE_REQUIRED: 'Việc này cần quyền tài chính do chủ cửa hàng cấp.',
   HANDOVER_CODE: 'Mã nhận hàng không đúng với đơn này.',
   HANDOVER_NOT_VERIFIED: 'Hãy xác nhận đã kiểm tra việc bàn giao.',
+  HIGH_RISK_NOT_EDITABLE: 'Phương án rủi ro cao không sửa trực tiếp được. Hãy yêu cầu Agent phân tích thêm.',
   LABEL_NOT_PRINTABLE: 'Có kiện không còn ở cửa hàng. Hãy tải lại danh sách.',
   MANUAL_REFUNDS_OFF: 'Khoản hoàn được chuyển qua payOS nên không xác nhận bằng tay được.',
   MEETING_CLOSED: 'Đơn đã bàn giao nên lịch hẹn không đổi được nữa.',
@@ -53,6 +62,9 @@ const MESSAGES: Readonly<Record<string, string>> = {
   MEETING_NOT_CONFIRMED: 'Hãy xác nhận lịch hẹn trước khi bàn giao.',
   MODEL_UNKNOWN: 'Mẫu này không còn trong danh mục.',
   MONEY_NOT_VERIFIED: 'Hãy xác nhận đã kiểm tra khoản tiền.',
+  NOTHING_TO_DECIDE: 'Đề xuất này không còn chờ duyệt. Hãy tải lại trang.',
+  NOTHING_TO_UNDO: 'Thao tác này không hoàn tác được.',
+  NOT_EARNED_YET: 'Có năng lực chưa đủ kết quả tốt để tự làm.',
   NOT_FOR_COURIER: 'Đơn này không giao qua đơn vị vận chuyển.',
   NOT_THE_SAME_MODEL: 'Chỉ chuyển được giữa hai tổ hợp đã kiểm tra của cùng một mẫu.',
   NO_CANCEL_REQUEST: 'Khách không còn yêu cầu hủy đơn này. Hãy tải lại trang.',
@@ -60,6 +72,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   NO_OPEN_OFFER: 'Không có phương án nào đang chờ khách trả lời.',
   OFFER_ACCEPTED: 'Khách đã đồng ý phương án này nên không đổi được nữa.',
   OFFER_NOT_ACCEPTED: 'Khách chưa đồng ý phương án này.',
+  OPTION_NOT_FOUND: 'Phương án này không còn trong đề xuất. Hãy tải lại trang.',
   ORDER_IN_TRANSIT: 'Đơn vị vận chuyển đã nhận hàng nên không hủy được nữa.',
   ORDER_NOT_CANCELLABLE: 'Đơn này không hủy được nữa.',
   ORDER_NOT_PAID: 'Đơn này chưa thu đủ tiền.',
@@ -84,6 +97,8 @@ const MESSAGES: Readonly<Record<string, string>> = {
   PLAN_IN_USE: 'Hãy hủy các vận đơn của đơn này trước.',
   PLAN_LOCKED: 'Chỉ đơn đang chờ giao mới đổi được cách đóng gói.',
   PLAN_UNKNOWN: 'Không còn phương án này. Hãy tải lại trang.',
+  PLATFORM_ERROR: 'Facebook hoặc nền tảng quảng cáo đang báo lỗi. Vui lòng thử lại sau ít phút.',
+  PLATFORM_NOT_CONNECTED: 'Nền tảng này chưa được kết nối.',
   PREPAYMENT_AMOUNT: 'Số tiền không nằm trong khoảng cho phép của đơn này.',
   PREPAYMENT_REQUIRED: 'Khách chưa chuyển khoản trước nên đơn chưa đi tiếp được.',
   PRICE_CHANGED: 'Giá vừa được người khác thay đổi. Hãy tải lại trước khi lưu giá mới.',
@@ -106,7 +121,9 @@ const MESSAGES: Readonly<Record<string, string>> = {
   RETURN_CLOSED: 'Yêu cầu này đã đóng.',
   RETURN_DAMAGED: 'Hàng hư hỏng không nhập lại kho được.',
   RETURN_NOT_RECEIVED: 'Hãy ghi nhận đã nhận hàng trước.',
+  SECOND_ADMIN_REQUIRED: 'Đã ghi nhận phê duyệt của bạn. Cần thêm một quản trị viên khác duyệt phương án này.',
   SECOND_APPROVER_REQUIRED: 'Người duyệt phải khác người lập yêu cầu.',
+  SETTING_CHANGED: 'Cài đặt vừa được người khác thay đổi. Hãy tải lại trang trước khi lưu.',
   SHIPMENT_PICKED_UP: 'Hãng đã lấy hàng nên không hủy vận đơn được nữa.',
   SHIPMENT_TRANSITION: 'Vận đơn không chuyển sang trạng thái này được. Hãy tải lại trang.',
   SHIPPING_ORIGIN_MISSING: 'Chưa chọn kho lấy hàng. Quản trị viên chọn ở Cài đặt giao hàng.',
@@ -116,12 +133,15 @@ const MESSAGES: Readonly<Record<string, string>> = {
   SOURCE_PUBLICATION_REQUIRED: 'Hãy công bố món hàng này từ hồ sơ thu mua hoặc cầm cố.',
   STATUS_AUTOMATIC: 'Trạng thái của đơn này đổi theo vận đơn hoặc buổi bàn giao, không sửa bằng tay.',
   STATUS_NOT_ALLOWED: 'Đơn không chuyển sang trạng thái này được.',
+  STEP_UP_REQUIRED: 'Hãy nhập lại mật khẩu trước khi duyệt.',
   STOCK_CHANGED: 'Tồn kho vừa thay đổi. Hãy tải lại trước khi điều chỉnh.',
   STOCK_HELD: 'Mô hình này đang được giữ hoặc đã bán.',
   STOCK_PARTNER_OWNED: 'Đối tác quản lý tồn kho của sản phẩm này.',
   STOCK_RANGE: 'Tồn kho sau điều chỉnh phải từ 0 đến 100.000.',
   STOCK_UNCHANGED: 'Tồn kho không thay đổi.',
   SUPPLIER_UNAVAILABLE: 'Nhà cung cấp này không còn hoạt động.',
+  TASK_CANCELLED: 'Agent đã rút lại công việc này.',
+  TOTAL_NOT_CONFIRMED: 'Tổng số tiền bạn gõ không khớp với phương án.',
   VERSION_CONFLICT: 'Phương án vừa thay đổi. Hãy xem lại rồi thử lại.',
   WAREHOUSE_INVALID: 'Kho này không còn hoạt động trên SuperAI. Hãy chọn kho khác.',
   WAYBILL_EXISTS: 'Đã có vận đơn: phần còn lại thu khi giao hàng.',
@@ -152,12 +172,15 @@ const textOf = (error: ApiError | undefined): string =>
 export class ApiProblem extends Error {
   readonly status: number;
   readonly reason: string | undefined;
+  /** The fields it is about. */
+  readonly paths: readonly string[];
 
   constructor(response: Response, error: ApiError | undefined) {
     super(`${textOf(error)}${waitText(response)}`);
     this.name = 'ApiProblem';
     this.status = response.status;
     this.reason = error?.reason;
+    this.paths = error?.details?.map(({ path }) => path) ?? [];
   }
 }
 
