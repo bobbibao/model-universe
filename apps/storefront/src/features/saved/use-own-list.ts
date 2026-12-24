@@ -1,12 +1,9 @@
 'use client';
 
 import { useToast } from '@mu/ui';
-import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { useAccountProblem } from '@/features/account/use-account-problem';
 import { useSession } from '@/features/session/islands/session-provider.island';
-import { signInPath } from '@/features/session/return-path';
-import { usePathname, useRouter } from '@/i18n/navigation';
 
 interface IAnswer<TItem> {
   readonly ownerId: number;
@@ -68,30 +65,5 @@ export const useOwnList = <TItem>(load: () => Promise<readonly TItem[]>): IOwnLi
     reload,
     isBusy: (productId) => busyIds.includes(productId),
     change,
-  };
-};
-
-/** `true` when somebody is signed in; a guest is offered to sign in and to come back to this page. */
-export const useMember = (): ((title: string) => boolean) => {
-  const t = useTranslations('saved');
-  const { status } = useSession();
-  const { notify } = useToast();
-  const router = useRouter();
-  const pathname = usePathname();
-
-  return (title) => {
-    if (status === 'signed-in') return true;
-    if (status === 'loading') return false;
-    notify({
-      title,
-      description: t('signInHint'),
-      action: {
-        label: t('signIn'),
-        onClick: () => {
-          router.push(signInPath(`${pathname}${globalThis.location.search}`));
-        },
-      },
-    });
-    return false;
   };
 };

@@ -3,7 +3,7 @@
 // Whole VND, rounded half up; shares are basis points.
 import { roundedRatio } from './rounding.js';
 
-const POINT_UNIT_VND = 40_000;
+export const POINT_UNIT_VND = 40_000;
 
 /** `recorded`: the published price counts unless an approved price differs. `required`: only an approved price does. */
 const PRICING_APPROVALS = ['recorded', 'required'] as const;
