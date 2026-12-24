@@ -8,7 +8,8 @@ import { isAwaitingPayment, type Order } from '../order';
 export const OrderAmounts = ({ order }: { readonly order: Order }) => {
   const t = useTranslations('orders');
   const { money } = useShopFormat();
-  const { subtotalVnd, discountVnd, shippingFeeVnd, shippingDiscountVnd, totalVnd, prepaidVnd, upfrontDueVnd } = order;
+  const { subtotalVnd, discountVnd, shippingFeeVnd, shippingDiscountVnd, totalVnd, prepaidVnd } = order;
+  const { upfrontDueVnd, outstandingVnd } = order;
   const isPickup = order.fulfillmentMethod === 'DIRECT_MEETING';
 
   return (
@@ -35,6 +36,9 @@ export const OrderAmounts = ({ order }: { readonly order: Order }) => {
           : prepaidVnd > 0
             ? [{ key: 'paid', label: t('paid'), value: money(prepaidVnd) }]
             : []),
+        ...(outstandingVnd > 0 && outstandingVnd < totalVnd
+          ? [{ key: 'outstanding', label: t('outstanding'), value: money(outstandingVnd) }]
+          : []),
       ]}
     />
   );

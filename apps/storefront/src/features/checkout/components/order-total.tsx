@@ -2,17 +2,19 @@
 
 import { useTranslations } from 'next-intl';
 import { useShopFormat } from '@/lib/use-shop-format';
-import { shownTotalVnd } from '../checkout';
+import { type PaymentPlan, shownTotalVnd } from '../checkout';
 import type { PricedBag } from '../use-priced-bag';
 import { AmountList, type IAmountRow } from './amount-list';
 
 export interface IOrderTotalProps {
   readonly bag: PricedBag;
   readonly delivery: 'carrier' | 'pickup' | 'by-hand' | 'unknown';
+  /** `undefined` for a guest, who chooses it later. */
+  readonly plan?: PaymentPlan;
 }
 
 /** What the bag costs, line by line as the server answered it. */
-export const OrderTotal = ({ bag, delivery }: IOrderTotalProps) => {
+export const OrderTotal = ({ bag, delivery, plan }: IOrderTotalProps) => {
   const t = useTranslations('checkout');
   const tTiers = useTranslations('tiers');
   const { locale, money } = useShopFormat();
@@ -45,6 +47,9 @@ export const OrderTotal = ({ bag, delivery }: IOrderTotalProps) => {
     unknown: t('shippingUnknown'),
   }[delivery];
 
+  const totalVnd = shownTotalVnd(quote, delivery === 'carrier' ? shippingFeeVnd : 0);
+  const upfrontVnd = plan === 'full' ? totalVnd : quote.depositVnd;
+
   return (
     <div aria-busy={isAsking} className={isAsking ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
       <AmountList
@@ -64,9 +69,10 @@ export const OrderTotal = ({ bag, delivery }: IOrderTotalProps) => {
           {
             key: 'total',
             label: t('total'),
-            value: money(shownTotalVnd(quote, delivery === 'carrier' ? shippingFeeVnd : 0)),
+            value: money(totalVnd),
             tone: 'total',
           },
+          ...(plan === undefined ? [] : [{ key: 'upfront', label: t('payFirst'), value: money(upfrontVnd) }]),
         ]}
       />
       {quote.earnedPoints > 0 ? (

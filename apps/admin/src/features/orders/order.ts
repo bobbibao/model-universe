@@ -61,10 +61,3 @@ export const isConfirmable = (
   order: Pick<Order, 'status' | 'confirmedAt' | 'prepaidVnd' | 'upfrontDueVnd' | 'cancelRequest'>,
 ): boolean =>
   order.status === 'PROCESSING' && order.confirmedAt === null && !awaitsUpfront(order) && !hasOpenCancelRequest(order);
-
-/**
- * What the customer still pays. The server says it for the list only; for one order this is the one amount of the page
- * that is not taken over, and the server compares it with its own before it books any money.
- */
-export const outstandingOf = ({ status, paymentStatus, totalVnd, prepaidVnd }: Order): number =>
-  status === 'CANCELLED' || paymentStatus === 'PAID' ? 0 : Math.max(0, totalVnd - prepaidVnd);

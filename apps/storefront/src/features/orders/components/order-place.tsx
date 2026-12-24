@@ -27,7 +27,10 @@ export const OrderPlace = ({ order }: { readonly order: Order }) => {
               ? t('visitConfirmed', { time: time(meeting.confirmedAt) })
               : visitOf(meeting.changeRequest ?? meeting.requested)}
           </p>
-          <p className="font-medium text-brand">{t(`meeting.${meeting.status}`)}</p>
+          {/* The visit ends with its order. */}
+          <p className="font-medium text-brand">
+            {t(`meeting.${order.status === 'CANCELLED' ? 'CANCELLED' : meeting.status}`)}
+          </p>
         </>
       ) : null}
       {handoverCode && order.status === 'PROCESSING' ? (
