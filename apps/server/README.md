@@ -28,6 +28,7 @@ in `package.json`).
 
 | Module                 | Business                                                                                                                          |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `sales/checkout`       | The cart's prices, the checkout that holds the goods until its QR is paid, and the order made of it                               |
 | `sales/orders`         | Orders from the customer's click to delivery: confirming, moving on, cancelling, the money due                                    |
 | `sales/payments`       | Money that comes in: QR links, payOS and its webhook, transfers staff verified, the ledger                                        |
 | `sales/refunds`        | Money that goes back: requests, decisions, payouts and their confirmation; asks `PaymentsFacade`                                  |

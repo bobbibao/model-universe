@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { Op, type WhereOptions } from 'sequelize';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { containsPattern, foldedContains } from '#database/folded-search.js';
+import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type {
   IAccountContact,
   IAccountDirectory,
@@ -50,6 +52,14 @@ export class SequelizeAccountDirectory implements IAccountDirectory {
 
   count(filter: IAccountFilter): Promise<number> {
     return UserModel.count({ where: toWhere(filter) });
+  }
+
+  async findEmail(userId: number, transaction?: ITransaction): Promise<string | null> {
+    const row = await UserModel.findByPk(userId, {
+      attributes: ['email'],
+      transaction: transaction ? toSequelizeTransaction(transaction) : null,
+    });
+    return row?.email ?? null;
   }
 
   async contactsOf(userIds: readonly number[]): Promise<ReadonlyMap<number, IAccountContact>> {

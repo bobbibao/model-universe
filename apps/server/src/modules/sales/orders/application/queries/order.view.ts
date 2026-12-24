@@ -5,7 +5,10 @@ import type { IOrderTransfer } from '../../../payments/index.js';
 import type { ICustomerName } from '../ports/shop-records.interface.js';
 import type { IOrderDetails, IReadOrder } from '../ports/order.reader.interface.js';
 
-type OrderFacts = Omit<IOrder, 'customerUserId' | 'confirmedByUserId' | 'cancellation' | 'cancelRequest' | 'lines'>;
+type OrderFacts = Omit<
+  IOrder,
+  'customerUserId' | 'confirmedByUserId' | 'cancellation' | 'cancelRequest' | 'voucherDiscountVnd' | 'lines'
+>;
 
 export interface IOrderView extends OrderFacts, Omit<IOrderDetails, 'createdByUserId' | 'shippingQuote'> {
   readonly userId: number | null;
@@ -51,7 +54,8 @@ export interface IAdminOrderRowView extends IAdminOrderView {
 
 /** Everything about an order, for staff. */
 export const toAdminOrderView = ({ order, details }: IReadOrder): IAdminOrderView => {
-  const { customerUserId, cancellation, lines, ...facts } = order.props;
+  // `voucherDiscountVnd` is part of `benefitSnapshot`.
+  const { customerUserId, cancellation, lines, ...facts } = without(order.props, 'voucherDiscountVnd');
   return {
     ...facts,
     ...details,

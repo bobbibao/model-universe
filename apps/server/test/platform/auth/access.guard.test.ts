@@ -5,11 +5,11 @@ import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { FakeActorResolver, signedInAs } from '#test/support/fake-actor.resolver.js';
 import { HttpModule } from '#platform/http/http.module.js';
-import { Public, RequirePermission, SignedIn } from '#platform/auth/access.decorator.js';
+import { Public, PublicOrSignedIn, RequirePermission, SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { ACTOR_RESOLVER } from '#platform/auth/actor-resolver.interface.js';
 import { AuthModule } from '#platform/auth/auth.module.js';
-import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
+import { CurrentActor, OptionalActor } from '#platform/auth/current-actor.decorator.js';
 
 @Controller()
 class RoutesController {
@@ -17,6 +17,12 @@ class RoutesController {
   @Get('public')
   open() {
     return {};
+  }
+
+  @PublicOrSignedIn()
+  @Get('optional')
+  known(@OptionalActor() actor: IActor | null) {
+    return { userId: actor?.userId ?? null };
   }
 
   @SignedIn()
@@ -61,6 +67,8 @@ const admin: IActor = { userId: 1, role: 'ADMIN' };
 
 it.each<[string, IActor | null, number]>([
   ['public', null, 200],
+  ['optional', null, 200],
+  ['optional', customer, 200],
   ['signed-in', null, 401],
   ['signed-in', customer, 200],
   ['staff', null, 401],
@@ -86,4 +94,10 @@ it('tells an admin which scope is missing', async () => {
 it('gives the handler the signed-in person', async () => {
   const response = await request(app.getHttpServer()).get('/signed-in').set(signedInAs(customer));
   expect(response.body).toEqual(customer);
+});
+
+it('tells an open route who is signed in, and that a guest is nobody', async () => {
+  const get = (headers: Record<string, string>) => request(app.getHttpServer()).get('/optional').set(headers);
+  expect((await get(signedInAs(customer))).body).toEqual({ userId: customer.userId });
+  expect((await get({})).body).toEqual({ userId: null });
 });

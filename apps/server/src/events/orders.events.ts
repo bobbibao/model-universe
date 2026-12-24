@@ -3,6 +3,12 @@ import { defineEvent } from './define-event.js';
 
 const orderSchema = z.object({ orderId: z.int().positive() });
 
+/** A customer's order exists, with its stock and vouchers taken. Its upfront payment may have arrived with it. */
+export const orderPlacedEvent = defineEvent(
+  'orders.OrderPlaced.v1',
+  z.object({ orderId: z.int().positive(), customerUserId: z.int().positive() }),
+);
+
 /** Staff accepted the order; its waybill can be made. */
 export const orderConfirmedEvent = defineEvent('orders.OrderConfirmed.v1', orderSchema);
 export const orderShippedEvent = defineEvent('orders.OrderShipped.v1', orderSchema);

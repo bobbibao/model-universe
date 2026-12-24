@@ -17,6 +17,7 @@ const SCHEDULES: readonly ISchedule[] = [
   { id: 'reconcile-open-links', queue: 'payments', everySeconds: 60 },
   { id: 'process-refunds', queue: 'payments', everySeconds: 60 },
   { id: 'cancel-overdue-orders', queue: 'fulfillment', everySeconds: 60 },
+  { id: 'expire-checkouts', queue: 'fulfillment', everySeconds: 60 },
   { id: 'follow-pawn-due-dates', queue: 'maintenance', everySeconds: 60 },
   { id: 'prune-expired-records', queue: 'maintenance', everySeconds: 3600 },
   { id: 'prepare-audit-months', queue: 'maintenance', everySeconds: 86_400 },

@@ -10,6 +10,9 @@ const optionalSecret = z
   .transform((value) => value || undefined)
   .optional();
 const optionalText = optionalSecret;
+const optionalKey = optionalSecret.refine((key) => key === undefined || Buffer.from(key, 'base64').length === 32, {
+  error: 'Use 32 random bytes in base64.',
+});
 
 /** Without a trailing slash; Compose passes an unset variable as an empty string. */
 const optionalUrl = z
@@ -40,9 +43,9 @@ export const envSchema = z
     /** Of the owner's account in a new installation; read only while there is no admin. */
     ADMIN_PASSWORD: optionalSecret,
     /** Encrypts the secrets of the authenticator apps; without it nobody signs in at the admin site. */
-    SECOND_FACTOR_KEY: optionalSecret.refine((key) => key === undefined || Buffer.from(key, 'base64').length === 32, {
-      error: 'Use 32 random bytes in base64.',
-    }),
+    SECOND_FACTOR_KEY: optionalKey,
+    /** Signs the quotes of carts; without it a restart ends the quotes customers hold. */
+    CART_QUOTE_KEY: optionalKey,
     /** How long entering the password again allows what asks for it. */
     STEP_UP_MAX_AGE_SECONDS: z.coerce.number().int().min(1).max(3600).default(300),
     /** The mail server; without one no email is sent. */
@@ -60,6 +63,8 @@ export const envSchema = z
     PAYOS_CHECKSUM_KEY: optionalSecret,
     /** How long a payment QR stays valid: the checkout countdown. */
     PAYOS_LINK_MINUTES: z.coerce.number().int().min(5).max(1440).default(30),
+    /** How long an order waits for a transfer made by hand. */
+    ORDER_PAYMENT_HOURS: z.coerce.number().int().min(1).max(72).default(24),
     /** The payOS account that pays refunds; its keys are not those of the payment links. */
     PAYOS_PAYOUT_CLIENT_ID: optionalSecret,
     PAYOS_PAYOUT_API_KEY: optionalSecret,

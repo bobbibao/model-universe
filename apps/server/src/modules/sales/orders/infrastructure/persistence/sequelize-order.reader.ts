@@ -25,7 +25,6 @@ const toDetails = (row: OrderModel): IOrderDetails => ({
   shippingQuote: row.shippingQuote,
   meeting: row.meeting,
   handoverCode: row.handoverCode,
-  freeshipCode: row.freeshipCode,
   benefitSnapshot: row.benefitSnapshot,
   address: row.address,
   ward: row.ward,

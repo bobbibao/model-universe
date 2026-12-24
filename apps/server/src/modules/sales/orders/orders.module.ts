@@ -3,6 +3,7 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { InventoryModule } from '../../catalog/inventory/index.js';
 import { PaymentsFacade, PaymentsModule } from '../payments/index.js';
+import { LoyaltyModule } from '../../customers/loyalty/index.js';
 import { IdentityFacade, IdentityModule } from '../../customers/identity/index.js';
 import { RefundsModule } from '../refunds/index.js';
 import { CancelOrderHandler } from './application/commands/cancel-order/cancel-order.handler.js';
@@ -40,6 +41,7 @@ import { OrderController } from './presentation/customer/order.controller.js';
     CqrsModule,
     IdentityModule,
     InventoryModule,
+    LoyaltyModule,
     PaymentsModule,
     RefundsModule,
     SequelizeModule.forFeature([OrderModel, OrderItemModel]),

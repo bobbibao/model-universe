@@ -24,7 +24,7 @@ export class CancelOverdueOrdersHandler implements ICommandHandler<CancelOverdue
     const now = Date.now();
     for (const orderId of await this.orders.listUnpaidOverdue(new Date(now), BATCH_SIZE)) {
       // A payment that reached payOS just before the deadline still counts.
-      await this.tryEach(orderId, () => this.payments.reconcileOrder(orderId));
+      await this.tryEach(orderId, () => this.payments.reconcile({ type: 'order', id: orderId }));
       await this.tryEach(orderId, () => this.cancel(orderId, 'payment_timeout', 'Quá hạn thanh toán'));
     }
     const askedBefore = new Date(now - CANCEL_REQUEST_HOURS * HOUR_MS);

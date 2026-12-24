@@ -10,7 +10,7 @@ const code = z.string().trim().max(16);
 /** A position outside Vietnam is a mistake of the map, not a reason to refuse the address. */
 const coordinate = (min: number, max: number) => z.number().min(min).max(max).nullable().catch(null).default(null);
 
-const deliverySchema = z
+export const deliveryAddressSchema = z
   .object({
     provinceCode: code.min(1),
     provinceName: text.default(''),
@@ -43,7 +43,7 @@ const addressFields = {
     district: optionalText,
     city: text.default(''),
   }),
-  delivery: deliverySchema.nullable().default(null),
+  delivery: deliveryAddressSchema.nullable().default(null),
 };
 
 interface IPlace {

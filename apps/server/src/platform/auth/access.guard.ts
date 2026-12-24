@@ -24,6 +24,10 @@ export class AccessGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest<IActorRequest>();
     const actor = await this.actors.resolve(request);
+    if (access === 'optional') {
+      if (actor) request.actor = actor;
+      return true;
+    }
     if (!actor) throw new UnauthorizedError('Sign in to continue.');
     const refusal = access === 'signed-in' ? null : permissionRefusal(actor, access.permission);
     if (refusal) throw refusal;

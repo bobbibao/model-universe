@@ -13,6 +13,7 @@ import { FinanceModule } from './modules/operations/finance/index.js';
 import { ReportingModule } from './modules/operations/reporting/index.js';
 import { MarketplaceModule } from './modules/partners/marketplace/index.js';
 import { TradeInModule } from './modules/partners/trade-in/index.js';
+import { CheckoutModule } from './modules/sales/checkout/index.js';
 import { OrdersModule } from './modules/sales/orders/index.js';
 import { PaymentsModule } from './modules/sales/payments/index.js';
 import { RefundsModule } from './modules/sales/refunds/index.js';
@@ -27,6 +28,7 @@ export const FEATURE_MODULES: NonNullable<ModuleMetadata['imports']> = [
   InventoryModule,
   PricingModule,
   LoyaltyModule,
+  CheckoutModule,
   OrdersModule,
   MediaModule,
   PaymentsModule,

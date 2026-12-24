@@ -25,6 +25,8 @@ export const order = (facts: Partial<IOrder> = {}): Order =>
     confirmedAt: null,
     confirmedByUserId: null,
     couponCode: null,
+    voucherDiscountVnd: 0,
+    freeshipCode: null,
     recipientName: 'Nguyễn Văn A',
     phone: '0900000000',
     paymentDueAt: null,
