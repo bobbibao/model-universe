@@ -2,17 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { type Page } from '@playwright/test';
 import { type ShopUnderTest } from '../../src/recording/shop-under-test.ts';
 import { expect, open, test } from '../test.ts';
-import { continueAs, resume } from './admin-session.ts';
+import { ADMIN_PAGES, continueAs, resume } from './admin-session.ts';
 import { customerOf, HOLD_RULE_VERSION, madeUpShop, MODELS, placePaidOrder, strictly } from './made-up-shop.ts';
-
-const ADMIN_PAGES = [
-  ...['dashboard', 'analytics', 'finance', 'finance/refunds', 'alerts', 'incidents', 'audit'],
-  ...['products', 'products/create', 'products/report', 'products/conditions', 'categories', 'stock', 'suppliers'],
-  ...['orders', 'orders/new', 'returns', 'reservations', 'shipping', 'shipping/print'],
-  ...['customers', 'contacts', 'loyalty', 'coupons', 'recommendations'],
-  ...['buyback', 'pawn', 'partners', 'partner-listings', 'commerce/policies'],
-  ...['pricing', 'pricing/approvals', 'pricing/reconciliation', 'sales', 'marketing'],
-];
 
 /** What customers did before somebody opens the admin site. */
 const shopWithCustomer = async (width: string): Promise<ShopUnderTest> => {
