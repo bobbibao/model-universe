@@ -10998,6 +10998,9 @@ paths:
                       - redeem
                       - adjust
                       - historical
+                      - checkin
+                      - wheel
+                      - mission
                     type: string
                   lifetimeDelta:
                     maximum: 9007199254740991
@@ -27854,6 +27857,9 @@ paths:
                             - redeem
                             - adjust
                             - historical
+                            - checkin
+                            - wheel
+                            - mission
                           type: string
                         lifetimeDelta:
                           maximum: 9007199254740991
@@ -35270,6 +35276,313 @@ paths:
       summary: Up to 4 other models in stock that are like this one
       tags:
         - products
+  /api/v1/promotions/checkin:
+    post:
+      operationId: PromotionsController_checkIn_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  couponCode:
+                    nullable: true
+                    type: string
+                  day:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  points:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  streak:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - day
+                  - streak
+                  - points
+                  - couponCode
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Check in for today
+      tags:
+        - loyalty
+  /api/v1/promotions/missions/{mission}:
+    post:
+      operationId: PromotionsController_claimMission_v1
+      parameters:
+        - in: path
+          name: mission
+          required: true
+          schema:
+            maxLength: 40
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  mission:
+                    enum:
+                      - complete_profile
+                      - first_order
+                      - review
+                      - share
+                    type: string
+                  points:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - mission
+                  - points
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Take the points of a mission I did
+      tags:
+        - loyalty
+  /api/v1/promotions/rewards/recent:
+    get:
+      operationId: PromotionsController_recentRewards_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  balance:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  latestId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  rewards:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        kind:
+                          enum:
+                            - earn
+                            - reverse
+                            - redeem
+                            - adjust
+                            - historical
+                            - checkin
+                            - wheel
+                            - mission
+                          type: string
+                        points:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reason:
+                          type: string
+                      required:
+                        - id
+                        - points
+                        - kind
+                        - reason
+                      type: object
+                    type: array
+                required:
+                  - balance
+                  - latestId
+                  - rewards
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Points I got in the last 14 days while I was away
+      tags:
+        - loyalty
+  /api/v1/promotions/vouchers/{couponId}/claim:
+    post:
+      operationId: PromotionsController_saveVoucher_v1
+      parameters:
+        - in: path
+          name: couponId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  code:
+                    type: string
+                  couponId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - couponId
+                  - code
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Save a voucher to my wallet
+      tags:
+        - loyalty
+  /api/v1/promotions/wheel:
+    post:
+      operationId: PromotionsController_spin_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  couponCode:
+                    nullable: true
+                    type: string
+                  index:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  label:
+                    type: string
+                  prize:
+                    oneOf:
+                      - additionalProperties: false
+                        properties:
+                          kind:
+                            enum:
+                              - points
+                            type: string
+                          points:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                        required:
+                          - kind
+                          - points
+                        type: object
+                      - additionalProperties: false
+                        properties:
+                          kind:
+                            enum:
+                              - voucher
+                            type: string
+                          maxDiscountVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          minOrderVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          percent:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                        required:
+                          - kind
+                          - percent
+                          - maxDiscountVnd
+                          - minOrderVnd
+                        type: object
+                      - additionalProperties: false
+                        properties:
+                          kind:
+                            enum:
+                              - freeship
+                            type: string
+                          maxShippingVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          minOrderVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                        required:
+                          - kind
+                          - maxShippingVnd
+                          - minOrderVnd
+                        type: object
+                      - additionalProperties: false
+                        properties:
+                          kind:
+                            enum:
+                              - none
+                            type: string
+                        required:
+                          - kind
+                        type: object
+                required:
+                  - index
+                  - label
+                  - prize
+                  - couponCode
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Spin the wheel of today
+      tags:
+        - loyalty
   /api/v1/uploads:
     post:
       operationId: UploadController_start_v1

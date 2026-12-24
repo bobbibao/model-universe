@@ -24,6 +24,10 @@ export class CouponModel extends Model {
   @Column(DataType.JSONB) declare excludedSkus: string[] | null;
   @Column(DataType.TEXT) declare minTier: MemberTierName | null;
   @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: false }) declare requiresClaim: boolean;
+  /** How many members may save it, and how many did. */
+  @Column(DataType.INTEGER) declare claimLimit: number | null;
+  @Column({ type: DataType.INTEGER, allowNull: false, defaultValue: 0 }) declare claimedCount: number;
+  @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: false }) declare profitGuard: boolean;
   @Column(DataType.INTEGER) declare usageLimit: number | null;
   @Column({ type: DataType.INTEGER, allowNull: false, defaultValue: 0 }) declare usageCount: number;
   @Column(DataType.INTEGER) declare budgetVnd: number | null;

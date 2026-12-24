@@ -43,6 +43,12 @@ export interface ICoupon {
   readonly usedAt: Date | null;
 }
 
+/** How many members may save it, `null` for everybody, and how many did. */
+export interface ICouponSupply {
+  readonly claimLimit: number | null;
+  readonly claimedCount: number;
+}
+
 interface ICouponUser {
   readonly userId: number | null;
   readonly tier: MemberTier;
@@ -101,6 +107,22 @@ export class Coupon {
     if (refusal) throw refusal;
   }
 
+  /** Throws the first reason why this member cannot save it to the wallet now. */
+  assertSavable(
+    { claimLimit, claimedCount }: ICouponSupply,
+    { hasClaimed, tier }: Pick<ICouponUser, 'hasClaimed' | 'tier'>,
+    now: Date,
+  ): void {
+    const { code, isClaimRequired, isActive, ownerUserId, startsAt, expiresAt, minTier } = this.current;
+    if (!isClaimRequired || !isActive || ownerUserId !== null || RETIRED_CODE.test(code)) throw couponNotFound();
+    if (startsAt > now) throw new ConflictError('The code opens later.', { reason: 'DROP_NOT_OPEN' });
+    if (expiresAt < now) throw new ConflictError('The code has expired.', { reason: 'DROP_EXPIRED' });
+    if (hasClaimed) throw new ConflictError('You saved this code already.', { reason: 'DROP_CLAIMED' });
+    if (claimLimit !== null && claimedCount >= claimLimit)
+      throw new ConflictError('Every code was saved already.', { reason: 'DROP_SOLD_OUT' });
+    if (!isTierAtLeast(tier.name, minTier)) throw tierTooLow(minTier);
+  }
+
   private lifeRefusal(subtotalVnd: number, userId: number | null, now: Date): DomainError | null {
     const coupon = this.current;
     if (RETIRED_CODE.test(coupon.code))
@@ -128,8 +150,7 @@ export class Coupon {
       return new UnauthorizedError('Sign in to use a saved code.', { reason: 'VOUCHER_NOT_CLAIMED' });
     if (isClaimRequired && !hasClaimed)
       return new ConflictError('Save the code to the wallet first.', { reason: 'VOUCHER_NOT_CLAIMED' });
-    if (!isTierAtLeast(tier.name, minTier))
-      return new ConflictError(`The code is for members from tier ${minTier ?? ''}.`, { reason: 'VOUCHER_TIER' });
+    if (!isTierAtLeast(tier.name, minTier)) return tierTooLow(minTier);
     return null;
   }
 
@@ -180,4 +201,6 @@ const invalid = (message: string, reason: string) => new InvalidRequestError(mes
 
 const outOfBudget = () => new ConflictError('The budget of this promotion is used up.', { reason: 'VOUCHER_BUDGET' });
 
+const tierTooLow = (minTier: MemberTierName | null) =>
+  new ConflictError(`The code is for members from tier ${minTier ?? ''}.`, { reason: 'VOUCHER_TIER' });
 export const couponNotFound = () => new NotFoundError('There is no such code.', { reason: 'COUPON_NOT_FOUND' });
