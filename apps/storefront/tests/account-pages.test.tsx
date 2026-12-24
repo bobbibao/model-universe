@@ -73,6 +73,8 @@ const HOME = {
   },
 };
 
+const TYPED_AREAS = { 'GET /api/v1/shipping/config': { body: { hasAreas: false, codLimitVnd: 0, mapStyleUrl: null } } };
+
 const localeOf = (locale: 'vi' | 'en') => ({ params: Promise.resolve({ locale }) });
 const show = (page: ReactNode, locale: 'vi' | 'en' = 'vi') =>
   renderPage(
@@ -330,6 +332,7 @@ describe('address book', () => {
   it('keeps the chosen areas while the place is the same, and drops them for a typed one', async () => {
     const api = fakeVisitorApi({
       ...SIGNED_IN,
+      ...TYPED_AREAS,
       'GET /api/v1/addresses': { body: [HOME] },
       'PUT /api/v1/addresses/3': { body: HOME },
     });
@@ -358,6 +361,7 @@ describe('address book', () => {
     let isFirst = true;
     const api = fakeVisitorApi({
       ...SIGNED_IN,
+      ...TYPED_AREAS,
       'GET /api/v1/addresses': { body: [] },
       'POST /api/v1/addresses': () => {
         if (!isFirst) return { status: 201, body: HOME };
@@ -389,9 +393,46 @@ describe('address book', () => {
     });
   });
 
+  it('saves the areas the customer chose from the lists of the carriers', async () => {
+    const api = fakeVisitorApi({
+      ...SIGNED_IN,
+      'GET /api/v1/shipping/config': { body: { hasAreas: true, codLimitVnd: 0, mapStyleUrl: null } },
+      'GET /api/v1/shipping/provinces': { body: [{ code: 'P29', name: 'Thành phố Hồ Chí Minh' }] },
+      'GET /api/v1/shipping/communes': { body: [{ code: 'P29C0101', name: 'Phường Bến Nghé' }] },
+      'GET /api/v1/shipping/address-suggestions': { body: [] },
+      'GET /api/v1/addresses': { body: [] },
+      'POST /api/v1/addresses': { status: 201, body: HOME },
+    });
+    await showBook();
+    await screen.findByText('Bạn chưa lưu địa chỉ giao hàng.');
+    press('Thêm địa chỉ');
+    type(/^Tên người nhận/, 'An Nguyễn');
+    type(/^Số điện thoại/, '0900000001');
+    press('Lưu địa chỉ');
+    expect(await screen.findByText('Chọn tỉnh/thành, phường/xã và nhập số nhà, tên đường.')).toBeInTheDocument();
+
+    fireEvent.focus(screen.getByLabelText(/^Tỉnh\/Thành phố/));
+    fireEvent.click(await screen.findByRole('button', { name: 'Thành phố Hồ Chí Minh' }));
+    fireEvent.focus(screen.getByLabelText(/^Phường\/Xã/));
+    fireEvent.click(await screen.findByRole('button', { name: 'Phường Bến Nghé' }));
+    type(/^Số nhà, tên đường/, '1 Đường Thử');
+    press('Lưu địa chỉ');
+
+    await waitFor(() => {
+      expect(api.callsOf('POST /api/v1/addresses')).toMatchObject([
+        {
+          label: '1 Đường Thử, Phường Bến Nghé, Thành phố Hồ Chí Minh',
+          shipping: { address: '1 Đường Thử', ward: 'Phường Bến Nghé', city: 'Thành phố Hồ Chí Minh' },
+          delivery: HOME.delivery,
+        },
+      ]);
+    });
+  });
+
   it('removes an address after a question', async () => {
     const api = fakeVisitorApi({
       ...SIGNED_IN,
+      ...TYPED_AREAS,
       'GET /api/v1/addresses': { body: [HOME] },
       'POST /api/v1/addresses/3/remove': { body: { removed: true } },
     });

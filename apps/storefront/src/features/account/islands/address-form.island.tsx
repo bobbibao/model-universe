@@ -1,11 +1,13 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button } from '@mu/ui';
+import { Button, type IAddressDraft } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useMemo, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { toDelivery } from '@/features/delivery/areas';
+import { DeliveryAddressPickerIsland } from '@/features/delivery/islands/delivery-address-picker.island';
 import { Notice } from '@/features/session/components/notice';
 import { TextField } from '@/features/session/components/text-field';
 import { PHONE_PATTERN } from '@/features/session/fields';
@@ -29,6 +31,8 @@ interface IAddressValues {
   readonly district: string;
   readonly city: string;
   readonly note: string;
+  /** Instead of the four lines of the place, where the carriers know the areas. */
+  readonly delivery: IAddressDraft;
 }
 
 const valuesOf = (saved: SavedAddress | undefined): IAddressValues => ({
@@ -40,53 +44,82 @@ const valuesOf = (saved: SavedAddress | undefined): IAddressValues => ({
   district: saved?.shipping.district ?? '',
   city: saved?.shipping.city ?? '',
   note: saved?.shipping.note ?? '',
+  delivery: saved?.delivery ?? {
+    street: saved?.shipping.address,
+    communeName: saved?.shipping.ward ?? undefined,
+    districtName: saved?.shipping.district ?? undefined,
+    provinceName: saved?.shipping.city,
+  },
 });
 
-const placeText = (values: IAddressValues): string =>
-  PLACE_FIELDS.map((field) => values[field])
+const placeText = (place: Pick<IAddressValues, (typeof PLACE_FIELDS)[number]>): string =>
+  PLACE_FIELDS.map((field) => place[field])
     .filter(Boolean)
     .join(', ');
 
+/** What the server gets of the place: the areas chosen from the lists, or the lines as they were typed. */
+const placeOf = (values: IAddressValues, hasAreas: boolean, saved: SavedAddress | undefined) => {
+  const typed = { address: values.address, ward: values.ward, district: values.district, city: values.city };
+  if (hasAreas) {
+    const delivery = toDelivery(values.delivery);
+    if (!delivery) return { lines: typed, delivery };
+    const { street: address, communeName: ward, districtName: district, provinceName: city } = delivery;
+    return { lines: { address, ward, district, city }, delivery };
+  }
+  // Areas chosen before stay while the place is the same; a typed place has none.
+  const isSamePlace = placeText(typed) === placeText(valuesOf(saved));
+  return { lines: typed, delivery: isSamePlace ? (saved?.delivery ?? null) : null };
+};
+
 export interface IAddressFormIslandProps {
+  /** Whether the server has the lists of areas; without them the customer types the names. */
+  readonly hasAreas: boolean;
   readonly saved?: SavedAddress | undefined;
   readonly onSaved: () => Promise<void>;
   readonly onCancel: () => void;
 }
 
-export const AddressFormIsland = ({ saved, onSaved, onCancel }: IAddressFormIslandProps) => {
+export const AddressFormIsland = ({ hasAreas, saved, onSaved, onCancel }: IAddressFormIslandProps) => {
   const t = useTranslations('addresses');
+  const tPicker = useTranslations('addressPicker');
   const problemText = useAccountProblem();
   const [problem, setProblem] = useState<string>();
   const request = useRef<{ readonly content: string; readonly key: string }>(undefined);
-  const before = valuesOf(saved);
 
-  const schema = useMemo(
-    () =>
-      z.object({
-        label: z.string().trim(),
-        recipientName: z.string().trim().min(1, t('recipientMissing')),
-        phone: z.string().trim().regex(PHONE_PATTERN, t('phoneInvalid')),
-        address: z.string().trim().min(STREET_MIN, t('streetShort')),
-        ward: z.string().trim().min(1, t('wardMissing')),
-        district: z.string().trim(),
-        city: z.string().trim().min(1, t('cityMissing')),
-        note: z.string().trim(),
-      }),
-    [t],
-  );
+  const schema = useMemo(() => {
+    const typed = z.string().trim();
+    const rules = hasAreas
+      ? { address: typed, ward: typed, city: typed }
+      : {
+          address: typed.min(STREET_MIN, t('streetShort')),
+          ward: typed.min(1, t('wardMissing')),
+          city: typed.min(1, t('cityMissing')),
+        };
+    return z.object({
+      label: z.string().trim(),
+      recipientName: z.string().trim().min(1, t('recipientMissing')),
+      phone: z.string().trim().regex(PHONE_PATTERN, t('phoneInvalid')),
+      ...rules,
+      district: typed,
+      note: typed,
+      delivery: z.custom<IAddressDraft>(
+        (draft) => !hasAreas || toDelivery(draft as IAddressDraft) !== null,
+        tPicker('incomplete'),
+      ),
+    });
+  }, [t, tPicker, hasAreas]);
   const { control, handleSubmit, formState } = useForm<IAddressValues>({
     resolver: zodResolver(schema),
-    defaultValues: before,
+    defaultValues: valuesOf(saved),
   });
 
   const save = async (values: IAddressValues): Promise<void> => {
-    const { label, ...shipping } = values;
-    // The areas chosen at checkout stay while the place is the same; a typed place has none.
-    const isSamePlace = placeText(values) === placeText(before);
+    const { label, recipientName, phone, note } = values;
+    const { lines, delivery } = placeOf(values, hasAreas, saved);
     const body = {
-      label: label || placeText(values).slice(0, LABEL_MAX),
-      shipping,
-      delivery: isSamePlace ? (saved?.delivery ?? null) : null,
+      label: label || placeText(lines).slice(0, LABEL_MAX),
+      shipping: { recipientName, phone, note, ...lines },
+      delivery,
     };
     const content = JSON.stringify(body);
     // The same address sent again, after an answer got lost, is saved once.
@@ -127,47 +160,63 @@ export const AddressFormIsland = ({ saved, onSaved, onCancel }: IAddressFormIsla
           required
         />
         <TextField control={control} name="phone" label={t('phone')} type="tel" autoComplete="tel" required />
-        <TextField
-          control={control}
-          name="address"
-          label={t('street')}
-          autoComplete="address-line1"
-          maxLength={LINE_MAX}
-          fieldClassName="sm:col-span-2"
-          required
-        />
-        <TextField
-          control={control}
-          name="ward"
-          label={t('ward')}
-          autoComplete="address-level3"
-          maxLength={LINE_MAX}
-          required
-        />
-        <TextField
-          control={control}
-          name="district"
-          label={t('district')}
-          autoComplete="address-level2"
-          maxLength={LINE_MAX}
-          placeholder={t('optional')}
-        />
-        <TextField
-          control={control}
-          name="city"
-          label={t('city')}
-          autoComplete="address-level1"
-          maxLength={LINE_MAX}
-          required
-        />
-        <TextField
-          control={control}
-          name="note"
-          label={t('deliveryNote')}
-          maxLength={LINE_MAX}
-          placeholder={t('optional')}
-        />
       </div>
+      {hasAreas ? (
+        <Controller
+          control={control}
+          name="delivery"
+          render={({ field, fieldState }) => (
+            <DeliveryAddressPickerIsland
+              value={field.value}
+              onChange={field.onChange}
+              errorMessage={fieldState.error?.message}
+            />
+          )}
+        />
+      ) : (
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <TextField
+            control={control}
+            name="address"
+            label={t('street')}
+            autoComplete="address-line1"
+            maxLength={LINE_MAX}
+            fieldClassName="sm:col-span-2"
+            required
+          />
+          <TextField
+            control={control}
+            name="ward"
+            label={t('ward')}
+            autoComplete="address-level3"
+            maxLength={LINE_MAX}
+            required
+          />
+          <TextField
+            control={control}
+            name="district"
+            label={t('district')}
+            autoComplete="address-level2"
+            maxLength={LINE_MAX}
+            placeholder={t('optional')}
+          />
+          <TextField
+            control={control}
+            name="city"
+            label={t('city')}
+            autoComplete="address-level1"
+            maxLength={LINE_MAX}
+            required
+          />
+        </div>
+      )}
+      <TextField
+        control={control}
+        name="note"
+        label={t('deliveryNote')}
+        maxLength={LINE_MAX}
+        placeholder={t('optional')}
+      />
       {problem === undefined ? null : <Notice tone="danger">{problem}</Notice>}
       <div className="flex justify-end gap-3">
         <Button type="button" variant="ghost" onClick={onCancel}>

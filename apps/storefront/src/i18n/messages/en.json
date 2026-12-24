@@ -975,5 +975,28 @@
     "offline": "The shop cannot be reached. Check your connection and try again.",
     "other": "That did not work. Please try again in a few minutes.",
     "retryAfter": "{message} Try again in {minutes, plural, one {# minute} other {# minutes}}."
+  },
+  "addressPicker": {
+    "modeLabel": "Kind of address",
+    "modeNew": "New areas",
+    "modeOld": "Old areas",
+    "province": "Province or city",
+    "provincePlaceholder": "Find a province or city",
+    "district": "District",
+    "districtPlaceholder": "Find a district",
+    "chooseProvinceFirst": "Choose the province first",
+    "ward": "Ward or commune",
+    "wardPlaceholder": "Find a ward or commune",
+    "chooseDistrictFirst": "Choose the district first",
+    "street": "House number and street",
+    "streetPlaceholder": "For example 12 Le Loi",
+    "streetHintNew": "Type the house number and street and choose a suggestion: the province and the ward are filled in.",
+    "streetHintOld": "Type the house number and street and choose a suggestion: the province, the district and the ward are filled in.",
+    "useMyLocation": "My location",
+    "locating": "Finding your location…",
+    "noMatches": "No matching area",
+    "listsFailed": "The list of areas could not be loaded. Please try again later.",
+    "noPosition": "Your location could not be found. Please type the address.",
+    "incomplete": "Choose the province and the ward, and enter the house number and street."
   }
 }

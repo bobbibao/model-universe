@@ -17,7 +17,16 @@ export const AccountPageView = ({ locale, children }: IAccountPageViewProps) => 
   return (
     <PageTexts
       locale={locale}
-      namespaces={['account', 'addresses', 'membership', 'passwordReset', 'refusals', 'signIn', 'tiers']}
+      namespaces={[
+        'account',
+        'addressPicker',
+        'addresses',
+        'membership',
+        'passwordReset',
+        'refusals',
+        'signIn',
+        'tiers',
+      ]}
     >
       <div className="mu-wrap py-8 sm:py-12">
         <header>

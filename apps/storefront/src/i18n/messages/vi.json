@@ -975,5 +975,28 @@
     "offline": "Không kết nối được với shop. Hãy kiểm tra mạng rồi thử lại.",
     "other": "Chưa thực hiện được. Vui lòng thử lại sau ít phút.",
     "retryAfter": "{message} Hãy thử lại sau {minutes} phút."
+  },
+  "addressPicker": {
+    "modeLabel": "Kiểu địa chỉ",
+    "modeNew": "Địa chỉ mới",
+    "modeOld": "Địa chỉ cũ",
+    "province": "Tỉnh/Thành phố",
+    "provincePlaceholder": "Tìm tỉnh/thành",
+    "district": "Quận/Huyện",
+    "districtPlaceholder": "Tìm quận/huyện",
+    "chooseProvinceFirst": "Chọn tỉnh/thành trước",
+    "ward": "Phường/Xã",
+    "wardPlaceholder": "Tìm phường/xã",
+    "chooseDistrictFirst": "Chọn quận/huyện trước",
+    "street": "Số nhà, tên đường",
+    "streetPlaceholder": "Ví dụ: 12 Lê Lợi",
+    "streetHintNew": "Gõ số nhà và tên đường rồi chọn gợi ý: tỉnh/thành và phường/xã được điền sẵn.",
+    "streetHintOld": "Gõ số nhà và tên đường rồi chọn gợi ý: tỉnh/thành, quận/huyện và phường/xã được điền sẵn.",
+    "useMyLocation": "Vị trí hiện tại",
+    "locating": "Đang xác định vị trí…",
+    "noMatches": "Không tìm thấy khu vực phù hợp",
+    "listsFailed": "Không tải được danh mục địa chỉ. Vui lòng thử lại sau.",
+    "noPosition": "Không xác định được vị trí. Hãy nhập địa chỉ.",
+    "incomplete": "Chọn tỉnh/thành, phường/xã và nhập số nhà, tên đường."
   }
 }

@@ -53,6 +53,7 @@ export const AddressBookIsland = () => {
   const { notify } = useToast();
   const problemText = useAccountProblem();
   const [addresses, setAddresses] = useState<readonly SavedAddress[]>();
+  const [hasAreas, setHasAreas] = useState(false);
   const [problem, setProblem] = useState<string>();
   const [editor, setEditor] = useState<Editor>('closed');
   const [removing, setRemoving] = useState<SavedAddress>();
@@ -60,7 +61,12 @@ export const AddressBookIsland = () => {
   const load = useCallback(async (): Promise<void> => {
     setProblem(undefined);
     try {
-      setAddresses(await answerOf(visitorApi().GET('/api/v1/addresses')));
+      const [saved, config] = await Promise.all([
+        answerOf(visitorApi().GET('/api/v1/addresses')),
+        answerOf(visitorApi().GET('/api/v1/shipping/config')),
+      ]);
+      setHasAreas(config.hasAreas);
+      setAddresses(saved);
     } catch (error) {
       setProblem(problemText(error));
     }
@@ -171,6 +177,7 @@ export const AddressBookIsland = () => {
         shouldCloseOnOverlayClick={false}
       >
         <AddressFormIsland
+          hasAreas={hasAreas}
           saved={typeof editor === 'string' ? undefined : editor}
           onSaved={handleSaved}
           onCancel={() => {
