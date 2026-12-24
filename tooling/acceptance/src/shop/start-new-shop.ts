@@ -5,16 +5,17 @@
  *   ACCEPTANCE_REDIS_URL=redis://localhost:6379/9 pnpm new-shop
  *
  * The database is dropped and the one of Redis emptied, so give both of their own. Needs a build of the server and of
- * the storefront, the latter with `SHOP_PUBLIC_URL=http://localhost:6250`, because its pages hold that address.
+ * both sites; the storefront is built with `SHOP_PUBLIC_URL=http://localhost:6250`, the address its pages hold.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
-import { createServer, request as send } from 'node:http';
+import { once } from 'node:events';
+import { createReadStream, mkdtempSync, statSync } from 'node:fs';
+import { createServer, request as send, type ServerResponse } from 'node:http';
 import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { disposableDatabase } from './disposable-database.ts';
-import { newShopEnvironment, PAYOS_CHECKSUM_KEY, SERVER_DIR, STOREFRONT_DIR } from './environment.ts';
+import { ADMIN_DIR, newShopEnvironment, PAYOS_CHECKSUM_KEY, SERVER_DIR, STOREFRONT_DIR } from './environment.ts';
 import { FakePayos } from './fake-payos.ts';
 import { openMailbox } from './open-mailbox.ts';
 import { createOutsideWorld } from './outside-world.ts';
@@ -36,6 +37,48 @@ const emptyRedis = (): Promise<void> =>
     });
     socket.resume();
   });
+
+const FILE_TYPES: Readonly<Record<string, string>> = {
+  '.css': 'text/css',
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+};
+/** The admin site is files; any other address below it is a page of the site. */
+const sendAdminSite = (pathname: string, response: ServerResponse): void => {
+  const site = path.join(ADMIN_DIR, 'dist');
+  const asked = path.join(site, pathname.replace(/^\/admin/, ''));
+  const file = statSync(asked, { throwIfNoEntry: false })?.isFile() ? asked : path.join(site, 'index.html');
+  response.writeHead(200, { 'content-type': FILE_TYPES[path.extname(file)] ?? 'application/octet-stream' });
+  createReadStream(file).pipe(response);
+};
+
+/** One address for the pages, the admin site and the API, as `infra/Caddyfile` has it. */
+const door = createServer((request, response) => {
+  const { url: address = '/', method, headers } = request;
+  const { pathname, searchParams } = new URL(address, publicUrl);
+  if (pathname.startsWith('/admin/')) {
+    sendAdminSite(pathname, response);
+    return;
+  }
+  const picture = pathname === '/_next/image' ? searchParams.get('url') : null;
+  // Next fetches no picture from this machine itself, so the browser gets the original.
+  if (picture?.startsWith('http://localhost:')) {
+    response.writeHead(302, { location: picture }).end();
+    return;
+  }
+  const target = pathname.startsWith('/api/') ? ports.api : ports.storefront;
+  const inner = send({ host: 'localhost', port: target, path: address, method, headers }, (answer) => {
+    response.writeHead(answer.statusCode ?? 502, answer.headers);
+    answer.pipe(response);
+  });
+  inner.on('error', () => response.writeHead(502).end());
+  request.pipe(inner);
+});
+// First of all: where a shop already runs, this stops here and leaves its database alone.
+await once(door.listen(port, 'localhost'), 'listening');
 
 const workDir = mkdtempSync(path.join(tmpdir(), 'mu-new-shop-'));
 const { url: databaseUrl } = disposableDatabase();
@@ -61,19 +104,6 @@ const processes = [
     SHOP_API_URL: `http://localhost:${ports.api}`,
   }),
 ];
-
-/** One address for the pages and the API, as `infra/Caddyfile` has it. */
-const door = createServer((request, response) => {
-  const target = request.url?.startsWith('/api/') ? ports.api : ports.storefront;
-  const { url: address, method, headers } = request;
-  const inner = send({ host: 'localhost', port: target, path: address, method, headers }, (answer) => {
-    response.writeHead(answer.statusCode ?? 502, answer.headers);
-    answer.pipe(response);
-  });
-  inner.on('error', () => response.writeHead(502).end());
-  request.pipe(inner);
-});
-door.listen(port, 'localhost');
 
 const stop = (code: number) => {
   for (const child of processes) child.kill();

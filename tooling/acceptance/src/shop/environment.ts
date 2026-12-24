@@ -4,6 +4,7 @@ import path from 'node:path';
 const APPS_DIR = path.resolve(import.meta.dirname, '../../../../apps');
 export const APP_DIR = path.join(APPS_DIR, 'web-ecommerce');
 export const SERVER_DIR = path.join(APPS_DIR, 'server');
+export const ADMIN_DIR = path.join(APPS_DIR, 'admin');
 export const STOREFRONT_DIR = path.join(APPS_DIR, 'storefront');
 
 /** Every recording happens at this moment, so seeded orders, vouchers and "last 30 days" are the same on any day. */
@@ -132,7 +133,7 @@ export const newShopEnvironment = ({
     NODE_OPTIONS: `--import ${import.meta.resolve('./new-shop-preload.ts')}`,
     NODE_EXTRA_CA_CERTS: path.join(workDir, 'mail.crt'),
     ACCEPTANCE_OUTSIDE_URL: outside,
-    LOG_LEVEL: 'warn',
+    LOG_LEVEL: 'error',
     PORT: String(ports.api),
     WORKER_HEALTH_PORT: String(ports.worker),
     DATABASE_URL: databaseUrl.href,
