@@ -50,14 +50,28 @@ it('reads what groups wrote and marks private chats', async () => {
   answer({
     ok: true,
     result: [
-      { update_id: 1, message: { chat, text: '/ketnoi donhang' } },
+      { update_id: 1, message: { chat, from: { id: 11 }, text: '/ketnoi donhang' } },
       { update_id: 2, my_chat_member: { chat } },
       { update_id: 3, message: { chat: { id: 5, type: 'private' }, text: 'chào' } },
     ],
   });
   expect(await notifier.listUpdates()).toEqual([
-    { id: 1, group: { chatId: '-100', title: 'Kho' }, text: '/ketnoi donhang' },
-    { id: 2, group: { chatId: '-100', title: 'Kho' }, text: '' },
-    { id: 3, group: null, text: 'chào' },
+    { id: 1, group: { chatId: '-100', title: 'Kho' }, senderId: 11, text: '/ketnoi donhang' },
+    { id: 2, group: { chatId: '-100', title: 'Kho' }, senderId: null, text: '' },
+    { id: 3, group: null, senderId: null, text: 'chào' },
   ]);
+});
+
+it.each([
+  [{ status: 'creator' }, true],
+  [{ status: 'administrator' }, true],
+  [{ status: 'member' }, true],
+  [{ status: 'restricted', is_member: true }, true],
+  [{ status: 'restricted', is_member: false }, false],
+  [{ status: 'left' }, false],
+  [{ status: 'kicked' }, false],
+])('knows who is in a group: %j', async (result, isMember) => {
+  const payload = answer({ ok: true, result });
+  expect(await notifier.isMember('-100', 11)).toBe(isMember);
+  expect(payload()).toEqual({ chat_id: '-100', user_id: 11 });
 });
