@@ -97,8 +97,9 @@ export const Page = () => {
               key={`${hold.isDisputed} ${money.unresolvedDepositVnd}`}
               kind="hold"
               id={hold.id}
-              paidVnd={money.unresolvedDepositVnd}
+              refundableVnd={money.unresolvedDepositVnd}
               canManage
+              onRequested={revalidate}
             />
           ) : null}
         </>

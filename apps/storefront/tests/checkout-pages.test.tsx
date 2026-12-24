@@ -82,9 +82,9 @@ const press = (name: string | RegExp): void => {
   fireEvent.click(screen.getByRole('button', { name }));
 };
 /** The button waits until every amount belongs to what the page shows. */
-const pay = async (): Promise<void> => {
+const pay = async (label = 'Thanh toán bằng mã QR'): Promise<void> => {
   await screen.findByText('907.000 ₫');
-  const button = screen.getByRole('button', { name: 'Thanh toán bằng mã QR' });
+  const button = screen.getByRole('button', { name: label });
   await waitFor(() => {
     expect(button).toBeEnabled();
   });
@@ -120,7 +120,10 @@ describe('the bag', () => {
       '/auth/signin?redirect=%2Fcart',
     );
     expect(callsOf(QUOTE)).toEqual([
-      { items: [{ productId: 3, quantity: 2 }], couponCode: null, freeshipCode: null, shippingFeeVnd: 0 },
+      {
+        ...{ items: [{ productId: 3, quantity: 2 }], couponCode: null, freeshipCode: null, shippingFeeVnd: 0 },
+        isCourierDelivery: false,
+      },
     ]);
   });
 
@@ -188,7 +191,25 @@ describe('the checkout', () => {
     expect(second?.requestKey).toBe(first?.requestKey);
   });
 
-  it('offers a transfer by hand while there is no QR payment, and places nothing before the answer', async () => {
+  it('says what to transfer first, and places the order at once while online payment is off', async () => {
+    const quote = { body: quoteOf({ isOnlinePayment: false }) };
+    const { callsOf } = fakeVisitorApi({
+      ...CHECKOUT,
+      [QUOTE]: quote,
+      [PLACE]: { status: 201, body: { orderId: 30 } },
+    });
+    show(await CartPage(props()));
+    expect(await screen.findByText('Chuyển trước')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /^Đặt cọc · 90\.000\s₫/ })).toBeChecked();
+    await pay('Đặt đơn, chuyển khoản sau');
+    await waitFor(() => {
+      expect(router.push).toHaveBeenCalledWith('/thank-you?orderId=30');
+    });
+    expect(callsOf(OPEN)).toEqual([]);
+    expect(callsOf(QUOTE).at(-1)).toMatchObject({ isCourierDelivery: true });
+  });
+
+  it('offers a transfer by hand when no QR can be opened, and places nothing before the answer', async () => {
     const { callsOf } = fakeVisitorApi({
       ...{ ...CHECKOUT, [OPEN]: refusal(503, 'PAYMENT_UNAVAILABLE'), [PLACE]: { status: 201, body: { orderId: 30 } } },
     });
@@ -322,6 +343,39 @@ describe('the orders of a customer', () => {
     show(await OrderHistoryPage(props({ order: '21' })));
     fireEvent.click(await screen.findByRole('button', { name: 'Hiện mã QR thanh toán' }));
     expect(await screen.findByTitle('Mã VietQR thanh toán')).toBeInTheDocument();
+  });
+
+  it('asks for the account when the shop cannot pay back by itself', async () => {
+    const cancelled = { status: 'CANCELLED', cancelReason: 'other', outstandingVnd: 0 } as const;
+    const refund = 'POST /api/v1/orders/21/refunds';
+    let refundableVnd = 90_000;
+    const { callsOf } = fakeVisitorApi({
+      ...DETAIL,
+      'GET /api/v1/orders/21': () => ({ body: orderOf({ ...cancelled, refundableVnd }) }),
+      [refund]: () => {
+        refundableVnd = 0;
+        return { status: 201, body: {} };
+      },
+    });
+    show(await OrderHistoryPage(props({ order: '21' })));
+    expect(await screen.findByText(/để hoàn lại 90.000 ₫ bạn đã trả/)).toBeInTheDocument();
+    press('Yêu cầu hoàn tiền');
+    const dialog = within(screen.getByRole('dialog'));
+    expect(dialog.getByLabelText(/^Số tiền/)).toBeDisabled();
+    fireEvent.change(document.querySelector('select')!, { target: { value: '970416' } });
+    fireEvent.change(dialog.getByLabelText(/^Số tài khoản/), { target: { value: '0000 1111' } });
+    fireEvent.change(dialog.getByLabelText(/^Tên chủ/), { target: { value: 'AN NGUYEN' } });
+    fireEvent.change(dialog.getByLabelText(/^Lý do/), { target: { value: 'Shop hết hàng' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Gửi yêu cầu hoàn tiền' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Yêu cầu hoàn tiền' })).not.toBeInTheDocument();
+    });
+    expect(callsOf(refund)).toEqual([
+      {
+        ...{ amountVnd: 90_000, reason: 'Shop hết hàng' },
+        account: { bank: '970416', number: '00001111', holder: 'AN NGUYEN' },
+      },
+    ]);
   });
 
   it('knows no order of somebody else', async () => {

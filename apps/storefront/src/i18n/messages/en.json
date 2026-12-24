@@ -1210,7 +1210,8 @@
     "byHandNote": "You can still place the order and transfer later. The shop sends you its account and prepares the order once the money arrives.",
     "byHandConfirm": "Order now, transfer later",
     "back": "Back",
-    "processing": "Working…"
+    "processing": "Working…",
+    "payFirst": "To transfer first"
   },
   "payment": {
     "title": "Scan the QR code to pay",
@@ -1427,8 +1428,8 @@
     },
     "refundTo": "To account {account}",
     "refundRetried": "The last transfer failed; the shop is trying again.",
-    "refundToSource": "The shop gives the money back to the account you paid from.",
-    "refundNeedsAccount": "The shop needs an account to give back what you paid.",
+    "refundToSource": "The shop will refund {amount} to the account you paid from.",
+    "refundNeedsAccount": "The shop needs an account to pay back the {amount} you paid.",
     "messageShop": "Message the shop on Zalo",
     "thanksTitle": "Your order is placed",
     "thanksCode": "Order code: {code}",
@@ -1443,7 +1444,8 @@
     "returnedUnpaid": "The QR code still works; it waits in your bag.",
     "returnedClosedTitle": "This payment is over",
     "returnedClosed": "No order was made. Your bag is still there.",
-    "backToBag": "Back to the bag"
+    "backToBag": "Back to the bag",
+    "outstanding": "Still to pay"
   },
   "visit": {
     "date": "Day of your visit",

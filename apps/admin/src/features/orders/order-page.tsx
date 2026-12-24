@@ -150,11 +150,12 @@ export const Page = () => {
             <RefundSection
               kind="order"
               id={order.id}
-              paidVnd={order.prepaidVnd}
+              refundableVnd={order.refundableVnd}
               canManage={mayManageRefunds(session)}
+              onRequested={revalidate}
             />
           ) : null}
-          {isAdmin && order.status === 'DELIVERED' ? <SaleRefundSection {...work} /> : null}
+          {isAdmin && order.status === 'DELIVERED' ? <SaleRefundSection order={order} onRecorded={revalidate} /> : null}
         </>
       }
       asideAriaLabel="Xử lý đơn"

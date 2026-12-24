@@ -11,7 +11,6 @@ type JsonOf<TName extends keyof operations> = operations[TName] extends {
 
 export type RefundPage = JsonOf<'AdminRefundController_list_v1'>;
 export type Refund = RefundPage['refunds'][number];
-export type SaleRefunds = JsonOf<'SaleRefundController_list_v1'>;
 export type RefundPreview = JsonOf<'AdminRefundController_previewToSource_v1'>;
 
 export const REFUND_STATUSES: Readonly<Record<Refund['status'], { readonly label: string; readonly look: StatusKey }>> =
@@ -79,6 +78,3 @@ export const requestRefund = async (record: IRefundRecord, body: RefundRequest, 
     bodyOf(await shopApi.POST('/api/v1/admin/reservations/{reservationId}/refunds', { params, body }));
   }
 };
-
-export const loadSaleRefunds = async (orderId: number): Promise<SaleRefunds> =>
-  bodyOf(await shopApi.GET('/api/v1/admin/orders/{orderId}/sale-refunds', { params: { path: { orderId } } }));

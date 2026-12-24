@@ -50,6 +50,7 @@ export const usePricedBag = ({ items, customerId, delivery, codes, isReady }: IP
             couponCode: customerId === null ? null : couponCode,
             freeshipCode: customerId === null || !delivery ? null : freeshipCode,
             shippingFeeVnd,
+            isCourierDelivery: delivery !== null,
           },
         }
       : null,

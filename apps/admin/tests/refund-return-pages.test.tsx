@@ -30,7 +30,18 @@ const PREVIEW = {
   account: { bankName: 'ACB', maskedAccount: '••••1122', accountName: 'AN NGUYEN' },
 };
 const CANCELLED: Answers = {
-  'GET orders/21': () => ({ body: orderOf({ status: 'CANCELLED', cancelReason: 'other', cancelledBy: 'staff' }) }),
+  'GET orders/21': () => ({
+    body: orderOf({ status: 'CANCELLED', cancelReason: 'other', cancelledBy: 'staff', refundableVnd: 90_000 }),
+  }),
+};
+const SALE_REFUNDS = {
+  refunds: [
+    {
+      ...{ id: 1, orderId: 21, actorUserId: 8, externalReference: 'FT-MADE-UP-1', reason: 'Thiếu phụ kiện' },
+      ...{ merchandiseVnd: 50_000, shippingVnd: 37_000, lineRefunds: null, createdAt: '2026-12-24T03:00:00.000Z' },
+    },
+  ],
+  left: { merchandiseVnd: 850_000, shippingVnd: 0 },
 };
 const PREVIEW_CALL = 'GET orders/21/refund-to-source';
 
@@ -79,27 +90,15 @@ describe('the money of a cancelled order', () => {
     expect(screen.queryByRole('link', { name: 'Mở danh sách hoàn tiền' })).not.toBeInTheDocument();
   });
 
-  it('shows what went back after the delivery, and how much still may', async () => {
-    const refund = {
-      ...{ id: 1, orderId: 21, actorUserId: 7, externalReference: 'FT-MADE-UP-1', merchandiseVnd: 40_000 },
-      ...{ shippingVnd: 5_000, lineRefunds: null, reason: 'Hộp móp', createdAt: '2026-12-24T03:00:00.000Z' },
-    };
-    openPage('/orders/21', {
-      'GET orders/21': () => ({ body: orderOf({ status: 'DELIVERED' }) }),
-      'GET orders/21/sale-refunds': () => ({
-        body: { refunds: [refund], left: { merchandiseVnd: 860_000, shippingVnd: 32_000 } },
-      }),
-    });
-    expect(await screen.findByText(/FT-MADE-UP-1/)).toBeInTheDocument();
-    expect(screen.getByText(/Còn hoàn được tối đa/)).toHaveTextContent(/860.000.*32.000/);
-  });
-
   it('asks for the split of a refund after the delivery when the server needs it', async () => {
     const { sentTo, user } = openPage('/orders/21', {
       'GET orders/21': () => ({ body: orderOf({ status: 'DELIVERED' }) }),
+      'GET orders/21/sale-refunds': () => ({ body: SALE_REFUNDS }),
       'POST orders/21/sale-refunds': () => refusal(400, 'REFUND_NOT_ALLOCATED'),
     });
-    await user.click(await screen.findByText('Ghi nhận khoản đã hoàn', { selector: 'summary' }));
+    expect(await screen.findByText(/FT-MADE-UP-1/)).toBeInTheDocument();
+    expect(screen.getByText('Còn có thể hoàn: tiền hàng 850.000 ₫, phí vận chuyển 0 ₫.')).toBeInTheDocument();
+    await user.click(screen.getByText('Ghi nhận khoản đã hoàn', { selector: 'summary' }));
     await user.type(screen.getByLabelText('Tiền hàng đã hoàn'), '50000');
     await user.type(screen.getByLabelText(/^Mã giao dịch/), 'FT-MADE-UP-2');
     await user.type(screen.getByLabelText(/^Lý do/), 'Hộp móp');
@@ -114,6 +113,17 @@ describe('the money of a cancelled order', () => {
     const bodies = sentTo('POST orders/21/sale-refunds').map(({ body }) => body);
     expect(bodies[0]).toMatchObject({ merchandiseVnd: 50_000, lineRefunds: null });
     expect(bodies[1]).toMatchObject({ lineRefunds: [{ orderItemId: 1, merchandiseVnd: 50_000 }] });
+  });
+});
+
+describe('the refunds after a delivery', () => {
+  it('take no more once everything went back', async () => {
+    openPage('/orders/21', {
+      'GET orders/21': () => ({ body: orderOf({ status: 'DELIVERED' }) }),
+      'GET orders/21/sale-refunds': () => ({ body: { ...SALE_REFUNDS, left: { merchandiseVnd: 0, shippingVnd: 0 } } }),
+    });
+    expect(await screen.findByText('Không còn khoản nào có thể hoàn.')).toBeInTheDocument();
+    expect(screen.queryByText('Ghi nhận khoản đã hoàn')).not.toBeInTheDocument();
   });
 });
 

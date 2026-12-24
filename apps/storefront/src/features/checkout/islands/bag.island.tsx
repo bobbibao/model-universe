@@ -148,6 +148,8 @@ const CustomerBag = ({ header, account, setup, putAddress }: ICustomerBagProps) 
   const { showroom, codLimitVnd } = setup;
   const order = usePlaceOrder({ checkout, onRefused: bag.askAgain });
   const isPickup = method === 'DIRECT_MEETING';
+  const isOnline = bag.quote?.isOnlinePayment ?? true;
+  const depositText = bag.quote && !bag.quote.hasIssues ? ` · ${money(bag.quote.depositVnd)}` : '';
 
   /** The first thing the customer still has to do. */
   const missingText = (): string | null => {
@@ -188,7 +190,7 @@ const CustomerBag = ({ header, account, setup, putAddress }: ICustomerBagProps) 
         summaryAriaLabel={t('summary')}
         summary={
           <SectionCard title={t('summary')}>
-            <OrderTotal bag={bag} delivery={kind} />
+            <OrderTotal bag={bag} delivery={kind} plan={plan} />
             <Button
               type="button"
               size="lg"
@@ -197,17 +199,19 @@ const CustomerBag = ({ header, account, setup, putAddress }: ICustomerBagProps) 
               isLoading={order.isSending}
               disabled={bag.isAsking || !bag.quote || bag.quoteError !== undefined || checkout.isWaiting}
               onClick={() => {
-                void place(false);
+                void place(!isOnline);
               }}
             >
-              {t('pay')}
+              {t(isOnline ? 'pay' : 'byHandConfirm')}
             </Button>
             {order.problem === undefined ? null : (
               <Notice tone="danger" className="mt-3">
                 {order.problem}
               </Notice>
             )}
-            <p className="mt-3 text-sm leading-6 text-muted">{t(checkout.isWaiting ? 'payWaiting' : 'payNote')}</p>
+            <p className="mt-3 text-sm leading-6 text-muted">
+              {t(checkout.isWaiting ? 'payWaiting' : isOnline ? 'payNote' : 'byHandNote')}
+            </p>
           </SectionCard>
         }
       >
@@ -288,7 +292,7 @@ const CustomerBag = ({ header, account, setup, putAddress }: ICustomerBagProps) 
             choices={[
               {
                 value: 'deposit',
-                label: t('deposit'),
+                label: `${t('deposit')}${depositText}`,
                 hint: isPickup
                   ? t('depositPickupHint')
                   : [t('depositHint'), codLimitVnd > 0 ? t('depositLimit', { limit: money(codLimitVnd) }) : '']

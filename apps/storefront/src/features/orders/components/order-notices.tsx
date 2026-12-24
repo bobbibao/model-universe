@@ -2,7 +2,6 @@
 
 import { useTranslations } from 'next-intl';
 import { Notice } from '@/features/session/components/notice';
-import { CONTACT } from '@/lib/contact';
 import { useShopFormat } from '@/lib/use-shop-format';
 import type { Order } from '../order';
 
@@ -10,10 +9,9 @@ import type { Order } from '../order';
 export const OrderNotices = ({ order }: { readonly order: Order }) => {
   const t = useTranslations('orders');
   const { money, time } = useShopFormat();
-  const { status, cancelReason, cancelNote, cancelledBy, cancelRequest, prepaidVnd, refunds, isRefundedToSource } =
+  const { status, cancelReason, cancelNote, cancelledBy, cancelRequest, refundableVnd, refunds, isRefundedToSource } =
     order;
   const isCancelled = status === 'CANCELLED';
-  const isAccountNeeded = isCancelled && prepaidVnd > 0 && refunds.length === 0 && !isRefundedToSource;
 
   return (
     <>
@@ -46,14 +44,8 @@ export const OrderNotices = ({ order }: { readonly order: Order }) => {
           {isPayoutFailed ? <p>{t('refundRetried')}</p> : null}
         </Notice>
       ))}
-      {isRefundedToSource ? <Notice tone="success">{t('refundToSource')}</Notice> : null}
-      {isAccountNeeded ? (
-        <Notice tone="success">
-          {t('refundNeedsAccount')}{' '}
-          <a href={CONTACT.zalo} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
-            {t('messageShop')}
-          </a>
-        </Notice>
+      {isRefundedToSource ? (
+        <Notice tone="success">{t('refundToSource', { amount: money(refundableVnd) })}</Notice>
       ) : null}
     </>
   );
