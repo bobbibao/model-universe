@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import type { IPublicAuthor } from './domain/public-author.policy.js';
 import { CommandBus } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { RemoveExpiredSessionsCommand } from './application/commands/remove-expired-sessions/remove-expired-sessions.command.js';
@@ -52,6 +53,11 @@ export class IdentityFacade {
   /** Where to write to everybody who runs the shop. */
   listAdminEmails(transaction?: ITransaction): Promise<string[]> {
     return this.directory.listAdminEmails(transaction);
+  }
+
+  /** How everybody may see these people, by account id; an unknown id is missing. */
+  publicAuthorsOf(userIds: readonly number[]): Promise<ReadonlyMap<number, IPublicAuthor>> {
+    return this.directory.publicAuthorsOf(userIds);
   }
 
   /** The names staff see, by account id; somebody without a name is shown by email address. */

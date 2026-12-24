@@ -1,3 +1,4 @@
+export type { IListing } from './application/ports/listing.repository.interface.js';
 export type { IProductPlacement } from './application/ports/product-placement.repository.interface.js';
 export type { IUnitReceipt } from './application/ports/receivable-product.repository.interface.js';
 export type { IProductCard, IProductUnitView } from './application/queries/product-card.view.js';

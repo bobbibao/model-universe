@@ -48,7 +48,12 @@ export const points: IScenario = {
     await shop.get('admin', '/api/admin/loyalty');
     await shop.get('stranger', '/api/loyalty');
 
-    const body = await checkoutBody(shop, { sku: SKU.points, key: 'acceptance-points-order', plan: 'full' });
+    const body = await checkoutBody(shop, {
+      sku: SKU.points,
+      key: 'acceptance-points-order',
+      plan: 'full',
+      as: 'stranger',
+    });
     await shop.post('stranger', '/api/cart/quote', { items: body.items });
     await shop.post('stranger', '/api/promotions/checkin');
     await shop.post('stranger', '/api/promotions/checkin');

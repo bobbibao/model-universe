@@ -5,8 +5,9 @@ import { Sequelize } from 'sequelize-typescript';
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
 import type { IDomainEvent } from '#common/application/events/domain-event.interface.js';
 import type { IEventHandler } from '#common/application/events/event-handler.interface.js';
-import { contactReceivedEvent, productRestockedEvent } from '#events/engagement.events.js';
+import { contactReceivedEvent, productRestockedEvent, reviewPostedEvent } from '#events/engagement.events.js';
 import { AnnounceContactReceivedHandler } from '#modules/operations/notifications/event-handlers/announce-contact-received.handler.js';
+import { AnnounceReviewPostedHandler } from '#modules/operations/notifications/event-handlers/announce-review-posted.handler.js';
 import { AnnounceProductRestockedHandler } from '#modules/operations/notifications/event-handlers/announce-product-restocked.handler.js';
 import { voucherExpiringEvent } from '#events/loyalty.events.js';
 import {
@@ -105,6 +106,20 @@ const cases = (): ICase[] => [
     event: contactReceivedEvent.of({ messageId: 3, senderName: 'Minh' }),
     customer: null,
     alert: { kind: 'contact_received', title: 'Tin nhắn liên hệ mới #3' },
+  },
+  {
+    handler: AnnounceReviewPostedHandler,
+    event: reviewPostedEvent.of({
+      reviewId: 5,
+      listingId: 9,
+      productName: 'Zaku',
+      rating: 3,
+      title: 'Đẹp',
+      content: null,
+      mediaCount: 2,
+    }),
+    customer: null,
+    alert: { kind: 'review_posted', title: '★★★☆☆ Đánh giá mới · Zaku' },
   },
   {
     handler: AnnounceProductRestockedHandler,
