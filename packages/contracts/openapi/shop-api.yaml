@@ -37556,6 +37556,116 @@ paths:
       summary: A page tells the shop about a failure in the browser of its visitor
       tags:
         - audit
+  /api/v1/condition-cases/match:
+    post:
+      operationId: ConditionCaseController_match_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                conditionNodeIds:
+                  items:
+                    maximum: 2147483647
+                    minimum: 1
+                    type: integer
+                  maxItems: 100
+                  type: array
+                itemTypeKey:
+                  enum:
+                    - new
+                    - preowned
+                  type: string
+                modelFamilyId:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                otherCondition:
+                  maxLength: 2000
+                  type: string
+                referenceCondition:
+                  enum:
+                    - new
+                    - preowned
+                  type: string
+                referenceProductId:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  approvedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  capturedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  conditionNodeIds:
+                    items:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    type: array
+                  itemTypeKey:
+                    enum:
+                      - new
+                      - preowned
+                    type: string
+                  labels:
+                    items:
+                      type: string
+                    type: array
+                  modelFamilyId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  otherCondition:
+                    type: string
+                  productId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  salePriceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                required:
+                  - modelFamilyId
+                  - itemTypeKey
+                  - conditionNodeIds
+                  - labels
+                  - otherCondition
+                  - productId
+                  - salePriceVnd
+                  - approvedAt
+                  - capturedAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: The product sold in exactly this condition, with its selling price; never a cost
+      tags:
+        - trade-in
   /api/v1/condition-nodes:
     get:
       operationId: ConditionsController_listNodes_v1
