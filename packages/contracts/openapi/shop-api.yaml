@@ -10442,6 +10442,67 @@ paths:
       summary: Take a cost type off the list; its expenses stay
       tags:
         - finance
+  /api/v1/admin/finance/differences:
+    get:
+      operationId: AdminReconciliationController_list_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    actual:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    expected:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    kind:
+                      enum:
+                        - order_deposit
+                        - order_collection
+                        - order_refund
+                        - hold_deposit
+                        - unbooked_transfer
+                        - unbooked_refund
+                        - product_stock
+                        - order_stock
+                        - hold_stock
+                      type: string
+                    productId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      nullable: true
+                      type: integer
+                    recordId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - kind
+                    - recordId
+                    - productId
+                    - expected
+                    - actual
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Where orders, payments and stock do not match right now; at most 100 of each kind
+      tags:
+        - finance
   /api/v1/admin/finance/expenses:
     get:
       operationId: AdminExpensesController_list_v1
