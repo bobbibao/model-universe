@@ -42,6 +42,9 @@ location() { curl --silent --output /dev/null --write-out '%{redirect_url}' "$ba
 [[ "$(status /vi)" == 200 && "$(status /vi/cua-hang)" == 200 ]] || fail 'the pages of the shop are missing'
 curl --silent "$base/vi/about" | grep -q "rel=\"canonical\" href=\"http://localhost:$port/vi/about\"" || fail 'a page has the wrong address'
 [[ "$(status /admin/)" == 200 && "$(status /admin/orders/1)" == 200 ]] || fail 'the admin site is missing'
+[[ "$(location '/vi/admin/orders?q=7')" == "$base/admin/orders?q=7" ]] || fail "an old admin address leads to $(location '/vi/admin/orders?q=7')"
+[[ "$(location /vi/admin/products/new)" == "$base/admin/products/create"* ]] || fail 'the old address of a new product is lost'
+[[ "$(curl --silent --output /dev/null --write-out '%{redirect_url}' --header 'Host: admin.example.com' "$base/")" == */admin/ ]] || fail 'the admin host does not start at the admin site'
 [[ "$(status /admin/assets/none.js)" == 404 ]] || fail 'a missing file must be 404'
 [[ "$(status /api/v1/does-not-exist)" == 404 ]] || fail 'an unknown route must be 404'
 headers=$(curl --silent --head "$base/api/health/live")
