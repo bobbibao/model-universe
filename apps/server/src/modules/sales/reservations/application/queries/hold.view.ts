@@ -3,6 +3,8 @@ import { omit } from '#common/domain/omit.js';
 import type { Hold, IHold } from '../../domain/hold.entity.js';
 import { depositBalanceVnd, type IHoldPayment, sumOf } from '../../domain/hold-ledger.js';
 import type { IHoldEvent } from '../ports/hold.repository.interface.js';
+import type { IPrivateFile } from '../../../../catalog/media/index.js';
+import type { IRefundView } from '../../../refunds/index.js';
 import type { IAccountContact } from '../../../../customers/identity/index.js';
 
 export interface IHoldView extends Omit<IHold, 'requestKey' | 'couponBudgetVnd' | 'isCouponReserved'> {
@@ -25,6 +27,31 @@ export interface IAdminHoldView extends IHoldView {
 }
 
 export type HoldEventView = Pick<IHoldEvent, 'id' | 'action' | 'createdAt'> & { readonly reason: string | null };
+
+/** Without who did it and the details, which name staff and what they saw at the bank. */
+export const toHoldEventView = ({ id, action, reason, createdAt }: IHoldEvent): HoldEventView => ({
+  id,
+  action,
+  reason,
+  createdAt,
+});
+
+export type HoldEvidenceView = Pick<IPrivateFile, 'id' | 'originalName' | 'mimeType' | 'createdAt'>;
+export const toHoldEvidenceView = ({ id, originalName, mimeType, createdAt }: IPrivateFile): HoldEvidenceView => ({
+  id,
+  originalName,
+  mimeType,
+  createdAt,
+});
+
+/** Without the bank account it goes to. */
+export type HoldRefundView = Pick<IRefundView, 'id' | 'status' | 'amountVnd' | 'createdAt'>;
+export const toHoldRefundView = ({ id, status, amountVnd, createdAt }: IRefundView): HoldRefundView => ({
+  id,
+  status,
+  amountVnd,
+  createdAt,
+});
 
 export interface IHoldMoneyView {
   /** Verified money that does not count for the hold. */

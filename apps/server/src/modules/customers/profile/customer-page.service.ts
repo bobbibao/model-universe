@@ -115,11 +115,23 @@ export class CustomerPageService {
       topProducts: topProductsOf(orders),
       phones,
       addresses,
-      loyalty: { ...balances, history: history.slice(0, MAX_POINTS) },
-      vouchers,
-      holds: holds.slice(0, MAX_RECENT),
+      loyalty: {
+        ...omit(balances, 'used', 'debt'),
+        history: history
+          .slice(0, MAX_POINTS)
+          .map((entry) => omit(entry, 'userId', 'sourceReference', 'usedDelta', 'policyVersion')),
+      },
+      vouchers: vouchers.map(({ code, title, benefitType, discountPercent, fixedAmountVnd, expiresAt }) => ({
+        ...{ code, title, benefitType, discountPercent, fixedAmountVnd, expiresAt },
+      })),
+      holds: holds.slice(0, MAX_RECENT).map(({ id, productName, status, totalVnd, paidVnd, createdAt }) => ({
+        ...{ id, productName, status, totalVnd, paidVnd, createdAt },
+      })),
       returns: returns.items,
-      messages: messages.map((message) => ({ ...message, message: message.message.slice(0, MAX_MESSAGE_LENGTH) })),
+      messages: messages.map(({ id, message, status, createdAt }) => ({
+        ...{ id, status, createdAt },
+        message: message.slice(0, MAX_MESSAGE_LENGTH),
+      })),
     };
   }
 }

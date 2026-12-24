@@ -1,15 +1,13 @@
 import { Query } from '@nestjs/cqrs';
-import type { IPrivateFile } from '../../../../../catalog/media/index.js';
-import type { IRefundView } from '../../../../refunds/index.js';
 import type { IHoldPayment } from '../../../domain/hold-ledger.js';
 import type { IReceivingAccount } from '../../ports/hold-options.interface.js';
-import type { HoldEventView, IHoldMoneyView, IHoldView } from '../hold.view.js';
+import type { HoldEventView, HoldEvidenceView, HoldRefundView, IHoldMoneyView, IHoldView } from '../hold.view.js';
 
 export interface IOwnHoldView extends IHoldView, IHoldMoneyView {
-  readonly payments: readonly Omit<IHoldPayment, 'metadata' | 'actorUserId'>[];
+  readonly payments: readonly Omit<IHoldPayment, 'holdId' | 'metadata' | 'actorUserId'>[];
   readonly events: readonly HoldEventView[];
-  readonly evidence: readonly Pick<IPrivateFile, 'id' | 'originalName' | 'mimeType' | 'createdAt'>[];
-  readonly refunds: readonly Pick<IRefundView, 'id' | 'status' | 'amountVnd' | 'createdAt'>[];
+  readonly evidence: readonly HoldEvidenceView[];
+  readonly refunds: readonly HoldRefundView[];
   readonly isOnlinePayment: boolean;
   /** For a bank transfer by hand; the memo ties it to this hold. */
   readonly transfer: { readonly memo: string; readonly account: IReceivingAccount | null };

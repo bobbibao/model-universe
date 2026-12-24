@@ -1,3 +1,4 @@
+import { customerPageResponseSchema } from '#modules/customers/profile/customer-page.dto.js';
 import { Sequelize } from 'sequelize-typescript';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -48,6 +49,9 @@ describe('the page of a customer', () => {
               ('An', '2@test.example', NULL, 'Của người khác', 'NEW', now(), now());
        INSERT INTO engagement.wishlist_item (user_id, product_id, created_at, updated_at)
        VALUES (1, :zaku, now(), now()), (2, :zaku, now(), now());
+       INSERT INTO loyalty.loyalty_ledger
+         (user_id, actor_user_id, source_reference, kind, balance_delta, lifetime_delta, policy_version, reason, created_at)
+       VALUES (1, 9, 'test:1', 'adjust', 5, 0, 1, 'Tặng', now());
        INSERT INTO returns.return_request (order_id, user_id, status, created_at, updated_at)
        VALUES (:orderId, 1, 'REQUESTED', now(), now())`,
       { replacements: { zaku, orderId: first.id } },
@@ -73,12 +77,13 @@ describe('the page of a customer', () => {
         { productId: nu, quantity: 1 },
       ],
       addresses: [{ value: '12 Lê Lợi, TP.HCM', uses: 2, sources: ['order'] }],
-      loyalty: { available: 0, tier: { points: 0 }, history: [] },
+      loyalty: { available: 5, tier: { points: 0 }, history: [{ kind: 'adjust', balanceDelta: 5 }] },
       vouchers: [],
       holds: [],
       returns: [{ orderId: first.id, status: 'REQUESTED' }],
       messages: [{ message: 'a'.repeat(300) }],
     });
+    expect(customerPageResponseSchema.parse(body)).toEqual(body);
     const { orders, phones } = body as { orders: { id: number }[]; phones: { value: string; uses: number }[] };
     expect(orders[0]?.id).toBe(open.id);
     expect(phones.find(({ value }) => value === '0901234567')).toMatchObject({
