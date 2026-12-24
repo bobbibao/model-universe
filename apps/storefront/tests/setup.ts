@@ -1,13 +1,18 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
+import { EventSourceStub } from './event-source-stub';
 
 // On a busy build machine an answer takes more than the usual second to reach the page.
 configure({ asyncUtilTimeout: 10_000 });
 
 afterEach(() => {
   cleanup();
+  EventSourceStub.open.clear();
 });
+
+// Nothing comes in live unless a test sends it: `EventSourceStub.send()`.
+Object.defineProperty(globalThis, 'EventSource', { value: EventSourceStub, writable: true, configurable: true });
 
 if (typeof window !== 'undefined') {
   if (!('matchMedia' in window)) {

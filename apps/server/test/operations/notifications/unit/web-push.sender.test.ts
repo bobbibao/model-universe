@@ -31,11 +31,11 @@ describe('Web Push', () => {
     const send = vi.spyOn(webPush, 'sendNotification').mockResolvedValue({ statusCode: 201, body: '', headers: {} });
     expect(await sender.send(target, message)).toBe('sent');
     const [subscription, payload, options] = send.mock.calls[0] ?? [];
-    if (!subscription) throw new Error('Nothing was sent.');
+    if (!subscription || payload === null || !options) throw new Error('Nothing was sent.');
     const { headers, body } = webPush.generateRequestDetails(subscription, payload, options);
     expect(headers.Authorization).toMatch(/^vapid t=/);
     expect(headers['Content-Encoding']).toBe('aes128gcm');
-    expect(body?.toString()).not.toContain('MU5');
+    expect(String(body)).not.toContain('MU5');
   });
 
   it('knows a browser that is gone from a service that fails', async () => {
