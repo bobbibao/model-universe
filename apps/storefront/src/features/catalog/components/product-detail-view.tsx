@@ -171,6 +171,7 @@ export const ProductDetailView = ({
                 key={product.id}
                 productId={product.id}
                 name={product.name}
+                priceVnd={product.salePriceVnd}
                 stock={product.stock}
                 isHoldable={product.isHoldable}
               />
@@ -268,7 +269,7 @@ export const ProductDetailView = ({
           }
         />
       </PageTexts>
-      <ProductVisitIsland productId={listingId} />
+      <ProductVisitIsland productId={listingId} name={product.name} priceVnd={product.salePriceVnd} />
     </div>
   );
 };

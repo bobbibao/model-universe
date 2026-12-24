@@ -180,6 +180,10 @@ services:
       args:
         SHOP_PUBLIC_URL: ${SHOP_PUBLIC_URL:?set it in infra/.env.platform}
         SHOP_HAS_ASSISTANT: ${SHOP_HAS_ASSISTANT:-false}
+        META_PIXEL_ID: ${META_PIXEL_ID:-}
+        GOOGLE_TAG_ID: ${GOOGLE_TAG_ID:-}
+        GOOGLE_ADS_CONVERSION_LABEL: ${GOOGLE_ADS_CONVERSION_LABEL:-}
+        TIKTOK_PIXEL_ID: ${TIKTOK_PIXEL_ID:-}
     init: true
     read_only: true
     # What Next.js keeps of pictures and pages between requests.
@@ -190,6 +194,10 @@ services:
       SHOP_PUBLIC_URL: ${SHOP_PUBLIC_URL}
       SHOP_API_URL: http://api:3000
       SHOP_HAS_ASSISTANT: ${SHOP_HAS_ASSISTANT:-false}
+      META_PIXEL_ID: ${META_PIXEL_ID:-}
+      GOOGLE_TAG_ID: ${GOOGLE_TAG_ID:-}
+      GOOGLE_ADS_CONVERSION_LABEL: ${GOOGLE_ADS_CONVERSION_LABEL:-}
+      TIKTOK_PIXEL_ID: ${TIKTOK_PIXEL_ID:-}
       NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION:-}
       NEXT_PUBLIC_BING_SITE_VERIFICATION: ${NEXT_PUBLIC_BING_SITE_VERIFICATION:-}
     depends_on:

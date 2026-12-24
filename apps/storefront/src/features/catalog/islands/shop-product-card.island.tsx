@@ -3,6 +3,7 @@
 import { type IProductCardLinkProps, type IProductCardProps, ProductCard, useToast } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useBag } from '@/features/bag/use-bag';
+import { trackAdd } from '@/features/consent/tracking';
 import { RestockButtonIsland } from '@/features/saved/islands/restock-button.island';
 import { useWishlist } from '@/features/saved/islands/saved-products.island';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -38,6 +39,7 @@ export const ShopProductCardIsland = (props: IShopProductCardIslandProps) => {
       return false;
     }
     add({ productId, quantity: 1 });
+    trackAdd({ id: productId, name: product.name, priceVnd: product.salePriceVnd ?? product.priceVnd, quantity: 1 });
     notify({
       tone: 'success',
       title: t('addedToBag'),

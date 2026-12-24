@@ -97,8 +97,6 @@
     "topicOther": "Khác",
     "messagePlaceholder": "Ví dụ: Mình muốn hỏi bản MG Sazabi Ver.Ka còn đủ phụ kiện không?",
     "privacy": "Thông tin chỉ dùng để trả lời bạn.",
-    "floatingOpen": "Liên hệ nhanh",
-    "floatingClose": "Đóng liên hệ nhanh",
     "cartHelp": "Cần hỗ trợ đặt hàng? Gọi {phone} hoặc nhắn Zalo.",
     "footerShop": "Mua sắm",
     "footerSupport": "Hỗ trợ khách hàng",
@@ -2809,12 +2807,10 @@
     "wheelPrizePercent": "Giảm {percent}%",
     "wheelPrizeNone": "Chúc may mắn",
     "intro": "Mã giảm giá, miễn phí vận chuyển và ưu đãi theo hạng thành viên.",
-    "useNow": "Dùng ngay",
     "savedTitle": "Đã lưu mã vào ví",
     "missionDone": "Hoàn thành nhiệm vụ",
     "checkedInDay": "Điểm danh ngày {day}",
     "checkinGift": "Quà điểm danh ngày {day}",
-    "balance": "Số dư {points} điểm",
     "openWallet": "Xem ví điểm",
     "close": "Đóng",
     "available": "Điểm có thể dùng",
@@ -3150,5 +3146,42 @@
     "todayVouchers": "Mã giảm giá hôm nay",
     "seeAll": "Xem tất cả",
     "flashSale": "Flash Sale"
+  },
+  "quickContact": {
+    "open": "Liên hệ nhanh",
+    "close": "Đóng liên hệ nhanh",
+    "callHotline": "Gọi hotline",
+    "chatZalo": "Nhắn Zalo",
+    "chatMessenger": "Nhắn Messenger",
+    "fastestReply": "Phản hồi nhanh nhất",
+    "openHours": "Mở cửa {hours} mỗi ngày"
+  },
+  "saleSplash": {
+    "more": "+{count} mẫu khác đang giảm giá",
+    "open": "Săn sale ngay",
+    "later": "Để sau",
+    "close": "Đóng"
+  },
+  "reward": {
+    "close": "Đóng",
+    "points": "+{points} điểm",
+    "balance": "Số dư {points} điểm",
+    "copy": "Sao chép mã",
+    "copied": "Đã sao chép mã {code}.",
+    "copyFailed": "Chưa sao chép được. Hãy chọn và sao chép mã bằng tay.",
+    "useNow": "Dùng ngay",
+    "openWallet": "Xem ví điểm",
+    "awayTitle": "Điểm thưởng đã về ví",
+    "awayMany": "Từ {count} giao dịch gần đây"
+  },
+  "cookieConsent": {
+    "label": "Cài đặt cookie",
+    "text": "Chúng tôi dùng cookie cần thiết để cửa hàng hoạt động. Nếu bạn đồng ý, chúng tôi dùng thêm cookie phân tích và quảng cáo (Meta, Google, TikTok) để đo hiệu quả quảng cáo. Bạn có thể đổi lựa chọn bất cứ lúc nào ở cuối trang.",
+    "analytics": "Phân tích",
+    "marketing": "Quảng cáo",
+    "save": "Lưu lựa chọn",
+    "refuse": "Từ chối",
+    "choose": "Tùy chỉnh",
+    "acceptAll": "Chấp nhận tất cả"
   }
 }
