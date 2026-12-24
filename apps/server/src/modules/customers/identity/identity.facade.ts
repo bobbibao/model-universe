@@ -2,7 +2,11 @@ import { Inject, Injectable } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { RemoveExpiredSessionsCommand } from './application/commands/remove-expired-sessions/remove-expired-sessions.command.js';
-import { ACCOUNT_DIRECTORY, type IAccountDirectory } from './application/ports/account-directory.interface.js';
+import {
+  ACCOUNT_DIRECTORY,
+  type IAccountContact,
+  type IAccountDirectory,
+} from './application/ports/account-directory.interface.js';
 import type { IPurchaseSource } from './application/ports/purchase-source.interface.js';
 import { ContactLearner } from './application/services/contact.learner.js';
 import { PurchaseRegistry } from './application/services/purchase.registry.js';
@@ -31,6 +35,11 @@ export class IdentityFacade {
   /** Where to write to the owner of this account; `null` without one. */
   findEmail(userId: number, transaction?: ITransaction): Promise<string | null> {
     return this.directory.findEmail(userId, transaction);
+  }
+
+  /** How staff recognise and reach these people, by account id. */
+  contactsOf(userIds: readonly number[]): Promise<ReadonlyMap<number, IAccountContact>> {
+    return this.directory.contactsOf(userIds);
   }
 
   /** The names staff see, by account id; somebody without a name is shown by email address. */

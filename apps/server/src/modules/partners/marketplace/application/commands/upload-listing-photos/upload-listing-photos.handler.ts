@@ -4,26 +4,17 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { InvalidRequestError } from '#common/domain/errors.js';
-import { type IListingPhoto, pictureExtension } from '../../../domain/listing-photo.js';
+import { MediaFacade } from '../../../../../catalog/media/index.js';
+import { type IListingPhoto, isPicture } from '../../../domain/listing-photo.js';
 import {
   type IListingPhotoRepository,
   LISTING_PHOTO_REPOSITORY,
 } from '../../ports/listing-photo.repository.interface.js';
 import { type IPartnerRepository, PARTNER_REPOSITORY } from '../../ports/partner.repository.interface.js';
-import { type IPhotoStorage, PHOTO_STORAGE } from '../../ports/photo-storage.interface.js';
 import { ListingLocker } from '../../services/listing.locker.js';
-import { type IUploadedPicture, UploadListingPhotosCommand } from './upload-listing-photos.command.js';
+import { UploadListingPhotosCommand } from './upload-listing-photos.command.js';
 
 const MAX_NAME_LENGTH = 180;
-
-const withExtension = ({ bytes, originalName }: IUploadedPicture) => {
-  const extension = pictureExtension(bytes);
-  if (!extension)
-    throw new InvalidRequestError('Use actual JPG, PNG or WebP merchandise photos.', {
-      reason: 'PARTNER_PHOTOS_INVALID',
-    });
-  return { bytes, originalName, extension };
-};
 
 /** Without control characters and folders. */
 const cleanName = (name: string): string =>
@@ -37,18 +28,21 @@ export class UploadListingPhotosHandler implements ICommandHandler<UploadListing
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
     @Inject(PARTNER_REPOSITORY) private readonly partners: IPartnerRepository,
     @Inject(LISTING_PHOTO_REPOSITORY) private readonly photos: IListingPhotoRepository,
-    @Inject(PHOTO_STORAGE) private readonly storage: IPhotoStorage,
+    private readonly media: MediaFacade,
     private readonly locker: ListingLocker,
   ) {}
 
   async execute({ sellerUserId, pictures }: UploadListingPhotosCommand): Promise<readonly IListingPhoto[]> {
     this.locker.assertCanSell(await this.partners.find({ userId: sellerUserId }));
-    const checked = pictures.map(withExtension);
+    if (!pictures.every(({ bytes }) => isPicture(bytes)))
+      throw new InvalidRequestError('Use actual JPG, PNG or WebP merchandise photos.', {
+        reason: 'PARTNER_PHOTOS_INVALID',
+      });
     const urls: string[] = [];
     try {
-      for (const { bytes, extension } of checked) urls.push(await this.storage.save(bytes, extension));
+      for (const { bytes } of pictures) urls.push(await this.media.savePublicPicture(bytes));
       const publicationConsentAt = new Date();
-      const added = checked.map(({ bytes, originalName }, index) => ({
+      const added = pictures.map(({ bytes, originalName }, index) => ({
         ownerUserId: sellerUserId,
         url: urls[index] ?? '',
         sha256: createHash('sha256').update(bytes).digest('hex'),
@@ -57,7 +51,7 @@ export class UploadListingPhotosHandler implements ICommandHandler<UploadListing
       }));
       return await this.unitOfWork.run((transaction) => this.photos.add(added, transaction));
     } catch (error) {
-      await Promise.all(urls.map((url) => this.storage.remove(url)));
+      await Promise.all(urls.map((url) => this.media.removePublicPicture(url)));
       throw error;
     }
   }

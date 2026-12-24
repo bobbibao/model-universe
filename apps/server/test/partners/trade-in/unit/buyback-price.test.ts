@@ -1,13 +1,12 @@
+import { buybackPriceVnd, listPriceVnd as listPrice, memberPriceVnd } from '@mu/domain';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
-  buybackPriceVnd,
   compareInspection,
   countIssues,
   estimateBuyback,
   ISSUE_TYPES,
 } from '#modules/partners/trade-in/domain/buyback-price.policy.js';
-import { catalogPrices, memberPriceVnd } from '#modules/partners/trade-in/domain/catalog-price.policy.js';
 import { buybackRules, prices, salePrices } from '#test/partners/trade-in/todays-shop.js';
 
 const RULES = [
@@ -110,19 +109,15 @@ describe('the prices of a new product', () => {
           listPriceVnd,
           buybackPriceVnd: buyback,
         } = salePrices.catalogPricing(sellingPriceVnd);
-        expect(catalogPrices(sellingPriceVnd)).toEqual({
-          sellingPriceVnd: referenceMemberVnd,
+        expect([sellingPriceVnd, listPrice(sellingPriceVnd), buybackPriceVnd(sellingPriceVnd)]).toEqual([
+          referenceMemberVnd,
           listPriceVnd,
-          buybackPriceVnd: buyback,
-        });
+          buyback,
+        ]);
         expect(memberPriceVnd(listPriceVnd)).toBe(sellingPriceVnd);
         expect(memberPriceVnd(sellingPriceVnd)).toBe(prices.memberPrice(sellingPriceVnd));
       }),
       { numRuns: 1000 },
     );
-  });
-
-  it.each([null, 0, 1_000_000_001])('refuses a selling price of %s', (sellingPriceVnd) => {
-    expect(() => catalogPrices(sellingPriceVnd)).toThrow('between 1 and 1,000,000,000');
   });
 });

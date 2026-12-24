@@ -2,11 +2,15 @@ import type { ModuleMetadata } from '@nestjs/common';
 import { IdentityModule } from './modules/customers/identity/index.js';
 import { ProfileModule } from './modules/customers/profile/index.js';
 import { CategoriesModule } from './modules/catalog/categories/index.js';
+import { ConditionsModule } from './modules/catalog/conditions/index.js';
 import { InventoryModule } from './modules/catalog/inventory/index.js';
 import { MediaModule } from './modules/catalog/media/index.js';
 import { PricingModule } from './modules/catalog/pricing/index.js';
 import { ProductsModule } from './modules/catalog/products/index.js';
 import { LoyaltyModule } from './modules/customers/loyalty/index.js';
+import { AuditModule } from './modules/operations/audit/index.js';
+import { FinanceModule } from './modules/operations/finance/index.js';
+import { ReportingModule } from './modules/operations/reporting/index.js';
 import { MarketplaceModule } from './modules/partners/marketplace/index.js';
 import { TradeInModule } from './modules/partners/trade-in/index.js';
 import { CheckoutModule } from './modules/sales/checkout/index.js';
@@ -20,6 +24,7 @@ export const FEATURE_MODULES: NonNullable<ModuleMetadata['imports']> = [
   IdentityModule,
   ProfileModule,
   CategoriesModule,
+  ConditionsModule,
   ProductsModule,
   InventoryModule,
   PricingModule,
@@ -32,4 +37,7 @@ export const FEATURE_MODULES: NonNullable<ModuleMetadata['imports']> = [
   ReservationsModule,
   MarketplaceModule,
   TradeInModule,
+  AuditModule,
+  FinanceModule,
+  ReportingModule,
 ];

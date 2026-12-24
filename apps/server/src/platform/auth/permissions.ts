@@ -32,14 +32,20 @@ type AdminPermission =
   | 'accounts:manage'
   | 'accounts:read'
   | 'accounts:reset-second-factor'
+  | 'audit:manage'
+  | 'audit:read'
+  | 'finance:manage'
   | 'inventory:manage'
+  | 'loyalty:manage'
   | 'marketplace:manage'
   | 'orders:cancel'
   | 'payments:record'
   | 'pricing:manage'
   | 'products:manage'
+  | 'products:verify-ownership'
   | 'refunds:confirm'
   | 'refunds:manage'
+  | 'reports:read'
   | 'reservations:compliance'
   | 'reservations:finance'
   | 'reservations:manage'
@@ -56,6 +62,7 @@ const REQUIRED_SCOPES: Partial<Record<Permission, AdminScope>> = {
   'refunds:manage': 'finance',
   'reservations:finance': 'finance',
   'reservations:compliance': 'compliance',
+  'products:verify-ownership': 'compliance',
   'trade-in:finance': 'finance',
   'trade-in:compliance': 'compliance',
 };

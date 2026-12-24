@@ -6,7 +6,7 @@ import { ConflictError } from '#common/domain/errors.js';
 import { buybackOfferedEvent } from '#events/trade-in.events.js';
 import type { Buyback } from '../../../domain/buyback.entity.js';
 import { referencePriceVnd } from '../../../domain/catalog-price.policy.js';
-import { CATALOG, type ICatalog } from '../../ports/catalog.interface.js';
+import { TradeProductsFacade } from '../../../../../catalog/products/index.js';
 import { EVIDENCE_STORE, type IEvidenceStore } from '../../ports/evidence.store.interface.js';
 import { BuybackChanger } from '../../services/buyback.changer.js';
 import { OfferFinalPriceCommand } from './offer-final-price.command.js';
@@ -15,7 +15,7 @@ import { OfferFinalPriceCommand } from './offer-final-price.command.js';
 export class OfferFinalPriceHandler implements ICommandHandler<OfferFinalPriceCommand> {
   constructor(
     @Inject(EVIDENCE_STORE) private readonly evidence: IEvidenceStore,
-    @Inject(CATALOG) private readonly catalog: ICatalog,
+    private readonly products: TradeProductsFacade,
     @Inject(EVENT_PUBLISHER) private readonly events: IEventPublisher,
     private readonly changer: BuybackChanger,
   ) {}
@@ -29,7 +29,7 @@ export class OfferFinalPriceHandler implements ICommandHandler<OfferFinalPriceCo
       const details = buyback.offerFinal({
         ...offerInput,
         isPriceApprovedNow: await this.isPriceApprovedNow(buyback, transaction),
-        tradeItem: tradeProductId === null ? null : await this.catalog.findProduct(tradeProductId, transaction),
+        tradeItem: tradeProductId === null ? null : await this.products.find(tradeProductId, transaction),
       });
       const { offer, comparison } = details;
       const { newIssueCount, resolvedIssueCount, deductionDifferenceVnd } = comparison;
@@ -67,7 +67,7 @@ export class OfferFinalPriceHandler implements ICommandHandler<OfferFinalPriceCo
   private async isPriceApprovedNow(buyback: Buyback, transaction: ITransaction): Promise<boolean> {
     const { referenceProductId, referenceCondition, conditionCase, estimate } = buyback.props;
     if (referenceProductId === null) return false;
-    const product = await this.catalog.findProduct(referenceProductId, transaction);
+    const product = await this.products.find(referenceProductId, transaction);
     if (!product?.priceApprovedAt) return false;
     const currentVnd = referencePriceVnd(product, referenceCondition);
     const quotedVnd = conditionCase?.salePriceVnd ?? estimate?.referencePriceVnd ?? null;

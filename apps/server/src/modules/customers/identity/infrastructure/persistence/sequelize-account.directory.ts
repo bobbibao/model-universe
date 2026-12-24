@@ -4,6 +4,7 @@ import type { ITransaction } from '#common/application/unit-of-work.interface.js
 import { containsPattern, foldedContains } from '#database/folded-search.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type {
+  IAccountContact,
   IAccountDirectory,
   IAccountFilter,
   IAccountPageRequest,
@@ -16,7 +17,7 @@ import { UserModel } from './user.model.js';
 const matches = (search: string): WhereOptions => ({
   [Op.or]: [
     { email: { [Op.iLike]: containsPattern(search) } },
-    { phone: { [Op.iLike]: containsPattern(search.replace(/[\s.-]/g, '')) } },
+    ...(/[^\s.-]/.test(search) ? [{ phone: { [Op.iLike]: containsPattern(search.replace(/[\s.-]/g, '')) } }] : []),
     foldedContains(['last_name', 'first_name'], search),
     foldedContains(['first_name', 'last_name'], search),
   ],
@@ -61,15 +62,22 @@ export class SequelizeAccountDirectory implements IAccountDirectory {
     return row?.email ?? null;
   }
 
-  async namesOf(userIds: readonly number[]): Promise<ReadonlyMap<number, string>> {
+  async contactsOf(userIds: readonly number[]): Promise<ReadonlyMap<number, IAccountContact>> {
     const ids = [...new Set(userIds)];
     if (!ids.length) return new Map();
     const rows = await UserModel.findAll({
-      attributes: ['id', 'email', 'firstName', 'lastName'],
+      attributes: ['id', 'email', 'phone', 'firstName', 'lastName', 'isActive'],
       where: { id: { [Op.in]: ids } },
     });
     return new Map(
-      rows.map(({ id, email, firstName, lastName }) => [id as number, `${firstName} ${lastName}`.trim() || email]),
+      rows.map(({ id, email, phone, firstName, lastName, isActive }) => [
+        id as number,
+        { name: `${firstName} ${lastName}`.trim() || email, email, phone, isActive },
+      ]),
     );
+  }
+
+  async namesOf(userIds: readonly number[]): Promise<ReadonlyMap<number, string>> {
+    return new Map([...(await this.contactsOf(userIds))].map(([id, { name }]) => [id, name]));
   }
 }

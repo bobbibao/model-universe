@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Op } from 'sequelize';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
+import { MediaFacade } from '../../../media/index.js';
 import type {
   IReceivableProductRepository,
   IUnitReceipt,
@@ -11,6 +12,8 @@ import { ProductModel } from './product.model.js';
 
 @Injectable()
 export class SequelizeReceivableProductRepository implements IReceivableProductRepository {
+  constructor(private readonly media: MediaFacade) {}
+
   async lock(productIds: readonly number[], transaction: ITransaction): Promise<IReceivableProduct[]> {
     const inTransaction = toSequelizeTransaction(transaction);
     const rows = await ProductModel.findAll({
@@ -24,7 +27,7 @@ export class SequelizeReceivableProductRepository implements IReceivableProductR
       sku: row.sku,
       partnerId: row.partnerId,
       itemType: row.itemTypeKey,
-      imageUrl: row.imageUrl,
+      hasUploadedPhoto: this.media.isUploadedPicture(row.imageUrl),
       combinationKey: row.combinationKey,
       catalogReviewRequired: row.catalogReviewRequired,
       inventoryStatus: row.inventoryStatus,
