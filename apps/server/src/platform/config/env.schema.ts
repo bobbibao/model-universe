@@ -150,6 +150,11 @@ export const envSchema = z
     TIKTOK_ADVERTISER_ID: optionalSecret,
     TIKTOK_IDENTITY_ID: optionalSecret,
     TIKTOK_PIXEL_ID: optionalSecret,
+    /** Tells the ad platforms of a purchase from the server, with the pixels above and a key of its own for each. */
+    CONVERSIONS_MODE: marketingMode,
+    META_CAPI_TOKEN: optionalSecret,
+    TIKTOK_EVENTS_TOKEN: optionalSecret,
+    GOOGLE_ADS_CONVERSION_ACTION_ID: optionalSecret,
     /** What the shop agent sends with every write; without it the Agent API is off. */
     AGENT_API_TOKEN: optionalSecret,
     /** Signs what a person approved for the agent; without it only the low-risk modes of the owner let it act. */

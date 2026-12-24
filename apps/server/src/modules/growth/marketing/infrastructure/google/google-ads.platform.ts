@@ -3,31 +3,14 @@ import type { IAdDay, IAdDelivery, IAdPlatform, IAdSpec } from '../../applicatio
 import type { AdObjective } from '../../domain/ad-content.js';
 import type { IPlatformIds } from '../../domain/ad.entity.js';
 import { PlatformError } from '../../domain/platform.error.js';
-import { JsonHttpClient } from '../json-http.client.js';
+import type { JsonHttpClient } from '../json-http.client.js';
+import { googleAdsClient, type IGoogleAdsAccount } from './google-ads.client.js';
 
-export interface IGoogleAdsOptions {
-  readonly clientId: string;
-  readonly clientSecret: string;
-  readonly developerToken: string;
-  readonly refreshToken: string;
-  /** The ad account, digits only. */
-  readonly customerId: string;
-  /** The manager account, when the ad account belongs to one. */
-  readonly loginCustomerId: string | undefined;
-  /** Other servers, for tests. */
-  readonly baseUrl?: string | undefined;
-  readonly tokenUrl?: string | undefined;
-}
-
-const API_URL = 'https://googleads.googleapis.com/v25';
-const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const VIETNAM = 'geoTargetConstants/2704';
 const VIETNAM_OFFSET_MS = 7 * 3_600_000;
 const MICROS = 1_000_000;
 const MINUTE_MS = 60_000;
 
-const tokenSchema = z.object({ access_token: z.string(), expires_in: z.number() });
-const failureSchema = z.object({ error: z.object({ message: z.string(), status: z.string().optional() }) });
 const resultSchema = z.object({ resourceName: z.string() }).optional();
 const createdSchema = z.object({
   mutateOperationResponses: z.array(
@@ -72,20 +55,9 @@ const biddingFor = (objective: AdObjective) =>
 export class GoogleAdsPlatform implements IAdPlatform {
   readonly mode = 'live';
   private readonly http: JsonHttpClient;
-  private token: { readonly value: string; readonly expiresAt: number } | undefined;
 
-  constructor(private readonly options: IGoogleAdsOptions) {
-    const { developerToken, loginCustomerId } = options;
-    this.http = new JsonHttpClient({
-      platform: 'Google Ads',
-      baseUrl: `${options.baseUrl ?? API_URL}/customers/${options.customerId}`,
-      headers: async () => ({
-        Authorization: `Bearer ${await this.accessToken()}`,
-        'developer-token': developerToken,
-        ...(loginCustomerId !== undefined && { 'login-customer-id': loginCustomerId }),
-      }),
-      explain: explainGoogleError,
-    });
+  constructor(private readonly options: IGoogleAdsAccount) {
+    this.http = googleAdsClient(options);
   }
 
   async createPaused(ad: IAdSpec): Promise<IPlatformIds> {
@@ -205,34 +177,4 @@ export class GoogleAdsPlatform implements IAdPlatform {
   }
 
   /** The key for an hour that Google gives for our refresh token. */
-  private async accessToken(): Promise<string> {
-    if (this.token && this.token.expiresAt > Date.now()) return this.token.value;
-    const { clientId, clientSecret, refreshToken, tokenUrl = TOKEN_URL } = this.options;
-    const http = new JsonHttpClient({
-      platform: 'Google Ads',
-      baseUrl: tokenUrl,
-      headers: () => Promise.resolve({}),
-      explain: () => ({ message: 'signing in to the account failed.' }),
-    });
-    const granted = tokenSchema.parse(
-      await http.send('', {
-        method: 'POST',
-        body: {
-          grant_type: 'refresh_token',
-          client_id: clientId,
-          client_secret: clientSecret,
-          refresh_token: refreshToken,
-        },
-      }),
-    );
-    this.token = { value: granted.access_token, expiresAt: Date.now() + granted.expires_in * 1000 - MINUTE_MS };
-    return this.token.value;
-  }
 }
-
-const RETRYABLE_STATUSES = new Set(['RESOURCE_EXHAUSTED', 'ABORTED', 'INTERNAL', 'UNAVAILABLE', 'DEADLINE_EXCEEDED']);
-
-const explainGoogleError = (answer: unknown) => {
-  const failure = failureSchema.safeParse(answer).data?.error;
-  return { message: failure?.message, isTransient: RETRYABLE_STATUSES.has(failure?.status ?? '') };
-};

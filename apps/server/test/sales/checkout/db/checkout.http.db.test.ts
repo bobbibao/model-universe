@@ -326,6 +326,26 @@ describe('a checkout whose time is over', () => {
     expect((await stock())?.stock).toBe(5);
   });
 
+  it('remembers on the order which ad brought the customer and whether they agreed to marketing', async () => {
+    const cookies = {
+      attribution: { utmSource: 'facebook', clickId: 'abc', clickIdType: 'fbclid', landingPath: '/vi' },
+      consent: { v: 1, analytics: false, marketing: true },
+    };
+    const cookie = Object.entries(cookies).map(
+      ([name, value]) => `${name}=${encodeURIComponent(JSON.stringify(value))}`,
+    );
+    const { body } = (await request(app.getHttpServer())
+      .post('/api/v1/checkout/sessions')
+      .set(signedInAs(customer))
+      .set('Cookie', cookie.join('; '))
+      .send(order())
+      .expect(201)) as { body: ICheckoutView };
+    await pay(200_000);
+    expect(await orderRow((await read(body.id)).orderId)).toMatchObject({
+      ...{ utm_source: 'facebook', click_id: 'abc', click_id_type: 'fbclid', has_marketing_consent: true },
+    });
+  });
+
   it('still becomes the order when the money comes late', async () => {
     const { id } = await open();
     await endCountdown(id);

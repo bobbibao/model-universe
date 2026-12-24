@@ -9,6 +9,7 @@ export type NewCheckoutSession = Pick<
   | 'plan'
   | 'shippingQuote'
   | 'attribution'
+  | 'hasMarketingConsent'
   | 'expiresAt'
   | 'heldItems'
   | 'subtotalVnd'

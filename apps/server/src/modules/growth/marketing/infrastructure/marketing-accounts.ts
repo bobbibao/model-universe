@@ -1,9 +1,15 @@
 import type { ConfigService } from '@nestjs/config';
 import type { Env } from '#platform/config/env.schema.js';
 import type { AdPlatforms, IAdPlatform, PlatformMode } from '../application/ports/ad-platform.interface.js';
+import type { ConversionAccounts, IConversionAccount } from '../application/ports/conversion-account.interface.js';
 import type { IFacebookPage } from '../application/ports/facebook-page.interface.js';
+import type { AdPlatformName } from '../domain/capability.js';
+import { GoogleConversionAccount } from './conversions/google-conversion.account.js';
+import { MetaConversionAccount } from './conversions/meta-conversion.account.js';
+import { TiktokConversionAccount } from './conversions/tiktok-conversion.account.js';
 import { FacebookGraphPage, type IFacebookPageOptions } from './facebook/facebook-graph.page.js';
-import { GoogleAdsPlatform, type IGoogleAdsOptions } from './google/google-ads.platform.js';
+import type { IGoogleAdsAccount } from './google/google-ads.client.js';
+import { GoogleAdsPlatform } from './google/google-ads.platform.js';
 import { type IMetaAdsOptions, MetaAdsPlatform } from './meta/meta-ads.platform.js';
 import { SimulatedAdPlatform } from './simulated/simulated-ad.platform.js';
 import { SimulatedFacebookPage } from './simulated/simulated-facebook.page.js';
@@ -11,7 +17,7 @@ import { type ITiktokAdsOptions, TiktokAdsPlatform } from './tiktok/tiktok-ads.p
 import { unconnectedAdPlatform, unconnectedFacebookPage } from './unconnected.js';
 
 type Config = ConfigService<Env, true>;
-type ModeVariable = 'FACEBOOK_PAGE_MODE' | 'META_ADS_MODE' | 'GOOGLE_ADS_MODE' | 'TIKTOK_ADS_MODE';
+type ModeVariable = 'CONVERSIONS_MODE' | 'FACEBOOK_PAGE_MODE' | 'META_ADS_MODE' | 'GOOGLE_ADS_MODE' | 'TIKTOK_ADS_MODE';
 
 /** `null` when a value is missing. */
 const complete = <T extends object>(required: { readonly [Name in keyof T]: string | undefined }):
@@ -51,9 +57,9 @@ const metaKeys = (config: Config): IMetaAdsOptions | null => {
   return keys && { ...keys, pixelId: config.get('META_PIXEL_ID', { infer: true }), version: graphVersion(config) };
 };
 
-const googleKeys = (config: Config): IGoogleAdsOptions | null => {
+const googleKeys = (config: Config): IGoogleAdsAccount | null => {
   const keys = complete<
-    Pick<IGoogleAdsOptions, 'clientId' | 'clientSecret' | 'developerToken' | 'refreshToken' | 'customerId'>
+    Pick<IGoogleAdsAccount, 'clientId' | 'clientSecret' | 'developerToken' | 'refreshToken' | 'customerId'>
   >({
     clientId: config.get('GOOGLE_ADS_CLIENT_ID', { infer: true }),
     clientSecret: config.get('GOOGLE_ADS_CLIENT_SECRET', { infer: true }),
@@ -99,7 +105,7 @@ export const createAdPlatforms = (config: Config): AdPlatforms => {
       fake: () => new SimulatedAdPlatform('meta'),
       off: () => unconnectedAdPlatform('Meta'),
     }),
-    google: connect<IGoogleAdsOptions, IAdPlatform>(modeOf(config, 'GOOGLE_ADS_MODE', google !== null), google, {
+    google: connect<IGoogleAdsAccount, IAdPlatform>(modeOf(config, 'GOOGLE_ADS_MODE', google !== null), google, {
       live: (options) => new GoogleAdsPlatform(options),
       fake: () => new SimulatedAdPlatform('google'),
       off: () => unconnectedAdPlatform('Google Ads'),
@@ -110,4 +116,37 @@ export const createAdPlatforms = (config: Config): AdPlatforms => {
       off: () => unconnectedAdPlatform('TikTok'),
     }),
   };
+};
+
+const simulatedConversions: IConversionAccount = { mode: 'fake', send: () => Promise.resolve() };
+
+/**
+ * Where purchases are reported. In production a platform is there with its key and missing without it; elsewhere the
+ * ones with a pixel are simulated, unless `CONVERSIONS_MODE=live`.
+ */
+export const createConversionAccounts = (config: Config): ConversionAccounts => {
+  const accounts = new Map<AdPlatformName, IConversionAccount>();
+  const connectTo = (platform: AdPlatformName, live: IConversionAccount | null): void => {
+    const mode = modeOf(config, 'CONVERSIONS_MODE', live !== null);
+    if (mode === 'live' && live) accounts.set(platform, live);
+    if (mode === 'fake') accounts.set(platform, simulatedConversions);
+  };
+
+  const metaPixel = config.get('META_PIXEL_ID', { infer: true });
+  if (metaPixel) {
+    const token = config.get('META_CAPI_TOKEN', { infer: true });
+    const version = graphVersion(config);
+    connectTo('meta', token ? new MetaConversionAccount({ pixelId: metaPixel, token, version }) : null);
+  }
+  const conversionActionId = config.get('GOOGLE_ADS_CONVERSION_ACTION_ID', { infer: true });
+  if (conversionActionId) {
+    const keys = googleKeys(config);
+    connectTo('google', keys && new GoogleConversionAccount({ ...keys, conversionActionId }));
+  }
+  const tiktokPixel = config.get('TIKTOK_PIXEL_ID', { infer: true });
+  if (tiktokPixel) {
+    const token = config.get('TIKTOK_EVENTS_TOKEN', { infer: true });
+    connectTo('tiktok', token ? new TiktokConversionAccount({ pixelId: tiktokPixel, token }) : null);
+  }
+  return accounts;
 };

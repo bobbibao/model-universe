@@ -21,6 +21,7 @@ import type { WriteDecision } from './domain/agent-write.policy.js';
 import type { AgentUndo, AgentWrite } from './domain/agent-write.js';
 import { adCapability, type AgentCapability } from './domain/capability.js';
 import type { IMeasuredOutcome } from './domain/outcome.js';
+import { SendConversionsCommand } from './application/commands/send-conversions/send-conversions.command.js';
 
 const LOOKBACK_DAYS = 2;
 
@@ -77,8 +78,9 @@ export class MarketingFacade {
     return this.commandBus.execute(new SyncMetricsCommand(lookbackDays));
   }
 
-  /** The minute job: stops that a platform did not confirm, and what a crash left half sent. */
-  followUp(): Promise<void> {
-    return this.commandBus.execute(new FollowUpDeliveriesCommand());
+  /** The minute job: stops that a platform did not confirm, what a crash left half sent, and purchases to report. */
+  async followUp(): Promise<void> {
+    await this.commandBus.execute(new FollowUpDeliveriesCommand());
+    await this.commandBus.execute(new SendConversionsCommand());
   }
 }

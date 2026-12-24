@@ -13,6 +13,7 @@ import type {
   IOrderReader,
   IOrderSearch,
   IOrderStats,
+  IPurchaseFacts,
   IReadOrder,
   OrderTab,
 } from '../../application/ports/order.reader.interface.js';
@@ -102,6 +103,14 @@ export class SequelizeOrderReader implements IOrderReader {
       limit,
     });
     return rows.map(toRead);
+  }
+
+  async findPurchase(orderId: number): Promise<IPurchaseFacts | null> {
+    const row = await OrderModel.findByPk(orderId, { include: [LINES] });
+    if (!row) return null;
+    const { totalVnd, phone, lines, createdAt: placedAt } = toOrder(row).props;
+    const { clickId, clickIdType, hasMarketingConsent } = row;
+    return { totalVnd, phone, placedAt, clickId, clickIdType, hasMarketingConsent, lines };
   }
 
   async listLines(orderIds: readonly number[]): Promise<ReadonlyMap<number, readonly IOrderLine[]>> {

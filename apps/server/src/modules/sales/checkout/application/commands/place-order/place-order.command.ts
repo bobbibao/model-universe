@@ -11,7 +11,10 @@ export class PlaceOrderCommand extends Command<number> {
     readonly customerUserId: number,
     readonly requestKey: string,
     readonly request: ICheckoutRequest,
-    readonly options: { readonly quoteId: string | null; readonly attribution: INewOrder['attribution'] },
+    readonly options: {
+      readonly quoteId: string | null;
+      readonly visit: Pick<INewOrder, 'attribution' | 'hasMarketingConsent'>;
+    },
   ) {
     super();
   }

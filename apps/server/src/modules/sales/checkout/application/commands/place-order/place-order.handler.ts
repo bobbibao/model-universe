@@ -39,7 +39,7 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand> {
       if (placed !== null) return placed;
       return this.maker.make(
         { customerUserId, request, plan, shippingQuote: quote },
-        { attribution: options.attribution, checkoutKey: requestKey, checkoutDigest },
+        { ...options.visit, checkoutKey: requestKey, checkoutDigest },
         transaction,
         options.quoteId,
       );
