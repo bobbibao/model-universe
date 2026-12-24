@@ -119,11 +119,12 @@ export class SequelizeReturnRepository implements IReturnRepository {
       );
   }
 
-  async listOfOrder(orderId: number): Promise<ReturnRequest[]> {
+  async listOfOrder(orderId: number, transaction?: ITransaction): Promise<ReturnRequest[]> {
     const rows = await ReturnRequestModel.findAll({
       where: { orderId },
       include: [LINES],
       order: [['id', 'DESC']],
+      transaction: transaction ? toSequelizeTransaction(transaction) : null,
     });
     return rows.map(toReturn);
   }

@@ -45,7 +45,7 @@ export interface IReturnRepository {
   lock(id: number, transaction: ITransaction): Promise<ReturnRequest | null>;
   save(request: ReturnRequest, transaction: ITransaction): Promise<void>;
   /** The newest first. */
-  listOfOrder(orderId: number): Promise<ReturnRequest[]>;
+  listOfOrder(orderId: number, transaction?: ITransaction): Promise<ReturnRequest[]>;
   /** Those that wait for the shop first, then the received ones; the newest of each first. */
   search(search: IReturnSearch): Promise<IPage<ReturnRequest>>;
   /** By line of the order: the units of its returns that were not rejected. */

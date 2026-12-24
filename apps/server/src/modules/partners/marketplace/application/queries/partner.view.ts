@@ -2,7 +2,7 @@ import { omit } from '#common/domain/omit.js';
 import type { IPartnerProps, Partner } from '../../domain/partner.entity.js';
 import type { IEvidenceFile } from '../ports/evidence.store.interface.js';
 import type { IPartnerEvent } from '../ports/partner.repository.interface.js';
-import type { ICustomerContact } from '../ports/shop-records.interface.js';
+import type { ICustomerContact } from '../../../../customers/identity/index.js';
 
 type VisibleProps = Omit<IPartnerProps, 'requestKey' | 'requestDigest' | 'evidenceIds'>;
 

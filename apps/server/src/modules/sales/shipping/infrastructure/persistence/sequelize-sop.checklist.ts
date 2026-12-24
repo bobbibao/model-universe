@@ -3,17 +3,13 @@ import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import type { ISopChecklist } from '../../application/ports/sop-checklist.interface.js';
+import type { ISopChecklist, ISopSteps } from '../../application/ports/sop-checklist.interface.js';
 
-/** Until the shipping module offers it, the gateway writes the steps into its table. */
 @Injectable()
 export class SequelizeSopChecklist implements ISopChecklist {
   constructor(private readonly sequelize: Sequelize) {}
 
-  async add(
-    { sopId, texts, agentActionId }: Parameters<ISopChecklist['add']>[0],
-    transaction: ITransaction,
-  ): Promise<number[]> {
+  async add({ sopId, texts, agentActionId }: ISopSteps, transaction: ITransaction): Promise<number[]> {
     const rows = await this.select(
       `INSERT INTO shipping.sop_checklist_item (sop_id, text, agent_action_id, created_at, updated_at)
        SELECT :sopId, step.text, :agentActionId, now(), now()

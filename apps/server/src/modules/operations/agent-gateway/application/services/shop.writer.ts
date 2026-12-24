@@ -12,7 +12,7 @@ import {
   type IAgentSettingsRepository,
 } from '../ports/agent-settings.repository.interface.js';
 import { AGENT_TASK_REPOSITORY, type IAgentTaskRepository } from '../ports/agent-task.repository.interface.js';
-import { type ISopChecklist, SOP_CHECKLIST } from '../ports/sop-checklist.interface.js';
+import { ShippingFacade } from '../../../../sales/shipping/index.js';
 
 type Applied = Pick<IAgentOutcome, 'detail' | 'undo'>;
 type WriteOf<TKind extends ShopWrite['kind']> = Extract<ShopWrite, { readonly kind: TKind }>;
@@ -23,7 +23,7 @@ export class ShopWriter {
   constructor(
     @Inject(AGENT_SETTINGS_REPOSITORY) private readonly settings: IAgentSettingsRepository,
     @Inject(AGENT_TASK_REPOSITORY) private readonly tasks: IAgentTaskRepository,
-    @Inject(SOP_CHECKLIST) private readonly checklist: ISopChecklist,
+    private readonly shipping: ShippingFacade,
     private readonly products: ProductsFacade,
   ) {}
 
@@ -107,7 +107,7 @@ export class ShopWriter {
     agentActionId: number,
     transaction: ITransaction,
   ): Promise<Applied> {
-    const itemIds = await this.checklist.add({ sopId, texts: items, agentActionId }, transaction);
+    const itemIds = await this.shipping.addSopSteps({ sopId, texts: items, agentActionId }, transaction);
     return { detail: `${itemIds.length} item(s) added to ${sopId}`, undo: { module: 'checklists', itemIds } };
   }
 

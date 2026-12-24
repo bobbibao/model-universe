@@ -6,11 +6,11 @@ import { LoyaltyFacade } from '../../../../../customers/loyalty/index.js';
 import type { Hold } from '../../../domain/hold.entity.js';
 import { HOLD_RULE_VERSION, HOLD_TERMS } from '../../../domain/hold-terms.js';
 import { HOLD_REPOSITORY, type IHoldRepository } from '../../ports/hold.repository.interface.js';
-import { HOLD_POLICY_READER, type IHoldPolicyReader } from '../../ports/hold-policy.reader.interface.js';
 import { HoldChanger } from '../../services/hold.changer.js';
 import { HoldOffers, type IHoldOffer } from '../../services/hold.offers.js';
 import type { IHoldRequest } from './create-hold.command.js';
 import { CreateHoldCommand } from './create-hold.command.js';
+import { PoliciesFacade } from '../../../../../operations/policies/index.js';
 
 interface IAcceptedOffer {
   readonly customerUserId: number;
@@ -31,7 +31,7 @@ export class CreateHoldHandler implements ICommandHandler<CreateHoldCommand> {
   constructor(
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
     @Inject(HOLD_REPOSITORY) private readonly holds: IHoldRepository,
-    @Inject(HOLD_POLICY_READER) private readonly policies: IHoldPolicyReader,
+    private readonly policies: PoliciesFacade,
     private readonly offers: HoldOffers,
     private readonly loyalty: LoyaltyFacade,
     private readonly changer: HoldChanger,
@@ -43,8 +43,8 @@ export class CreateHoldHandler implements ICommandHandler<CreateHoldCommand> {
       const known = await this.holds.findByRequestKey(customerUserId, requestKey, transaction);
       if (known) return assertSameRequest(known, request);
 
-      const policy = await this.policies.findLatest(transaction);
-      if (policy?.ruleVersion !== HOLD_RULE_VERSION)
+      const policy = await this.policies.findLatest('reservation', transaction);
+      if (policy?.settings.ruleVersion !== HOLD_RULE_VERSION)
         throw new ConflictError('The shop has to approve the policy for holds first.', {
           reason: 'POLICY_APPROVAL_REQUIRED',
         });

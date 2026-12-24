@@ -12,18 +12,18 @@ import {
 } from '#events/trade-in.events.js';
 import type { Buyback } from '../../../domain/buyback.entity.js';
 import { EVIDENCE_STORE, type IEvidenceStore } from '../../ports/evidence.store.interface.js';
-import { type IShopRecords, SHOP_RECORDS } from '../../ports/shop-records.interface.js';
 import { BuybackChanger } from '../../services/buyback.changer.js';
 import type { IStepNote } from '../../services/request-change.interface.js';
 import { type BuybackStep, TakeBuybackStepCommand } from './take-buyback-step.command.js';
+import { PoliciesFacade } from '../../../../../operations/policies/index.js';
 
 @CommandHandler(TakeBuybackStepCommand)
 export class TakeBuybackStepHandler implements ICommandHandler<TakeBuybackStepCommand> {
   constructor(
     @Inject(EVIDENCE_STORE) private readonly evidence: IEvidenceStore,
-    @Inject(SHOP_RECORDS) private readonly records: IShopRecords,
     @Inject(EVENT_PUBLISHER) private readonly events: IEventPublisher,
     private readonly changer: BuybackChanger,
+    private readonly policies: PoliciesFacade,
   ) {}
 
   execute({ change, step }: TakeBuybackStepCommand): Promise<void> {
@@ -74,7 +74,7 @@ export class TakeBuybackStepHandler implements ICommandHandler<TakeBuybackStepCo
   }
 
   private async approvedPolicyVersion(transaction: ITransaction): Promise<number> {
-    const policy = await this.records.findPolicy('buyback', transaction);
+    const policy = await this.policies.findLatest('buyback', transaction);
     if (!policy)
       throw new ConflictError('The owner must approve the buyback policy first.', {
         reason: 'POLICY_APPROVAL_REQUIRED',
