@@ -20,13 +20,3 @@ export const recommendationSettingsSchema = z.object({
   enableFreeshipGapAddons: z.boolean(),
 });
 export type RecommendationSettings = z.output<typeof recommendationSettingsSchema>;
-
-export const DEFAULT_RECOMMENDATION_SETTINGS: RecommendationSettings = {
-  isEnabled: true,
-  weights: { relevance: 35, preference: 25, cooccurrence: 20, popularity: 10, business: 10 },
-  maxPerBrandScale: 2,
-  preferInStockPreowned: true,
-  budgetRatio: 0.85,
-  defaultLimit: 10,
-  enableFreeshipGapAddons: true,
-};
