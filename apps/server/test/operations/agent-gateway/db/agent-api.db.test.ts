@@ -97,7 +97,7 @@ describe('a revert', () => {
   it('happens once, for every key, and never of a revert', async () => {
     await bed.approved('tasks', TASK, 'a');
     const answers = await Promise.all(Array.from({ length: 10 }, () => bed.call('actions/a/revert')));
-    const details = answers.map(({ body }) => body.detail as string);
+    const details = answers.map(({ body }) => body.detail);
     expect(details.filter((detail) => detail.startsWith('reverted tasks: '))).toHaveLength(1);
     expect(details.filter((detail) => detail.startsWith('already reverted (by '))).toHaveLength(9);
     expect(await bed.action('a')).toMatchObject({ status: 'reverted' });
@@ -212,8 +212,7 @@ describe('data of the agent', () => {
 
   it('a notice is kept once a day, and 20 of them', async () => {
     const send = async (key: string) =>
-      (await bed.call('notifications/admins', { body: { subject: 'S', message: 'M', dedupe_key: key } })).body
-        .detail as string;
+      (await bed.call('notifications/admins', { body: { subject: 'S', message: 'M', dedupe_key: key } })).body.detail;
     expect(await send('n0')).toBe('kept for the admins: S');
     expect(await send('n0')).toBe('already sent today');
     for (let index = 1; index < 20; index += 1) await send(`n${index}`);
@@ -226,18 +225,21 @@ describe('the list for the admins', () => {
   it('shows what the agent did, the latest first, and only to an admin', async () => {
     await bed.approved('tasks', TASK, 'one');
     await bed.call('actions/one/revert', { key: 'two' });
-    const get = (query: string) => bed.http().get(`/api/v1/admin/agent/actions${query}`).set(bed.admin);
+    const get = async (query: string) => {
+      const response = await bed.http().get(`/api/v1/admin/agent/actions${query}`).set(bed.admin);
+      return response.body as { readonly total: number; readonly items: object[] };
+    };
     const all = await get('');
-    expect(all.body).toMatchObject({
+    expect(all).toMatchObject({
       total: 2,
       items: [
         { idempotencyKey: 'two', writeClass: 'protective' },
         { idempotencyKey: 'one', status: 'reverted', revertedByKey: 'two' },
       ],
     });
-    expect(all.body.items[0]).not.toHaveProperty('requestHash');
-    expect((await get('?writeClass=shop_change')).body.total).toBe(1);
-    expect((await get('?text=T1')).body.items).toMatchObject([{ idempotencyKey: 'one' }]);
+    expect(all.items[0]).not.toHaveProperty('requestHash');
+    expect((await get('?writeClass=shop_change')).total).toBe(1);
+    expect((await get('?text=T1')).items).toMatchObject([{ idempotencyKey: 'one' }]);
     const staff = signedInAs({ userId: 3, role: 'STAFF' });
     expect((await bed.http().get('/api/v1/admin/agent/actions').set(staff)).status).toBe(403);
   });

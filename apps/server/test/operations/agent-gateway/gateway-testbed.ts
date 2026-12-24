@@ -4,7 +4,7 @@ import request from 'supertest';
 import { requestHash } from '#modules/operations/agent-gateway/domain/request-hash.js';
 import { startMarketing } from '#test/growth/marketing/marketing-testbed.js';
 
-export const TOKEN = 'the token of the agent in this test';
+const TOKEN = 'the token of the agent in this test';
 const APPROVAL_SECRET = 'the approval secret of this test, long enough';
 export const APPROVER_ID = 9;
 
@@ -12,6 +12,18 @@ interface ICall {
   readonly body?: object;
   readonly key?: string;
   readonly headers?: Readonly<Record<string, string>>;
+}
+
+/** An answer or an error of the Agent API. */
+interface IReply {
+  readonly status: number;
+  readonly body: {
+    readonly ref: string;
+    readonly detail: string;
+    readonly code?: string;
+    readonly reason?: string;
+    readonly details?: readonly string[];
+  };
 }
 
 /** The api with the Agent API on, and accounts of marketing that only remember what they were asked. */
@@ -22,11 +34,13 @@ export const startGateway = async () => {
   const server = bed.app.getHttpServer();
 
   /** As the agent, without an approval. */
-  const call = (path: string, { body = {}, key = randomUUID(), headers = {} }: ICall = {}) =>
-    request(server)
+  const call = async (path: string, { body = {}, key = randomUUID(), headers = {} }: ICall = {}): Promise<IReply> => {
+    const response = await request(server)
       .post(`/api/agent/v1/${path}`)
       .set({ Authorization: `Bearer ${TOKEN}`, 'Idempotency-Key': key, ...headers })
       .send(body);
+    return { status: response.status, body: response.body as IReply['body'] };
+  };
 
   /** With the approval of an admin for exactly this request. */
   const approved = async (path: string, body: object, key: string = randomUUID()) => {
