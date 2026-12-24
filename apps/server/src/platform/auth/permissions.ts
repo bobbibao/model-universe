@@ -41,6 +41,7 @@ type AdminPermission =
   | 'market:manage'
   | 'marketing:manage'
   | 'marketplace:manage'
+  | 'notifications:manage'
   | 'orders:cancel'
   | 'payments:record'
   | 'policies:manage'

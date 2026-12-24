@@ -1398,6 +1398,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/notifications/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What staff have to look at, the latest first, and whether its messages went out */
+        get: operations["AdminNotificationsController_listAlerts_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/notifications/alerts/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** New alerts about orders since the one the page showed last */
+        get: operations["AdminNotificationsController_listLiveAlerts_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/notifications/alerts/{alertId}/resolution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Somebody took care of the alert */
+        put: operations["AdminNotificationsController_resolve_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/notifications/deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Emails and Telegram messages, for example those that failed */
+        get: operations["AdminNotificationsController_listDeliveries_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/notifications/deliveries/{deliveryId}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Send a message again that did not go out */
+        put: operations["AdminNotificationsController_retry_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/notifications/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the agent and the ads did, also when nobody got a message about it */
+        get: operations["AdminNotificationsController_listNotices_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/notifications/orders/{orderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What staff and the customer heard about an order */
+        get: operations["AdminNotificationsController_listOfOrder_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/orders": {
         parameters: {
             query?: never;
@@ -3903,6 +4022,40 @@ export interface paths {
         /** The conditions of a model with an approved price, for buyback and pawn */
         get: operations["ProductController_listCombinations_v1"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the shop told this customer, the latest first */
+        get: operations["NoticesController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/{noticeId}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** The customer read it */
+        put: operations["NoticesController_markRead_v1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -11776,6 +11929,385 @@ export interface operations {
                         revenueVnd: number;
                         spendVnd: number;
                         targetVnd: number | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminNotificationsController_listAlerts_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                status?: "open" | "resolved";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            content: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            deliveries: {
+                                attemptCount: number;
+                                /** @enum {string} */
+                                channel: "email" | "telegram";
+                                id: number;
+                                lastError: string | null;
+                                /** Format: date-time */
+                                sentAt: string | null;
+                                /** @enum {string} */
+                                status: "pending" | "sending" | "sent" | "failed" | "skipped" | "cancelled";
+                            }[];
+                            id: number;
+                            kind: string;
+                            orderId: number | null;
+                            resolvedByUserId: number | null;
+                            /** @enum {string} */
+                            status: "open" | "resolved";
+                            title: string;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminNotificationsController_listLiveAlerts_v1: {
+        parameters: {
+            query?: {
+                after?: "0" | number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        alerts: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            kind: string;
+                            orderId: number | null;
+                            summary: string;
+                            title: string;
+                        }[];
+                        latestId: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminNotificationsController_resolve_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alertId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        content: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        deliveries: {
+                            attemptCount: number;
+                            /** @enum {string} */
+                            channel: "email" | "telegram";
+                            id: number;
+                            lastError: string | null;
+                            /** Format: date-time */
+                            sentAt: string | null;
+                            /** @enum {string} */
+                            status: "pending" | "sending" | "sent" | "failed" | "skipped" | "cancelled";
+                        }[];
+                        id: number;
+                        kind: string;
+                        orderId: number | null;
+                        resolvedByUserId: number | null;
+                        /** @enum {string} */
+                        status: "open" | "resolved";
+                        title: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminNotificationsController_listDeliveries_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                status?: "pending" | "sending" | "sent" | "failed" | "skipped" | "cancelled";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            attemptCount: number;
+                            /** @enum {string} */
+                            channel: "email" | "telegram";
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            lastError: string | null;
+                            recipient: string;
+                            /** Format: date-time */
+                            sentAt: string | null;
+                            /** @enum {string} */
+                            status: "pending" | "sending" | "sent" | "failed" | "skipped" | "cancelled";
+                            subject: string;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminNotificationsController_retry_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deliveryId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        attemptCount: number;
+                        /** @enum {string} */
+                        channel: "email" | "telegram";
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        lastError: string | null;
+                        recipient: string;
+                        /** Format: date-time */
+                        sentAt: string | null;
+                        /** @enum {string} */
+                        status: "pending" | "sending" | "sent" | "failed" | "skipped" | "cancelled";
+                        subject: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminNotificationsController_listNotices_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            deliveries: {
+                                attemptCount: number;
+                                /** @enum {string} */
+                                channel: "email" | "telegram";
+                                id: number;
+                                lastError: string | null;
+                                /** Format: date-time */
+                                sentAt: string | null;
+                                /** @enum {string} */
+                                status: "pending" | "sending" | "sent" | "failed" | "skipped" | "cancelled";
+                            }[];
+                            id: number;
+                            message: string;
+                            /** @enum {string} */
+                            severity: "info" | "warning" | "critical";
+                            subject: string;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminNotificationsController_listOfOrder_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        alerts: {
+                            content: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            deliveries: {
+                                attemptCount: number;
+                                /** @enum {string} */
+                                channel: "email" | "telegram";
+                                id: number;
+                                lastError: string | null;
+                                /** Format: date-time */
+                                sentAt: string | null;
+                                /** @enum {string} */
+                                status: "pending" | "sending" | "sent" | "failed" | "skipped" | "cancelled";
+                            }[];
+                            id: number;
+                            kind: string;
+                            orderId: number | null;
+                            resolvedByUserId: number | null;
+                            /** @enum {string} */
+                            status: "open" | "resolved";
+                            title: string;
+                        }[];
+                        customerNotices: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            deliveries: {
+                                attemptCount: number;
+                                /** @enum {string} */
+                                channel: "email" | "telegram";
+                                id: number;
+                                lastError: string | null;
+                                /** Format: date-time */
+                                sentAt: string | null;
+                                /** @enum {string} */
+                                status: "pending" | "sending" | "sent" | "failed" | "skipped" | "cancelled";
+                            }[];
+                            details: {
+                                [key: string]: unknown;
+                            };
+                            entityId: number;
+                            id: number;
+                            kind: string;
+                            /** Format: date-time */
+                            readAt: string | null;
+                        }[];
                     };
                 };
             };
@@ -24006,6 +24538,94 @@ export interface operations {
                         productId: number;
                         sellingPriceVnd: number;
                     }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    NoticesController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            details: {
+                                [key: string]: unknown;
+                            };
+                            entityId: number;
+                            id: number;
+                            kind: string;
+                            /** Format: date-time */
+                            readAt: string | null;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    NoticesController_markRead_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                noticeId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        createdAt: string;
+                        details: {
+                            [key: string]: unknown;
+                        };
+                        entityId: number;
+                        id: number;
+                        kind: string;
+                        /** Format: date-time */
+                        readAt: string | null;
+                    };
                 };
             };
             /** @description Any error. */

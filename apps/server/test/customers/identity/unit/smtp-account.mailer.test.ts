@@ -1,18 +1,22 @@
 import { ConfigService } from '@nestjs/config';
 import { expect, it } from 'vitest';
 import { SmtpAccountMailer } from '#modules/customers/identity/infrastructure/smtp/smtp-account.mailer.js';
-import { renderEmail } from '#modules/customers/identity/infrastructure/smtp/email-layout.js';
+import { renderEmail } from '#platform/mail/email-layout.js';
+import { SmtpMailer } from '#platform/mail/smtp.mailer.js';
 import type { Env } from '#platform/config/env.schema.js';
 
+const mailerWith = (env: Partial<Env>) => {
+  const config = new ConfigService<Env, true>({ SHOP_PUBLIC_URL: 'https://shop.example', ...env });
+  return new SmtpAccountMailer(new SmtpMailer(config), config);
+};
+
 it('says that email is not configured instead of losing the message silently', async () => {
-  const mailer = new SmtpAccountMailer(new ConfigService<Env, true>({ SHOP_PUBLIC_URL: 'https://shop.example' }));
+  const mailer = mailerWith({});
   await expect(mailer.sendSignUpCode('khach@example.com', '123456', 10)).rejects.toThrow('not configured');
 });
 
 it('names no recipient when the mail server cannot be reached', async () => {
-  const mailer = new SmtpAccountMailer(
-    new ConfigService<Env, true>({ SHOP_PUBLIC_URL: 'https://shop.example', SMTP_HOST: '127.0.0.1', SMTP_PORT: 1 }),
-  );
+  const mailer = mailerWith({ SMTP_HOST: '127.0.0.1', SMTP_PORT: 1 });
   await expect(mailer.sendPasswordResetLink('khach@example.com', 'token', 15, 'vi')).rejects.toThrow(
     /^The mail server did not take the message \(E\w+\)\.$/,
   );

@@ -8,9 +8,9 @@ import { ProductsModule } from '../../catalog/products/index.js';
 import { LoyaltyModule } from '../../customers/loyalty/index.js';
 import { MarketModule } from '../../growth/market/index.js';
 import { MarketingModule } from '../../growth/marketing/index.js';
+import { NotificationsModule } from '../notifications/index.js';
 import { ApplyAgentRequestHandler } from './application/commands/apply-agent-request/apply-agent-request.handler.js';
 import { RevertAgentActionHandler } from './application/commands/revert-agent-action/revert-agent-action.handler.js';
-import { ADMIN_NOTICES } from './application/ports/admin-notices.interface.js';
 import { AGENT_ACTION_REPOSITORY } from './application/ports/agent-action.repository.interface.js';
 import { AGENT_SETTINGS_REPOSITORY } from './application/ports/agent-settings.repository.interface.js';
 import { AGENT_TASK_REPOSITORY } from './application/ports/agent-task.repository.interface.js';
@@ -27,7 +27,6 @@ import { ShopWriter } from './application/services/shop.writer.js';
 import { JoseGrantVerifier } from './infrastructure/jose-grant.verifier.js';
 import { AgentActionModel } from './infrastructure/persistence/agent-action.model.js';
 import { AgentTaskModel } from './infrastructure/persistence/agent-task.model.js';
-import { SequelizeAdminNotices } from './infrastructure/persistence/sequelize-admin.notices.js';
 import { SequelizeAgentActionRepository } from './infrastructure/persistence/sequelize-agent-action.repository.js';
 import { SequelizeAgentSettingsRepository } from './infrastructure/persistence/sequelize-agent-settings.repository.js';
 import { SequelizeAgentTaskRepository } from './infrastructure/persistence/sequelize-agent-task.repository.js';
@@ -43,6 +42,7 @@ import { AgentApiController } from './presentation/agent/agent-api.controller.js
     LoyaltyModule,
     MarketModule,
     MarketingModule,
+    NotificationsModule,
     PricingModule,
     ProductsModule,
     SequelizeModule.forFeature([AgentActionModel, AgentTaskModel]),
@@ -55,7 +55,6 @@ import { AgentApiController } from './presentation/agent/agent-api.controller.js
       useFactory: (config: ConfigService<Env, true>) =>
         new JoseGrantVerifier(config.get('AGENT_APPROVAL_SECRET', { infer: true })),
     },
-    { provide: ADMIN_NOTICES, useClass: SequelizeAdminNotices },
     { provide: AGENT_ACTION_REPOSITORY, useClass: SequelizeAgentActionRepository },
     { provide: AGENT_SETTINGS_REPOSITORY, useClass: SequelizeAgentSettingsRepository },
     { provide: AGENT_TASK_REPOSITORY, useClass: SequelizeAgentTaskRepository },
