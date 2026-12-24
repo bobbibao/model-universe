@@ -42,7 +42,7 @@ export class EventsModule {
         { provide: EVENT_PUBLISHER, useClass: OutboxEventPublisher },
         { provide: INBOX, useClass: EventInbox },
       ],
-      exports: [EVENT_PUBLISHER, INBOX],
+      exports: [EVENT_PUBLISHER, INBOX, PostgresOutboxStore],
     };
   }
 }
