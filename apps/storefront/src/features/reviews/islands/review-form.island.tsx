@@ -22,21 +22,31 @@ export interface IReviewedProduct {
   readonly imageUrl: string;
 }
 
+/** What the customer said already. */
+interface IReviewDraft {
+  readonly rating?: number | undefined;
+  readonly title?: string | undefined;
+  readonly content?: string | undefined;
+}
+
+const starsOf = (rating: number | undefined): Stars => STARS.find((stars) => stars === rating) ?? 5;
+
 interface IReviewFormProps {
   readonly product: IReviewedProduct;
+  readonly draft?: IReviewDraft | undefined;
   readonly onPosted: () => void;
 }
 
-const ReviewForm = ({ product, onPosted }: IReviewFormProps) => {
+const ReviewForm = ({ product, draft, onPosted }: IReviewFormProps) => {
   const t = useTranslations('reviews');
   const { notify } = useToast();
   const { locale } = useShopFormat();
   const problemText = useAccountProblem();
   const files = useEvidence('review');
-  const [rating, setRating] = useState<Stars>(5);
+  const [rating, setRating] = useState(() => starsOf(draft?.rating));
   const [tags, setTags] = useState<readonly string[]>([]);
-  const [title, setTitle] = useState('');
-  const [content, setContent] = useState('');
+  const [title, setTitle] = useState(draft?.title ?? '');
+  const [content, setContent] = useState(draft?.content ?? '');
   const [isTitleMissing, setIsTitleMissing] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [problem, setProblem] = useState<string>();
@@ -89,7 +99,7 @@ const ReviewForm = ({ product, onPosted }: IReviewFormProps) => {
             label={t('overall')}
             starLabel={(count) => t('stars', { count })}
             onValueChange={(value) => {
-              setRating(STARS.find((stars) => stars === value) ?? 5);
+              setRating(starsOf(value));
             }}
           />
           <span className="text-sm font-semibold text-ink">{t(`ratings.${rating}`)}</span>
@@ -172,12 +182,13 @@ const ReviewForm = ({ product, onPosted }: IReviewFormProps) => {
 export interface IReviewDialogIslandProps {
   /** The dialog is open as long as there is a product to review. */
   readonly product: IReviewedProduct | undefined;
+  readonly draft?: IReviewDraft | undefined;
   readonly onClose: () => void;
   readonly onPosted: () => void;
 }
 
 /** Stays open when somebody clicks beside it, so that no written word gets lost. */
-export const ReviewDialogIsland = ({ product, onClose, onPosted }: IReviewDialogIslandProps) => {
+export const ReviewDialogIsland = ({ product, draft, onClose, onPosted }: IReviewDialogIslandProps) => {
   const t = useTranslations('reviews');
   return (
     <Modal
@@ -195,6 +206,7 @@ export const ReviewDialogIsland = ({ product, onClose, onPosted }: IReviewDialog
       {product ? (
         <ReviewForm
           product={product}
+          draft={draft}
           onPosted={() => {
             onClose();
             onPosted();

@@ -2,7 +2,7 @@ import { getPublicCategories, isIndexableCategory } from '@/features/catalog/dat
 import { GUIDES } from '@/features/guides/data';
 import { textsFor } from '@/i18n/texts';
 import { CONTACT } from '@/lib/contact';
-import { getSiteUrl } from '@/lib/env';
+import { getStorefrontEnv } from '@/lib/env';
 import {
   BUSINESS,
   shippingOfferText,
@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic';
 
 // /llms.txt: plain summary of the shop for AI assistants and answer engines built from the same schema.org facts.
 export async function GET(): Promise<Response> {
-  const base = getSiteUrl();
+  const { siteUrl: base, hasAssistant } = getStorefrontEnv();
   const tVi = textsFor('vi', 'shopServices');
   const tEn = textsFor('en', 'shopServices');
   const categories = (await getPublicCategories().catch(() => [])).filter(isIndexableCategory);
@@ -42,6 +42,7 @@ export async function GET(): Promise<Response> {
     ...categories.map((category) => `- [${category.name}](${base}/vi/cua-hang/${category.slug})`),
     `- [Dịch vụ và câu hỏi thường gặp](${base}/vi/services)`,
     `- [Ưu đãi](${base}/vi/uu-dai)`,
+    ...(hasAssistant ? [`- [Trợ lý AI tư vấn mô hình](${base}/vi/assistant)`] : []),
     `- [Giới thiệu](${base}/vi/about)`,
     `- [Liên hệ](${base}/vi/contact)`,
     `- [Sitemap](${base}/sitemap.xml)`,

@@ -7,6 +7,7 @@ const DEFAULT_API_URL = 'http://localhost:3000';
 const envSchema = z.object({
   SHOP_PUBLIC_URL: z.string().trim().optional(),
   SHOP_API_URL: z.string().trim().optional(),
+  SHOP_HAS_ASSISTANT: z.stringbool().default(false),
   NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: z.string().trim().optional(),
   NEXT_PUBLIC_BING_SITE_VERIFICATION: z.string().trim().optional(),
 });
@@ -15,6 +16,8 @@ export interface IStorefrontEnv {
   readonly siteUrl: string;
   /** Where this process reaches the API; visitors reach it at `/api` of the site. */
   readonly apiUrl: string;
+  /** Whether the Agent Server answers customers; without it no page leads to the assistant. */
+  readonly hasAssistant: boolean;
   readonly googleSiteVerification: string | undefined;
   readonly bingSiteVerification: string | undefined;
 }
@@ -28,6 +31,7 @@ export const getStorefrontEnv = (source: NodeJS.ProcessEnv = process.env): IStor
   const parsed = envSchema.parse({
     SHOP_PUBLIC_URL: source.SHOP_PUBLIC_URL,
     SHOP_API_URL: source.SHOP_API_URL,
+    SHOP_HAS_ASSISTANT: source.SHOP_HAS_ASSISTANT,
     NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: source.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
     NEXT_PUBLIC_BING_SITE_VERIFICATION: source.NEXT_PUBLIC_BING_SITE_VERIFICATION,
   });
@@ -44,6 +48,7 @@ export const getStorefrontEnv = (source: NodeJS.ProcessEnv = process.env): IStor
   return {
     siteUrl: normalizeUrl(parsed.SHOP_PUBLIC_URL, DEFAULT_SITE_URL),
     apiUrl: normalizeUrl(parsed.SHOP_API_URL, DEFAULT_API_URL),
+    hasAssistant: parsed.SHOP_HAS_ASSISTANT,
     googleSiteVerification: googleVerification,
     bingSiteVerification: bingVerification,
   };

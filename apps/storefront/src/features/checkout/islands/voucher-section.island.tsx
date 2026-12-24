@@ -7,27 +7,14 @@ import { useAccountProblem } from '@/features/account/use-account-problem';
 import type { IBagItem } from '@/features/bag/bag';
 import { Notice } from '@/features/session/components/notice';
 import { useShopFormat } from '@/lib/use-shop-format';
-import { answerOf, visitorApi } from '@/lib/visitor-api';
-import type { VoucherOption } from '../checkout';
 import { ChoiceCards, type IChoice } from '../components/choice-cards';
 import { SectionCard } from '../components/section-card';
 import type { IChosenCodes, PricedBag } from '../use-priced-bag';
+import { CODE_PARAMS, useVoucherCheck } from '../use-voucher-check';
 
 const CODE_MAX = 64;
 const NO_CODE = '-';
 const KINDS = ['discount', 'freeship'] as const;
-const CHOICE_OF = { discount: 'coupon', freeship: 'freeship' } as const;
-
-/** Why a code does not fit this bag, in the words of the page. */
-const useWhyNot = (): ((option: VoucherOption) => string | null) => {
-  const t = useTranslations('checkout');
-  const { money } = useShopFormat();
-  return ({ refusal, missingVnd }) => {
-    if (refusal === null) return null;
-    if (missingVnd > 0) return t('voucherMissing', { amount: money(missingVnd) });
-    return t(t.has(`voucherRefusals.${refusal}`) ? `voucherRefusals.${refusal}` : 'voucherRefusals.other');
-  };
-};
 
 export interface IVoucherSectionIslandProps {
   readonly items: readonly IBagItem[];
@@ -42,7 +29,7 @@ export const VoucherSectionIsland = ({ items, bag, codes, onChange, hasShippingF
   const t = useTranslations('checkout');
   const { money, date } = useShopFormat();
   const problemText = useAccountProblem();
-  const whyNot = useWhyNot();
+  const { whyNot, check } = useVoucherCheck();
   const [isOpen, setIsOpen] = useState(false);
   const [typed, setTyped] = useState('');
   const [isChecking, setIsChecking] = useState(false);
@@ -73,22 +60,18 @@ export const VoucherSectionIsland = ({ items, bag, codes, onChange, hasShippingF
 
   const applyTyped = async (event: SyntheticEvent): Promise<void> => {
     event.preventDefault();
-    const code = typed.trim().toUpperCase();
-    if (code === '') return;
+    if (typed.trim() === '') return;
     setIsChecking(true);
     setProblem(undefined);
     try {
-      const body = { items: [...items], codes: [code], shippingFeeVnd };
-      const answer = await answerOf(visitorApi().POST('/api/v1/vouchers/evaluate', { body }));
-      const option = answer.options.find((candidate) => candidate.code.toUpperCase() === code);
-      const reason = option ? whyNot(option) : t('voucherRefusals.COUPON_NOT_FOUND');
-      if (!option || reason !== null) {
-        setProblem(reason ?? undefined);
+      const { option, refusal } = await check(typed, items, shippingFeeVnd);
+      if (!option) {
+        setProblem(refusal);
         return;
       }
       onChange({
         ...codes,
-        [CHOICE_OF[option.benefitType]]: option.code,
+        [CODE_PARAMS[option.benefitType]]: option.code,
         typed: [...new Set([...codes.typed, option.code])],
       });
       setTyped('');
@@ -189,7 +172,7 @@ export const VoucherSectionIsland = ({ items, bag, codes, onChange, hasShippingF
               choices={choicesOf(kind)}
               value={chosen[kind] ?? NO_CODE}
               onChange={(code) => {
-                onChange({ ...codes, [CHOICE_OF[kind]]: code === NO_CODE ? null : code });
+                onChange({ ...codes, [CODE_PARAMS[kind]]: code === NO_CODE ? null : code });
               }}
             />
           ))}

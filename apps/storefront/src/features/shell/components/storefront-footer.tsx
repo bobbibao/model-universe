@@ -11,6 +11,7 @@ import { getTranslations } from 'next-intl/server';
 import { type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { CONTACT } from '@/lib/contact';
+import { getStorefrontEnv } from '@/lib/env';
 import { BackToTopIsland } from '../islands/back-to-top.island';
 import { BrandWordmark } from './brand-wordmark';
 
@@ -52,6 +53,9 @@ export const StorefrontFooter = async ({ locale }: IStorefrontFooterProps) => {
       key: 'support',
       title: tContact('footerSupport'),
       links: [
+        ...(getStorefrontEnv().hasAssistant
+          ? [{ key: 'assistant', label: tNav('assistant'), href: '/assistant' }]
+          : []),
         { key: 'reserve', label: tNav('holds'), href: '/services/reserve' },
         { key: 'contact', label: tNav('contact'), href: '/contact' },
         { key: 'about', label: tNav('about'), href: '/about' },

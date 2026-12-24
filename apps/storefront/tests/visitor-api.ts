@@ -22,7 +22,13 @@ interface ICall {
   readonly body: unknown;
 }
 
-type Answer = Readonly<{ status?: number; body?: unknown; headers?: Record<string, string> }>;
+type Answer = Readonly<{
+  status?: number;
+  body?: unknown;
+  /** Sent as it comes, instead of `body`. */
+  stream?: ReadableStream<Uint8Array>;
+  headers?: Record<string, string>;
+}>;
 
 export const refusal = (status: number, reason: string, headers: Record<string, string> = {}): Answer => ({
   status,
@@ -45,7 +51,8 @@ export const fakeVisitorApi = (answers: Readonly<Record<string, Answer | ((body:
     calls.push({ route, body });
     const answer = answers[route];
     if (!answer) throw new Error(`The test has no answer for ${route}.`);
-    const { status = 200, body: json, headers } = typeof answer === 'function' ? answer(body) : answer;
+    const { status = 200, body: json, stream, headers } = typeof answer === 'function' ? answer(body) : answer;
+    if (stream) return new Response(stream, { status, headers: { 'Content-Type': 'application/x-ndjson' } });
     return new Response(json === undefined ? null : JSON.stringify(json), {
       status: json === undefined && status === 200 ? 204 : status,
       headers: { 'Content-Type': 'application/json', ...headers },

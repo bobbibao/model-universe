@@ -23,7 +23,18 @@ import {
   type IReportRecords,
   REPORT_RECORDS,
 } from './report-records.interface.js';
+import { CustomerStatisticsReport } from './customer-statistics.report.js';
+import { PlacedOrdersReport } from './placed-orders.report.js';
+import { ProductStatisticsReport } from './product-statistics.report.js';
 import { type IBusinessReport, ReportsService } from './reports.service.js';
+import {
+  type CustomerStatisticsDto,
+  customerStatisticsResponseSchema,
+  type PlacedOrdersDto,
+  placedOrdersResponseSchema,
+  type ProductStatisticsDto,
+  productStatisticsResponseSchema,
+} from './statistics.dto.js';
 
 @ApiTags('reports')
 @RequirePermission('reports:read')
@@ -32,6 +43,9 @@ export class AdminReportsController {
   constructor(
     private readonly reports: ReportsService,
     @Inject(REPORT_RECORDS) private readonly records: IReportRecords,
+    private readonly orders: PlacedOrdersReport,
+    private readonly products: ProductStatisticsReport,
+    private readonly customers: CustomerStatisticsReport,
   ) {}
 
   @Get('business')
@@ -69,5 +83,30 @@ export class AdminReportsController {
   @ApiOkResponse({ standardSchema: distributionsResponseSchema })
   distributions(): Promise<IDistributions> {
     return this.records.readDistributions();
+  }
+
+  @Get('placed-orders')
+  @ApiOperation({ summary: 'Visits, orders placed, discounts and handling of a period, beside the one before' })
+  @ApiOkResponse({ standardSchema: placedOrdersResponseSchema })
+  placedOrders(@Query({ schema: businessReportQuerySchema }) period: BusinessReportQueryDto): Promise<PlacedOrdersDto> {
+    return this.orders.of(periodOf(period));
+  }
+
+  @Get('products')
+  @ApiOperation({ summary: 'What sells, what is only looked at, and what lies on the shelf' })
+  @ApiOkResponse({ standardSchema: productStatisticsResponseSchema })
+  productStatistics(
+    @Query({ schema: businessReportQuerySchema }) period: BusinessReportQueryDto,
+  ): Promise<ProductStatisticsDto> {
+    return this.products.of(periodOf(period));
+  }
+
+  @Get('customers')
+  @ApiOperation({ summary: 'Every customer with a segment, the cohorts, and checkouts nobody paid' })
+  @ApiOkResponse({ standardSchema: customerStatisticsResponseSchema })
+  customerStatistics(
+    @Query({ schema: businessReportQuerySchema }) period: BusinessReportQueryDto,
+  ): Promise<CustomerStatisticsDto> {
+    return this.customers.of(periodOf(period));
   }
 }

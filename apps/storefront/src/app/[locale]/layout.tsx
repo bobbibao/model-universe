@@ -4,6 +4,7 @@ import { Be_Vietnam_Pro } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
+import { AssistantProvider } from '@/features/assistant/islands/assistant-provider.island';
 import { SavedProductsProvider } from '@/features/saved/islands/saved-products.island';
 import { SessionProvider } from '@/features/session/islands/session-provider.island';
 import { StorefrontShell } from '@/features/shell/components/storefront-shell';
@@ -52,7 +53,9 @@ export default async function LocaleRootLayout({
           <ToastProvider>
             <SessionProvider>
               <SavedProductsProvider>
-                <StorefrontShell locale={locale}>{children}</StorefrontShell>
+                <AssistantProvider>
+                  <StorefrontShell locale={locale}>{children}</StorefrontShell>
+                </AssistantProvider>
               </SavedProductsProvider>
             </SessionProvider>
           </ToastProvider>

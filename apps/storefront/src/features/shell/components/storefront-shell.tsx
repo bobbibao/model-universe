@@ -1,9 +1,11 @@
 import { AnnouncementTicker, Icon, StoreLayout } from '@mu/ui';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
+import { AssistantLauncherIsland } from '@/features/assistant/islands/assistant-launcher.island';
 import { type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { textsFor } from '@/i18n/texts';
+import { getStorefrontEnv } from '@/lib/env';
 import { getAnnouncementItems, MOBILE_QUICK_NAV_ITEMS } from '../data';
 import { StorefrontHeaderIsland } from '../islands/storefront-header.island';
 import { StorefrontFooter } from './storefront-footer';
@@ -20,6 +22,7 @@ export const StorefrontShell = async ({ locale, children }: IStorefrontShellProp
   ]);
 
   const t = textsFor(locale, 'shell');
+  const tAssistant = textsFor(locale, 'assistant');
   const tickerItems = getAnnouncementItems(locale);
 
   const mobileLabels = {
@@ -57,6 +60,11 @@ export const StorefrontShell = async ({ locale, children }: IStorefrontShellProp
         />
       }
       footer={<StorefrontFooter locale={locale} />}
+      floatingSlot={
+        getStorefrontEnv().hasAssistant ? (
+          <AssistantLauncherIsland locale={locale} label={tAssistant('launcher')} openLabel={tAssistant('open')} />
+        ) : null
+      }
       mobileNav={
         <nav aria-label={tNav('quickNav')} className="grid grid-cols-5 px-2 py-1.5">
           {MOBILE_QUICK_NAV_ITEMS.map((item) => (
