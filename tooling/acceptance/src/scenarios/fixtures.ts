@@ -61,23 +61,32 @@ interface IPurchase {
   readonly key: string;
   readonly plan: 'deposit' | 'full';
   readonly quantity?: number;
+  /** Who buys; the customer unless told otherwise. */
+  readonly as?: Visitor;
   readonly extra?: Readonly<Record<string, unknown>>;
 }
 
-export const checkoutBody = async (shop: ShopUnderTest, { sku, key, plan, quantity = 1, extra }: IPurchase) => ({
-  items: [{ productId: await shop.productId(sku), quantity }],
-  shipping: RECIPIENT,
-  fulfillmentMethod: 'COURIER_COD',
-  deliveryAddress: ADDRESS,
-  paymentPlan: plan,
-  requestKey: key,
-  locale: 'vi',
-  ...extra,
-});
+export const checkoutBody = async (
+  shop: ShopUnderTest,
+  { sku, key, plan, quantity = 1, as = 'customer', extra }: IPurchase,
+) => {
+  const items = [{ productId: await shop.productId(sku), quantity }];
+  return {
+    items,
+    shipping: RECIPIENT,
+    fulfillmentMethod: 'COURIER_COD',
+    deliveryAddress: ADDRESS,
+    paymentPlan: plan,
+    requestKey: key,
+    locale: 'vi',
+    ...(await shop.shownPrice(as, { items, address: ADDRESS, couponCode: extra?.couponCode })),
+    ...extra,
+  };
+};
 
 /** Checks out, pays the QR and gives the id of the order that the payment creates. */
 export const buy = async (shop: ShopUnderTest, as: Visitor, purchase: IPurchase): Promise<number> => {
-  const session = await shop.post(as, '/api/checkout/sessions', await checkoutBody(shop, purchase));
+  const session = await shop.post(as, '/api/checkout/sessions', await checkoutBody(shop, { ...purchase, as }));
   await shop.payQr(session.text('payment.description'));
   return (await shop.get(as, `/api/checkout/sessions/${session.number('id')}`)).number('orderId');
 };
@@ -85,14 +94,9 @@ export const buy = async (shop: ShopUnderTest, as: Visitor, purchase: IPurchase)
 /** Confirms a paid order, waits for its waybill and lets the carrier deliver it. */
 export const deliver = async (shop: ShopUnderTest, orderId: number): Promise<void> => {
   await shop.post('staff', '/api/admin/orders/confirm', { orderIds: [orderId] });
-  const booked = await shop.until(
-    'admin',
-    `/api/admin/orders/${orderId}`,
-    (order) => order.at('shipments.0.id') !== undefined,
-  );
-  const shipment = booked.number('shipments.0.id');
+  const shipment = await shop.shipmentOf(orderId);
   for (const status of ['PICKED_UP', 'IN_TRANSIT', 'DELIVERED'])
-    await shop.post('admin', `/api/admin/orders/shipments/${shipment}/events`, { status });
+    await shop.post('admin', `/api/admin/orders/shipments/${shipment}/events`, { status }, { orderId });
 };
 
 /** Records the cash the carrier handed over for a delivered order. */
@@ -104,4 +108,6 @@ export const collect = async (shop: ShopUnderTest, orderId: number, reference: s
     moneyVerified: true,
     reason: 'Đối soát COD với đơn vị vận chuyển',
   });
+  // A return opened right away would hold back the points of the order.
+  await shop.eventsHandled();
 };

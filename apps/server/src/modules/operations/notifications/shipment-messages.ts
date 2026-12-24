@@ -23,8 +23,8 @@ interface IMove {
 }
 
 const carrierOf = ({ carrierName }: IParcelInfo) => carrierName ?? 'Đơn vị vận chuyển';
-const trackingOf = ({ trackingUrl }: IParcelInfo, shopUrl: string) =>
-  trackingUrl ?? `${shopUrl}/vi/user-profile?section=orders`;
+const trackingOf = ({ trackingUrl }: IParcelInfo, orderId: number, shopUrl: string) =>
+  trackingUrl ?? `${shopUrl}/vi/order-history?order=${orderId}`;
 
 export const waybillAlert = (order: IOrder, parcel: IParcelInfo, shipmentId: number): IAlert => ({
   kind: 'shipment_created',
@@ -71,7 +71,7 @@ export const waybillNotice = (
           isHighlighted: true,
         },
       ],
-      action: { text: 'Tra cứu hành trình vận đơn', url: trackingOf(parcel, shopUrl) },
+      action: { text: 'Tra cứu hành trình vận đơn', url: trackingOf(parcel, order.id, shopUrl) },
       note: `Cần hỗ trợ? Hãy phản hồi email này hoặc liên hệ hotline Model Universe ${HOTLINE}.`,
     },
     shopUrl,
@@ -88,7 +88,7 @@ export const waybillNotice = (
       codAmountVnd,
       shippingFeeVnd: parcel.shippingFeeVnd,
       status: `Chờ ${carrierName} lấy hàng`,
-      trackingUrl: trackingOf(parcel, shopUrl),
+      trackingUrl: trackingOf(parcel, order.id, shopUrl),
     },
     email: { subject: `Đơn ${code} đã có mã vận đơn ${carrierName} ${trackingNumber}`, html, mailbox: 'orders' },
   };
@@ -124,7 +124,7 @@ export const parcelMovedNotice = (
   const carrierName = carrierOf(parcel);
   const trackingNumber = parcel.trackingCode ?? '';
   const title = `Đơn hàng ${code}: ${text}`;
-  const trackingUrl = trackingOf(parcel, shopUrl);
+  const trackingUrl = trackingOf(parcel, order.id, shopUrl);
   const html = renderNotice(
     {
       badge: 'Cập nhật vận chuyển',

@@ -1,4 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
+import {
+  type IListing,
+  type IListingRating,
+  type IListingRepository,
+  LISTING_REPOSITORY,
+} from './application/ports/listing.repository.interface.js';
 import { QueryBus } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, InvalidRequestError, NotFoundError } from '#common/domain/errors.js';
@@ -45,6 +51,7 @@ export class ProductsFacade {
     @Inject(RECEIVABLE_PRODUCT_REPOSITORY) private readonly receivable: IReceivableProductRepository,
     @Inject(PRODUCT_PRICES_REPOSITORY) private readonly prices: IProductPricesRepository,
     @Inject(PRODUCT_PLACEMENT_REPOSITORY) private readonly placements: IProductPlacementRepository,
+    @Inject(LISTING_REPOSITORY) private readonly listings: IListingRepository,
     private readonly salePrices: SalePricesRegistry,
     private readonly queryBus: QueryBus,
   ) {}
@@ -83,6 +90,16 @@ export class ProductsFacade {
     transaction: ITransaction,
   ): Promise<ReadonlyMap<number, ISaleItem>> {
     return byId(await this.items.lock(productIds, transaction));
+  }
+
+  /** What customers review, by the id of any of its products; an unknown id is missing. */
+  findListings(productIds: readonly number[]): Promise<ReadonlyMap<number, IListing>> {
+    return this.listings.findOf(productIds);
+  }
+
+  /** Only for `engagement`: what the reviews of a listing add up to. */
+  saveRating(listingId: number, rating: IListingRating, transaction: ITransaction): Promise<void> {
+    return this.listings.saveRating(listingId, rating, transaction);
   }
 
   /** The product under which these goods are sold now: another one after two entries of the same goods were merged. */

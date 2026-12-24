@@ -3,6 +3,8 @@ type Item = Readonly<Record<string, unknown>>;
 interface IUnsettledList {
   readonly route: string;
   readonly list: string;
+  /** What only the items of this list have, where another list of the answer has the same name. */
+  readonly holds?: string;
   /** What the shop sorts by. The order of items with different values is still compared. */
   readonly sortedBy: readonly string[];
   /** The most items the shop sends; which of the equal items at the end make it into a full list is chance. */
@@ -10,6 +12,9 @@ interface IUnsettledList {
   /** What tells equal items apart in both shops; an id does not. */
   readonly name: (item: Item) => unknown;
 }
+
+/** The new server names the goods in the line itself. */
+const goodsIn = (item: Item): Item => (item.product as Item | undefined) ?? item;
 
 /**
  * Lists that today's shop sorts by one value only. PostgreSQL returns equal rows in any order, so two recordings of the
@@ -31,20 +36,31 @@ const UNSETTLED: readonly IUnsettledList[] = [
     limit: 8,
     name: ({ name }) => name,
   },
+  { route: '/api/admin/dashboard/top-products', list: '', sortedBy: ['quantity'], name: ({ name }) => name },
+  { route: '/api/admin/dashboard/top-products', list: 'data', sortedBy: ['quantity'], name: ({ name }) => name },
   { route: '/api/reviews/pending', list: 'data', sortedBy: ['orderId'], name: ({ productName }) => productName },
+  { route: '/api/reviews/pending', list: '', sortedBy: ['orderId'], name: ({ productName }) => productName },
   {
     route: '/api/admin/stock-imports',
     list: 'items',
+    holds: 'quantity',
     sortedBy: [],
-    name: ({ product }) => (product as Item).sku,
+    name: (item) => goodsIn(item).sku,
   },
   {
     route: '/api/admin/stock-imports',
     list: 'data',
     sortedBy: ['createdAt'],
     limit: 10,
-    name: ({ items }) =>
-      JSON.stringify((items as Item[]).map(({ product, quantity }) => [(product as Item).sku, quantity])),
+    name: ({ items }) => JSON.stringify((items as Item[]).map((item) => [goodsIn(item).sku, item.quantity])),
+  },
+  {
+    route: '/api/admin/stock-imports',
+    list: 'items',
+    holds: 'items',
+    sortedBy: ['createdAt'],
+    limit: 10,
+    name: ({ items }) => JSON.stringify((items as Item[]).map((item) => [goodsIn(item).sku, item.quantity])),
   },
 ];
 
@@ -62,7 +78,12 @@ const settle = (items: readonly Item[], { sortedBy, limit, name }: IUnsettledLis
 /** Puts the equal items of those lists in one order. */
 export const settleTies = (value: unknown, path: string, key = ''): unknown => {
   if (Array.isArray(value)) {
-    const known = UNSETTLED.find(({ route, list }) => list === key && path.startsWith(route));
+    const known = UNSETTLED.find(
+      ({ route, list, holds }) =>
+        list === key &&
+        path.startsWith(route) &&
+        (holds === undefined || (value as Item[]).every((item) => holds in item)),
+    );
     const items = value.map((item) => settleTies(item, path));
     return known ? settle(items as Item[], known) : items;
   }

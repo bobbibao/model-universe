@@ -17592,6 +17592,307 @@ paths:
       summary: What a draft can be made of, and which channels are connected
       tags:
         - marketing
+  /api/v1/admin/marketing/products/{productId}/photo-text:
+    get:
+      operationId: AdminPhotoTextController_get_v1
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  isEnabled:
+                    type: boolean
+                  photos:
+                    items:
+                      type: string
+                    type: array
+                  placements:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        angle:
+                          type: number
+                        photoUrl:
+                          type: string
+                        scale:
+                          type: number
+                        x:
+                          type: number
+                        y:
+                          type: number
+                      required:
+                        - x
+                        - y
+                        - photoUrl
+                        - scale
+                        - angle
+                      type: object
+                    type: array
+                  priceText:
+                    type: string
+                  size:
+                    enum:
+                      - s
+                      - m
+                      - l
+                    type: string
+                  text:
+                    type: string
+                required:
+                  - isEnabled
+                  - text
+                  - size
+                  - placements
+                  - priceText
+                  - photos
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The text for the photos of a product, and where it is on each
+      tags:
+        - marketing
+    put:
+      operationId: AdminPhotoTextController_save_v1
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                isEnabled:
+                  type: boolean
+                placements:
+                  items:
+                    additionalProperties: false
+                    properties:
+                      angle:
+                        default: 0
+                        maximum: 180
+                        minimum: -180
+                        type: number
+                      photoUrl:
+                        maxLength: 500
+                        minLength: 1
+                        type: string
+                      scale:
+                        default: 1
+                        maximum: 3
+                        minimum: 0.4
+                        type: number
+                      x:
+                        maximum: 1
+                        minimum: 0
+                        type: number
+                      y:
+                        maximum: 1
+                        minimum: 0
+                        type: number
+                    required:
+                      - photoUrl
+                      - x
+                      - y
+                    type: object
+                  maxItems: 40
+                  type: array
+                size:
+                  enum:
+                    - s
+                    - m
+                    - l
+                  type: string
+                text:
+                  type: string
+              required:
+                - isEnabled
+                - text
+                - size
+                - placements
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  isEnabled:
+                    type: boolean
+                  photos:
+                    items:
+                      type: string
+                    type: array
+                  placements:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        angle:
+                          type: number
+                        photoUrl:
+                          type: string
+                        scale:
+                          type: number
+                        x:
+                          type: number
+                        y:
+                          type: number
+                      required:
+                        - x
+                        - y
+                        - photoUrl
+                        - scale
+                        - angle
+                      type: object
+                    type: array
+                  priceText:
+                    type: string
+                  size:
+                    enum:
+                      - s
+                      - m
+                      - l
+                    type: string
+                  text:
+                    type: string
+                required:
+                  - isEnabled
+                  - text
+                  - size
+                  - placements
+                  - priceText
+                  - photos
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Change it; what was posted before stays as it is
+      tags:
+        - marketing
+  /api/v1/admin/marketing/products/{productId}/photo-text/place:
+    post:
+      operationId: AdminPhotoTextController_findPlace_v1
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                photoUrl:
+                  maxLength: 500
+                  minLength: 1
+                  type: string
+                size:
+                  enum:
+                    - s
+                    - m
+                    - l
+                  type: string
+                text:
+                  type: string
+              required:
+                - photoUrl
+                - text
+                - size
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  x:
+                    type: number
+                  y:
+                    type: number
+                required:
+                  - x
+                  - y
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Where a text would go by itself on one photo; saves nothing
+      tags:
+        - marketing
+  /api/v1/admin/marketing/products/{productId}/posted-photo:
+    get:
+      operationId: AdminPhotoTextController_postedPhoto_v1
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: query
+          name: photoUrl
+          required: true
+          schema:
+            maxLength: 500
+            minLength: 1
+            type: string
+      responses:
+        "302":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: "A photo as a post shows it: sends the browser to the photo with the saved text on it"
+      tags:
+        - marketing
   /api/v1/admin/marketing/scorecard:
     get:
       operationId: AdminMarketingController_scorecard_v1
@@ -58686,6 +58987,176 @@ paths:
       summary: Up to 4 other models in stock that are like this one
       tags:
         - products
+  /api/v1/products/{productId}/reviews:
+    get:
+      operationId: ReviewsController_listOfProduct_v1
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 3
+            maximum: 100
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        author:
+                          type: string
+                        authorAvatar:
+                          nullable: true
+                          type: string
+                        content:
+                          nullable: true
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        location:
+                          nullable: true
+                          type: string
+                        media:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              type:
+                                enum:
+                                  - image
+                                  - video
+                                type: string
+                              url:
+                                type: string
+                            required:
+                              - type
+                              - url
+                            type: object
+                          type: array
+                        rating:
+                          anyOf:
+                            - enum:
+                                - 1
+                              type: number
+                            - enum:
+                                - 2
+                              type: number
+                            - enum:
+                                - 3
+                              type: number
+                            - enum:
+                                - 4
+                              type: number
+                            - enum:
+                                - 5
+                              type: number
+                        tags:
+                          items:
+                            type: string
+                          type: array
+                        title:
+                          type: string
+                      required:
+                        - id
+                        - rating
+                        - title
+                        - content
+                        - createdAt
+                        - location
+                        - author
+                        - authorAvatar
+                        - media
+                        - tags
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  ratingCounts:
+                    additionalProperties: false
+                    properties:
+                      "1":
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      "2":
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      "3":
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      "4":
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      "5":
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - "1"
+                      - "2"
+                      - "3"
+                      - "4"
+                      - "5"
+                    type: object
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - items
+                  - page
+                  - perPage
+                  - total
+                  - ratingCounts
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: What customers wrote about a model, the latest first, and how many stars they gave
+      tags:
+        - reviews
   /api/v1/promotions/checkin:
     post:
       operationId: PromotionsController_checkIn_v1
@@ -64849,6 +65320,417 @@ paths:
       summary: Accept the offer of the shop, or ask for another one
       tags:
         - returns
+  /api/v1/reviews:
+    post:
+      operationId: ReviewsController_post_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                content:
+                  default: ""
+                  maxLength: 2000
+                  type: string
+                fileIds:
+                  default: []
+                  items:
+                    maximum: 2147483647
+                    minimum: 1
+                    type: integer
+                  maxItems: 6
+                  type: array
+                productId:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                rating:
+                  anyOf:
+                    - enum:
+                        - 1
+                      type: number
+                    - enum:
+                        - 2
+                      type: number
+                    - enum:
+                        - 3
+                      type: number
+                    - enum:
+                        - 4
+                      type: number
+                    - enum:
+                        - 5
+                      type: number
+                tags:
+                  default: []
+                  items:
+                    maxLength: 60
+                    minLength: 1
+                    type: string
+                  maxItems: 10
+                  type: array
+                title:
+                  maxLength: 120
+                  minLength: 1
+                  type: string
+              required:
+                - productId
+                - rating
+                - title
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  balance:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  points:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - points
+                  - balance
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Review a received product; it earns points, more of them with a photo or a video
+      tags:
+        - reviews
+  /api/v1/reviews/eligibility/{productId}:
+    get:
+      operationId: ReviewsController_eligibility_v1
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  canReview:
+                    type: boolean
+                  reason:
+                    enum:
+                      - NOT_RECEIVED
+                      - ALREADY_REVIEWED
+                      - WINDOW_CLOSED
+                    nullable: true
+                    type: string
+                required:
+                  - canReview
+                  - reason
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Whether the customer can review this product now
+      tags:
+        - reviews
+  /api/v1/reviews/latest:
+    get:
+      operationId: ReviewsController_listLatest_v1
+      parameters:
+        - in: query
+          name: limit
+          required: false
+          schema:
+            default: 8
+            maximum: 20
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    author:
+                      type: string
+                    content:
+                      nullable: true
+                      type: string
+                    createdAt:
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      type: string
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    product:
+                      additionalProperties: false
+                      properties:
+                        brandName:
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        name:
+                          type: string
+                        slug:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - slug
+                        - imageUrl
+                        - brandName
+                      type: object
+                    rating:
+                      anyOf:
+                        - enum:
+                            - 1
+                          type: number
+                        - enum:
+                            - 2
+                          type: number
+                        - enum:
+                            - 3
+                          type: number
+                        - enum:
+                            - 4
+                          type: number
+                        - enum:
+                            - 5
+                          type: number
+                    tags:
+                      items:
+                        type: string
+                      type: array
+                    title:
+                      type: string
+                  required:
+                    - id
+                    - rating
+                    - title
+                    - content
+                    - createdAt
+                    - tags
+                    - author
+                    - product
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: The latest good reviews of products on sale
+      tags:
+        - reviews
+  /api/v1/reviews/mine:
+    get:
+      operationId: ReviewsController_listOwn_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    content:
+                      nullable: true
+                      type: string
+                    createdAt:
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      type: string
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    imageUrl:
+                      type: string
+                    media:
+                      items:
+                        additionalProperties: false
+                        properties:
+                          type:
+                            enum:
+                              - image
+                              - video
+                            type: string
+                          url:
+                            type: string
+                        required:
+                          - type
+                          - url
+                        type: object
+                      type: array
+                    points:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    productId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    productIds:
+                      items:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      type: array
+                    productName:
+                      type: string
+                    productSlug:
+                      type: string
+                    rating:
+                      anyOf:
+                        - enum:
+                            - 1
+                          type: number
+                        - enum:
+                            - 2
+                          type: number
+                        - enum:
+                            - 3
+                          type: number
+                        - enum:
+                            - 4
+                          type: number
+                        - enum:
+                            - 5
+                          type: number
+                    title:
+                      type: string
+                  required:
+                    - id
+                    - rating
+                    - title
+                    - content
+                    - createdAt
+                    - productId
+                    - productIds
+                    - productName
+                    - productSlug
+                    - imageUrl
+                    - media
+                    - points
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: The reviews of the customer, the latest first
+      tags:
+        - reviews
+  /api/v1/reviews/pending:
+    get:
+      operationId: ReviewsController_listPending_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    deliveredAt:
+                      format: date-time
+                      nullable: true
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      type: string
+                    imageUrl:
+                      type: string
+                    orderId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    productId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    productIds:
+                      items:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      type: array
+                    productName:
+                      type: string
+                    reviewBy:
+                      format: date-time
+                      nullable: true
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      type: string
+                  required:
+                    - productId
+                    - productIds
+                    - productName
+                    - imageUrl
+                    - orderId
+                    - deliveredAt
+                    - reviewBy
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: What the customer received and can still review
+      tags:
+        - reviews
   /api/v1/sales:
     get:
       operationId: SalesController_list_v1
@@ -65610,6 +66492,7 @@ paths:
                     - loyalty_claim
                     - return
                     - refund_transfer
+                    - review
                   type: string
                 sizeBytes:
                   maximum: 9007199254740991
@@ -65694,6 +66577,7 @@ paths:
                     - loyalty_claim
                     - return
                     - refund_transfer
+                    - review
                   type: string
               required:
                 - purpose
@@ -65738,6 +66622,7 @@ paths:
                       - loyalty_claim
                       - return
                       - refund_transfer
+                      - review
                     type: string
                   recordId:
                     maximum: 9007199254740991

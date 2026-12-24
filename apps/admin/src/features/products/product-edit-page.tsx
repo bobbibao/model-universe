@@ -19,6 +19,7 @@ import { ModelProducts } from './model-products';
 import { OwnershipSection } from './ownership-section';
 import { picturesOf, uploadPictures } from './pictures';
 import { PicturesField } from './pictures-field';
+import { photoTextPath } from '../marketing/photo-text';
 import { loadProduct, type Product } from './product';
 import { bodyOfDraft, changedFields, draftOf, errorsOf, type IProductDraft } from './product-draft';
 import { type IProductChoices, loadProductChoices, ProductFields } from './product-fields';
@@ -162,6 +163,11 @@ const ProductEditor = ({ product, choices, isAdmin }: IProductEditorProps) => {
             <Button asChild variant="ghost">
               <Link to="/products">Về danh sách</Link>
             </Button>
+            {isAdmin && product.partnerId === null ? (
+              <Button asChild variant="secondary">
+                <Link to={photoTextPath(product.id)}>Chữ trên ảnh đăng</Link>
+              </Button>
+            ) : null}
             {isAdmin && !lock && !product.isArchived ? (
               <Button
                 variant="danger"

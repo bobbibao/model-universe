@@ -50,15 +50,16 @@ export const checkoutFull: IScenario = {
     const operation = await shop.post('stranger', request, refund);
     await shop.post('stranger', request, refund);
     const decision = `/api/admin/commerce/money-operations/${operation.number('id')}/decision`;
+    const payout = { refund: operation, key: refund.requestKey };
     const approval = { expectedVersion: 0, approved: true, reason: 'Đã đối chiếu sổ quỹ' };
     for (const visitor of ['guest', 'stranger', 'staff'] as const) await shop.post(visitor, decision, approval);
-    await confirmByBank(shop, operation);
+    await confirmByBank(shop, payout);
     await shop.post('finance', decision, { ...approval, expectedVersion: 9 });
     await shop.post('finance', decision, approval);
     await shop.post('finance', decision, approval);
-    await confirmByBank(shop, operation, { amountVnd: 1 });
-    await confirmByBank(shop, operation);
-    await confirmByBank(shop, operation);
+    await confirmByBank(shop, payout, { amountVnd: 1 });
+    await confirmByBank(shop, payout);
+    await confirmByBank(shop, payout);
     await shop.get('stranger', `/api/orders/${cancelled}`);
     await shop.get('stranger', '/api/notifications');
 
