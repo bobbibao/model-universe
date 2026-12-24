@@ -2,6 +2,7 @@
 
 import { Badge, Breadcrumb, Button, Divider, formatVnd, Icon, PriceTag, ProductGallery, Rating } from '@mu/ui';
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { AddToBagIsland } from '@/features/bag/islands/add-to-bag.island';
 import { RestockButtonIsland } from '@/features/saved/islands/restock-button.island';
 import { SaveButtonIsland } from '@/features/saved/islands/save-button.island';
@@ -19,6 +20,8 @@ export interface IProductDetailViewProps {
   /** The model in every condition, this one included. */
   readonly units: readonly (ProductUnitView & { readonly href: string; readonly conditionText: string })[];
   readonly related: readonly ProductCardView[];
+  /** What buyers say about the model. */
+  readonly reviews?: ReactNode;
 }
 
 const Facts = ({ rows }: { readonly rows: readonly (readonly [string, string | null | undefined])[] }) => (
@@ -34,7 +37,7 @@ const Facts = ({ rows }: { readonly rows: readonly (readonly [string, string | n
   </dl>
 );
 
-export const ProductDetailView = ({ locale, product, units, related }: IProductDetailViewProps) => {
+export const ProductDetailView = ({ locale, product, units, related, reviews }: IProductDetailViewProps) => {
   const t = useTranslations('product');
   const tCrumb = useTranslations('crumbs');
   const conditionText = units.find(({ id }) => id === product.id)?.conditionText;
@@ -83,7 +86,7 @@ export const ProductDetailView = ({ locale, product, units, related }: IProductD
               <SaveButtonIsland productId={product.id} name={product.name} />
             </div>
             {product.reviewCount > 0 ? (
-              <div className="mt-2">
+              <a href="#reviews" className="mt-2 inline-flex min-h-11 items-center">
                 <Rating
                   value={product.rating}
                   reviewCount={product.reviewCount}
@@ -91,7 +94,7 @@ export const ProductDetailView = ({ locale, product, units, related }: IProductD
                   shouldShowValue
                   label={t('rated', { rating: product.rating, count: product.reviewCount })}
                 />
-              </div>
+              </a>
             ) : null}
           </div>
 
@@ -199,6 +202,8 @@ export const ProductDetailView = ({ locale, product, units, related }: IProductD
           </div>
         </div>
       </div>
+
+      {reviews}
 
       {related.length > 0 ? (
         <section className="mt-12" aria-labelledby="related-products-heading">

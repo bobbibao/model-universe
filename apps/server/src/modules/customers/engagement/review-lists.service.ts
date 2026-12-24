@@ -1,10 +1,10 @@
+import { reviewDeadline, reviewPoints, reviewWindowStart } from '@mu/domain';
 import { Injectable } from '@nestjs/common';
 import { Op, type Order } from 'sequelize';
 import { NotFoundError } from '#common/domain/errors.js';
 import { ProductsFacade } from '../../catalog/products/index.js';
 import { OrdersFacade } from '../../sales/orders/index.js';
 import { IdentityFacade } from '../identity/index.js';
-import { reviewPoints } from '../loyalty/index.js';
 import type {
   LatestReviewsDto,
   OwnReviewsDto,
@@ -13,7 +13,6 @@ import type {
   ProductReviewsQueryDto,
 } from './review.dto.js';
 import { ReviewModel } from './review.model.js';
-import { reviewDeadline, windowStart } from './review-window.policy.js';
 
 const MAX_PENDING = 20;
 const MAX_OWN = 50;
@@ -48,7 +47,7 @@ export class ReviewListsService {
 
   /** What the customer received lately and did not review yet, a model once, the latest order first. */
   async listPending(userId: number): Promise<PendingReviewsDto> {
-    const orders = await this.orders.listDelivered(userId, windowStart(new Date()));
+    const orders = await this.orders.listDelivered(userId, reviewWindowStart(new Date()));
     const listings = await this.products.findListings(
       orders.flatMap(({ lines }) => lines.map(({ productId }) => productId)),
     );

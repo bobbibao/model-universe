@@ -1,3 +1,4 @@
+import { reviewWindowStart } from '@mu/domain';
 import { Inject, Injectable } from '@nestjs/common';
 import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
 import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
@@ -10,7 +11,6 @@ import { OrdersFacade } from '../../sales/orders/index.js';
 import { LoyaltyFacade } from '../loyalty/index.js';
 import type { PostedReviewDto, PostReviewDto, ReviewEligibilityDto } from './review.dto.js';
 import { ReviewModel } from './review.model.js';
-import { windowStart } from './review-window.policy.js';
 
 const REFUSALS = {
   NOT_RECEIVED: 'Only somebody who received the product can review it.',
@@ -82,7 +82,7 @@ export class ReviewsService {
       (await this.orders.listDelivered(userId, since)).some(({ lines }) =>
         lines.some(({ productId }) => units.has(productId)),
       );
-    const isInTime = await hasReceived(windowStart(new Date()));
+    const isInTime = await hasReceived(reviewWindowStart(new Date()));
     if (!isInTime && !(await hasReceived(new Date(0)))) return 'NOT_RECEIVED';
     if (await this.hasReviewed(userId, id)) return 'ALREADY_REVIEWED';
     return isInTime ? null : 'WINDOW_CLOSED';
