@@ -158,6 +158,24 @@ describe('a unit of a customer', () => {
     expect(await row(productId)).toMatchObject({ stock: 2, cost: 650_000 });
   });
 
+  it('is known from before the ledger, so it never comes in again', async () => {
+    const [productId, other] = [await addVariant({ stock: 1 }), await addVariant()];
+    await sequelize.query(
+      `INSERT INTO products.catalog_intake
+         (product_id, source_type, source_id, quantity, unit_cost_vnd, created_at, updated_at)
+       VALUES (:productId, 'buyback', '508', 1, 700000, now(), now())`,
+      { replacements: { productId } },
+    );
+    const find = (type: 'buyback' | 'pawn') =>
+      unitOfWork.run((transaction) => stock.findUnit({ type, id: 508 }, transaction));
+    expect(await find('buyback')).toBe(productId);
+    expect(await find('pawn')).toBeNull();
+    await takeIn(unit(508, productId));
+    expect(await row(productId)).toMatchObject({ stock: 1, cost: 500_000 });
+    await expect(takeIn(unit(508, other))).rejects.toMatchObject({ reason: 'UNIT_ALREADY_MOVED' });
+    expect(await product(other)).toMatchObject({ stock: 0 });
+  });
+
   it('comes in as one product only, also when two are asked for at once', async () => {
     const products = [await addVariant(), await addVariant(), await addVariant(), await addVariant()];
     const answers = await Promise.allSettled(products.map((productId) => takeIn(unit(504, productId))));

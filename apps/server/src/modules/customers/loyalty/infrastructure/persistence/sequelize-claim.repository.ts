@@ -1,11 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
-import { NotFoundError } from '#common/domain/errors.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import type { IClaimEvidence, IClaimRepository, NewClaim } from '../../application/ports/claim.repository.interface.js';
-import { Claim, type IClaim } from '../../domain/claim.entity.js';
+import type { IClaimRepository, NewClaim } from '../../application/ports/claim.repository.interface.js';
+import { Claim } from '../../domain/claim.entity.js';
 import { LoyaltyClaimModel } from './loyalty-claim.model.js';
 
 /** One admin at a time gives points for an old purchase; the number is today's. */
@@ -28,26 +26,12 @@ const toClaim = (row: LoyaltyClaimModel): Claim =>
     createdAt: row.createdAt as Date,
   });
 
-/** The photos live in the policies schema. When that module exists, its facade takes the place of these queries. */
 @Injectable()
 export class SequelizeClaimRepository implements IClaimRepository {
   constructor(private readonly sequelize: Sequelize) {}
 
-  async add(claim: NewClaim, evidenceIds: readonly number[], transaction: ITransaction): Promise<Claim> {
-    const inTransaction = toSequelizeTransaction(transaction);
-    const added = toClaim(await LoyaltyClaimModel.create({ ...claim }, { transaction: inTransaction }));
-    const bound = await this.sequelize.query(
-      `UPDATE policies.commerce_evidence SET entity_id = :claimId
-        WHERE id IN (:evidenceIds) AND owner_user_id = :userId AND purpose = 'loyalty_claim' AND entity_id IS NULL
-        RETURNING id`,
-      {
-        replacements: { claimId: added.props.id, evidenceIds: [...evidenceIds], userId: claim.userId },
-        type: QueryTypes.SELECT,
-        transaction: inTransaction,
-      },
-    );
-    if (bound.length !== evidenceIds.length) throw new NotFoundError('Evidence not found or already assigned.');
-    return added;
+  async add(claim: NewClaim, transaction: ITransaction): Promise<Claim> {
+    return toClaim(await LoyaltyClaimModel.create({ ...claim }, { transaction: toSequelizeTransaction(transaction) }));
   }
 
   async find(id: number): Promise<Claim | null> {
@@ -99,15 +83,5 @@ export class SequelizeClaimRepository implements IClaimRepository {
 
   async listSubmitted(): Promise<Claim[]> {
     return (await LoyaltyClaimModel.findAll({ where: { status: 'submitted' }, order: [['id', 'ASC']] })).map(toClaim);
-  }
-
-  listEvidence({ id, userId }: Pick<IClaim, 'id' | 'userId'>): Promise<IClaimEvidence[]> {
-    return this.sequelize.query<IClaimEvidence>(
-      `SELECT id, original_name AS "originalName", mime_type AS "mimeType", size_bytes AS "sizeBytes",
-              created_at AS "createdAt"
-         FROM policies.commerce_evidence
-        WHERE purpose = 'loyalty_claim' AND entity_id = :id AND owner_user_id = :userId ORDER BY id`,
-      { replacements: { id, userId }, type: QueryTypes.SELECT },
-    );
   }
 }

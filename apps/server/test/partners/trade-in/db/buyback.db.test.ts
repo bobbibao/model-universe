@@ -293,6 +293,7 @@ describe('from the first offer to the sale', () => {
       import_price_vnd: 2_075_000,
       is_archived: true,
     });
+    expect(await bed.stockMovementsOf('buyback', paid.id)).toEqual([{ productId: model.productId, change: 1 }]);
     const published = await bed.buybackStaff(stocked, {}, 'publish');
     expect(published.listing).toMatchObject({ id: model.productId, isArchived: false });
     expect(published.events.map(({ action }) => action)).toEqual([
@@ -537,6 +538,16 @@ describe('a unit in a condition the shop does not sell yet', () => {
   });
 });
 
+it('shows the recordings of an inspection to its customer and to nobody else', async () => {
+  const userId = await bed.newCustomer();
+  const offered = await bed.offerFinal(
+    await bed.inspectBuyback(await bed.submitBuyback(userId, { referenceProductId: model.productId })),
+  );
+  const file = `files/${offered.inspectionEvidence[0]!.id}`;
+  expect((await bed.get(file, customer(userId))).status).toBe(302);
+  expect((await bed.get(file, customer(await bed.newCustomer()))).status).toBe(404);
+});
+
 describe('a trade for a product of the shop', () => {
   let itemId = 0;
   beforeEach(async () => {
@@ -569,6 +580,8 @@ describe('a trade for a product of the shop', () => {
       tradeProduct: { stock: 0 },
       differenceTransfer: null,
     });
+    expect(await bed.stockMovementsOf('buyback_trade', settled.id)).toEqual([{ productId: itemId, change: -1 }]);
+    expect(await bed.productOf(itemId)).toMatchObject({ sold: 1 });
   });
 
   it('of a dearer unit: an admin approves what the shop pays back first', async () => {

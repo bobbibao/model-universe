@@ -2,6 +2,9 @@ import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { OBJECT_STORAGE } from '#common/application/object-storage.interface.js';
+import { InMemoryObjectStorage } from '#test/fakes/in-memory-object.storage.js';
+import { png } from '#test/fakes/pictures.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { insertRow } from '#test/support/insert-row.js';
 import { startApi } from '#test/support/test-apps.js';
@@ -13,6 +16,7 @@ const admin = signedInAs({ userId: ADMIN_ID, role: 'ADMIN' });
 
 let app: Awaited<ReturnType<typeof startApi>>;
 let sequelize: Sequelize;
+const storage = new InMemoryObjectStorage();
 let userId = 100;
 let sequence = 0;
 const addUser = (id: number) =>
@@ -22,7 +26,7 @@ const addUser = (id: number) =>
     { replacements: { id } },
   );
 beforeAll(async () => {
-  app = await startApi();
+  app = await startApi({ override: (builder) => builder.overrideProvider(OBJECT_STORAGE).useValue(storage) });
   sequelize = app.get(Sequelize);
   await addUser(ADMIN_ID);
 });
@@ -31,18 +35,17 @@ beforeEach(() => addUser(++userId));
 
 const http = () => request(app.getHttpServer());
 const member = (id = userId) => signedInAs({ userId: id, role: 'USER' });
-const photo = (columns: Readonly<Record<string, unknown>> = {}) =>
-  insertRow(sequelize, 'policies.commerce_evidence', {
-    owner_user_id: userId,
-    purpose: 'loyalty_claim',
-    original_name: 'invoice.jpg',
-    mime_type: 'image/jpeg',
-    disk_key: `private/${sequence++}`,
-    size_bytes: 10,
-    sha256: '-',
-    created_at: new Date(),
-    ...columns,
-  });
+/** What the browser does: start, send, complete. */
+const photo = async (actor = member(), purpose = 'loyalty_claim'): Promise<number> => {
+  const content = png(`${sequence++}`);
+  const start = { purpose, mimeType: 'image/png', sizeBytes: content.length };
+  const { body } = await http().post('/api/v1/uploads').set(actor).send(start).expect(201);
+  const { uploadId, url } = body as { uploadId: string; url: string };
+  storage.upload(url, content);
+  const complete = { purpose, originalName: 'invoice.png' };
+  const file = await http().post(`/api/v1/uploads/${uploadId}/complete`).set(actor).send(complete).expect(201);
+  return (file.body as { id: number }).id;
+};
 const claimOf = (evidenceIds: readonly number[], body: object = {}) => ({
   transactionReference: 'hoa-don-0001',
   transactionDate: '2024-05-01T00:00:00Z',
@@ -96,8 +99,8 @@ describe('a claim', () => {
     await submit({ ...claim, claimedVnd: 1 }).expect(409);
     const { id } = first.body as { id: number };
     const { body } = await http().get(`${URL}/${id}`).set(member()).expect(200);
-    expect(body).toMatchObject({ status: 'submitted', evidence: [{ originalName: 'invoice.jpg' }] });
-    expect(JSON.stringify(body)).not.toMatch(/private\/|reviewedByUserId/);
+    expect(body).toMatchObject({ status: 'submitted', evidence: [{ originalName: 'invoice.png' }] });
+    expect(JSON.stringify(body)).not.toMatch(/reviewedByUserId|sha256|uploadedBy/);
     const seen = await http().get(`${ADMIN_URL}/claims/${id}`).set(admin).expect(200);
     expect(seen.body).toMatchObject({ customer: { email: `${userId}@test.example` }, evidence: [{}] });
     const queue = await http().get(ADMIN_URL).set(admin).expect(200);
@@ -107,7 +110,7 @@ describe('a claim', () => {
   it('refuses a photo of somebody else, of another claim or for another purpose, and a future date', async () => {
     const used = await photo();
     await submit(claimOf([used])).expect(201);
-    for (const evidenceId of [used, await photo({ owner_user_id: ADMIN_ID }), await photo({ purpose: 'pawn' })])
+    for (const evidenceId of [used, await photo(member(ADMIN_ID)), await photo(member(), 'pawn')])
       await submit(claimOf([evidenceId], { transactionReference: 'hoa-don-0002' })).expect(404);
     const own = await photo();
     await submit(claimOf([own], { transactionReference: 'hoa-don-0002', transactionDate: '2999-01-01' })).expect(400);
