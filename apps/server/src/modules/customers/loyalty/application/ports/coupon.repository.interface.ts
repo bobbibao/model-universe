@@ -9,6 +9,8 @@ export interface ICouponRepository {
   saveUse(coupon: Coupon, transaction: ITransaction): Promise<void>;
   /** The rewards reserved for the order are used for good. Safe to repeat. */
   settleOrder(orderId: number, now: Date): Promise<void>;
+  /** Nobody can use the running codes the agent made for this campaign any more. Answers how many that were. */
+  endCampaign(campaignRef: string, transaction: ITransaction): Promise<number>;
   /** The customer saved the coupon to the wallet. */
   hasClaimed(couponId: number, userId: number, transaction?: ITransaction): Promise<boolean>;
 }

@@ -6,6 +6,7 @@ import type { CouponSlot } from '../../domain/coupon.entity.js';
 export class CouponModel extends Model {
   @Column({ type: DataType.TEXT, allowNull: false }) declare code: string;
   @Column({ type: DataType.TEXT, allowNull: false }) declare source: string;
+  @Column(DataType.TEXT) declare campaignRef: string | null;
   @Column({ type: DataType.TEXT, allowNull: false }) declare kind: 'standard' | 'member' | 'member_template';
   @Column(DataType.INTEGER) declare ownerUserId: number | null;
   @Column({ type: DataType.BOOLEAN, allowNull: false }) declare isActive: boolean;

@@ -10,6 +10,10 @@ const optionalSecret = z
   .transform((value) => value || undefined)
   .optional();
 const optionalText = optionalSecret;
+/** Whether an account for marketing is simulated; the real shop ignores it and uses the accounts it has keys for. */
+const marketingMode = z
+  .union([z.literal('').transform(() => 'fake' as const), z.enum(['fake', 'live'])])
+  .default('fake');
 
 /** Without a trailing slash; Compose passes an unset variable as an empty string. */
 const optionalUrl = z
@@ -82,6 +86,29 @@ export const envSchema = z
     R2_PUBLIC_SECRET_ACCESS_KEY: optionalSecret,
     /** The host in front of the public bucket. */
     MEDIA_PUBLIC_URL: optionalUrl,
+    /** The Facebook Page the shop posts on. */
+    FACEBOOK_PAGE_MODE: marketingMode,
+    FACEBOOK_PAGE_ID: optionalSecret,
+    FACEBOOK_PAGE_ACCESS_TOKEN: optionalSecret,
+    META_GRAPH_API_VERSION: optionalText.transform((version) => version ?? 'v24.0'),
+    /** Ads on Facebook and Instagram, in the name of the same Page. */
+    META_ADS_MODE: marketingMode,
+    META_ACCESS_TOKEN: optionalSecret,
+    META_AD_ACCOUNT_ID: optionalSecret,
+    /** The pixels are only for ads that look for buyers. */
+    META_PIXEL_ID: optionalSecret,
+    GOOGLE_ADS_MODE: marketingMode,
+    GOOGLE_ADS_CLIENT_ID: optionalSecret,
+    GOOGLE_ADS_CLIENT_SECRET: optionalSecret,
+    GOOGLE_ADS_DEVELOPER_TOKEN: optionalSecret,
+    GOOGLE_ADS_REFRESH_TOKEN: optionalSecret,
+    GOOGLE_ADS_CUSTOMER_ID: optionalSecret,
+    GOOGLE_ADS_LOGIN_CUSTOMER_ID: optionalSecret,
+    TIKTOK_ADS_MODE: marketingMode,
+    TIKTOK_ACCESS_TOKEN: optionalSecret,
+    TIKTOK_ADVERTISER_ID: optionalSecret,
+    TIKTOK_IDENTITY_ID: optionalSecret,
+    TIKTOK_PIXEL_ID: optionalSecret,
   })
   .refine((env) => areAllOrNone([env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET]), {
     error: 'Set both GOOGLE_* credentials, or none to turn signing in with Google off.',

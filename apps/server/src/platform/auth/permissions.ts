@@ -34,6 +34,7 @@ type AdminPermission =
   | 'accounts:reset-second-factor'
   | 'finance:manage'
   | 'inventory:manage'
+  | 'marketing:manage'
   | 'marketplace:manage'
   | 'orders:cancel'
   | 'payments:record'
