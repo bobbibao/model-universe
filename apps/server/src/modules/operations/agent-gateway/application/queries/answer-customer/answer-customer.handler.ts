@@ -19,11 +19,15 @@ import {
   type ICustomerPlanner,
   type ReplyPiece,
 } from '../../ports/customer.planner.interface.js';
+import { ANSWER_TIERS, type AnswerTier, type NumberCheck } from '../../ports/assistant-answer.repository.interface.js';
+import { AnswerJournal } from '../../services/answer.journal.js';
 import { ActionChecker, type CheckedAction } from '../../services/action.checker.js';
 import { AssistantMeter } from '../../services/assistant.meter.js';
 import { CustomerProfileReader } from '../../services/customer-profile.reader.js';
 import { CustomerReader } from '../../services/customer.reader.js';
 import { ProductsFacade } from '../../../../../catalog/products/index.js';
+import { knownNumbersOf, unknownNumbersIn, withoutUnknownNumbers } from '../../../domain/stated-numbers.js';
+import { AnswerGate } from './answer.gate.js';
 import { AnswerCustomerQuery, type IAssistantReply, type ICustomerQuestion } from './answer-customer.query.js';
 import { TurnFacts } from './turn-facts.js';
 
@@ -38,6 +42,20 @@ const SHARED_REPLY_MS = 300_000;
 const NO_MODEL: ReadonlySet<string> = new Set(['code', 'reflex']);
 
 type Decision = z.output<typeof customerDecisionSchema>;
+
+interface IAnswered {
+  readonly reply: IAssistantReply;
+  readonly isTimeless: boolean;
+  readonly tier: AnswerTier;
+  readonly isHandoff: boolean;
+  readonly turnId: string | null;
+  readonly numberCheck: NumberCheck | null;
+}
+/** Without an answer of the agent. */
+const NOTHING_SAID = { isHandoff: false, turnId: null, numberCheck: null } as const;
+
+/** One the agent does not name is one of its models. */
+const tierOf = (name: string | undefined): AnswerTier => ANSWER_TIERS.find((tier) => tier === name) ?? 'fast';
 
 /** The same question in other letters, spaces or marks at the end. */
 const questionKey = ({ message, locale, path }: ICustomerQuestion): string => {
@@ -65,17 +83,32 @@ export class AnswerCustomerHandler implements IQueryHandler<AnswerCustomerQuery>
     private readonly reader: CustomerReader,
     private readonly checker: ActionChecker,
     private readonly meter: AssistantMeter,
+    private readonly journal: AnswerJournal,
     private readonly profiles: CustomerProfileReader,
     @Inject(CUSTOMER_MEMORY_REPOSITORY) private readonly memory: ICustomerMemoryRepository,
   ) {}
 
   async execute(query: AnswerCustomerQuery): Promise<IAssistantReply> {
-    const { question, customerUserId, signal, onProgress } = query;
+    const { question, customerUserId, visitorKey, signal } = query;
+    const startedAt = performance.now();
+    let firstWordAt: number | undefined;
+    const onProgress: typeof query.onProgress = (progress) => {
+      if (progress.type === 'answer') firstWordAt ??= performance.now();
+      query.onProgress(progress);
+    };
+    const keep = async (answered: Omit<IAnswered, 'reply' | 'isTimeless'>, costVnd: number) => {
+      const endedAt = performance.now();
+      const firstWordMs = Math.round((firstWordAt ?? endedAt) - startedAt);
+      const { tier, isHandoff, turnId, numberCheck } = answered;
+      const numbers = { visitorKey, tier, isHandoff, turnId, numberCheck, costVnd };
+      await this.journal.keep({ ...numbers, firstWordMs, totalMs: Math.round(endedAt - startedAt) }, question);
+    };
     const isFirstOfGuest = customerUserId === null && question.history.length === 0 && question.cart.length === 0;
     const key = questionKey(question);
     const shared = isFirstOfGuest ? this.sharedReplies.get(key) : undefined;
     if (shared) {
       onProgress({ type: 'progress', step: 'cached' });
+      await keep({ tier: 'shared', ...NOTHING_SAID }, 0);
       return shared;
     }
     const timeout = AbortSignal.timeout(TURN_MS);
@@ -84,10 +117,17 @@ export class AnswerCustomerHandler implements IQueryHandler<AnswerCustomerQuery>
       spentVnd += costVnd;
     };
     try {
-      const { reply, isTimeless } = await this.answer(query, AbortSignal.any([signal, timeout]), onCost);
-      if (isFirstOfGuest && isTimeless) this.sharedReplies.set(key, reply);
-      return reply;
+      const answered = await this.answer(
+        { question, customerUserId, visitorKey, onProgress },
+        AbortSignal.any([signal, timeout]),
+        onCost,
+      );
+      if (isFirstOfGuest && answered.isTimeless) this.sharedReplies.set(key, answered.reply);
+      await keep(answered, spentVnd);
+      return answered.reply;
     } catch (error) {
+      // Who went away did not wait for an answer.
+      if (!signal.aborted) await keep({ tier: 'failed', ...NOTHING_SAID }, spentVnd);
       if (!timeout.aborted || signal.aborted) throw error;
       throw new UnavailableError('The assistant took too long.', { reason: 'ASSISTANT_TIMED_OUT', cause: error });
     } finally {
@@ -96,10 +136,15 @@ export class AnswerCustomerHandler implements IQueryHandler<AnswerCustomerQuery>
   }
 
   private async answer(
-    { question, customerUserId, onProgress }: AnswerCustomerQuery,
+    {
+      question,
+      customerUserId,
+      visitorKey,
+      onProgress,
+    }: Pick<AnswerCustomerQuery, 'question' | 'customerUserId' | 'visitorKey' | 'onProgress'>,
     signal: AbortSignal,
     onCost: (costVnd: number) => void,
-  ): Promise<{ readonly reply: IAssistantReply; readonly isTimeless: boolean }> {
+  ): Promise<IAnswered> {
     const { message, locale, history, cart } = question;
     const facts = new TurnFacts();
     const settings = await this.meter.settingsForAgent();
@@ -113,13 +158,15 @@ export class AnswerCustomerHandler implements IQueryHandler<AnswerCustomerQuery>
             this.identity.publicAuthorsOf([customerUserId]).then((authors) => authors.get(customerUserId)),
             isMemoryOn ? this.profiles.read(customerUserId, categories) : null,
           ]);
+    const said = [message, ...history.filter(({ role }) => role === 'user').map(({ text }) => text)];
     let route: Decision['route'];
     let round = 0;
+    let known = knownNumbersOf(null, said);
 
     const onPiece = (piece: ReplyPiece): void => {
       onProgress(piece.type === 'products' ? { type: 'products', products: facts.cardsOf(piece.productIds) } : piece);
     };
-    const plan = async (readsAllowed: boolean): Promise<Decision> => {
+    const plan = async (readsAllowed: boolean, wrongNumbers: readonly string[] = []): Promise<Decision> => {
       signal.throwIfAborted();
       onProgress({ type: 'progress', step: readsAllowed ? (round++ === 0 ? 'thinking' : 'analyzing') : 'writing' });
       const request = {
@@ -129,10 +176,22 @@ export class AnswerCustomerHandler implements IQueryHandler<AnswerCustomerQuery>
         loggedIn: customerUserId !== null,
         customer: customer ? { name: customer.name } : null,
         settings,
+        visitor: visitorKey,
         ...(profile && { profile }),
+        ...(wrongNumbers.length > 0 && { wrongNumbers }),
       };
+      known = knownNumbersOf([facts.numbersFor(locale), profile], said);
+      const gate = new AnswerGate(onPiece, (sentence) => unknownNumbersIn(sentence, known).length === 0);
       const decision = customerDecisionSchema.parse(
-        await this.planner.decide({ subject, request, signal, onPiece, onCost }),
+        await this.planner.decide({
+          subject,
+          request,
+          signal,
+          onPiece: (piece) => {
+            gate.pass(piece);
+          },
+          onCost,
+        }),
       );
       signal.throwIfAborted();
       route = decision.route ?? route;
@@ -155,12 +214,40 @@ export class AnswerCustomerHandler implements IQueryHandler<AnswerCustomerQuery>
       decision = await plan(canRead);
       if (!canRead) break;
     }
+    let numberCheck: NumberCheck | null = null;
+    const isOfModel = !NO_MODEL.has(decision.tier ?? '');
+    const wrongNumbers = isOfModel ? unknownNumbersIn(decision.answer, known) : [];
+    if (wrongNumbers.length > 0) {
+      onPiece({ type: 'restart' });
+      const corrected = await this.unlessItFails(() => plan(false, wrongNumbers), signal);
+      decision = corrected ?? decision;
+      numberCheck = unknownNumbersIn(decision.answer, known).length > 0 ? 'shortened' : 'corrected';
+      decision = { ...decision, answer: withoutUnknownNumbers(decision.answer, known) };
+    }
     const reply = await this.replyOf(decision, facts, { customerUserId, locale });
     signal.throwIfAborted();
     // A greeting or the state of an order says nothing about a customer.
     const isLearnedFrom = isMemoryOn && categories.preferences && !NO_MODEL.has(decision.tier ?? '');
     if (customerUserId !== null && isLearnedFrom) await this.remember(customerUserId, message, reply.answer);
-    return { reply, isTimeless: reply.actions.length === 0 && facts.isTimeless };
+    return {
+      reply,
+      isTimeless: reply.actions.length === 0 && facts.isTimeless,
+      tier: tierOf(decision.tier),
+      isHandoff: decision.handoff ?? false,
+      turnId: decision.turnId ?? null,
+      numberCheck,
+    };
+  }
+
+  /** The first answer without its wrong sentences is better than none. */
+  private async unlessItFails(again: () => Promise<Decision>, signal: AbortSignal): Promise<Decision | null> {
+    try {
+      return await again();
+    } catch (error) {
+      signal.throwIfAborted();
+      this.logger.warn(`An answer was not written again: ${error instanceof Error ? error.name : 'unknown'}`);
+      return null;
+    }
   }
 
   /** For the worker, which learns from it within minutes. The customer has their answer even when this fails. */

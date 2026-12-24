@@ -6,7 +6,8 @@ export interface IAuditEntry {
   /** `<module>.<action>`. */
   readonly action: string;
   readonly entityType: string;
-  readonly entityId: number;
+  /** A record of another program can have a name instead of a number. */
+  readonly entityId: number | string;
   /** The facts, without account numbers, phone numbers or addresses. */
   readonly details: object;
 }

@@ -257,3 +257,13 @@ async def test_unrouted_uncertain_or_action_turns_get_the_full_planner(
     assert model.with_structured_output.call_args.args[0] is decisions.Decision
     prompt = model.with_structured_output.return_value.ainvoke.call_args.args[0][0].content
     assert prompt == prompts.FULL_PROMPT
+
+
+async def test_wrong_numbers_come_back_to_the_model_with_their_rule(monkeypatch: pytest.MonkeyPatch) -> None:
+    model = _planner(monkeypatch, decisions.FinalDecision(actions=[], productIds=[], answer="7 days."))
+    request = {"message": "How long can I return a kit?", "readsAllowed": False, "wrongNumbers": ["30 days"]}
+    result = await customer_assistant.graph.ainvoke({"request": request})
+    system, human = model.with_structured_output.return_value.ainvoke.call_args.args[0]
+    assert system.content == prompts.FULL_PROMPT + prompts.CORRECTION_PROMPT
+    assert "30 days" in human.content
+    assert result["decision"]["answer"] == "7 days."

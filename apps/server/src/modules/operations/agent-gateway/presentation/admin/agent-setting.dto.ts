@@ -57,6 +57,7 @@ const VALUES = {
     retention_days: z.int().min(1).max(3650).nullable(),
     categories: z.record(z.enum(CUSTOMER_DATA), z.boolean()),
   }),
+  'assistant.reflexes': z.boolean(),
 } as const;
 
 const changeOf = <K extends keyof typeof VALUES>(key: K) => z.object({ key: z.literal(key), value: VALUES[key] });
@@ -71,6 +72,7 @@ const changeSchema = z.discriminatedUnion('key', [
   changeOf('market.trend_keywords'),
   changeOf('assistant.budget'),
   changeOf('assistant.memory'),
+  changeOf('assistant.reflexes'),
 ]);
 
 export const changeAgentSettingSchema = z

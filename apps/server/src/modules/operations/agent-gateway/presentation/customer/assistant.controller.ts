@@ -1,4 +1,5 @@
 import { Body, Controller, HttpCode, Inject, Post, Req, Res } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { QueryBus } from '@nestjs/cqrs';
 import { ApiOkResponse, ApiOperation, ApiProduces, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
@@ -7,6 +8,8 @@ import { UnavailableError } from '#common/domain/errors.js';
 import { PublicOrSignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { OptionalActor } from '#platform/auth/current-actor.decorator.js';
+import type { Env } from '#platform/config/env.schema.js';
+import { visitorKeyOf } from '../../domain/visitor-key.js';
 import {
   AnswerCustomerQuery,
   type AssistantProgress,
@@ -19,11 +22,18 @@ import { AssistantTurns } from './assistant.turns.js';
 @ApiTags('assistant')
 @Controller({ path: 'assistant', version: '1' })
 export class AssistantController {
+  private readonly visitorSecret: string;
+
   constructor(
+    config: ConfigService<Env, true>,
     private readonly queryBus: QueryBus,
     private readonly turns: AssistantTurns,
     @Inject(INCIDENT_LOG) private readonly incidents: IIncidentLog,
-  ) {}
+  ) {
+    const secret: string | undefined = config.get('AGENT_ACTOR_SECRET', { infer: true });
+    // Without it there is no agent that answers.
+    this.visitorSecret = secret ?? '';
+  }
 
   @Post('chat')
   @HttpCode(200)
@@ -42,16 +52,18 @@ export class AssistantController {
       left.abort();
     });
     await this.turns.take(ip, async () => {
-      if (!left.signal.aborted) await this.answer(question, actor, response, left.signal);
+      if (!left.signal.aborted) await this.answer(question, { actor, ip }, response, left.signal);
     });
   }
 
   private async answer(
     question: AskAssistantDto,
-    actor: IActor | null,
+    { actor, ip }: { readonly actor: IActor | null; readonly ip: string },
     response: Response,
     signal: AbortSignal,
   ): Promise<void> {
+    const customerUserId = actor?.userId ?? null;
+    const visitorKey = visitorKeyOf(customerUserId, ip, this.visitorSecret);
     response.writeHead(200, {
       'Content-Type': 'application/x-ndjson; charset=utf-8',
       'Cache-Control': 'no-store',
@@ -64,7 +76,9 @@ export class AssistantController {
       if (!signal.aborted) response.write(`${JSON.stringify(event)}\n`);
     };
     try {
-      const reply = await this.queryBus.execute(new AnswerCustomerQuery(question, actor?.userId ?? null, signal, send));
+      const reply = await this.queryBus.execute(
+        new AnswerCustomerQuery(question, customerUserId, visitorKey, signal, send),
+      );
       send({ type: 'reply', ...reply });
     } catch (error) {
       // Nobody listens any more: that is no failure.

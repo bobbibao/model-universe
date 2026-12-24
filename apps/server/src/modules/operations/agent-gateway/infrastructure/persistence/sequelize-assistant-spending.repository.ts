@@ -6,7 +6,7 @@ import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type { IAssistantSpendingRepository } from '../../application/ports/assistant-spending.repository.interface.js';
 
 interface ISpentRow {
-  readonly spentVnd: number;
+  readonly spentVnd: number | null;
 }
 
 @Injectable()
@@ -16,6 +16,14 @@ export class SequelizeAssistantSpendingRepository implements IAssistantSpendingR
   async findSpent(day: string): Promise<number> {
     const [row] = await this.sequelize.query<ISpentRow>(
       'SELECT spent_vnd::float8 AS "spentVnd" FROM agent_gateway.assistant_spending WHERE day = :day',
+      { replacements: { day }, type: QueryTypes.SELECT },
+    );
+    return row?.spentVnd ?? 0;
+  }
+
+  async sumSince(day: string): Promise<number> {
+    const [row] = await this.sequelize.query<ISpentRow>(
+      'SELECT sum(spent_vnd)::float8 AS "spentVnd" FROM agent_gateway.assistant_spending WHERE day >= :day',
       { replacements: { day }, type: QueryTypes.SELECT },
     );
     return row?.spentVnd ?? 0;
@@ -33,7 +41,7 @@ export class SequelizeAssistantSpendingRepository implements IAssistantSpendingR
         transaction: toSequelizeTransaction(transaction),
       },
     );
-    if (!row) throw new Error('The cost was not saved.');
+    if (!row?.spentVnd) throw new Error('The cost was not saved.');
     return row.spentVnd;
   }
 }
