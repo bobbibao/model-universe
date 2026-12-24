@@ -33,6 +33,9 @@ components:
         reason:
           description: A stable name clients can translate, such as PAYMENT_EXPIRED.
           type: string
+        reference:
+          description: "Of a failure the shop was told about: the person can quote it."
+          type: string
         retryable:
           description: The same request can succeed later without a change.
           type: boolean
@@ -5692,6 +5695,240 @@ paths:
       summary: Remove an address from the book; orders keep theirs
       tags:
         - addresses
+  /api/v1/admin/audit/check:
+    get:
+      operationId: AdminAuditEventsController_check_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  events:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      occurredAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                    required:
+                      - id
+                      - occurredAt
+                    type: object
+                  incidents:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      occurredAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                    required:
+                      - id
+                      - occurredAt
+                    type: object
+                required:
+                  - events
+                  - incidents
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: "Whether somebody changed the logs: the first entry whose hash does not match"
+      tags:
+        - audit
+  /api/v1/admin/audit/events:
+    get:
+      operationId: AdminAuditEventsController_list_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: action
+          required: false
+          schema:
+            maxLength: 100
+            minLength: 1
+            type: string
+        - in: query
+          name: entityType
+          required: false
+          schema:
+            maxLength: 100
+            minLength: 1
+            type: string
+        - in: query
+          name: entityId
+          required: false
+          schema:
+            maxLength: 100
+            minLength: 1
+            type: string
+        - in: query
+          name: actorUserId
+          required: false
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: query
+          name: outcome
+          required: false
+          schema:
+            enum:
+              - success
+              - denied
+              - failure
+            type: string
+        - in: query
+          name: from
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+        - in: query
+          name: to
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        action:
+                          type: string
+                        actorName:
+                          nullable: true
+                          type: string
+                        actorType:
+                          enum:
+                            - user
+                            - guest
+                            - agent
+                            - webhook
+                            - job
+                          type: string
+                        actorUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        details:
+                          additionalProperties: {}
+                          nullable: true
+                          type: object
+                        entityId:
+                          nullable: true
+                          type: string
+                        entityType:
+                          nullable: true
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        occurredAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        outcome:
+                          enum:
+                            - success
+                            - denied
+                            - failure
+                          type: string
+                        reason:
+                          nullable: true
+                          type: string
+                        requestId:
+                          nullable: true
+                          type: string
+                      required:
+                        - id
+                        - occurredAt
+                        - actorType
+                        - actorUserId
+                        - actorName
+                        - action
+                        - entityType
+                        - entityId
+                        - outcome
+                        - reason
+                        - details
+                        - requestId
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - items
+                  - page
+                  - perPage
+                  - total
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Who did what, the latest first
+      tags:
+        - audit
   /api/v1/admin/auth/login:
     post:
       operationId: AdminSessionController_signIn_v1
@@ -8284,6 +8521,413 @@ paths:
       summary: Rename, describe, order or retire a condition; the rules only of an added one
       tags:
         - conditions
+  /api/v1/admin/incidents:
+    get:
+      operationId: AdminIncidentsController_list_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: status
+          required: false
+          schema:
+            enum:
+              - open
+              - resolved
+              - ignored
+            type: string
+        - in: query
+          name: reference
+          required: false
+          schema:
+            pattern: ^[A-Z0-9]{4,12}$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        firstSeenAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        incidentCount:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        lastSeenAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        latest:
+                          additionalProperties: false
+                          properties:
+                            code:
+                              nullable: true
+                              type: string
+                            detail:
+                              nullable: true
+                              type: string
+                            message:
+                              type: string
+                            occurredAt:
+                              format: date-time
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                              type: string
+                            reference:
+                              type: string
+                            requestId:
+                              nullable: true
+                              type: string
+                            role:
+                              nullable: true
+                              type: string
+                            source:
+                              enum:
+                                - api
+                                - browser
+                              type: string
+                            status:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              nullable: true
+                              type: integer
+                            userId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              nullable: true
+                              type: integer
+                            where:
+                              type: string
+                          required:
+                            - source
+                            - where
+                            - message
+                            - code
+                            - status
+                            - userId
+                            - role
+                            - detail
+                            - reference
+                            - occurredAt
+                            - requestId
+                          type: object
+                        status:
+                          enum:
+                            - open
+                            - resolved
+                            - ignored
+                          type: string
+                      required:
+                        - id
+                        - status
+                        - incidentCount
+                        - firstSeenAt
+                        - lastSeenAt
+                        - latest
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - items
+                  - page
+                  - perPage
+                  - total
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Technical failures people ran into, one row per kind; `reference` finds a quoted one
+      tags:
+        - audit
+  /api/v1/admin/incidents/{incidentGroupId}/cases:
+    get:
+      operationId: AdminIncidentsController_listCases_v1
+      parameters:
+        - in: path
+          name: incidentGroupId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        code:
+                          nullable: true
+                          type: string
+                        detail:
+                          nullable: true
+                          type: string
+                        message:
+                          type: string
+                        occurredAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        reference:
+                          type: string
+                        requestId:
+                          nullable: true
+                          type: string
+                        role:
+                          nullable: true
+                          type: string
+                        source:
+                          enum:
+                            - api
+                            - browser
+                          type: string
+                        status:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        userId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        where:
+                          type: string
+                      required:
+                        - source
+                        - where
+                        - message
+                        - code
+                        - status
+                        - userId
+                        - role
+                        - detail
+                        - reference
+                        - occurredAt
+                        - requestId
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - items
+                  - page
+                  - perPage
+                  - total
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Every case of one kind of failure, the latest first
+      tags:
+        - audit
+  /api/v1/admin/incidents/{incidentGroupId}/status:
+    put:
+      operationId: AdminIncidentsController_changeStatus_v1
+      parameters:
+        - in: path
+          name: incidentGroupId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                status:
+                  enum:
+                    - open
+                    - resolved
+                    - ignored
+                  type: string
+              required:
+                - status
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  firstSeenAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  incidentCount:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  lastSeenAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  latest:
+                    additionalProperties: false
+                    properties:
+                      code:
+                        nullable: true
+                        type: string
+                      detail:
+                        nullable: true
+                        type: string
+                      message:
+                        type: string
+                      occurredAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      reference:
+                        type: string
+                      requestId:
+                        nullable: true
+                        type: string
+                      role:
+                        nullable: true
+                        type: string
+                      source:
+                        enum:
+                          - api
+                          - browser
+                        type: string
+                      status:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                      userId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                      where:
+                        type: string
+                    required:
+                      - source
+                      - where
+                      - message
+                      - code
+                      - status
+                      - userId
+                      - role
+                      - detail
+                      - reference
+                      - occurredAt
+                      - requestId
+                    type: object
+                  status:
+                    enum:
+                      - open
+                      - resolved
+                      - ignored
+                    type: string
+                required:
+                  - id
+                  - status
+                  - incidentCount
+                  - firstSeenAt
+                  - lastSeenAt
+                  - latest
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Resolve, ignore or reopen a kind of failure
+      tags:
+        - audit
   /api/v1/admin/orders/confirm:
     post:
       operationId: AdminOrderController_confirm_v1
@@ -19918,6 +20562,50 @@ paths:
       summary: The categories by name, with the number of products in each
       tags:
         - categories
+  /api/v1/client-errors:
+    post:
+      operationId: ClientErrorsController_report_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                code:
+                  maxLength: 60
+                  type: string
+                detail:
+                  maxLength: 10000
+                  type: string
+                message:
+                  maxLength: 10000
+                  minLength: 1
+                  type: string
+                page:
+                  default: ""
+                  maxLength: 10000
+                  type: string
+                ref:
+                  pattern: ^[A-Z0-9]{4,12}$
+                  type: string
+              required:
+                - message
+              type: object
+        required: true
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: A page tells the shop about a failure in the browser of its visitor
+      tags:
+        - audit
   /api/v1/condition-nodes:
     get:
       operationId: ConditionsController_listNodes_v1
