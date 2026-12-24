@@ -3,6 +3,7 @@
 import { Icon, SiteHeader, type ISiteHeaderLinkProps, type ISiteNavItem } from '@mu/ui';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
+import { useSession } from '@/features/session/islands/session-provider.island';
 import { type Locale } from '@/i18n/config';
 import { Link, usePathname } from '@/i18n/navigation';
 import { BrandWordmark } from '../components/brand-wordmark';
@@ -15,6 +16,8 @@ interface IStorefrontHeaderLabels {
   readonly navGuides: string;
   readonly navSearch: string;
   readonly navContact: string;
+  readonly navSignIn: string;
+  readonly navAccount: string;
   readonly mainNav: string;
   readonly menuNav: string;
   readonly menu: string;
@@ -43,6 +46,26 @@ const LocaleSwitchLink = ({ locale, label }: { readonly locale: Locale; readonly
     >
       {locale === 'vi' ? 'EN' : 'VI'}
     </a>
+  );
+};
+
+const AccountLink = ({ labels }: Pick<IStorefrontHeaderIslandProps, 'labels'>) => {
+  const { status } = useSession();
+  const isSignedIn = status === 'signed-in';
+  const label = isSignedIn ? labels.navAccount : labels.navSignIn;
+
+  return (
+    <Link
+      href={isSignedIn ? '/user-profile' : '/auth/signin'}
+      aria-label={label}
+      title={label}
+      className="relative inline-flex h-11 w-11 items-center justify-center rounded-full text-cream transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-glow"
+    >
+      <Icon name="user" size={19} />
+      {isSignedIn ? (
+        <span aria-hidden="true" className="absolute top-2 right-2 h-2 w-2 rounded-full bg-brand-glow" />
+      ) : null}
+    </Link>
   );
 };
 
@@ -106,6 +129,7 @@ export const StorefrontHeaderIsland = ({ locale, labels }: IStorefrontHeaderIsla
           >
             <Icon name="search" size={19} />
           </Link>
+          <AccountLink labels={labels} />
           <Link
             href="/contact"
             className="hidden min-h-11 items-center gap-2 rounded-control border border-white/15 px-3.5 text-sm font-medium text-cream transition-colors hover:border-brand-glow hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-glow sm:inline-flex"

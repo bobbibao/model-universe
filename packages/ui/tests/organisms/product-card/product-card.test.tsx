@@ -43,6 +43,14 @@ describe('ProductCard', () => {
     expect(screen.getByRole('img', { name: '4.9 trên 5 sao từ 24 người mua' })).toBeInTheDocument();
   });
 
+  it('shows the rank of a best seller beside the other badges', () => {
+    render(<ProductCard product={{ ...sampleProduct, stock: 0 }} rank={1} />);
+
+    const rank = screen.getByText('01');
+    expect(rank.parentElement).toContainElement(screen.getByText('Mới 100%'));
+    expect(rank.parentElement).toContainElement(screen.getByText('Hết hàng'));
+  });
+
   it('triggers add-to-cart callback with brief added feedback and accessible >= 44px save button', () => {
     vi.useFakeTimers();
     const handleAdd = vi.fn();

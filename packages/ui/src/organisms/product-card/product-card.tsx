@@ -136,6 +136,8 @@ export interface IProductCardProps
     Omit<VariantProps<typeof productCardVariants>, 'isSoldOut'> {
   readonly product: IProductCardData;
   readonly locale?: UiLocale | undefined;
+  /** The place in a list of best sellers, shown before the other badges. */
+  readonly rank?: number | undefined;
   readonly isSaved?: boolean | undefined;
   readonly isSaveBusy?: boolean | undefined;
   readonly isAdded?: boolean | undefined;
@@ -152,6 +154,7 @@ export const ProductCard = ({
   product,
   locale = 'vi',
   variant = 'grid',
+  rank,
   isSaved = false,
   isSaveBusy = false,
   isAdded,
@@ -280,8 +283,16 @@ export const ProductCard = ({
         )}
       />
 
-      {(hasConditionBadge || isOutOfStock || hasDiscountBadge) && (
+      {(rank !== undefined || hasConditionBadge || isOutOfStock || hasDiscountBadge) && (
         <div className="pointer-events-none absolute top-2.5 right-14 left-2.5 z-10 flex flex-wrap items-start gap-1.5">
+          {rank !== undefined && (
+            <span
+              data-rank={rank}
+              className="inline-grid h-[22px] min-w-7 place-items-center rounded-md bg-navy-900 px-1.5 text-[12px] font-semibold text-gold tabular-nums"
+            >
+              {String(rank).padStart(2, '0')}
+            </span>
+          )}
           {hasConditionBadge && (
             <Badge
               tone={product.conditionTone ?? 'navy'}

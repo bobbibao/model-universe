@@ -3,6 +3,12 @@ import type { NextConfig } from 'next';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
+/** Where the shop runs, its proxy answers `/api` on the host of the pages; a developer has no such proxy. */
+const developmentRewrites = (): { source: string; destination: string }[] =>
+  process.env.NODE_ENV === 'development'
+    ? [{ source: '/api/:path*', destination: `${process.env.SHOP_API_URL ?? 'http://localhost:3000'}/api/:path*` }]
+    : [];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   transpilePackages: ['@mu/ui'],
@@ -15,6 +21,7 @@ const nextConfig: NextConfig = {
       { protocol: 'http', hostname: '**' },
     ],
   },
+  rewrites: developmentRewrites,
   redirects() {
     return [
       { source: '/:locale(vi|en)/shop', destination: '/:locale/cua-hang', permanent: true },

@@ -1,0 +1,446 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import type { AnchorHTMLAttributes, ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ToastProvider } from '@mu/ui';
+import AddressBookPage from '@/app/[locale]/account/addresses/page';
+import ForgotPasswordPage from '@/app/[locale]/auth/forgot-password/page';
+import ResetPasswordPage from '@/app/[locale]/auth/reset-password/page';
+import SignInPage from '@/app/[locale]/auth/signin/page';
+import SignUpPage from '@/app/[locale]/auth/signup/page';
+import UserProfilePage from '@/app/[locale]/user-profile/page';
+import { SessionProvider } from '@/features/session/islands/session-provider.island';
+import { safeReturnPath, withoutLocale } from '@/features/session/return-path';
+import { renderPage } from './render-page';
+import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
+
+const router = vi.hoisted(() => ({ push: vi.fn() }));
+const location = vi.hoisted(() => ({ pathname: '/user-profile' }));
+
+vi.mock('@/i18n/navigation', () => ({
+  useRouter: () => router,
+  usePathname: () => location.pathname,
+  Link: ({
+    href,
+    children,
+    ...rest
+  }: AnchorHTMLAttributes<HTMLAnchorElement> & { readonly href: string; readonly children: ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+
+const ME = 'GET /api/v1/auth/me';
+const GUEST = { [ME]: { body: { user: null } } };
+const SIGNED_IN = { [ME]: { body: { user: ACCOUNT } } };
+const NO_GOOGLE = { 'GET /api/v1/auth/providers': { body: { google: false } } };
+
+const MEMBERSHIP = {
+  active: true,
+  balances: {
+    available: 120,
+    debt: 0,
+    lifetime: 400,
+    used: 30,
+    tier: { name: 'BRONZE', points: 250 },
+    nextTier: { name: 'SILVER', points: 1000 },
+  },
+};
+
+const HOME = {
+  id: 3,
+  label: 'Nhà',
+  version: 2,
+  shipping: {
+    recipientName: 'An Nguyễn',
+    phone: '0900000001',
+    address: '1 Đường Thử',
+    ward: 'Phường Bến Nghé',
+    district: null,
+    city: 'Thành phố Hồ Chí Minh',
+    note: null,
+  },
+  delivery: {
+    provinceCode: 'P29',
+    provinceName: 'Thành phố Hồ Chí Minh',
+    districtCode: '',
+    districtName: '',
+    communeCode: 'P29C0101',
+    communeName: 'Phường Bến Nghé',
+    street: '1 Đường Thử',
+    latitude: null,
+    longitude: null,
+  },
+};
+
+const TYPED_AREAS = { 'GET /api/v1/shipping/config': { body: { hasAreas: false, codLimitVnd: 0, mapStyleUrl: null } } };
+
+const localeOf = (locale: 'vi' | 'en') => ({ params: Promise.resolve({ locale }) });
+const show = (page: ReactNode, locale: 'vi' | 'en' = 'vi') =>
+  renderPage(
+    <ToastProvider>
+      <SessionProvider>{page}</SessionProvider>
+    </ToastProvider>,
+    locale,
+  );
+const showSignIn = async (search: Record<string, string> = {}) =>
+  show(await SignInPage({ ...localeOf('vi'), searchParams: Promise.resolve(search) }));
+
+const type = (label: string | RegExp, value: string): void => {
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+};
+const press = (name: string): void => {
+  fireEvent.click(screen.getByRole('button', { name }));
+};
+
+beforeEach(() => {
+  router.push.mockReset();
+  location.pathname = '/user-profile';
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  window.history.replaceState(null, '', '/');
+});
+
+describe('the way back after signing in', () => {
+  it.each([
+    ['/user-profile', '/user-profile'],
+    ['/vi/cua-hang?q=rx', '/vi/cua-hang?q=rx'],
+    ['https://evil.example', undefined],
+    ['//evil.example', undefined],
+    ['/\\evil.example', undefined],
+    ['/\t/evil.example', undefined],
+    ['user-profile', undefined],
+    [undefined, undefined],
+  ])('%s leads to %s', (path, expected) => {
+    expect(safeReturnPath(path)).toBe(expected);
+  });
+
+  it('leaves the language to the links of the app', () => {
+    expect(withoutLocale('/vi/cua-hang?q=rx')).toBe('/cua-hang?q=rx');
+    expect(withoutLocale('/en')).toBe('/');
+    expect(withoutLocale('/vietnam')).toBe('/vietnam');
+  });
+});
+
+describe('sign-in page', () => {
+  it('signs in and goes back to the page the visitor came from', async () => {
+    const api = fakeVisitorApi({ ...GUEST, ...NO_GOOGLE, 'POST /api/v1/auth/login': { body: { user: ACCOUNT } } });
+    await showSignIn({ redirect: '/vi/account/addresses' });
+
+    type(/^Email/, ' khach@shop.example ');
+    type(/^Mật khẩu/, 'made-up-password');
+    press('Đăng nhập');
+
+    await waitFor(() => {
+      expect(router.push).toHaveBeenCalledWith('/account/addresses');
+    });
+    expect(api.callsOf('POST /api/v1/auth/login')).toEqual([
+      { email: 'khach@shop.example', password: 'made-up-password' },
+    ]);
+    expect(screen.queryByRole('link', { name: 'Tiếp tục với Google' })).not.toBeInTheDocument();
+  });
+
+  it('says in Vietnamese why the server refuses, and for how long', async () => {
+    fakeVisitorApi({
+      ...GUEST,
+      ...NO_GOOGLE,
+      'POST /api/v1/auth/login': refusal(429, 'TOO_MANY_SIGN_INS', { 'Retry-After': '840' }),
+    });
+    await showSignIn();
+    type(/^Email/, 'khach@shop.example');
+    type(/^Mật khẩu/, 'wrong-password');
+    press('Đăng nhập');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Đăng nhập sai quá nhiều lần. Hãy thử lại sau 14 phút.');
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it('asks for a valid email before it calls the server', async () => {
+    const api = fakeVisitorApi({ ...GUEST, ...NO_GOOGLE });
+    await showSignIn({ google: 'failed' });
+    expect(screen.getByRole('alert')).toHaveTextContent('Chưa thể đăng nhập Google.');
+
+    type(/^Email/, 'khach');
+    press('Đăng nhập');
+    expect(await screen.findByText('Vui lòng nhập email hợp lệ.')).toBeInTheDocument();
+    expect(screen.getByText('Vui lòng nhập mật khẩu.')).toBeInTheDocument();
+    expect(api.callsOf('POST /api/v1/auth/login')).toEqual([]);
+  });
+
+  it('offers Google when the shop has it, with the way back', async () => {
+    fakeVisitorApi({ ...GUEST, 'GET /api/v1/auth/providers': { body: { google: true } } });
+    await showSignIn({ redirect: '/user-profile' });
+    expect(await screen.findByRole('link', { name: 'Tiếp tục với Google' })).toHaveAttribute(
+      'href',
+      '/api/auth/google?locale=vi&redirect=%2Fvi%2Fuser-profile',
+    );
+  });
+});
+
+describe('sign-up page', () => {
+  it('confirms the email address, then creates the account', async () => {
+    const api = fakeVisitorApi({
+      ...GUEST,
+      'POST /api/v1/auth/register/request-otp': {},
+      'POST /api/v1/auth/register/verify-otp': (body) =>
+        (body as { otp: string }).otp === '123456'
+          ? { body: { registrationToken: 'made-up-token' } }
+          : refusal(400, 'WRONG_CODE'),
+      'POST /api/v1/auth/register': { status: 201, body: { user: ACCOUNT } },
+    });
+    show(await SignUpPage(localeOf('vi')));
+
+    type(/^Email/, 'khach@shop.example');
+    press('Gửi mã OTP');
+    expect(await screen.findByText('khach@shop.example')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Gửi lại mã sau \d+s/ })).toBeDisabled();
+
+    type(/^Mã OTP/, '000000');
+    press('Xác thực');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Mã xác thực không đúng.');
+    type(/^Mã OTP/, '123456');
+    press('Xác thực');
+
+    expect(await screen.findByLabelText(/^Họ/)).toBeInTheDocument();
+    press('Hoàn tất đăng ký');
+    expect(await screen.findByText('Vui lòng chọn giới tính.')).toBeInTheDocument();
+    expect(api.callsOf('POST /api/v1/auth/register')).toEqual([]);
+  });
+});
+
+describe('forgotten password', () => {
+  it('asks for the link in the language of the page and then waits', async () => {
+    const api = fakeVisitorApi({ ...GUEST, 'POST /api/v1/auth/forgot-password': {} });
+    show(
+      await ForgotPasswordPage({
+        ...localeOf('en'),
+        searchParams: Promise.resolve({ email: 'khach@shop.example' }),
+      }),
+      'en',
+    );
+    press('Send reset link');
+    expect(await screen.findByText('Check your inbox')).toBeInTheDocument();
+    expect(api.callsOf('POST /api/v1/auth/forgot-password')).toEqual([{ email: 'khach@shop.example', locale: 'en' }]);
+    expect(screen.getByRole('button', { name: /Resend in \d+s/ })).toBeDisabled();
+  });
+
+  it('takes the token out of the address and sets the new password', async () => {
+    const token = 'a1'.repeat(32);
+    window.history.replaceState(null, '', `/vi/auth/reset-password#token=${token}`);
+    const api = fakeVisitorApi({ ...GUEST, 'POST /api/v1/auth/reset-password': {} });
+    show(await ResetPasswordPage(localeOf('vi')));
+    expect(window.location.hash).toBe('');
+
+    type(/^Mật khẩu mới/, 'made-up-password-2');
+    type(/^Nhập lại mật khẩu mới/, 'made-up-password-3');
+    press('Lưu mật khẩu mới');
+    expect(await screen.findByText('Mật khẩu nhập lại không khớp.')).toBeInTheDocument();
+
+    type(/^Nhập lại mật khẩu mới/, 'made-up-password-2');
+    press('Lưu mật khẩu mới');
+    expect(await screen.findByText('Đã đặt lại mật khẩu')).toBeInTheDocument();
+    expect(api.callsOf('POST /api/v1/auth/reset-password')).toEqual([{ token, password: 'made-up-password-2' }]);
+  });
+
+  it('offers a new link when the address has no token', async () => {
+    fakeVisitorApi(GUEST);
+    show(await ResetPasswordPage(localeOf('vi')));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Liên kết không hợp lệ.');
+    expect(screen.getByRole('link', { name: 'Yêu cầu liên kết mới' })).toHaveAttribute('href', '/auth/forgot-password');
+  });
+});
+
+describe('account page', () => {
+  const showAccount = async (section?: string) =>
+    show(await UserProfilePage({ ...localeOf('vi'), searchParams: Promise.resolve({ section }) }));
+
+  it('asks a guest to sign in and brings them back', async () => {
+    fakeVisitorApi(GUEST);
+    await showAccount();
+    expect(await screen.findByRole('link', { name: 'Đăng nhập' })).toHaveAttribute(
+      'href',
+      '/auth/signin?redirect=%2Fuser-profile',
+    );
+    expect(screen.queryByText('Thông tin cá nhân')).not.toBeInTheDocument();
+  });
+
+  it('shows the details and the points of the server, and sends only what changed', async () => {
+    const api = fakeVisitorApi({
+      ...SIGNED_IN,
+      'GET /api/v1/loyalty': { body: MEMBERSHIP },
+      'PUT /api/v1/users/me': (body) => ({ body: { user: { ...ACCOUNT, ...(body as object) } } }),
+    });
+    await showAccount();
+    expect(await screen.findByText('Nguyễn An')).toBeInTheDocument();
+    expect(await screen.findByText('Đồng')).toBeInTheDocument();
+    expect(screen.getByText('Còn 600 điểm xét hạng để đạt Bạc')).toBeInTheDocument();
+
+    press('Sửa thông tin');
+    type(/^Số điện thoại/, '0911 222 333');
+    press('Lưu');
+    expect(await screen.findByText('0911 222 333')).toBeInTheDocument();
+    expect(api.callsOf('PUT /api/v1/users/me')).toEqual([{ phone: '0911 222 333' }]);
+  });
+
+  it('keeps the password form open when the current password is wrong', async () => {
+    fakeVisitorApi({
+      ...SIGNED_IN,
+      'GET /api/v1/loyalty': { body: MEMBERSHIP },
+      'POST /api/v1/auth/change-password': refusal(400, 'WRONG_PASSWORD'),
+    });
+    await showAccount();
+    fireEvent.click(await screen.findByRole('button', { name: 'Đổi mật khẩu' }));
+    type(/^Mật khẩu hiện tại/, 'wrong');
+    type(/^Mật khẩu mới/, 'made-up-password-2');
+    type(/^Nhập lại mật khẩu mới/, 'made-up-password-2');
+    press('Lưu');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Mật khẩu hiện tại không đúng.');
+  });
+
+  it('asks to sign in again when the session ended elsewhere', async () => {
+    fakeVisitorApi({
+      ...SIGNED_IN,
+      'GET /api/v1/loyalty': { status: 401, body: { error: 'No.', code: 'unauthorized' } },
+    });
+    await showAccount();
+    expect(await screen.findByText('Bạn chưa đăng nhập')).toBeInTheDocument();
+  });
+
+  it('signs out', async () => {
+    const api = fakeVisitorApi({
+      ...SIGNED_IN,
+      'GET /api/v1/loyalty': { body: MEMBERSHIP },
+      'POST /api/v1/auth/logout': {},
+    });
+    await showAccount();
+    fireEvent.click(await screen.findByRole('button', { name: 'Đăng xuất' }));
+    expect(await screen.findByText('Bạn chưa đăng nhập')).toBeInTheDocument();
+    expect(api.callsOf('POST /api/v1/auth/logout')).toHaveLength(1);
+  });
+
+  it('sends the old address of the address book to its page', async () => {
+    await expect(
+      UserProfilePage({ ...localeOf('vi'), searchParams: Promise.resolve({ section: 'addresses' }) }),
+    ).rejects.toMatchObject({ digest: expect.stringContaining('/vi/account/addresses') });
+  });
+});
+
+describe('address book', () => {
+  const showBook = async () => show(await AddressBookPage(localeOf('vi')));
+
+  it('keeps the chosen areas while the place is the same, and drops them for a typed one', async () => {
+    const api = fakeVisitorApi({
+      ...SIGNED_IN,
+      ...TYPED_AREAS,
+      'GET /api/v1/addresses': { body: [HOME] },
+      'PUT /api/v1/addresses/3': { body: HOME },
+    });
+    await showBook();
+    fireEvent.click(await screen.findByRole('button', { name: 'Sửa Nhà' }));
+    type(/^Số điện thoại/, '0911222333');
+    press('Lưu địa chỉ');
+    await waitFor(() => {
+      expect(api.callsOf('PUT /api/v1/addresses/3')).toHaveLength(1);
+    });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Sửa Nhà' }));
+    type(/^Số nhà, tên đường/, '2 Đường Khác');
+    press('Lưu địa chỉ');
+    await waitFor(() => {
+      expect(api.callsOf('PUT /api/v1/addresses/3')).toHaveLength(2);
+    });
+
+    expect(api.callsOf('PUT /api/v1/addresses/3')).toMatchObject([
+      { expectedVersion: 2, delivery: HOME.delivery, shipping: { phone: '0911222333' } },
+      { expectedVersion: 2, delivery: null, shipping: { address: '2 Đường Khác' } },
+    ]);
+  });
+
+  it('repeats the request key of an address whose answer got lost', async () => {
+    let isFirst = true;
+    const api = fakeVisitorApi({
+      ...SIGNED_IN,
+      ...TYPED_AREAS,
+      'GET /api/v1/addresses': { body: [] },
+      'POST /api/v1/addresses': () => {
+        if (!isFirst) return { status: 201, body: HOME };
+        isFirst = false;
+        throw new TypeError('Failed to fetch');
+      },
+    });
+    await showBook();
+    await screen.findByText('Bạn chưa lưu địa chỉ giao hàng.');
+    press('Thêm địa chỉ');
+    type(/^Tên người nhận/, 'An Nguyễn');
+    type(/^Số điện thoại/, '0900000001');
+    type(/^Số nhà, tên đường/, '1 Đường Thử');
+    type(/^Phường\/Xã/, 'Phường Bến Nghé');
+    type(/^Tỉnh\/Thành phố/, 'TP. Hồ Chí Minh');
+    press('Lưu địa chỉ');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Không kết nối được với shop.');
+    press('Lưu địa chỉ');
+    await waitFor(() => {
+      expect(api.callsOf('POST /api/v1/addresses')).toHaveLength(2);
+    });
+
+    const [first, second] = api.callsOf('POST /api/v1/addresses');
+    expect(second).toEqual(first);
+    expect(first).toMatchObject({
+      label: '1 Đường Thử, Phường Bến Nghé, TP. Hồ Chí Minh',
+      requestKey: expect.stringMatching(/^[A-Za-z0-9:_-]{8,128}$/),
+      delivery: null,
+    });
+  });
+
+  it('saves the areas the customer chose from the lists of the carriers', async () => {
+    const api = fakeVisitorApi({
+      ...SIGNED_IN,
+      'GET /api/v1/shipping/config': { body: { hasAreas: true, codLimitVnd: 0, mapStyleUrl: null } },
+      'GET /api/v1/shipping/provinces': { body: [{ code: 'P29', name: 'Thành phố Hồ Chí Minh' }] },
+      'GET /api/v1/shipping/communes': { body: [{ code: 'P29C0101', name: 'Phường Bến Nghé' }] },
+      'GET /api/v1/shipping/address-suggestions': { body: [] },
+      'GET /api/v1/addresses': { body: [] },
+      'POST /api/v1/addresses': { status: 201, body: HOME },
+    });
+    await showBook();
+    await screen.findByText('Bạn chưa lưu địa chỉ giao hàng.');
+    press('Thêm địa chỉ');
+    type(/^Tên người nhận/, 'An Nguyễn');
+    type(/^Số điện thoại/, '0900000001');
+    press('Lưu địa chỉ');
+    expect(await screen.findByText('Chọn tỉnh/thành, phường/xã và nhập số nhà, tên đường.')).toBeInTheDocument();
+
+    fireEvent.focus(screen.getByLabelText(/^Tỉnh\/Thành phố/));
+    fireEvent.click(await screen.findByRole('button', { name: 'Thành phố Hồ Chí Minh' }));
+    fireEvent.focus(screen.getByLabelText(/^Phường\/Xã/));
+    fireEvent.click(await screen.findByRole('button', { name: 'Phường Bến Nghé' }));
+    type(/^Số nhà, tên đường/, '1 Đường Thử');
+    press('Lưu địa chỉ');
+
+    await waitFor(() => {
+      expect(api.callsOf('POST /api/v1/addresses')).toMatchObject([
+        {
+          label: '1 Đường Thử, Phường Bến Nghé, Thành phố Hồ Chí Minh',
+          shipping: { address: '1 Đường Thử', ward: 'Phường Bến Nghé', city: 'Thành phố Hồ Chí Minh' },
+          delivery: HOME.delivery,
+        },
+      ]);
+    });
+  });
+
+  it('removes an address after a question', async () => {
+    const api = fakeVisitorApi({
+      ...SIGNED_IN,
+      ...TYPED_AREAS,
+      'GET /api/v1/addresses': { body: [HOME] },
+      'POST /api/v1/addresses/3/remove': { body: { removed: true } },
+    });
+    await showBook();
+    fireEvent.click(await screen.findByRole('button', { name: 'Xóa Nhà' }));
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Xóa' }));
+    await waitFor(() => {
+      expect(api.callsOf('POST /api/v1/addresses/3/remove')).toEqual([{ expectedVersion: 2 }]);
+    });
+  });
+});
