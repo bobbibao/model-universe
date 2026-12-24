@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { buffer } from 'node:stream/consumers';
 import { Inject, Injectable } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { InvalidRequestError, NotFoundError } from '#common/domain/errors.js';
@@ -15,6 +16,10 @@ import type { IPrivateFile } from './domain/private-file.js';
 
 const PICTURES = 'pictures/';
 const CAMPAIGN_FILES = 'marketing/';
+const COPIES = 'shared/';
+
+/** The same content always has the same address. */
+const copyKey = ({ sha256, mimeType }: IPrivateFile): string => `${COPIES}${sha256}.${EXTENSIONS[mimeType]}`;
 
 /** Where the shop kept its uploads before; those addresses stay. */
 const EARLIER_UPLOADS = '/uploads/';
@@ -77,6 +82,22 @@ export class MediaFacade {
       throw new InvalidRequestError('Choose a JPG, PNG or WebP picture or an MP4 video.', { reason: 'FILE_TYPE' });
     const url = await this.savePublic(CAMPAIGN_FILES, content, mimeType);
     return { url, kind: isPicture(mimeType) ? 'image' : 'video' };
+  }
+
+  /** Where everybody will find the file once `publish` has copied it. */
+  publicAddressOf(file: IPrivateFile): { readonly url: string; readonly kind: 'image' | 'video' } {
+    return { url: this.storage.publicUrl(copyKey(file)), kind: isPicture(file.mimeType) ? 'image' : 'video' };
+  }
+
+  /** Copies the files of a record to where everybody may see them. Safe to repeat; never call it in a transaction. */
+  async publish(subject: IFileSubject): Promise<void> {
+    for (const { id } of await this.files.listOf(subject)) {
+      const found = await this.files.findWithKey(id);
+      const stored = found && (await this.storage.read('private', found.key));
+      if (!stored) throw new Error(`The storage has no content of file ${id}.`);
+      const content = await buffer(stored.content);
+      await this.storage.save('public', copyKey(found.file), content, found.file.mimeType);
+    }
   }
 
   /** Whether somebody uploaded this picture to the shop; anything else is a picture from elsewhere. */

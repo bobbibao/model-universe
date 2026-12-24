@@ -1,0 +1,100 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
+import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
+import { ConflictError, NotFoundError } from '#common/domain/errors.js';
+import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
+import { reviewPostedEvent } from '#events/engagement.events.js';
+import { MediaFacade } from '../../catalog/media/index.js';
+import { type IListing, ProductsFacade } from '../../catalog/products/index.js';
+import { OrdersFacade } from '../../sales/orders/index.js';
+import { LoyaltyFacade } from '../loyalty/index.js';
+import type { PostedReviewDto, PostReviewDto, ReviewEligibilityDto } from './review.dto.js';
+import { ReviewModel } from './review.model.js';
+import { windowStart } from './review-window.policy.js';
+
+const REFUSALS = {
+  NOT_RECEIVED: 'Only somebody who received the product can review it.',
+  ALREADY_REVIEWED: 'You reviewed this product already.',
+  WINDOW_CLOSED: 'The time to review this product is over.',
+} as const;
+
+/** Customers review a model they received, once, and earn points for it. */
+@Injectable()
+export class ReviewsService {
+  constructor(
+    @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
+    @Inject(EVENT_PUBLISHER) private readonly events: IEventPublisher,
+    private readonly products: ProductsFacade,
+    private readonly orders: OrdersFacade,
+    private readonly media: MediaFacade,
+    private readonly loyalty: LoyaltyFacade,
+  ) {}
+
+  async eligibility(userId: number, productId: number): Promise<ReviewEligibilityDto> {
+    const listing = (await this.products.findListings([productId])).get(productId);
+    if (!listing) throw new NotFoundError('The product was not found.');
+    const reason = await this.refusal(userId, listing);
+    return { canReview: reason === null, reason };
+  }
+
+  /** One transaction: the review, the rating of the product and the points. */
+  post(userId: number, review: PostReviewDto): Promise<PostedReviewDto> {
+    const { productId, rating, title, fileIds, tags } = review;
+    const content = review.content === '' ? null : review.content;
+    return this.unitOfWork.run(async (transaction) => {
+      const listing = (await this.products.findListings([productId], transaction)).get(productId);
+      if (!listing) throw new NotFoundError('The product was not found.');
+      // One review after the other: a customer has only one, and the rating counts them all.
+      await this.products.lockSaleItems([listing.id], transaction);
+      const reason = await this.refusal(userId, listing, transaction);
+      if (reason) throw new ConflictError(REFUSALS[reason], { reason });
+
+      const inTransaction = { transaction: toSequelizeTransaction(transaction) };
+      const row = await ReviewModel.create(
+        { userId, productId: listing.id, rating, title, content, tags, media: [] },
+        inTransaction,
+      );
+      const reviewId = row.id as number;
+      const files = await this.media.attach(fileIds, { purpose: 'review', recordId: reviewId }, userId, transaction);
+      const media = files.map((file) => {
+        const { url, kind } = this.media.publicAddressOf(file);
+        return { type: kind, url };
+      });
+      if (media.length > 0) await row.update({ media }, inTransaction);
+      await this.products.saveRating(listing.id, await this.ratingOf(listing.id, transaction), transaction);
+
+      const forPoints = { reviewId, productId: listing.id, hasMedia: media.length > 0 };
+      const reward = await this.loyalty.rewardReview(userId, forPoints, transaction);
+      const about = { reviewId, listingId: listing.id, productName: listing.name, mediaCount: media.length };
+      await this.events.publish([reviewPostedEvent.of({ ...about, rating, title, content })], { transaction });
+      return { id: reviewId, ...reward };
+    });
+  }
+
+  private async refusal(
+    userId: number,
+    { id, unitIds }: IListing,
+    transaction?: ITransaction,
+  ): Promise<ReviewEligibilityDto['reason']> {
+    const units = new Set(unitIds);
+    const hasReceived = async (since: Date) =>
+      (await this.orders.listDelivered(userId, since)).some(({ lines }) =>
+        lines.some(({ productId }) => units.has(productId)),
+      );
+    const isInTime = await hasReceived(windowStart(new Date()));
+    if (!isInTime && !(await hasReceived(new Date(0)))) return 'NOT_RECEIVED';
+    const mine = { where: { userId, productId: id } };
+    const reviews = await ReviewModel.count(
+      transaction ? { ...mine, transaction: toSequelizeTransaction(transaction) } : mine,
+    );
+    if (reviews > 0) return 'ALREADY_REVIEWED';
+    return isInTime ? null : 'WINDOW_CLOSED';
+  }
+
+  private async ratingOf(productId: number, transaction: ITransaction) {
+    const all = { where: { productId }, transaction: toSequelizeTransaction(transaction) };
+    const reviewCount = await ReviewModel.count(all);
+    const total = await ReviewModel.sum('rating', all);
+    return { rating: Math.round((total / reviewCount) * 10) / 10, reviewCount };
+  }
+}

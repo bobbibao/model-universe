@@ -5,6 +5,8 @@ const REVIEW_POINTS = 15;
 const REVIEW_WITH_MEDIA_POINTS = 40;
 const PROFILE_POINTS = 50;
 
+export const reviewPoints = (hasMedia: boolean): number => (hasMedia ? REVIEW_WITH_MEDIA_POINTS : REVIEW_POINTS);
+
 export interface IReviewForPoints {
   readonly reviewId: number;
   readonly productId: number;
@@ -35,7 +37,7 @@ export const reviewEntry = (
   { reviewId, productId, hasMedia }: IReviewForPoints,
   policyVersion: number,
 ): INewLedgerEntry => {
-  const points = hasMedia ? REVIEW_WITH_MEDIA_POINTS : REVIEW_POINTS;
+  const points = reviewPoints(hasMedia);
   return bonusEntry(userId, policyVersion, {
     points,
     sourceReference: `review:${reviewId}`,
