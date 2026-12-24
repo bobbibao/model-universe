@@ -209,6 +209,7 @@ describe('the copilot', () => {
     });
     await user.type(await screen.findByLabelText('Câu hỏi hoặc công việc'), 'Tạo mã giảm giá{Enter}');
     expect(await screen.findByText('Xong rồi.')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Gửi' })).toBeInTheDocument();
     expect(address()).toBe('/agent/copilot?chat=c1');
     expect(sent(`POST ${SERVER}/threads/c1/runs/stream`)).toEqual([
       expect.objectContaining({
@@ -221,10 +222,15 @@ describe('the copilot', () => {
   it('changes nothing before each call has its answer', async () => {
     const RUN = `POST ${SERVER}/threads/c1/runs/stream`;
     const waiting = stateOf({ messages: MESSAGES }, toolReview);
+    let isAnswered = false;
+    const current = () => (isAnswered ? stateOf({ messages: MESSAGES }) : waiting);
     const { sent, user } = openPage('/agent/copilot?chat=c1', {
-      [`GET ${SERVER}/threads/c1/state`]: () => ({ body: waiting }),
-      [`POST ${SERVER}/threads/c1/history`]: () => ({ body: [waiting] }),
-      [RUN]: () => ({ events: [{ event: 'values', data: { messages: MESSAGES } }] }),
+      [`GET ${SERVER}/threads/c1/state`]: () => ({ body: current() }),
+      [`POST ${SERVER}/threads/c1/history`]: () => ({ body: [current()] }),
+      [RUN]: () => {
+        isAnswered = true;
+        return { events: [{ event: 'values', data: { messages: MESSAGES } }] };
+      },
     });
     const card = within(await screen.findByRole('region', { name: 'Cần bạn duyệt' }));
     expect(screen.getByLabelText('Câu hỏi hoặc công việc')).toBeDisabled();
@@ -240,6 +246,11 @@ describe('the copilot', () => {
           command: { resume: { decisions: [{ type: 'edit', args: { duration_days: 3 } }, { type: 'reject' }] } },
         }),
       ]);
+    });
+    // The chat reads its state again at the end of the run.
+    await waitFor(() => {
+      expect(screen.getByLabelText('Câu hỏi hoặc công việc')).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Gửi' })).toBeInTheDocument();
     });
   });
 
