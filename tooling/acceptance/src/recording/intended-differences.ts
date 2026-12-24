@@ -37,9 +37,9 @@ const NOT_BUILT: readonly (readonly [RegExp, string])[] = [
   [/ \/api\/notifications\/restocks\/run$/, 'The worker tells about restocked products by itself.'],
   [/ \/api\/reviews\/upload$/, 'Files of a review go through the uploads of every private file.'],
   [/ \/api\/admin\/users\/<id>\/profile$/, 'Comes with the page of a customer.'],
-  [/ \/api\/admin\/analytics\/report$/, 'Visitors, funnel and customers: the second part of operations/reporting.'],
+  [/ \/api\/admin\/analytics\/report$/, 'Three reports instead: placed-orders, products and customers.'],
   [/ \/api\/admin\/marketing\/suggest$/, 'The admin site asks the agent for texts through its gateway.'],
-  [/ \/api\/admin\/product-condition-tree\/review$/, 'Products whose condition nobody checked.'],
+  [/ \/api\/admin\/product-condition-tree\/review$/, 'The list of products has them as the state `unplaced`.'],
   [/ \/api\/vouchers\/(?:monthly|add-ons)$/, 'Not part of the new storefront.'],
 ];
 
