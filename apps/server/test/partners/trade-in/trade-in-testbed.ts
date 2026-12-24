@@ -8,7 +8,8 @@ import { OBJECT_STORAGE } from '#common/application/object-storage.interface.js'
 import type { IBuybackView } from '#modules/partners/trade-in/application/queries/buyback.view.js';
 import type { IPawnView } from '#modules/partners/trade-in/application/queries/pawn.view.js';
 import type { TradeInEvidencePurpose } from '#modules/partners/trade-in/application/ports/evidence.store.interface.js';
-import { combinationKey, type ItemType } from '#modules/partners/trade-in/domain/condition-case.policy.js';
+import { combinationKey } from '#modules/catalog/conditions/condition-tree.policy.js';
+import type { ItemType } from '#modules/partners/trade-in/domain/condition-case.policy.js';
 import { DAY_MS, type IPawnPolicy } from '#modules/partners/trade-in/domain/pawn-interest.policy.js';
 import type { IPawnProps } from '#modules/partners/trade-in/domain/pawn.entity.js';
 import { ConfirmRefundCommand } from '#modules/sales/refunds/application/commands/confirm-refund/confirm-refund.command.js';
@@ -177,7 +178,10 @@ export const createTradeInTestbed = async () => {
         itemType,
         familyId,
         nodes: JSON.stringify(conditionNodeIds),
-        combinationKey: familyId === null ? null : combinationKey(familyId, itemType, conditionNodeIds),
+        combinationKey:
+          familyId === null
+            ? null
+            : combinationKey({ partnerId: null, modelFamilyId: familyId, itemType, conditionNodeIds }),
         listPriceVnd: input.listPriceVnd ?? 2_777_778,
         sellingPriceVnd,
         preownedPriceVnd: input.preownedPriceVnd ?? null,

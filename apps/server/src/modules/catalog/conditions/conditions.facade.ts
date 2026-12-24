@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { InvalidRequestError } from '#common/domain/errors.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import { CatalogLock } from './catalog.lock.js';
 import {
@@ -7,6 +8,7 @@ import {
   type ConditionNodes,
   conditionPath,
   type ICombination,
+  isInBranch,
   type ItemType,
   normalizeConditions,
 } from './condition-tree.policy.js';
@@ -41,6 +43,18 @@ export class ConditionsFacade {
 
   nodes(transaction?: ITransaction): Promise<ConditionNodes> {
     return this.tree.nodes(transaction);
+  }
+
+  /** These conditions and everything below them; an unknown one is refused. */
+  async withBranchesBelow(nodeIds: readonly number[]): Promise<number[]> {
+    const nodes = await this.nodes();
+    if (nodeIds.some((id) => !nodes.has(id))) throw new InvalidRequestError('A condition does not exist.');
+    return [...nodes.keys()].filter((id) => nodeIds.some((branchId) => isInBranch(id, branchId, nodes)));
+  }
+
+  /** The kinds of condition in display order, retired ones included. */
+  listTypes(): Promise<IConditionType[]> {
+    return this.types.list();
   }
 
   /** Each condition with everything above it: "Hộp / Hộp bị hư / Móp hộp". */

@@ -34,7 +34,9 @@ in `package.json`).
 | `partners/marketplace` | Goods other people sell in the shop: sellers and their review, listings, the guarantee a seller leaves with the shop              |
 | `partners/trade-in`    | Units customers bring: buyback and trades, loans on a unit and what follows when they are not repaid, the quote on a product page |
 | `growth/marketing`     | Posts on Facebook and paid ads, of admins and of the agent: approvals, the monthly ad budget, the kill switch, results            |
+| `operations/audit`     | Who did what, and the technical failures people ran into; `platform/audit` writes both logs                                       |
 | `operations/finance`   | What the shop spends: cost types, the append-only book of expenses, and what the goods of each order really cost                  |
+| `operations/reporting` | What the shop sold, spent and earned, read from the tables of many modules in one look; writes nothing                            |
 
 ### Why "events" appears four times
 

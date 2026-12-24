@@ -21,6 +21,7 @@ const SCHEDULES: readonly ISchedule[] = [
   { id: 'follow-up-marketing', queue: 'marketing', everySeconds: 60 },
   { id: 'sync-marketing-metrics', queue: 'marketing', everySeconds: 3600 },
   { id: 'prune-expired-records', queue: 'maintenance', everySeconds: 3600 },
+  { id: 'prepare-audit-months', queue: 'maintenance', everySeconds: 86_400 },
 ];
 
 /** Repeats the background jobs, or stops them in a test copy of the shop (`DISABLE_BACKGROUND_JOBS`). */

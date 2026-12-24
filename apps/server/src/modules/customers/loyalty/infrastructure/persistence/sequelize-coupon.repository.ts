@@ -1,7 +1,12 @@
 import { Injectable } from '@nestjs/common';
+import { Op } from 'sequelize';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import type { ICouponRepository } from '../../application/ports/coupon.repository.interface.js';
+import type {
+  ICouponRepository,
+  INewRewardCoupon,
+  IRewardCoupon,
+} from '../../application/ports/coupon.repository.interface.js';
 import { Coupon } from '../../domain/coupon.entity.js';
 import { CouponModel } from './coupon.model.js';
 import { VoucherClaimModel } from './voucher-claim.model.js';
@@ -85,5 +90,43 @@ export class SequelizeCouponRepository implements ICouponRepository {
       transaction: transaction ? toSequelizeTransaction(transaction) : null,
     });
     return count > 0;
+  }
+
+  async addReward(coupon: INewRewardCoupon, transaction: ITransaction): Promise<number> {
+    const { code, ownerUserId, reward, startsAt, expiresAt, policySnapshot } = coupon;
+    const row = await CouponModel.create(
+      {
+        code,
+        title: 'Model Universe member reward',
+        source: 'loyalty',
+        ownerUserId,
+        discountPercent: reward.kind === 'percent' ? reward.amount : 0,
+        fixedAmountVnd: reward.kind === 'fixed' ? reward.amount : 0,
+        maxDiscountVnd: reward.maxDiscountVnd,
+        minOrderVnd: reward.minOrderVnd,
+        usageLimit: 1,
+        startDate: startsAt,
+        expirationDate: expiresAt,
+        policySnapshot,
+      },
+      { transaction: toSequelizeTransaction(transaction) },
+    );
+    return row.id as number;
+  }
+
+  async listRewards(ownerUserId: number, couponIds: readonly number[]): Promise<IRewardCoupon[]> {
+    if (!couponIds.length) return [];
+    const rows = await CouponModel.findAll({ where: { ownerUserId, id: { [Op.in]: [...couponIds] } } });
+    return rows.map((row) => ({
+      id: row.id as number,
+      code: row.code,
+      discountPercent: row.discountPercent,
+      fixedAmountVnd: row.fixedAmountVnd,
+      maxDiscountVnd: row.maxDiscountVnd,
+      minOrderVnd: row.minOrderVnd,
+      expirationDate: row.expirationDate,
+      reservedOrderId: row.reservedOrderId,
+      usedAt: row.usedAt,
+    }));
   }
 }

@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import { incidentReportedEvent } from '#events/audit.events.js';
 import type { IEventDefinition } from '#events/define-event.js';
 import {
   guaranteeAcceptedEvent,
@@ -71,6 +72,7 @@ const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
   pointsEarnedEvent,
   stockReceivedEvent,
   adsStoppedEvent,
+  incidentReportedEvent,
 ];
 
 /** Throws for a type nobody defined, both when it is published and when it is delivered. */

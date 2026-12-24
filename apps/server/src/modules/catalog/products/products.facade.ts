@@ -17,6 +17,8 @@ import {
   type IStockChange,
   SALE_ITEM_REPOSITORY,
 } from './application/ports/sale-item.repository.interface.js';
+import type { ISalePrices } from './application/ports/sale-prices.interface.js';
+import { SalePricesRegistry } from './application/services/sale-prices.registry.js';
 import { assertReceivable, assertUnitReceivable } from './domain/receiving.policy.js';
 import type { IPriceCounts, IProductPrices } from './domain/product-prices.js';
 import type { ISaleItem } from './domain/sale-item.js';
@@ -31,7 +33,13 @@ export class ProductsFacade {
     @Inject(SALE_ITEM_REPOSITORY) private readonly items: ISaleItemRepository,
     @Inject(RECEIVABLE_PRODUCT_REPOSITORY) private readonly receivable: IReceivableProductRepository,
     @Inject(PRODUCT_PRICES_REPOSITORY) private readonly prices: IProductPricesRepository,
+    private readonly salePrices: SalePricesRegistry,
   ) {}
+
+  /** `pricing` calls this at startup: it knows the products, not the other way round. */
+  readSalePricesFrom(prices: ISalePrices): void {
+    this.salePrices.register(prices);
+  }
 
   /** By product id; an unknown id is missing. Also finds what is no longer sold, see `isSellable`. */
   async findSaleItems(

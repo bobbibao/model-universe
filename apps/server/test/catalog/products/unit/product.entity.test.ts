@@ -58,6 +58,11 @@ describe('a new product', () => {
     });
   });
 
+  it.each([0, 1.5, 1_000_000_001])('is refused with a selling price of %s', (sellingPriceVnd) => {
+    const request = { id: 1, sheet, place: NEW, sellingPriceVnd, importPriceVnd: 0, isArchived: true };
+    expect(() => Product.add(request, ADMIN, { isPictureUploaded: true })).toThrow('between 1 and 1,000,000,000');
+  });
+
   it('of staff waits for an admin', () => {
     expect(add(STAFF).props).toMatchObject({ isArchived: true, listingStatus: 'review' });
   });

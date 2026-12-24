@@ -5,9 +5,9 @@ import type { IListingPhoto } from './listing-photo.js';
 export const LISTING_STATUSES = ['draft', 'review', 'rejected', 'approved', 'published', 'hidden'] as const;
 export type ListingStatus = (typeof LISTING_STATUSES)[number];
 export const LISTING_CONDITIONS = ['new', 'preowned'] as const;
-export type ListingCondition = (typeof LISTING_CONDITIONS)[number];
+type ListingCondition = (typeof LISTING_CONDITIONS)[number];
 export const ASSEMBLY_STATES = ['unassembled', 'partially_assembled', 'assembled', 'painted'] as const;
-export type AssemblyState = (typeof ASSEMBLY_STATES)[number];
+type AssemblyState = (typeof ASSEMBLY_STATES)[number];
 
 /** What the seller says about the goods. */
 export interface IListingContent {
