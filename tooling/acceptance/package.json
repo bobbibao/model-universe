@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "shop": "node src/shop/start-shop.ts",
+    "new-shop": "node src/shop/start-new-shop.ts",
     "inventory": "node src/inventory/write-inventory.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -12,6 +13,7 @@
     "record": "node src/recording/record.ts && prettier --write recordings",
     "compare": "node src/recording/compare.ts",
     "e2e": "playwright test",
+    "flows": "playwright test --config playwright.new-shop.config.ts",
     "seo": "node src/seo/compare-seo.ts"
   },
   "devDependencies": {
