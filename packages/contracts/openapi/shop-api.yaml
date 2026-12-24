@@ -9368,6 +9368,316 @@ paths:
       summary: Add a code
       tags:
         - loyalty
+  /api/v1/admin/coupons/calculator:
+    get:
+      operationId: AdminCouponsController_calculate_v1
+      parameters:
+        - in: query
+          name: buybackVnd
+          required: false
+          schema:
+            pattern: ^[1-9]\d{0,9}$
+            type: string
+        - in: query
+          name: targetMemberVnd
+          required: false
+          schema:
+            pattern: ^[1-9]\d{0,9}$
+            type: string
+        - in: query
+          name: unitCostVnd
+          required: false
+          schema:
+            pattern: ^[1-9]\d{0,9}$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  limits:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      listPriceVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      maximumDiscountBps:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      maximumDiscountVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      memberPriceVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      minimumPaymentVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      minimumProfitVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      percents:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            discountVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            isAllowed:
+                              type: boolean
+                            percent:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            profitVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            stacksWith:
+                              items:
+                                type: string
+                              type: array
+                          required:
+                            - percent
+                            - discountVnd
+                            - profitVnd
+                            - isAllowed
+                            - stacksWith
+                          type: object
+                        type: array
+                      ruleVersion:
+                        type: string
+                      standardProfitVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - ruleVersion
+                      - listPriceVnd
+                      - memberPriceVnd
+                      - standardProfitVnd
+                      - minimumProfitVnd
+                      - minimumPaymentVnd
+                      - maximumDiscountVnd
+                      - maximumDiscountBps
+                      - percents
+                    type: object
+                  memberPrice:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      listPriceVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      memberPriceVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - listPriceVnd
+                      - memberPriceVnd
+                    type: object
+                  resaleCandidates:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        marginVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        sellingPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - sellingPriceVnd
+                        - marginVnd
+                      type: object
+                    type: array
+                required:
+                  - resaleCandidates
+                  - memberPrice
+                  - limits
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Selling prices for a buyback price, and what a voucher may take off a product
+      tags:
+        - loyalty
+  /api/v1/admin/coupons/{code}/simulation:
+    get:
+      operationId: AdminCouponsController_simulate_v1
+      parameters:
+        - in: path
+          name: code
+          required: true
+          schema:
+            maxLength: 64
+            minLength: 1
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  averageDiscountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  betterThanStandard:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  coupon:
+                    additionalProperties: false
+                    properties:
+                      budgetVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                      code:
+                        type: string
+                      discountPercent:
+                        type: number
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      maxDiscountVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                    required:
+                      - id
+                      - code
+                      - discountPercent
+                      - maxDiscountVnd
+                      - budgetVnd
+                    type: object
+                  discountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  eligible:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  evaluated:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isFitForCatalogue:
+                    type: boolean
+                  profitLossBps:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  profitVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  refusals:
+                    additionalProperties:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    type: object
+                  ruleVersion:
+                    type: string
+                  samples:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        discountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        isStacking:
+                          type: boolean
+                        name:
+                          type: string
+                        priceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        profitLossBps:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        profitVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        sku:
+                          type: string
+                        unitCostVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - sku
+                        - name
+                        - priceVnd
+                        - unitCostVnd
+                        - discountVnd
+                        - profitVnd
+                        - profitLossBps
+                        - isStacking
+                      type: object
+                    type: array
+                  stacking:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - coupon
+                  - ruleVersion
+                  - evaluated
+                  - eligible
+                  - stacking
+                  - refusals
+                  - averageDiscountVnd
+                  - discountVnd
+                  - profitVnd
+                  - profitLossBps
+                  - betterThanStandard
+                  - isFitForCatalogue
+                  - samples
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What a code would do to every product in stock
+      tags:
+        - loyalty
   /api/v1/admin/coupons/{couponId}:
     delete:
       operationId: AdminCouponsController_remove_v1
