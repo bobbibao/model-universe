@@ -1,3 +1,4 @@
+import { watchPageErrors } from '@mu/api-client';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter } from 'react-router';
@@ -7,6 +8,8 @@ import '@fontsource/be-vietnam-pro/500.css';
 import '@fontsource/be-vietnam-pro/600.css';
 import { routes } from './app/routes';
 import './index.css';
+
+watchPageErrors({ scripts: '/admin/' });
 
 const root = document.getElementById('root');
 if (!root) throw new Error('index.html has no #root.');
