@@ -37,6 +37,7 @@ type AdminPermission =
   | 'finance:manage'
   | 'inventory:manage'
   | 'loyalty:manage'
+  | 'market:manage'
   | 'marketplace:manage'
   | 'orders:cancel'
   | 'payments:record'

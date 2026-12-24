@@ -58,6 +58,7 @@
     "bullmq": "^6.9.0",
     "cockatiel": "^4.0.0",
     "cookie": "^2.0.2",
+    "csv-parse": "^7.0.3",
     "decimal.js": "^10.6.0",
     "helmet": "^9.0.0",
     "ioredis": "^6.2.0",
