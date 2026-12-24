@@ -1,7 +1,8 @@
 'use client';
 
-import { Badge, type IProductCardLinkProps, ProductCard } from '@mu/ui';
+import { Badge } from '@mu/ui';
 import { useTranslations } from 'next-intl';
+import { ShopProductCardIsland } from '@/features/catalog/islands/shop-product-card.island';
 import type { Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import type { SaleEvent } from '../data';
@@ -15,12 +16,6 @@ interface ISaleEventSectionProps {
   /** The page of the event, linked where the event is one of several offers. */
   readonly href?: string | undefined;
 }
-
-const renderCardLink = ({ href, className, 'aria-label': ariaLabel, children }: IProductCardLinkProps) => (
-  <Link href={href} className={className} aria-label={ariaLabel}>
-    {children}
-  </Link>
-);
 
 /** One sale that runs or is announced, with every product in it. */
 export const SaleEventSection = ({ locale, event, renderedAt, href }: ISaleEventSectionProps) => {
@@ -66,12 +61,7 @@ export const SaleEventSection = ({ locale, event, renderedAt, href }: ISaleEvent
       {event.products.length > 0 ? (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {event.products.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={toSaleCard(product, event)}
-              locale={locale}
-              renderLink={renderCardLink}
-            />
+            <ShopProductCardIsland key={product.id} product={toSaleCard(product, event)} locale={locale} />
           ))}
         </div>
       ) : (

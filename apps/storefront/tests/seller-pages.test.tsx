@@ -15,6 +15,7 @@ vi.mock('next/navigation', () => ({
   },
 }));
 vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => '/sellers/3',
   useRouter: () => ({ push: vi.fn() }),
   Link: ({ href, children, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement> & { readonly children: ReactNode }) => (
     <a href={href} {...rest}>

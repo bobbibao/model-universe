@@ -3,6 +3,8 @@
 import { Badge, Breadcrumb, Button, Divider, formatVnd, Icon, PriceTag, ProductGallery, Rating } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { AddToBagIsland } from '@/features/bag/islands/add-to-bag.island';
+import { RestockButtonIsland } from '@/features/saved/islands/restock-button.island';
+import { SaveButtonIsland } from '@/features/saved/islands/save-button.island';
 import { isEnglish, localizePath, type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { CONTACT, messengerWithText } from '@/lib/contact';
@@ -76,7 +78,10 @@ export const ProductDetailView = ({ locale, product, units, related }: IProductD
                 {product.brandName}
               </Badge>
             </div>
-            <h1 className="mt-3 text-title-lg font-semibold text-navy-950">{product.name}</h1>
+            <div className="mt-3 flex items-start justify-between gap-3">
+              <h1 className="text-title-lg font-semibold wrap-anywhere text-navy-950">{product.name}</h1>
+              <SaveButtonIsland productId={product.id} name={product.name} />
+            </div>
             {product.reviewCount > 0 ? (
               <div className="mt-2">
                 <Rating
@@ -128,7 +133,8 @@ export const ProductDetailView = ({ locale, product, units, related }: IProductD
             </nav>
           ) : null}
 
-          {product.partnerId === null ? (
+          {product.stock <= 0 ? <RestockButtonIsland productId={product.id} name={product.name} /> : null}
+          {product.partnerId === null && product.stock > 0 ? (
             <AddToBagIsland
               key={product.id}
               productId={product.id}
@@ -136,7 +142,8 @@ export const ProductDetailView = ({ locale, product, units, related }: IProductD
               stock={product.stock}
               isHoldable={product.isHoldable}
             />
-          ) : (
+          ) : null}
+          {product.partnerId === null ? null : (
             <p className="flex flex-wrap items-center gap-x-3 text-sm text-ink">
               {t('partnerNote')}
               <Link

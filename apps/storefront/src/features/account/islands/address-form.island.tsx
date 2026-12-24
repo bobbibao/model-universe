@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, type IAddressDraft } from '@mu/ui';
 import { useTranslations } from 'next-intl';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { toDelivery } from '@/features/delivery/areas';
@@ -12,6 +12,7 @@ import { Notice } from '@/features/session/components/notice';
 import { TextField } from '@/features/session/components/text-field';
 import { PHONE_PATTERN } from '@/features/session/fields';
 import type { AnswerOf } from '@/lib/api-answer';
+import { useRequestKey } from '@/lib/use-request-key';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
 import { useAccountProblem } from '../use-account-problem';
 
@@ -85,7 +86,7 @@ export const AddressFormIsland = ({ hasAreas, saved, onSaved, onCancel }: IAddre
   const tPicker = useTranslations('addressPicker');
   const problemText = useAccountProblem();
   const [problem, setProblem] = useState<string>();
-  const request = useRef<{ readonly content: string; readonly key: string }>(undefined);
+  const withKey = useRequestKey();
 
   const schema = useMemo(() => {
     const typed = z.string().trim();
@@ -122,20 +123,19 @@ export const AddressFormIsland = ({ hasAreas, saved, onSaved, onCancel }: IAddre
       shipping: { recipientName, phone, note, ...lines },
       delivery,
     };
-    const content = JSON.stringify(body);
-    // The same address sent again, after an answer got lost, is saved once.
-    if (request.current?.content !== content) request.current = { content, key: crypto.randomUUID() };
 
     setProblem(undefined);
     try {
-      const address = await answerOf<SavedAddress>(
-        saved
-          ? visitorApi().PUT('/api/v1/addresses/{addressId}', {
+      const address: SavedAddress = saved
+        ? await answerOf(
+            visitorApi().PUT('/api/v1/addresses/{addressId}', {
               params: { path: { addressId: saved.id } },
               body: { ...body, expectedVersion: saved.version },
-            })
-          : visitorApi().POST('/api/v1/addresses', { body: { ...body, requestKey: request.current.key } }),
-      );
+            }),
+          )
+        : await withKey(body, (requestKey) =>
+            answerOf(visitorApi().POST('/api/v1/addresses', { body: { ...body, requestKey } })),
+          );
       await onSaved(address);
     } catch (error) {
       setProblem(problemText(error));
