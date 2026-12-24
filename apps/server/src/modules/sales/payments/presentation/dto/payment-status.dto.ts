@@ -21,6 +21,7 @@ export const paymentStatusResponseSchema = z.object({
   upfrontDueVnd: z.int(),
   paymentDueAt: isoTime,
   link: paymentLinkResponseSchema.nullable(),
+  receivingAccount: z.object({ bankName: z.string(), accountNumber: z.string(), accountHolder: z.string() }).nullable(),
 });
 
 export const webhookResponseSchema = z.object({ recorded: z.boolean() });

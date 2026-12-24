@@ -1,7 +1,7 @@
 import { RETURN_WINDOW_DAYS } from '@mu/domain';
 import { isEnglish } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
-import { CONTACT } from '@/lib/contact';
+import { CONTACT, SITE_NAME } from '@/lib/contact';
 import {
   BUSINESS,
   LOGO_IMAGE,
@@ -9,7 +9,6 @@ import {
   productConditionLabel,
   SHOP_SERVICES,
   SITE_ALTERNATE_NAMES,
-  SITE_NAME,
   SITE_SLOGAN,
   type IProductSeoInput,
 } from './metadata';

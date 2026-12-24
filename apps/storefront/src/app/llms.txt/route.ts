@@ -3,16 +3,9 @@ import { shopTerms } from '@/features/catalog/shop-terms';
 import { GUIDES } from '@/features/guides/data';
 import { LOCALES } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
-import { CONTACT } from '@/lib/contact';
+import { CONTACT, SITE_NAME } from '@/lib/contact';
 import { getStorefrontEnv } from '@/lib/env';
-import {
-  BUSINESS,
-  shippingOfferText,
-  SHOP_SERVICES,
-  SITE_ALTERNATE_NAMES,
-  SITE_NAME,
-  SITE_SLOGAN,
-} from '@/seo/metadata';
+import { BUSINESS, shippingOfferText, SHOP_SERVICES, SITE_ALTERNATE_NAMES, SITE_SLOGAN } from '@/seo/metadata';
 
 export const dynamic = 'force-dynamic';
 

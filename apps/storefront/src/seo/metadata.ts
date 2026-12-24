@@ -2,11 +2,10 @@ import type { Metadata } from 'next';
 import { isEnglish } from '@/i18n/config';
 import type { StorefrontMessages } from '@/i18n/messages';
 import { textsFor } from '@/i18n/texts';
-import { CONTACT } from '@/lib/contact';
+import { CONTACT, SITE_NAME } from '@/lib/contact';
 import type { IStorefrontEnv } from '@/lib/env';
 import { FREESHIP_TIERS } from '@/lib/shipping-offers';
 
-export const SITE_NAME = 'Model Universe';
 export const SITE_ALTERNATE_NAMES = [
   'Vũ Trụ Mô Hình',
   'Vũ Trụ Mô Hình | Model Universe',

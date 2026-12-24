@@ -36,6 +36,16 @@
 		reverse_proxy api:3000
 	}
 
+	# Where the admin site was in the shop before; bookmarks and old messages lead there.
+	redir /vi/admin/products/new /admin/products/create?{query} permanent
+	@old_admin path_regexp old_admin ^/(?:vi|en)/admin(?:/(.*))?$
+	redir @old_admin /admin/{re.old_admin.1}?{query} permanent
+	# A host of its own, such as admin.example.com, starts at the admin site.
+	@admin_host {
+		header_regexp Host ^admin\.
+		path / /vi /en
+	}
+	redir @admin_host /admin/
 	redir /admin /admin/
 	handle_path /admin/* {
 		root * /srv/admin

@@ -1,5 +1,5 @@
 import { Link } from '@/i18n/navigation';
-import { SITE_NAME } from '@/seo/metadata';
+import { SITE_NAME } from '@/lib/contact';
 
 export interface IBrandWordmarkProps {
   readonly className?: string | undefined;
@@ -9,10 +9,9 @@ export const BrandWordmark = ({ className }: IBrandWordmarkProps) => (
   <Link
     href="/"
     className={`inline-flex min-h-11 items-center gap-2.5 rounded-control text-cream transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-glow ${className ?? ''}`}
-    aria-label={SITE_NAME}
   >
     <span
-      className="h-9 w-9 shrink-0 bg-gold [mask:url(/brand/logo-mark.png)_center/contain_no-repeat]"
+      className="h-9 w-9 shrink-0 bg-gold [mask:url(/brand/logo-mark.webp)_center/contain_no-repeat]"
       aria-hidden="true"
     />
     <span className="flex flex-col leading-none">

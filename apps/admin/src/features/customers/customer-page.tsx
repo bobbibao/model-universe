@@ -1,11 +1,13 @@
 import { Avatar, DetailPage, formatDate, FormPageSection, formatVnd, Money, StatCard, StatusBadge } from '@mu/ui';
 import type { ReactNode } from 'react';
-import { Link, type LoaderFunctionArgs, useLoaderData } from 'react-router';
+import { Link, type LoaderFunctionArgs, useLoaderData, useOutletContext } from 'react-router';
 import { bodyOf } from '../../lib/api-answer';
 import { shopApi } from '../../lib/shop-api';
 import { HOLD_STATUSES, holdPath } from '../holds/hold';
 import { orderCode, orderPath, STATUS_LABELS } from '../orders/order';
 import { STATUS_LABELS as RETURN_LABELS } from '../returns/return';
+import type { IAdminSession } from '../session/session';
+import { AccessSection } from './access-section';
 import { CONTACT_LABELS } from './contact';
 import { type Customer, customerName, ROLE_LABELS } from './customer';
 import { PointsHistory } from './points-history';
@@ -138,6 +140,7 @@ export const Page = () => {
   const customer = useLoaderData<typeof loader>();
   const { account, stats, orders, topProducts, phones, addresses, loyalty, vouchers, holds, returns, messages } =
     customer;
+  const { isOwner, id: ownId } = useOutletContext<IAdminSession>();
   const name = customerName(account);
   const facts = [
     `#${account.id}`,
@@ -184,6 +187,9 @@ export const Page = () => {
       asideAriaLabel="Liên hệ và điểm"
       aside={
         <div className="flex flex-col gap-4">
+          {isOwner && account.role !== 'USER' ? (
+            <AccessSection key={account.id} account={account} isOwn={account.id === ownId} />
+          ) : null}
           <RowsSection
             title="Số điện thoại"
             emptyText="Chưa có số điện thoại nào."

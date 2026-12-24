@@ -44,7 +44,7 @@ beforeEach(() => {
     unitOfWork,
     links,
     gateway,
-    { linkMinutes: 30, shopPublicUrl: 'https://shop.test' },
+    { linkMinutes: 30, shopPublicUrl: 'https://shop.test', receivingAccount: null },
     payables,
     new PaymentLinkUpdater(unitOfWork, links),
   );

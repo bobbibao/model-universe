@@ -110,7 +110,8 @@ A baseline for a new profile is written once with `--update-baseline`, in its ow
 
 ## 10. The new platform on your machine
 
-The new platform is `apps/server`, `packages/*` and `tooling/*`. It runs beside today's shop and shares nothing with
+The new platform is `apps/server` (api and worker), `apps/storefront` (the shop), `apps/admin` (the admin site),
+`packages/*` and `tooling/*`. It runs beside today's shop and shares nothing with
 it: own containers, own volumes, own ports. Code rules: `AGENTS.md`.
 
 ### Start everything
@@ -118,19 +119,43 @@ it: own containers, own volumes, own ports. Code rules: `AGENTS.md`.
 Needs Docker with Compose.
 
 ```bash
-cp infra/platform.env.example infra/.env.platform    # git-ignored; fill in the two passwords
+cp infra/platform.env.example infra/.env.platform    # git-ignored; fill in the passwords and secrets
 docker compose -f infra/compose.yaml --env-file infra/.env.platform up --build --wait
 curl http://localhost:8080/api/health/ready
 ```
 
-PostgreSQL and Redis start first, then the migrations run once, then the api and the worker, then Caddy, the only
-service with a port (127.0.0.1). Without payOS credentials the shop keeps the manual bank transfer.
+PostgreSQL and Redis start first, then the migrations run once, then the api and the worker, then the storefront, then
+Caddy, the only service with a port (127.0.0.1). The shop is at `/`, the admin site at `/admin/`. Without payOS credentials
+the shop keeps the manual bank transfer; without the `R2_*` values nobody can upload files.
 
 | Service | Command in the shared image | Health |
 |---|---|---|
 | `api` | `node dist/src/main.js` | `/api/health/live`, `/api/health/ready` |
 | `worker` | `node dist/src/worker.js` | port 3001, inside the network: `/health/live`, `/health/ready` |
 | `migrate` | `node dist/src/database/migrate.js` | exits 0 |
+
+The profile `assistant` (`COMPOSE_PROFILES` in the env file) adds the Agent Server for the shopping assistant and the agent
+pages of the admin site:
+
+| Service | What it does |
+|---|---|
+| `agent-setup` | creates `ci_reader` and the agent's own database, and sets both passwords; runs at every start |
+| `agent` | Aegra with the graphs of `apps/agent-service`; stops at once without the key of its models (`GOOGLE_API_KEY`) |
+
+```bash
+# Once after the first start, and again after a change of the shop's own documents:
+docker compose -f infra/compose.yaml --env-file infra/.env.platform run --rm agent \
+  sh -c "shop-agent snapshot --check && shop-agent ingest && shop-agent sync-crons"
+```
+
+Without a key of a provider the assistant can be tried with a model on this machine: `COMPOSE_PROFILES=assistant,local-llm`,
+`LLM_PROFILE=local`, and once `docker compose … exec ollama ollama pull bge-m3` and `… pull qwen3.5:9b` (the model of the
+profile, for 8 GB of a graphics card). On 4 cores without one only `LLM_MODEL=ollama:qwen3.5:2b` answers in time, in 30 to 85
+seconds, and it makes up product names and rules: good for a look at the pages, never for customers. Products, prices and
+steps on the cards come from the server with any model; the sentences are the model's own.
+
+To switch the assistant off: `SHOP_HAS_ASSISTANT=false`, empty `COMPOSE_PROFILES`, `AGENT_SERVER_URL` and
+`AGENT_ACTOR_SECRET`, then build and start again. Its memory of customers has a switch of its own on the admin site.
 
 `down` stops the stack and keeps its data; `down --volumes` deletes the data too.
 
@@ -168,8 +193,23 @@ carrier and the map, the one after receives the mail; the shop cannot reach anyt
 | `pnpm compare --base-url <url> --outside-url <url> [--server new]` | Checks a freshly started server. `--server new` uses the paths and answers of `apps/server`, described in `src/recording/new-server.ts` |
 | `pnpm record` | Writes the recordings again from a freshly started copy of today's shop |
 | `pnpm inventory` | Lists every route of today's shop, with callers, inputs, answers, errors and tests, in `.artifacts/ROUTES.md` |
-| `pnpm e2e` | Opens the storefront and the admin at 390 and 1440 px (`STORE_URL`, `ADMIN_URL`, `OUTSIDE_URL`, `SERVER`, `E2E_CHROMIUM_PATH`) |
+| `pnpm e2e` | Opens the storefront and the admin at 390 and 1440 px (`STORE_URL`, `ADMIN_URL`, `OUTSIDE_URL`, `E2E_CHROMIUM_PATH`). `SERVER=new` runs the flows of the new sites (`e2e/new`), on a database where no employee has an authenticator app yet |
 | `pnpm seo --expected <url> --actual <url>` | Compares what search engines read on every page of both sitemaps |
+
+The flows of a customer run against the new shop with made-up goods and customers: find a model, bag, sign up, order with
+a transfer by hand, cancel, ask for a return, hold a model, write to the shop. Every service outside is a local fake.
+
+```bash
+pnpm --filter @mu/server build && SHOP_PUBLIC_URL=http://localhost:6250 pnpm --filter "@mu/storefront..." build
+cd tooling/acceptance
+export ACCEPTANCE_DATABASE_URL=postgres://postgres@localhost:5432/flows_test   # dropped and created again
+export ACCEPTANCE_REDIS_URL=redis://localhost:6379/9                           # this database is emptied
+pnpm new-shop                                                                  # port 6250; the fakes and the processes use the five after it
+pnpm flows                                                                     # in a second terminal, at 390 and 1440 px
+```
+
+`pnpm flows` fills the shop once, so start `pnpm new-shop` again before the next run. The machine needs PostgreSQL with
+pgvector and `psql`, Redis, `openssl`, and Chrome or `E2E_CHROMIUM_PATH`.
 
 Another server needs the same data and clock: the seed at `SEED_NOW=2026-12-15T03:00:00.000Z`, the accounts and settings
 of `src/shop/environment.ts`, and `src/shop/preload.ts` loaded with `node --import`.
@@ -500,11 +540,17 @@ Before the switch:
 
 - [ ] The business rules in `apps/web-ecommerce/docs/business/` are in `docs/`, next to `docs/BUSINESS_RULES.md`. They
       are the rules of the shop, not of the old program.
-- [ ] The old data is converted with the script on the branch `tools/import-old-shop`. The new tables differ from the old
-      ones, so restoring a dump is not enough.
+- [ ] The old data and files are converted with the scripts on the branch `tools/import-old-shop`; the header of
+      `apps/server/src/database/load/load.ts` there has every step in order. The new tables differ from the old ones, so
+      restoring a dump is not enough. The whole move was rehearsed with a fresh copy and without the keys of mail, payOS,
+      SuperAI, Facebook and Telegram: the worker sends what is still waiting to be sent.
+- [ ] Both R2 buckets have a CORS rule that allows `PUT` from the address of the shop, and the public one its own domain.
+- [ ] Every value of `infra/platform.env.example` is set or left empty on purpose. A copy of `SECOND_FACTOR_KEY` is kept
+      outside the server: without it no employee can sign in.
+- [ ] Every employee has an authenticator app at hand; the first sign-in sets it up.
+- [ ] `admin.<shop>` leads to the same Caddy as the shop. `/vi/admin/*` already goes to the new pages.
 - [ ] Refunds are paid by hand (`REFUND_PAYOUT_WAY=manual`). Only for `payos`: the payout keys (`PAYOS_PAYOUT_*`) are
       set, and the IPv4 address of the new machine is on the payout allowlist.
-- [ ] `ci_reader` exists in the new database (`infra/sql/ci_reader.sql`), so that the agent can read the `analytics` views.
 
 Removal list. The live shop still uses all of this; it goes away only after the switch:
 
@@ -517,3 +563,46 @@ Removal list. The live shop still uses all of this; it goes away only after the 
 - the web checks in `scripts/gate.py`, the hook `prettier-web` in `.pre-commit-config.yaml` and the lines about the web
   app in `CLAUDE.md`, `.claude/` and `README.md`
 - the column "Today" in `docs/GLOSSARY.md`
+
+## 16. Backups of the new platform
+
+The service `backup` (`infra/backup`, compose profile `backup`) saves the databases `model_universe` and `shop_agent` every
+night at 02:00, Vietnam time, and at once when a night was missed. It encrypts them for a key whose private half is not on
+the server, so a stolen server cannot read old backups. At most one day of data is lost. Pictures and evidence are not in
+the backups: they are in their own buckets.
+
+### Set up
+
+1. Make the key pair on your own computer, not on the server: `age-keygen -o mu-backup-key.txt`. Keep the file in two safe
+   places, for example a password manager and a USB stick. **Without it no backup can be read.**
+2. Keep a copy of `infra/.env.platform` in the same places. A restored shop needs the same `SECOND_FACTOR_KEY`, or nobody
+   signs in at the admin site.
+3. Make the private bucket `mu-backups` on Cloudflare R2, with a token that reads and writes objects of this bucket only.
+4. Give the bucket two lifecycle rules: delete `daily/` after 30 days and `monthly/` after 365 days. The service deletes
+   nothing itself. A bucket lock of 30 days on both prefixes keeps somebody with the token from deleting them.
+5. Fill in `BACKUP_*` in `infra/.env.platform`, add `backup` to `COMPOSE_PROFILES`, and start the platform again. The first
+   backup starts at once: `docker compose -f infra/compose.yaml --env-file infra/.env.platform logs backup`.
+
+When no backup was finished for 26 hours, the Telegram topic `system` and the page of incidents tell it, once.
+A backup outside the schedule, for example before a release:
+`docker compose -f infra/compose.yaml --env-file infra/.env.platform exec backup /opt/backup/backup.sh once`
+
+### Restore
+
+On a machine without data of the platform: a new server, or this one after its volume `postgres` was put aside. It needs
+the repository, `infra/.env.platform` and the private key.
+
+```bash
+alias mu='docker compose -f infra/compose.yaml --env-file infra/.env.platform'
+mu build backup migrate
+mu up --detach --wait postgres
+# The newest backup; a name of the bucket after `backup` takes another one.
+mu --profile backup run --rm --no-deps -T --entrypoint /opt/backup/restore.sh backup < mu-backup-key.txt
+mu up --build --detach --wait
+```
+
+The script refuses a database that has tables. It checks the sum of the file, loads it, and compares the rows of every
+table with those that were saved; a difference ends it with `FAILED`. Afterwards look at the last orders and payments: what
+payOS and the carrier did since the backup has to be entered by hand. Delete the private key from the machine.
+
+Try it twice a year on another machine. `infra/smoke.sh` does the same on every change, with made-up data.

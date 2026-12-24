@@ -13252,6 +13252,7 @@ paths:
                               enum:
                                 - api
                                 - browser
+                                - worker
                               type: string
                             status:
                               maximum: 9007199254740991
@@ -13385,6 +13386,7 @@ paths:
                           enum:
                             - api
                             - browser
+                            - worker
                           type: string
                         status:
                           maximum: 9007199254740991
@@ -13518,6 +13520,7 @@ paths:
                         enum:
                           - api
                           - browser
+                          - worker
                         type: string
                       status:
                         maximum: 9007199254740991
@@ -21003,6 +21006,21 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  receivingAccount:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      accountHolder:
+                        type: string
+                      accountNumber:
+                        type: string
+                      bankName:
+                        type: string
+                    required:
+                      - bankName
+                      - accountNumber
+                      - accountHolder
+                    type: object
                   upfrontDueVnd:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -21014,6 +21032,7 @@ paths:
                   - upfrontDueVnd
                   - paymentDueAt
                   - link
+                  - receivingAccount
                 type: object
           description: ""
         default:
@@ -21835,6 +21854,21 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  receivingAccount:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      accountHolder:
+                        type: string
+                      accountNumber:
+                        type: string
+                      bankName:
+                        type: string
+                    required:
+                      - bankName
+                      - accountNumber
+                      - accountHolder
+                    type: object
                   upfrontDueVnd:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -21846,6 +21880,7 @@ paths:
                   - upfrontDueVnd
                   - paymentDueAt
                   - link
+                  - receivingAccount
                 type: object
           description: ""
         default:
@@ -21933,6 +21968,21 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  receivingAccount:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      accountHolder:
+                        type: string
+                      accountNumber:
+                        type: string
+                      bankName:
+                        type: string
+                    required:
+                      - bankName
+                      - accountNumber
+                      - accountHolder
+                    type: object
                   upfrontDueVnd:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -21944,6 +21994,7 @@ paths:
                   - upfrontDueVnd
                   - paymentDueAt
                   - link
+                  - receivingAccount
                 type: object
           description: ""
         default:
@@ -22064,6 +22115,21 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  receivingAccount:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      accountHolder:
+                        type: string
+                      accountNumber:
+                        type: string
+                      bankName:
+                        type: string
+                    required:
+                      - bankName
+                      - accountNumber
+                      - accountHolder
+                    type: object
                   upfrontDueVnd:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -22075,6 +22141,7 @@ paths:
                   - upfrontDueVnd
                   - paymentDueAt
                   - link
+                  - receivingAccount
                 type: object
           description: ""
         default:
@@ -60162,6 +60229,21 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  receivingAccount:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      accountHolder:
+                        type: string
+                      accountNumber:
+                        type: string
+                      bankName:
+                        type: string
+                    required:
+                      - bankName
+                      - accountNumber
+                      - accountHolder
+                    type: object
                   upfrontDueVnd:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -60173,6 +60255,7 @@ paths:
                   - upfrontDueVnd
                   - paymentDueAt
                   - link
+                  - receivingAccount
                 type: object
           description: ""
         default:
@@ -60345,6 +60428,21 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  receivingAccount:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      accountHolder:
+                        type: string
+                      accountNumber:
+                        type: string
+                      bankName:
+                        type: string
+                    required:
+                      - bankName
+                      - accountNumber
+                      - accountHolder
+                    type: object
                   upfrontDueVnd:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -60356,6 +60454,7 @@ paths:
                   - upfrontDueVnd
                   - paymentDueAt
                   - link
+                  - receivingAccount
                 type: object
           description: ""
         default:

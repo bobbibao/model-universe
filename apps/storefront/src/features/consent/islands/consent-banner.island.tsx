@@ -3,10 +3,10 @@
 import { Button, Checkbox } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { type Consent, readConsent, saveConsent, setIsAsking, useConsent, useIsAsking } from '../consent';
+import { type IConsent, readConsent, saveConsent, setIsAsking, useConsent, useIsAsking } from '../consent';
 
-const NONE: Consent = { analytics: false, marketing: false };
-const ALL: Consent = { analytics: true, marketing: true };
+const NONE: IConsent = { analytics: false, marketing: false };
+const ALL: IConsent = { analytics: true, marketing: true };
 
 /** Asks before the shop measures its ads (Decree 13/2023/ND-CP). Refusing takes as many presses as agreeing. */
 export const ConsentBannerIsland = () => {
@@ -25,7 +25,7 @@ export const ConsentBannerIsland = () => {
   }, [isAskedAgain]);
 
   if (consent === undefined || (consent !== null && !isAskedAgain)) return null;
-  const save = (chosen: Consent): void => {
+  const save = (chosen: IConsent): void => {
     setIsChoosing(false);
     setIsAsking(false);
     saveConsent(chosen);

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_IMAGE_FALLBACK_DATA_URI, Image, getOptimizedImageUrl } from '../../../src/atoms/image/image';
+import { ImageSourceProvider } from '../../../src/atoms/image/image-source';
 
 describe('getOptimizedImageUrl', () => {
   it('appends _tn.webp for Shopee susercontent.com/file/ URLs without _tn', () => {
@@ -55,5 +56,39 @@ describe('Image', () => {
     expect(wrapper).toHaveClass('bg-[#eaf0f5]', 'aspect-square');
     const img = screen.getByRole('img', { name: 'Stage model' });
     expect(img).toHaveClass('object-contain', 'absolute', 'inset-0');
+  });
+
+  it('offers the widths of the app, and the picture as it is where resizing fails', () => {
+    const src = 'https://cdn.example.com/sazabi.jpg';
+    render(
+      <ImageSourceProvider
+        resolveSource={(address, sizes) => ({
+          src: `/resized?${address}`,
+          srcSet: `/resized?w=640&${address} 640w, ${sizes ?? ''}`,
+        })}
+      >
+        <Image src={src} alt="MG Sazabi" sizes="50vw" />
+      </ImageSourceProvider>,
+    );
+    const img = screen.getByRole('img', { name: 'MG Sazabi' });
+    expect(img).toHaveAttribute('src', `/resized?${src}`);
+    expect(img).toHaveAttribute('srcset', `/resized?w=640&${src} 640w, 50vw`);
+
+    fireEvent.error(img);
+    expect(img).toHaveAttribute('src', src);
+    expect(img).not.toHaveAttribute('srcset');
+
+    fireEvent.error(img);
+    expect(img).toHaveAttribute('src', DEFAULT_IMAGE_FALLBACK_DATA_URI);
+  });
+
+  it('notices a picture that failed before the page came to life', () => {
+    const failed = { complete: true, naturalWidth: 0, currentSrc: 'https://cdn.example.com/gone.jpg' };
+    for (const [name, value] of Object.entries(failed)) {
+      vi.spyOn(HTMLImageElement.prototype, name as 'complete', 'get').mockReturnValue(value as true);
+    }
+    render(<Image src="https://cdn.example.com/gone.jpg" alt="Gone" />);
+    expect(screen.getByRole('img', { name: 'Gone' })).toHaveAttribute('src', DEFAULT_IMAGE_FALLBACK_DATA_URI);
+    vi.restoreAllMocks();
   });
 });

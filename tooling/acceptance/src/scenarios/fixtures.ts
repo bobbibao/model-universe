@@ -92,8 +92,8 @@ export const buy = async (shop: ShopUnderTest, as: Visitor, purchase: IPurchase)
 };
 
 /** Confirms a paid order, waits for its waybill and lets the carrier deliver it. */
-export const deliver = async (shop: ShopUnderTest, orderId: number): Promise<void> => {
-  await shop.post('staff', '/api/admin/orders/confirm', { orderIds: [orderId] });
+export const deliver = async (shop: ShopUnderTest, orderId: number, confirmer: Visitor = 'staff'): Promise<void> => {
+  await shop.post(confirmer, '/api/admin/orders/confirm', { orderIds: [orderId] });
   const shipment = await shop.shipmentOf(orderId);
   for (const status of ['PICKED_UP', 'IN_TRANSIT', 'DELIVERED'])
     await shop.post('admin', `/api/admin/orders/shipments/${shipment}/events`, { status }, { orderId });

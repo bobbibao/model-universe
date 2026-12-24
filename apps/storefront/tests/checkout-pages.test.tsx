@@ -254,6 +254,39 @@ describe('the checkout', () => {
   });
 });
 
+describe('the contact of a new customer', () => {
+  const KEEP = 'POST /api/v1/users/me/checkout-contact';
+
+  it('is kept from the checkout, before any order', async () => {
+    const newcomer = { ...ACCOUNT, phone: null, address: null };
+    const { callsOf } = fakeVisitorApi({
+      ...CHECKOUT,
+      [ME]: { body: { user: newcomer } },
+      [KEEP]: { body: { saved: ['phone', 'address'] } },
+    });
+    show(await CartPage(props()));
+    await waitFor(() => {
+      expect(callsOf(KEEP)).toEqual([
+        expect.objectContaining({
+          phone: HOME.shipping.phone,
+          street: HOME.shipping.address,
+          city: HOME.shipping.city,
+        }),
+      ]);
+    });
+  });
+
+  it('is left alone when the account has both', async () => {
+    const { callsOf } = fakeVisitorApi(CHECKOUT);
+    show(await CartPage(props()));
+    await screen.findByText('907.000 ₫');
+    await new Promise((resolve) => {
+      setTimeout(resolve, 1200);
+    });
+    expect(callsOf(KEEP)).toEqual([]);
+  });
+});
+
 describe('after the payment page', () => {
   it('goes to the order when it exists', async () => {
     fakeVisitorApi({
@@ -340,6 +373,31 @@ describe('the orders of a customer', () => {
     expect(callsOf(cancel)).toEqual([{ reason: 'duplicate_order', note: '' }]);
   });
 
+  it('says where to transfer the money by hand, and says so when the shop has no account yet', async () => {
+    const account = { bankName: 'Test Bank', accountNumber: '000000000000', accountHolder: 'MODEL UNIVERSE TEST' };
+    const paymentOf = (receivingAccount: typeof account | null) => ({
+      ...DETAIL,
+      'GET /api/v1/orders/21': { body: orderOf({ prepaidVnd: 0, transfers: [] }) },
+      'GET /api/v1/orders/21/payment': {
+        body: {
+          ...{ link: null, onlinePayment: false, paid: false, paymentDueAt: '2026-12-25T03:00:00.000Z' },
+          ...{ prepaidVnd: 10_000, upfrontDueVnd: 90_000, receivingAccount },
+        },
+      },
+    });
+    fakeVisitorApi(paymentOf(account));
+    const { unmount } = show(await OrderHistoryPage(props({ order: '21' })));
+    expect(await screen.findByText('000000000000')).toBeInTheDocument();
+    expect(screen.getByText('MODEL UNIVERSE TEST')).toBeInTheDocument();
+    expect(screen.getByText('MU21')).toBeInTheDocument();
+    expect(screen.getByText('80.000 ₫')).toBeInTheDocument();
+    unmount();
+
+    fakeVisitorApi(paymentOf(null));
+    show(await OrderHistoryPage(props({ order: '21' })));
+    expect(await screen.findByText(/^Shop sẽ .*tài khoản/)).toBeInTheDocument();
+  });
+
   it('opens a new QR code for one that waits for its payment', async () => {
     const link = 'POST /api/v1/orders/21/payment-link';
     fakeVisitorApi({
@@ -348,7 +406,7 @@ describe('the orders of a customer', () => {
       'GET /api/v1/orders/21/payment': {
         body: {
           ...{ link: null, onlinePayment: true, paid: false, paymentDueAt: '2026-12-25T03:00:00.000Z' },
-          ...{ prepaidVnd: 0, upfrontDueVnd: 90_000 },
+          ...{ prepaidVnd: 0, upfrontDueVnd: 90_000, receivingAccount: null },
         },
       },
       [link]: { body: sessionOf().payment },

@@ -10962,7 +10962,7 @@ export interface operations {
                                 requestId: string | null;
                                 role: string | null;
                                 /** @enum {string} */
-                                source: "api" | "browser";
+                                source: "api" | "browser" | "worker";
                                 status: number | null;
                                 userId: number | null;
                                 where: string;
@@ -11017,7 +11017,7 @@ export interface operations {
                             requestId: string | null;
                             role: string | null;
                             /** @enum {string} */
-                            source: "api" | "browser";
+                            source: "api" | "browser" | "worker";
                             status: number | null;
                             userId: number | null;
                             where: string;
@@ -11079,7 +11079,7 @@ export interface operations {
                             requestId: string | null;
                             role: string | null;
                             /** @enum {string} */
-                            source: "api" | "browser";
+                            source: "api" | "browser" | "worker";
                             status: number | null;
                             userId: number | null;
                             where: string;
@@ -14355,6 +14355,11 @@ export interface operations {
                         /** Format: date-time */
                         paymentDueAt: string;
                         prepaidVnd: number;
+                        receivingAccount: {
+                            accountHolder: string;
+                            accountNumber: string;
+                            bankName: string;
+                        } | null;
                         upfrontDueVnd: number;
                     };
                 };
@@ -14698,6 +14703,11 @@ export interface operations {
                         /** Format: date-time */
                         paymentDueAt: string;
                         prepaidVnd: number;
+                        receivingAccount: {
+                            accountHolder: string;
+                            accountNumber: string;
+                            bankName: string;
+                        } | null;
                         upfrontDueVnd: number;
                     };
                 };
@@ -14749,6 +14759,11 @@ export interface operations {
                         /** Format: date-time */
                         paymentDueAt: string;
                         prepaidVnd: number;
+                        receivingAccount: {
+                            accountHolder: string;
+                            accountNumber: string;
+                            bankName: string;
+                        } | null;
                         upfrontDueVnd: number;
                     };
                 };
@@ -14812,6 +14827,11 @@ export interface operations {
                         /** Format: date-time */
                         paymentDueAt: string;
                         prepaidVnd: number;
+                        receivingAccount: {
+                            accountHolder: string;
+                            accountNumber: string;
+                            bankName: string;
+                        } | null;
                         upfrontDueVnd: number;
                     };
                 };
@@ -28966,6 +28986,11 @@ export interface operations {
                         /** Format: date-time */
                         paymentDueAt: string;
                         prepaidVnd: number;
+                        receivingAccount: {
+                            accountHolder: string;
+                            accountNumber: string;
+                            bankName: string;
+                        } | null;
                         upfrontDueVnd: number;
                     };
                 };
@@ -29070,6 +29095,11 @@ export interface operations {
                         /** Format: date-time */
                         paymentDueAt: string;
                         prepaidVnd: number;
+                        receivingAccount: {
+                            accountHolder: string;
+                            accountNumber: string;
+                            bankName: string;
+                        } | null;
                         upfrontDueVnd: number;
                     };
                 };

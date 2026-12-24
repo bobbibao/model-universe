@@ -468,6 +468,7 @@
     "emptyTitle": "Chưa có mô hình phù hợp",
     "all": "Tất cả",
     "categories": "Danh mục",
+    "results": "Các mô hình",
     "count": "{total} sản phẩm",
     "filters": {
       "search": "Tên, hãng hoặc mã mô hình",
@@ -1399,7 +1400,6 @@
     "dueUntil": "Hạn thanh toán: {time}.",
     "showQr": "Hiện mã QR thanh toán",
     "waitingPayment": "Đang chờ thanh toán. Trang tự cập nhật khi nhận được tiền.",
-    "transferByHand": "Shop sẽ liên hệ gửi thông tin tài khoản nhận tiền. Khi chuyển khoản, ghi nội dung {memo}.",
     "trackingTitle": "Theo dõi vận chuyển",
     "noWaybill": "Shop đang chuẩn bị hàng. Mã vận đơn sẽ có ở đây.",
     "carrier": "Đơn vị vận chuyển",
