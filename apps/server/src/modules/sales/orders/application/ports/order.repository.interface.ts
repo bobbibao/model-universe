@@ -11,7 +11,7 @@ export interface IPlacedOrder {
 export interface IOrderRepository {
   /** Answers with its id. */
   add(order: INewOrder, transaction: ITransaction): Promise<number>;
-  findPlaced(customerUserId: number, checkoutKey: string): Promise<IPlacedOrder | null>;
+  findPlaced(customerUserId: number, checkoutKey: string, transaction?: ITransaction): Promise<IPlacedOrder | null>;
   find(id: number, transaction?: ITransaction): Promise<Order | null>;
   /** Locks the orders until the transaction ends, always in the order of their ids. */
   lock(ids: readonly number[], transaction: ITransaction): Promise<Order[]>;

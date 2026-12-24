@@ -29,8 +29,8 @@ export class IdentityFacade {
   }
 
   /** Where to write to the owner of this account; `null` without one. */
-  findEmail(userId: number): Promise<string | null> {
-    return this.directory.findEmail(userId);
+  findEmail(userId: number, transaction?: ITransaction): Promise<string | null> {
+    return this.directory.findEmail(userId, transaction);
   }
 
   /** The names staff see, by account id; somebody without a name is shown by email address. */

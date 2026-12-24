@@ -60,10 +60,15 @@ export class SequelizeOrderRepository implements IOrderRepository {
     return orderId;
   }
 
-  async findPlaced(customerUserId: number, checkoutKey: string): Promise<IPlacedOrder | null> {
+  async findPlaced(
+    customerUserId: number,
+    checkoutKey: string,
+    transaction?: ITransaction,
+  ): Promise<IPlacedOrder | null> {
     const row = await OrderModel.findOne({
       attributes: ['id', 'checkoutDigest'],
       where: { userId: customerUserId, checkoutKey },
+      ...inside(transaction),
     });
     return row && { orderId: row.id as number, checkoutDigest: row.checkoutDigest };
   }

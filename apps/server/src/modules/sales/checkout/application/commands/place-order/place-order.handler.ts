@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
+import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
 import { OrdersFacade } from '../../../../orders/index.js';
 import type { ICheckoutRequest } from '../../../domain/checkout-request.js';
@@ -35,7 +35,7 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand> {
     return this.unitOfWork.run(async (transaction) => {
       await this.sessions.lockCustomer(customerUserId, transaction);
       // The same request, sent twice at once, waited for the lock.
-      const placed = await this.findEarlier(customerUserId, requestKey, checkoutDigest);
+      const placed = await this.findEarlier(customerUserId, requestKey, checkoutDigest, transaction);
       if (placed !== null) return placed;
       return this.maker.make(
         { customerUserId, request, plan, shippingQuote: quote },
@@ -46,8 +46,13 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand> {
     });
   }
 
-  private async findEarlier(customerUserId: number, requestKey: string, digest: string): Promise<number | null> {
-    const earlier = await this.orders.findPlaced(customerUserId, requestKey);
+  private async findEarlier(
+    customerUserId: number,
+    requestKey: string,
+    digest: string,
+    transaction?: ITransaction,
+  ): Promise<number | null> {
+    const earlier = await this.orders.findPlaced(customerUserId, requestKey, transaction);
     if (!earlier) return null;
     if (earlier.checkoutDigest !== digest)
       throw new ConflictError('This checkout reference was already used for a different request.', {
