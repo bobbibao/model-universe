@@ -1,6 +1,5 @@
-import { Controller, Get, Param, Put, Query } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { IPage } from '#common/application/page.interface.js';
+import { Controller, Get, HttpCode, Param, Put, Query } from '@nestjs/common';
+import { ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
@@ -10,8 +9,9 @@ import {
   type CustomerNoticeDto,
   customerNoticePageResponseSchema,
   customerNoticeResponseSchema,
-  type PageQueryDto,
-  pageQuerySchema,
+  type CustomerNoticePageDto,
+  type ListNoticesDto,
+  listNoticesSchema,
 } from './notification.dto.js';
 
 /** The inbox of the customer; a notice of someone else is a 404. */
@@ -25,10 +25,18 @@ export class NoticesController {
   @ApiOperation({ summary: 'What the shop told this customer, the latest first' })
   @ApiOkResponse({ standardSchema: customerNoticePageResponseSchema })
   list(
-    @Query({ schema: pageQuerySchema }) page: PageQueryDto,
+    @Query({ schema: listNoticesSchema }) query: ListNoticesDto,
     @CurrentActor() { userId }: IActor,
-  ): Promise<IPage<CustomerNoticeDto>> {
-    return this.inbox.listOfCustomer(userId, page);
+  ): Promise<CustomerNoticePageDto> {
+    return this.inbox.listOfCustomer(userId, query);
+  }
+
+  @Put('read')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'The customer read everything' })
+  @ApiNoContentResponse()
+  markAllRead(@CurrentActor() { userId }: IActor): Promise<void> {
+    return this.inbox.markAllRead(userId);
   }
 
   @Put(':noticeId/read')

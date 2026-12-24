@@ -176,6 +176,31 @@ describe('access', () => {
     expect(second.body).toEqual(first.body);
   });
 
+  it('counts what is unread, filters by it and marks everything of one customer as read', async () => {
+    await notify();
+    await notify();
+    await notify();
+    await notify({ customerUserId: 2 });
+    await sequelize.query(
+      `UPDATE notifications.commerce_notification SET available_at = now() + interval '1 day' WHERE id = 3`,
+    );
+    await put('notifications/1/read', customer).expect(200);
+    const page = async (query: string, actor = customer) =>
+      (await get(`notifications?${query}`, actor).expect(200)).body as IPageBody;
+    expect(await page('perPage=1')).toMatchObject({ total: 2, unreadCount: 1 });
+    expect(await page('isRead=false')).toMatchObject({ items: [{ id: 2 }], total: 1, unreadCount: 1 });
+    expect(await page('isRead=true')).toMatchObject({ items: [{ id: 1 }], total: 1, unreadCount: 1 });
+
+    await http().put('/api/v1/notifications/read').expect(401);
+    await put('notifications/read', customer).expect(204);
+    await put('notifications/read', customer).expect(204);
+    expect(await page('')).toMatchObject({ total: 2, unreadCount: 0 });
+    expect(await page('', stranger)).toMatchObject({ total: 1, unreadCount: 1 });
+    // What comes later is new.
+    await sequelize.query('UPDATE notifications.commerce_notification SET available_at = now() WHERE id = 3');
+    expect(await page('')).toMatchObject({ total: 3, unreadCount: 1 });
+  });
+
   it('hides a notice that is cancelled or not due yet', async () => {
     await notify();
     await notify();

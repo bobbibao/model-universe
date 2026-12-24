@@ -4288,6 +4288,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** The customer read everything */
+        put: operations["NoticesController_markAllRead_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications/{noticeId}/read": {
         parameters: {
             query?: never;
@@ -5357,6 +5374,23 @@ export interface paths {
         };
         /** One sale: upcoming, running or ended */
         get: operations["SalesController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sellers/{partnerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A seller whose identity and payout account the shop checked; any other is a 404 */
+        get: operations["SellerController_get_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -25945,6 +25979,7 @@ export interface operations {
             query?: {
                 page?: number;
                 perPage?: number;
+                isRead?: string;
             };
             header?: never;
             path?: never;
@@ -25973,8 +26008,35 @@ export interface operations {
                         page: number;
                         perPage: number;
                         total: number;
+                        unreadCount: number;
                     };
                 };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    NoticesController_markAllRead_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Any error. */
             default: {
@@ -31612,6 +31674,39 @@ export interface operations {
                         /** @enum {string} */
                         status: "upcoming" | "running" | "ended";
                         title: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    SellerController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partnerId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        displayName: string;
+                        id: number;
                     };
                 };
             };
