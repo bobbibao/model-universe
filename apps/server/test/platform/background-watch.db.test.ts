@@ -16,7 +16,7 @@ let watch: BackgroundWatchService;
 beforeAll(async () => {
   // Neither schedules nor the relay: whatever is told here goes without them.
   vi.stubEnv('DISABLE_BACKGROUND_JOBS', 'true');
-  vi.stubEnv('WORKER_HEALTH_PORT', '43118');
+  vi.stubEnv('WORKER_HEALTH_PORT', '21118');
   const { ReconciliationFacade } = await import('#modules/operations/reconciliation/index.js');
   const { CHAT_NOTIFIER } = await import('#modules/operations/notifications/chat-notifier.interface.js');
   worker = await startWorker({

@@ -538,6 +538,10 @@ customer said in their own words. Government ids, card and bank numbers, passwor
 directions; health, religion and politics are refused by a word list and by the prompt, which cannot catch every
 phrasing. The graph stores nothing: the server does, and the customer can view and delete the facts there.
 
+**Numbers.** The new server compares the amounts, percentages and numbers of days of an answer with what the agent got in
+the turn (`domain/stated-numbers.ts` in the agent gateway). A number that stands nowhere goes back once as `wrongNumbers`;
+if it stays, its sentence is left out. A sum the model worked out is wrong too: numbers come from code.
+
 **Reflexes.** A reflex is a question and an answer template whose slots are live reads, never a finished answer
 (`domain/customer/reflexes.py`). It is learned at night from at least 3 visitors, runs in shadow for 20 turns, turns on
 at 95% agreement and steps back when more than 10% of its answers did not help. It answers reads only, and a template

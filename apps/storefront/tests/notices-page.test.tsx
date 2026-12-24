@@ -192,6 +192,10 @@ describe('a page of notices that stays open', () => {
     let items = [noticeOf({ id: 1, readAt: SENT_AT })];
     const { callsOf } = open({ [LIST]: () => pageOf(items) });
     await screen.findByText('Đặt hàng thành công');
+    // The list and the session load side by side; the stream opens with the session.
+    await waitFor(() => {
+      expect(EventSourceStub.open.size).toBe(1);
+    });
     act(() => {
       EventSourceStub.send({ latestId: 1, unreadCount: 0, notices: [] });
     });

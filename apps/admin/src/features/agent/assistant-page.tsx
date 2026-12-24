@@ -1,11 +1,16 @@
-import { FormPage, formatVnd, Switch, useToast } from '@mu/ui';
+import { FormPage, Switch, useToast } from '@mu/ui';
 import { useState } from 'react';
-import { useLoaderData, useRevalidator } from 'react-router';
+import { type LoaderFunctionArgs, useLoaderData, useRevalidator, useSearchParams } from 'react-router';
 import { MoneyField, TextField } from '../../components/fields';
 import { loadSettings, settingOf, type Settings, type ValueOf } from './agent-settings';
+import { AssistantOverview, loadOverview } from './assistant-overview';
+import { ReflexList } from './reflex-list';
 import { SettingForm } from './setting-form';
 
-export const loader = loadSettings;
+export const loader = async ({ request }: LoaderFunctionArgs) => {
+  const [settings, overview] = await Promise.all([loadSettings(), loadOverview(new URL(request.url).searchParams)]);
+  return { ...settings, overview };
+};
 
 type Memory = ValueOf<'assistant.memory'>;
 
@@ -26,7 +31,7 @@ interface IFormProps {
   readonly onSaved: () => Promise<void>;
 }
 
-const BudgetForm = ({ settings, spentTodayVnd, onSaved }: IFormProps & { readonly spentTodayVnd: number }) => {
+const BudgetForm = ({ settings, onSaved }: IFormProps) => {
   const { value: budget, version } = settingOf(settings, 'assistant.budget');
   const [isLimited, setIsLimited] = useState(budget.daily_vnd !== null);
   const [dailyVnd, setDailyVnd] = useState(budget.daily_vnd);
@@ -39,7 +44,6 @@ const BudgetForm = ({ settings, spentTodayVnd, onSaved }: IFormProps & { readonl
       change={isMissing ? null : { key: 'assistant.budget', value: { daily_vnd: isLimited ? dailyVnd : null } }}
       onSaved={onSaved}
     >
-      <p className="text-sm">Hôm nay đã dùng: {formatVnd(spentTodayVnd)}</p>
       <Switch
         label="Giới hạn chi phí mỗi ngày"
         description="Khi hết ngân sách, trợ lý vẫn trả lời nhưng chỉ dùng mô hình nhỏ, và quản trị viên được báo."
@@ -102,9 +106,31 @@ const MemoryForm = ({ settings, onSaved }: IFormProps) => {
   );
 };
 
-/** What the shopping assistant may know about a customer, and what it may cost. */
+const ReflexForm = ({ settings, onSaved }: IFormProps) => {
+  const { value: isSaved, version } = settingOf(settings, 'assistant.reflexes');
+  const [isOn, setIsOn] = useState(isSaved);
+  return (
+    <SettingForm
+      title="Học câu trả lời"
+      saveLabel="Lưu cách học"
+      version={version}
+      change={{ key: 'assistant.reflexes', value: isOn }}
+      onSaved={onSaved}
+    >
+      <Switch
+        label="Cho trợ lý tự học và dùng câu trả lời đã học"
+        description="Mỗi đêm, trợ lý tìm những câu nhiều khách hỏi mà mô hình luôn trả lời giống nhau, rồi tự trả lời với số liệu mới nhất. Khi tắt, trợ lý không học và không dùng câu nào."
+        checked={isOn}
+        onCheckedChange={setIsOn}
+      />
+    </SettingForm>
+  );
+};
+
+/** What the shopping assistant does and costs, what it may know about a customer, and what it learned about a customer to answer. */
 export const Page = () => {
-  const { settings, assistantSpentTodayVnd } = useLoaderData<typeof loader>();
+  const { settings, overview } = useLoaderData<typeof loader>();
+  const [, setSearch] = useSearchParams();
   const { revalidate } = useRevalidator();
   const { notify } = useToast();
   const onSaved = async (): Promise<void> => {
@@ -112,17 +138,21 @@ export const Page = () => {
     notify({ tone: 'success', title: 'Đã lưu cài đặt.' });
   };
   // A form starts again from what the server has once its setting was saved.
-  const versionOf = (key: 'assistant.budget' | 'assistant.memory'): number => settingOf(settings, key).version;
+  const versionOf = (key: 'assistant.budget' | 'assistant.memory' | 'assistant.reflexes'): number =>
+    settingOf(settings, key).version;
   return (
     <FormPage title="Trợ lý khách hàng">
+      <AssistantOverview
+        overview={overview}
+        onDaysChange={(days) => {
+          setSearch(days === null ? {} : { days: String(days) });
+        }}
+      />
       <div className="grid items-start gap-6 xl:grid-cols-2">
+        <ReflexForm key={`reflexes-${versionOf('assistant.reflexes')}`} settings={settings} onSaved={onSaved} />
+        <ReflexList />
         <MemoryForm key={`memory-${versionOf('assistant.memory')}`} settings={settings} onSaved={onSaved} />
-        <BudgetForm
-          key={`budget-${versionOf('assistant.budget')}`}
-          settings={settings}
-          spentTodayVnd={assistantSpentTodayVnd}
-          onSaved={onSaved}
-        />
+        <BudgetForm key={`budget-${versionOf('assistant.budget')}`} settings={settings} onSaved={onSaved} />
       </div>
     </FormPage>
   );

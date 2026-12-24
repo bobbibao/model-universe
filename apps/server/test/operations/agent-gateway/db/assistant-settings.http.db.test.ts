@@ -73,6 +73,7 @@ describe('the settings of the customer assistant', () => {
     costs(1, 99);
     expect(await ask()).toEqual({
       memory: { enabled: true, retentionDays: null, categories: expect.objectContaining({ orders: true }) as unknown },
+      reflexesEnabled: false,
       dailyBudgetVnd: null,
       spentTodayVnd: 0,
     });

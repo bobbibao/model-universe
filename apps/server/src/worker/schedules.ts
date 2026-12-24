@@ -31,6 +31,8 @@ const SCHEDULES: readonly ISchedule[] = [
   { id: 'follow-up-marketing', queue: 'marketing', everySeconds: 60 },
   { id: 'sync-marketing-metrics', queue: 'marketing', everySeconds: 3600 },
   { id: 'learn-from-customers', queue: 'assistant', everySeconds: 60 },
+  { id: 'tell-assistant-outcomes', queue: 'assistant', everySeconds: 600 },
+  { id: 'teach-assistant', queue: 'assistant', everySeconds: 86_400 },
   { id: 'prune-customer-memory', queue: 'assistant', everySeconds: 3600 },
   { id: 'prune-expired-records', queue: 'maintenance', everySeconds: 3600 },
   { id: 'watch-backups', queue: 'maintenance', everySeconds: 1800 },

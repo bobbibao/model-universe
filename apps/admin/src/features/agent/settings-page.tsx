@@ -39,6 +39,7 @@ const SETTING_LABELS: Readonly<Record<string, string>> = {
   'market.trend_keywords': 'Từ khóa xu hướng',
   'assistant.budget': 'Ngân sách trợ lý khách hàng',
   'assistant.memory': 'Trí nhớ về khách',
+  'assistant.reflexes': 'Câu trả lời trợ lý học được',
 };
 
 const SOURCES: Readonly<Record<Targets['revenueTargetSource'] | Targets['monthlyAdCapSource'], string>> = {

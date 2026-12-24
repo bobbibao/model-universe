@@ -45,6 +45,8 @@ export interface ISettingValues {
     readonly retention_days: number | null;
     readonly categories: Readonly<Record<CustomerData, boolean>>;
   };
+  /** The switch of all learned answers: while it is off, the assistant neither learns nor gives any. */
+  readonly 'assistant.reflexes': boolean;
 }
 export type SettingKey = keyof ISettingValues;
 
@@ -79,6 +81,7 @@ const ASSISTANT_DEFAULTS: Pick<ISettingValues, AssistantKey> = {
       ...{ habits: true, preferences: true },
     },
   },
+  'assistant.reflexes': false,
 };
 /** Until the owner saves something else. */
 export const SETTING_DEFAULTS: ISettingValues = { ...AGENT_DEFAULTS, ...ASSISTANT_DEFAULTS };
