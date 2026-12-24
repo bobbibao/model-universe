@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PlatformError } from '#modules/growth/marketing/domain/platform.error.js';
@@ -208,6 +209,26 @@ describe('data of the agent', () => {
       },
     });
     expect(market.status).toBe(200);
+  });
+
+  it('a full market report of 500 prices is not too large', async () => {
+    const added = await bed
+      .http()
+      .post('/api/v1/admin/market/competitors')
+      .set({ ...bed.admin, 'Idempotency-Key': randomUUID() })
+      .send({ name: 'Shop A', website: null });
+    expect(added.status).toBe(201);
+    const report = {
+      source: 'competitor_sites',
+      observed_at: '2026-10-01T07:00:00+07:00',
+      competitor_prices: Array.from({ length: 500 }, (_, index) => ({
+        competitor: 'Shop A',
+        url: `https://shop-a.example/gunpla/${index}`,
+        title: 'Mô hình '.repeat(25),
+        price_vnd: 500_000,
+      })),
+    };
+    expect((await bed.call('market/observations', { body: report })).body).toHaveProperty('ref');
   });
 
   it('a notice is kept once a day, and 20 of them', async () => {
