@@ -17,7 +17,7 @@ interface IHoldPayment extends IHoldRef {
 }
 
 const HOURS_PER_DAY = 24;
-const page = { badge: 'Giữ hàng', path: '/vi/reservations', linkText: 'Xem đơn giữ hàng' };
+const page = { badge: 'Giữ hàng', path: '/vi/reservations', linkText: 'Xem lượt giữ hàng' };
 const hold = ({ reservationId, customerUserId }: IHoldRef) => ({ customerUserId, entityId: reservationId });
 
 export const holdChangedNotice = (change: IHoldRef & { readonly eventId: number }, shopUrl: string): ICustomerNotice =>
@@ -29,9 +29,7 @@ export const holdChangedNotice = (change: IHoldRef & { readonly eventId: number 
       dedupeKey: `email-event:reservation:${change.eventId}`,
       details: { eventId: change.eventId },
       title: `Cập nhật giữ hàng #${change.reservationId}`,
-      message: [
-        'Đơn giữ hàng của bạn vừa có cập nhật mới từ Model Universe. Vui lòng kiểm tra thông tin và thời hạn hoàn tất.',
-      ],
+      message: ['Lượt giữ hàng của bạn vừa có cập nhật mới. Bạn kiểm tra lại thông tin và hạn giữ nhé.'],
     },
     shopUrl,
   );
@@ -43,7 +41,7 @@ export const holdPaidNotice = (payment: IHoldPayment, shopUrl: string): ICustome
     { label: 'Mô hình', value: productName },
     { label: 'Đã thanh toán', value: vndText(paidVnd) },
     { label: 'Còn phải trả', value: vndText(remainingVnd), isHighlighted: true },
-    ...(expiresAt === null ? [] : [{ label: 'Hạn chót', value: timeText(new Date(expiresAt)) }]),
+    ...(expiresAt === null ? [] : [{ label: 'Giữ đến', value: timeText(new Date(expiresAt)) }]),
   ];
   return serviceNotice(
     {
@@ -52,7 +50,7 @@ export const holdPaidNotice = (payment: IHoldPayment, shopUrl: string): ICustome
       kind: 'reservation_confirmed',
       dedupeKey: `hold:${reservationId}:paid:${payment.externalReference}`,
       details: { productName, confirmedPaidVnd: paidVnd, remainingVnd, ...(expiresAt !== null && { expiresAt }) },
-      title: `Shop đã nhận cọc và đang giữ mẫu cho bạn · #${reservationId}`,
+      title: `Shop đã nhận cọc và đang giữ mô hình cho bạn · #${reservationId}`,
       rows,
     },
     shopUrl,
@@ -97,9 +95,9 @@ export const holdDeadlineNotice = (
       kind: 'reservation_deadline',
       dedupeKey: `hold:${reservationId}:deadline:${expiresAt}:${days}`,
       details: { hours: days * HOURS_PER_DAY, expiresAt, remainingVnd },
-      title: `Sắp đến hạn nhận mô hình đang giữ #${reservationId}`,
+      title: `Sắp hết hạn giữ hàng #${reservationId}`,
       message: [
-        'Suất giữ hàng mô hình của bạn sắp kết thúc thời hạn bảo lưu cọc. Vui lòng hoàn tất thanh toán phần còn lại để showroom tiến hành bàn giao hoặc giao hàng cho bạn.',
+        'Lượt giữ hàng của bạn sắp hết hạn. Bạn thanh toán phần còn lại để nhận tại showroom hoặc để shop giao hàng.',
       ],
       rows: [
         { label: 'Thời gian còn lại', value: `${days} ngày`, isHighlighted: true },

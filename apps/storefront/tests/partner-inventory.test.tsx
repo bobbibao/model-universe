@@ -120,18 +120,18 @@ describe('what a partner has for sale', () => {
   it('lists it with the limits of the shop', async () => {
     open('', { [LISTINGS]: { body: { rows: [listingOf(), listingOf({ id: 8, status: 'hidden' })], count: 2 } } });
 
-    await screen.findByText('Hàng của bạn (2)');
+    await screen.findByText('Tin đăng của bạn (2)');
     screen.getByText(/đang dùng 1\/10 tin đăng/);
     expect(screen.getAllByRole('link', { name: /MG Sazabi/ })[0]?.getAttribute('href')).toBe(
       '/partner/inventory?tin=9',
     );
-    screen.getByRole('link', { name: 'Tạo sản phẩm đăng bán' });
+    screen.getByRole('link', { name: 'Tạo tin đăng' });
   });
 
   it('sends a visitor without a verified profile to the verification', async () => {
     open('tin=moi', { [PROFILE]: { body: { partner: null } } });
 
-    await screen.findByText(/Cần tài khoản đối tác đã xác minh/);
+    await screen.findByText(/Bạn cần hồ sơ đối tác đã xác minh/);
     expect(screen.queryByLabelText(/^Tên mô hình/)).toBeNull();
   });
 
@@ -141,12 +141,12 @@ describe('what a partner has for sale', () => {
     });
 
     await screen.findByLabelText(/^Tên mô hình/);
-    const pictures = screen.getByLabelText(/^Ảnh sản phẩm/);
+    const pictures = screen.getByLabelText(/^Ảnh mô hình/);
     expect((pictures as HTMLInputElement).disabled).toBe(true);
-    fireEvent.click(screen.getByLabelText(/^Tôi sở hữu ảnh/));
+    fireEvent.click(screen.getByLabelText(/^Ảnh là của tôi/));
     fireEvent.change(pictures, { target: { files: [new File(['x'], 'anh-1.png', { type: 'image/png' })] } });
     await screen.findByText('Ảnh bìa');
-    fireEvent.click(screen.getByLabelText(/^Tôi xác nhận đúng mẫu/));
+    fireEvent.click(screen.getByLabelText(/^Tôi xác nhận đã khai đúng mẫu/));
     press('Lưu bản nháp');
     await screen.findByText(/^Hãy điền đủ các mục bắt buộc/);
     expect(api.callsOf(CREATE)).toHaveLength(0);
@@ -165,11 +165,11 @@ describe('one listing', () => {
       },
     });
 
-    await screen.findByText('Lịch sử đăng bán');
-    press('Sửa thông tin đăng bán');
+    await screen.findByText('Lịch sử tin đăng');
+    press('Sửa tin đăng');
     write(/^Đơn giá/, '1400000');
     write(/^Phần thiếu/, 'Xước khiên\n\n Thiếu tay ');
-    fireEvent.click(screen.getByLabelText(/^Tôi xác nhận đúng mẫu/));
+    fireEvent.click(screen.getByLabelText(/^Tôi xác nhận đã khai đúng mẫu/));
     press('Lưu bản nháp');
 
     await screen.findByText(/1\.400\.000/);
@@ -196,14 +196,14 @@ describe('one listing', () => {
       },
     });
 
-    await screen.findByText('Lịch sử đăng bán');
-    press('Sửa thông tin đăng bán');
-    write(/^Số lượng có sẵn/, '5');
-    fireEvent.click(screen.getByLabelText(/^Tôi xác nhận đúng mẫu/));
+    await screen.findByText('Lịch sử tin đăng');
+    press('Sửa tin đăng');
+    write(/^Số lượng/, '5');
+    fireEvent.click(screen.getByLabelText(/^Tôi xác nhận đã khai đúng mẫu/));
     press('Lưu bản nháp');
 
     await screen.findByText(/^Số lượng vừa thay đổi vì có khách mua/);
-    expect(screen.getByLabelText<HTMLInputElement>(/^Số lượng có sẵn/).value).toBe('1');
+    expect(screen.getByLabelText<HTMLInputElement>(/^Số lượng/).value).toBe('1');
     expect(api.callsOf(ACTION)).toHaveLength(1);
   });
 
@@ -217,7 +217,7 @@ describe('one listing', () => {
     expect((await screen.findByText('Shop cần bạn chỉnh sửa')).closest('[role=alert]')?.textContent).toContain(
       'Chụp mặt sau.',
     );
-    await confirm('Gửi kiểm duyệt');
+    await confirm('Gửi duyệt');
     await waitFor(() => {
       expect(api.callsOf(ACTION)).toEqual([{ action: 'submit', expectedVersion: 3 }]);
     });
@@ -251,7 +251,7 @@ describe('one listing', () => {
       { action: 'accept', expectedVersion: 3, policyVersion: 2, requiredVnd: 300_000, termsAccepted: true },
     ]);
     // The goods stay as they are while the terms are open.
-    expect(screen.queryByRole('button', { name: 'Sửa thông tin đăng bán' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Sửa tin đăng' })).toBeNull();
     await confirm('Rút điều khoản chưa thanh toán');
     await waitFor(() => {
       expect(api.callsOf(SETTLE)).toContainEqual({ action: 'cancel', guaranteeId: 12 });

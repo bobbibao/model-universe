@@ -94,7 +94,7 @@ describe('the recommendations', () => {
     });
     fireEvent.click(screen.getAllByRole('link', { name: /MG RX-78-2/ })[0]!);
     fireEvent.mouseDown(screen.getByRole('tab', { name: 'Xu hướng' }), { button: 0 });
-    expect(await screen.findByRole('heading', { name: 'Đang được săn đón nhiều nhất' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Đang được quan tâm' })).toBeInTheDocument();
     await waitFor(() => {
       expect(callsOf(EVENTS).slice(1)).toEqual([
         { ...first, eventType: 'rec_click' },
@@ -232,7 +232,7 @@ describe('the reminder to review', () => {
 
   it('leads to the products that wait, and stays away for a while on request', async () => {
     const { unmount } = open(2);
-    expect(await screen.findByText('2 sản phẩm chờ đánh giá')).toBeInTheDocument();
+    expect(await screen.findByText('2 mô hình chờ đánh giá')).toBeInTheDocument();
     expect(screen.getByText('Nhận đến +80 điểm khi đánh giá kèm ảnh')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Đánh giá ngay' })).toHaveAttribute('href', '/order-history?tab=to_review');
     fireEvent.click(screen.getByRole('button', { name: 'Để sau' }));
@@ -248,7 +248,7 @@ describe('the reminder to review', () => {
 
     // One more product was delivered.
     open(3);
-    expect(await screen.findByText('3 sản phẩm chờ đánh giá')).toBeInTheDocument();
+    expect(await screen.findByText('3 mô hình chờ đánh giá')).toBeInTheDocument();
   });
 
   it.each([

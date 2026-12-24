@@ -93,7 +93,7 @@ describe('the announcement of a sale', () => {
     await afterAWhile();
     expect(screen.getByRole('dialog', { name: 'Đợt lớn' })).toBeInTheDocument();
     expect(screen.getByText('40%')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Săn sale ngay' })).toHaveAttribute('href', '/su-kien/4');
+    expect(screen.getByRole('link', { name: 'Xem đợt sale' })).toHaveAttribute('href', '/su-kien/4');
     fireEvent.click(screen.getByRole('button', { name: 'Để sau' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     unmount();
@@ -169,11 +169,11 @@ describe('points that came while a customer was away', () => {
   it('tells of one with where it came from, and of the sum of several', async () => {
     localStorage.setItem('mu-reward-seen:7', '10');
     await open(recentOf(18));
-    expect(screen.getByRole('dialog', { name: 'Điểm thưởng đã về ví' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Điểm của bạn vừa được cộng' })).toBeInTheDocument();
     expect(screen.getByText('+18 điểm')).toBeInTheDocument();
     expect(screen.getByText('Đơn hàng #20')).toBeInTheDocument();
-    expect(screen.getByText('Số dư 120 điểm')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Xem ví điểm' })).toHaveAttribute('href', '/services/loyalty');
+    expect(screen.getByText('Bạn có 120 điểm')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Xem ví phần thưởng' })).toHaveAttribute('href', '/services/loyalty');
   });
 
   it('is told in English without the Vietnamese words of the server', async () => {

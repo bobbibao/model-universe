@@ -28,23 +28,23 @@ export const meetingConfirmedNotice = (
 ): ICustomerNotice => {
   const code = codeOf(order);
   const remainingVnd = Math.max(0, order.totalVnd - order.prepaidVnd);
-  const subject = `Xác nhận lịch giao dịch đơn ${code}`;
+  const subject = `Xác nhận lịch nhận hàng đơn ${code}`;
   const html = renderNotice(
     {
-      badge: 'Lịch hẹn Showroom',
+      badge: 'Lịch hẹn tại showroom',
       title: subject,
-      subtitle: `Model Universe xác nhận lịch giao dịch trực tiếp cho đơn hàng ${code}.`,
+      subtitle: `Model Universe xác nhận lịch nhận hàng tại showroom cho đơn hàng ${code}.`,
       message: [
-        `Xin chào ${order.recipientName}, lịch giao dịch trực tiếp tại showroom của bạn đã được xác nhận. Vui lòng kiểm tra thông tin chi tiết dưới đây:`,
+        `Xin chào ${order.recipientName}, lịch nhận hàng tại showroom của bạn đã được xác nhận. Vui lòng kiểm tra thông tin chi tiết dưới đây:`,
       ],
       details: [
         { label: 'Mã đơn hàng', value: code, isHighlighted: true },
-        { label: 'Địa điểm giao dịch', value: address },
+        { label: 'Địa điểm', value: address },
         { label: 'Thời gian hẹn', value: timeText(new Date(at)), isHighlighted: true },
         { label: 'Số tiền thanh toán tại chỗ', value: vndText(remainingVnd) },
       ],
       action: openOrder(shopUrl),
-      note: 'Bạn vui lòng mang theo mã đơn hàng và mã nhận hàng hiển thị trong tài khoản để nhân viên kiểm tra khi giao dịch. Nếu cần đổi lịch hẹn, vui lòng thông báo trước 2 giờ.',
+      note: 'Bạn vui lòng mang theo mã đơn hàng và mã nhận hàng hiển thị trong tài khoản để nhân viên kiểm tra khi giao hàng. Nếu cần đổi lịch hẹn, vui lòng thông báo trước 2 giờ.',
     },
     shopUrl,
   );
@@ -67,7 +67,7 @@ export const handoverNotice = (order: IOrder, balanceVnd: number, shopUrl: strin
       title: subject,
       subtitle: 'Cảm ơn bạn đã mua sắm tại Model Universe!',
       message: [
-        `Xin chào ${order.recipientName}, đơn hàng ${code} đã được bàn giao thành công. Chúc bạn có trải nghiệm tuyệt vời cùng mẫu mô hình mới!`,
+        `Xin chào ${order.recipientName}, đơn hàng ${code} đã được bàn giao thành công. Chúc bạn có trải nghiệm tuyệt vời cùng mô hình mới!`,
       ],
       details: [
         { label: 'Mã đơn hàng', value: code, isHighlighted: true },
@@ -79,7 +79,7 @@ export const handoverNotice = (order: IOrder, balanceVnd: number, shopUrl: strin
         },
       ],
       action: { ...openOrder(shopUrl), text: 'Xem chi tiết đơn hàng & Viết đánh giá' },
-      note: `Cần hỗ trợ lắp ráp, bảo hành hoặc phụ kiện thay thế? Đừng ngần ngại liên hệ hotline Model Universe ${HOTLINE}.`,
+      note: `Cần hỗ trợ lắp ráp hoặc tìm phụ kiện thay thế? Bạn gọi hotline Model Universe ${HOTLINE}.`,
     },
     shopUrl,
   );

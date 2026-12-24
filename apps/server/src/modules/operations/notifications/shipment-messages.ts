@@ -129,7 +129,7 @@ export const parcelMovedNotice = (
     {
       badge: 'Cập nhật vận chuyển',
       title,
-      subtitle: `Kiện hàng cho đơn ${code} vừa có trạng thái mới từ đơn vị giao vận.`,
+      subtitle: `Kiện hàng cho đơn ${code} vừa có trạng thái mới từ đơn vị vận chuyển.`,
       message: [`Xin chào ${order.recipientName}, đơn hàng ${code} của bạn hiện đang ở trạng thái: ${text}.`],
       details: [
         { label: 'Mã đơn hàng', value: code, isHighlighted: true },

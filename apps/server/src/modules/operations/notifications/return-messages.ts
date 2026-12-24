@@ -34,7 +34,7 @@ const OUTCOMES: Readonly<Record<Offer['outcome'], string>> = {
   repair: 'Sửa chữa',
   partial_refund: 'Hoàn tiền một phần',
   full_refund: 'Hoàn toàn bộ tiền hàng của đơn',
-  compensation: 'Bồi hoàn bằng tiền theo thỏa thuận',
+  compensation: 'Bồi thường bằng tiền theo thỏa thuận',
 };
 const page = { path: '/vi/user-profile?section=orders', linkText: 'Xem đơn hàng' };
 const rowsOf = ({ orderId, returnId }: IReturnRef) => [
@@ -52,7 +52,7 @@ export const returnRequestedAlert = (requested: z.infer<typeof returnRequestedEv
     ...requested.items.map(
       ({ productName, quantity, reason }) => `${quantity} × ${productName} (${REASONS[reason] ?? reason})`,
     ),
-    'Xem video mở hàng ở Quản trị → Đổi trả',
+    'Xem video mở hộp ở Quản trị → Đổi trả',
   ],
 });
 

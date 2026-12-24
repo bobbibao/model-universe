@@ -179,7 +179,7 @@ export const buildRootMetadata = (env: IStorefrontEnv): Metadata => {
   const base = env.siteUrl;
   const title = 'Vũ Trụ Mô Hình (Model Universe) – Mô Hình Lắp Ráp New & 2hand';
   const description =
-    'Model Universe – Vũ Trụ Mô Hình: mua bán mô hình lắp ráp Gunpla, Mecha, kit Trung Quốc New & 2hand. Thu mua, trade, cầm cố. Gò Vấp, TP.HCM, COD toàn quốc.';
+    'Model Universe – Vũ Trụ Mô Hình: mua bán mô hình lắp ráp Gunpla, Mecha, kit Trung Quốc New & 2hand. Thu mua, trade, cầm cố. Gò Vấp, TP.HCM, giao toàn quốc.';
 
   return {
     metadataBase: new URL(base),

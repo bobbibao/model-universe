@@ -27,14 +27,14 @@ export const refundNotice = (facts: IRefundFacts, status: keyof typeof STATUSES,
   const section = purpose === 'purchase_refund' ? 'orders' : 'inbox';
   const html = renderNotice(
     {
-      badge: 'Hoàn tiền & Đối soát',
+      badge: 'Hoàn tiền',
       title,
-      subtitle: `Cập nhật trạng thái đối soát và hoàn tiền cho yêu cầu #${refundId}.`,
+      subtitle: `Cập nhật cho yêu cầu hoàn tiền #${refundId}.`,
       message: [`Yêu cầu hoàn tiền #${refundId} của bạn hiện có trạng thái mới: ${text}.`],
       details: [
         { label: 'Mã yêu cầu', value: `#${refundId}`, isHighlighted: true },
         { label: 'Trạng thái', value: text },
-        { label: 'Số tiền xử lý', value: vndText(amountVnd), isHighlighted: true },
+        { label: 'Số tiền hoàn', value: vndText(amountVnd), isHighlighted: true },
         ...(sourceAccount === null
           ? []
           : [{ label: 'Hoàn về tài khoản', value: `${sourceAccount} (tài khoản đã thanh toán)` }]),

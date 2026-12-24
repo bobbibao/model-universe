@@ -94,7 +94,7 @@ describe('applying to sell', () => {
     write(/^Kinh nghiệm/, 'Bán 2 năm.');
     write(/^Số tài khoản/, '0000 111 222');
     await attach(/^Ảnh giấy tờ/, 'moi.png');
-    fireEvent.click(screen.getByRole('checkbox', { name: /Tôi đồng ý xác minh/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Tôi đồng ý để shop xác minh/ }));
     fireEvent.click(submit);
     expect(await screen.findByText(/Hãy điền đủ thông tin/)).toBeInTheDocument();
     write(/^Ngân hàng nhận/, 'Vietcombank');
@@ -115,7 +115,7 @@ describe('applying to sell', () => {
       [ACTION]: { body: { partner: partnerOf({ version: 3 }) } },
     });
     expect(await screen.findByText('Ảnh bị mờ.')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('checkbox', { name: /Tôi đồng ý xác minh/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Tôi đồng ý để shop xác minh/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Gửi hồ sơ đã sửa' }));
     expect(await screen.findByRole('button', { name: 'Sửa hồ sơ' })).toBeInTheDocument();
     expect(callsOf(ACTION)).toEqual([
@@ -145,7 +145,7 @@ describe('a verified seller', () => {
         },
       },
     });
-    expect(await screen.findByRole('link', { name: 'Quản lý hàng đăng bán' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Quản lý tin đăng' })).toBeInTheDocument();
     expect(screen.getByText(/10 tin đăng, tối đa 5\.000\.000/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Đổi tài khoản nhận tiền' }));
     await screen.findByRole('dialog');

@@ -55,7 +55,7 @@ const SEARCH_KEYWORDS = {
     ],
   },
   loyalty: {
-    vi: ['hội viên mô hình', 'tích điểm mô hình', 'ưu đãi gunpla', 'collector club'],
+    vi: ['thành viên mô hình', 'tích điểm mô hình', 'ưu đãi gunpla', 'collector club'],
   },
   services: {
     vi: [
@@ -71,7 +71,7 @@ const SEARCH_KEYWORDS = {
     vi: ['ký gửi mô hình', 'hợp tác bán mô hình', 'đối tác mô hình'],
   },
   pawn: {
-    vi: ['cầm mô hình', 'cầm đồ mô hình', 'cầm gundam', 'cầm cố mô hình', 'cầm figure', 'cầm mô hình gò vấp'],
+    vi: ['cầm mô hình', 'cầm gundam', 'cầm cố mô hình', 'cầm figure', 'cầm mô hình gò vấp'],
   },
   sell: {
     vi: [
@@ -95,7 +95,7 @@ const SEARCH_KEYWORDS = {
     ],
   },
   deals: {
-    vi: ['ưu đãi mô hình', 'voucher mô hình', 'sale gundam', 'flash sale mô hình', 'mô hình giá rẻ'],
+    vi: ['ưu đãi mô hình', 'voucher mô hình', 'sale gundam', 'đợt sale mô hình', 'mô hình giá rẻ'],
   },
 } as const satisfies Record<string, Partial<Record<Locale, readonly string[]>>>;
 

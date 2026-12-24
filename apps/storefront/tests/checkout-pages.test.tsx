@@ -146,7 +146,7 @@ describe('the bag', () => {
     fakeVisitorApi({ ...CHECKOUT, [QUOTE]: { body: quoteOf({ lines, hasIssues: true }) } });
     show(await CartPage(props()));
 
-    expect(await screen.findByText('Shop chỉ còn 1 sản phẩm.')).toBeInTheDocument();
+    expect(await screen.findByText('Shop chỉ còn 1 mô hình.')).toBeInTheDocument();
     await pay();
     expect(await screen.findByText('Hãy chỉnh lại các mô hình không còn đủ hàng.')).toBeInTheDocument();
     press('Giảm còn 1');

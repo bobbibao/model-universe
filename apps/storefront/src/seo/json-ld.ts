@@ -43,7 +43,6 @@ export const RETURN_POLICY = {
   returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
   merchantReturnDays: RETURN_WINDOW_DAYS,
   returnMethod: 'https://schema.org/ReturnByMail',
-  returnFees: 'https://schema.org/FreeReturn',
 } as const;
 
 export const organizationSchema = (base: string, locale: string) => {
@@ -221,7 +220,7 @@ export const articleSchema = (base: string, locale: string, guide: IArticleSchem
     headline: guide.title,
     description: guide.description,
     abstract: guide.answer,
-    inLanguage: 'vi',
+    inLanguage: isEnglish(locale) ? 'en' : 'vi',
     dateModified: guide.updated,
     datePublished: guide.published,
     mainEntityOfPage: url,

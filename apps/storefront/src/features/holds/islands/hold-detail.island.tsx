@@ -15,6 +15,7 @@ import { Notice } from '@/features/session/components/notice';
 import { Link } from '@/i18n/navigation';
 import { useShopFormat } from '@/lib/use-shop-format';
 import { ApiProblem, answerOf, visitorApi } from '@/lib/visitor-api';
+import { HoldTerms } from '../components/hold-terms';
 import { HoldHistory } from '../components/hold-history';
 import { HoldStateBadge } from '../components/hold-state-badge';
 import {
@@ -287,7 +288,7 @@ export const HoldDetailIsland = ({ holdId }: { readonly holdId: number }) => {
               <summary className="min-h-11 cursor-pointer content-center font-semibold text-ink">
                 {t('acceptedTerms')}
               </summary>
-              <p className="mt-2 leading-6 text-muted">{terms.text}</p>
+              <HoldTerms version={hold.ruleVersion} text={terms.text} />
               <p className="mt-2 text-muted">{time(terms.acceptedAt)}</p>
             </details>
           ) : null}

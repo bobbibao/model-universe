@@ -135,7 +135,7 @@ export default async function ProductPage(props: IProductPageProps) {
       '@type': 'Brand',
       name: product.brandName,
     },
-    category: product.category?.name ?? (product.scale ? `Mô hình lắp ráp tỷ lệ ${product.scale}` : 'Mô hình lắp ráp'),
+    category: product.category?.name ?? textsFor(locale, 'seo')('modelKit'),
     ...(product.reviewCount > 0
       ? {
           aggregateRating: {

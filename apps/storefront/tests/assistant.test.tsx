@@ -188,7 +188,7 @@ describe('a conversation with the assistant', () => {
         { role: 'assistant', text: 'Chào bạn.' },
       ],
     });
-    press('Chat mới');
+    press('Cuộc trò chuyện mới');
     expect(screen.getByText('Bạn đang tìm mô hình nào?')).toBeInTheDocument();
     expect(screen.queryByText('Chào bạn.')).not.toBeInTheDocument();
   });
@@ -222,7 +222,7 @@ describe('a conversation with the assistant', () => {
     await open({ ...GUEST, [CHAT]: lines(replyOf({ answer })) });
     ask('Xin chào');
     expect(await screen.findByText('Gợi ý')).toBeInTheDocument();
-    const [message] = screen.getAllByRole('article', { name: 'Trợ lý mô hình' });
+    const [message] = screen.getAllByRole('article', { name: 'Trợ lý' });
     expect(within(message!).getAllByRole('link')).toHaveLength(1);
     expect(within(message!).getByRole('link', { name: 'Cửa hàng' })).toHaveAttribute('href', '/cua-hang?q=mg');
     expect(message).toHaveTextContent('trang khác hoặc đây');
@@ -274,11 +274,11 @@ describe('what the assistant proposes', () => {
       { kind: 'apply_coupon', code: 'sale10' },
       { ...MEMBER, [evaluate]: () => ({ body: { options: options.splice(0, 1) } }) },
     );
-    press('Áp dụng mã giảm giá');
+    press('Áp dụng voucher');
     expect(await screen.findByText(/200\.000/)).toBeInTheDocument();
     expect(router.push).not.toHaveBeenCalled();
-    press('Áp dụng mã giảm giá');
-    expect(await screen.findByText('Đã áp dụng mã SALE10.')).toBeInTheDocument();
+    press('Áp dụng voucher');
+    expect(await screen.findByText('Đã áp dụng voucher SALE10.')).toBeInTheDocument();
     expect(router.push).toHaveBeenCalledWith('/cart?coupon=SALE10');
     expect(callsOf(evaluate)[0]).toMatchObject({ codes: ['SALE10'], items: [{ productId: 10, quantity: 1 }] });
   });
@@ -290,13 +290,13 @@ describe('what the assistant proposes', () => {
       { ...MEMBER, [contact]: { status: 201, body: { id: 1 } } },
     );
     expect(screen.getByRole('textbox', { name: /Họ tên/ })).toHaveValue('Nguyễn An');
-    press('Gửi liên hệ');
+    press('Gửi cho shop');
     expect(await screen.findByText('Hãy viết ít nhất 10 ký tự.')).toBeInTheDocument();
-    fireEvent.change(screen.getByRole('textbox', { name: /Nội dung gửi cửa hàng/ }), {
+    fireEvent.change(screen.getByRole('textbox', { name: /Tin nhắn gửi shop/ }), {
       target: { value: 'Shop ơi, còn MG Exia không?' },
     });
-    press('Gửi liên hệ');
-    expect(await screen.findByText('Đã gửi tin nhắn cho cửa hàng.')).toBeInTheDocument();
+    press('Gửi cho shop');
+    expect(await screen.findByText('Đã gửi tin nhắn cho shop.')).toBeInTheDocument();
     expect(callsOf(contact)).toEqual([
       {
         ...{ name: 'Nguyễn An', email: ACCOUNT.email, phone: ACCOUNT.phone, company: '' },
@@ -353,21 +353,21 @@ describe('what the assistant proposes', () => {
 });
 
 describe('the button of the assistant', () => {
-  const button = <AssistantLauncherIsland locale="vi" label="Trợ lý chọn kit" openLabel="Mở trợ lý chọn kit" />;
+  const button = <AssistantLauncherIsland locale="vi" label="Trợ lý" openLabel="Mở trợ lý" />;
 
   it('opens the conversation on any page, which goes on when it was closed', async () => {
     page.path = '/cua-hang';
     fakeVisitorApi({ ...GUEST, [CHAT]: lines(replyOf()) });
     renderPage(wrap(button));
-    press('Mở trợ lý chọn kit');
-    expect(await screen.findByRole('dialog', { name: 'Trợ lý mô hình' })).toBeInTheDocument();
+    press('Mở trợ lý');
+    expect(await screen.findByRole('dialog', { name: 'Trợ lý' })).toBeInTheDocument();
     ask('Xin chào');
     await screen.findByText('Chào bạn.');
     press('Thu gọn trợ lý');
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
-    press('Mở trợ lý chọn kit');
+    press('Mở trợ lý');
     expect(await screen.findByText('Chào bạn.')).toBeInTheDocument();
   });
 
@@ -390,6 +390,6 @@ describe('the button of the assistant', () => {
     page.path = path;
     fakeVisitorApi(GUEST);
     renderPage(wrap(button));
-    expect(screen.queryByRole('button', { name: 'Mở trợ lý chọn kit' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Mở trợ lý' })).not.toBeInTheDocument();
   });
 });

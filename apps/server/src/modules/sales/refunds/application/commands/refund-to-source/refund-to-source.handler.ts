@@ -13,7 +13,7 @@ import { type IRefundView, toRefundView } from '../../queries/refund.view.js';
 import { RefundToSourceCommand } from './refund-to-source.command.js';
 
 const REASONS: Record<SourceRefundPurpose, (entityId: number) => string> = {
-  purchase_refund: (id) => `Hoàn về tài khoản đã thanh toán đơn ${paymentMemo({ type: 'order', id })} sau khi huỷ`,
+  purchase_refund: (id) => `Hoàn về tài khoản đã thanh toán đơn ${paymentMemo({ type: 'order', id })} sau khi hủy`,
   hold_refund: (id) => `Hoàn cọc giữ hàng #${id} về tài khoản đã thanh toán`,
 };
 

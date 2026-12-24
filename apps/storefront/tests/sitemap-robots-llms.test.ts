@@ -4,7 +4,7 @@ import manifest from '@/app/manifest';
 import robots from '@/app/robots';
 import { GET as getSitemapIndex } from '@/app/sitemap.xml/route';
 import { GET as getSitemapFile } from '@/app/sitemaps/[file]/route';
-import { GUIDES } from '@/features/guides/data';
+import { guidesIn } from '@/features/guides/data';
 import { SITEMAP_KINDS, type SitemapKind } from '@/seo/sitemap';
 import { stubShopApi, stubShopApiFailure } from './fake-shop-api';
 
@@ -33,7 +33,7 @@ describe('sitemap, robots, manifest, and llms.txt', () => {
     expect(xml).toContain('<sitemapindex');
     for (const kind of SITEMAP_KINDS) expect(xml).toContain(`<loc>https://modeluniverse.vn/sitemaps/${kind}.xml</loc>`);
     expect(xml).toContain('/sitemaps/products.xml</loc><lastmod>2026-12-20T02:00:00.000Z</lastmod>');
-    expect(xml).toContain('/sitemaps/guides.xml</loc><lastmod>2026-11-14</lastmod>');
+    expect(xml).toContain('/sitemaps/guides.xml</loc><lastmod>2026-12-25</lastmod>');
   });
 
   it('lists the public pages, in both languages', async () => {
@@ -51,7 +51,7 @@ describe('sitemap, robots, manifest, and llms.txt', () => {
 
   it('lists the guides and the categories with their dates', async () => {
     const guides = await sitemapOf('guides');
-    for (const { slug, updated } of GUIDES)
+    for (const { slug, updated } of guidesIn('vi'))
       expect(guides.xml).toContain(
         `<loc>https://modeluniverse.vn/vi/huong-dan/${slug}</loc><lastmod>${updated}</lastmod>`,
       );

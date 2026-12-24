@@ -27,7 +27,7 @@ describe('storefront SEO', () => {
       '2hand 95%, chưa ráp',
     );
     expect(productConditionLabel({ ...kit, condition: 'incomplete', assemblyState: 'assembled' }, 'en')).toBe(
-      'Pre-owned, built, missing parts',
+      'Pre-owned, built, missing accessories',
     );
     expect(productConditionLabel({ ...kit, condition: 'new', assemblyState: 'unassembled' }, 'vi')).toBe('New');
   });
@@ -110,7 +110,7 @@ describe('storefront SEO', () => {
   });
 
   it('states the shipping offer from the free-shipping tiers', () => {
-    expect(shippingOfferText('vi')).toBe('freeship tới 50k cho đơn đủ điều kiện');
+    expect(shippingOfferText('vi')).toBe('miễn phí vận chuyển tới 50k cho đơn đủ điều kiện');
     expect(shippingOfferText('en')).toBe('free shipping up to 50k VND on eligible orders');
   });
 

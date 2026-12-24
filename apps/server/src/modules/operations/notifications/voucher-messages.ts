@@ -20,15 +20,15 @@ export const voucherExpiringNotice = (voucher: Voucher, shopUrl: string): ICusto
     {
       badge: 'Ưu đãi',
       path: '/vi/cua-hang',
-      linkText: 'Dùng mã ngay',
+      linkText: 'Dùng voucher',
       customerUserId: userId,
       kind: 'voucher_expiring',
       entityId: couponId,
       dedupeKey: `voucher-expiry:${couponId}:${hours}`,
       details: { code, description, expiresAt, hours },
-      title: `Mã ưu đãi ${code} của bạn sắp hết hạn!`,
+      title: `Voucher ${code} của bạn sắp hết hạn!`,
       rows: [
-        { label: 'Mã ưu đãi', value: code, isHighlighted: true },
+        { label: 'Mã voucher', value: code, isHighlighted: true },
         { label: 'Ưu đãi', value: description },
         { label: 'Hết hạn', value: timeText(new Date(expiresAt)), isHighlighted: true },
       ],

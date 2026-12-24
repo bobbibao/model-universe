@@ -202,14 +202,14 @@ describe('sign-up page', () => {
     show(await SignUpPage(localeOf('vi')));
 
     type(/^Email/, 'khach@shop.example');
-    press('Gửi mã OTP');
+    press('Gửi mã xác thực');
     expect(await screen.findByText('khach@shop.example')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Gửi lại mã sau \d+s/ })).toBeDisabled();
 
-    type(/^Mã OTP/, '000000');
+    type(/^Mã xác thực/, '000000');
     press('Xác thực');
     expect(await screen.findByRole('alert')).toHaveTextContent('Mã xác thực không đúng.');
-    type(/^Mã OTP/, '123456');
+    type(/^Mã xác thực/, '123456');
     press('Xác thực');
 
     expect(await screen.findByLabelText(/^Họ/)).toBeInTheDocument();

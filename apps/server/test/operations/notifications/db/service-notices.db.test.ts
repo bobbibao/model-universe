@@ -195,7 +195,7 @@ const cases = (): ICase[] => [
     customer: null,
     alert: {
       kind: 'buyback_requested',
-      title: 'Yêu cầu đổi máy mới #4',
+      title: 'Yêu cầu trade mới #4',
       content: expect.stringContaining('Thiếu bằng chứng') as string,
     },
   },
@@ -218,7 +218,7 @@ const cases = (): ICase[] => [
     handler: AnnounceTradeInEvidenceHandler,
     event: tradeInEvidenceAddedEvent.of({ service: 'pawn', requestId: 4, customerUserId: 1, version: 2 }),
     customer: null,
-    alert: { kind: 'service_condition_proposal', content: 'Yêu cầu cầm đồ: #4' },
+    alert: { kind: 'service_condition_proposal', content: 'Yêu cầu cầm cố: #4' },
   },
   {
     handler: AnnounceConditionDecidedHandler,

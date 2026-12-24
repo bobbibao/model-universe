@@ -99,8 +99,8 @@ describe('the returns of an order', () => {
         [REQUEST]: { status: 201, body: caseOf() },
       },
     );
-    fireEvent.click(await screen.findByRole('button', { name: 'Gửi yêu cầu' }));
-    const dialog = within(screen.getByRole('dialog', { name: 'Yêu cầu trả hàng · Đơn MU21' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Gửi yêu cầu đổi trả' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Yêu cầu đổi trả · Đơn MU21' }));
     const send = (): void => {
       fireEvent.click(dialog.getByRole('button', { name: 'Gửi yêu cầu' }));
     };
@@ -112,9 +112,9 @@ describe('the returns of an order', () => {
     expect(dialog.getByRole('alert')).toHaveTextContent('Hãy chọn lý do cho từng mô hình đã chọn.');
     fireEvent.change(document.querySelector('select')!, { target: { value: 'defective' } });
     send();
-    expect(dialog.getByRole('alert')).toHaveTextContent('Hãy tải lên video mở hàng');
+    expect(dialog.getByRole('alert')).toHaveTextContent('Hãy tải lên video mở hộp');
 
-    const input = dialog.getByLabelText(/Video mở hàng và ảnh/);
+    const input = dialog.getByLabelText(/Video mở hộp và ảnh/);
     fireEvent.change(input, { target: { files: [new File(['x'], 'a.txt', { type: 'text/plain' })] } });
     expect(await dialog.findByRole('alert')).toHaveTextContent('Hãy chọn video MP4');
     fireEvent.change(input, { target: { files: [new File(['x'], 'mo-hang.mp4', { type: 'video/mp4' })] } });
@@ -190,7 +190,7 @@ describe('the visit to the shop', () => {
     await waitFor(() => {
       expect(send).toBeEnabled();
     });
-    fireEvent.change(screen.getByLabelText(/Ngày đến shop/), { target: { value: '2026-12-27' } });
+    fireEvent.change(screen.getByLabelText(/Ngày đến showroom/), { target: { value: '2026-12-27' } });
     expect(screen.getByRole('radio', { name: '9h – 12h' })).toBeDisabled();
     fireEvent.click(send);
     expect(await screen.findByRole('alert')).toHaveTextContent('Hãy chọn ngày và khung giờ');

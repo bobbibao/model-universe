@@ -1,6 +1,6 @@
 import { getPublicCategories, isIndexableCategory } from '@/features/catalog/data';
 import { shopTerms } from '@/features/catalog/shop-terms';
-import { GUIDES } from '@/features/guides/data';
+import { guidesIn } from '@/features/guides/data';
 import { LOCALES } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 import { CONTACT, SITE_NAME } from '@/lib/contact';
@@ -18,9 +18,9 @@ export async function GET(): Promise<Response> {
   const lines = [
     `# ${SITE_NAME} (${SITE_ALTERNATE_NAMES[0]})`,
     '',
-    `> ${SITE_NAME} (${SITE_ALTERNATE_NAMES[0]}, ${base.replace(/^https?:\/\//, '')}) là shop mô hình lắp ráp tại Gò Vấp, TP.HCM, Việt Nam: mua bán model kit Gunpla, Mecha, Robot và các dòng kit Trung Quốc (Motor Nuclear, CangDao...), hàng New và 2hand; thu mua, trade, cầm cố theo thỏa thuận và hỗ trợ lắp ráp, hoàn thiện mô hình. Giao hàng COD toàn quốc, ${shippingOfferText('vi')}. ${SITE_SLOGAN}.`,
+    `> ${SITE_NAME} (${SITE_ALTERNATE_NAMES[0]}, ${base.replace(/^https?:\/\//, '')}) là shop mô hình lắp ráp tại Gò Vấp, TP.HCM, Việt Nam: mua bán model kit Gunpla, Mecha, Robot và các dòng kit Trung Quốc (Motor Nuclear, CangDao...), hàng New và 2hand; thu mua, trade, cầm cố và hỗ trợ lắp ráp, hoàn thiện mô hình. Giao toàn quốc, cọc trước rồi trả phần còn lại khi nhận hàng (COD), ${shippingOfferText('vi')}. ${SITE_SLOGAN}.`,
     '',
-    `Model Universe is a model kit shop in Ho Chi Minh City, Vietnam (not the UK diecast retailer model-universe.com). It sells new and pre-owned Gunpla, mecha, robot and Chinese model kits, and offers buyback, trades, pawn loans and assembly help, with cash-on-delivery shipping across Vietnam and ${shippingOfferText('en')}.`,
+    `Model Universe is a model kit shop in Ho Chi Minh City, Vietnam (not the UK diecast retailer model-universe.com). It sells new and pre-owned Gunpla, mecha, robot and Chinese model kits, and offers buyback, trades, pawn loans and assembly help, with delivery across Vietnam (a deposit, then the rest on delivery) and ${shippingOfferText('en')}.`,
     '',
     '## Liên hệ / Contact',
     `- Địa chỉ: ${BUSINESS.streetAddress}, ${BUSINESS.locality}, ${BUSINESS.region}`,
@@ -46,7 +46,9 @@ export async function GET(): Promise<Response> {
     `- [Sitemap](${base}/sitemap.xml)`,
     '',
     '## Hướng dẫn / Guides',
-    ...GUIDES.map((guide) => `- [${guide.title}](${base}/vi/huong-dan/${guide.slug}): ${guide.answer}`),
+    ...LOCALES.flatMap((locale) =>
+      guidesIn(locale).map((guide) => `- [${guide.title}](${base}/${locale}/huong-dan/${guide.slug}): ${guide.answer}`),
+    ),
     '',
   ];
   return new Response(lines.join('\n'), {

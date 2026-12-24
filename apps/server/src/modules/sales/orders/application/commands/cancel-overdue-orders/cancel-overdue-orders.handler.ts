@@ -28,7 +28,7 @@ export class CancelOverdueOrdersHandler implements ICommandHandler<CancelOverdue
       await this.tryEach(orderId, () => this.cancel(orderId, 'payment_timeout', 'Quá hạn thanh toán'));
     }
     const askedBefore = new Date(now - CANCEL_REQUEST_HOURS * HOUR_MS);
-    const note = `Tự động chấp nhận yêu cầu huỷ sau ${CANCEL_REQUEST_HOURS} giờ`;
+    const note = `Tự động chấp nhận yêu cầu hủy sau ${CANCEL_REQUEST_HOURS} giờ`;
     for (const orderId of await this.orders.listUnansweredRequests(askedBefore, BATCH_SIZE))
       await this.tryEach(orderId, () => this.cancel(orderId, 'customer_request', note));
   }

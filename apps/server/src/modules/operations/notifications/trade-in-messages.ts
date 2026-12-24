@@ -19,14 +19,14 @@ type PawnDue = z.infer<typeof pawnDueEvent.schema>;
 
 const SERVICES = {
   buyback: { name: 'thu mua', kind: 'buyback_requested' },
-  pawn: { name: 'cầm đồ', kind: 'pawn_requested' },
+  pawn: { name: 'cầm cố', kind: 'pawn_requested' },
 } as const;
 const buybackPage = { badge: 'Thu mua', path: '/vi/services/sell', linkText: 'Xem yêu cầu thu mua' };
 const pawnPage = {
   badge: 'Cầm cố',
   path: '/vi/user-profile?section=inbox',
   linkText: 'Xem hợp đồng',
-  note: `Shop cam kết bảo lưu và niêm phong tài sản an toàn, không tự ý thanh lý tài sản khi chưa đối chiếu. Cần hỗ trợ, vui lòng liên hệ hotline ${HOTLINE}.`,
+  note: `Shop giữ mô hình của bạn và không tự ý thanh lý khi chưa đối chiếu cùng bạn. Cần hỗ trợ, bạn gọi hotline ${HOTLINE}.`,
 };
 const buybackCode = (id: number) => `TM${id}`;
 const dayText = (iso: string) => new Date(iso).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
@@ -52,7 +52,7 @@ export const tradeInRequestedAlert = (request: Requested): IAlert => {
     dedupeKey: `${service}:${id}:${isProposal ? 'condition:' : ''}submitted`,
     title: isProposal
       ? `Khách đề xuất tình trạng ${service === 'pawn' ? 'cầm' : 'thu/trade'} mới #${id}`
-      : `Yêu cầu ${tradeProductId === null ? name : 'đổi máy'} mới #${id}`,
+      : `Yêu cầu ${tradeProductId === null ? name : 'trade'} mới #${id}`,
     lines: [
       `Mô hình: ${modelName}`,
       tradeProductId === null ? '' : `Muốn đổi lấy: sản phẩm #${tradeProductId}`,
@@ -102,7 +102,7 @@ export const evidenceRequestedNotice = (
       kind: 'buyback_need_evidence',
       dedupeKey: `buyback:${asked.requestId}:evidence:${asked.version}`,
       details: { code, request: asked.evidenceRequest },
-      title: `Yêu cầu bổ sung hình ảnh/video cho đơn thu mua ${code}`,
+      title: `Yêu cầu bổ sung hình ảnh/video cho yêu cầu thu mua ${code}`,
       message: ['Để định giá chính xác cho yêu cầu thu mua của bạn, shop cần bạn bổ sung thêm thông tin sau:'],
       rows: [
         { label: 'Mã yêu cầu', value: code, isHighlighted: true },
@@ -127,15 +127,15 @@ export const buybackReceivedNotice = (
       kind: 'buyback_received',
       dedupeKey: `buyback:${requestId}:received`,
       details: { code, productName: modelName },
-      title: `Đã nhận sản phẩm thu mua ${code}`,
+      title: `Đã nhận mô hình thu mua ${code}`,
       message: [
-        'Shop sẽ tiến hành quay video mở kiện, kiểm định tình trạng thực tế và đối chiếu phụ kiện trước khi báo giá chính thức.',
+        'Shop sẽ quay video mở kiện, kiểm tra tình trạng thực tế và đối chiếu phụ kiện trước khi báo giá chốt.',
       ],
       rows: [
         { label: 'Mã yêu cầu', value: code, isHighlighted: true },
-        { label: 'Sản phẩm mô hình', value: modelName },
+        { label: 'Mô hình', value: modelName },
         { label: 'Thời gian tiếp nhận', value: timeText(at) },
-        { label: 'Giá thu dự kiến', value: expectedVnd === null ? 'Định giá thủ công' : vndText(expectedVnd) },
+        { label: 'Giá dự kiến', value: expectedVnd === null ? 'Shop báo giá sau khi xem ảnh' : vndText(expectedVnd) },
       ],
     },
     shopUrl,
@@ -158,9 +158,9 @@ export const buybackOfferedNotice = (
         kind: 'buyback_preliminary_quote',
         dedupeKey: `buyback:${requestId}:preliminary:${version}`,
         details: { code, amountVnd },
-        title: `Báo giá sơ bộ cho yêu cầu thu mua ${code}`,
-        message: ['Bạn vui lòng xem báo giá sơ bộ và gửi sản phẩm về showroom nếu đồng ý:'],
-        rows: [about, { label: 'Giá thu dự kiến', value: vndText(amountVnd), isHighlighted: true }],
+        title: `Giá sơ bộ cho yêu cầu thu mua ${code}`,
+        message: ['Bạn xem giá sơ bộ và gửi mô hình đến showroom nếu đồng ý:'],
+        rows: [about, { label: 'Giá sơ bộ', value: vndText(amountVnd), isHighlighted: true }],
       },
       shopUrl,
     );
@@ -168,13 +168,13 @@ export const buybackOfferedNotice = (
   const rows: IDetailRow[] = [
     about,
     {
-      label: 'Giá thu dự kiến ban đầu',
-      value: earlierVnd === null ? 'Định giá thủ công' : vndText(earlierVnd),
+      label: 'Giá dự kiến ban đầu',
+      value: earlierVnd === null ? 'Shop báo giá sau khi xem ảnh' : vndText(earlierVnd),
     },
     { label: 'Lỗi phát hiện thêm', value: String(newIssueCount) },
     { label: 'Lỗi khai báo nhưng không có', value: String(resolvedIssueCount) },
     { label: 'Chênh lệch khấu trừ', value: vndText(deductionDifferenceVnd) },
-    { label: 'Giá thu chính thức đề xuất', value: vndText(amountVnd), isHighlighted: true },
+    { label: 'Giá chốt shop đề xuất', value: vndText(amountVnd), isHighlighted: true },
   ];
   return serviceNotice(
     {
@@ -190,8 +190,8 @@ export const buybackOfferedNotice = (
         resolvedIssueCount,
         deductionDifferenceVnd,
       },
-      title: `Kết quả kiểm định và giá thu chính thức – ${code}`,
-      message: ['Shop đã kiểm tra sản phẩm thực tế. Dưới đây là biên bản đối chiếu và giá thu chính thức:'],
+      title: `Kết quả kiểm tra và giá chốt – ${code}`,
+      message: ['Shop đã kiểm tra mô hình thực tế. Dưới đây là kết quả đối chiếu và giá chốt shop đề xuất:'],
       rows,
     },
     shopUrl,
@@ -212,7 +212,7 @@ export const pawnChangedNotice = (
       details: { version: change.version },
       title: `Cập nhật hợp đồng cầm #${change.requestId}`,
       message: [
-        'Hồ sơ cầm cố của bạn vừa có cập nhật mới từ Model Universe. Bạn vui lòng đăng nhập vào tài khoản để xem chi tiết và thực hiện các bước tiếp theo.',
+        'Hồ sơ cầm cố của bạn vừa có cập nhật mới. Bạn đăng nhập vào tài khoản để xem chi tiết và thực hiện các bước tiếp theo.',
       ],
     },
     shopUrl,
@@ -237,7 +237,7 @@ export const pawnDueNotice = (due: PawnDue, shopUrl: string): ICustomerNotice =>
         details: { days, dueAt },
         title: `Nhắc hạn hợp đồng cầm cố #${requestId} (còn ${days} ngày)`,
         message: [
-          `Hợp đồng cầm cố #${requestId} của bạn tại Model Universe sắp đến hạn vào ngày ${dayText(dueAt)}. Vui lòng liên hệ showroom để thực hiện đối chiếu, chuộc lại tài sản hoặc đề nghị gia hạn hợp đồng.`,
+          `Hợp đồng cầm cố #${requestId} của bạn tại Model Universe sắp đến hạn vào ngày ${dayText(dueAt)}. Vui lòng liên hệ showroom để thực hiện đối chiếu, chuộc lại mô hình hoặc đề nghị gia hạn hợp đồng.`,
         ],
         rows: [...contract, { label: 'Thời gian còn lại', value: `${days} ngày`, isHighlighted: true }],
       },
@@ -254,7 +254,7 @@ export const pawnDueNotice = (due: PawnDue, shopUrl: string): ICustomerNotice =>
       details: { dueAt, stage: status },
       title: `Thông báo đối chiếu hợp đồng cầm #${requestId}`,
       message: [
-        `Hợp đồng cầm cố #${requestId} đã đến hạn thanh toán. Đội ngũ quản lý hợp đồng của Model Universe sẽ tiến hành đối chiếu cùng bạn. Shop cam kết không tự động thanh lý tài sản.`,
+        `Hợp đồng cầm cố #${requestId} đã đến hạn thanh toán. Shop sẽ đối chiếu cùng bạn và không tự động thanh lý mô hình.`,
       ],
       rows: [
         ...contract,

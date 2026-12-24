@@ -137,7 +137,7 @@ describe('the points of a member', () => {
     expect(screen.getByText('Chúc may mắn')).toBeInTheDocument();
     expect(screen.getByText('Tính lại điểm: đơn #21')).toBeInTheDocument();
     expect(screen.getByText('756.500 ₫ tiền hàng đã thanh toán')).toBeInTheDocument();
-    expect(screen.getByText('Thưởng đánh giá sản phẩm')).toBeInTheDocument();
+    expect(screen.getByText('Thưởng đánh giá mô hình')).toBeInTheDocument();
     expect(screen.getByText('Cộng điểm ngày 24/12/2026')).toBeInTheDocument();
   });
 

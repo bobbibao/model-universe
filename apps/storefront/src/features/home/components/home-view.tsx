@@ -1,7 +1,7 @@
 import { Badge, Icon } from '@mu/ui';
 import { getFilterChoices, listFeaturedProducts, listProducts, type ProductListQuery } from '@/features/catalog/data';
 import { toProductCardData } from '@/features/catalog/product-card';
-import { GUIDES } from '@/features/guides/data';
+import { guidesIn } from '@/features/guides/data';
 import { getPromotions } from '@/features/promotions/data';
 import { RecommendationsIsland } from '@/features/recommendations/islands/recommendations.island';
 import { HomeReviews } from '@/features/reviews/components/home-reviews';
@@ -9,7 +9,7 @@ import { listLatestReviews } from '@/features/reviews/data';
 import { SaleEventSection } from '@/features/sales/components/sale-event-section';
 import { listSaleEvents } from '@/features/sales/data';
 import { COLLECTOR_SERVICES, serviceFact } from '@/features/services/data';
-import { isEnglish, type Locale } from '@/i18n/config';
+import { type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
@@ -161,23 +161,23 @@ export const HomeView = async ({ locale }: IHomeViewProps) => {
         </div>
       </section>
 
-      {/* Written in Vietnamese only. */}
-      {isEnglish(locale) ? null : (
-        <section className="mu-wrap pt-16" aria-labelledby="home-guides-title">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-            <h2 id="home-guides-title" className="text-title-md font-semibold text-navy-950">
-              {t('guides')}
-            </h2>
-            <Link
-              href="/huong-dan"
-              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-brand hover:underline"
-            >
-              <span>{t('allGuides')}</span>
-              <Icon name="arrow" size={16} />
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {GUIDES.slice(0, 3).map((guide) => (
+      <section className="mu-wrap pt-16" aria-labelledby="home-guides-title">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+          <h2 id="home-guides-title" className="text-title-md font-semibold text-navy-950">
+            {t('guides')}
+          </h2>
+          <Link
+            href="/huong-dan"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-brand hover:underline"
+          >
+            <span>{t('allGuides')}</span>
+            <Icon name="arrow" size={16} />
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {guidesIn(locale)
+            .slice(0, 3)
+            .map((guide) => (
               <Link
                 key={guide.slug}
                 href={`/huong-dan/${guide.slug}`}
@@ -196,9 +196,8 @@ export const HomeView = async ({ locale }: IHomeViewProps) => {
                 </span>
               </Link>
             ))}
-          </div>
-        </section>
-      )}
+        </div>
+      </section>
     </div>
   );
 };

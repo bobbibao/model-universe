@@ -36,7 +36,7 @@ export const depositAlert = (order: IOrder, delivery: IOrderDelivery): IAlert =>
       ? [
           ...facts,
           `Còn lại: ${vndText(leftOf(order))}`,
-          `Địa điểm GDTT đề xuất: ${addressText(delivery)}`,
+          `Địa điểm khách đề xuất: ${addressText(delivery)}`,
           `Thời gian mong muốn: ${wishedTime(delivery)}`,
           'Trạng thái: Chờ xác nhận lịch giao dịch.',
         ]
@@ -52,16 +52,16 @@ export const depositAlert = (order: IOrder, delivery: IOrderDelivery): IAlert =>
 export const depositNotice = (order: IOrder, delivery: IOrderDelivery, shopUrl: string): ICustomerNotice => {
   const code = codeOf(order);
   const isMeeting = order.fulfillmentMethod === 'DIRECT_MEETING';
-  const subject = isMeeting ? `Đã xác nhận cọc đơn GDTT ${code}` : `Xác nhận đơn hàng ${code}`;
+  const subject = isMeeting ? `Đã nhận cọc đơn nhận tại showroom ${code}` : `Xác nhận đơn hàng ${code}`;
   const left = vndText(leftOf(order));
   const html = renderNotice(
     {
-      badge: isMeeting ? 'Đơn hàng GDTT' : 'Đơn hàng mới',
+      badge: isMeeting ? 'Nhận tại showroom' : 'Đơn hàng mới',
       title: subject,
       subtitle: `Model Universe đã xác nhận khoản thanh toán trước cho đơn hàng ${code}.`,
       message: [
         isMeeting
-          ? `Xin chào ${order.recipientName}, đơn hàng giao dịch trực tiếp tại showroom của bạn đã được ghi nhận. Shop sẽ chuẩn bị mô hình và xác nhận lịch hẹn giao dịch với bạn.`
+          ? `Xin chào ${order.recipientName}, đơn nhận tại showroom của bạn đã được ghi nhận. Shop sẽ chuẩn bị mô hình và xác nhận lịch hẹn với bạn.`
           : `Xin chào ${order.recipientName}, đơn hàng của bạn đang được chuẩn bị để đóng gói và bàn giao đơn vị vận chuyển. Mã vận đơn sẽ được gửi đến bạn ngay khi xuất kho.`,
       ],
       details: [
@@ -72,7 +72,7 @@ export const depositNotice = (order: IOrder, delivery: IOrderDelivery, shopUrl: 
         { label: isMeeting ? 'Số tiền còn lại' : 'Thu hộ COD còn lại', value: left, isHighlighted: true },
         ...(isMeeting
           ? [
-              { label: 'Địa điểm GDTT', value: addressText(delivery) },
+              { label: 'Địa điểm nhận hàng', value: addressText(delivery) },
               { label: 'Thời gian mong muốn', value: wishedTime(delivery) },
             ]
           : []),

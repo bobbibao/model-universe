@@ -226,7 +226,7 @@ describe('the shop', () => {
       cancellationFeeVnd: 0,
       cancelRequest: { status: 'APPROVED', decidedByUserId: 9 },
     });
-    expect(waybills.cancelled).toEqual([{ orderId: id, reason: 'Shop huỷ đơn' }]);
+    expect(waybills.cancelled).toEqual([{ orderId: id, reason: 'Shop hủy đơn' }]);
     expect(await product()).toEqual({ stock: 4, sold: 1 });
   });
 

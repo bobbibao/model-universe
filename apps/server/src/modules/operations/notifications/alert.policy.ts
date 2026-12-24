@@ -7,7 +7,7 @@ export const TOPIC_TEXTS: Readonly<Record<Topic, { command: string; label: strin
   orders: {
     command: 'donhang',
     label: 'đơn hàng',
-    covers: 'đơn mới, đơn chờ xác nhận quá lâu, khách yêu cầu huỷ đơn',
+    covers: 'đơn mới, đơn chờ xác nhận quá lâu, khách yêu cầu hủy đơn',
   },
   shipping: {
     command: 'vanchuyen',
@@ -17,12 +17,12 @@ export const TOPIC_TEXTS: Readonly<Record<Topic, { command: string; label: strin
   payments: {
     command: 'thanhtoan',
     label: 'thanh toán và hoàn tiền',
-    covers: 'khách đặt cọc, thanh toán cần kiểm tra, đơn huỷ cần hoàn tiền, lệnh hoàn tiền thất bại hoặc cần duyệt',
+    covers: 'khách đặt cọc, thanh toán cần kiểm tra, đơn hủy cần hoàn tiền, lệnh hoàn tiền thất bại hoặc cần duyệt',
   },
   requests: {
     command: 'yeucau',
     label: 'yêu cầu của khách',
-    covers: 'tin nhắn liên hệ, thu cũ và đổi máy, cầm đồ, ký gửi, đổi trả, đánh giá sản phẩm, giữ hàng',
+    covers: 'tin nhắn liên hệ, thu mua, trade, cầm cố, ký gửi, đổi trả, đánh giá sản phẩm, giữ hàng',
   },
   system: { command: 'hethong', label: 'hệ thống', covers: 'đối soát khuyến mãi, agent và marketing' },
 };

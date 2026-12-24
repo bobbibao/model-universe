@@ -14,6 +14,7 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { useRequestKey } from '@/lib/use-request-key';
 import { useShopFormat } from '@/lib/use-shop-format';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
+import { HoldTerms } from '../components/hold-terms';
 import { HoldSteps } from '../components/hold-steps';
 import { holdPath, MAX_HOLD_QUANTITY } from '../hold';
 
@@ -192,7 +193,7 @@ export const HoldRequestIsland = ({ product, quantity: wanted }: IHoldRequestIsl
             />
             <details className="text-sm">
               <summary className="min-h-11 cursor-pointer content-center font-semibold text-ink">{t('terms')}</summary>
-              <p className="leading-6 text-muted">{quote.terms}</p>
+              <HoldTerms version={quote.ruleVersion} text={quote.terms} />
             </details>
             <Checkbox
               checked={isAccepted}

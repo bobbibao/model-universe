@@ -66,7 +66,7 @@ it('repeats the time and place a customer wished for', () => {
   const paid = order({ fulfillmentMethod: 'DIRECT_MEETING', prepaidVnd: 200_000 }).props;
   expect(depositAlert(paid, delivery).lines).toEqual(
     expect.arrayContaining([
-      'Địa điểm GDTT đề xuất: 12 Lê Lợi, Bến Nghé, TP. Hồ Chí Minh',
+      'Địa điểm khách đề xuất: 12 Lê Lợi, Bến Nghé, TP. Hồ Chí Minh',
       'Thời gian mong muốn: 2026-12-30 (09h–12h)',
     ]),
   );

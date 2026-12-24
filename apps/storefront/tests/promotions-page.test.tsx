@@ -123,7 +123,7 @@ describe('the offers of a member', () => {
     await press('Điểm danh nhận 2 điểm');
     const dialog = within(await screen.findByRole('dialog', { name: 'Điểm danh ngày 3' }));
     expect(dialog.getByText('+2 điểm')).toBeInTheDocument();
-    expect(await dialog.findByText('Số dư 122 điểm')).toBeInTheDocument();
+    expect(await dialog.findByText('Bạn có 122 điểm')).toBeInTheDocument();
     fireEvent.click(dialog.getByRole('button', { name: 'Đóng' }));
     expect(await screen.findByRole('button', { name: 'Đã điểm danh hôm nay' })).toBeDisabled();
   });
@@ -155,11 +155,11 @@ describe('the offers of a member', () => {
     await screen.findByText('Chuỗi hiện tại: 2/7 ngày');
     expect(screen.getByText(/Đã dùng 80%/)).toBeInTheDocument();
     expect(screen.getByText('Hết lượt')).toBeInTheDocument();
-    await press('Lưu mã Giảm 5% Gunpla');
+    await press('Lưu voucher Giảm 5% Gunpla');
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Đóng' }));
     expect(await screen.findByText('LUU5')).toBeInTheDocument();
     expect(api.callsOf('POST /api/v1/promotions/vouchers/2/claim')).toHaveLength(1);
-    expect(screen.queryByRole('button', { name: 'Lưu mã Giảm 5% Gunpla' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Lưu voucher Giảm 5% Gunpla' })).toBeNull();
   });
 
   it('says why the shop refused, and reads again what the member did', async () => {
@@ -191,7 +191,7 @@ describe('the offers of a member', () => {
     await press('Chi tiết Freeship 30K');
     const terms = within(await screen.findByRole('dialog', { name: 'Freeship 30K' }));
     expect(terms.getByText(/Giảm phí vận chuyển, tối đa 30\.000/)).toBeInTheDocument();
-    expect(terms.getByText(/Từ 500\.000 ₫ tiền sản phẩm/)).toBeInTheDocument();
+    expect(terms.getByText(/Từ 500\.000 ₫ tiền mô hình/)).toBeInTheDocument();
   });
 });
 

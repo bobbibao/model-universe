@@ -27,12 +27,12 @@ export class AnnouncePointsEarnedHandler implements IEventHandler<PointsEarnedPa
     const shopUrl = this.config.get('SHOP_PUBLIC_URL', { infer: true });
     const html = renderNotice(
       {
-        badge: 'Điểm tích luỹ',
+        badge: 'Điểm tích lũy',
         title: 'Bạn vừa nhận được điểm thưởng thành viên',
         message: ['Cảm ơn bạn đã luôn tin tưởng và đồng hành cùng Model Universe.'],
         details: [
           { label: 'Điểm thưởng nhận được', value: text, isHighlighted: true },
-          { label: 'Nội dung tích luỹ', value: reason },
+          { label: 'Nội dung tích lũy', value: reason },
         ],
         action: { text: 'Xem ví điểm thưởng & Quyền lợi', url: `${shopUrl}/vi/user-profile?section=loyalty` },
         note: 'Điểm thưởng thành viên có thể dùng để đổi lấy voucher ưu đãi theo chương trình khách hàng thân thiết.',
@@ -47,7 +47,7 @@ export class AnnouncePointsEarnedHandler implements IEventHandler<PointsEarnedPa
       // An order can earn more than once, after an amount was corrected.
       dedupeKey: `loyalty:${id}`,
       details,
-      email: { subject: `Bạn vừa nhận được ${text} tích luỹ Model Universe!`, html },
+      email: { subject: `Bạn vừa nhận được ${text} tích lũy Model Universe!`, html },
     };
     await this.announcer.announce(id, 'pointsEarned', () => Promise.resolve({ customer }));
   }

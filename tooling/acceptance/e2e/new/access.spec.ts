@@ -72,7 +72,7 @@ test('nor do the pages of an account, an order and a form', async ({ page }, { p
 test('forms say what is wrong without a barrier', async ({ page }) => {
   for (const [path, button] of [
     ['/vi/auth/signin', 'Đăng nhập'],
-    ['/vi/auth/signup', 'Gửi mã OTP'],
+    ['/vi/auth/signup', 'Gửi mã xác thực'],
     ['/vi/contact', 'Gửi tin nhắn'],
   ] as const) {
     await open(page, path);

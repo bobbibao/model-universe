@@ -9,7 +9,7 @@ export class CancelOrderHandler implements ICommandHandler<CancelOrderCommand> {
 
   async execute({ orderId, staffUserId, stated }: CancelOrderCommand): Promise<void> {
     const { reason, note } = statedReason(stated, STAFF_CANCEL_REASONS);
-    const carrierReason = `Shop huỷ đơn${note === null ? '' : `: ${note}`}`;
+    const carrierReason = `Shop hủy đơn${note === null ? '' : `: ${note}`}`;
     await this.canceller.cancel(orderId, { reason, note, by: 'staff', staffUserId, carrierReason });
   }
 }

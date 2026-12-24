@@ -1,17 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { findGuide, GUIDES } from '@/features/guides/data';
+import { findGuide, guidesIn } from '@/features/guides/data';
 import { faqForService, serviceQuestions } from '@/features/services/data';
 import { articleSchema, faqSchema, openingHours, organizationSchema, productSpecifications } from '@/seo/json-ld';
 import { SEARCH_DESCRIPTION_CHARS } from '@/seo/metadata';
 
 const base = 'https://modeluniverse.vn';
 
+const GUIDES = guidesIn('vi');
+
 describe('guides', () => {
-  it('each guide has its own address, a direct answer and questions to quote', () => {
-    expect(new Set(GUIDES.map((guide) => guide.slug)).size).toBe(GUIDES.length);
-    for (const guide of GUIDES) {
+  it.each(['vi', 'en'])('each guide has its own address, a direct answer and questions to quote (%s)', (locale) => {
+    const guides = guidesIn(locale);
+    expect(new Set(guides.map((guide) => guide.slug)).size).toBe(GUIDES.length);
+    for (const guide of guides) {
       expect(guide.slug).toMatch(/^[a-z0-9-]+$/);
-      expect(findGuide(guide.slug)).toBe(guide);
+      expect(findGuide(locale, guide.slug)).toBe(guide);
       expect(guide.description.length).toBeLessThanOrEqual(SEARCH_DESCRIPTION_CHARS);
       expect(guide.answer.length).toBeGreaterThan(120);
       expect(guide.sections.length).toBeGreaterThanOrEqual(2);
@@ -21,15 +24,28 @@ describe('guides', () => {
     }
   });
 
+  it('has the same guides, links and dates in both languages', () => {
+    const shape = (locale: string) =>
+      guidesIn(locale).map(({ slug, published, updated, related, questions, sections }) => ({
+        slug,
+        published,
+        updated,
+        paths: related.map(({ path }) => path),
+        questions: questions.length,
+        sections: sections.map(({ list = [], paragraphs }) => [list.length, paragraphs.length]),
+      }));
+    expect(shape('en')).toEqual(shape('vi'));
+  });
+
   it('links between guides point at guides that exist', () => {
-    const paths = GUIDES.flatMap((guide) => guide.related.map((link) => link.path));
+    const paths = [...GUIDES, ...guidesIn('en')].flatMap((guide) => guide.related.map((link) => link.path));
     for (const path of paths.filter((value) => value.startsWith('/huong-dan/'))) {
-      expect(findGuide(path.replace('/huong-dan/', ''))).toBeDefined();
+      expect(findGuide('vi', path.replace('/huong-dan/', ''))).toBeDefined();
     }
   });
 
   it('never states a price, which would go stale', () => {
-    for (const guide of GUIDES) {
+    for (const guide of [...GUIDES, ...guidesIn('en')]) {
       expect(JSON.stringify(guide)).not.toMatch(/\d[\d.]*\s?(₫|đ\b|VND|k\b)/);
     }
   });

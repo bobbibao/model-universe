@@ -42,7 +42,7 @@ describe('sale events', () => {
     renderPage(await deals('vi'));
     const event = within(screen.getByRole('region', { name: 'Sale 1' }));
     expect(event.getByText(/^1 ngày 1[56] giờ \d+ phút$/)).toBeInTheDocument();
-    expect(event.getByRole('link', { name: 'Xem trang sự kiện' })).toHaveAttribute('href', '/su-kien/1');
+    expect(event.getByRole('link', { name: 'Xem đợt sale' })).toHaveAttribute('href', '/su-kien/1');
     expect(event.getByText('800.000')).toBeInTheDocument();
     expect(screen.queryByText('Sale 2')).not.toBeInTheDocument();
   });
@@ -62,7 +62,7 @@ describe('sale events', () => {
 
   it('says that a sale is over', async () => {
     renderPage(await eventPage('3'));
-    expect(screen.getByText('Sự kiện ưu đãi này đã kết thúc.')).toBeInTheDocument();
+    expect(screen.getByText('Đợt sale này đã kết thúc.')).toBeInTheDocument();
   });
 
   it.each(['99', 'abc', '0'])('has no page for %s', async (id) => {

@@ -143,7 +143,7 @@ describe('the pages of saved products', () => {
     expect(await screen.findByText('3 mô hình đã lưu')).toBeInTheDocument();
     const cardOf = (name: string) => within(screen.getByRole('heading', { name }).closest('article')!);
     expect(cardOf('HG Barbatos').getByRole('button', { name: 'Báo khi có hàng: HG Barbatos' })).toBeInTheDocument();
-    expect(cardOf('PG Unleashed').getAllByText('Ngừng kinh doanh').length).toBeGreaterThan(0);
+    expect(cardOf('PG Unleashed').getAllByText('Không còn bán').length).toBeGreaterThan(0);
     expect(cardOf('PG Unleashed').queryByRole('link')).toBeNull();
     expect(screen.getAllByRole('button', { name: 'Chuyển vào giỏ' })).toHaveLength(1);
 
@@ -170,7 +170,7 @@ describe('the pages of saved products', () => {
     expect(await screen.findByText('Mô hình không còn bán')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'MG Zaku' })).toHaveAttribute('href', '/shop/product/40');
     fireEvent.click(screen.getByRole('button', { name: 'Tắt báo: MG Zaku' }));
-    expect(await screen.findByText('Đã dừng thông báo tồn kho.')).toBeInTheDocument();
+    expect(await screen.findByText('Đã tắt báo khi có hàng.')).toBeInTheDocument();
     expect(api.callsOf('PUT /api/v1/restocks/40')).toEqual([{ isActive: false }]);
   });
 });

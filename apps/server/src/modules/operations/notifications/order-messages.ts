@@ -129,21 +129,21 @@ export const orderCancelledNotice = (order: IOrder, isToSource: boolean, shopUrl
   const { prepaidVnd, cancellationFeeVnd: feeVnd, cancellation } = order;
   const refundVnd = prepaidVnd - feeVnd;
   const isTimeout = cancellation?.reason === 'payment_timeout';
-  const why = isTimeout ? 'Quá thời hạn thanh toán đơn hàng' : (cancellation?.note ?? 'Theo yêu cầu huỷ đơn');
+  const why = isTimeout ? 'Quá hạn thanh toán' : (cancellation?.note ?? 'Theo yêu cầu hủy đơn');
   const refundText = isToSource
     ? `Khoản tiền hoàn trả ${vndText(refundVnd)} đang được đối soát và hoàn về tài khoản ngân hàng đã thanh toán.`
     : `Để nhận lại ${vndText(refundVnd)}, mở đơn hàng trong tài khoản và gửi Yêu cầu hoàn tiền kèm số tài khoản nhận tiền. Shop duyệt và chuyển khoản sau khi nhận yêu cầu.`;
   const html = renderNotice(
     {
-      badge: 'Huỷ đơn hàng',
-      title: `Đơn hàng ${code} đã được huỷ`,
-      subtitle: 'Thông báo xác nhận huỷ đơn và đối soát hoàn tiền.',
-      message: [`Đơn hàng ${code} của bạn đã được huỷ.`, ...(refundVnd > 0 ? [refundText] : [])],
+      badge: 'Hủy đơn hàng',
+      title: `Đơn hàng ${code} đã được hủy`,
+      subtitle: 'Thông báo xác nhận hủy đơn và đối soát hoàn tiền.',
+      message: [`Đơn hàng ${code} của bạn đã được hủy.`, ...(refundVnd > 0 ? [refundText] : [])],
       details: [
         { label: 'Mã đơn hàng', value: code, isHighlighted: true },
-        { label: 'Lý do huỷ', value: why },
+        { label: 'Lý do hủy', value: why },
         { label: 'Đã thanh toán', value: vndText(prepaidVnd) },
-        ...(feeVnd > 0 ? [{ label: 'Phí giữ cọc theo quy định', value: vndText(feeVnd) }] : []),
+        ...(feeVnd > 0 ? [{ label: 'Khoản khấu trừ đã duyệt', value: vndText(feeVnd) }] : []),
         ...(refundVnd > 0 ? [{ label: 'Khoản tiền hoàn trả', value: vndText(refundVnd), isHighlighted: true }] : []),
       ],
       action: openOrder(shopUrl),
@@ -163,7 +163,7 @@ export const orderCancelledNotice = (order: IOrder, isToSource: boolean, shopUrl
       refundVnd,
       feeVnd,
     },
-    email: { subject: `Đơn hàng ${code} đã được huỷ`, html, mailbox: 'orders' },
+    email: { subject: `Đơn hàng ${code} đã được hủy`, html, mailbox: 'orders' },
   };
 };
 
@@ -175,7 +175,7 @@ export const refundDueAlert = (order: IOrder, isToSource: boolean): IAlert | nul
     kind: 'refund_due',
     orderId: order.id,
     dedupeKey: `order:${order.id}:refund-due`,
-    title: 'Đơn đã huỷ, cần hoàn tiền',
+    title: 'Đơn đã hủy, cần hoàn tiền',
     lines: [
       `Mã đơn: ${transferMemo(order.id)}`,
       `Đã thu: ${vndText(order.prepaidVnd)}`,
@@ -202,7 +202,7 @@ export const cancelRequestedAlert = (order: IOrder): IAlert | null => {
     kind: 'cancel_requested',
     orderId: order.id,
     dedupeKey: `order:${order.id}:cancel-request:${request.requestedAt.toISOString()}`,
-    title: 'Khách yêu cầu huỷ đơn',
+    title: 'Khách yêu cầu hủy đơn',
     lines: [
       `Mã đơn: ${transferMemo(order.id)}`,
       `Lý do: ${reason}${request.note ? ` – ${request.note}` : ''}`,
@@ -213,13 +213,13 @@ export const cancelRequestedAlert = (order: IOrder): IAlert | null => {
 
 export const cancelRejectedNotice = (order: IOrder, note: string, shopUrl: string): ICustomerNotice => {
   const code = codeOf(order);
-  const title = `Yêu cầu huỷ đơn ${code} chưa được chấp thuận`;
+  const title = `Yêu cầu hủy đơn ${code} chưa được chấp nhận`;
   const html = renderNotice(
     {
-      badge: 'Yêu cầu huỷ đơn',
+      badge: 'Yêu cầu hủy đơn',
       title,
-      subtitle: 'Phản hồi từ bộ phận quản trị đơn hàng Model Universe.',
-      message: [`Cửa hàng chưa thể chấp thuận yêu cầu huỷ đơn ${code} của bạn.`],
+      subtitle: 'Phản hồi của Model Universe.',
+      message: [`Shop chưa thể chấp nhận yêu cầu hủy đơn ${code} của bạn.`],
       details: [
         { label: 'Mã đơn hàng', value: code, isHighlighted: true },
         { label: 'Lý do từ chối', value: note },
@@ -267,7 +267,7 @@ export const orderDeliveredNotice = (order: IOrder, shopUrl: string): ICustomerN
     badge: 'Giao hàng thành công',
     title,
     message: [
-      `Đơn hàng ${code} của bạn đã được giao hoàn tất. Bạn có thể kiểm tra sản phẩm và gửi đánh giá để nhận tới +40 điểm thưởng tích lũy (Model Universe Rewards).`,
+      `Đơn hàng ${code} của bạn đã được giao hoàn tất. Bạn có thể kiểm tra sản phẩm và gửi đánh giá để nhận tới 40 điểm thưởng.`,
     ],
     details: [{ label: 'Mã đơn hàng', value: code, isHighlighted: true }],
     action: openOrder(shopUrl),

@@ -42,14 +42,14 @@ describe('the home page', () => {
 
     const doors = screen.getByRole('navigation', { name: 'Lối tắt ưu đãi' });
     expect(within(doors).getAllByRole('link')).toHaveLength(6);
-    expect(within(doors).getByRole('link', { name: 'Flash Sale' })).toHaveAttribute('href', '/su-kien/1');
+    expect(within(doors).getByRole('link', { name: 'Đợt sale' })).toHaveAttribute('href', '/su-kien/1');
     expect(within(doors).getByRole('link', { name: 'Điểm danh' })).toHaveAttribute('href', '/uu-dai#daily');
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('region', { name: 'Sale 1' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /^Bandai/ })).toHaveAttribute('href', '/cua-hang?brand=Bandai');
     expect(screen.getByRole('heading', { name: 'Giá tốt dưới 1 triệu' })).toBeInTheDocument();
     expect(askedFor().some((url) => url.includes('maxListPriceVnd=1000000'))).toBe(true);
-    expect(screen.getByText('Nhận tới 83% giá bán thực')).toBeInTheDocument();
+    expect(screen.getByText('Giá thu tới 83% giá bán thực')).toBeInTheDocument();
   });
 
   it('puts a product of a shelf into the bag, but no more than the shop has', async () => {
@@ -58,13 +58,13 @@ describe('the home page', () => {
     const [add] = screen.getAllByRole('button', { name: 'Thêm vào giỏ MG RX-78-2' });
     for (let press = 0; press < 4 && add; press += 1) fireEvent.click(add);
     expect(localStorage.getItem('cart')).toBe(JSON.stringify([{ productId: RX_78.id, quantity: RX_78.stock }]));
-    expect(await screen.findByText('Cả 3 sản phẩm còn lại đã ở trong giỏ của bạn.')).toBeInTheDocument();
+    expect(await screen.findByText('Cả 3 mô hình còn lại đã ở trong giỏ của bạn.')).toBeInTheDocument();
   });
 
   it('is whole in English and without the server', async () => {
     stubShopApiFailure();
     await openHome('en');
-    expect(screen.getByRole('link', { name: 'Flash sale' })).toHaveAttribute('href', '/uu-dai#sale');
+    expect(screen.getByRole('link', { name: 'Sale' })).toHaveAttribute('href', '/uu-dai#sale');
     expect(screen.queryByRole('heading', { name: 'New arrivals' })).not.toBeInTheDocument();
   });
 });

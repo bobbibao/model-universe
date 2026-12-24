@@ -124,7 +124,7 @@ describe('sending a unit', () => {
     fireEvent.focus(await screen.findByLabelText('Tìm mô hình của bạn'));
     await press(/HG Aerial/);
     expect(await screen.findByText('294.000 ₫')).toBeInTheDocument();
-    fireEvent.focus(screen.getByLabelText('Món bạn muốn nhận'));
+    fireEvent.focus(screen.getByLabelText('Mô hình bạn muốn nhận'));
     await press(/CD-08/);
     const difference = await screen.findByText(/Dự kiến bạn trả thêm/);
     const member = screen.getByText(/^Giá thành viên/).textContent;
@@ -134,7 +134,7 @@ describe('sending a unit', () => {
     await addPhotos(/^Ảnh mô hình/, 3);
     fireEvent.click(screen.getByRole('checkbox', { name: /Tôi xác nhận/ }));
     await press('Gửi 1 mô hình');
-    expect(await screen.findByText(/Món bạn muốn nhận không còn/)).toBeInTheDocument();
+    expect(await screen.findByText(/Mô hình bạn muốn nhận không còn/)).toBeInTheDocument();
     await press('Gửi 1 mô hình');
     await waitFor(() => {
       expect(callsOf(LIST)).toHaveLength(2);
@@ -213,7 +213,7 @@ describe('a unit at the shop', () => {
     open('trade', 'yeucau=5', {
       [REQUEST]: { body: buybackOf({ ...DECIDED_TRADE, tradeQuote: quote && { ...quote, differenceVnd: -20_000 } }) },
     });
-    expect(await screen.findByText(/cần Admin duyệt/)).toBeInTheDocument();
+    expect(await screen.findByText(/cần được chủ shop duyệt/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Đồng ý giá chốt' })).toBeDisabled();
   });
 
@@ -236,7 +236,7 @@ describe('a unit at the shop', () => {
     expect(await screen.findByText('Quay rõ khớp vai.')).toBeInTheDocument();
     await addPhotos(/^Ảnh hoặc video thêm/, 1);
     await press('Gửi bổ sung');
-    expect(await screen.findByText(/Shop đang xem ảnh và định giá/)).toBeInTheDocument();
+    expect(await screen.findByText(/Shop đang xem ảnh và chuẩn bị giá sơ bộ/)).toBeInTheDocument();
     expect(callsOf(ACTION)).toEqual([{ action: 'add_evidence', expectedVersion: 3, evidenceIds: [40] }]);
   });
 

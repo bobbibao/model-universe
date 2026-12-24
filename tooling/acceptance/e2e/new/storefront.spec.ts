@@ -63,7 +63,7 @@ test('a visitor finds a model and puts it into the bag', async ({ page }) => {
 
   await open(page, '/vi/cart');
   const bag = page.getByRole('main');
-  await expect(bag.getByText('Tiền mô hình (2)')).toBeVisible();
+  await expect(bag.getByText('Tiền hàng (2 mô hình)')).toBeVisible();
   await expect(bag).toContainText(`${(2 * priceVnd).toLocaleString('vi-VN')} ₫`);
   await expect(bag.getByRole('link', { name: 'Đăng nhập để đặt hàng' })).toBeVisible();
 });
@@ -73,8 +73,8 @@ test('a visitor signs up with the code of the mail and signs in', async ({ page 
   await open(page, '/vi/auth/signup');
   const form = page.getByRole('main');
   await form.getByLabel(/^Email/).fill(email);
-  await form.getByRole('button', { name: 'Gửi mã OTP' }).click();
-  await form.getByLabel(/^Mã OTP/).fill(codeIn(await lastMailTo(page.request, email)));
+  await form.getByRole('button', { name: 'Gửi mã xác thực' }).click();
+  await form.getByLabel(/^Mã xác thực/).fill(codeIn(await lastMailTo(page.request, email)));
   await form.getByRole('button', { name: 'Xác thực' }).click();
   await form.getByLabel(/^Họ/).fill('Khách');
   await form.getByLabel(/^Tên/).fill('Mới');
@@ -138,13 +138,13 @@ test('a customer asks for a return of a delivered order', async ({ page }, { pro
     .filter({ hasText: MODELS.returned.name })
     .getByRole('link', { name: /MU\d+$/ })
     .click();
-  await order.getByRole('button', { name: 'Gửi yêu cầu', exact: true }).click();
+  await order.getByRole('button', { name: 'Gửi yêu cầu đổi trả' }).click();
   const form = page.getByRole('dialog');
   await form.getByRole('button', { name: `Thêm một: ${MODELS.returned.name}` }).click();
   await form.getByRole('combobox').first().click();
   await page.getByRole('option', { name: 'Hư hỏng khi vận chuyển' }).click();
   await form.getByRole('button', { name: 'Gửi yêu cầu' }).click();
-  await expect(form).toContainText('Hãy tải lên video mở hàng cho thấy vấn đề.');
+  await expect(form).toContainText('Hãy tải lên video mở hộp cho thấy vấn đề.');
   const { name, type: mimeType } = video();
   await form
     .locator('input[type=file]')

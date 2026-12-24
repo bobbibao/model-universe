@@ -97,7 +97,7 @@ describe('asking for a hold', () => {
       { ...VOUCHERS, [QUOTE]: { body: holdQuoteOf() }, [CREATE]: { status: 201, body: holdOf({ id: 6 }) } },
     );
     expect((await screen.findAllByText('180.000 ₫')).length).toBe(2);
-    expect(screen.getByText('Ưu đãi MEMBER')).toBeInTheDocument();
+    expect(screen.getByText('Voucher MEMBER')).toBeInTheDocument();
     expect(screen.getByRole('row', { name: /630\.000.*70%.*45 ngày/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Tạo yêu cầu giữ hàng' })).toBeDisabled();
 
@@ -130,14 +130,14 @@ describe('asking for a hold', () => {
       },
     );
     await screen.findAllByText('900.000 ₫');
-    write('Mã ưu đãi', 'cu');
+    write('Mã voucher', 'cu');
     await press('Áp dụng');
-    expect(await screen.findByRole('alert')).toHaveTextContent('Chưa đạt giá trị tối thiểu của mã CU.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Chưa đạt đơn tối thiểu của voucher CU.');
     expect(callsOf(QUOTE).at(-1)).toEqual({ productId: 10, quantity: 1, couponCode: 'CU' });
 
     fireEvent.click(screen.getByRole('checkbox', { name: /Tôi đã đọc/ }));
     expect(screen.getByRole('button', { name: 'Tạo yêu cầu giữ hàng' })).toBeDisabled();
-    write('Mã ưu đãi', '');
+    write('Mã voucher', '');
     await press('Áp dụng');
     await press('Tạo yêu cầu giữ hàng');
     expect(await screen.findByText(/Giá vừa thay đổi/)).toBeInTheDocument();
@@ -159,7 +159,7 @@ describe('the holds of a customer', () => {
         },
       },
     );
-    expect(await screen.findByRole('link', { name: /^Chuyển cọc.*#5$/ })).toBeVisible();
+    expect(await screen.findByRole('link', { name: /^Chuyển tiền cọc.*#5$/ })).toBeVisible();
     expect(screen.getByRole('link', { name: /^Xem chi tiết.*#4$/ })).toHaveAttribute('href', '/reservations?hold=4');
     expect(screen.getByText(/^Giữ đến .*03\/01\/2027/)).toBeInTheDocument();
     expect(screen.getByText(/thanh toán theo đơn #21/)).toBeInTheDocument();
@@ -210,7 +210,7 @@ describe('the holds of a customer', () => {
         'POST /api/v1/reservations/5/cancel-delivery': { body: holdOf(RUNNING_HOLD) },
       },
     );
-    fireEvent.click(await screen.findByRole('radio', { name: /Nhận trực tiếp/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /Nhận tại showroom/ }));
     write('Ghi chú nhận hàng', 'Buổi sáng');
     await press('Gửi yêu cầu nhận hàng');
     expect(await screen.findByText(/Trả khi nhận hàng: 800\.000 ₫/)).toBeInTheDocument();
@@ -218,7 +218,7 @@ describe('the holds of a customer', () => {
       { deliveryMethod: 'pickup', recipient: { ...HOME.shipping, note: 'Buổi sáng' } },
     ]);
     await press('Hủy yêu cầu nhận hàng');
-    expect(await screen.findByRole('radio', { name: /Nhận trực tiếp/ })).toBeInTheDocument();
+    expect(await screen.findByRole('radio', { name: /Nhận tại showroom/ })).toBeInTheDocument();
   });
 
   it('asks the shop to cancel a paid hold, with the reason', async () => {
@@ -236,7 +236,7 @@ describe('the holds of a customer', () => {
     expect(within(dialog).getByRole('button', { name: 'Hủy giữ hàng' })).toBeDisabled();
     write(/Lý do bạn muốn hủy/, 'Đổi ý');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Hủy giữ hàng' }));
-    expect(await screen.findByText(/Shop đang xét yêu cầu hủy\. Khoản cọc 200\.000 ₫/)).toBeInTheDocument();
+    expect(await screen.findByText(/Shop đang xét yêu cầu hủy\. Tiền cọc 200\.000 ₫/)).toBeInTheDocument();
     expect(callsOf('POST /api/v1/reservations/5/cancel')).toEqual([{ reason: 'Đổi ý' }]);
   });
 
@@ -257,7 +257,7 @@ describe('the holds of a customer', () => {
     write(/Tên chủ tài khoản/, 'AN NGUYEN');
     write(/Lý do hoàn tiền/, 'Đã hủy');
     await press('Gửi yêu cầu hoàn tiền');
-    expect(await screen.findByText(/Shop đang đối soát lượt giữ này nên chưa thực hiện được/)).toBeInTheDocument();
+    expect(await screen.findByText(/Shop đang đối soát lượt giữ hàng này nên chưa thực hiện được/)).toBeInTheDocument();
     expect(callsOf('POST /api/v1/reservations/5/refunds')).toEqual([
       {
         ...{ amountVnd: 200_000, reason: 'Đã hủy' },

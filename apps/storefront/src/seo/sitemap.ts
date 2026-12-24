@@ -4,8 +4,8 @@ import {
   listAllProducts,
   type ProductCardView,
 } from '@/features/catalog/data';
-import { GUIDES } from '@/features/guides/data';
-import { LOCALES } from '@/i18n/config';
+import { guidesIn } from '@/features/guides/data';
+import { DEFAULT_LOCALE, LOCALES } from '@/i18n/config';
 import { getStorefrontEnv } from '@/lib/env';
 import { familyKey, sitemapXmlUrl } from './metadata';
 
@@ -36,6 +36,8 @@ const PLAIN_PAGES = [
 const latest = (dates: readonly (string | undefined)[]): string | undefined =>
   dates.filter((date) => date !== undefined).toSorted((one, other) => Date.parse(other) - Date.parse(one))[0];
 
+// The same guides, with the same dates, in every language.
+const GUIDES = guidesIn(DEFAULT_LOCALE);
 const latestGuide = latest(GUIDES.map(({ updated }) => updated));
 
 const listPages = async (): Promise<readonly ISitemapPage[]> => {
