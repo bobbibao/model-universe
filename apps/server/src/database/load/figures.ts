@@ -1,7 +1,7 @@
 import { type ITable, type Side, withTables } from './catalog.js';
 
 /**
- * "Money the load report compares" of docs/MAPPING.md. Each query gives rows of (part, amount) in the new names; the
+ * "Money the load report compares". Each query gives rows of (part, amount) in the new names; the
  * report shows their count and sum per part.
  */
 export const FIGURES: Readonly<Record<string, string>> = {

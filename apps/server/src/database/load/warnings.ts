@@ -1,6 +1,6 @@
 import { type ITable, type Row, withTables } from './catalog.js';
 
-/** Columns marked "no FK today" in docs/MAPPING.md, by the table they point at. */
+/** Columns marked "no FK today", by the table they point at. */
 export const UNENFORCED_REFERENCES: Readonly<Record<string, readonly string[]>> = {
   user: [
     'product.target_price_approved_by_user_id',

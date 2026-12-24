@@ -4,7 +4,9 @@ import { createMigrator } from '../migrator.js';
 import { type ITable, type Row, type Side, withTables } from './catalog.js';
 import { copySequences, copyTables, readSequences } from './copy.js';
 import { figuresSql } from './figures.js';
+import { readOpeningBalances, readOpeningEntries, writeOpeningBalances } from './opening-balances.js';
 import { preflight } from './preflight.js';
+import { addPrivateFiles, comparePrivateFiles } from './private-files.js';
 import { compare, differencesOf, type ILoadReport } from './report.js';
 import { dropNewSchemas } from './reset.js';
 import { warningsSql } from './warnings.js';
@@ -47,11 +49,22 @@ export async function loadShop({ sourceUrl, targetUrl, shouldReplace }: ILoadOpt
     );
     await copyTables(source, target, tables);
     await copySequences(await readSequences(source, tables, 'source'), target);
+    await addPrivateFiles(target);
+    await writeOpeningBalances(target, tables);
 
     const [before, after] = await Promise.all([measure(source, tables, 'source'), measure(target, tables, 'target')]);
+    const [owed, booked, files] = await Promise.all([
+      readOpeningBalances(source, tables, 'source'),
+      readOpeningEntries(target),
+      comparePrivateFiles(source, target),
+    ]);
     const comparisons = {
       tables: compare(before.tables, after.tables),
-      figures: compare(before.figures, after.figures),
+      figures: [
+        ...compare(before.figures, after.figures),
+        ...compare(owed, booked),
+        ...compare(files.before, files.after),
+      ],
       sequences: compare(before.sequences, after.sequences),
     };
     const { rows: warnings } = await source.query<Row>(warningsSql(tables, before.sequences));

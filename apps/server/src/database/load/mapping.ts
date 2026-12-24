@@ -1,6 +1,6 @@
 /**
  * Where every table and column of today's shop database goes in the new one: the single source for the load script,
- * its checks and `docs/MAPPING.md`.
+ * its checks and the report.
  *
  * Tables move from `public` into their module's schema and columns become snake_case; `TABLE_NAMES`, `COLUMN_NAMES` and
  * `RESHAPED` hold the exceptions. No value is lost: the load stops where a reshaped table would lose one.
@@ -23,13 +23,7 @@ const TABLES_BY_SCHEMA = {
   inventory: ['stock_import', 'stock_import_item', 'supplier'],
   checkout: ['checkout_session'],
   orders: ['order', 'order_item'],
-  payments: [
-    'order_payment_link',
-    'order_prepayment',
-    'order_receipt',
-    'order_refund',
-    'payment_source',
-  ],
+  payments: ['order_payment_link', 'order_prepayment', 'order_receipt', 'order_refund', 'payment_source'],
   refunds: ['money_operation'],
   reservations: ['reservation', 'reservation_event', 'reservation_payment'],
   returns: ['return_request', 'return_item', 'return_event'],

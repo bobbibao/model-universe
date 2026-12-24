@@ -1,5 +1,6 @@
 import type { Client } from 'pg';
 import { MAPPED_TABLES, schemaOf } from './mapping.js';
+import { OPENING_SOURCE } from './opening-balances.js';
 
 /** Every schema the migrations create. */
 export const NEW_SCHEMAS: readonly string[] = [
@@ -7,24 +8,26 @@ export const NEW_SCHEMAS: readonly string[] = [
 ];
 
 /** A row here was written by the new system itself, never by the load: the database is in use. */
-const LIVE_TABLES = [
-  'finance.journal_entry',
-  'audit.audit_event',
-  'audit.incident',
-  'platform.idempotency_key',
-  'outbox.messages',
-  'outbox.dead_letters',
-  'outbox.inbox',
-];
+const LIVE_TABLES: Readonly<Record<string, string>> = {
+  'finance.journal_entry': `source_module <> '${OPENING_SOURCE}'`,
+  'audit.audit_event': 'true',
+  'audit.incident': 'true',
+  'platform.idempotency_key': 'true',
+  'outbox.messages': 'true',
+  'outbox.dead_letters': 'true',
+  'outbox.inbox': 'true',
+  'identity.session': 'true',
+  'inventory.stock_movement': 'true',
+};
 
 /**
  * Removes everything the migrations made, so that they can run again: append-only rows cannot be deleted, and their
  * triggers are never turned off.
  */
 export async function dropNewSchemas(target: Client): Promise<void> {
-  for (const table of LIVE_TABLES) {
+  for (const [table, isLive] of Object.entries(LIVE_TABLES)) {
     const { rows: exists } = await target.query('select where to_regclass($1) is not null', [table]);
-    if (exists.length && (await target.query(`select from ${table} limit 1`)).rowCount)
+    if (exists.length && (await target.query(`select from ${table} where ${isLive} limit 1`)).rowCount)
       throw new Error(`--replace refused: ${table} has rows, so the new system is already in use.`);
   }
   await target.query(`

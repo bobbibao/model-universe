@@ -1,13 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { copyOrder } from './copy.js';
-import { FIGURES } from './figures.js';
-import { LAST_OLD_MIGRATION, OLD_MIGRATION_COUNT } from './preflight.js';
-import { compare } from './report.js';
-import { UNENFORCED_REFERENCES } from './warnings.js';
-
-const page = readFileSync(join(import.meta.dirname, '../docs/MAPPING.md'), 'utf8');
+import { copyOrder } from '#database/load/copy.js';
+import { LAST_OLD_MIGRATION, OLD_MIGRATION_COUNT } from '#database/load/preflight.js';
+import { compare } from '#database/load/report.js';
 
 describe('copyOrder', () => {
   it('puts parents before children and ignores a table that references itself', () => {
@@ -39,29 +35,9 @@ it('compares by name and notices what only one side has', () => {
 });
 
 describe('what the load knows about the old shop', () => {
-  it('reports the figures docs/MAPPING.md promises', () => {
-    const table = page.slice(page.indexOf('## Money the load report compares'), page.indexOf('## Decisions'));
-    const figures = [...table.matchAll(/^\| (.+?) +\|/gm)].map(([, figure]) => figure).slice(2);
-    expect(Object.keys(FIGURES)).toEqual(figures);
-  });
-
-  it('looks for orphans in every column docs/MAPPING.md marks "no FK today"', () => {
-    const marked = page
-      .split('\n### ')
-      .flatMap((section) =>
-        [...section.matchAll(/^\| \w+ +\| (\w+) +\|.*no FK today -> \w+\.(\w+)/gm)].map(
-          ([, column, parent]) => `${section.split('`')[3]!.split('.')[1]!}.${column!} -> ${parent!}`,
-        ),
-      );
-    const checked = Object.entries(UNENFORCED_REFERENCES).flatMap(([parent, references]) =>
-      references.map((reference) => `${reference} -> ${parent}`),
-    );
-    expect(checked.sort()).toEqual(marked.sort());
-  });
-
   it('was written for the last migration of the old shop', () => {
     const migrations = readFileSync(
-      join(import.meta.dirname, '../../../web-ecommerce/src/core/server/database/migrations/index.ts'),
+      join(import.meta.dirname, '../../../../web-ecommerce/src/core/server/database/migrations/index.ts'),
       'utf8',
     );
     const names = [...migrations.matchAll(/^ {4}name: '(.+)',$/gm)].map(([, name]) => name).sort();

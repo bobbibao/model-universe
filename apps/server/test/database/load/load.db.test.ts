@@ -1,78 +1,11 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { randomUUID } from 'node:crypto';
-import { Client } from 'pg';
 import { beforeAll, describe, expect, inject, it } from 'vitest';
+import { loadShop } from '#database/load/load-shop.js';
+import { MAPPED_TABLES } from '#database/load/mapping.js';
+import { OPENING_BALANCES } from '#database/load/opening-balances.js';
+import { differencesOf, type ILoadReport } from '#database/load/report.js';
+import { NEW_SCHEMAS } from '#database/load/reset.js';
 import { createDatabase } from '#test/support/test-environment.js';
-import { loadShop } from './load-shop.js';
-import { MAPPED_TABLES } from './mapping.js';
-import { LAST_OLD_MIGRATION, OLD_MIGRATION_COUNT } from './preflight.js';
-import { differencesOf, type ILoadReport } from './report.js';
-import { NEW_SCHEMAS } from './reset.js';
-
-const query = async (url: string, sql: string): Promise<unknown[]> => {
-  const client = new Client({ connectionString: url });
-  await client.connect();
-  try {
-    return (await client.query(sql)).rows as unknown[];
-  } finally {
-    await client.end();
-  }
-};
-
-const createCopyOf = async (template: string): Promise<string> => {
-  const name = `source_${randomUUID().replaceAll('-', '')}`;
-  await query(inject('databaseUrl'), `create database ${name} template ${template}`);
-  const url = new URL(inject('databaseUrl'));
-  url.pathname = name;
-  return url.href;
-};
-
-/** The old tables as docs/MAPPING.md lists them. */
-const OLD_TABLES = readFileSync(join(import.meta.dirname, '../docs/MAPPING.md'), 'utf8')
-  .split('\n### ')
-  .slice(1)
-  .map((section) => ({
-    table: section.split('`')[1]!,
-    columns: [...section.matchAll(/^\| (\w+) +\| [^|]+ \| (.+?) +\| (yes|no) +\|/gm)].map(
-      ([, name, type, nullable]) => ({
-        name: name!,
-        type: type!,
-        labels: /^enum .*\((.*)\)$/.exec(type!)?.[1]?.split(', '),
-        isRequired: nullable === 'no',
-      }),
-    ),
-  }));
-
-const SAMPLES: Readonly<Record<string, string>> = {
-  boolean: 'true',
-  jsonb: `'{}'`,
-  timestamptz: `'2026-01-02 03:04:05.123456+07'`,
-  date: `'2026-01-02'`,
-  uuid: `'00000000-0000-4000-8000-000000000001'`,
-};
-
-const createTable = ({ table, columns }: (typeof OLD_TABLES)[number]) => {
-  const definitions = columns.map(({ name, type, labels, isRequired }) => {
-    const oldType = labels ? `"enum_${table}_${name}"` : type.startsWith('integer, serial') ? 'serial' : type;
-    return `"${name}" ${oldType} ${isRequired ? 'not null' : ''}`;
-  });
-  const enums = columns.flatMap(({ name, labels }) =>
-    labels ? `create type "enum_${table}_${name}" as enum (${labels.map((label) => `'${label}'`).join(', ')});` : [],
-  );
-  return `${enums.join('')} create table "${table}" (${definitions.join(', ')});`;
-};
-
-/** A row with `values` and something valid in every other required column; ids and references are 1. */
-const insertRow = (table: string, values: Readonly<Record<string, string>> = {}) => {
-  const columns = OLD_TABLES.find((old) => old.table === table)!.columns.filter(
-    ({ name, type, isRequired }) => name in values || (isRequired && !type.includes('serial')),
-  );
-  const row = columns.map(
-    ({ name, type, labels }) => values[name] ?? (labels ? `'${labels[0]!}'` : (SAMPLES[type] ?? `'1'`)),
-  );
-  return `insert into "${table}" (${columns.map(({ name }) => `"${name}"`).join(', ')}) values (${row.join(', ')});`;
-};
+import { createCopyOf, createOldShop, type IOldShop, OLD_VALUES, query } from './old-shop.js';
 
 /** The first row of every table that needs more than the samples: for a check of the new tables, or for the figures. */
 const FIRST_ROWS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
@@ -95,10 +28,11 @@ const FIRST_ROWS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   pawn_disposal_entry: { kind: `'surplus'`, costsVnd: '0', externalReference: `'surplus-1'` },
   partner_guarantee_payment: { kind: `'receipt'`, amountVnd: '200' },
   loyalty_ledger: { balanceDelta: '-5' },
+  commerce_evidence: { purpose: `'pawn'`, entityId: '5' },
 };
 
 const ODD_TEXT = `O'Brien "x" \\ {a,b}, NULL\n\tế 🚗`;
-const MORE_ROWS = [
+const moreRows = ({ insertRow }: IOldShop) => [
   // The child comes before its parent.
   insertRow('product', {
     id: '2',
@@ -146,25 +80,48 @@ const MORE_ROWS = [
   insertRow('order_payment_link', { reservationId: '1', orderId: '1', providerOrderCode: '2', status: `'PAID'` }),
   insertRow('order_payment_link', { checkoutSessionId: '404', providerOrderCode: '3', status: `'EXPIRED'` }),
   insertRow('checkout_session', { requestKey: `'2'`, orderId: '404' }),
+  insertRow('order_item', { id: '2' }),
+  insertRow('order_item', { id: '3' }),
+  // An agreed refund of a return, paid checkouts without an order, and pawned goods that were sold or are for sale.
+  insertRow('return_request', { id: '2', resolutionStatus: `'accepted'`, resolutionTerms: `'{"refundVnd": 35}'` }),
+  insertRow('checkout_session', { requestKey: `'3'`, status: `'PAID'`, paidVnd: '11' }),
+  insertRow('checkout_session', { requestKey: `'4'`, status: `'FAILED'`, paidVnd: '7' }),
+  ...[
+    ['2', 'disposed', 'disbursement', '1000'],
+    ['3', 'disposed', 'disbursement', '100'],
+    ['4', 'returned', 'extension_credit', '9'],
+  ].flatMap(([id = '', status = '', kind = '', amountVnd = '']) => [
+    insertRow('pawn_contract', { id, requestKey: `'${id}'`, status: `'${status}'` }),
+    insertRow('pawn_payment', {
+      ...{ pawnContractId: id, kind: `'${kind}'`, amountVnd, externalReference: `'pawn-${id}'` },
+      ...{ principalVnd: kind === 'disbursement' ? amountVnd : '0', interestVnd: '0', creditAppliedVnd: '0' },
+    }),
+  ]),
+  insertRow('pawn_disposal_entry', {
+    ...{ pawnContractId: '2', kind: `'sale'`, amountVnd: '600', costsVnd: '100', orderItemId: '2', prepaymentId: '1' },
+    statement: `'{"surplusVnd": 0}'`,
+  }),
+  insertRow('pawn_disposal_entry', {
+    ...{ pawnContractId: '3', kind: `'sale'`, amountVnd: '200', costsVnd: '0', orderItemId: '3', prepaymentId: '1' },
+    statement: `'{"surplusVnd": 80}'`,
+  }),
+  insertRow('pawn_disposal_entry', {
+    ...{ pawnContractId: '3', kind: `'surplus'`, amountVnd: '30', costsVnd: '0', externalReference: `'surplus-3'` },
+  }),
   // Two ids were used by orders that are gone.
   `select setval('order_id_seq', 4)`,
 ];
 
 let sourceUrl: string;
 beforeAll(async () => {
-  sourceUrl = await createCopyOf('template0');
+  const shop = await createOldShop();
+  sourceUrl = shop.url;
   await query(
     sourceUrl,
     [
-      'create table "SequelizeMeta" (name text)',
-      ...['finance_fixture_manifest', 'ci_event', 'ci_notification'].map(
-        (table) => `create table ${table} (id int); insert into ${table} values (1)`,
-      ),
-      `insert into "SequelizeMeta" select '2020-' || n from generate_series(2, ${OLD_MIGRATION_COUNT}) n`,
-      `insert into "SequelizeMeta" values ('${LAST_OLD_MIGRATION}')`,
-      ...OLD_TABLES.map(createTable),
-      ...OLD_TABLES.map(({ table }) => insertRow(table, FIRST_ROWS[table])),
-      ...MORE_ROWS,
+      'create table if not exists ci_event (id int); insert into ci_event values (1)',
+      ...MAPPED_TABLES.map((table) => shop.insertRow(table, FIRST_ROWS[table])),
+      ...moreRows(shop),
     ].join(';\n'),
   );
 });
@@ -222,7 +179,9 @@ describe('loading the old shop database', () => {
 
   it('reports the money, points and stock of the shop', () => {
     const figures = Object.fromEntries(
-      first.figures.map(({ name, target }) => [name, `${target?.count ?? ''} / ${target?.total ?? ''}`]),
+      first.figures
+        .filter(({ name }) => !/^(Opening balance|Private files)/.test(name))
+        .map(({ name, target }) => [name, `${target?.count ?? ''} / ${target?.total ?? ''}`]),
     );
     expect(figures).toEqual({
       'Received before delivery: receipt': '1 / 30',
@@ -235,11 +194,11 @@ describe('loading the old shop database', () => {
       'Open orders, payouts, refunds: order PROCESSING': '1 / 1',
       'Open orders, payouts, refunds: order CANCELLED': '1 / 1000',
       'Open orders, payouts, refunds: money operation approved': '1 / 9',
-      'Open orders, payouts, refunds: return REQUESTED': '1 / 0',
+      'Open orders, payouts, refunds: return REQUESTED': '2 / 0',
       'Trade-ins agreed, not paid: shop pays': '1 / 500',
       'Trade-ins agreed, not paid: customer pays': '1 / 40',
       'Pawn loans outstanding: principal': '2 / 700',
-      'Pawn interest credit: credit': '3 / 60',
+      'Pawn interest credit: credit': '6 / 69',
       'Held for sellers: held': '2 / 150',
       'Points: customers in debt': '1 / -5',
       'Stock: in stock': '3 / 3',
@@ -247,11 +206,44 @@ describe('loading the old shop database', () => {
     });
   });
 
+  it('opens the journal with what the shop owed and was owed', async () => {
+    const balances = await query(
+      targetUrl,
+      `select account_code as account, sum(case side when 'debit' then amount_vnd else -amount_vnd end)::int as debit
+       from finance.journal_line group by 1 order by 1`,
+    );
+    // Held for order 1, a checkout, hold 1 and a pawn; owed for order 2, a checkout, a return and two pawns.
+    const [deposits, refunds] = [1 + 11 + 60 + 60, 20 + 7 + 35 + 9 + 50];
+    // Loans of 700 are open; the goods of a loan of 1000 brought 500 after their costs, those of 100 more than that.
+    const loans = 700 + (1000 - 500);
+    expect(balances).toEqual([
+      { account: 'buyback_payables', debit: -500 },
+      { account: 'customer_deposits', debit: -deposits },
+      { account: 'opening_balance_equity', debit: deposits + refunds + 500 + 150 - loans },
+      { account: 'partner_payables', debit: -150 },
+      { account: 'pawn_loans_receivable', debit: loans },
+      { account: 'refunds_payable', debit: -refunds },
+    ]);
+  });
+
+  it('makes the evidence of the old shop private files of the new one, under the same ids', async () => {
+    const files = `select id, key, purpose, record_id, uploaded_by_user_id, sha256 from media.media_object`;
+    expect(await query(targetUrl, files)).toEqual([
+      { id: 1, key: 'evidence/1', purpose: 'pawn', record_id: 5, uploaded_by_user_id: 1, sha256: '1' },
+    ]);
+    const next = `select nextval('media.media_object_id_seq')::int as id`;
+    expect(await query(await loaded(), next)).toEqual([{ id: 2 }]);
+  });
+
   it('lists what was already wrong in the old data', () => {
     expect(first.warnings).toEqual([
       { name: 'Payment links for something that is gone', count: '1', examples: '{3}' },
       { name: 'checkout_session.order_id without its order', count: '1', examples: '{404}' },
-      { name: 'Sequences behind the newest id', count: '1', examples: '{product}' },
+      {
+        name: 'Sequences behind the newest id',
+        count: '4',
+        examples: '{order_item,pawn_contract,product,return_request}',
+      },
     ]);
   });
 
@@ -286,6 +278,53 @@ describe('loading the old shop database', () => {
   }
 });
 
+describe('an old shop with every value its code knows', () => {
+  const ROWS = 36;
+  let shopUrl: string;
+  let targetUrl: string;
+  let first: ILoadReport;
+  beforeAll(async () => {
+    const shop = await createOldShop();
+    shopUrl = shop.url;
+    const numbers = Array.from({ length: ROWS }, (_, index) => index + 1);
+    const rows = MAPPED_TABLES.flatMap((table) =>
+      numbers.map((number) => {
+        const values = Object.entries(OLD_VALUES[table] ?? {}).map(([column, rule]) => [column, rule(number)] as const);
+        return shop.numberedRow(table, number, Object.fromEntries(values));
+      }),
+    );
+    await query(shopUrl, rows.join('\n'));
+    targetUrl = await createDatabase();
+    first = await loadShop({ sourceUrl: shopUrl, targetUrl, shouldReplace: false });
+  });
+
+  it('is loaded with nothing changed, and twice with the same result', async () => {
+    expect(differencesOf(first)).toEqual([]);
+    expect(first.isCommitted).toBe(true);
+    expect(first.tables.filter(({ target }) => target?.rows !== String(ROWS))).toEqual([]);
+    const second = await loadShop({ sourceUrl: shopUrl, targetUrl, shouldReplace: true });
+    expect(second).toEqual({ ...first, startedAt: second.startedAt, seconds: second.seconds });
+  });
+
+  it('opens the journal with every kind of balance', () => {
+    const opened = first.figures.flatMap(({ name }) => /^Opening balance: (\w+)/.exec(name)?.[1] ?? []);
+    expect(opened).toEqual(Object.keys(OPENING_BALANCES).sort());
+  });
+
+  it('keeps every status of every table', async () => {
+    const statuses = await query(
+      targetUrl,
+      `select count(distinct o.status)::int as orders, count(distinct h.status)::int as holds,
+           count(distinct p.status)::int as pawns, count(distinct b.status)::int as buybacks,
+           count(distinct s.status)::int as shipments, count(distinct l.status)::int as links
+         from orders."order" o join reservations.reservation h using (id) join trade_in.pawn_contract p using (id)
+         join trade_in.buyback_request b using (id) join shipping.order_shipment s using (id)
+         join payments.payment_link l using (id)`,
+    );
+    expect(statuses).toEqual([{ orders: 4, holds: 10, pawns: 12, buybacks: 11, shipments: 11, links: 8 }]);
+  });
+});
+
 describe('a load that would lose or change something', () => {
   const expectNothingCommitted = async (targetUrl: string) => {
     const state = `select (select count(*)::int from identity."user") as users, last_value::int, is_called from orders.order_id_seq`;
@@ -301,7 +340,8 @@ describe('a load that would lose or change something', () => {
     ['an unknown enum value', `alter type "enum_order_status" add value 'LOST'`, 'refuses "LOST"'],
     [
       'a value the new checks refuse',
-      `update order_receipt set "amountVnd" = 0`,
+      `alter table order_receipt drop constraint order_receipt_amount_valid;
+       set session_replication_role = replica; update order_receipt set "amountVnd" = 0`,
       'order_receipt: 1 rows break the check',
     ],
     [
@@ -316,7 +356,8 @@ describe('a load that would lose or change something', () => {
     ],
     [
       'bank references that differ only in case',
-      `insert into order_receipt ("orderId", "confirmedByUserId", "amountVnd", "externalReference", reason, "createdAt")
+      `set session_replication_role = replica;
+       insert into order_receipt ("orderId", "confirmedByUserId", "amountVnd", "externalReference", reason, "createdAt")
          select 2, "confirmedByUserId", 1, 'ft-a', reason, "createdAt" from order_receipt;
        update order_receipt set "externalReference" = 'FT-A' where "orderId" = 1`,
       'order_receipt_reference_key',
@@ -326,7 +367,11 @@ describe('a load that would lose or change something', () => {
       `insert into config ("configKey", "createdAt", "updatedAt") values ('twice', now(), now()), ('twice', now(), now())`,
       'config_config_key_key',
     ],
-    ['a missing parent', 'delete from supplier', 'violates foreign key constraint'],
+    [
+      'a missing parent',
+      'set session_replication_role = replica; delete from supplier',
+      'violates foreign key constraint',
+    ],
   ])('stops at %s', async (_, sql, message) => {
     const changedUrl = await createCopyOf(new URL(sourceUrl).pathname.slice(1));
     await query(changedUrl, sql);
