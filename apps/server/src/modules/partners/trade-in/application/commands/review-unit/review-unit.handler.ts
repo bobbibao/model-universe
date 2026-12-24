@@ -2,6 +2,7 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
+import { StockFacade } from '../../../../../catalog/inventory/index.js';
 import type { Buyback } from '../../../domain/buyback.entity.js';
 import { combineChecks, failedChecks, type ISystemChecks } from '../../../domain/listing-qc.js';
 import { BUYBACK_REPOSITORY, type IBuybackRepository } from '../../ports/buyback.repository.interface.js';
@@ -20,6 +21,7 @@ export class ReviewUnitHandler implements ICommandHandler<ReviewUnitCommand> {
     @Inject(BUYBACK_REPOSITORY) private readonly buybacks: IBuybackRepository,
     @Inject(LISTING_REVIEW_REPOSITORY) private readonly reviews: IListingReviewRepository,
     @Inject(CATALOG) private readonly catalog: ICatalog,
+    private readonly stock: StockFacade,
     @Inject(EVIDENCE_STORE) private readonly evidence: IEvidenceStore,
     private readonly changer: BuybackChanger,
   ) {}
@@ -70,7 +72,7 @@ export class ReviewUnitHandler implements ICommandHandler<ReviewUnitCommand> {
       QC06: finalOffer !== null && actions.has('accept'),
       // Also true for an even trade: it has the verified settlement in its history, but no transfer.
       QC07: ownershipTransferredAt !== null && actions.has('payout'),
-      QC08: (await this.catalog.findIntake({ type: 'buyback', id }, transaction)) === null,
+      QC08: (await this.stock.findUnit({ type: 'buyback', id }, transaction)) === null,
       QC10: product.sellingPriceVnd !== null && product.priceApprovedAt !== null,
       QC16: true,
     };

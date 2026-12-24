@@ -1,7 +1,7 @@
+import { buybackPriceVnd } from '@mu/domain';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
-  buybackPriceVnd,
   compareInspection,
   countIssues,
   estimateBuyback,

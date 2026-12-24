@@ -26,6 +26,8 @@ import { TakeIntoStockHandler } from './application/commands/take-into-stock/tak
 import { TakePawnStepHandler } from './application/commands/take-pawn-step/take-pawn-step.handler.js';
 import { BUYBACK_REPOSITORY } from './application/ports/buyback.repository.interface.js';
 import { CATALOG } from './application/ports/catalog.interface.js';
+import { InventoryModule } from '../../catalog/inventory/index.js';
+import { MediaModule } from '../../catalog/media/index.js';
 import { EVIDENCE_STORE } from './application/ports/evidence.store.interface.js';
 import { LISTING_REVIEW_REPOSITORY } from './application/ports/listing-review.repository.interface.js';
 import { PAWN_REPOSITORY } from './application/ports/pawn.repository.interface.js';
@@ -54,7 +56,7 @@ import { PawnDisposalEntryModel } from './infrastructure/persistence/pawn-dispos
 import { PawnEventModel } from './infrastructure/persistence/pawn-event.model.js';
 import { PawnPaymentModel } from './infrastructure/persistence/pawn-payment.model.js';
 import { SequelizeBuybackRepository } from './infrastructure/persistence/sequelize-buyback.repository.js';
-import { SequelizeEvidenceStore } from './infrastructure/persistence/sequelize-evidence.store.js';
+import { MediaEvidenceStore } from './infrastructure/media/media-evidence.store.js';
 import { SequelizeListingReviewRepository } from './infrastructure/persistence/sequelize-listing-review.repository.js';
 import { SequelizePawnRepository } from './infrastructure/persistence/sequelize-pawn.repository.js';
 import { SequelizeShopRecords } from './infrastructure/persistence/sequelize-shop.records.js';
@@ -70,6 +72,8 @@ import { TradeInFacade } from './trade-in.facade.js';
 @Module({
   imports: [
     CqrsModule,
+    InventoryModule,
+    MediaModule,
     OrdersModule,
     PaymentsModule,
     RefundsModule,
@@ -97,7 +101,7 @@ import { TradeInFacade } from './trade-in.facade.js';
     { provide: PAWN_REPOSITORY, useClass: SequelizePawnRepository },
     { provide: LISTING_REVIEW_REPOSITORY, useClass: SequelizeListingReviewRepository },
     { provide: CATALOG, useClass: SequelizeCatalog },
-    { provide: EVIDENCE_STORE, useClass: SequelizeEvidenceStore },
+    { provide: EVIDENCE_STORE, useClass: MediaEvidenceStore },
     { provide: SHOP_RECORDS, useClass: SequelizeShopRecords },
     {
       provide: TRADE_IN_OPTIONS,

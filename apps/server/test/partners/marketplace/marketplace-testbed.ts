@@ -3,10 +3,12 @@ import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import request from 'supertest';
 import { expect } from 'vitest';
+import { OBJECT_STORAGE } from '#common/application/object-storage.interface.js';
 import type { IListingGuaranteesView } from '#modules/partners/marketplace/application/queries/guarantee.view.js';
 import type { IListingView } from '#modules/partners/marketplace/application/queries/listing.view.js';
 import type { IPartnerView } from '#modules/partners/marketplace/application/queries/partner.view.js';
 import type { PartnerEvidencePurpose } from '#modules/partners/marketplace/application/ports/evidence.store.interface.js';
+import { InMemoryObjectStorage } from '#test/fakes/in-memory-object.storage.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { startApi } from '#test/support/test-apps.js';
 
@@ -63,7 +65,8 @@ export const APPROVED = {
 
 /** The api on a real database, with one admin, a category and the conditions sellers may choose. */
 export const createMarketplaceTestbed = async () => {
-  const app = await startApi();
+  const storage = new InMemoryObjectStorage();
+  const app = await startApi({ override: (builder) => builder.overrideProvider(OBJECT_STORAGE).useValue(storage) });
   const sequelize = app.get(Sequelize);
   const run = (sql: string, replacements: Record<string, unknown> = {}) => sequelize.query(sql, { replacements });
   const select = <T extends object>(sql: string, replacements: Record<string, unknown> = {}) =>
@@ -98,9 +101,9 @@ export const createMarketplaceTestbed = async () => {
     purpose: PartnerEvidencePurpose | 'pawn' = 'partner_verification',
   ) => {
     const [file] = await select<{ id: number }>(
-      `INSERT INTO policies.commerce_evidence
-         (owner_user_id, purpose, disk_key, original_name, mime_type, size_bytes, sha256, created_at)
-       VALUES (:ownerUserId, :purpose, :key, 'giay-to.png', 'image/png', 100, 'x', now()) RETURNING id`,
+      `INSERT INTO media.media_object
+         (uploaded_by_user_id, purpose, upload_id, key, original_name, mime_type, size_bytes, sha256)
+       VALUES (:ownerUserId, :purpose, gen_random_uuid(), :key, 'giay-to.png', 'image/png', 100, 'x') RETURNING id`,
       { ownerUserId, purpose, key: `${randomUUID()}.png` },
     );
     return file!.id;
@@ -193,6 +196,7 @@ export const createMarketplaceTestbed = async () => {
 
   return {
     app,
+    storage,
     run,
     select,
     post,

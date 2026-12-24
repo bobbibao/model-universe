@@ -2,11 +2,11 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
+import { StockFacade } from '../../../../../catalog/inventory/index.js';
 import type { Buyback } from '../../../domain/buyback.entity.js';
 import type { Pawn } from '../../../domain/pawn.entity.js';
 import { CATALOG, type ICatalog, type ICatalogProduct } from '../../ports/catalog.interface.js';
 import { BuybackChanger } from '../../services/buyback.changer.js';
-import { hasUploadedPhoto } from '../../services/listing-readiness.js';
 import { ListingReviewChecker } from '../../services/listing-review.checker.js';
 import { PawnChanger } from '../../services/pawn.changer.js';
 import type { IRequestChanger } from '../../services/request-change.interface.js';
@@ -17,6 +17,7 @@ export class TakeIntoStockHandler implements ICommandHandler<TakeIntoStockComman
   constructor(
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
     @Inject(CATALOG) private readonly catalog: ICatalog,
+    private readonly stock: StockFacade,
     private readonly buybacks: BuybackChanger,
     private readonly pawns: PawnChanger,
     private readonly reviews: ListingReviewChecker,
@@ -64,9 +65,9 @@ export class TakeIntoStockHandler implements ICommandHandler<TakeIntoStockComman
         throw new ConflictError('Choose the approved product of the same model and conditions.');
       request.assertBecomes(product);
       const { unitCostVnd, ownershipReference, details } = await costOf(request, product, transaction);
-      if (!hasUploadedPhoto(product)) throw new InvalidRequestError('Upload a real photo of the unit first.');
+      if (!product.hasUploadedPhoto) throw new InvalidRequestError('Upload a real photo of the unit first.');
       const source = { type: service, id: requestId };
-      await this.catalog.takeIn({ productId, source, unitCostVnd, actorUserId, ownershipReference }, transaction);
+      await this.stock.takeInUnit({ source, productId, unitCostVnd, ownershipReference }, transaction);
       request.takeIntoStock(productId);
       const taken = { productId, sku: product.sku, condition: product, note, ...details };
       await changer.record(request, actorUserId, { action: 'intake', details: taken }, transaction);

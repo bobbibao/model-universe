@@ -167,15 +167,15 @@ describe('reading a private file', () => {
   });
 
   it('is for a customer when the module that owns the record allows it', async () => {
-    const id = await uploadedId(admin, 'buyback_inspection');
+    const id = await uploadedId(admin, 'return');
     const transfer = await uploadedId(admin, 'refund_transfer');
     const reader: IFileReader = {
-      purpose: 'buyback_inspection',
+      purpose: 'return',
       canRead: (recordId, userId) => Promise.resolve(recordId === 100 && userId === 1),
     };
     media.letRead(reader);
     expect((await read(customer, id)).status).toBe(404);
-    await attach([id], { purpose: 'buyback_inspection', recordId: 100 }, 9);
+    await attach([id], { purpose: 'return', recordId: 100 }, 9);
     await attach([transfer], { purpose: 'refund_transfer', recordId: 100 }, 9);
     expect((await read(customer, id)).status).toBe(302);
     expect((await read(stranger, id)).status).toBe(404);

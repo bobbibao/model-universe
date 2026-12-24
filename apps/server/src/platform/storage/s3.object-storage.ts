@@ -130,6 +130,10 @@ export class S3ObjectStorage implements IObjectStorage {
     return `${this.options.publicUrl}/${key}`;
   }
 
+  isPublicUrl(url: string): boolean {
+    return this.options !== null && url.startsWith(`${this.options.publicUrl}/`);
+  }
+
   private area(area: StorageArea): ReturnType<typeof connect> {
     if (!this.areas) throw this.missing();
     return this.areas[area];
