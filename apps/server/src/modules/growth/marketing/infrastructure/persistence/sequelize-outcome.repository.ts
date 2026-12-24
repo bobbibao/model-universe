@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
+import { Op } from 'sequelize';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import type { IOutcomeRepository } from '../../application/ports/outcome.repository.interface.js';
+import type { IOutcomeCount, IOutcomeRepository } from '../../application/ports/outcome.repository.interface.js';
 import type { AgentCapability } from '../../domain/capability.js';
 import type { IMeasuredOutcome, OutcomeVerdict } from '../../domain/outcome.js';
 import { MarketingOutcomeModel } from './marketing-outcome.model.js';
@@ -27,5 +28,14 @@ export class SequelizeOutcomeRepository implements IOutcomeRepository {
       transaction: toSequelizeTransaction(transaction),
     });
     return rows.map(({ verdict }) => verdict);
+  }
+
+  async count(capability: AgentCapability, since: Date, transaction: ITransaction): Promise<IOutcomeCount> {
+    const rows = await MarketingOutcomeModel.findAll({
+      attributes: ['verdict'],
+      where: { capability, measuredAt: { [Op.gt]: since } },
+      transaction: toSequelizeTransaction(transaction),
+    });
+    return { outcomes: rows.length, nonNegative: rows.filter(({ verdict }) => verdict !== 'negative').length };
   }
 }

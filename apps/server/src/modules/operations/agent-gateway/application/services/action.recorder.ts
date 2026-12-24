@@ -6,7 +6,11 @@ import type { IAgentOutcome } from '../agent-order.js';
 import type { IAgentAnswer, IAgentRequest } from '../../domain/agent-request.js';
 import { AgentRefusedError } from '../../domain/agent-refused.error.js';
 import { ADMIN_NOTICES, type IAdminNotices } from '../ports/admin-notices.interface.js';
-import { AGENT_ACTION_REPOSITORY, type IAgentActionRepository } from '../ports/agent-action.repository.interface.js';
+import {
+  AGENT_ACTION_REPOSITORY,
+  type IAgentActionRepository,
+  INCIDENT_PREFIX,
+} from '../ports/agent-action.repository.interface.js';
 import {
   AGENT_SETTINGS_REPOSITORY,
   type IAgentSettingsRepository,
@@ -15,9 +19,6 @@ import {
 /** Another request has the key: rolls everything back, and the answer of the other one is given. */
 class KeyTaken extends Error {}
 class PreviewFinished extends Error {}
-
-/** The guard that watches running campaigns of the agent names its actions like this. */
-const INCIDENT = 'guard-';
 
 /** Applies a request once per Idempotency-Key and keeps who allowed it, what it did and how to take it back. */
 @Injectable()
@@ -87,7 +88,7 @@ export class ActionRecorder {
     const answer = { ref: `agent-action-${id}`, detail };
     await this.actions.close(id, answer, { context, traceId, status, ...outcome }, transaction);
     if (outcome.writeClass === 'protective') {
-      if (context.actionId?.startsWith(INCIDENT))
+      if (context.actionId?.startsWith(INCIDENT_PREFIX))
         await this.settings.demote(outcome.capabilities, `incident ${context.actionId} (${endpoint})`, transaction);
       await this.notices.addProtective(
         {

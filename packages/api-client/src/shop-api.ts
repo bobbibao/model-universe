@@ -159,6 +159,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/agent/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the owner lets the agent do, what it aims at, and the latest changes */
+        get: operations["AdminAgentSettingsController_get_v1"];
+        /** Change one setting; more freedom for the agent has to be earned */
+        put: operations["AdminAgentSettingsController_change_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/agent/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the agent asks people to do, open tasks first */
+        get: operations["AdminAgentTasksController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/agent/tasks/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Finish a task, or open it again */
+        put: operations["AdminAgentTasksController_setStatus_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/audit/check": {
         parameters: {
             query?: never;
@@ -6934,6 +6986,240 @@ export interface operations {
                         total: number;
                     };
                 };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminAgentSettingsController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        history: {
+                            changedByUserId: number | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            key: string;
+                            newValue: unknown;
+                            oldValue: unknown;
+                            reason: string | null;
+                            version: number;
+                        }[];
+                        settings: {
+                            /** @enum {string} */
+                            key: "growth.enabled" | "growth.goal" | "growth.caps" | "autonomy" | "brand.approved" | "approvals.high.two_person" | "market.trend_keywords";
+                            /** Format: date-time */
+                            updatedAt: string | null;
+                            value: unknown;
+                            version: number;
+                        }[];
+                        targets: {
+                            /** Format: date */
+                            month: string;
+                            /** @enum {string} */
+                            monthlyAdCapSource: "owner" | "auto" | "none";
+                            monthlyAdCapVnd: number;
+                            /** @enum {string} */
+                            revenueTargetSource: "owner" | "auto_last_year" | "auto_trailing_3m" | "none";
+                            revenueTargetVnd: number | null;
+                            trailingMonthlyRevenueVnd: number | null;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminAgentSettingsController_change_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    change: {
+                        /** @enum {string} */
+                        key: "growth.enabled";
+                        value: boolean;
+                    } | {
+                        /** @enum {string} */
+                        key: "growth.goal";
+                        value: {
+                            margin_floor_pct: number;
+                            max_spend_ratio_pct: number;
+                            revenue_target_vnd: number | "auto";
+                        };
+                    } | {
+                        /** @enum {string} */
+                        key: "growth.caps";
+                        value: {
+                            monthly_ad_cap_vnd: number | "auto";
+                            per_campaign_vnd: number;
+                            per_day_vnd: number;
+                        };
+                    } | {
+                        /** @enum {string} */
+                        key: "autonomy";
+                        value: {
+                            /** @enum {string} */
+                            ads_google: "off" | "shadow" | "ask" | "auto_low";
+                            /** @enum {string} */
+                            ads_meta: "off" | "shadow" | "ask" | "auto_low";
+                            /** @enum {string} */
+                            ads_tiktok: "off" | "shadow" | "ask" | "auto_low";
+                            /** @enum {string} */
+                            facebook_post: "off" | "shadow" | "ask" | "auto_low";
+                            /** @enum {string} */
+                            inventory: "off" | "shadow" | "ask" | "auto_low";
+                            /** @enum {string} */
+                            ops_tasks: "off" | "shadow" | "ask" | "auto_low";
+                            /** @enum {string} */
+                            promotion: "off" | "shadow" | "ask" | "auto_low";
+                        };
+                    } | {
+                        /** @enum {string} */
+                        key: "brand.approved";
+                        value: boolean;
+                    } | {
+                        /** @enum {string} */
+                        key: "approvals.high.two_person";
+                        value: boolean;
+                    } | {
+                        /** @enum {string} */
+                        key: "market.trend_keywords";
+                        value: {
+                            /** @default null */
+                            category?: string | null;
+                            keyword: string;
+                        }[];
+                    };
+                    expectedVersion: number;
+                    /** @default false */
+                    isForced?: boolean;
+                    /** @default null */
+                    reason?: string | null;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminAgentTasksController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                status?: "OPEN" | "DONE" | "CANCELLED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            assigneeRole: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            description: string | null;
+                            /** Format: date-time */
+                            dueAt: string | null;
+                            id: number;
+                            /** @enum {string} */
+                            status: "OPEN" | "DONE" | "CANCELLED";
+                            title: string;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminAgentTasksController_setStatus_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "OPEN" | "DONE";
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Any error. */
             default: {

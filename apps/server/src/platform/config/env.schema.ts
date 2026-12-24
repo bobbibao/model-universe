@@ -134,10 +134,17 @@ export const envSchema = z
     AGENT_API_TOKEN: optionalSecret,
     /** Signs what a person approved for the agent; without it only the low-risk modes of the owner let it act. */
     AGENT_APPROVAL_SECRET: optionalSecret,
+    /** Where the shop agent runs, and what signs who talks to it; without both the admin site cannot talk to it. */
+    AGENT_SERVER_URL: optionalUrl,
+    AGENT_ACTOR_SECRET: optionalSecret,
   })
   .refine((env) => areAllOrNone([env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET]), {
     error: 'Set both GOOGLE_* credentials, or none to turn signing in with Google off.',
     path: ['GOOGLE_CLIENT_ID'],
+  })
+  .refine((env) => areAllOrNone([env.AGENT_SERVER_URL, env.AGENT_ACTOR_SECRET]), {
+    error: 'Set both AGENT_SERVER_URL and AGENT_ACTOR_SECRET, or none.',
+    path: ['AGENT_SERVER_URL'],
   })
   .refine((env) => areAllOrNone([env.SHOP_BANK_NAME, env.SHOP_BANK_ACCOUNT, env.SHOP_BANK_HOLDER]), {
     error: 'Set all three SHOP_BANK_* values, or none.',

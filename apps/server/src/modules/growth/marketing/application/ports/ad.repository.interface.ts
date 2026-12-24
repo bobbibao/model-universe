@@ -1,5 +1,6 @@
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { Ad } from '../../domain/ad.entity.js';
+import type { AdPlatformName } from '../../domain/capability.js';
 import type { IAdDay } from './ad-platform.interface.js';
 
 export interface IAdRepository {
@@ -10,6 +11,8 @@ export interface IAdRepository {
   /** One the platform never created. */
   remove(ref: string, transaction: ITransaction): Promise<void>;
   find(ref: string): Promise<Ad | null>;
+  /** By ref; those that do not exist are left out. */
+  platformsOf(refs: readonly string[], transaction: ITransaction): Promise<ReadonlyMap<string, AdPlatformName>>;
   /** Those that deliver. */
   lockActive(filter: { readonly isOfAgentOnly: boolean }, transaction: ITransaction): Promise<Ad[]>;
   /** Neither ended nor reverted. */
