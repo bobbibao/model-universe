@@ -59,7 +59,7 @@ export const AssistantLauncherIsland = ({ locale, label, openLabel }: IAssistant
         onClick={() => {
           setIsOpen(true);
         }}
-        className="fixed right-4 bottom-22 z-40 inline-flex h-13 min-w-13 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy-950 px-4 text-sm font-semibold text-white shadow-mu-md transition-colors hover:bg-navy-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand lg:right-6 lg:bottom-6"
+        className="inline-flex h-13 min-w-13 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy-950 px-4 text-sm font-semibold text-white shadow-mu-md transition-colors hover:bg-navy-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
         <Icon name="spark" size={20} className="text-brand-glow" />
         <span className="hidden sm:inline">{label}</span>

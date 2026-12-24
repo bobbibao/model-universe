@@ -97,8 +97,6 @@
     "topicOther": "Other",
     "messagePlaceholder": "For example: Does the MG Sazabi Ver.Ka still have all its accessories?",
     "privacy": "Your details are only used to reply to you.",
-    "floatingOpen": "Quick contact",
-    "floatingClose": "Close quick contact",
     "cartHelp": "Need help ordering? Call {phone} or chat on Zalo.",
     "footerShop": "Shop",
     "footerSupport": "Customer support",
@@ -2811,12 +2809,10 @@
     "wheelPrizePercent": "{percent}% off",
     "wheelPrizeNone": "Better luck",
     "intro": "Vouchers, free shipping and member rank benefits.",
-    "useNow": "Use now",
     "savedTitle": "Code saved to your wallet",
     "missionDone": "Mission complete",
     "checkedInDay": "Day {day} check-in",
     "checkinGift": "Day {day} check-in gift",
-    "balance": "Balance {points} points",
     "openWallet": "View points wallet",
     "close": "Close",
     "available": "Points to spend",
@@ -3192,5 +3188,42 @@
     "todayVouchers": "Today's vouchers",
     "seeAll": "See all",
     "flashSale": "Flash sale"
+  },
+  "quickContact": {
+    "open": "Quick contact",
+    "close": "Close quick contact",
+    "callHotline": "Call the hotline",
+    "chatZalo": "Chat on Zalo",
+    "chatMessenger": "Chat on Messenger",
+    "fastestReply": "Fastest reply",
+    "openHours": "Open {hours} every day"
+  },
+  "saleSplash": {
+    "more": "+{count} more models on sale",
+    "open": "Shop the sale",
+    "later": "Maybe later",
+    "close": "Close"
+  },
+  "reward": {
+    "close": "Close",
+    "points": "+{points} points",
+    "balance": "Balance {points} points",
+    "copy": "Copy code",
+    "copied": "Copied {code}.",
+    "copyFailed": "Could not copy. Select the code and copy it by hand.",
+    "useNow": "Use now",
+    "openWallet": "View my points",
+    "awayTitle": "Points added to your wallet",
+    "awayMany": "From {count, plural, one {# recent transaction} other {# recent transactions}}"
+  },
+  "cookieConsent": {
+    "label": "Cookie settings",
+    "text": "We use the cookies the shop needs to work. If you agree, we also use analytics and advertising cookies (Meta, Google, TikTok) to measure our ads. You can change your choice at any time at the bottom of the page.",
+    "analytics": "Analytics",
+    "marketing": "Advertising",
+    "save": "Save choices",
+    "refuse": "Decline",
+    "choose": "Customize",
+    "acceptAll": "Accept all"
   }
 }

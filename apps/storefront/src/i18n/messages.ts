@@ -14,11 +14,15 @@ export const getMessagesForLocale = (locale: Locale): StorefrontMessages => MESS
 /** What client components read; the other texts stay on the server. */
 const CLIENT_NAMESPACES = [
   'catalog',
+  'cookieConsent',
   'crumbs',
   'errorPage',
   'notFound',
   'product',
+  'quickContact',
   'reviewReminder',
+  'reward',
+  'saleSplash',
   'sales',
   'saved',
 ] as const;

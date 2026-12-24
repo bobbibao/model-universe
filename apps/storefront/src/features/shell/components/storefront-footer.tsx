@@ -7,6 +7,8 @@ import {
   type ISiteFooterSocialLink,
 } from '@mu/ui';
 import { getTranslations } from 'next-intl/server';
+import { ConsentSettingsIsland } from '@/features/consent/islands/consent-settings.island';
+import { hasTags } from '@/features/consent/tags';
 import { type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { CONTACT } from '@/lib/contact';
@@ -159,6 +161,7 @@ export const StorefrontFooter = async ({ locale }: IStorefrontFooterProps) => {
           <span>
             © {new Date().getFullYear()} {tFooter('copyright')}
           </span>
+          {hasTags(getStorefrontEnv().tagIds) ? <ConsentSettingsIsland label={tFooter('cookies')} /> : null}
           <BackToTopIsland label={tContact('backToTop')} />
         </span>
       }

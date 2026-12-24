@@ -151,7 +151,7 @@ describe('what a visitor does', () => {
   it('is told of a product: the view, and the time when it was long enough', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const { callsOf } = fakeVisitorApi({ [EVENTS]: { status: 204 } });
-    const { unmount } = render(<ProductVisitIsland productId={10} />);
+    const { unmount } = render(<ProductVisitIsland productId={10} name="RG Hi-Nu" priceVnd={850_000} />);
     vi.advanceTimersByTime(3000);
     leave();
     vi.advanceTimersByTime(3000);

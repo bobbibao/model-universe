@@ -3,6 +3,7 @@
 import { Button, Icon, QuantityStepper, useToast } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { trackAdd } from '@/features/consent/tracking';
 import { recordEvent } from '@/features/recommendations/behavior';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useBag } from '../use-bag';
@@ -10,13 +11,14 @@ import { useBag } from '../use-bag';
 export interface IAddToBagIslandProps {
   readonly productId: number;
   readonly name: string;
+  readonly priceVnd: number;
   readonly stock: number;
   /** Whether a deposit can keep it. */
   readonly isHoldable: boolean;
 }
 
 /** For goods in stock. The page has to give it a `key` for each product, so that the quantity starts again. */
-export const AddToBagIsland = ({ productId, name, stock, isHoldable }: IAddToBagIslandProps) => {
+export const AddToBagIsland = ({ productId, name, priceVnd, stock, isHoldable }: IAddToBagIslandProps) => {
   const t = useTranslations('product');
   const router = useRouter();
   const { notify } = useToast();
@@ -26,7 +28,9 @@ export const AddToBagIsland = ({ productId, name, stock, isHoldable }: IAddToBag
   const left = Math.max(0, stock - inBag);
 
   const handleAdd = (): void => {
-    add({ productId, quantity: Math.min(quantity, left) });
+    const added = Math.min(quantity, left);
+    add({ productId, quantity: added });
+    trackAdd({ id: productId, name, priceVnd, quantity: added });
     recordEvent({ eventType: 'add_to_cart', productId, surface: 'product_detail' });
     setQuantity(1);
     notify({
