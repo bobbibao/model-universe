@@ -17960,8 +17960,8 @@ export interface operations {
     };
     AdminRefundController_list_v1: {
         parameters: {
-            query: {
-                before: number;
+            query?: {
+                before?: number;
             };
             header?: never;
             path?: never;

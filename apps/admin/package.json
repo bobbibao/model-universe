@@ -13,6 +13,7 @@
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.1",
     "@mu/api-client": "workspace:*",
+    "@mu/domain": "workspace:*",
     "@mu/ui": "workspace:*",
     "qrcode.react": "^4.2.0",
     "react": "^19.3.0",

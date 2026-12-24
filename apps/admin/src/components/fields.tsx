@@ -1,4 +1,4 @@
-import { FormField, Input, MoneyInput, Select, type ISelectOption, Textarea } from '@mu/ui';
+import { Checkbox, DateTimeInput, FormField, Input, MoneyInput, Select, type ISelectOption, Textarea } from '@mu/ui';
 import type { ComponentProps, ReactNode } from 'react';
 
 interface IFieldProps {
@@ -125,4 +125,36 @@ export const MoneyField = ({
   <FormField label={label} hint={hint} error={error} isRequired={isRequired} className={className}>
     {(attrs) => <MoneyInput {...money} {...attrs} disabled={isDisabled} />}
   </FormField>
+);
+
+interface IDateTimeFieldProps extends IFieldProps {
+  /** `YYYY-MM-DDTHH:mm` on the clock of the shop. */
+  readonly value: string;
+  readonly onValueChange: (value: string) => void;
+}
+
+export const DateTimeField = ({ label, hint, error, isRequired = false, className, ...input }: IDateTimeFieldProps) => (
+  <FormField label={label} hint={hint} error={error} isRequired={isRequired} className={className}>
+    {(attrs) => <DateTimeInput {...input} {...attrs} mode="datetime" />}
+  </FormField>
+);
+
+interface IConfirmFieldProps {
+  readonly label: ReactNode;
+  readonly isChecked: boolean;
+  readonly hasError?: boolean | undefined;
+  readonly onChange: (isChecked: boolean) => void;
+}
+
+/** What somebody has to vouch for before a write. */
+export const ConfirmField = ({ label, isChecked, hasError = false, onChange }: IConfirmFieldProps) => (
+  <Checkbox
+    label={label}
+    required
+    hasError={hasError}
+    checked={isChecked}
+    onCheckedChange={(checked) => {
+      onChange(checked === true);
+    }}
+  />
 );
