@@ -1,3 +1,4 @@
+import { ReconcilePromotionsCommand } from './application/commands/reconcile-promotions/reconcile-promotions.command.js';
 import { RunWeeklySaleCommand } from './application/commands/run-weekly-sale/run-weekly-sale.command.js';
 import { RenewStandingOffersCommand } from './application/commands/renew-standing-offers/renew-standing-offers.command.js';
 import { Inject, Injectable } from '@nestjs/common';
@@ -76,6 +77,11 @@ export class LoyaltyFacade {
   /** The hourly job: the offers the shop always has stay valid. */
   renewStandingOffers(): Promise<void> {
     return this.commandBus.execute(new RenewStandingOffersCommand());
+  }
+
+  /** The hourly job: the report of yesterday is written once. */
+  reconcilePromotions(): Promise<void> {
+    return this.commandBus.execute(new ReconcilePromotionsCommand());
   }
 
   /** Every minute: a new week starts its sale soon after midnight on Monday. */

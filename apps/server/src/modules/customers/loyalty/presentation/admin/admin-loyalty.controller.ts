@@ -33,6 +33,9 @@ import {
   loyaltyQueueResponseSchema,
 } from '../dto/admin-loyalty.dto.js';
 import { giftResponseSchema, staffRewardResponseSchema } from '../dto/reward.dto.js';
+import { reconciliationsResponseSchema } from '../dto/reconciliation.dto.js';
+import { ListReconciliationsQuery } from '../../application/queries/list-reconciliations/list-reconciliations.query.js';
+import type { IReconciliation } from '../../application/ports/reconciliation.repository.interface.js';
 
 @ApiTags('loyalty')
 @RequirePermission('loyalty:manage')
@@ -48,6 +51,13 @@ export class AdminLoyaltyController {
   @ApiOkResponse({ standardSchema: loyaltyQueueResponseSchema })
   queue(): Promise<ILoyaltyQueueView> {
     return this.queryBus.execute(new GetLoyaltyQueueQuery());
+  }
+
+  @Get('reconciliations')
+  @ApiOperation({ summary: 'The daily check of the promotions, the last 60 days' })
+  @ApiOkResponse({ standardSchema: reconciliationsResponseSchema })
+  listReconciliations(): Promise<IReconciliation[]> {
+    return this.queryBus.execute(new ListReconciliationsQuery());
   }
 
   @Post('gifts')

@@ -52,6 +52,13 @@ import { SequelizeSaleCampaignRepository } from './infrastructure/persistence/se
 import { SaleCampaignModel } from './infrastructure/persistence/sale-campaign.model.js';
 import { AdminSalesController } from './presentation/admin/admin-sales.controller.js';
 import { SalesController } from './presentation/customer/sales.controller.js';
+import { ReconcilePromotionsHandler } from './application/commands/reconcile-promotions/reconcile-promotions.handler.js';
+import { ListReconciliationsHandler } from './application/queries/list-reconciliations/list-reconciliations.handler.js';
+import { GetPromotionsHandler } from './application/queries/get-promotions/get-promotions.handler.js';
+import { GetMyPromotionsHandler } from './application/queries/get-my-promotions/get-my-promotions.handler.js';
+import { RECONCILIATION_REPOSITORY } from './application/ports/reconciliation.repository.interface.js';
+import { SequelizeReconciliationRepository } from './infrastructure/persistence/sequelize-reconciliation.repository.js';
+import { PromotionReconciliationModel } from './infrastructure/persistence/promotion-reconciliation.model.js';
 import { AddGiftHandler } from './application/commands/add-gift/add-gift.handler.js';
 import { AdjustPointsHandler } from './application/commands/adjust-points/adjust-points.handler.js';
 import { CatchUpPointsHandler } from './application/commands/catch-up-points/catch-up-points.handler.js';
@@ -101,6 +108,7 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     SequelizeModule.forFeature([
       CouponModel,
       VoucherClaimModel,
+      PromotionReconciliationModel,
       SaleCampaignModel,
       LoyaltyLedgerModel,
       LoyaltyGiftModel,
@@ -124,6 +132,7 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     { provide: MISSION_RECORDS, useClass: SequelizeMissionRecords },
     { provide: COUPON_CATALOG, useClass: SequelizeCouponCatalog },
     { provide: SALE_CAMPAIGN_REPOSITORY, useClass: SequelizeSaleCampaignRepository },
+    { provide: RECONCILIATION_REPOSITORY, useClass: SequelizeReconciliationRepository },
     { provide: CLAIM_REPOSITORY, useClass: SequelizeClaimRepository },
     { provide: REWARD_REPOSITORY, useClass: SequelizeRewardRepository },
     { provide: COUPON_REPOSITORY, useClass: SequelizeCouponRepository },
@@ -135,6 +144,10 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     CreditOrderPointsHandler,
     CreditMaturedOrdersHandler,
     AddGiftHandler,
+    ReconcilePromotionsHandler,
+    ListReconciliationsHandler,
+    GetPromotionsHandler,
+    GetMyPromotionsHandler,
     StartSaleCampaignHandler,
     CancelSaleCampaignHandler,
     SaveWeeklySaleRuleHandler,

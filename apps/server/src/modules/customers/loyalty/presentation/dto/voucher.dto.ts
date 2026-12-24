@@ -6,7 +6,7 @@ const namedProducts = z
   .object({ items: z.array(z.object({ id: z.int(), name: z.string() })), more: z.int() })
   .nullable();
 
-const voucherResponseSchema = couponResponseSchema
+export const voucherResponseSchema = couponResponseSchema
   .pick({
     id: true,
     code: true,
