@@ -20,6 +20,7 @@ export const ACCOUNT: Account = {
 interface ICall {
   readonly route: string;
   readonly body: unknown;
+  readonly query: Readonly<Record<string, string>>;
 }
 
 type Answer = Readonly<{
@@ -45,10 +46,11 @@ export const fakeVisitorApi = (answers: Readonly<Record<string, Answer | ((body:
       typeof target === 'string'
         ? new Request(new URL(target, globalThis.location.href), { ...init, body: null })
         : target;
-    const route = `${request.method} ${new URL(request.url).pathname}`;
+    const { pathname, searchParams } = new URL(request.url);
+    const route = `${request.method} ${pathname}`;
     const text = await request.text();
     const body: unknown = text === '' ? undefined : JSON.parse(text);
-    calls.push({ route, body });
+    calls.push({ route, body, query: Object.fromEntries(searchParams) });
     const answer = answers[route];
     if (!answer) throw new Error(`The test has no answer for ${route}.`);
     const { status = 200, body: json, stream, headers } = typeof answer === 'function' ? answer(body) : answer;
@@ -58,5 +60,9 @@ export const fakeVisitorApi = (answers: Readonly<Record<string, Answer | ((body:
       headers: { 'Content-Type': 'application/json', ...headers },
     });
   });
-  return { callsOf: (route: string): readonly unknown[] => calls.filter((c) => c.route === route).map((c) => c.body) };
+  const callsTo = (route: string) => calls.filter((call) => call.route === route);
+  return {
+    callsOf: (route: string): readonly unknown[] => callsTo(route).map(({ body }) => body),
+    queriesOf: (route: string) => callsTo(route).map(({ query }) => query),
+  };
 };

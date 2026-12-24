@@ -7,6 +7,7 @@ import { type ReactNode, useState } from 'react';
 import { useShownProblem } from '@/features/account/use-account-problem';
 import { countOf } from '@/features/bag/bag';
 import { useBag } from '@/features/bag/use-bag';
+import { RecommendationsIsland } from '@/features/recommendations/islands/recommendations.island';
 import { Notice } from '@/features/session/components/notice';
 import { type Account, useSession } from '@/features/session/islands/session-provider.island';
 import { signInPath } from '@/features/session/return-path';
@@ -68,6 +69,16 @@ const LinesCard = ({ bag }: { readonly bag: PricedBag }) => {
   );
 };
 
+/** What goes well with the goods of the bag, once the shop named their prices. */
+const BagRecommendations = ({ quote }: Pick<PricedBag, 'quote'>) =>
+  quote ? (
+    <RecommendationsIsland
+      surface="cart"
+      bag={{ productIds: quote.lines.map(({ productId }) => productId), subtotalVnd: quote.subtotalVnd }}
+      className="mu-wrap py-12"
+    />
+  ) : null;
+
 interface IHeaderProps {
   /** The title of the page, above whatever the bag has to say. */
   readonly header: ReactNode;
@@ -79,21 +90,24 @@ const GuestBag = ({ header }: IHeaderProps) => {
   const bag = usePricedBag({ items, customerId: null, delivery: null, codes: { typed: [] }, isReady: true });
 
   return (
-    <CheckoutLayout
-      header={header}
-      summaryAriaLabel={t('summary')}
-      summary={
-        <SectionCard title={t('summary')}>
-          <OrderTotal bag={bag} delivery="unknown" />
-          <Button asChild size="lg" isFullWidth className="mt-5">
-            <Link href={signInPath(CART_PATH)}>{t('signIn')}</Link>
-          </Button>
-          <p className="mt-3 text-sm leading-6 text-muted">{t('signInNote')}</p>
-        </SectionCard>
-      }
-    >
-      <LinesCard bag={bag} />
-    </CheckoutLayout>
+    <>
+      <CheckoutLayout
+        header={header}
+        summaryAriaLabel={t('summary')}
+        summary={
+          <SectionCard title={t('summary')}>
+            <OrderTotal bag={bag} delivery="unknown" />
+            <Button asChild size="lg" isFullWidth className="mt-5">
+              <Link href={signInPath(CART_PATH)}>{t('signIn')}</Link>
+            </Button>
+            <p className="mt-3 text-sm leading-6 text-muted">{t('signInNote')}</p>
+          </SectionCard>
+        }
+      >
+        <LinesCard bag={bag} />
+      </CheckoutLayout>
+      <BagRecommendations quote={bag.quote} />
+    </>
   );
 };
 
@@ -327,6 +341,7 @@ const CustomerBag = ({ header, account, setup, putAddress }: ICustomerBagProps) 
           />
         </SectionCard>
       </CheckoutLayout>
+      <BagRecommendations quote={bag.quote} />
 
       <ConfirmDialog
         isOpen={order.hasNoQr}

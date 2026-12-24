@@ -12,7 +12,16 @@ const MESSAGE_BUNDLES = {
 export const getMessagesForLocale = (locale: Locale): StorefrontMessages => MESSAGE_BUNDLES[locale];
 
 /** What client components read; the other texts stay on the server. */
-const CLIENT_NAMESPACES = ['catalog', 'crumbs', 'errorPage', 'notFound', 'product', 'sales', 'saved'] as const;
+const CLIENT_NAMESPACES = [
+  'catalog',
+  'crumbs',
+  'errorPage',
+  'notFound',
+  'product',
+  'reviewReminder',
+  'sales',
+  'saved',
+] as const;
 
 type MessageNamespace = keyof StorefrontMessages;
 

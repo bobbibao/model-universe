@@ -2,6 +2,7 @@
 
 import { Badge, Breadcrumb, EmptyState, type IBreadcrumbItem, Pagination } from '@mu/ui';
 import { useTranslations } from 'next-intl';
+import { CatalogVisitIsland } from '@/features/recommendations/islands/visit.island';
 import { localizePath, type Locale } from '@/i18n/config';
 import { Link, useRouter } from '@/i18n/navigation';
 import type { IFilterChoices, ProductList, PublicCategory } from '../data';
@@ -44,6 +45,7 @@ export const CatalogView = ({
 
   return (
     <div className="mu-wrap py-10">
+      <CatalogVisitIsland search={search.q} categorySlug={activeCategorySlug ?? null} />
       <Breadcrumb items={breadcrumbs} className="mb-4" />
       <header className="mb-6">
         <div className="flex flex-wrap items-center gap-3">

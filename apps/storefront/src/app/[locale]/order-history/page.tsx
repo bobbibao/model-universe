@@ -13,9 +13,9 @@ interface IOrderHistoryPageProps {
 
 export const generateMetadata = localizedPrivateMetadata('orders');
 
-/** Emails and notices of the shop link to one order with `?order=`. */
+/** Emails and notices of the shop link to one order with `?order=`; `?tab=` opens one part of the list. */
 export default async function OrderHistoryPage({ params, searchParams }: IOrderHistoryPageProps) {
-  const [{ locale }, { order }] = await Promise.all([params, searchParams]);
+  const [{ locale }, { order, tab }] = await Promise.all([params, searchParams]);
   if (!isLocale(locale)) notFound();
   const orderId = idParam(order);
 
@@ -24,7 +24,7 @@ export default async function OrderHistoryPage({ params, searchParams }: IOrderH
       locale={locale}
       namespaces={['conditions', 'orders', 'payment', 'requests', 'returns', 'reviews', 'visit']}
     >
-      {orderId === null ? <OrderListIsland /> : <OrderDetailIsland key={orderId} orderId={orderId} />}
+      {orderId === null ? <OrderListIsland initialTab={tab} /> : <OrderDetailIsland key={orderId} orderId={orderId} />}
     </AccountPageView>
   );
 }

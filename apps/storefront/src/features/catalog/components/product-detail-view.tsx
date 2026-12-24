@@ -11,10 +11,15 @@ import { Link } from '@/i18n/navigation';
 import { CONTACT, messengerWithText } from '@/lib/contact';
 import type { ProductCardView, ProductPageView, ProductUnitView } from '../data';
 import { toPrices } from '../product-card';
+import { RecommendationsIsland } from '@/features/recommendations/islands/recommendations.island';
+import { ProductVisitIsland } from '@/features/recommendations/islands/visit.island';
+import { PageTexts } from '@/i18n/page-texts';
 import { ProductGrid } from './product-grid';
 
 export interface IProductDetailViewProps {
   readonly locale: Locale;
+  /** The model, whichever condition is chosen. */
+  readonly listingId: number;
   /** The condition the visitor looks at, with what the shop says about the model. */
   readonly product: Omit<ProductPageView, 'products'>;
   /** The model in every condition, this one included. */
@@ -41,6 +46,7 @@ const Facts = ({ rows }: { readonly rows: readonly (readonly [string, string | n
 
 export const ProductDetailView = ({
   locale,
+  listingId,
   product,
   units,
   related,
@@ -214,14 +220,25 @@ export const ProductDetailView = ({
 
       {reviews}
 
-      {related.length > 0 ? (
-        <section className="mt-12" aria-labelledby="related-products-heading">
-          <h2 id="related-products-heading" className="mb-5 text-title-md font-semibold text-navy-950">
-            {t('related')}
-          </h2>
-          <ProductGrid locale={locale} products={related} />
-        </section>
-      ) : null}
+      <PageTexts locale={locale} namespaces={['recommendations']}>
+        <RecommendationsIsland
+          key={listingId}
+          surface="product_detail"
+          productId={listingId}
+          className="mt-12"
+          fallback={
+            related.length > 0 ? (
+              <section className="mt-12" aria-labelledby="related-products-heading">
+                <h2 id="related-products-heading" className="mb-5 text-title-md font-semibold text-navy-950">
+                  {t('related')}
+                </h2>
+                <ProductGrid locale={locale} products={related} />
+              </section>
+            ) : null
+          }
+        />
+      </PageTexts>
+      <ProductVisitIsland productId={listingId} />
     </div>
   );
 };
