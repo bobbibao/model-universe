@@ -4,6 +4,7 @@ import { agent } from './agent.ts';
 import { buyback } from './buyback.ts';
 import { checkoutDeposit } from './checkout-deposit.ts';
 import { checkoutFull } from './checkout-full.ts';
+import { engagement } from './engagement.ts';
 import { holds } from './holds.ts';
 import { opening } from './opening.ts';
 import { pawn } from './pawn.ts';
@@ -28,4 +29,5 @@ export const SCENARIOS: readonly IScenario[] = [
   agent,
   access,
   reads,
+  engagement,
 ];

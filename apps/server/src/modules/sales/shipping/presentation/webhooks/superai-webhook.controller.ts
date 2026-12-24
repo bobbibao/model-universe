@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { Body, Controller, Get, HttpCode, Inject, Post, Query, VERSION_NEUTRAL } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ForbiddenError } from '#common/domain/errors.js';
+import { UnauthorizedError } from '#common/domain/errors.js';
 import { Public } from '#platform/auth/access.decorator.js';
 import { RecordCarrierNoticeCommand } from '../../application/commands/record-carrier-notice/record-carrier-notice.command.js';
 import { CARRIER_GATEWAY, type ICarrierGateway } from '../../application/ports/carrier-gateway.interface.js';
@@ -51,6 +51,6 @@ export class SuperAiWebhookController {
   private requireToken(token: string): void {
     const { webhookToken } = this.options;
     if (webhookToken === undefined || !timingSafeEqual(digest(token), digest(webhookToken)))
-      throw new ForbiddenError('This address needs its secret.');
+      throw new UnauthorizedError('This address needs its secret.');
   }
 }

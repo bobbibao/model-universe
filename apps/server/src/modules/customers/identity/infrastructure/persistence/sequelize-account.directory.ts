@@ -87,7 +87,7 @@ export class SequelizeAccountDirectory implements IAccountDirectory {
     return new Map(
       rows.map(({ id, email, phone, firstName, lastName, isActive }) => [
         id as number,
-        { name: `${firstName} ${lastName}`.trim() || email, email, phone, isActive },
+        { name: `${lastName} ${firstName}`.trim() || email, email, phone, isActive },
       ]),
     );
   }

@@ -105,7 +105,7 @@ it('names the parcel, its carrier and what to pay', () => {
   expect(email?.subject).toBe('Đơn #MU7 đã có mã vận đơn GHN G1');
   expect(email?.html).toMatch(/800\.000[^]*https:\/\/track\.example\/G1/);
   const { email: prepaid } = waybillNotice(props, { ...parcel, codAmountVnd: 0, trackingUrl: null }, 9, SHOP);
-  expect(prepaid?.html).toMatch(/Không thu thêm[^]*section=orders/);
+  expect(prepaid?.html).toMatch(/Không thu thêm[^]*order-history/);
 });
 
 it('tells staff about a failed delivery as a problem and about the rest as progress', () => {

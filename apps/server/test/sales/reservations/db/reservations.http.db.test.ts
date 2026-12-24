@@ -505,7 +505,7 @@ describe('the end of a hold', () => {
     const overdue = await get<IAdminHoldView[]>('admin/reservations/expired', staff);
     expect(overdue.find((hold) => hold.id === id)).toMatchObject({
       status: 'expired',
-      customer: { name: 'Lan Trần' },
+      customer: { name: 'Trần Lan' },
     });
     await app.get(ReservationsFacade).followDeadlines();
     await app.get(ReservationsFacade).followDeadlines();
@@ -607,7 +607,7 @@ describe('who may do what', () => {
   it('lets staff read a hold without its money, and change nothing', async () => {
     const id = await running();
     const seen = await get<IHoldDetailView>(`admin/reservations/${id}`, staff);
-    expect(seen).toMatchObject({ id, money: null, customer: { name: 'Lan Trần' } });
+    expect(seen).toMatchObject({ id, money: null, customer: { name: 'Trần Lan' } });
     expect(seen.events.map(({ action, reason }) => [action, reason])).toEqual([
       ['requested', expect.any(String)],
       ['payment_confirmed', null],
