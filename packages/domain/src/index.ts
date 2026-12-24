@@ -1,4 +1,5 @@
 export * from './allocate-vnd.js';
+export * from './banks.js';
 export * from './buyback-price.js';
 export * from './campaign-code.js';
 export * from './checkout-benefits.js';
