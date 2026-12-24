@@ -8,4 +8,6 @@ export class ProductDiscountModel extends Model {
   @Column({ type: DataType.DATE, allowNull: false }) declare endsAt: Date;
   @Column(DataType.DATE) declare revokedAt: Date | null;
   @Column(DataType.TEXT) declare campaignRef: string | null;
+  /** The recorded action of the agent that made it. */
+  @Column(DataType.INTEGER) declare agentActionId: number | null;
 }

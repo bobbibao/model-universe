@@ -12,6 +12,8 @@ import {
 import type { Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 
+const MAX_RANK = 10;
+
 export interface IHomeShowcaseIslandProps {
   readonly locale: Locale;
   readonly bannerLabel: string;
@@ -55,13 +57,19 @@ export const HomeShowcaseIsland = ({
         moreLabel={seeAllLabel}
         moreHref="/cua-hang"
         renderLink={renderBannerLink}
-        isRanked
         autoplayMs={4200}
         isLoop={products.length > 4}
         className="mu-wrap pt-14"
         itemKeys={products.map((item) => item.id)}
-        items={products.map((item) => (
-          <ProductCard key={item.id} product={item} locale={locale} variant="rail" renderLink={renderCardLink} />
+        items={products.map((item, index) => (
+          <ProductCard
+            key={item.id}
+            product={item}
+            locale={locale}
+            variant="rail"
+            rank={index < MAX_RANK ? index + 1 : undefined}
+            renderLink={renderCardLink}
+          />
         ))}
       />
     </>

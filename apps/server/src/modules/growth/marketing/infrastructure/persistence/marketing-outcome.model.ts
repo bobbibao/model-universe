@@ -1,12 +1,12 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
-import type { GrowthCapability } from '../../domain/capability.js';
+import type { AgentCapability } from '../../domain/capability.js';
 import type { OutcomeVerdict } from '../../domain/outcome.js';
 
 @Table({ schema: 'marketing', tableName: 'marketing_outcome', underscored: true })
 export class MarketingOutcomeModel extends Model {
   @Column({ type: DataType.TEXT, allowNull: false }) declare threadId: string;
   @Column(DataType.TEXT) declare campaignRef: string | null;
-  @Column({ type: DataType.TEXT, allowNull: false }) declare capability: GrowthCapability;
+  @Column({ type: DataType.TEXT, allowNull: false }) declare capability: AgentCapability;
   @Column({ type: DataType.TEXT, allowNull: false }) declare verdict: OutcomeVerdict;
   @Column({ type: DataType.INTEGER, allowNull: false }) declare incrementalRevenueVnd: number;
   @Column({ type: DataType.INTEGER, allowNull: false }) declare incrementalProfitVnd: number;

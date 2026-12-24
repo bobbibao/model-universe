@@ -1,12 +1,7 @@
 import type { paths } from '@mu/api-client';
 import { cache } from 'react';
+import type { AnswerOf } from '@/lib/api-answer';
 import { bodyOf, publicShopApi } from '@/lib/shop-api';
-
-type AnswerOf<TPath extends keyof paths> = paths[TPath] extends {
-  get: { responses: { 200: { content: { 'application/json': infer TBody } } } };
-}
-  ? TBody
-  : never;
 
 export type PublicCategory = AnswerOf<'/api/v1/categories'>[number];
 export type ProductList = AnswerOf<'/api/v1/products'>;

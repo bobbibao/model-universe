@@ -17,6 +17,8 @@ export const configureHttpApp = (app: NestExpressApplication): void => {
     response.setHeader('X-Request-Id', requestIdOf(request));
     next();
   });
+  // A market report of the agent with 500 prices is larger than the 100 kB that are usual.
+  app.useBodyParser('json', { limit: '2mb' });
   app.setGlobalPrefix('api');
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
 };
