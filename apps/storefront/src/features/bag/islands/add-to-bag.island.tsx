@@ -1,0 +1,72 @@
+'use client';
+
+import { Button, Icon, QuantityStepper, useToast } from '@mu/ui';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { useRouter } from '@/i18n/navigation';
+import { useBag } from '../use-bag';
+
+export interface IAddToBagIslandProps {
+  readonly productId: number;
+  readonly name: string;
+  readonly stock: number;
+}
+
+/** The page has to give it a `key` for each product, so that the quantity starts again. */
+export const AddToBagIsland = ({ productId, name, stock }: IAddToBagIslandProps) => {
+  const t = useTranslations('product');
+  const router = useRouter();
+  const { notify } = useToast();
+  const { items, isReady, add } = useBag();
+  const [quantity, setQuantity] = useState(1);
+  const inBag = items.find((item) => item.productId === productId)?.quantity ?? 0;
+  const left = Math.max(0, stock - inBag);
+
+  const handleAdd = (): void => {
+    add({ productId, quantity: Math.min(quantity, left) });
+    setQuantity(1);
+    notify({
+      tone: 'success',
+      title: t('addedToBag'),
+      description: name,
+      action: {
+        label: t('viewBag'),
+        onClick: () => {
+          router.push('/cart');
+        },
+      },
+    });
+  };
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center gap-3">
+        <QuantityStepper
+          value={Math.min(quantity, Math.max(1, left))}
+          min={1}
+          max={Math.max(1, left)}
+          isDisabled={left === 0}
+          decreaseLabel={t('decrease')}
+          increaseLabel={t('increase')}
+          quantityLabel={t('quantity')}
+          onValueChange={setQuantity}
+        />
+        <Button
+          type="button"
+          size="lg"
+          disabled={!isReady || left === 0}
+          onClick={handleAdd}
+          className="grow sm:grow-0"
+        >
+          <Icon name="bag" size={18} />
+          {t(stock > 0 ? 'addToBag' : 'soldOut')}
+        </Button>
+      </div>
+      {inBag > 0 ? (
+        <p className="mt-2 text-sm text-muted" role="status">
+          {t(left === 0 ? 'allInBag' : 'inBag', { count: inBag })}
+        </p>
+      ) : null}
+    </div>
+  );
+};

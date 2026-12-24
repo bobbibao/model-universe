@@ -1,17 +1,19 @@
 import type { ReactNode } from 'react';
 import type { Locale } from '@/i18n/config';
-import { PageTexts } from '@/i18n/page-texts';
+import { type IPageTextsProps, PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
 import { AccountGateIsland } from '../islands/account-gate.island';
 import { AccountNavIsland } from '../islands/account-nav.island';
 
 export interface IAccountPageViewProps {
   readonly locale: Locale;
+  /** The texts of one page that the other pages of the account do not need. */
+  readonly namespaces?: IPageTextsProps['namespaces'];
   readonly children: ReactNode;
 }
 
 /** What the pages of an account share: the heading, the links between them and the check that somebody is signed in. */
-export const AccountPageView = ({ locale, children }: IAccountPageViewProps) => {
+export const AccountPageView = ({ locale, namespaces = [], children }: IAccountPageViewProps) => {
   const t = textsFor(locale, 'account');
 
   return (
@@ -26,6 +28,7 @@ export const AccountPageView = ({ locale, children }: IAccountPageViewProps) => 
         'refusals',
         'signIn',
         'tiers',
+        ...namespaces,
       ]}
     >
       <div className="mu-wrap py-8 sm:py-12">
