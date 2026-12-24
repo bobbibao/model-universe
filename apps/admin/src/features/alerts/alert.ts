@@ -10,7 +10,7 @@ type DeliveryPage =
 type NoticePage =
   operations['AdminNotificationsController_listNotices_v1']['responses'][200]['content']['application/json'];
 
-export type ShopAlert = AlertPage['items'][number];
+type ShopAlert = AlertPage['items'][number];
 export type Delivery = DeliveryPage['items'][number];
 export type Notice = NoticePage['items'][number];
 /** A message of an alert or a notice. */

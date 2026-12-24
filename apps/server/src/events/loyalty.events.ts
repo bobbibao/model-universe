@@ -25,3 +25,20 @@ export const promotionProblemsFoundEvent = defineEvent(
   }),
 );
 export type PointsEarnedPayload = z.infer<typeof pointsEarnedEvent.schema>;
+
+/** A member's own voucher ends in at most `hours` hours, and nothing of it is used. */
+export const voucherExpiringEvent = defineEvent(
+  'loyalty.VoucherExpiring.v1',
+  z.object({
+    couponId: z.int().positive(),
+    userId: z.int().positive(),
+    code: z.string(),
+    hours: z.union([z.literal(24), z.literal(72)]),
+    expiresAt: z.iso.datetime(),
+    discountPercent: z.int().min(0),
+    fixedAmountVnd: z.int().min(0),
+    maxDiscountVnd: z.int().nullable(),
+    /** Set for a voucher on the delivery fee. */
+    maxShippingVnd: z.int().nullable(),
+  }),
+);

@@ -5,14 +5,8 @@ import { SelectField } from '../../components/fields';
 import { useWrite } from '../../lib/use-write';
 import { CARRIER_NAMES, carrierNameOf } from './carrier';
 import { type Packing, savePacking } from './setup';
-import {
-  BOX_FIELDS,
-  type BoxKey,
-  completeValues,
-  type IWholeFieldSpec,
-  WholeFields,
-  type WholeValues,
-} from './whole-fields';
+import { completeValues, type IWholeFieldSpec, WholeFields, type WholeValues } from '../../components/whole-fields';
+import { BOX_FIELDS, type BoxKey } from './box-fields';
 
 const RULE_FIELDS = [
   { key: 'maxWeightGram', label: 'Nặng tối đa (g)', min: 500, max: 100_000 },

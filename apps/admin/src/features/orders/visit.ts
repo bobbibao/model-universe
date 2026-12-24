@@ -1,5 +1,5 @@
-import type { Order } from './order';
 import { shopClock } from '../../lib/shop-clock';
+import type { Order } from './order';
 
 const STATUS_LABELS = {
   WAITING_FOR_APPOINTMENT: 'Chờ cửa hàng xác nhận lịch hẹn',

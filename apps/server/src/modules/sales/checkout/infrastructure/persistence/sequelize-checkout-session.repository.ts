@@ -11,7 +11,7 @@ import { CheckoutSession } from '../../domain/checkout-session.entity.js';
 import { CheckoutSessionModel } from './checkout-session.model.js';
 
 /** The first key of the advisory lock on a customer. */
-const CUSTOMER_LOCK = 20_261_224;
+const PERSON_LOCK = 20_261_224;
 
 const inside = (transaction: ITransaction | undefined) => ({
   transaction: transaction ? toSequelizeTransaction(transaction) : null,
@@ -83,9 +83,9 @@ export class SequelizeCheckoutSessionRepository implements ICheckoutSessionRepos
     );
   }
 
-  async lockCustomer(customerUserId: number, transaction: ITransaction): Promise<void> {
-    await this.sequelize.query('SELECT pg_advisory_xact_lock(:lock, :customerUserId)', {
-      replacements: { lock: CUSTOMER_LOCK, customerUserId },
+  async lockPerson(userId: number, transaction: ITransaction): Promise<void> {
+    await this.sequelize.query('SELECT pg_advisory_xact_lock(:lock, :userId)', {
+      replacements: { lock: PERSON_LOCK, userId },
       ...inside(transaction),
     });
   }

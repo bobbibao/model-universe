@@ -11,7 +11,12 @@ const offerSchema = returnSchema.extend({
 });
 
 /** A customer wants to give goods back; staff look at the video. */
-export const returnRequestedEvent = defineEvent('returns.ReturnRequested.v1', returnSchema);
+export const returnRequestedEvent = defineEvent(
+  'returns.ReturnRequested.v1',
+  returnSchema.extend({
+    items: z.array(z.object({ productName: z.string(), quantity: id, reason: z.string() })),
+  }),
+);
 
 /** The goods arrived. */
 export const returnReceivedEvent = defineEvent(

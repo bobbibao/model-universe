@@ -33,7 +33,7 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand> {
     if (earlier !== null) return earlier;
     const { quote, ...plan } = await this.planner.plan(request);
     return this.unitOfWork.run(async (transaction) => {
-      await this.sessions.lockCustomer(customerUserId, transaction);
+      await this.sessions.lockPerson(customerUserId, transaction);
       // The same request, sent twice at once, waited for the lock.
       const placed = await this.findEarlier(customerUserId, requestKey, checkoutDigest, transaction);
       if (placed !== null) return placed;

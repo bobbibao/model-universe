@@ -3,6 +3,7 @@ import { useEffect, useEffectEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { bodyOf } from '../../lib/api-answer';
 import { shopApi } from '../../lib/shop-api';
+import { orderPath } from '../orders/order';
 
 const REFRESH_MS = 15_000;
 const SHOWN_MS = 12_000;
@@ -44,7 +45,7 @@ export const LiveAlerts = () => {
         description: summary,
         durationMs: SHOWN_MS,
         ...(orderId !== null && {
-          action: { label: 'Mở đơn', onClick: () => void navigate(`/orders/${orderId}`) },
+          action: { label: 'Mở đơn', onClick: () => void navigate(orderPath(orderId)) },
         }),
       });
     if (alerts.some(({ kind }) => kind === NEW_ORDER)) chime();

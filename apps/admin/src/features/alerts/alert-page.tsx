@@ -18,6 +18,7 @@ import { Alert } from '../../components/alert';
 import { assertDone } from '../../lib/api-answer';
 import { shopApi } from '../../lib/shop-api';
 import { useWrite } from '../../lib/use-write';
+import { orderPath } from '../orders/order';
 import { ALERT_STATUSES, ALL, type Delivery, DELIVERY_STATUSES, loadAlerts, type Notice, PER_PAGE } from './alert';
 import { MessageStates } from './message-states';
 
@@ -182,7 +183,7 @@ export const Page = () => {
                 <div className="flex flex-wrap items-center gap-3">
                   {orderId === null ? null : (
                     <Button variant="secondary" size="sm" asChild>
-                      <Link to={`/orders/${orderId}`}>Mở đơn #{orderId}</Link>
+                      <Link to={orderPath(orderId)}>Mở đơn #{orderId}</Link>
                     </Button>
                   )}
                   {status === 'open' ? (

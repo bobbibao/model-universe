@@ -38,6 +38,8 @@ import { CheckoutFacade } from './checkout.facade.js';
 import { CheckoutSessionModel } from './infrastructure/persistence/checkout-session.model.js';
 import { SequelizeCheckoutSessionRepository } from './infrastructure/persistence/sequelize-checkout-session.repository.js';
 import { CartController } from './presentation/customer/cart.controller.js';
+import { DirectSaleController } from './presentation/admin/direct-sale.controller.js';
+import { SellDirectlyHandler } from './application/commands/sell-directly/sell-directly.handler.js';
 import { CheckoutController } from './presentation/customer/checkout.controller.js';
 
 @Module({
@@ -54,7 +56,7 @@ import { CheckoutController } from './presentation/customer/checkout.controller.
     ShippingModule,
     SequelizeModule.forFeature([CheckoutSessionModel]),
   ],
-  controllers: [CartController, CheckoutController],
+  controllers: [CartController, CheckoutController, DirectSaleController],
   providers: [
     {
       provide: CHECKOUT_OPTIONS,
@@ -81,6 +83,7 @@ import { CheckoutController } from './presentation/customer/checkout.controller.
     OpenCheckoutHandler,
     CancelCheckoutHandler,
     PlaceOrderHandler,
+    SellDirectlyHandler,
     ExpireCheckoutsHandler,
     FailPaidCheckoutHandler,
     FailCheckoutOnPaymentProblemHandler,

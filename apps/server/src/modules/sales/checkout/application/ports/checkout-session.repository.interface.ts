@@ -23,8 +23,8 @@ export type NewCheckoutSession = Pick<
 export interface ICheckoutSessionRepository {
   nextId(transaction: ITransaction): Promise<number>;
   add(id: number, session: NewCheckoutSession, transaction: ITransaction): Promise<void>;
-  /** Until the transaction ends, no other checkout of this customer starts. */
-  lockCustomer(customerUserId: number, transaction: ITransaction): Promise<void>;
+  /** Until the transaction ends, this person starts no other checkout and makes no other direct sale. */
+  lockPerson(userId: number, transaction: ITransaction): Promise<void>;
   find(id: number): Promise<CheckoutSession | null>;
   lock(id: number, transaction: ITransaction): Promise<CheckoutSession | null>;
   findByRequestKey(

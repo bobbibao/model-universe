@@ -37,7 +37,6 @@ const NAVIGATION: readonly INavigationGroup[] = [
         pages: [
           { path: '/finance', label: 'Chi phí & đối soát' },
           { path: '/finance/refunds', label: 'Hoàn tiền' },
-          { path: '/finance/differences', label: 'Chênh lệch sổ sách' },
         ],
       },
     ],

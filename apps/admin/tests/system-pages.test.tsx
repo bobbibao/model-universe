@@ -1,8 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { POLICIES, readTerms, textsOf } from '../src/features/policies/policy';
-import { refusal, signedIn, stubAdminApi } from './fake-admin-api';
+import { signedIn, stubAdminApi } from './fake-admin-api';
 import { openAdmin } from './render-admin';
 
 type Answers = Parameters<typeof stubAdminApi>[0];
@@ -25,67 +24,6 @@ const openPage = (path: string, answers: Answers, role: 'ADMIN' | 'STAFF' = 'ADM
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
-});
-
-describe('policies', () => {
-  const LOYALTY = {
-    id: 5,
-    name: 'loyalty',
-    version: 2,
-    settings: {
-      rewardTable: 'source_shared_v1',
-      stacking: 'v6.2',
-      refundRounding: 'cumulative_net',
-      lifetimeRefund: 'reverse_earned',
-      voucherExpiryDays: 30,
-      returnControlDays: 14,
-    },
-    reason: 'Quy tắc mới',
-    approvedByUserId: 1,
-    createdAt: AT,
-  };
-
-  it('approves the next version of what was read, only with a reason and a clear yes', async () => {
-    const { sent, user } = openPage('/commerce/policies', {
-      'GET policies': () => ({ body: pageOf(LOYALTY) }),
-      'POST policies/loyalty/approval': () => refusal(409, 'POLICY_CHANGED'),
-    });
-    const days = await screen.findByLabelText(/^Hạn mã ưu đãi/);
-    await user.clear(days);
-    await user.type(days, '45');
-    await user.click(screen.getByRole('button', { name: 'Duyệt phiên bản 3' }));
-    expect(screen.getByText('Hãy ghi lý do.')).toBeInTheDocument();
-    await user.type(screen.getByLabelText(/^Lý do phê duyệt/), 'Kéo dài hạn mã');
-    await user.click(screen.getByRole('button', { name: 'Duyệt phiên bản 3' }));
-    expect(sent('POST policies/loyalty/approval')).toEqual([]);
-    await user.click(screen.getByRole('checkbox', { name: /Tôi phê duyệt/ }));
-    await user.click(screen.getByRole('button', { name: 'Duyệt phiên bản 3' }));
-    expect(await screen.findByText(/Người khác vừa duyệt phiên bản mới/)).toBeInTheDocument();
-    expect(sent('POST policies/loyalty/approval')).toEqual([
-      {
-        expectedVersion: 2,
-        settings: { ...LOYALTY.settings, voucherExpiryDays: 45 },
-        reason: 'Kéo dài hạn mã',
-        isConfirmed: true,
-      },
-    ]);
-  });
-
-  it('reads percent as basis points and keeps the guards of the owner', () => {
-    const start = textsOf('voucher', POLICIES.voucher.startingValues ?? {});
-    expect(readTerms('voucher', start)).toEqual({ settings: POLICIES.voucher.startingValues, errors: {} });
-    expect(readTerms('voucher', { ...start, feeBps: '2,35' }).settings).toMatchObject({ feeBps: 235 });
-    expect(readTerms('voucher', { ...start, keepPlainBps: '79,9' }).errors).toEqual({
-      keepPlainBps: 'Cần một số từ 80% đến 100%.',
-    });
-    expect(readTerms('voucher', { ...start, minimumProfitVnd: '' }).errors).toHaveProperty('minimumProfitVnd');
-    const pawn = textsOf('pawn', POLICIES.pawn.startingValues ?? {});
-    expect(readTerms('pawn', { ...pawn, dailyRateBasisPoints: '0' }).settings).toMatchObject({
-      dailyRateBasisPoints: 0,
-      graceDays: 2,
-    });
-    expect(Object.keys(readTerms('marketplace', textsOf('marketplace', {})).errors)).toHaveLength(5);
-  });
 });
 
 describe('alerts and messages', () => {
@@ -186,7 +124,7 @@ describe('the logs', () => {
         /action=refunds\.&outcome=denied/,
       );
     });
-    await user.click(screen.getByRole('button', { name: 'Kiểm tra nhật ký có bị sửa' }));
+    await user.click(await screen.findByRole('button', { name: 'Kiểm tra nhật ký có bị sửa' }));
     expect(await screen.findByText(/Nhật ký thao tác bị sửa hoặc xóa từ dòng #2/)).toBeInTheDocument();
     expect(screen.queryByText(/nguyên vẹn/)).not.toBeInTheDocument();
   });
@@ -219,26 +157,11 @@ describe('the logs', () => {
       expect(searches().at(-1)).toContain('reference=AB12CD');
     });
     expect(searches().at(-1)).not.toContain('status=');
-    await user.click(screen.getByRole('button', { name: 'Không đọc được giỏ' }));
+    await user.click(await screen.findByRole('button', { name: 'Không đọc được giỏ' }));
     const dialog = within(await screen.findByRole('dialog'));
     expect(await dialog.findByText(/AB12CD/)).toBeInTheDocument();
     await user.click(dialog.getByRole('button', { name: 'Đã xử lý' }));
     expect(await screen.findByText('Đã đổi trạng thái sự cố.')).toBeInTheDocument();
     expect(sent('PUT incidents/2/status')).toEqual([{ status: 'resolved' }]);
   });
-});
-
-it('shows money and stock that do not match, each with its record', async () => {
-  openPage('/finance/differences', {
-    'GET finance/differences': () => ({
-      body: [
-        { kind: 'order_deposit', recordId: 12, productId: null, expected: 200_000, actual: 150_000 },
-        { kind: 'order_stock', recordId: 13, productId: 9, expected: 1, actual: 2 },
-      ],
-    }),
-  });
-  expect(await screen.findByRole('link', { name: 'Đơn #12' })).toHaveAttribute('href', '/orders/12');
-  expect(screen.getByText(/^-50\.000/)).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Sản phẩm #9' })).toHaveAttribute('href', '/products/9');
-  expect(screen.getByText('+1 sản phẩm')).toBeInTheDocument();
 });

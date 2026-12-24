@@ -343,15 +343,29 @@ describe('the admin site', () => {
 
 describe('Telegram groups', () => {
   const group = (chatId: string) => ({ chatId, title: 'Nhóm' });
+  const STAFF_PERSON = 11;
+  const OUTSIDER = 12;
+  const link = () => app.get(NotificationsFacade).linkTelegramGroups();
+  const linked = async () =>
+    (
+      await sequelize.query<{ topic: string; chat_id: string }>(
+        'SELECT topic, chat_id FROM notifications.telegram_group ORDER BY topic',
+        { type: QueryTypes.SELECT },
+      )
+    ).map(({ topic, chat_id: chatId }) => `${topic} ${chatId}`);
+  beforeEach(() => {
+    chat.members.clear();
+    chat.members.add(`-1:${STAFF_PERSON}`);
+  });
 
   it('sends a topic to the group that asked for it, and the others to the main one', async () => {
     chat.updates = [
-      { id: 1, group: group('-7'), text: '/ketnoi@shop_bot thanhtoan' },
-      { id: 2, group: group('-8'), text: '/ketnoi' },
-      { id: 3, group: null, text: '/ketnoi donhang' },
-      { id: 4, group: group('-9'), text: 'chào' },
+      { id: 1, group: group('-7'), senderId: STAFF_PERSON, text: '/ketnoi@shop_bot thanhtoan' },
+      { id: 2, group: group('-8'), senderId: STAFF_PERSON, text: '/ketnoi' },
+      { id: 3, group: null, senderId: STAFF_PERSON, text: '/ketnoi donhang' },
+      { id: 4, group: group('-9'), senderId: STAFF_PERSON, text: 'chào' },
     ];
-    await app.get(NotificationsFacade).linkTelegramGroups();
+    await link();
     expect(chat.updates).toEqual([]);
     expect(chat.sent.map(({ chatId }) => chatId)).toEqual(['-7', '-8']);
     chat.sent.length = 0;
@@ -367,11 +381,49 @@ describe('Telegram groups', () => {
     await sendDue();
     expect(await deliveries()).toMatchObject([{ status: 'skipped', last_error: 'No Telegram group is connected.' }]);
     chat.updates = [
-      { id: 1, group: group('-5'), text: '' },
-      { id: 2, group: group('-6'), text: 'chào' },
+      { id: 1, group: group('-5'), senderId: STAFF_PERSON, text: '' },
+      { id: 2, group: group('-6'), senderId: STAFF_PERSON, text: 'chào' },
     ];
-    await app.get(NotificationsFacade).linkTelegramGroups();
+    await link();
     expect(chat.sent.map(({ chatId }) => chatId)).toEqual(['-5']);
+  });
+
+  it('lets only members of the main group connect or move a topic, and answers nobody else', async () => {
+    chat.updates = [{ id: 1, group: group('-7'), senderId: STAFF_PERSON, text: '/ketnoi donhang' }];
+    await link();
+    chat.sent.length = 0;
+    // Being in the group of a topic is not enough.
+    chat.members.add(`-7:${OUTSIDER}`);
+    chat.updates = [
+      { id: 2, group: group('-66'), senderId: OUTSIDER, text: '/ketnoi donhang' },
+      { id: 3, group: group('-66'), senderId: OUTSIDER, text: '/ketnoi thanhtoan' },
+      { id: 4, group: group('-66'), senderId: OUTSIDER, text: '/ketnoi' },
+      { id: 5, group: group('-66'), senderId: null, text: '/ketnoi donhang' },
+    ];
+    await link();
+    expect(chat.sent).toEqual([]);
+    expect(chat.updates).toEqual([]);
+    expect(await linked()).toEqual(['main -1', 'orders -7']);
+  });
+
+  it('connects nothing while Telegram does not say who somebody is', async () => {
+    chat.isFailing = true;
+    chat.updates = [{ id: 1, group: group('-7'), senderId: STAFF_PERSON, text: '/ketnoi donhang' }];
+    await link();
+    expect(await linked()).toEqual(['main -1']);
+  });
+
+  it('lets anybody connect the first group, and then only its members the next ones', async () => {
+    await sequelize.query('TRUNCATE notifications.telegram_group');
+    chat.members.clear();
+    chat.members.add(`-5:${STAFF_PERSON}`);
+    chat.updates = [
+      { id: 1, group: group('-5'), senderId: STAFF_PERSON, text: '/ketnoi donhang' },
+      { id: 2, group: group('-66'), senderId: OUTSIDER, text: '/ketnoi thanhtoan' },
+      { id: 3, group: group('-6'), senderId: STAFF_PERSON, text: '/ketnoi vanchuyen' },
+    ];
+    await link();
+    expect(await linked()).toEqual(['orders -5', 'shipping -6']);
   });
 });
 
