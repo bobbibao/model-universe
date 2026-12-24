@@ -7,7 +7,11 @@ export class ThreadReader {
   constructor(@Inject(AGENT_SERVER) private readonly server: IAgentServer) {}
 
   async readState(userId: number, threadId: string): Promise<unknown> {
-    const { content } = await this.server.send({ userId, method: 'GET', path: `/threads/${threadId}/state` });
+    const { content } = await this.server.send({
+      actor: { role: 'owner', subject: String(userId) },
+      method: 'GET',
+      path: `/threads/${threadId}/state`,
+    });
     return 'json' in content ? content.json : null;
   }
 }
