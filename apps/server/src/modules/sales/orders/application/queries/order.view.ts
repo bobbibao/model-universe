@@ -34,20 +34,26 @@ interface ICustomerTransfer {
   readonly createdAt: Date;
 }
 
+interface IOpenMoney {
+  /** What the customer still has to pay. */
+  readonly outstandingVnd: number;
+  /** What can still be asked back of a cancelled order; refunds that are on their way are taken off. */
+  readonly refundableVnd: number;
+}
+
 /** An order with its money, as its customer sees it. */
-export interface IOwnOrderView extends IOrderView {
+export interface IOwnOrderView extends IOrderView, IOpenMoney {
   readonly transfers: readonly ICustomerTransfer[];
   readonly refunds: readonly Omit<ICustomerRefund, 'entityId'>[];
   /** The shop owes this customer money and knows the account that paid, so it asks for none. */
   readonly isRefundedToSource: boolean;
 }
 
-export interface IAdminOrderDetailView extends IAdminOrderView {
+export interface IAdminOrderDetailView extends IAdminOrderView, IOpenMoney {
   readonly transfers: readonly Omit<IOrderTransfer, 'orderId'>[];
 }
 
-export interface IAdminOrderRowView extends IAdminOrderView {
-  readonly outstandingVnd: number;
+export interface IAdminOrderRowView extends IAdminOrderView, Pick<IOpenMoney, 'outstandingVnd'> {
   /** `null` for a sale to somebody without an account. */
   readonly customer: ICustomerName | null;
 }

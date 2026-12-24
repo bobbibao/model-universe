@@ -1917,7 +1917,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** What went back of a delivered order, and how much still can */
+        get: operations["SaleRefundController_list_v1"];
         put?: never;
         /** Record money that already went back for a delivered order */
         post: operations["SaleRefundController_record_v1"];
@@ -13427,6 +13428,7 @@ export interface operations {
                             [key: string]: unknown;
                         } | null;
                         note: string | null;
+                        outstandingVnd: number;
                         /** Format: date-time */
                         paymentDueAt: string | null;
                         /** @enum {string|null} */
@@ -13438,6 +13440,7 @@ export interface operations {
                         prepaidVnd: number;
                         provinceCode: string | null;
                         recipientName: string;
+                        refundableVnd: number;
                         requiresCollectionConfirmation: boolean;
                         /** @enum {string} */
                         salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
@@ -13573,6 +13576,7 @@ export interface operations {
                             [key: string]: unknown;
                         } | null;
                         note: string | null;
+                        outstandingVnd: number;
                         /** Format: date-time */
                         paymentDueAt: string | null;
                         /** @enum {string|null} */
@@ -13584,6 +13588,7 @@ export interface operations {
                         prepaidVnd: number;
                         provinceCode: string | null;
                         recipientName: string;
+                        refundableVnd: number;
                         requiresCollectionConfirmation: boolean;
                         /** @enum {string} */
                         salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
@@ -14349,6 +14354,56 @@ export interface operations {
                         /** @enum {string} */
                         status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
                         version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    SaleRefundController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        left: {
+                            merchandiseVnd: number;
+                            shippingVnd: number;
+                        };
+                        refunds: {
+                            actorUserId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            externalReference: string;
+                            id: number;
+                            lineRefunds: {
+                                merchandiseVnd: number;
+                                orderItemId: number;
+                            }[] | null;
+                            merchandiseVnd: number;
+                            orderId: number;
+                            reason: string;
+                            shippingVnd: number;
+                        }[];
                     };
                 };
             };
@@ -15425,6 +15480,7 @@ export interface operations {
                             [key: string]: unknown;
                         } | null;
                         note: string | null;
+                        outstandingVnd: number;
                         /** Format: date-time */
                         paymentDueAt: string | null;
                         /** @enum {string|null} */
@@ -15436,6 +15492,7 @@ export interface operations {
                         prepaidVnd: number;
                         provinceCode: string | null;
                         recipientName: string;
+                        refundableVnd: number;
                         requiresCollectionConfirmation: boolean;
                         /** @enum {string} */
                         salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
@@ -24167,6 +24224,8 @@ export interface operations {
                 "application/json": {
                     couponCode?: string | null;
                     freeshipCode?: string | null;
+                    /** @default false */
+                    isCourierDelivery?: boolean;
                     items: {
                         productId: number;
                         quantity: number;
@@ -24185,12 +24244,14 @@ export interface operations {
                     "application/json": {
                         benefitSubtotalVnd: number;
                         couponCode: string | null;
+                        depositVnd: number;
                         discountVnd: number;
                         earnedPoints: number;
                         freeshipCode: string | null;
                         /** @enum {string|null} */
                         freeshipRefusal: "SKU_INELIGIBLE" | "MISSING_DATA" | "MINIMUM_ORDER" | "CART_TYPE" | "NO_SHIPPING_FEE" | "NOT_FOR_THIS_CART" | null;
                         hasIssues: boolean;
+                        isOnlinePayment: boolean;
                         itemCount: number;
                         lines: {
                             availableStock: number;
@@ -25577,6 +25638,7 @@ export interface operations {
                                 [key: string]: unknown;
                             } | null;
                             note: string | null;
+                            outstandingVnd: number;
                             /** Format: date-time */
                             paymentDueAt: string | null;
                             /** @enum {string|null} */
@@ -25588,6 +25650,7 @@ export interface operations {
                             prepaidVnd: number;
                             provinceCode: string | null;
                             recipientName: string;
+                            refundableVnd: number;
                             refunds: {
                                 amountVnd: number;
                                 /** Format: date-time */
@@ -25845,6 +25908,7 @@ export interface operations {
                             [key: string]: unknown;
                         } | null;
                         note: string | null;
+                        outstandingVnd: number;
                         /** Format: date-time */
                         paymentDueAt: string | null;
                         /** @enum {string|null} */
@@ -25856,6 +25920,7 @@ export interface operations {
                         prepaidVnd: number;
                         provinceCode: string | null;
                         recipientName: string;
+                        refundableVnd: number;
                         refunds: {
                             amountVnd: number;
                             /** Format: date-time */
@@ -26000,6 +26065,7 @@ export interface operations {
                             [key: string]: unknown;
                         } | null;
                         note: string | null;
+                        outstandingVnd: number;
                         /** Format: date-time */
                         paymentDueAt: string | null;
                         /** @enum {string|null} */
@@ -26011,6 +26077,7 @@ export interface operations {
                         prepaidVnd: number;
                         provinceCode: string | null;
                         recipientName: string;
+                        refundableVnd: number;
                         refunds: {
                             amountVnd: number;
                             /** Format: date-time */

@@ -19460,6 +19460,10 @@ paths:
                   note:
                     nullable: true
                     type: string
+                  outstandingVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                   paymentDueAt:
                     format: date-time
                     nullable: true
@@ -19490,6 +19494,10 @@ paths:
                     type: string
                   recipientName:
                     type: string
+                  refundableVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                   requiresCollectionConfirmation:
                     type: boolean
                   salesChannel:
@@ -19638,6 +19646,8 @@ paths:
                   - createdByUserId
                   - confirmedByUserId
                   - shippingQuote
+                  - outstandingVnd
+                  - refundableVnd
                   - transfers
                 type: object
           description: ""
@@ -19905,6 +19915,10 @@ paths:
                   note:
                     nullable: true
                     type: string
+                  outstandingVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                   paymentDueAt:
                     format: date-time
                     nullable: true
@@ -19935,6 +19949,10 @@ paths:
                     type: string
                   recipientName:
                     type: string
+                  refundableVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                   requiresCollectionConfirmation:
                     type: boolean
                   salesChannel:
@@ -20083,6 +20101,8 @@ paths:
                   - createdByUserId
                   - confirmedByUserId
                   - shippingQuote
+                  - outstandingVnd
+                  - refundableVnd
                   - transfers
                 type: object
           description: ""
@@ -21834,6 +21854,116 @@ paths:
       tags:
         - refunds
   /api/v1/admin/orders/{orderId}/sale-refunds:
+    get:
+      operationId: SaleRefundController_list_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  left:
+                    additionalProperties: false
+                    properties:
+                      merchandiseVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      shippingVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - merchandiseVnd
+                      - shippingVnd
+                    type: object
+                  refunds:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        actorUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        externalReference:
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        lineRefunds:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              merchandiseVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              orderItemId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                            required:
+                              - orderItemId
+                              - merchandiseVnd
+                            type: object
+                          nullable: true
+                          type: array
+                        merchandiseVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        orderId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reason:
+                          type: string
+                        shippingVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - orderId
+                        - actorUserId
+                        - externalReference
+                        - merchandiseVnd
+                        - shippingVnd
+                        - lineRefunds
+                        - reason
+                        - createdAt
+                      type: object
+                    type: array
+                required:
+                  - refunds
+                  - left
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What went back of a delivered order, and how much still can
+      tags:
+        - returns
     post:
       operationId: SaleRefundController_record_v1
       parameters:
@@ -25269,6 +25399,10 @@ paths:
                   note:
                     nullable: true
                     type: string
+                  outstandingVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                   paymentDueAt:
                     format: date-time
                     nullable: true
@@ -25299,6 +25433,10 @@ paths:
                     type: string
                   recipientName:
                     type: string
+                  refundableVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                   requiresCollectionConfirmation:
                     type: boolean
                   salesChannel:
@@ -25447,6 +25585,8 @@ paths:
                   - createdByUserId
                   - confirmedByUserId
                   - shippingQuote
+                  - outstandingVnd
+                  - refundableVnd
                   - transfers
                 type: object
           description: ""
@@ -48028,6 +48168,9 @@ paths:
                   maxLength: 64
                   nullable: true
                   type: string
+                isCourierDelivery:
+                  default: false
+                  type: boolean
                 items:
                   items:
                     properties:
@@ -48068,6 +48211,10 @@ paths:
                   couponCode:
                     nullable: true
                     type: string
+                  depositVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                   discountVnd:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -48090,6 +48237,8 @@ paths:
                     nullable: true
                     type: string
                   hasIssues:
+                    type: boolean
+                  isOnlinePayment:
                     type: boolean
                   itemCount:
                     maximum: 9007199254740991
@@ -48289,6 +48438,8 @@ paths:
                   - benefitSubtotalVnd
                   - discountVnd
                   - totalVnd
+                  - depositVnd
+                  - isOnlinePayment
                   - couponCode
                   - voucherDiscountVnd
                   - voucherRefusal
@@ -51280,6 +51431,10 @@ paths:
                         note:
                           nullable: true
                           type: string
+                        outstandingVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
                         paymentDueAt:
                           format: date-time
                           nullable: true
@@ -51310,6 +51465,10 @@ paths:
                           type: string
                         recipientName:
                           type: string
+                        refundableVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
                         refunds:
                           items:
                             additionalProperties: false
@@ -51493,6 +51652,8 @@ paths:
                         - cancellationFeeVnd
                         - createdAt
                         - updatedAt
+                        - outstandingVnd
+                        - refundableVnd
                         - transfers
                         - refunds
                         - isRefundedToSource
@@ -51991,6 +52152,10 @@ paths:
                   note:
                     nullable: true
                     type: string
+                  outstandingVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                   paymentDueAt:
                     format: date-time
                     nullable: true
@@ -52021,6 +52186,10 @@ paths:
                     type: string
                   recipientName:
                     type: string
+                  refundableVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                   refunds:
                     items:
                       additionalProperties: false
@@ -52204,6 +52373,8 @@ paths:
                   - cancellationFeeVnd
                   - createdAt
                   - updatedAt
+                  - outstandingVnd
+                  - refundableVnd
                   - transfers
                   - refunds
                   - isRefundedToSource
@@ -52464,6 +52635,10 @@ paths:
                   note:
                     nullable: true
                     type: string
+                  outstandingVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                   paymentDueAt:
                     format: date-time
                     nullable: true
@@ -52494,6 +52669,10 @@ paths:
                     type: string
                   recipientName:
                     type: string
+                  refundableVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                   refunds:
                     items:
                       additionalProperties: false
@@ -52677,6 +52856,8 @@ paths:
                   - cancellationFeeVnd
                   - createdAt
                   - updatedAt
+                  - outstandingVnd
+                  - refundableVnd
                   - transfers
                   - refunds
                   - isRefundedToSource

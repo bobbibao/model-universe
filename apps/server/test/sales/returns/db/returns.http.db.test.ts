@@ -128,6 +128,7 @@ describe('access', () => {
       ['put', `admin/returns/${id}/items/${lines[0]!.id}/restock`],
       ['post', `admin/returns/${id}/resolution`],
       ['post', `admin/returns/${id}/resolution/fulfill`],
+      ['get', `admin/orders/${order.id}/sale-refunds`],
       ['post', `admin/orders/${order.id}/sale-refunds`],
     ] as const;
     for (const [method, path] of changes) {
@@ -357,7 +358,11 @@ describe('money that goes back', () => {
     const order = await sell();
     const same = { externalReference: newReference(), merchandiseVnd: 400_000, shippingVnd: 30_000 };
     await Promise.all([refundSale(order.id, same), refundSale(order.id, same)]);
-    expect(await refundsOf(order.id)).toHaveLength(1);
+    const path = `admin/orders/${order.id}/sale-refunds`;
+    expect(await send('get', path, admin, 200)).toMatchObject({
+      refunds: [same],
+      left: { merchandiseVnd: 500_000, shippingVnd: 0 },
+    });
     expect(await refundSale(order.id, { ...same, merchandiseVnd: 1 }, 409)).toMatchObject({
       reason: 'PAYMENT_REFERENCE_REUSED',
     });
