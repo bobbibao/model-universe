@@ -42,6 +42,7 @@ type AdminPermission =
   | 'products:verify-ownership'
   | 'refunds:confirm'
   | 'refunds:manage'
+  | 'reports:read'
   | 'trade-in:compliance'
   | 'trade-in:finance'
   | 'trade-in:manage';
