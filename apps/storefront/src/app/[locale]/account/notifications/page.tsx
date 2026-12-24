@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { AccountPageView } from '@/features/account/components/account-page-view';
 import { NoticeListIsland } from '@/features/notices/islands/notice-list.island';
+import { RestockListIsland } from '@/features/saved/islands/restock-list.island';
 import { isLocale } from '@/i18n/config';
 import { localizedPrivateMetadata } from '@/seo/metadata';
 
@@ -17,6 +18,7 @@ export default async function NoticesPage({ params }: ILocalePageProps) {
   return (
     <AccountPageView locale={locale} namespaces={['notices']}>
       <NoticeListIsland />
+      <RestockListIsland />
     </AccountPageView>
   );
 }

@@ -43,6 +43,7 @@ export const StorefrontShell = async ({ locale, children }: IStorefrontShellProp
             navServices: tNav('servicesShort'),
             navGuides: tContact('footerGuides'),
             navSearch: tNav('search'),
+            navSaved: tNav('saved'),
             navContact: tNav('contact'),
             navSignIn: tNav('signin'),
             navAccount: tNav('account'),

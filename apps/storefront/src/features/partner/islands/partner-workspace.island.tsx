@@ -164,7 +164,7 @@ const Workspace = () => {
   const t = useTranslations('partner');
   const { time } = useShopFormat();
   const { notify } = useToast();
-  const keyOf = useRequestKey();
+  const withKey = useRequestKey();
   const { request: partner, error, reload, step } = useRequest(askPartner);
   const problem = useShownProblem(error);
   const [isEditing, setIsEditing] = useState(false);
@@ -191,10 +191,12 @@ const Workspace = () => {
   }
 
   const apply = (body: IApplicationBody): Promise<void> =>
-    step(async () => {
-      const params = { header: { 'idempotency-key': keyOf(body) } };
-      return (await answerOf(visitorApi().POST('/api/v1/partners/application', { params, body }))).partner;
-    });
+    step(() =>
+      withKey(body, async (requestKey) => {
+        const params = { header: { 'idempotency-key': requestKey } };
+        return (await answerOf(visitorApi().POST('/api/v1/partners/application', { params, body }))).partner;
+      }),
+    );
   const take = async (body: PartnerStep, done: string): Promise<void> => {
     if (!partner) return;
     const params = { path: { partnerId: partner.id } };

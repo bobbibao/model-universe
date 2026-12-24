@@ -14,7 +14,7 @@ export interface IAddToBagIslandProps {
   readonly isHoldable: boolean;
 }
 
-/** The page has to give it a `key` for each product, so that the quantity starts again. */
+/** For goods in stock. The page has to give it a `key` for each product, so that the quantity starts again. */
 export const AddToBagIsland = ({ productId, name, stock, isHoldable }: IAddToBagIslandProps) => {
   const t = useTranslations('product');
   const router = useRouter();
@@ -61,9 +61,9 @@ export const AddToBagIsland = ({ productId, name, stock, isHoldable }: IAddToBag
           className="grow sm:grow-0"
         >
           <Icon name="bag" size={18} />
-          {t(stock > 0 ? 'addToBag' : 'soldOut')}
+          {t('addToBag')}
         </Button>
-        {isHoldable && stock > 0 ? (
+        {isHoldable ? (
           <Button asChild size="lg" variant="secondary" className="grow sm:grow-0">
             <Link href={`/reservations?product=${String(productId)}&quantity=${String(quantity)}`}>
               <Icon name="calendar" size={18} />

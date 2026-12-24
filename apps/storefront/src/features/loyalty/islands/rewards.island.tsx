@@ -31,7 +31,7 @@ export const RewardsIsland = ({ membership, onRedeemed }: IRewardsIslandProps) =
   const isInEnglish = isEnglish(useLocale());
   const { locale, money } = useShopFormat();
   const { notify } = useToast();
-  const keyOf = useRequestKey();
+  const withKey = useRequestKey();
   const { balances, rewards, gifts, active: isOpen } = membership;
 
   const choices: readonly IRewardChoice[] = [
@@ -50,10 +50,9 @@ export const RewardsIsland = ({ membership, onRedeemed }: IRewardsIslandProps) =
   ];
 
   const redeem = async ({ key, kind }: IRewardChoice): Promise<void> => {
-    const body = { rewardKey: key, requestKey: keyOf(key) };
-    await answerOf(visitorApi().POST('/api/v1/loyalty/redeem', { body }));
-    // The same reward once more is a new wish.
-    keyOf(null);
+    await withKey(key, (requestKey) =>
+      answerOf(visitorApi().POST('/api/v1/loyalty/redeem', { body: { rewardKey: key, requestKey } })),
+    );
     notify({ tone: 'success', title: t(kind === 'gift' ? 'giftRedeemed' : 'voucherRedeemed') });
     await onRedeemed();
   };

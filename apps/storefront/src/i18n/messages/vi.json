@@ -142,10 +142,7 @@
     "optional": "Không bắt buộc",
     "message": "Nội dung",
     "send": "Gửi tin nhắn",
-    "ready": "Tin nhắn đã sẵn sàng",
-    "readyHint": "Chọn cách gửi tới shop. Shop trả lời ngay trong kênh bạn chọn.",
     "viaMessenger": "Gửi qua Messenger",
-    "viaEmail": "Gửi qua email",
     "sendAnother": "Gửi tin nhắn khác",
     "nameError": "Vui lòng nhập họ tên.",
     "emailError": "Email không hợp lệ.",
@@ -162,7 +159,9 @@
     "messengerLabel": "Facebook Messenger",
     "messengerDesc": "Nhắn tin qua Fanpage MODEL UNIVERSE",
     "chatMessenger": "Mở Messenger",
-    "formHint": "Cần hỗ trợ gấp? Gọi Hotline hoặc nhắn Zalo / Messenger để được phản hồi ngay."
+    "formHint": "Cần hỗ trợ gấp? Gọi Hotline hoặc nhắn Zalo / Messenger để được phản hồi ngay.",
+    "thanks": "Đã nhận lời nhắn. Cảm ơn bạn!",
+    "reply": "Chúng tôi sẽ phản hồi qua email của bạn."
   },
   "services": {
     "title": "Dịch vụ sưu tầm",
@@ -764,7 +763,8 @@
     "orders": "Đơn hàng của tôi",
     "notices": "Thông báo",
     "partnerListings": "Hàng đăng bán của tôi",
-    "seller": "Gian hàng đối tác"
+    "seller": "Gian hàng đối tác",
+    "saved": "Mô hình yêu thích"
   },
   "conditions": {
     "new": "New",
@@ -911,7 +911,7 @@
     "unknown": "Chưa cập nhật",
     "save": "Lưu",
     "cancel": "Hủy",
-    "saved": "Đã lưu thông tin.",
+    "saved": "Yêu thích",
     "lastNameMissing": "Vui lòng nhập họ.",
     "firstNameMissing": "Vui lòng nhập tên.",
     "phoneInvalid": "Số điện thoại không hợp lệ.",
@@ -2603,5 +2603,53 @@
     "required": "Tiền ký quỹ",
     "cancelTitle": "Rút điều khoản ký quỹ?",
     "cancelNote": "Chỉ rút khi bạn chưa chuyển tiền. Sau đó bạn có thể sửa tin và chấp nhận điều khoản mới."
+  },
+  "saved": {
+    "added": "Đã lưu vào Yêu thích",
+    "removed": "Đã bỏ khỏi Yêu thích",
+    "signInToSave": "Đăng nhập để lưu mô hình",
+    "signInForAlert": "Đăng nhập để nhận báo có hàng",
+    "signIn": "Đăng nhập",
+    "viewSaved": "Xem danh sách",
+    "startAlert": "Nhận thông báo khi có hàng",
+    "startAlertShort": "Báo khi có hàng",
+    "stopAlert": "Tắt báo",
+    "alertsTitle": "Tùy chọn báo hàng có lại",
+    "alertWaiting": "Đang chờ mô hình này có hàng trở lại.",
+    "alertSent": "Đã gửi thông báo vào hộp thông báo của bạn.",
+    "alertOff": "Đã dừng thông báo tồn kho.",
+    "signInHint": "Danh sách được lưu trong tài khoản của bạn.",
+    "save": "Lưu {name}",
+    "unsave": "Bỏ lưu {name}",
+    "alertStarted": "Đã bật thông báo. Bạn sẽ nhận tin khi mô hình có hàng trở lại.",
+    "alertStopped": "Đã tắt thông báo có hàng.",
+    "startAlertOf": "Báo khi {name} có hàng",
+    "stopAlertOf": "Tắt báo có hàng của {name}",
+    "alertNote": "Shop báo một lần khi mô hình có hàng trở lại. Thông báo không giữ hàng cho bạn.",
+    "alertGone": "Mô hình không còn bán",
+    "refusals": {
+      "signedOut": "Phiên đăng nhập đã hết. Hãy đăng nhập lại.",
+      "offline": "Không kết nối được với shop. Hãy kiểm tra mạng rồi thử lại.",
+      "other": "Chưa thực hiện được. Vui lòng thử lại sau ít phút.",
+      "retryAfter": "{message} Hãy thử lại sau {minutes} phút.",
+      "TOO_MANY_REQUESTS": "Có quá nhiều yêu cầu cùng lúc.",
+      "RESTOCK_AVAILABLE": "Mô hình vừa có hàng trở lại. Hãy tải lại trang để mua.",
+      "RESTOCK_LIMIT": "Bạn đang chờ quá nhiều mô hình. Hãy tắt bớt trong trang Thông báo."
+    }
+  },
+  "wishlist": {
+    "title": "Mô hình yêu thích",
+    "subtitle": "Lưu lại những bộ kit cho lần build tiếp theo.",
+    "count": "{count} mô hình đã lưu",
+    "explore": "Khám phá mô hình",
+    "emptyTitle": "Lưu lại mô hình bạn yêu thích",
+    "empty": "Tập hợp các bộ kit bạn thích, so sánh lựa chọn và chuyển vào giỏ khi sẵn sàng.",
+    "moveToBag": "Chuyển vào giỏ",
+    "unavailable": "Ngừng kinh doanh",
+    "loading": "Đang tải…",
+    "retry": "Thử lại",
+    "moved": "Đã chuyển vào giỏ hàng",
+    "viewBag": "Xem giỏ hàng",
+    "allInBag": "Tất cả hàng còn lại đã ở trong giỏ của bạn"
   }
 }

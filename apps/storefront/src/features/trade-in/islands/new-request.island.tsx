@@ -42,7 +42,7 @@ export const NewRequestIsland = ({ service, productId, onSent }: INewRequestIsla
   const { money } = useShopFormat();
   const { notify } = useToast();
   const problemText = useAccountProblem();
-  const keyOf = useRequestKey();
+  const withKey = useRequestKey();
   const nodes = useConditionNodes();
   const [drafts, setDrafts] = useState<readonly IUnitDraft[]>([]);
   const [uploading, setUploading] = useState<ReadonlySet<string>>(new Set());
@@ -91,8 +91,11 @@ export const NewRequestIsland = ({ service, productId, onSent }: INewRequestIsla
     const labels = draft.conditionIds.map((id) => conditionLabel(id, nodes, isInEnglish));
     const unit = submittedUnitOf(draft, words, labels);
     if (service === 'pawn') {
-      const params = { header: { 'idempotency-key': keyOf(unit, draft.key) } };
-      const { status } = await answerOf(visitorApi().POST('/api/v1/pawn', { params, body: unit }));
+      const sendPawn = (requestKey: string) => {
+        const params = { header: { 'idempotency-key': requestKey } };
+        return answerOf(visitorApi().POST('/api/v1/pawn', { params, body: unit }));
+      };
+      const { status } = await withKey(unit, sendPawn, draft.key);
       return status === 'submitted';
     }
     const body = {
@@ -101,8 +104,11 @@ export const NewRequestIsland = ({ service, productId, onSent }: INewRequestIsla
       confirmations: true,
       ...(service === 'trade' && draft.item ? { tradeProductId: draft.item.id } : {}),
     } as const;
-    const params = { header: { 'idempotency-key': keyOf(body, draft.key) } };
-    const { status } = await answerOf(visitorApi().POST('/api/v1/buyback', { params, body }));
+    const sendBuyback = (requestKey: string) => {
+      const params = { header: { 'idempotency-key': requestKey } };
+      return answerOf(visitorApi().POST('/api/v1/buyback', { params, body }));
+    };
+    const { status } = await withKey(body, sendBuyback, draft.key);
     return status !== 'need_more_evidence';
   };
 

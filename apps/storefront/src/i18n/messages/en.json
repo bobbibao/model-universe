@@ -142,10 +142,7 @@
     "optional": "Optional",
     "message": "Your message",
     "send": "Send message",
-    "ready": "Your message is ready",
-    "readyHint": "Choose how to send it. The shop answers in the channel you choose.",
     "viaMessenger": "Send with Messenger",
-    "viaEmail": "Send by email",
     "sendAnother": "Send another message",
     "nameError": "Please enter your full name.",
     "emailError": "Please enter a valid email.",
@@ -162,7 +159,9 @@
     "messengerLabel": "Facebook Messenger",
     "messengerDesc": "Direct message via MODEL UNIVERSE Fanpage",
     "chatMessenger": "Open Messenger",
-    "formHint": "Need urgent support? Call our hotline or message us on Zalo / Messenger for an instant reply."
+    "formHint": "Need urgent support? Call our hotline or message us on Zalo / Messenger for an instant reply.",
+    "thanks": "Message received. Thank you!",
+    "reply": "We will reply to your email."
   },
   "services": {
     "title": "Collector services",
@@ -764,7 +763,8 @@
     "orders": "My orders",
     "notices": "Notifications",
     "partnerListings": "My listings",
-    "seller": "Seller storefront"
+    "seller": "Seller storefront",
+    "saved": "Saved models"
   },
   "conditions": {
     "new": "New",
@@ -911,7 +911,7 @@
     "unknown": "Not provided",
     "save": "Save",
     "cancel": "Cancel",
-    "saved": "Your details are saved.",
+    "saved": "Saved",
     "lastNameMissing": "Enter your last name.",
     "firstNameMissing": "Enter your first name.",
     "phoneInvalid": "Enter a valid phone number.",
@@ -2603,5 +2603,53 @@
     "required": "Guarantee",
     "cancelTitle": "Withdraw the guarantee terms?",
     "cancelNote": "Only withdraw them if you have not sent the money. You can then edit the listing and accept new terms."
+  },
+  "saved": {
+    "added": "Saved",
+    "removed": "Removed from saved",
+    "signInToSave": "Sign in to save kits",
+    "signInForAlert": "Sign in for a stock alert",
+    "signIn": "Sign in",
+    "viewSaved": "View saved",
+    "startAlert": "Notify me when available",
+    "startAlertShort": "Notify me",
+    "stopAlert": "Stop alert",
+    "alertsTitle": "Stock alert preferences",
+    "alertWaiting": "Waiting for this item to be available.",
+    "alertSent": "Notification delivered to your inbox.",
+    "alertOff": "Stock alert stopped.",
+    "signInHint": "The list is kept in your account.",
+    "save": "Save {name}",
+    "unsave": "Remove {name} from saved",
+    "alertStarted": "Stock alert on. We will tell you when the model is back.",
+    "alertStopped": "Stock alert stopped.",
+    "startAlertOf": "Tell me when {name} is back",
+    "stopAlertOf": "Stop the stock alert of {name}",
+    "alertNote": "The shop tells you once when the model is back. The alert does not hold stock for you.",
+    "alertGone": "Model no longer sold",
+    "refusals": {
+      "signedOut": "Your session has ended. Please sign in again.",
+      "offline": "The shop cannot be reached. Check your connection and try again.",
+      "other": "That did not work. Please try again in a few minutes.",
+      "retryAfter": "{message} Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+      "TOO_MANY_REQUESTS": "Too many requests at once.",
+      "RESTOCK_AVAILABLE": "The model has just come back. Load the page again to buy it.",
+      "RESTOCK_LIMIT": "You are waiting for too many models. Stop some alerts on the notifications page."
+    }
+  },
+  "wishlist": {
+    "title": "Saved models",
+    "subtitle": "Keep your next builds together.",
+    "count": "{count, plural, one {# model saved for later} other {# models saved for later}}",
+    "explore": "Explore models",
+    "emptyTitle": "Make room for your next favourite",
+    "empty": "Save the models you love, compare your picks and move them to your bag when you are ready.",
+    "moveToBag": "Move to bag",
+    "unavailable": "No longer available",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "moved": "Moved to your bag",
+    "viewBag": "View bag",
+    "allInBag": "Everything left is already in your bag"
   }
 }
