@@ -3623,6 +3623,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users/{userId}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One customer: contacts, orders, points, codes, holds, returns and messages */
+        get: operations["AdminCustomersController_read_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users/{userId}/role": {
         parameters: {
             query?: never;
@@ -23742,6 +23759,161 @@ export interface operations {
                         purchased: number | null;
                         repeat: number | null;
                         total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCustomersController_read_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        account: {
+                            address: string | null;
+                            avatar: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            email: string;
+                            firstName: string;
+                            /** @enum {string|null} */
+                            gender: "M" | "F" | null;
+                            id: number;
+                            isActive: boolean;
+                            isGoogleLinked: boolean;
+                            lastName: string;
+                            phone: string | null;
+                            /** @enum {string} */
+                            role: "USER" | "STAFF" | "ADMIN";
+                        };
+                        addresses: {
+                            /** Format: date-time */
+                            lastAt: string;
+                            sources: ("profile" | "order" | "address_book" | "hold" | "contact")[];
+                            uses: number;
+                            value: string;
+                        }[];
+                        holds: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            paidVnd: number;
+                            productName: string;
+                            /** @enum {string} */
+                            status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
+                            totalVnd: number;
+                        }[];
+                        loyalty: {
+                            available: number;
+                            history: {
+                                balanceDelta: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                                id: number;
+                                /** @enum {string} */
+                                kind: "earn" | "reverse" | "redeem" | "adjust" | "historical" | "checkin" | "wheel" | "mission";
+                                lifetimeDelta: number;
+                                reason: string;
+                            }[];
+                            lifetime: number;
+                            nextTier: {
+                                name: string;
+                                points: number;
+                            } | null;
+                            tier: {
+                                name: string;
+                                points: number;
+                            };
+                        };
+                        messages: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            message: string;
+                            /** @enum {string} */
+                            status: "NEW" | "HANDLED";
+                        }[];
+                        orders: {
+                            couponCode: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            items: {
+                                productName: string;
+                                quantity: number;
+                            }[];
+                            /** @enum {string} */
+                            status: "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+                            totalVnd: number;
+                        }[];
+                        phones: {
+                            /** Format: date-time */
+                            lastAt: string;
+                            names: string[];
+                            sources: ("profile" | "order" | "address_book" | "hold" | "contact")[];
+                            uses: number;
+                            value: string;
+                        }[];
+                        returns: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            orderId: number;
+                            /** @enum {string} */
+                            status: "REQUESTED" | "RECEIVED" | "REJECTED";
+                        }[];
+                        stats: {
+                            averageOrderVnd: number | null;
+                            cancelled: number;
+                            delivered: number;
+                            discountVnd: number;
+                            /** Format: date-time */
+                            lastDeliveredAt: string | null;
+                            open: number;
+                            orders: number;
+                            returns: number;
+                            spentVnd: number;
+                            wishlist: number;
+                        };
+                        topProducts: {
+                            name: string;
+                            productId: number;
+                            quantity: number;
+                        }[];
+                        vouchers: {
+                            /** @enum {string} */
+                            benefitType: "product" | "freeship";
+                            code: string;
+                            discountPercent: number;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            fixedAmountVnd: number | null;
+                            title: string;
+                        }[];
                     };
                 };
             };
