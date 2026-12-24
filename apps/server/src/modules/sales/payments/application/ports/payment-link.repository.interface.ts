@@ -17,7 +17,11 @@ export interface IPaymentLinkRepository {
     payableAfter: Date,
     transaction?: ITransaction,
   ): Promise<PaymentLink | null>;
-  listByStatus(payable: IPayableRef, statuses: readonly PaymentLinkStatus[]): Promise<PaymentLink[]>;
+  listByStatus(
+    payable: IPayableRef,
+    statuses: readonly PaymentLinkStatus[],
+    transaction?: ITransaction,
+  ): Promise<PaymentLink[]>;
   /** Open links, the longest unchecked first. */
   listUnchecked(filter: {
     readonly checkedBefore: Date;

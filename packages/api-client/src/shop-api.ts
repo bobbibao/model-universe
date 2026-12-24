@@ -2252,6 +2252,193 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/reservations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The holds of the shop, the newest first */
+        get: operations["AdminReservationController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reservations/expired": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Holds past their deadline, the longest overdue first */
+        get: operations["AdminReservationController_listExpired_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reservations/{reservationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One hold with its history; the money only for an admin */
+        get: operations["AdminReservationController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reservations/{reservationId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End a hold and give its goods back to the stock; the deposit waits for a refund */
+        post: operations["AdminReservationController_cancel_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reservations/{reservationId}/confirm-delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make the order the customer asked for; the deposit moves to it once */
+        post: operations["AdminReservationController_confirmDelivery_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reservations/{reservationId}/dispute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop payments, delivery and refunds until a dispute is resolved */
+        post: operations["AdminReservationController_dispute_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reservations/{reservationId}/dispute/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End a dispute with the reference of the decision */
+        post: operations["AdminReservationController_resolveDispute_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reservations/{reservationId}/extend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give a running hold more days */
+        post: operations["AdminReservationController_extend_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reservations/{reservationId}/payment-reversals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record that the bank took money back; a hold without an order ends */
+        post: operations["AdminReservationController_reversePayment_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reservations/{reservationId}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a transfer that was compared with the bank statement */
+        post: operations["AdminReservationController_recordPayment_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reservations/{reservationId}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask for the money of an ended hold to go back; a second person decides */
+        post: operations["AdminReservationController_requestRefund_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/stock-adjustments": {
         parameters: {
             query?: never;
@@ -3514,6 +3701,194 @@ export interface paths {
         put?: never;
         /** Spin the wheel of today */
         post: operations["PromotionsController_spin_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The holds of the customer, the newest first */
+        get: operations["ReservationController_list_v1"];
+        put?: never;
+        /** Ask for a hold; the goods are held once the deposit arrived */
+        post: operations["ReservationController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What holding these goods costs, and the terms to accept */
+        post: operations["ReservationController_quote_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/{reservationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One hold, with its payments and its history */
+        get: operations["ReservationController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/{reservationId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End an unpaid hold, or ask the shop to end a paid one */
+        post: operations["ReservationController_cancel_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/{reservationId}/cancel-delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take back a delivery request staff did not confirm */
+        post: operations["ReservationController_cancelDelivery_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/{reservationId}/delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask for the goods, delivered or at the shop; staff make the order */
+        post: operations["ReservationController_requestDelivery_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/{reservationId}/dispute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Disagree about a hold; the shop has to answer */
+        post: operations["ReservationController_dispute_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/{reservationId}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add photos of a transfer made by hand; staff still look at the bank */
+        post: operations["ReservationController_attachEvidence_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/{reservationId}/payment-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open the QR for the part the customer wants to pay now */
+        post: operations["ReservationController_pay_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/{reservationId}/payment/reconcile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask the provider whether the money arrived, after coming back from the bank */
+        post: operations["ReservationController_reconcile_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/{reservationId}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask for the money of an ended hold back, to an account the customer names */
+        post: operations["ReservationController_requestRefund_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -14959,6 +15334,1346 @@ export interface operations {
             };
         };
     };
+    AdminReservationController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        acceptedTerms: {
+                            [key: string]: unknown;
+                        } | null;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customer: {
+                            email: string;
+                            name: string;
+                            phone: string | null;
+                        } | null;
+                        customerUserId: number;
+                        /** @enum {string|null} */
+                        deliveryMethod: "delivery" | "pickup" | null;
+                        /** Format: date-time */
+                        depositTransferredAt: string | null;
+                        depositTransferredVnd: number;
+                        discountVnd: number;
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        extensionDays: number;
+                        id: number;
+                        imageUrl: string;
+                        isDisputed: boolean;
+                        isPaymentReversed: boolean;
+                        isStockHeld: boolean;
+                        minimumInitialVnd: number;
+                        needsReconciliation: boolean;
+                        orderId: number | null;
+                        originalMerchandiseVnd: number;
+                        paidVnd: number;
+                        /** @enum {string} */
+                        paymentState: "NOT_ACTIVATED" | "HOLD_ACTIVE" | "PAID_IN_FULL";
+                        policyVersion: number;
+                        productId: number;
+                        productName: string;
+                        quantity: number;
+                        recipient: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        } | null;
+                        remainingVnd: number;
+                        ruleVersion: string;
+                        snapshot: {
+                            [key: string]: unknown;
+                        };
+                        /** Format: date-time */
+                        startedAt: string | null;
+                        /** @enum {string} */
+                        status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
+                        totalVnd: number;
+                        unitPriceVnd: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReservationController_listExpired_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        acceptedTerms: {
+                            [key: string]: unknown;
+                        } | null;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customer: {
+                            email: string;
+                            name: string;
+                            phone: string | null;
+                        } | null;
+                        customerUserId: number;
+                        /** @enum {string|null} */
+                        deliveryMethod: "delivery" | "pickup" | null;
+                        /** Format: date-time */
+                        depositTransferredAt: string | null;
+                        depositTransferredVnd: number;
+                        discountVnd: number;
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        extensionDays: number;
+                        id: number;
+                        imageUrl: string;
+                        isDisputed: boolean;
+                        isPaymentReversed: boolean;
+                        isStockHeld: boolean;
+                        minimumInitialVnd: number;
+                        needsReconciliation: boolean;
+                        orderId: number | null;
+                        originalMerchandiseVnd: number;
+                        paidVnd: number;
+                        /** @enum {string} */
+                        paymentState: "NOT_ACTIVATED" | "HOLD_ACTIVE" | "PAID_IN_FULL";
+                        policyVersion: number;
+                        productId: number;
+                        productName: string;
+                        quantity: number;
+                        recipient: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        } | null;
+                        remainingVnd: number;
+                        ruleVersion: string;
+                        snapshot: {
+                            [key: string]: unknown;
+                        };
+                        /** Format: date-time */
+                        startedAt: string | null;
+                        /** @enum {string} */
+                        status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
+                        totalVnd: number;
+                        unitPriceVnd: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReservationController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        acceptedTerms: {
+                            [key: string]: unknown;
+                        } | null;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customer: {
+                            email: string;
+                            name: string;
+                            phone: string | null;
+                        } | null;
+                        customerUserId: number;
+                        /** @enum {string|null} */
+                        deliveryMethod: "delivery" | "pickup" | null;
+                        /** Format: date-time */
+                        depositTransferredAt: string | null;
+                        depositTransferredVnd: number;
+                        discountVnd: number;
+                        events: {
+                            action: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            reason: string | null;
+                        }[];
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        extensionDays: number;
+                        id: number;
+                        imageUrl: string;
+                        isDisputed: boolean;
+                        isPaymentReversed: boolean;
+                        isStockHeld: boolean;
+                        minimumInitialVnd: number;
+                        money: {
+                            evidence: {
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                mimeType: string;
+                                originalName: string;
+                            }[];
+                            forfeitedVnd: number;
+                            payments: {
+                                actorUserId: number;
+                                amountVnd: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                externalReference: string;
+                                id: number;
+                                /** @enum {string} */
+                                kind: "receipt" | "unallocated_receipt" | "refund" | "refund_request" | "refund_approved" | "reversal" | "forfeit";
+                                metadata: {
+                                    [key: string]: unknown;
+                                };
+                                reason: string;
+                            }[];
+                            refundedVnd: number;
+                            refunds: {
+                                amountVnd: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                /** @enum {string} */
+                                status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                            }[];
+                            unallocatedVnd: number;
+                            unresolvedDepositVnd: number;
+                        } | null;
+                        needsReconciliation: boolean;
+                        orderId: number | null;
+                        originalMerchandiseVnd: number;
+                        paidVnd: number;
+                        /** @enum {string} */
+                        paymentState: "NOT_ACTIVATED" | "HOLD_ACTIVE" | "PAID_IN_FULL";
+                        policyVersion: number;
+                        productId: number;
+                        productName: string;
+                        quantity: number;
+                        recipient: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        } | null;
+                        remainingVnd: number;
+                        ruleVersion: string;
+                        snapshot: {
+                            [key: string]: unknown;
+                        };
+                        /** Format: date-time */
+                        startedAt: string | null;
+                        /** @enum {string} */
+                        status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
+                        totalVnd: number;
+                        unitPriceVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReservationController_cancel_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        acceptedTerms: {
+                            [key: string]: unknown;
+                        } | null;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customer: {
+                            email: string;
+                            name: string;
+                            phone: string | null;
+                        } | null;
+                        customerUserId: number;
+                        /** @enum {string|null} */
+                        deliveryMethod: "delivery" | "pickup" | null;
+                        /** Format: date-time */
+                        depositTransferredAt: string | null;
+                        depositTransferredVnd: number;
+                        discountVnd: number;
+                        events: {
+                            action: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            reason: string | null;
+                        }[];
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        extensionDays: number;
+                        id: number;
+                        imageUrl: string;
+                        isDisputed: boolean;
+                        isPaymentReversed: boolean;
+                        isStockHeld: boolean;
+                        minimumInitialVnd: number;
+                        money: {
+                            evidence: {
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                mimeType: string;
+                                originalName: string;
+                            }[];
+                            forfeitedVnd: number;
+                            payments: {
+                                actorUserId: number;
+                                amountVnd: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                externalReference: string;
+                                id: number;
+                                /** @enum {string} */
+                                kind: "receipt" | "unallocated_receipt" | "refund" | "refund_request" | "refund_approved" | "reversal" | "forfeit";
+                                metadata: {
+                                    [key: string]: unknown;
+                                };
+                                reason: string;
+                            }[];
+                            refundedVnd: number;
+                            refunds: {
+                                amountVnd: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                /** @enum {string} */
+                                status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                            }[];
+                            unallocatedVnd: number;
+                            unresolvedDepositVnd: number;
+                        } | null;
+                        needsReconciliation: boolean;
+                        orderId: number | null;
+                        originalMerchandiseVnd: number;
+                        paidVnd: number;
+                        /** @enum {string} */
+                        paymentState: "NOT_ACTIVATED" | "HOLD_ACTIVE" | "PAID_IN_FULL";
+                        policyVersion: number;
+                        productId: number;
+                        productName: string;
+                        quantity: number;
+                        recipient: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        } | null;
+                        remainingVnd: number;
+                        ruleVersion: string;
+                        snapshot: {
+                            [key: string]: unknown;
+                        };
+                        /** Format: date-time */
+                        startedAt: string | null;
+                        /** @enum {string} */
+                        status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
+                        totalVnd: number;
+                        unitPriceVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReservationController_confirmDelivery_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        acceptedTerms: {
+                            [key: string]: unknown;
+                        } | null;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customer: {
+                            email: string;
+                            name: string;
+                            phone: string | null;
+                        } | null;
+                        customerUserId: number;
+                        /** @enum {string|null} */
+                        deliveryMethod: "delivery" | "pickup" | null;
+                        /** Format: date-time */
+                        depositTransferredAt: string | null;
+                        depositTransferredVnd: number;
+                        discountVnd: number;
+                        events: {
+                            action: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            reason: string | null;
+                        }[];
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        extensionDays: number;
+                        id: number;
+                        imageUrl: string;
+                        isDisputed: boolean;
+                        isPaymentReversed: boolean;
+                        isStockHeld: boolean;
+                        minimumInitialVnd: number;
+                        money: {
+                            evidence: {
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                mimeType: string;
+                                originalName: string;
+                            }[];
+                            forfeitedVnd: number;
+                            payments: {
+                                actorUserId: number;
+                                amountVnd: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                externalReference: string;
+                                id: number;
+                                /** @enum {string} */
+                                kind: "receipt" | "unallocated_receipt" | "refund" | "refund_request" | "refund_approved" | "reversal" | "forfeit";
+                                metadata: {
+                                    [key: string]: unknown;
+                                };
+                                reason: string;
+                            }[];
+                            refundedVnd: number;
+                            refunds: {
+                                amountVnd: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                /** @enum {string} */
+                                status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                            }[];
+                            unallocatedVnd: number;
+                            unresolvedDepositVnd: number;
+                        } | null;
+                        needsReconciliation: boolean;
+                        orderId: number | null;
+                        originalMerchandiseVnd: number;
+                        paidVnd: number;
+                        /** @enum {string} */
+                        paymentState: "NOT_ACTIVATED" | "HOLD_ACTIVE" | "PAID_IN_FULL";
+                        policyVersion: number;
+                        productId: number;
+                        productName: string;
+                        quantity: number;
+                        recipient: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        } | null;
+                        remainingVnd: number;
+                        ruleVersion: string;
+                        snapshot: {
+                            [key: string]: unknown;
+                        };
+                        /** Format: date-time */
+                        startedAt: string | null;
+                        /** @enum {string} */
+                        status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
+                        totalVnd: number;
+                        unitPriceVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReservationController_dispute_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        acceptedTerms: {
+                            [key: string]: unknown;
+                        } | null;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customer: {
+                            email: string;
+                            name: string;
+                            phone: string | null;
+                        } | null;
+                        customerUserId: number;
+                        /** @enum {string|null} */
+                        deliveryMethod: "delivery" | "pickup" | null;
+                        /** Format: date-time */
+                        depositTransferredAt: string | null;
+                        depositTransferredVnd: number;
+                        discountVnd: number;
+                        events: {
+                            action: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            reason: string | null;
+                        }[];
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        extensionDays: number;
+                        id: number;
+                        imageUrl: string;
+                        isDisputed: boolean;
+                        isPaymentReversed: boolean;
+                        isStockHeld: boolean;
+                        minimumInitialVnd: number;
+                        money: {
+                            evidence: {
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                mimeType: string;
+                                originalName: string;
+                            }[];
+                            forfeitedVnd: number;
+                            payments: {
+                                actorUserId: number;
+                                amountVnd: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                externalReference: string;
+                                id: number;
+                                /** @enum {string} */
+                                kind: "receipt" | "unallocated_receipt" | "refund" | "refund_request" | "refund_approved" | "reversal" | "forfeit";
+                                metadata: {
+                                    [key: string]: unknown;
+                                };
+                                reason: string;
+                            }[];
+                            refundedVnd: number;
+                            refunds: {
+                                amountVnd: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                /** @enum {string} */
+                                status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                            }[];
+                            unallocatedVnd: number;
+                            unresolvedDepositVnd: number;
+                        } | null;
+                        needsReconciliation: boolean;
+                        orderId: number | null;
+                        originalMerchandiseVnd: number;
+                        paidVnd: number;
+                        /** @enum {string} */
+                        paymentState: "NOT_ACTIVATED" | "HOLD_ACTIVE" | "PAID_IN_FULL";
+                        policyVersion: number;
+                        productId: number;
+                        productName: string;
+                        quantity: number;
+                        recipient: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        } | null;
+                        remainingVnd: number;
+                        ruleVersion: string;
+                        snapshot: {
+                            [key: string]: unknown;
+                        };
+                        /** Format: date-time */
+                        startedAt: string | null;
+                        /** @enum {string} */
+                        status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
+                        totalVnd: number;
+                        unitPriceVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReservationController_resolveDispute_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    legalReference: string;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        acceptedTerms: {
+                            [key: string]: unknown;
+                        } | null;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customer: {
+                            email: string;
+                            name: string;
+                            phone: string | null;
+                        } | null;
+                        customerUserId: number;
+                        /** @enum {string|null} */
+                        deliveryMethod: "delivery" | "pickup" | null;
+                        /** Format: date-time */
+                        depositTransferredAt: string | null;
+                        depositTransferredVnd: number;
+                        discountVnd: number;
+                        events: {
+                            action: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            reason: string | null;
+                        }[];
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        extensionDays: number;
+                        id: number;
+                        imageUrl: string;
+                        isDisputed: boolean;
+                        isPaymentReversed: boolean;
+                        isStockHeld: boolean;
+                        minimumInitialVnd: number;
+                        money: {
+                            evidence: {
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                mimeType: string;
+                                originalName: string;
+                            }[];
+                            forfeitedVnd: number;
+                            payments: {
+                                actorUserId: number;
+                                amountVnd: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                externalReference: string;
+                                id: number;
+                                /** @enum {string} */
+                                kind: "receipt" | "unallocated_receipt" | "refund" | "refund_request" | "refund_approved" | "reversal" | "forfeit";
+                                metadata: {
+                                    [key: string]: unknown;
+                                };
+                                reason: string;
+                            }[];
+                            refundedVnd: number;
+                            refunds: {
+                                amountVnd: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                /** @enum {string} */
+                                status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                            }[];
+                            unallocatedVnd: number;
+                            unresolvedDepositVnd: number;
+                        } | null;
+                        needsReconciliation: boolean;
+                        orderId: number | null;
+                        originalMerchandiseVnd: number;
+                        paidVnd: number;
+                        /** @enum {string} */
+                        paymentState: "NOT_ACTIVATED" | "HOLD_ACTIVE" | "PAID_IN_FULL";
+                        policyVersion: number;
+                        productId: number;
+                        productName: string;
+                        quantity: number;
+                        recipient: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        } | null;
+                        remainingVnd: number;
+                        ruleVersion: string;
+                        snapshot: {
+                            [key: string]: unknown;
+                        };
+                        /** Format: date-time */
+                        startedAt: string | null;
+                        /** @enum {string} */
+                        status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
+                        totalVnd: number;
+                        unitPriceVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReservationController_extend_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    days: number;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        acceptedTerms: {
+                            [key: string]: unknown;
+                        } | null;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customer: {
+                            email: string;
+                            name: string;
+                            phone: string | null;
+                        } | null;
+                        customerUserId: number;
+                        /** @enum {string|null} */
+                        deliveryMethod: "delivery" | "pickup" | null;
+                        /** Format: date-time */
+                        depositTransferredAt: string | null;
+                        depositTransferredVnd: number;
+                        discountVnd: number;
+                        events: {
+                            action: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            reason: string | null;
+                        }[];
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        extensionDays: number;
+                        id: number;
+                        imageUrl: string;
+                        isDisputed: boolean;
+                        isPaymentReversed: boolean;
+                        isStockHeld: boolean;
+                        minimumInitialVnd: number;
+                        money: {
+                            evidence: {
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                mimeType: string;
+                                originalName: string;
+                            }[];
+                            forfeitedVnd: number;
+                            payments: {
+                                actorUserId: number;
+                                amountVnd: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                externalReference: string;
+                                id: number;
+                                /** @enum {string} */
+                                kind: "receipt" | "unallocated_receipt" | "refund" | "refund_request" | "refund_approved" | "reversal" | "forfeit";
+                                metadata: {
+                                    [key: string]: unknown;
+                                };
+                                reason: string;
+                            }[];
+                            refundedVnd: number;
+                            refunds: {
+                                amountVnd: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                /** @enum {string} */
+                                status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                            }[];
+                            unallocatedVnd: number;
+                            unresolvedDepositVnd: number;
+                        } | null;
+                        needsReconciliation: boolean;
+                        orderId: number | null;
+                        originalMerchandiseVnd: number;
+                        paidVnd: number;
+                        /** @enum {string} */
+                        paymentState: "NOT_ACTIVATED" | "HOLD_ACTIVE" | "PAID_IN_FULL";
+                        policyVersion: number;
+                        productId: number;
+                        productName: string;
+                        quantity: number;
+                        recipient: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        } | null;
+                        remainingVnd: number;
+                        ruleVersion: string;
+                        snapshot: {
+                            [key: string]: unknown;
+                        };
+                        /** Format: date-time */
+                        startedAt: string | null;
+                        /** @enum {string} */
+                        status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
+                        totalVnd: number;
+                        unitPriceVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReservationController_reversePayment_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amountVnd: number;
+                    externalReference: string;
+                    /** @enum {boolean} */
+                    moneyVerified: true;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        acceptedTerms: {
+                            [key: string]: unknown;
+                        } | null;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customer: {
+                            email: string;
+                            name: string;
+                            phone: string | null;
+                        } | null;
+                        customerUserId: number;
+                        /** @enum {string|null} */
+                        deliveryMethod: "delivery" | "pickup" | null;
+                        /** Format: date-time */
+                        depositTransferredAt: string | null;
+                        depositTransferredVnd: number;
+                        discountVnd: number;
+                        events: {
+                            action: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            reason: string | null;
+                        }[];
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        extensionDays: number;
+                        id: number;
+                        imageUrl: string;
+                        isDisputed: boolean;
+                        isPaymentReversed: boolean;
+                        isStockHeld: boolean;
+                        minimumInitialVnd: number;
+                        money: {
+                            evidence: {
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                mimeType: string;
+                                originalName: string;
+                            }[];
+                            forfeitedVnd: number;
+                            payments: {
+                                actorUserId: number;
+                                amountVnd: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                externalReference: string;
+                                id: number;
+                                /** @enum {string} */
+                                kind: "receipt" | "unallocated_receipt" | "refund" | "refund_request" | "refund_approved" | "reversal" | "forfeit";
+                                metadata: {
+                                    [key: string]: unknown;
+                                };
+                                reason: string;
+                            }[];
+                            refundedVnd: number;
+                            refunds: {
+                                amountVnd: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                /** @enum {string} */
+                                status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                            }[];
+                            unallocatedVnd: number;
+                            unresolvedDepositVnd: number;
+                        } | null;
+                        needsReconciliation: boolean;
+                        orderId: number | null;
+                        originalMerchandiseVnd: number;
+                        paidVnd: number;
+                        /** @enum {string} */
+                        paymentState: "NOT_ACTIVATED" | "HOLD_ACTIVE" | "PAID_IN_FULL";
+                        policyVersion: number;
+                        productId: number;
+                        productName: string;
+                        quantity: number;
+                        recipient: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        } | null;
+                        remainingVnd: number;
+                        ruleVersion: string;
+                        snapshot: {
+                            [key: string]: unknown;
+                        };
+                        /** Format: date-time */
+                        startedAt: string | null;
+                        /** @enum {string} */
+                        status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
+                        totalVnd: number;
+                        unitPriceVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReservationController_recordPayment_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amountVnd: number;
+                    bankEvidenceReference: string;
+                    externalReference: string;
+                    /** @enum {boolean} */
+                    moneyVerified: true;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        acceptedTerms: {
+                            [key: string]: unknown;
+                        } | null;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customer: {
+                            email: string;
+                            name: string;
+                            phone: string | null;
+                        } | null;
+                        customerUserId: number;
+                        /** @enum {string|null} */
+                        deliveryMethod: "delivery" | "pickup" | null;
+                        /** Format: date-time */
+                        depositTransferredAt: string | null;
+                        depositTransferredVnd: number;
+                        discountVnd: number;
+                        events: {
+                            action: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            reason: string | null;
+                        }[];
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        extensionDays: number;
+                        id: number;
+                        imageUrl: string;
+                        isDisputed: boolean;
+                        isPaymentReversed: boolean;
+                        isStockHeld: boolean;
+                        minimumInitialVnd: number;
+                        money: {
+                            evidence: {
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                mimeType: string;
+                                originalName: string;
+                            }[];
+                            forfeitedVnd: number;
+                            payments: {
+                                actorUserId: number;
+                                amountVnd: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                externalReference: string;
+                                id: number;
+                                /** @enum {string} */
+                                kind: "receipt" | "unallocated_receipt" | "refund" | "refund_request" | "refund_approved" | "reversal" | "forfeit";
+                                metadata: {
+                                    [key: string]: unknown;
+                                };
+                                reason: string;
+                            }[];
+                            refundedVnd: number;
+                            refunds: {
+                                amountVnd: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                /** @enum {string} */
+                                status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                            }[];
+                            unallocatedVnd: number;
+                            unresolvedDepositVnd: number;
+                        } | null;
+                        needsReconciliation: boolean;
+                        orderId: number | null;
+                        originalMerchandiseVnd: number;
+                        paidVnd: number;
+                        /** @enum {string} */
+                        paymentState: "NOT_ACTIVATED" | "HOLD_ACTIVE" | "PAID_IN_FULL";
+                        policyVersion: number;
+                        productId: number;
+                        productName: string;
+                        quantity: number;
+                        recipient: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        } | null;
+                        remainingVnd: number;
+                        ruleVersion: string;
+                        snapshot: {
+                            [key: string]: unknown;
+                        };
+                        /** Format: date-time */
+                        startedAt: string | null;
+                        /** @enum {string} */
+                        status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
+                        totalVnd: number;
+                        unitPriceVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReservationController_requestRefund_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    account: {
+                        bank: string;
+                        holder: string;
+                        number: string;
+                    };
+                    amountVnd: number;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        amountVnd: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        /** @enum {string} */
+                        status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     StockController_adjust_v1: {
         parameters: {
             query?: never;
@@ -20459,6 +22174,1335 @@ export interface operations {
                             /** @enum {string} */
                             kind: "none";
                         };
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReservationController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        acceptedTerms: {
+                            [key: string]: unknown;
+                        } | null;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customerUserId: number;
+                        /** @enum {string|null} */
+                        deliveryMethod: "delivery" | "pickup" | null;
+                        /** Format: date-time */
+                        depositTransferredAt: string | null;
+                        depositTransferredVnd: number;
+                        discountVnd: number;
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        extensionDays: number;
+                        id: number;
+                        imageUrl: string;
+                        isDisputed: boolean;
+                        isPaymentReversed: boolean;
+                        isStockHeld: boolean;
+                        minimumInitialVnd: number;
+                        needsReconciliation: boolean;
+                        orderId: number | null;
+                        originalMerchandiseVnd: number;
+                        paidVnd: number;
+                        /** @enum {string} */
+                        paymentState: "NOT_ACTIVATED" | "HOLD_ACTIVE" | "PAID_IN_FULL";
+                        policyVersion: number;
+                        productId: number;
+                        productName: string;
+                        quantity: number;
+                        recipient: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        } | null;
+                        remainingVnd: number;
+                        ruleVersion: string;
+                        snapshot: {
+                            [key: string]: unknown;
+                        };
+                        /** Format: date-time */
+                        startedAt: string | null;
+                        /** @enum {string} */
+                        status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
+                        totalVnd: number;
+                        unitPriceVnd: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReservationController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    couponCode?: string | null;
+                    expectedTotalVnd: number;
+                    productId: number;
+                    quantity: number;
+                    requestKey: string;
+                    /** @enum {boolean} */
+                    termsAccepted: true;
+                    /** @enum {string} */
+                    termsVersion: "hold-deposit-2026-10-28";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        acceptedTerms: {
+                            [key: string]: unknown;
+                        } | null;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customerUserId: number;
+                        /** @enum {string|null} */
+                        deliveryMethod: "delivery" | "pickup" | null;
+                        /** Format: date-time */
+                        depositTransferredAt: string | null;
+                        depositTransferredVnd: number;
+                        discountVnd: number;
+                        events: {
+                            action: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            reason: string | null;
+                        }[];
+                        evidence: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                        }[];
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        extensionDays: number;
+                        forfeitedVnd: number;
+                        id: number;
+                        imageUrl: string;
+                        isDisputed: boolean;
+                        isOnlinePayment: boolean;
+                        isPaymentReversed: boolean;
+                        isStockHeld: boolean;
+                        minimumInitialVnd: number;
+                        needsReconciliation: boolean;
+                        orderId: number | null;
+                        originalMerchandiseVnd: number;
+                        paidVnd: number;
+                        /** @enum {string} */
+                        paymentState: "NOT_ACTIVATED" | "HOLD_ACTIVE" | "PAID_IN_FULL";
+                        payments: {
+                            amountVnd: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            externalReference: string;
+                            id: number;
+                            /** @enum {string} */
+                            kind: "receipt" | "unallocated_receipt" | "refund" | "refund_request" | "refund_approved" | "reversal" | "forfeit";
+                            reason: string;
+                        }[];
+                        policyVersion: number;
+                        productId: number;
+                        productName: string;
+                        quantity: number;
+                        recipient: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        } | null;
+                        refundedVnd: number;
+                        refunds: {
+                            amountVnd: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            /** @enum {string} */
+                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                        }[];
+                        remainingVnd: number;
+                        ruleVersion: string;
+                        snapshot: {
+                            [key: string]: unknown;
+                        };
+                        /** Format: date-time */
+                        startedAt: string | null;
+                        /** @enum {string} */
+                        status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
+                        totalVnd: number;
+                        transfer: {
+                            account: {
+                                accountHolder: string;
+                                accountNumber: string;
+                                bankName: string;
+                            } | null;
+                            memo: string;
+                        };
+                        unallocatedVnd: number;
+                        unitPriceVnd: number;
+                        unresolvedDepositVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReservationController_quote_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    couponCode?: string | null;
+                    productId: number;
+                    quantity: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        canBeHeld: boolean;
+                        days: number[];
+                        discountVnd: number;
+                        merchandiseVnd: number;
+                        minimumInitialVnd: number;
+                        ruleVersion: string;
+                        terms: string;
+                        totalVnd: number;
+                        voucherRefusal: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReservationController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        acceptedTerms: {
+                            [key: string]: unknown;
+                        } | null;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customerUserId: number;
+                        /** @enum {string|null} */
+                        deliveryMethod: "delivery" | "pickup" | null;
+                        /** Format: date-time */
+                        depositTransferredAt: string | null;
+                        depositTransferredVnd: number;
+                        discountVnd: number;
+                        events: {
+                            action: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            reason: string | null;
+                        }[];
+                        evidence: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                        }[];
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        extensionDays: number;
+                        forfeitedVnd: number;
+                        id: number;
+                        imageUrl: string;
+                        isDisputed: boolean;
+                        isOnlinePayment: boolean;
+                        isPaymentReversed: boolean;
+                        isStockHeld: boolean;
+                        minimumInitialVnd: number;
+                        needsReconciliation: boolean;
+                        orderId: number | null;
+                        originalMerchandiseVnd: number;
+                        paidVnd: number;
+                        /** @enum {string} */
+                        paymentState: "NOT_ACTIVATED" | "HOLD_ACTIVE" | "PAID_IN_FULL";
+                        payments: {
+                            amountVnd: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            externalReference: string;
+                            id: number;
+                            /** @enum {string} */
+                            kind: "receipt" | "unallocated_receipt" | "refund" | "refund_request" | "refund_approved" | "reversal" | "forfeit";
+                            reason: string;
+                        }[];
+                        policyVersion: number;
+                        productId: number;
+                        productName: string;
+                        quantity: number;
+                        recipient: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        } | null;
+                        refundedVnd: number;
+                        refunds: {
+                            amountVnd: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            /** @enum {string} */
+                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                        }[];
+                        remainingVnd: number;
+                        ruleVersion: string;
+                        snapshot: {
+                            [key: string]: unknown;
+                        };
+                        /** Format: date-time */
+                        startedAt: string | null;
+                        /** @enum {string} */
+                        status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
+                        totalVnd: number;
+                        transfer: {
+                            account: {
+                                accountHolder: string;
+                                accountNumber: string;
+                                bankName: string;
+                            } | null;
+                            memo: string;
+                        };
+                        unallocatedVnd: number;
+                        unitPriceVnd: number;
+                        unresolvedDepositVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReservationController_cancel_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        acceptedTerms: {
+                            [key: string]: unknown;
+                        } | null;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customerUserId: number;
+                        /** @enum {string|null} */
+                        deliveryMethod: "delivery" | "pickup" | null;
+                        /** Format: date-time */
+                        depositTransferredAt: string | null;
+                        depositTransferredVnd: number;
+                        discountVnd: number;
+                        events: {
+                            action: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            reason: string | null;
+                        }[];
+                        evidence: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                        }[];
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        extensionDays: number;
+                        forfeitedVnd: number;
+                        id: number;
+                        imageUrl: string;
+                        isDisputed: boolean;
+                        isOnlinePayment: boolean;
+                        isPaymentReversed: boolean;
+                        isStockHeld: boolean;
+                        minimumInitialVnd: number;
+                        needsReconciliation: boolean;
+                        orderId: number | null;
+                        originalMerchandiseVnd: number;
+                        paidVnd: number;
+                        /** @enum {string} */
+                        paymentState: "NOT_ACTIVATED" | "HOLD_ACTIVE" | "PAID_IN_FULL";
+                        payments: {
+                            amountVnd: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            externalReference: string;
+                            id: number;
+                            /** @enum {string} */
+                            kind: "receipt" | "unallocated_receipt" | "refund" | "refund_request" | "refund_approved" | "reversal" | "forfeit";
+                            reason: string;
+                        }[];
+                        policyVersion: number;
+                        productId: number;
+                        productName: string;
+                        quantity: number;
+                        recipient: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        } | null;
+                        refundedVnd: number;
+                        refunds: {
+                            amountVnd: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            /** @enum {string} */
+                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                        }[];
+                        remainingVnd: number;
+                        ruleVersion: string;
+                        snapshot: {
+                            [key: string]: unknown;
+                        };
+                        /** Format: date-time */
+                        startedAt: string | null;
+                        /** @enum {string} */
+                        status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
+                        totalVnd: number;
+                        transfer: {
+                            account: {
+                                accountHolder: string;
+                                accountNumber: string;
+                                bankName: string;
+                            } | null;
+                            memo: string;
+                        };
+                        unallocatedVnd: number;
+                        unitPriceVnd: number;
+                        unresolvedDepositVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReservationController_cancelDelivery_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        acceptedTerms: {
+                            [key: string]: unknown;
+                        } | null;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customerUserId: number;
+                        /** @enum {string|null} */
+                        deliveryMethod: "delivery" | "pickup" | null;
+                        /** Format: date-time */
+                        depositTransferredAt: string | null;
+                        depositTransferredVnd: number;
+                        discountVnd: number;
+                        events: {
+                            action: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            reason: string | null;
+                        }[];
+                        evidence: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                        }[];
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        extensionDays: number;
+                        forfeitedVnd: number;
+                        id: number;
+                        imageUrl: string;
+                        isDisputed: boolean;
+                        isOnlinePayment: boolean;
+                        isPaymentReversed: boolean;
+                        isStockHeld: boolean;
+                        minimumInitialVnd: number;
+                        needsReconciliation: boolean;
+                        orderId: number | null;
+                        originalMerchandiseVnd: number;
+                        paidVnd: number;
+                        /** @enum {string} */
+                        paymentState: "NOT_ACTIVATED" | "HOLD_ACTIVE" | "PAID_IN_FULL";
+                        payments: {
+                            amountVnd: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            externalReference: string;
+                            id: number;
+                            /** @enum {string} */
+                            kind: "receipt" | "unallocated_receipt" | "refund" | "refund_request" | "refund_approved" | "reversal" | "forfeit";
+                            reason: string;
+                        }[];
+                        policyVersion: number;
+                        productId: number;
+                        productName: string;
+                        quantity: number;
+                        recipient: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        } | null;
+                        refundedVnd: number;
+                        refunds: {
+                            amountVnd: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            /** @enum {string} */
+                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                        }[];
+                        remainingVnd: number;
+                        ruleVersion: string;
+                        snapshot: {
+                            [key: string]: unknown;
+                        };
+                        /** Format: date-time */
+                        startedAt: string | null;
+                        /** @enum {string} */
+                        status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
+                        totalVnd: number;
+                        transfer: {
+                            account: {
+                                accountHolder: string;
+                                accountNumber: string;
+                                bankName: string;
+                            } | null;
+                            memo: string;
+                        };
+                        unallocatedVnd: number;
+                        unitPriceVnd: number;
+                        unresolvedDepositVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReservationController_requestDelivery_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    deliveryMethod: "delivery" | "pickup";
+                    recipient: {
+                        address: string;
+                        city: string;
+                        district?: string | null;
+                        note?: string | null;
+                        phone: string;
+                        recipientName: string;
+                        ward?: string | null;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        acceptedTerms: {
+                            [key: string]: unknown;
+                        } | null;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customerUserId: number;
+                        /** @enum {string|null} */
+                        deliveryMethod: "delivery" | "pickup" | null;
+                        /** Format: date-time */
+                        depositTransferredAt: string | null;
+                        depositTransferredVnd: number;
+                        discountVnd: number;
+                        events: {
+                            action: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            reason: string | null;
+                        }[];
+                        evidence: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                        }[];
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        extensionDays: number;
+                        forfeitedVnd: number;
+                        id: number;
+                        imageUrl: string;
+                        isDisputed: boolean;
+                        isOnlinePayment: boolean;
+                        isPaymentReversed: boolean;
+                        isStockHeld: boolean;
+                        minimumInitialVnd: number;
+                        needsReconciliation: boolean;
+                        orderId: number | null;
+                        originalMerchandiseVnd: number;
+                        paidVnd: number;
+                        /** @enum {string} */
+                        paymentState: "NOT_ACTIVATED" | "HOLD_ACTIVE" | "PAID_IN_FULL";
+                        payments: {
+                            amountVnd: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            externalReference: string;
+                            id: number;
+                            /** @enum {string} */
+                            kind: "receipt" | "unallocated_receipt" | "refund" | "refund_request" | "refund_approved" | "reversal" | "forfeit";
+                            reason: string;
+                        }[];
+                        policyVersion: number;
+                        productId: number;
+                        productName: string;
+                        quantity: number;
+                        recipient: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        } | null;
+                        refundedVnd: number;
+                        refunds: {
+                            amountVnd: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            /** @enum {string} */
+                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                        }[];
+                        remainingVnd: number;
+                        ruleVersion: string;
+                        snapshot: {
+                            [key: string]: unknown;
+                        };
+                        /** Format: date-time */
+                        startedAt: string | null;
+                        /** @enum {string} */
+                        status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
+                        totalVnd: number;
+                        transfer: {
+                            account: {
+                                accountHolder: string;
+                                accountNumber: string;
+                                bankName: string;
+                            } | null;
+                            memo: string;
+                        };
+                        unallocatedVnd: number;
+                        unitPriceVnd: number;
+                        unresolvedDepositVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReservationController_dispute_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        acceptedTerms: {
+                            [key: string]: unknown;
+                        } | null;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customerUserId: number;
+                        /** @enum {string|null} */
+                        deliveryMethod: "delivery" | "pickup" | null;
+                        /** Format: date-time */
+                        depositTransferredAt: string | null;
+                        depositTransferredVnd: number;
+                        discountVnd: number;
+                        events: {
+                            action: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            reason: string | null;
+                        }[];
+                        evidence: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                        }[];
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        extensionDays: number;
+                        forfeitedVnd: number;
+                        id: number;
+                        imageUrl: string;
+                        isDisputed: boolean;
+                        isOnlinePayment: boolean;
+                        isPaymentReversed: boolean;
+                        isStockHeld: boolean;
+                        minimumInitialVnd: number;
+                        needsReconciliation: boolean;
+                        orderId: number | null;
+                        originalMerchandiseVnd: number;
+                        paidVnd: number;
+                        /** @enum {string} */
+                        paymentState: "NOT_ACTIVATED" | "HOLD_ACTIVE" | "PAID_IN_FULL";
+                        payments: {
+                            amountVnd: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            externalReference: string;
+                            id: number;
+                            /** @enum {string} */
+                            kind: "receipt" | "unallocated_receipt" | "refund" | "refund_request" | "refund_approved" | "reversal" | "forfeit";
+                            reason: string;
+                        }[];
+                        policyVersion: number;
+                        productId: number;
+                        productName: string;
+                        quantity: number;
+                        recipient: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        } | null;
+                        refundedVnd: number;
+                        refunds: {
+                            amountVnd: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            /** @enum {string} */
+                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                        }[];
+                        remainingVnd: number;
+                        ruleVersion: string;
+                        snapshot: {
+                            [key: string]: unknown;
+                        };
+                        /** Format: date-time */
+                        startedAt: string | null;
+                        /** @enum {string} */
+                        status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
+                        totalVnd: number;
+                        transfer: {
+                            account: {
+                                accountHolder: string;
+                                accountNumber: string;
+                                bankName: string;
+                            } | null;
+                            memo: string;
+                        };
+                        unallocatedVnd: number;
+                        unitPriceVnd: number;
+                        unresolvedDepositVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReservationController_attachEvidence_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    evidenceIds: number[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        acceptedTerms: {
+                            [key: string]: unknown;
+                        } | null;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customerUserId: number;
+                        /** @enum {string|null} */
+                        deliveryMethod: "delivery" | "pickup" | null;
+                        /** Format: date-time */
+                        depositTransferredAt: string | null;
+                        depositTransferredVnd: number;
+                        discountVnd: number;
+                        events: {
+                            action: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            reason: string | null;
+                        }[];
+                        evidence: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                        }[];
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        extensionDays: number;
+                        forfeitedVnd: number;
+                        id: number;
+                        imageUrl: string;
+                        isDisputed: boolean;
+                        isOnlinePayment: boolean;
+                        isPaymentReversed: boolean;
+                        isStockHeld: boolean;
+                        minimumInitialVnd: number;
+                        needsReconciliation: boolean;
+                        orderId: number | null;
+                        originalMerchandiseVnd: number;
+                        paidVnd: number;
+                        /** @enum {string} */
+                        paymentState: "NOT_ACTIVATED" | "HOLD_ACTIVE" | "PAID_IN_FULL";
+                        payments: {
+                            amountVnd: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            externalReference: string;
+                            id: number;
+                            /** @enum {string} */
+                            kind: "receipt" | "unallocated_receipt" | "refund" | "refund_request" | "refund_approved" | "reversal" | "forfeit";
+                            reason: string;
+                        }[];
+                        policyVersion: number;
+                        productId: number;
+                        productName: string;
+                        quantity: number;
+                        recipient: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        } | null;
+                        refundedVnd: number;
+                        refunds: {
+                            amountVnd: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            /** @enum {string} */
+                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                        }[];
+                        remainingVnd: number;
+                        ruleVersion: string;
+                        snapshot: {
+                            [key: string]: unknown;
+                        };
+                        /** Format: date-time */
+                        startedAt: string | null;
+                        /** @enum {string} */
+                        status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
+                        totalVnd: number;
+                        transfer: {
+                            account: {
+                                accountHolder: string;
+                                accountNumber: string;
+                                bankName: string;
+                            } | null;
+                            memo: string;
+                        };
+                        unallocatedVnd: number;
+                        unitPriceVnd: number;
+                        unresolvedDepositVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReservationController_pay_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amountVnd: number;
+                    /**
+                     * @default vi
+                     * @enum {string}
+                     */
+                    locale?: "vi" | "en";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        accountName: string | null;
+                        accountNumber: string | null;
+                        amountVnd: number;
+                        bankBin: string | null;
+                        /** Format: uri */
+                        checkoutUrl: string;
+                        description: string;
+                        /** Format: date-time */
+                        expiresAt: string;
+                        qrCode: string | null;
+                        /** Format: date-time */
+                        serverTime: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReservationController_reconcile_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        acceptedTerms: {
+                            [key: string]: unknown;
+                        } | null;
+                        benefitSnapshot: {
+                            [key: string]: unknown;
+                        } | null;
+                        couponCode: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        customerUserId: number;
+                        /** @enum {string|null} */
+                        deliveryMethod: "delivery" | "pickup" | null;
+                        /** Format: date-time */
+                        depositTransferredAt: string | null;
+                        depositTransferredVnd: number;
+                        discountVnd: number;
+                        events: {
+                            action: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            reason: string | null;
+                        }[];
+                        evidence: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            mimeType: string;
+                            originalName: string;
+                        }[];
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        extensionDays: number;
+                        forfeitedVnd: number;
+                        id: number;
+                        imageUrl: string;
+                        isDisputed: boolean;
+                        isOnlinePayment: boolean;
+                        isPaymentReversed: boolean;
+                        isStockHeld: boolean;
+                        minimumInitialVnd: number;
+                        needsReconciliation: boolean;
+                        orderId: number | null;
+                        originalMerchandiseVnd: number;
+                        paidVnd: number;
+                        /** @enum {string} */
+                        paymentState: "NOT_ACTIVATED" | "HOLD_ACTIVE" | "PAID_IN_FULL";
+                        payments: {
+                            amountVnd: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            externalReference: string;
+                            id: number;
+                            /** @enum {string} */
+                            kind: "receipt" | "unallocated_receipt" | "refund" | "refund_request" | "refund_approved" | "reversal" | "forfeit";
+                            reason: string;
+                        }[];
+                        policyVersion: number;
+                        productId: number;
+                        productName: string;
+                        quantity: number;
+                        recipient: {
+                            address: string;
+                            city: string;
+                            district: string | null;
+                            note: string | null;
+                            phone: string;
+                            recipientName: string;
+                            ward: string | null;
+                        } | null;
+                        refundedVnd: number;
+                        refunds: {
+                            amountVnd: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            /** @enum {string} */
+                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                        }[];
+                        remainingVnd: number;
+                        ruleVersion: string;
+                        snapshot: {
+                            [key: string]: unknown;
+                        };
+                        /** Format: date-time */
+                        startedAt: string | null;
+                        /** @enum {string} */
+                        status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
+                        totalVnd: number;
+                        transfer: {
+                            account: {
+                                accountHolder: string;
+                                accountNumber: string;
+                                bankName: string;
+                            } | null;
+                            memo: string;
+                        };
+                        unallocatedVnd: number;
+                        unitPriceVnd: number;
+                        unresolvedDepositVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReservationController_requestRefund_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    account: {
+                        bank: string;
+                        holder: string;
+                        number: string;
+                    };
+                    amountVnd: number;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        amountVnd: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        /** @enum {string} */
+                        status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
                     };
                 };
             };

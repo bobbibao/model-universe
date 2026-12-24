@@ -3,13 +3,15 @@ import type { Job } from 'bullmq';
 import { QUEUES } from '#platform/queue/queues.js';
 import { CheckoutFacade } from '../../modules/sales/checkout/index.js';
 import { OrdersFacade } from '../../modules/sales/orders/index.js';
+import { ReservationsFacade } from '../../modules/sales/reservations/index.js';
 
-/** The minute jobs of checkouts and orders, under the names in `SCHEDULES`: end what nobody paid or answered in time. */
+/** The minute jobs of checkouts, orders and holds, under the names in `SCHEDULES`: end what nobody paid or answered in time. */
 @Processor('fulfillment', QUEUES.fulfillment)
 export class FulfillmentProcessor extends WorkerHost {
   constructor(
     private readonly checkout: CheckoutFacade,
     private readonly orders: OrdersFacade,
+    private readonly reservations: ReservationsFacade,
   ) {
     super();
   }
@@ -17,6 +19,7 @@ export class FulfillmentProcessor extends WorkerHost {
   async process({ name }: Pick<Job, 'name'>): Promise<void> {
     if (name === 'expire-checkouts') await this.checkout.expireOverdue();
     else if (name === 'cancel-overdue-orders') await this.orders.cancelOverdue();
+    else if (name === 'follow-holds') await this.reservations.followDeadlines();
     else throw new Error(`Unknown fulfillment job ${name}.`);
   }
 }

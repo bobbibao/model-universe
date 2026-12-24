@@ -3,7 +3,7 @@ import { CommandBus } from '@nestjs/cqrs';
 import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { NotFoundError } from '#common/domain/errors.js';
-import { orderPlacedEvent } from '#events/orders.events.js';
+import { orderConfirmedEvent, orderPlacedEvent } from '#events/orders.events.js';
 import { CancelOverdueOrdersCommand } from './application/commands/cancel-overdue-orders/cancel-overdue-orders.command.js';
 import {
   type IOrderRepository,
@@ -41,6 +41,15 @@ export class OrdersFacade {
     if (!order) throw new NotFoundError('The requested record was not found.');
     order.receiveUpfront(receivedVnd);
     await this.orders.savePayment(order, transaction);
+  }
+
+  /** Staff already accepted the goods of this order, in the transaction that placed it; its waybill can be made. */
+  async confirm(orderId: number, staffUserId: number, transaction: ITransaction): Promise<void> {
+    const [order] = await this.orders.lock([orderId], transaction);
+    if (!order) throw new NotFoundError('The requested record was not found.');
+    if (!order.confirm(staffUserId, new Date())) return;
+    await this.orders.saveProgress(order, transaction);
+    await this.events.publish([orderConfirmedEvent.of({ orderId })], { transaction });
   }
 
   /** The order an earlier request of this customer with the same key placed. */

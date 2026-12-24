@@ -32,6 +32,12 @@ import {
   refundRequestedEvent,
 } from '#events/refunds.events.js';
 import {
+  reservationChangedEvent,
+  reservationDeadlineNearEvent,
+  reservationPaidEvent,
+  reservationPaymentUnallocatedEvent,
+} from '#events/reservations.events.js';
+import {
   buybackEvidenceRequestedEvent,
   buybackOfferedEvent,
   buybackReceivedEvent,
@@ -53,6 +59,10 @@ const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
   paymentConfirmedEvent,
   paymentProblemDetectedEvent,
   refundRequestedEvent,
+  reservationChangedEvent,
+  reservationDeadlineNearEvent,
+  reservationPaidEvent,
+  reservationPaymentUnallocatedEvent,
   refundDecidedEvent,
   refundNeedsAttentionEvent,
   refundCompletedEvent,
