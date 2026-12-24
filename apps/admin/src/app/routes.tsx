@@ -1,10 +1,8 @@
 import type { ComponentType } from 'react';
-import { type LoaderFunction, Navigate, type RouteObject } from 'react-router';
+import { type LoaderFunction, Navigate, type RouteObject, type ShouldRevalidateFunction } from 'react-router';
 import { loadSession } from '../features/session/session';
-import { AdminShell } from '../features/shell/admin-shell';
-import { UnknownPage } from '../features/shell/unknown-page';
 import { HomeRedirect } from '../features/shell/home-redirect';
-import { SignInPage } from '../features/sign-in/sign-in-page';
+import { UnknownPage } from '../features/shell/unknown-page';
 import { ErrorPage } from './error-page';
 import { LoadingPage } from './loading-page';
 import { PageAccess } from './page-access';
@@ -13,7 +11,11 @@ import { PageProblem } from './page-problem';
 interface IPage {
   readonly path: string;
   /** Each page is a file of its own that the browser fetches when somebody opens it. */
-  readonly load: () => Promise<{ readonly loader?: LoaderFunction; readonly Page: ComponentType }>;
+  readonly load: () => Promise<{
+    readonly loader?: LoaderFunction;
+    readonly shouldRevalidate?: ShouldRevalidateFunction;
+    readonly Page: ComponentType;
+  }>;
 }
 
 /** The pages with a screen of their own here. */
@@ -85,14 +87,22 @@ export const routes: RouteObject[] = [
   {
     path: '/login',
     loader: loadSession,
-    element: <SignInPage />,
+    lazy: async () => {
+      const { SignInPage } = await import('../features/sign-in/sign-in-page');
+      return { Component: SignInPage };
+    },
     errorElement: <ErrorPage />,
     hydrateFallbackElement: <LoadingPage />,
   },
   {
     path: '/',
     loader: loadSession,
-    element: <AdminShell />,
+    // Re-check the session after signing in or on explicit revalidation, not on every page click.
+    shouldRevalidate: ({ currentUrl, nextUrl }) => currentUrl.pathname === '/login' || currentUrl.href === nextUrl.href,
+    lazy: async () => {
+      const { AdminShell } = await import('../features/shell/admin-shell');
+      return { Component: AdminShell };
+    },
     errorElement: <ErrorPage />,
     hydrateFallbackElement: <LoadingPage />,
     children: [
@@ -101,13 +111,13 @@ export const routes: RouteObject[] = [
       ...pages.map(({ path, load }) => ({
         path,
         lazy: async () => {
-          const { loader, Page } = await load();
+          const { loader, shouldRevalidate, Page } = await load();
           const Component = () => (
             <PageAccess>
               <Page />
             </PageAccess>
           );
-          return { Component, ...(loader && { loader }) };
+          return { Component, ...(loader && { loader }), ...(shouldRevalidate && { shouldRevalidate }) };
         },
         errorElement: (
           <PageAccess>

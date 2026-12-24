@@ -28,11 +28,13 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const status = CONTACT_STATUSES.find((known) => known === search.get('status'));
   const page = Math.max(1, Math.trunc(Number(search.get('page'))) || 1);
   const query = { page, perPage: PER_PAGE, ...(q && { q }), ...(status && { status }) };
+  const isAllWaiting = status === 'NEW' && !q;
   const [messages, waiting] = await Promise.all([
     shopApi.GET('/api/v1/admin/contacts', { params: { query } }),
-    shopApi.GET('/api/v1/admin/contacts', { params: { query: { status: 'NEW', perPage: 1 } } }),
+    isAllWaiting ? null : shopApi.GET('/api/v1/admin/contacts', { params: { query: { status: 'NEW', perPage: 1 } } }),
   ]);
-  return { q, status, messages: bodyOf(messages), waitingCount: bodyOf(waiting).total };
+  const list = bodyOf(messages);
+  return { q, status, messages: list, waitingCount: waiting ? bodyOf(waiting).total : list.total };
 };
 
 const ContactBadge = ({ status }: Pick<ContactMessage, 'status'>) => (

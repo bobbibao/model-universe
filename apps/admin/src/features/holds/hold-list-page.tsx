@@ -8,15 +8,21 @@ import {
   Select,
   StatusBadge,
 } from '@mu/ui';
-import { Link, useLoaderData, useNavigation, useSearchParams } from 'react-router';
+import { Link, type ShouldRevalidateFunction, useLoaderData, useNavigation, useSearchParams } from 'react-router';
 import { bodyOf } from '../../lib/api-answer';
+import { slicePage } from '../../lib/page-slice';
 import { shopApi } from '../../lib/shop-api';
 import { HOLD_STATUSES, holdPath, type HoldRow, type HoldStatus } from './hold';
 
 const ALL = 'all';
+const PER_PAGE = 25;
 const STATUSES = Object.keys(HOLD_STATUSES) as HoldStatus[];
 
 export const loader = async () => bodyOf(await shopApi.GET('/api/v1/admin/reservations'));
+
+/** Filtering and paging happen on the loaded list; only re-fetch when entering the page or explicitly revalidating. */
+export const shouldRevalidate: ShouldRevalidateFunction = ({ currentUrl, nextUrl }) =>
+  currentUrl.pathname !== nextUrl.pathname || currentUrl.href === nextUrl.href;
 
 const COLUMNS: readonly IDataTableColumn<HoldRow>[] = [
   {
@@ -81,6 +87,16 @@ export const Page = () => {
   const isLoading = useNavigation().state === 'loading';
   const status = STATUSES.find((known) => known === search.get('status'));
   const shown = status ? holds.filter((hold) => hold.status === status) : holds;
+  const { items, pagination } = slicePage(shown, Number(search.get('page')), PER_PAGE);
+
+  const show = (next: { readonly status?: HoldStatus | undefined; readonly page?: number }): void => {
+    const nextStatus = 'status' in next ? next.status : status;
+    const nextPage = next.page ?? 1;
+    setSearch(
+      { ...(nextStatus && { status: nextStatus }), ...(nextPage > 1 && { page: String(nextPage) }) },
+      { preventScrollReset: true },
+    );
+  };
 
   return (
     <ListPage
@@ -97,7 +113,7 @@ export const Page = () => {
               ...STATUSES.map((value) => ({ value, label: HOLD_STATUSES[value].label })),
             ]}
             onValueChange={(value) => {
-              setSearch(value === ALL ? {} : { status: value });
+              show({ status: STATUSES.find((known) => known === value), page: 1 });
             }}
           />
         </FilterBar>
@@ -105,10 +121,14 @@ export const Page = () => {
     >
       <DataTable
         columns={COLUMNS}
-        data={shown}
+        data={items}
         rowKey={({ id }) => id}
         isLoading={isLoading}
         emptyText="Chưa có lượt giữ hàng nào."
+        pagination={pagination}
+        onPageChange={(page) => {
+          show({ page });
+        }}
         storageKey="admin-holds"
         labels={{ tableRegion: 'Danh sách giữ hàng', recordCount: (count) => `${count} lượt giữ hàng` }}
       />

@@ -16,14 +16,28 @@ export interface IAdminSession {
   readonly scopes: readonly string[];
 }
 
-/** Who is signed in to the admin site; `null` for nobody. */
-export const loadSession = async (): Promise<IAdminSession | null> => {
+const sessionsBySignal = new WeakMap<AbortSignal, Promise<IAdminSession | null>>();
+let pendingSession: Promise<IAdminSession | null> | null = null;
+
+const fetchSession = async (): Promise<IAdminSession | null> => {
   const { data, error, response } = await shopApi.GET('/api/v1/admin/auth/me');
   if (!data) throw new ApiProblem(response, error);
   const { user, isOwner, scopes } = data;
   if (!user || user.role === 'USER') return null;
   const { id, firstName, lastName, email, role } = user;
   return { id, name: `${lastName} ${firstName}`.trim() || email, email, role, isOwner, scopes };
+};
+
+/** Who is signed in to the admin site; `null` for nobody. Callers in the same navigation share one request. */
+export const loadSession = (args?: { readonly request?: Request }): Promise<IAdminSession | null> => {
+  const signal = args?.request?.signal;
+  const known = signal ? sessionsBySignal.get(signal) : undefined;
+  if (known) return known;
+  const loading = (pendingSession ??= fetchSession().finally(() => {
+    pendingSession = null;
+  }));
+  if (signal) sessionsBySignal.set(signal, loading);
+  return loading;
 };
 
 export const signOut = async (): Promise<void> => {

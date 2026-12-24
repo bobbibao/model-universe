@@ -1,5 +1,5 @@
 import { Badge, Button, DataTable, formatDateTime, type IDataTableColumn, ListPage, Tabs, useToast } from '@mu/ui';
-import { useEffect, useEffectEvent } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import {
   Link,
   type LoaderFunctionArgs,
@@ -9,6 +9,7 @@ import {
   useSearchParams,
 } from 'react-router';
 import { Alert } from '../../components/alert';
+import { slicePage } from '../../lib/page-slice';
 import { useWrite } from '../../lib/use-write';
 import { kindLabel, OUTCOMES, severityOf, STAGES } from './agent-labels';
 import {
@@ -22,6 +23,7 @@ import {
 
 /** The agent works on what it found in the background. */
 const REFRESH_MS = 10_000;
+const PER_PAGE = 25;
 
 const FILTER_LABELS: Readonly<Record<ProposalFilter, string>> = {
   reviewing: 'Chờ duyệt',
@@ -89,6 +91,8 @@ export const ProposalList = ({ title, usual }: { readonly title: string; readonl
   const isLoading = useNavigation().state === 'loading';
   const { notify } = useToast();
   const { write, isBusy, problem } = useWrite();
+  const [page, setPage] = useState(1);
+  const { items, pagination } = slicePage(proposals, page, PER_PAGE);
 
   const refresh = useEffectEvent(() => {
     if (document.visibilityState === 'visible' && state === 'idle') void revalidate();
@@ -113,10 +117,12 @@ export const ProposalList = ({ title, usual }: { readonly title: string; readonl
   const table = (
     <DataTable
       columns={COLUMNS}
-      data={proposals}
+      data={items}
       rowKey={({ id }) => id}
       isLoading={isLoading}
       emptyText={filter === 'reviewing' ? 'Không có đề xuất nào chờ duyệt.' : 'Không có đề xuất nào.'}
+      pagination={pagination}
+      onPageChange={setPage}
       labels={{ tableRegion: title, recordCount: (count) => `${count} đề xuất` }}
     />
   );
@@ -134,6 +140,7 @@ export const ProposalList = ({ title, usual }: { readonly title: string; readonl
       <Tabs
         value={filter}
         onValueChange={(next) => {
+          setPage(1);
           setSearch(next === usual ? {} : { status: next });
         }}
         listLabel="Lọc theo trạng thái"
