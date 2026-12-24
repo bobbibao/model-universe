@@ -57,6 +57,8 @@ export const AccountGateIsland = ({ children }: { readonly children: ReactNode }
       />
     );
 
+  // Only the browser comes here: the server renders the loading state.
+  const returnPath = `${pathname}${globalThis.location.search}`;
   return (
     <EmptyState
       iconName="user"
@@ -64,7 +66,7 @@ export const AccountGateIsland = ({ children }: { readonly children: ReactNode }
       description={t('guestIntro')}
       action={
         <Button asChild>
-          <Link href={signInPath(pathname)}>{t('signIn')}</Link>
+          <Link href={signInPath(returnPath)}>{t('signIn')}</Link>
         </Button>
       }
       secondaryAction={

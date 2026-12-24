@@ -14,9 +14,11 @@
   "dependencies": {
     "@hookform/resolvers": "^7.0.0",
     "@mu/api-client": "workspace:*",
+    "@mu/domain": "workspace:*",
     "@mu/ui": "workspace:*",
     "next": "^16.0.0",
     "next-intl": "^4.14.0",
+    "qrcode.react": "^4.2.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-hook-form": "^7.90.0",

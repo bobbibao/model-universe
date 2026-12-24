@@ -3,6 +3,7 @@ import { createShopApi, type components, type ShopApi } from '@mu/api-client';
 type ApiError = components['schemas']['ApiError'];
 
 const UNAUTHORIZED = 401;
+const NOT_FOUND = 404;
 const SECONDS_PER_MINUTE = 60;
 
 /** For the browser: the API on the host of this page, with the session cookie of the visitor. */
@@ -17,6 +18,7 @@ export const visitorApi = (): ShopApi =>
 export class ApiProblem extends Error {
   readonly reason: string | undefined;
   readonly isSignedOut: boolean;
+  readonly isNotFound: boolean;
   readonly retryAfterMinutes: number;
 
   constructor(response: Response, error: ApiError | undefined) {
@@ -24,6 +26,7 @@ export class ApiProblem extends Error {
     this.name = 'ApiProblem';
     this.reason = error?.reason;
     this.isSignedOut = response.status === UNAUTHORIZED;
+    this.isNotFound = response.status === NOT_FOUND;
     this.retryAfterMinutes = Math.ceil(Number(response.headers.get('Retry-After') ?? 0) / SECONDS_PER_MINUTE);
   }
 }
