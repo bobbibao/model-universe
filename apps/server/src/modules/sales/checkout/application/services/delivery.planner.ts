@@ -1,11 +1,10 @@
 import { randomInt } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import type { IDeliveryAddress } from '@mu/domain';
-import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
+import { InvalidRequestError } from '#common/domain/errors.js';
 import { type IShippingQuote, ShippingFacade } from '../../../shipping/index.js';
 import type { ICartItem } from '../../domain/cart.js';
 import type { ICheckoutRequest, IDeliveryPlan } from '../../domain/checkout-request.js';
-import { assertMeetingPossible, type IMeetingPlace, requestedMeeting } from '../../domain/meeting.policy.js';
 import { CartPricer } from './cart.pricer.js';
 
 export interface IPlannedDelivery extends IDeliveryPlan {
@@ -27,7 +26,8 @@ export class DeliveryPlanner {
     const { recipientName, phone, address, ward, district, city } = request.shipping;
     const contact = { recipientName, phone };
     if (request.fulfillmentMethod === 'DIRECT_MEETING') {
-      const meetingPlace = await this.meetingPlace(request);
+      if (!request.meeting) throw new InvalidRequestError('Choose a date and time.', { reason: 'MEETING_INVALID' });
+      const meetingPlace = await this.shipping.planMeeting(request.meeting);
       // The customer collects at the shop, whatever address the request names.
       const recipient = {
         ...contact,
@@ -76,23 +76,12 @@ export class DeliveryPlanner {
     return area && this.shipping.codLimitVnd;
   }
 
-  private async meetingPlace({ meeting }: ICheckoutRequest): Promise<IMeetingPlace> {
-    const place = await this.shipping.findShowroom();
-    if (!place)
-      throw new ConflictError('The shop has not set the address where customers collect orders yet.', {
-        reason: 'SHOWROOM_MISSING',
-      });
-    if (!meeting) throw new InvalidRequestError('Choose a date and time.', { reason: 'MEETING_INVALID' });
-    assertMeetingPossible(meeting, place, new Date());
-    return place;
+  /** What a new order says about the visit; the customer shows the code when they collect the goods. */
+  meetingOf({ meeting }: ICheckoutRequest, { meetingPlace }: IDeliveryPlan, customerUserId: number) {
+    if (!meeting || !meetingPlace) return { meeting: null, handoverCode: null };
+    return {
+      meeting: { ...this.shipping.requestMeeting(meeting, meetingPlace, customerUserId) },
+      handoverCode: String(randomInt(LOWEST_CODE, HIGHEST_CODE + 1)),
+    };
   }
 }
-
-/** What a new order says about the visit; the customer shows the code when they collect the goods. */
-export const meetingOf = ({ meeting }: ICheckoutRequest, { meetingPlace }: IDeliveryPlan, customerUserId: number) =>
-  meeting && meetingPlace
-    ? {
-        meeting: requestedMeeting(meeting, meetingPlace, customerUserId, new Date()),
-        handoverCode: String(randomInt(LOWEST_CODE, HIGHEST_CODE + 1)),
-      }
-    : { meeting: null, handoverCode: null };

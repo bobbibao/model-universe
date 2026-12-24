@@ -3,6 +3,7 @@ export * from './buyback-price.js';
 export * from './campaign-code.js';
 export * from './checkout-benefits.js';
 export * from './delivery-address.js';
+export * from './meeting.js';
 export * from './member-tier.js';
 export * from './payment-plan.js';
 export * from './return-window.js';

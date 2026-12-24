@@ -76,6 +76,15 @@ export class OrdersFacade {
     return (await this.reader.read(orderId, transaction))?.details ?? null;
   }
 
+  /**
+   * Courier orders in progress with their upfront money and no open cancellation request, confirmed or not, the oldest
+   * first.
+   */
+  async listPaidForCourier(limit: number): Promise<{ readonly order: IOrder; readonly delivery: IOrderDelivery }[]> {
+    const orders = await this.reader.listPaidForCourier(limit);
+    return orders.map(({ order, details }) => ({ order: order.props, delivery: details }));
+  }
+
   /** What was bought, by order. */
   listLines(orderIds: readonly number[]): Promise<ReadonlyMap<number, readonly IOrderLine[]>> {
     return this.reader.listLines(orderIds);
@@ -104,6 +113,11 @@ export class OrdersFacade {
     const order = await this.lockOne(orderId, transaction);
     order.follow(status, staffUserId, new Date());
     await this.mover.save(order, transaction);
+  }
+
+  /** What became of the visit of a customer who collects the order. Lock the order first. */
+  saveMeeting(orderId: number, meeting: Readonly<Record<string, unknown>>, transaction: ITransaction): Promise<void> {
+    return this.orders.saveMeeting(orderId, meeting, transaction);
   }
 
   /** The order this line belongs to. */

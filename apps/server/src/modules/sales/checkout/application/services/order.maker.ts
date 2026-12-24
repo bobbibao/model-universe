@@ -11,7 +11,7 @@ import type { ICheckoutRequest, IDeliveryPlan } from '../../domain/checkout-requ
 import { type IOrderTotals, orderTotals } from '../../domain/order-totals.js';
 import { CHECKOUT_OPTIONS, type ICheckoutOptions } from '../ports/checkout-options.interface.js';
 import { CartPricer, type IOrderableLine, type IPricedCart, isOrderable, quoteContent } from './cart.pricer.js';
-import { DeliveryPlanner, meetingOf } from './delivery.planner.js';
+import { DeliveryPlanner } from './delivery.planner.js';
 import { toOrderLine } from './order-line.js';
 import { QuoteSigner } from './quote.signer.js';
 
@@ -84,7 +84,7 @@ export class OrderMaker {
     const orderId = await this.orders.place(
       {
         ...origin,
-        ...meetingOf(request, plan, customerUserId),
+        ...this.planner.meetingOf(request, plan, customerUserId),
         customerUserId,
         subtotalVnd: goodsVnd,
         discountVnd,

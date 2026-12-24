@@ -28,6 +28,7 @@ it('schedules its jobs and answers only its health checks', async () => {
     ['sync-shipments', 60_000],
   ]);
   expect((await queue('maintenance').getJobSchedulers()).map(({ key, every }) => [key, every]).toSorted()).toEqual([
+    ['compare-records', 86_400_000],
     ['follow-pawn-due-dates', 60_000],
     ['link-telegram-groups', 60_000],
     ['prepare-audit-months', 86_400_000],

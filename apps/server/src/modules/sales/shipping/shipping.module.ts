@@ -53,28 +53,57 @@ import { SequelizeShipmentRepository } from './infrastructure/persistence/sequel
 import { OrderShipmentController } from './presentation/admin/order-shipment.controller.js';
 import { OwnShipmentController } from './presentation/customer/own-shipment.controller.js';
 import { SuperAiWebhookController } from './presentation/webhooks/superai-webhook.controller.js';
+import { ConfirmMeetingHandler } from './application/commands/confirm-meeting/confirm-meeting.handler.js';
+import { HandOverOrderHandler } from './application/commands/hand-over-order/hand-over-order.handler.js';
+import { ReportMissedMeetingHandler } from './application/commands/report-missed-meeting/report-missed-meeting.handler.js';
+import { RequestMeetingChangeHandler } from './application/commands/request-meeting-change/request-meeting-change.handler.js';
+import { MeetingKeeper } from './application/services/meeting.keeper.js';
+import { OrderMeetingController } from './presentation/admin/order-meeting.controller.js';
+import { OwnMeetingController } from './presentation/customer/own-meeting.controller.js';
+import { PaymentsModule } from '../payments/index.js';
+import { IdentityModule } from '../../customers/identity/index.js';
 import { ProductsModule } from '../../catalog/products/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { ShippingFacade } from './shipping.facade.js';
+import { PrintLabelsHandler } from './application/commands/print-labels/print-labels.handler.js';
+import { LABEL_PRINTER } from './application/ports/label-printer.interface.js';
+import { PRINT_BATCH_REPOSITORY } from './application/ports/print-batch.repository.interface.js';
+import { FindCarrierLabelsHandler } from './application/queries/find-carrier-labels/find-carrier-labels.handler.js';
+import { GetBatchListHandler } from './application/queries/get-batch-list/get-batch-list.handler.js';
+import { GetLabelSheetHandler } from './application/queries/get-label-sheet/get-label-sheet.handler.js';
+import { GetPrintQueueHandler } from './application/queries/get-print-queue/get-print-queue.handler.js';
+import { ListPrintBatchesHandler } from './application/queries/list-print-batches/list-print-batches.handler.js';
+import { ParcelLabels } from './application/services/parcel.labels.js';
+import { PrintBatches } from './application/services/print.batches.js';
+import { PdfLabelPrinter } from './infrastructure/labels/pdf-label.printer.js';
+import { SequelizePrintBatchRepository } from './infrastructure/persistence/sequelize-print-batch.repository.js';
+import { ShipmentPrintBatchModel } from './infrastructure/persistence/shipment-print-batch.model.js';
+import { PrintCenterController } from './presentation/admin/print-center.controller.js';
 
 @Module({
   imports: [
     CqrsModule,
     ProductsModule,
     OrdersModule,
+    PaymentsModule,
+    IdentityModule,
     SequelizeModule.forFeature([
       ShippingCartonModel,
       OrderPackagePlanModel,
       OrderShipmentModel,
       OrderShipmentEventModel,
+      ShipmentPrintBatchModel,
     ]),
   ],
   controllers: [
     ShippingController,
     DeliverySetupController,
     OrderShipmentController,
+    PrintCenterController,
     OwnShipmentController,
     SuperAiWebhookController,
+    OrderMeetingController,
+    OwnMeetingController,
   ],
   providers: [
     {
@@ -113,6 +142,8 @@ import { ShippingFacade } from './shipping.facade.js';
     { provide: GEOCODER, useClass: MapGeocoder },
     { provide: DELIVERY_SETTINGS, useClass: SequelizeDeliverySettings },
     { provide: SHIPMENT_REPOSITORY, useClass: SequelizeShipmentRepository },
+    { provide: PRINT_BATCH_REPOSITORY, useClass: SequelizePrintBatchRepository },
+    { provide: LABEL_PRINTER, useClass: PdfLabelPrinter },
     { provide: PACKAGE_PLAN_REPOSITORY, useClass: SequelizePackagePlanRepository },
     AddressChecker,
     ParcelPricer,
@@ -135,6 +166,19 @@ import { ShippingFacade } from './shipping.facade.js';
     GetOrderDeliveryHandler,
     GetOwnShipmentsHandler,
     QuoteWaybillHandler,
+    RequestMeetingChangeHandler,
+    ConfirmMeetingHandler,
+    ReportMissedMeetingHandler,
+    HandOverOrderHandler,
+    PrintLabelsHandler,
+    GetPrintQueueHandler,
+    ListPrintBatchesHandler,
+    GetLabelSheetHandler,
+    GetBatchListHandler,
+    FindCarrierLabelsHandler,
+    MeetingKeeper,
+    ParcelLabels,
+    PrintBatches,
     OrderWaybills,
     PackagePlans,
     ShipmentRecorder,

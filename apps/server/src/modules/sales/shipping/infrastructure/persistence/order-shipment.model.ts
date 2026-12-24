@@ -26,6 +26,8 @@ export class OrderShipmentModel extends Model {
   @Column(DataType.TEXT) declare carrierStatus: string | null;
   @Column(DataType.DATE) declare lastSyncedAt: Date | null;
   @Column(DataType.DATE) declare labelPrintedAt: Date | null;
+  @Column(DataType.INTEGER) declare printBatchId: number | null;
+  @Column({ type: DataType.INTEGER, allowNull: false, defaultValue: 0 }) declare printCount: number;
   @Column(DataType.INTEGER) declare packagePlanId: number | null;
   @Column({ type: DataType.INTEGER, allowNull: false, defaultValue: 1 }) declare parcelIndex: number;
   @Column({ type: DataType.INTEGER, allowNull: false, defaultValue: 1 }) declare parcelCount: number;
