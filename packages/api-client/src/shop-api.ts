@@ -176,6 +176,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/agent/assistant/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cost, speed, who answered and how often a customer asked for a person */
+        get: operations["AdminAssistantController_getOverview_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/agent/assistant/reflexes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The answers it learned, kept by the agent */
+        get: operations["AdminAssistantController_listReflexes_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/agent/assistant/reflexes/{reflexId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Switch one off; one that is switched on again is tried in the shadow first */
+        put: operations["AdminAssistantController_switchReflex_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/agent/settings": {
         parameters: {
             query?: never;
@@ -7899,6 +7950,142 @@ export interface operations {
             };
         };
     };
+    AdminAssistantController_getOverview_v1: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        days: number;
+                        firstWordMs: {
+                            median: number;
+                            p95: number;
+                        } | null;
+                        handoffCount: number;
+                        spentThisMonthVnd: number;
+                        spentTodayVnd: number;
+                        tiers: {
+                            count: number;
+                            /** @enum {string} */
+                            tier: "shared" | "reflex" | "code" | "fast" | "large" | "failed";
+                        }[];
+                        totalMs: {
+                            median: number;
+                            p95: number;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminAssistantController_listReflexes_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        examples: string[];
+                        hits: number;
+                        id: string;
+                        locale: string;
+                        matches: number;
+                        misses: number;
+                        ownerOff: boolean;
+                        /** @enum {string} */
+                        status: "shadow" | "on" | "off";
+                        template: string;
+                        unhelped: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminAssistantController_switchReflex_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reflexId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    isOn: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        examples: string[];
+                        hits: number;
+                        id: string;
+                        locale: string;
+                        matches: number;
+                        misses: number;
+                        ownerOff: boolean;
+                        /** @enum {string} */
+                        status: "shadow" | "on" | "off";
+                        template: string;
+                        unhelped: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     AdminAgentSettingsController_get_v1: {
         parameters: {
             query?: never;
@@ -7928,7 +8115,7 @@ export interface operations {
                         }[];
                         settings: {
                             /** @enum {string} */
-                            key: "growth.enabled" | "growth.goal" | "growth.caps" | "autonomy" | "brand.approved" | "approvals.high.two_person" | "market.trend_keywords" | "assistant.budget" | "assistant.memory";
+                            key: "growth.enabled" | "growth.goal" | "growth.caps" | "autonomy" | "brand.approved" | "approvals.high.two_person" | "market.trend_keywords" | "assistant.budget" | "assistant.memory" | "assistant.reflexes";
                             /** Format: date-time */
                             updatedAt: string | null;
                             value: unknown;
@@ -8040,6 +8227,10 @@ export interface operations {
                             enabled: boolean;
                             retention_days: number | null;
                         };
+                    } | {
+                        /** @enum {string} */
+                        key: "assistant.reflexes";
+                        value: boolean;
                     };
                     expectedVersion: number;
                     /** @default false */

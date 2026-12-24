@@ -40,6 +40,8 @@ it('schedules its jobs and answers only its health checks', async () => {
   expect((await queue('assistant').getJobSchedulers()).map(({ key, every }) => [key, every]).toSorted()).toEqual([
     ['learn-from-customers', 60_000],
     ['prune-customer-memory', 3_600_000],
+    ['teach-assistant', 86_400_000],
+    ['tell-assistant-outcomes', 600_000],
   ]);
   expect((await queue('catalog').getJobSchedulers()).map(({ key, every }) => [key, every])).toEqual([
     ['announce-restocks', 60_000],

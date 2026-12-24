@@ -6588,6 +6588,273 @@ paths:
       summary: Take back what the agent did; a second time changes nothing
       tags:
         - agent
+  /api/v1/admin/agent/assistant/overview:
+    get:
+      operationId: AdminAssistantController_getOverview_v1
+      parameters:
+        - in: query
+          name: days
+          required: false
+          schema:
+            default: 7
+            maximum: 90
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  days:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  firstWordMs:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      median:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      p95:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - median
+                      - p95
+                    type: object
+                  handoffCount:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  spentThisMonthVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  spentTodayVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  tiers:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        count:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        tier:
+                          enum:
+                            - shared
+                            - reflex
+                            - code
+                            - fast
+                            - large
+                            - failed
+                          type: string
+                      required:
+                        - tier
+                        - count
+                      type: object
+                    type: array
+                  totalMs:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      median:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      p95:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - median
+                      - p95
+                    type: object
+                required:
+                  - days
+                  - spentTodayVnd
+                  - spentThisMonthVnd
+                  - tiers
+                  - handoffCount
+                  - firstWordMs
+                  - totalMs
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Cost, speed, who answered and how often a customer asked for a person
+      tags:
+        - agent
+  /api/v1/admin/agent/assistant/reflexes:
+    get:
+      operationId: AdminAssistantController_listReflexes_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    examples:
+                      items:
+                        type: string
+                      type: array
+                    hits:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    id:
+                      type: string
+                    locale:
+                      type: string
+                    matches:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    misses:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    ownerOff:
+                      type: boolean
+                    status:
+                      enum:
+                        - shadow
+                        - on
+                        - off
+                      type: string
+                    template:
+                      type: string
+                    unhelped:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - id
+                    - locale
+                    - template
+                    - examples
+                    - status
+                    - ownerOff
+                    - hits
+                    - unhelped
+                    - matches
+                    - misses
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The answers it learned, kept by the agent
+      tags:
+        - agent
+  /api/v1/admin/agent/assistant/reflexes/{reflexId}:
+    put:
+      operationId: AdminAssistantController_switchReflex_v1
+      parameters:
+        - in: path
+          name: reflexId
+          required: true
+          schema:
+            pattern: ^[\w-]{1,64}$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                isOn:
+                  type: boolean
+              required:
+                - isOn
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  examples:
+                    items:
+                      type: string
+                    type: array
+                  hits:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  id:
+                    type: string
+                  locale:
+                    type: string
+                  matches:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  misses:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  ownerOff:
+                    type: boolean
+                  status:
+                    enum:
+                      - shadow
+                      - on
+                      - off
+                    type: string
+                  template:
+                    type: string
+                  unhelped:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - locale
+                  - template
+                  - examples
+                  - status
+                  - ownerOff
+                  - hits
+                  - unhelped
+                  - matches
+                  - misses
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Switch one off; one that is switched on again is tried in the shadow first
+      tags:
+        - agent
   /api/v1/admin/agent/settings:
     get:
       operationId: AdminAgentSettingsController_get_v1
@@ -6657,6 +6924,7 @@ paths:
                             - market.trend_keywords
                             - assistant.budget
                             - assistant.memory
+                            - assistant.reflexes
                           type: string
                         updatedAt:
                           format: date-time
@@ -6994,6 +7262,17 @@ paths:
                             - retention_days
                             - categories
                           type: object
+                      required:
+                        - key
+                        - value
+                      type: object
+                    - properties:
+                        key:
+                          enum:
+                            - assistant.reflexes
+                          type: string
+                        value:
+                          type: boolean
                       required:
                         - key
                         - value

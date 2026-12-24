@@ -84,6 +84,17 @@ import { AdminAgentActionsController } from './presentation/admin/admin-agent-ac
 import { AdminAgentServerController } from './presentation/admin/admin-agent-server.controller.js';
 import { AdminAgentSettingsController } from './presentation/admin/admin-agent-settings.controller.js';
 import { AdminAgentTasksController } from './presentation/admin/admin-agent-tasks.controller.js';
+import { SwitchReflexHandler } from './application/commands/switch-reflex/switch-reflex.handler.js';
+import { TeachAssistantHandler } from './application/commands/teach-assistant/teach-assistant.handler.js';
+import { TellOutcomesHandler } from './application/commands/tell-outcomes/tell-outcomes.handler.js';
+import { ASSISTANT_ANSWER_REPOSITORY } from './application/ports/assistant-answer.repository.interface.js';
+import { REFLEX_BOOK } from './application/ports/reflex-book.interface.js';
+import { GetAssistantOverviewHandler } from './application/queries/get-assistant-overview/get-assistant-overview.handler.js';
+import { ListReflexesHandler } from './application/queries/list-reflexes/list-reflexes.handler.js';
+import { AnswerJournal } from './application/services/answer.journal.js';
+import { AgentReflexBook } from './infrastructure/agent-server/agent-reflex.book.js';
+import { SequelizeAssistantAnswerRepository } from './infrastructure/persistence/sequelize-assistant-answer.repository.js';
+import { AdminAssistantController } from './presentation/admin/admin-assistant.controller.js';
 import { AssistantTurns } from './presentation/customer/assistant.turns.js';
 import { AssistantController } from './presentation/customer/assistant.controller.js';
 import { CustomerMemoryController } from './presentation/customer/customer-memory.controller.js';
@@ -124,8 +135,17 @@ import { AgentApiController } from './presentation/agent/agent-api.controller.js
     AdminAgentServerController,
     AdminAgentSettingsController,
     AdminAgentTasksController,
+    AdminAssistantController,
   ],
   providers: [
+    { provide: ASSISTANT_ANSWER_REPOSITORY, useClass: SequelizeAssistantAnswerRepository },
+    { provide: REFLEX_BOOK, useClass: AgentReflexBook },
+    AnswerJournal,
+    GetAssistantOverviewHandler,
+    ListReflexesHandler,
+    SwitchReflexHandler,
+    TeachAssistantHandler,
+    TellOutcomesHandler,
     {
       provide: GRANT_VERIFIER,
       inject: [ConfigService],
