@@ -74,13 +74,17 @@ const BODIES: readonly (readonly [RegExp, (body: Body, path: string) => Body])[]
   ],
 ];
 /** A request of today's shop as the new server takes it. */
-export const newServerRequest = (method: Method, path: string, { body, headers, orderId, couponCode }: IRequestOptions) => {
+export const newServerRequest = (
+  method: Method,
+  path: string,
+  { body, headers, orderId, couponCode }: IRequestOptions,
+) => {
   const route = newServerRoute(method, path, { orderId, couponCode });
   const key = isObject(body) && typeof body.requestKey === 'string' ? body.requestKey : randomUUID();
   const rewrite = isObject(body) && Object.keys(body).length > 0 && BODIES.find(([asked]) => asked.test(path))?.[1];
   return {
     ...route,
-    body: rewrite ? rewrite(body, path) : body,
+    ...(route.method === 'GET' ? {} : { body: rewrite ? rewrite(body, path) : body }),
     // Its forms send a key with every change.
     headers: method === 'GET' ? headers : { 'Idempotency-Key': key, ...headers },
   };

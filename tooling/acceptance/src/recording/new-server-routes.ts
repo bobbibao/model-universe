@@ -5,6 +5,8 @@ export const CALLED_BY_OTHERS =
   /^\/api\/(?:agent\/v1|auth\/google|payments\/(?:payos\/webhook|bank\/confirmation)|shipping\/superai\/webhook)\b/;
 
 const ID = String.raw`(\d+)`;
+/** An id that no record has. */
+const NO_RECORD = 999_999_999;
 
 /** Routes with a new name: today's `<method> <path>` below /api, and the new server's below /api/v1. */
 const RENAMED: readonly (readonly [string, string])[] = [
@@ -20,7 +22,11 @@ const RENAMED: readonly (readonly [string, string])[] = [
   [`POST admin/orders/${ID}/tracking`, 'POST admin/orders/$1/shipments/refresh'],
   ['POST admin/orders/direct-sale', 'POST admin/direct-sales'],
   ['GET admin/orders/direct-sale/customers', 'GET admin/direct-sales/customers'],
+  // Staff pick the goods from the list of products.
+  ['GET admin/orders/direct-sale/products', 'GET admin/products'],
+  [`POST admin/loyalty/orders/${ID}/refunds`, 'POST admin/orders/$1/sale-refunds'],
   ['POST shipping/quote', 'POST cart/delivery'],
+  ['GET shipping/geocode', 'GET shipping/address-suggestions'],
   ['GET shipping/provinces2', 'GET shipping/provinces'],
   ['GET shipping/communes2', 'GET shipping/communes'],
   ['GET admin/shipping/(?:origin|packing|showroom)', 'GET admin/shipping/setup'],
@@ -71,10 +77,17 @@ const RENAMED: readonly (readonly [string, string])[] = [
   [`POST admin/pricing/targets/${ID}/approve`, 'POST admin/pricing/products/$1/selling-price/approval'],
   [`POST admin/pricing/deliveries/${ID}/retry`, 'PUT admin/notifications/deliveries/$1/retry'],
 
+  ['POST admin/pricing/records/price', `POST admin/pricing/products/${NO_RECORD}/selling-price/approval`],
+  ['POST admin/pricing/records/cost', `POST admin/pricing/products/${NO_RECORD}/costs`],
+  ['POST admin/pricing/calculate', 'GET admin/coupons/calculator'],
+  ['GET admin/pricing/reconciliation', 'GET admin/finance/differences'],
+  ['GET admin/pricing/alerts', 'GET admin/notifications/alerts'],
+  [`POST admin/pricing/alerts/${ID}/resolve`, 'PUT admin/notifications/alerts/$1/resolution'],
+
   // Policies, reports, notices and the market.
   ['GET admin/commerce/policies', 'GET admin/policies'],
   [String.raw`POST admin/commerce/policies/(\w+)/approve`, 'POST admin/policies/$1/approval'],
-  ['GET admin/(?:analytics|finance)/report', 'GET admin/reports/business'],
+  ['GET admin/finance/report', 'GET admin/reports/business'],
   ['GET admin/dashboard/(distributions|monthly)', 'GET admin/reports/$1'],
   ['GET admin/dashboard/top-(customers|products)', 'GET admin/reports/best-$1'],
   [`DELETE admin/finance/cost-types/${ID}`, 'POST admin/finance/cost-types/$1/remove'],
@@ -82,6 +95,7 @@ const RENAMED: readonly (readonly [string, string])[] = [
   ['GET (?:reservations|pawn|buyback)/notifications', 'GET notifications'],
   [`POST notifications/${ID}/read`, 'PUT notifications/$1/read'],
   ['GET admin/live-alerts', 'GET admin/notifications/alerts/live'],
+  [String.raw`PUT admin/agent/settings/[\w.]+`, 'PUT admin/agent/settings'],
   ['GET admin/agent/audit', 'GET admin/agent/actions'],
   ['GET admin/agent/campaigns', 'GET admin/marketing/campaigns'],
   ['GET admin/agent/campaigns/scorecard', 'GET admin/marketing/scorecard'],
@@ -96,19 +110,32 @@ const RENAMED: readonly (readonly [string, string])[] = [
 ];
 const RULES = RENAMED.map(([today, renamed]) => [new RegExp(`^${today}$`), renamed] as const);
 
-const newServerQuery = (query: string, isCouponSearch: boolean): string =>
-  (isCouponSearch ? query.replace(/^q=/, 'search=') : query)
-    .replaceAll(/\bper_page=/g, 'perPage=')
-    .replaceAll(/\bsubtotal=/g, 'subtotalVnd=');
+/** Names in the query of a search, everywhere or below one route. */
+const QUERY_NAMES: readonly (readonly [RegExp, Readonly<Record<string, string>>])[] = [
+  [/^/, { per_page: 'perPage', subtotal: 'subtotalVnd' }],
+  [/\/admin\/coupons$/, { q: 'search' }],
+  [
+    /\/products$/,
+    {
+      brand: 'brandName',
+      condition: 'conditionType',
+      inStock: 'isInStock',
+      maxPrice: 'maxListPriceVnd',
+      minPrice: 'minListPriceVnd',
+    },
+  ],
+];
+
+const newServerQuery = (query: string, route: string): string => {
+  const names = Object.assign({}, ...QUERY_NAMES.flatMap(([asked, known]) => (asked.test(route) ? [known] : [])));
+  return query.replaceAll(/(?<=^|&)\w+(?==)/g, (name) => (names as Record<string, string>)[name] ?? name);
+};
 
 /** Records that the path of the new server names besides the one in today's path. */
 interface INamedInPath {
   readonly orderId?: number | undefined;
   readonly couponCode?: string | undefined;
 }
-/** An id that no record has. */
-const NO_RECORD = 999_999_999;
-
 /** Where the new server answers a request of today's shop. */
 export const newServerRoute = (
   method: Method,
@@ -117,10 +144,12 @@ export const newServerRoute = (
 ): { method: Method; path: string } => {
   if (CALLED_BY_OTHERS.test(path)) return { method, path };
   const [route = '', query] = path.split('?');
-  const isCouponSearch = route === '/api/admin/coupons';
   const today = `${method} ${route.replace(/^\/api\//, '')}`;
   const renamed = RULES.reduce((name, [pattern, replacement]) => name.replace(pattern, replacement), today);
   const named = renamed.replace('{order}', String(orderId)).replace('{code}', couponCode);
   const [newMethod, below = ''] = named.split(' ') as [Method, string];
-  return { method: newMethod, path: `/api/v1/${below}${query === undefined ? '' : `?${newServerQuery(query, isCouponSearch)}`}` };
+  return {
+    method: newMethod,
+    path: `/api/v1/${below}${query === undefined ? '' : `?${newServerQuery(query, route)}`}`,
+  };
 };

@@ -22,8 +22,7 @@ export class FakeFileStore {
     } else {
       const stored = this.files.get(path);
       if (stored) response.writeHead(200, { ETag: this.etagOf(stored), 'Content-Length': stored.length }).end(stored);
-      else
-        response.writeHead(404, { 'Content-Type': 'application/xml' }).end('<Error><Code>NoSuchKey</Code></Error>');
+      else response.writeHead(404, { 'Content-Type': 'application/xml' }).end('<Error><Code>NoSuchKey</Code></Error>');
     }
   }
 

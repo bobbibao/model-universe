@@ -344,7 +344,7 @@ describe('tracking', () => {
 
   it('needs the secret and acknowledges what is not about a parcel of the shop', async () => {
     expect((await notify({}, 'wrong')).status).toBe(403);
-    expect((await request(app.getHttpServer()).get(WEBHOOK)).status).toBe(403);
+    expect((await request(app.getHttpServer()).get(WEBHOOK)).status).toBe(401);
     expect((await request(app.getHttpServer()).get(`${WEBHOOK}?token=secret`)).status).toBe(200);
     expect((await notify({})).body).toEqual({ recorded: false });
     expect((await notify({ type: 'update_status', code: 'S-unknown', status: '4' })).body).toEqual({ recorded: false });

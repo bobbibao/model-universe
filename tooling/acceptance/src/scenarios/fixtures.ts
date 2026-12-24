@@ -66,7 +66,10 @@ interface IPurchase {
   readonly extra?: Readonly<Record<string, unknown>>;
 }
 
-export const checkoutBody = async (shop: ShopUnderTest, { sku, key, plan, quantity = 1, as = 'customer', extra }: IPurchase) => {
+export const checkoutBody = async (
+  shop: ShopUnderTest,
+  { sku, key, plan, quantity = 1, as = 'customer', extra }: IPurchase,
+) => {
   const items = [{ productId: await shop.productId(sku), quantity }];
   return {
     items,

@@ -29,8 +29,24 @@ const says = (text: RegExp) => (response: unknown) => text.test(JSON.stringify(r
 const isUnknownCode = says(/không tồn tại|KHONGCO/);
 const isAboutTerms = says(/Chấp nhận đúng/);
 
+/** What the new server does not have yet. Take a line away when its module is merged. */
+const NOT_BUILT: readonly (readonly [RegExp, string])[] = [
+  [
+    / \/api\/(?:wishlist|reviews|products\/(?:<id>\/)?reviews|recommendations|notifications\/restocks)\b/,
+    'Comes with customers/engagement.',
+  ],
+  [/ \/api\/admin\/(?:contacts|recommendations)\b/, 'Comes with customers/engagement.'],
+  [/ \/api\/admin\/users\/<id>\/profile$/, 'Comes with the page of a customer.'],
+  [/ \/api\/admin\/analytics\/report$/, 'Visitors, funnel and customers: the second part of operations/reporting.'],
+  [/ \/api\/admin\/products\/<id>\/social-(?:overlay|image)\b/, 'Comes with the pictures of growth/marketing.'],
+  [/ \/api\/admin\/marketing\/suggest$/, 'Comes with the page of growth/marketing.'],
+  [/ \/api\/admin\/product-condition-tree\/review$/, 'Products whose condition nobody checked.'],
+  [/ \/api\/vouchers\/(?:monthly|add-ons)$/, 'Not part of the new storefront.'],
+];
+
 /** Every answer that is meant to differ from today's shop. Anything else that differs is a finding. */
 export const INTENDED_DIFFERENCES: readonly IIntendedDifference[] = [
+  ...NOT_BUILT.map(([request, reason]) => ({ request, newServer: 404, reason })),
   {
     request:
       /^staff GET \/api\/admin\/(?:reservations(?:\/expired)?|product-conditions|product-condition-tree(?:\/review)?)$/,
@@ -70,16 +86,6 @@ export const INTENDED_DIFFERENCES: readonly IIntendedDifference[] = [
     reason: 'The answer is the changed account, not the whole list again.',
   },
   {
-    request: /^customer POST \/api\/checkout\/sessions\/<id>\/plan$/,
-    newServer: 404,
-    reason: 'The customer chooses between a deposit and the whole price before the QR is opened, so nothing changes it.',
-  },
-  {
-    request: /^customer POST \/api\/vouchers\/add-ons$/,
-    newServer: 404,
-    reason: 'Suggestions to fill the cart up to a voucher are not part of the new storefront.',
-  },
-  {
     request: /^customer (?:GET \/api\/coupons\/KHONGCO\/validate|POST \/api\/checkout\/sessions$)/,
     today: 400,
     appliesTo: isUnknownCode,
@@ -106,7 +112,7 @@ export const INTENDED_DIFFERENCES: readonly IIntendedDifference[] = [
     reason: 'Accepting a quote without accepting its terms is an invalid request.',
   },
   {
-    request: /^customer GET \/api\/(?:reservations|pawn)\/notifications$/,
+    request: /^(?:customer|stranger) GET \/api\/(?:reservations|pawn|buyback)\/notifications$/,
     newServer: 200,
     reason: 'Customers have one list of notices for everything.',
   },
@@ -115,5 +121,83 @@ export const INTENDED_DIFFERENCES: readonly IIntendedDifference[] = [
     today: 200,
     newServer: 302,
     reason: 'The file store hands out private files, with an address that works for a few minutes.',
+  },
+  {
+    request: /^guest POST \/api\/agent\/v1\/promotions\/coupons$/,
+    today: 422,
+    newServer: 'any',
+    reason: 'More than one product is too cheap for the code; which one is named first is chance.',
+  },
+  {
+    request: /^staff GET \/api\/admin\/shipping\/shipments\/<id>\/carrier-label$/,
+    newServer: 404,
+    reason: 'Staff may print the labels of a batch, so they may print the one of a parcel. The parcel does not exist.',
+  },
+  {
+    request: /^\w+ GET \/api\/admin\/orders\/direct-sale\/products$/,
+    today: 200,
+    newServer: 200,
+    reason: 'Staff pick the goods of a sale from the list of products.',
+  },
+  {
+    request: /^\w+ GET \/api\/admin\/orders\/direct-sale\/customers$/,
+    today: 200,
+    newServer: 400,
+    reason: 'A search for customers names what it looks for.',
+  },
+  {
+    request: /^guest POST \/api\/auth\/step-up$/,
+    newServer: 400,
+    reason: 'A request without a password is invalid, whoever sends it.',
+  },
+  {
+    request: /^\w+ POST \/api\/checkout\/sessions\/<id>\/plan$/,
+    newServer: 404,
+    reason:
+      'The customer chooses between a deposit and the whole price before the QR is opened, so nothing changes it.',
+  },
+  {
+    request: /^\w+ POST \/api\/admin\/(?:marketing\/drafts|reservations)\/<id>\/999999999$/,
+    newServer: 404,
+    reason: 'Every action has a route of its own; one that does not exist is "not found".',
+  },
+  {
+    request:
+      /^\w+ GET \/api\/(?:shipping\/(?:(?:districts|communes)2?(?:\?\w+Code=\d+)?|geocode)|products\?per_page=100000|products\?page=-1&per_page=abc)$/,
+    today: 200,
+    newServer: 400,
+    reason:
+      'A request that does not say what it wants, or asks for too much, is invalid; today it gets nothing, or less.',
+  },
+  {
+    request: /^\w+ GET \/api\/shipping\/provinces2$/,
+    newServer: 200,
+    reason: 'One list of provinces for both kinds of address; their codes have no letter in front.',
+  },
+  {
+    request: /^\w+ GET \/api\/promotions\/hub$/,
+    newServer: 200,
+    reason: 'Offers of one rank are in the order of their ids, and a claimed code is in the list of saved ones.',
+  },
+  {
+    request: /^admin GET \/api\/admin\/commerce\/money-operations\/source$/,
+    today: 400,
+    newServer: 404,
+    reason: 'The order is in the path, so a request without one asks for an order that does not exist.',
+  },
+  {
+    request: /^guest GET \/api\/(?:reservations|pawn|buyback)\/notifications$/,
+    newServer: 401,
+    reason: 'Notices belong to somebody who is signed in; today a visitor gets an empty list.',
+  },
+  {
+    request: /^admin GET \/api\/admin\/marketing\/options$/,
+    newServer: 200,
+    reason: 'Accounts without keys are off in production; they are simulated only in development.',
+  },
+  {
+    request: /^admin GET \/api\/admin\/dashboard\/distributions$/,
+    newServer: 200,
+    reason: 'The largest group comes first; today the groups come in any order.',
   },
 ];
