@@ -11,11 +11,14 @@ const MAX_LENGTH = 4000;
 const answerSchema = z.object({ ok: z.boolean(), description: z.string().optional(), result: z.unknown().optional() });
 const sentSchema = z.object({ message_id: z.int() });
 const chatSchema = z.object({ id: z.int(), type: z.string(), title: z.string().default('') });
+const senderSchema = z.object({ id: z.int() }).optional();
+const memberSchema = z.object({ status: z.string(), is_member: z.boolean().default(false) });
+const IN_GROUP = ['creator', 'administrator', 'member'];
 const updatesSchema = z.array(
   z.object({
     update_id: z.int(),
-    message: z.object({ chat: chatSchema, text: z.string().default('') }).optional(),
-    my_chat_member: z.object({ chat: chatSchema }).optional(),
+    message: z.object({ chat: chatSchema, from: senderSchema, text: z.string().default('') }).optional(),
+    my_chat_member: z.object({ chat: chatSchema, from: senderSchema }).optional(),
   }),
 );
 
@@ -55,6 +58,13 @@ export class TelegramNotifier implements IChatNotifier {
     return String(sentSchema.parse(await this.call('sendMessage', toPayload(chatId, message))).message_id);
   }
 
+  async isMember(chatId: string, userId: number): Promise<boolean> {
+    const answer = await this.call('getChatMember', { chat_id: chatId, user_id: userId });
+    const { status, is_member: isMember } = memberSchema.parse(answer);
+    // A restricted person can be in the group or have left it.
+    return IN_GROUP.includes(status) || (status === 'restricted' && isMember);
+  }
+
   async listUpdates(fromId?: number): Promise<readonly IGroupUpdate[]> {
     const updates = await this.call('getUpdates', {
       timeout: 0,
@@ -62,9 +72,10 @@ export class TelegramNotifier implements IChatNotifier {
       ...(fromId !== undefined && { offset: fromId }),
     });
     return updatesSchema.parse(updates).map(({ update_id: id, message, my_chat_member: membership }) => {
-      const chat = message?.chat ?? membership?.chat;
+      const { chat, from } = message ?? membership ?? {};
       const isGroup = chat?.type === 'group' || chat?.type === 'supergroup';
-      return { id, group: isGroup ? { chatId: String(chat.id), title: chat.title } : null, text: message?.text ?? '' };
+      const group = isGroup ? { chatId: String(chat.id), title: chat.title } : null;
+      return { id, group, senderId: from?.id ?? null, text: message?.text ?? '' };
     });
   }
 

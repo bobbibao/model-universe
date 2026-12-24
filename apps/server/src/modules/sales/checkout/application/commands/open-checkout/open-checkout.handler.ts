@@ -61,7 +61,7 @@ export class OpenCheckoutHandler implements ICommandHandler<OpenCheckoutCommand>
     transaction: ITransaction,
   ): Promise<{ readonly id: number; readonly isNew: boolean }> {
     const { customerUserId, requestKey, request, options } = command;
-    await this.sessions.lockCustomer(customerUserId, transaction);
+    await this.sessions.lockPerson(customerUserId, transaction);
     const earlier = await this.findEarlier(command, transaction);
     if (earlier !== null) return { id: earlier, isNew: false };
     if ((await this.sessions.listOpen(customerUserId, transaction)).length > 0)

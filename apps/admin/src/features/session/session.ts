@@ -7,6 +7,7 @@ type CurrentAdmin = operations['AdminSessionController_me_v1']['responses'][200]
 export type StaffRole = Exclude<NonNullable<CurrentAdmin['user']>['role'], 'USER'>;
 
 export interface IAdminSession {
+  readonly id: number;
   readonly name: string;
   readonly email: string;
   readonly role: StaffRole;
@@ -21,8 +22,8 @@ export const loadSession = async (): Promise<IAdminSession | null> => {
   if (!data) throw new ApiProblem(response, error);
   const { user, isOwner, scopes } = data;
   if (!user || user.role === 'USER') return null;
-  const { firstName, lastName, email, role } = user;
-  return { name: `${lastName} ${firstName}`.trim() || email, email, role, isOwner, scopes };
+  const { id, firstName, lastName, email, role } = user;
+  return { id, name: `${lastName} ${firstName}`.trim() || email, email, role, isOwner, scopes };
 };
 
 export const signOut = async (): Promise<void> => {

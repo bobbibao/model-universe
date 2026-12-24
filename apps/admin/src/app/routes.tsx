@@ -13,7 +13,7 @@ import { PageProblem } from './page-problem';
 interface IPage {
   readonly path: string;
   /** Each page is a file of its own that the browser fetches when somebody opens it. */
-  readonly load: () => Promise<{ readonly loader: LoaderFunction; readonly Page: ComponentType }>;
+  readonly load: () => Promise<{ readonly loader?: LoaderFunction; readonly Page: ComponentType }>;
 }
 
 /** The pages with a screen of their own here. */
@@ -44,6 +44,14 @@ const pages: readonly IPage[] = [
   { path: '/orders/:orderId', load: () => import('../features/orders/order-page') },
   { path: '/returns', load: () => import('../features/returns/return-list-page') },
   { path: '/returns/:returnId', load: () => import('../features/returns/return-page') },
+  { path: '/dashboard', load: () => import('../features/reports/dashboard-page') },
+  { path: '/analytics', load: () => import('../features/reports/analytics-page') },
+  { path: '/finance', load: () => import('../features/finance/finance-page') },
+  { path: '/pricing', load: () => import('../features/pricing/price-tools-page') },
+  { path: '/pricing/approvals', load: () => import('../features/pricing/price-approvals-page') },
+  { path: '/pricing/reconciliation', load: () => import('../features/pricing/reconciliation-page') },
+  { path: '/sales', load: () => import('../features/sales/sales-page') },
+  { path: '/commerce/policies', load: () => import('../features/policies/policies-page') },
   { path: '/shipping', load: () => import('../features/shipping/setup-page') },
   { path: '/shipping/print', load: () => import('../features/shipping/print-page') },
   { path: '/finance/refunds', load: () => import('../features/refunds/refund-list-page') },
@@ -75,7 +83,7 @@ export const routes: RouteObject[] = [
               <Page />
             </PageAccess>
           );
-          return { loader, Component };
+          return { Component, ...(loader && { loader }) };
         },
         errorElement: (
           <PageAccess>

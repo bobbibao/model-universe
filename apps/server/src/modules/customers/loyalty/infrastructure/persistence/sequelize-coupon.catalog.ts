@@ -1,14 +1,18 @@
 import { isDeepStrictEqual } from 'node:util';
 import { VOUCHER_RULE_VERSION } from '@mu/domain';
 import { Injectable } from '@nestjs/common';
-import { Op, UniqueConstraintError, type WhereOptions } from 'sequelize';
+import { Op, QueryTypes, UniqueConstraintError, type WhereOptions } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { IPage } from '#common/application/page.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, NotFoundError } from '#common/domain/errors.js';
 import { containsPattern } from '#database/folded-search.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import type { ICouponCatalog, ICouponSearch } from '../../application/ports/coupon-catalog.interface.js';
+import type {
+  ICouponCatalog,
+  ICouponSearch,
+  IExpiringVoucher,
+} from '../../application/ports/coupon-catalog.interface.js';
 import type { ICouponRecord, ICouponTerms } from '../../domain/coupon-terms.policy.js';
 import { type IMemberCode, memberCodeOf } from '../../domain/member-code.js';
 import { CouponModel } from './coupon.model.js';
@@ -191,6 +195,27 @@ export class SequelizeCouponCatalog implements ICouponCatalog {
 
   async stopMemberCode(userId: number): Promise<void> {
     await CouponModel.update({ isActive: false }, { where: { code: memberCodeOf(userId), isActive: true } });
+  }
+
+  takeExpiring(now: Date, limit: number, transaction: ITransaction): Promise<IExpiringVoucher[]> {
+    return this.sequelize.query<IExpiringVoucher>(
+      `WITH due AS (
+         SELECT id, CASE WHEN expiration_date <= :now::timestamptz + interval '24 hours' THEN 24 ELSE 72 END AS hours
+           FROM loyalty.coupon
+          WHERE owner_user_id IS NOT NULL AND is_active AND used_at IS NULL
+            AND reserved_order_id IS NULL AND reserved_hold_id IS NULL
+            AND (usage_limit IS NULL OR usage_count < usage_limit)
+            AND expiration_date > :now AND expiration_date <= :now::timestamptz + interval '72 hours'
+            AND NOT COALESCE(reminders_sent, '[]') @>
+                    CASE WHEN expiration_date <= :now::timestamptz + interval '24 hours' THEN '24' ELSE '72' END::jsonb
+          ORDER BY id LIMIT :limit FOR UPDATE SKIP LOCKED)
+       UPDATE loyalty.coupon SET reminders_sent = CASE due.hours WHEN 24 THEN '[72, 24]' ELSE '[72]' END::jsonb
+         FROM due WHERE coupon.id = due.id
+       RETURNING coupon.id AS "couponId", owner_user_id AS "userId", code, due.hours, expiration_date AS "expiresAt",
+                 discount_percent AS "discountPercent", fixed_amount_vnd AS "fixedAmountVnd",
+                 max_discount_vnd AS "maxDiscountVnd", max_shipping_vnd AS "maxShippingVnd"`,
+      { replacements: { now, limit }, type: QueryTypes.SELECT, transaction: toSequelizeTransaction(transaction) },
+    );
   }
 
   async extend(

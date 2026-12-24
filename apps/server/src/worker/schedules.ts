@@ -25,6 +25,7 @@ const SCHEDULES: readonly ISchedule[] = [
   { id: 'remind-of-late-orders', queue: 'notifications', everySeconds: 60 },
   { id: 'link-telegram-groups', queue: 'maintenance', everySeconds: 60 },
   { id: 'follow-pawn-due-dates', queue: 'maintenance', everySeconds: 60 },
+  { id: 'announce-expiring-vouchers', queue: 'maintenance', everySeconds: 600 },
   { id: 'run-weekly-sale', queue: 'maintenance', everySeconds: 60 },
   { id: 'follow-up-marketing', queue: 'marketing', everySeconds: 60 },
   { id: 'sync-marketing-metrics', queue: 'marketing', everySeconds: 3600 },
