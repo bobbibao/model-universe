@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { InventoryModule } from '../../catalog/inventory/index.js';
+import { MediaModule } from '../../catalog/media/index.js';
 import { PricingModule } from '../../catalog/pricing/index.js';
 import { ProductsModule } from '../../catalog/products/index.js';
 import { IdentityModule } from '../identity/index.js';
@@ -56,6 +57,7 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     CqrsModule,
     IdentityModule,
     InventoryModule,
+    MediaModule,
     PricingModule,
     ProductsModule,
     SequelizeModule.forFeature([

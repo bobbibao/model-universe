@@ -6,9 +6,8 @@ import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
 import { SubmitClaimCommand } from '../../application/commands/submit-claim/submit-claim.command.js';
-import type { IClaimEvidence } from '../../application/ports/claim.repository.interface.js';
 import { type MemberClaimView, toMemberClaim } from '../../application/queries/claim.view.js';
-import { GetClaimQuery } from '../../application/queries/get-claim/get-claim.query.js';
+import { type ClaimEvidence, GetClaimQuery } from '../../application/queries/get-claim/get-claim.query.js';
 import {
   memberClaimDetailResponseSchema,
   memberClaimResponseSchema,
@@ -46,7 +45,7 @@ export class ClaimsController {
   async get(
     @Param('claimId', { schema: idSchema }) id: number,
     @CurrentActor() { userId }: IActor,
-  ): Promise<MemberClaimView & { readonly evidence: readonly IClaimEvidence[] }> {
+  ): Promise<MemberClaimView & { readonly evidence: readonly ClaimEvidence[] }> {
     const { evidence, ...claim } = await this.queryBus.execute(new GetClaimQuery(id, { userId }));
     return { ...toMemberClaim(claim), evidence };
   }
