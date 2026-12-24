@@ -21,13 +21,13 @@ import { RequestBankChangeHandler } from './application/commands/request-bank-ch
 import { ReviseApplicationHandler } from './application/commands/revise-application/revise-application.handler.js';
 import { SubmitListingHandler } from './application/commands/submit-listing/submit-listing.handler.js';
 import { UploadListingPhotosHandler } from './application/commands/upload-listing-photos/upload-listing-photos.handler.js';
+import { MediaModule } from '../../catalog/media/index.js';
 import { EVIDENCE_STORE } from './application/ports/evidence.store.interface.js';
 import { GUARANTEE_REPOSITORY } from './application/ports/guarantee.repository.interface.js';
 import { LISTING_PHOTO_REPOSITORY } from './application/ports/listing-photo.repository.interface.js';
 import { LISTING_REPOSITORY } from './application/ports/listing.repository.interface.js';
 import { type IMarketplaceOptions, MARKETPLACE_OPTIONS } from './application/ports/marketplace-options.interface.js';
 import { PARTNER_REPOSITORY } from './application/ports/partner.repository.interface.js';
-import { PHOTO_STORAGE } from './application/ports/photo-storage.interface.js';
 import { SHOP_RECORDS } from './application/ports/shop-records.interface.js';
 import { GetGuaranteesHandler } from './application/queries/get-guarantees/get-guarantees.handler.js';
 import { GetListingHandler } from './application/queries/get-listing/get-listing.handler.js';
@@ -39,11 +39,6 @@ import { ListingLocker } from './application/services/listing.locker.js';
 import { ListingRecorder } from './application/services/listing.recorder.js';
 import { PartnerChanger } from './application/services/partner.changer.js';
 import { SellerObligations } from './application/services/seller-obligations.js';
-import { DiskPhotoStorage } from './infrastructure/disk/disk-photo.storage.js';
-import {
-  type IPhotoStorageOptions,
-  PHOTO_STORAGE_OPTIONS,
-} from './infrastructure/disk/photo-storage-options.interface.js';
 import { PartnerEventModel } from './infrastructure/persistence/partner-event.model.js';
 import { PartnerGuaranteePaymentModel } from './infrastructure/persistence/partner-guarantee-payment.model.js';
 import { PartnerGuaranteeModel } from './infrastructure/persistence/partner-guarantee.model.js';
@@ -51,7 +46,7 @@ import { PartnerListingEventModel } from './infrastructure/persistence/partner-l
 import { PartnerListingModel } from './infrastructure/persistence/partner-listing.model.js';
 import { PartnerMediaModel } from './infrastructure/persistence/partner-media.model.js';
 import { PartnerProfileModel } from './infrastructure/persistence/partner-profile.model.js';
-import { SequelizeEvidenceStore } from './infrastructure/persistence/sequelize-evidence.store.js';
+import { MediaEvidenceStore } from './infrastructure/media/media-evidence.store.js';
 import { SequelizeGuaranteeRepository } from './infrastructure/persistence/sequelize-guarantee.repository.js';
 import { SequelizeListingPhotoRepository } from './infrastructure/persistence/sequelize-listing-photo.repository.js';
 import { SequelizeListingRepository } from './infrastructure/persistence/sequelize-listing.repository.js';
@@ -66,6 +61,7 @@ import { PartnerController } from './presentation/customer/partner.controller.js
 @Module({
   imports: [
     CqrsModule,
+    MediaModule,
     OrdersModule,
     PaymentsModule,
     SequelizeModule.forFeature([
@@ -90,16 +86,8 @@ import { PartnerController } from './presentation/customer/partner.controller.js
     { provide: LISTING_REPOSITORY, useClass: SequelizeListingRepository },
     { provide: LISTING_PHOTO_REPOSITORY, useClass: SequelizeListingPhotoRepository },
     { provide: GUARANTEE_REPOSITORY, useClass: SequelizeGuaranteeRepository },
-    { provide: EVIDENCE_STORE, useClass: SequelizeEvidenceStore },
+    { provide: EVIDENCE_STORE, useClass: MediaEvidenceStore },
     { provide: SHOP_RECORDS, useClass: SequelizeShopRecords },
-    { provide: PHOTO_STORAGE, useClass: DiskPhotoStorage },
-    {
-      provide: PHOTO_STORAGE_OPTIONS,
-      inject: [ConfigService],
-      useFactory: (config: ConfigService<Env, true>): IPhotoStorageOptions => ({
-        uploadFolder: config.get('UPLOAD_DIR', { infer: true }),
-      }),
-    },
     {
       provide: MARKETPLACE_OPTIONS,
       inject: [ConfigService],

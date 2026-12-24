@@ -34,6 +34,8 @@ export interface IObjectStorage {
   signDownload(key: string, expiresInSeconds: number): Promise<string>;
   /** The address of a public file. */
   publicUrl(key: string): string;
+  /** Whether this is the address of one of our public files. */
+  isPublicUrl(url: string): boolean;
 }
 
 export const OBJECT_STORAGE = Symbol('OBJECT_STORAGE');

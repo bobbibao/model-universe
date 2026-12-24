@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { UniqueConstraintError } from 'sequelize';
+import { QueryTypes, UniqueConstraintError } from 'sequelize';
+import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
@@ -9,6 +10,8 @@ import { StockMovementModel } from './stock-movement.model.js';
 
 @Injectable()
 export class SequelizeStockLedger implements IStockLedger {
+  constructor(private readonly sequelize: Sequelize) {}
+
   async record({ cause, ...movement }: IStockMovement, transaction: ITransaction): Promise<void> {
     try {
       await StockMovementModel.create(
@@ -22,10 +25,15 @@ export class SequelizeStockLedger implements IStockLedger {
   }
 
   async findUnit({ type, id }: IUnitSource, transaction: ITransaction): Promise<number | null> {
-    const movement = await StockMovementModel.findOne({
-      where: { cause: type, causeId: id },
-      transaction: toSequelizeTransaction(transaction),
-    });
-    return movement?.productId ?? null;
+    const inTransaction = { transaction: toSequelizeTransaction(transaction) };
+    const movement = await StockMovementModel.findOne({ where: { cause: type, causeId: id }, ...inTransaction });
+    if (movement) return movement.productId;
+    // What came in before the ledger existed is only in this table, which nobody writes any more.
+    const [intake] = await this.sequelize.query<{ productId: number }>(
+      `SELECT product_id AS "productId" FROM products.catalog_intake
+        WHERE source_type = :type AND source_id = :sourceId`,
+      { replacements: { type, sourceId: String(id) }, type: QueryTypes.SELECT, ...inTransaction },
+    );
+    return intake?.productId ?? null;
   }
 }
