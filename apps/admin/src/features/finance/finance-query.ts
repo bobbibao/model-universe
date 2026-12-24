@@ -20,12 +20,19 @@ export interface IFinanceQuery extends IPeriod {
 
 export const PER_PAGE = 20;
 
-export const readFinanceQuery = (search: URLSearchParams, now = new Date()): IFinanceQuery => ({
-  ...readPeriod(search, now),
-  tab: (Object.keys(FINANCE_TABS) as FinanceTab[]).find((tab) => tab === search.get('tab')) ?? 'expenses',
-  page: Math.max(1, Math.trunc(Number(search.get('page'))) || 1),
-  q: search.get('q')?.trim() ?? '',
-});
+export const readFinanceQuery = (search: URLSearchParams, now = new Date()): IFinanceQuery => {
+  const rawTab = search.get('tab');
+  const tab: FinanceTab =
+    rawTab === 'payments'
+      ? 'differences'
+      : ((Object.keys(FINANCE_TABS) as FinanceTab[]).find((known) => known === rawTab) ?? 'expenses');
+  return {
+    ...readPeriod(search, now),
+    tab,
+    page: Math.max(1, Math.trunc(Number(search.get('page'))) || 1),
+    q: search.get('q')?.trim() ?? '',
+  };
+};
 
 export const financeSearch = ({ tab, from, to, page, q }: IFinanceQuery): Record<string, string> => ({
   ...(tab !== 'expenses' && { tab }),

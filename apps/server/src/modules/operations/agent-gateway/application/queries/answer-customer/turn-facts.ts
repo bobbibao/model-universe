@@ -49,6 +49,12 @@ export class TurnFacts {
     this.observe({ tool, error });
   }
 
+  /** What the shop said, without the filters the agent chose itself. */
+  numbersFor(locale: AssistantLocale): object {
+    const { observations, catalog } = this.forAgent(locale);
+    return { catalog, read: observations.map((observation) => ('data' in observation ? observation.data : null)) };
+  }
+
   forAgent(locale: AssistantLocale) {
     return {
       observations: this.observations,

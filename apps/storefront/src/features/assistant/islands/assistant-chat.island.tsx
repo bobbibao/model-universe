@@ -145,7 +145,7 @@ const Composer = () => {
             // While a Vietnamese word is composed, Enter ends the word.
             if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) submit(event);
           }}
-          className="min-h-14 flex-1 resize-none rounded-control border border-stroke bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-muted focus-visible:border-brand focus-visible:outline-2 focus-visible:outline-brand sm:text-sm"
+          className="min-h-14 flex-1 resize-none rounded-control border border-field bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-muted focus-visible:border-brand focus-visible:outline-2 focus-visible:outline-brand sm:text-sm"
         />
         <IconButton
           type="submit"

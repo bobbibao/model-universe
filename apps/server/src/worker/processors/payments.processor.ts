@@ -1,12 +1,13 @@
-import { Processor, WorkerHost } from '@nestjs/bullmq';
+import { Processor } from '@nestjs/bullmq';
 import type { Job } from 'bullmq';
 import { PaymentsFacade } from '../../modules/sales/payments/index.js';
 import { RefundsFacade } from '../../modules/sales/refunds/index.js';
+import { WatchedWorkerHost } from '../watched-worker.host.js';
 import { QUEUES } from '#platform/queue/queues.js';
 
 /** The minute jobs of payments and refunds, under the names in `SCHEDULES`. */
 @Processor('payments', QUEUES.payments)
-export class PaymentsProcessor extends WorkerHost {
+export class PaymentsProcessor extends WatchedWorkerHost {
   constructor(
     private readonly payments: PaymentsFacade,
     private readonly refunds: RefundsFacade,

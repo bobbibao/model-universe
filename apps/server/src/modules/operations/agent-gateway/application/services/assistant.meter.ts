@@ -35,6 +35,7 @@ export class AssistantMeter {
     const memory = values['assistant.memory'];
     return {
       memory: { enabled: memory.enabled, retentionDays: memory.retention_days, categories: memory.categories },
+      reflexesEnabled: values['assistant.reflexes'],
       dailyBudgetVnd: values['assistant.budget'].daily_vnd,
       spentTodayVnd,
     };

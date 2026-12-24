@@ -5,7 +5,7 @@ import { Tabs as TabsPrimitive } from 'radix-ui';
 import { createContext, useContext, type ComponentPropsWithRef, type JSX, type ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 
-export const tabsListVariants = cva('inline-flex max-w-full items-center overflow-x-auto no-scrollbar', {
+export const tabsListVariants = cva('relative inline-flex max-w-full items-center overflow-x-auto no-scrollbar', {
   variants: {
     variant: {
       underline: 'w-full gap-1 border-b border-ivory-line dark:border-strokedark',
@@ -99,9 +99,7 @@ export const TabsTrigger = ({
         </span>
       )}
       <span>{children}</span>
-      {hasBadge && (
-        <span className="inline-flex shrink-0 items-center text-xs font-medium tabular-nums opacity-80">{badge}</span>
-      )}
+      {hasBadge && <span className="inline-flex shrink-0 items-center text-xs font-medium tabular-nums">{badge}</span>}
     </TabsPrimitive.Trigger>
   );
 };
@@ -163,6 +161,7 @@ export const Tabs = ({
                   icon={item.icon}
                   badge={item.badge}
                   disabled={item.isDisabled}
+                  {...(item.content === undefined && { 'aria-controls': undefined })}
                 >
                   {item.label}
                 </TabsTrigger>

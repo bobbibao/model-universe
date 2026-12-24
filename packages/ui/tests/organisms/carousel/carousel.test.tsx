@@ -258,6 +258,29 @@ describe('AnnouncementTicker', () => {
     expect(screen.getAllByText('Freeship toàn quốc')).toHaveLength(2);
   });
 
+  it('stops everything that moves by itself at the press of one button, and starts it again', async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <>
+        <AnnouncementTicker items={tickerItems} ariaLabel="Cam kết của shop" />
+        <Carousel label="Bán chạy" autoplayMs={4000}>
+          <p>Một</p>
+          <p>Hai</p>
+        </Carousel>
+      </>,
+    );
+    const carousel = screen.getByRole('region', { name: 'Bán chạy' });
+    expect(carousel).toHaveAttribute('data-autoplay', 'true');
+
+    await user.click(screen.getByRole('button', { name: 'Dừng chuyển động' }));
+    expect(carousel).toHaveAttribute('data-autoplay', 'false');
+    expect(container.querySelector('.mu-ticker-track')).toHaveClass('!animate-none');
+    expect(screen.getAllByText('Freeship toàn quốc')).toHaveLength(1);
+
+    await user.click(screen.getByRole('button', { name: 'Tiếp tục chuyển động' }));
+    expect(carousel).toHaveAttribute('data-autoplay', 'true');
+  });
+
   it('stops duplication and animation when prefers-reduced-motion is enabled', () => {
     setReducedMotion(true);
 

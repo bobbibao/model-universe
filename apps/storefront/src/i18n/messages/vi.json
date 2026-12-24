@@ -369,7 +369,8 @@
   "errorPage": {
     "badge": "Lỗi",
     "title": "Đã có lỗi xảy ra",
-    "body": "Vui lòng thử lại. Nếu lỗi vẫn tiếp diễn, hãy quay lại sau.",
+    "body": "Shop đã nhận được thông báo. Vui lòng thử lại; nếu lỗi vẫn tiếp diễn, hãy quay lại sau ít phút.",
+    "reference": "Mã lỗi: {reference}",
     "retry": "Thử lại",
     "home": "Về trang chủ"
   },
@@ -728,6 +729,8 @@
   "shell": {
     "closeMenu": "Đóng menu",
     "promises": "Cam kết của shop",
+    "pauseMotion": "Dừng chuyển động",
+    "playMotion": "Cho chuyển động tiếp",
     "skipToContent": "Chuyển tới nội dung chính"
   },
   "promises": {
@@ -970,7 +973,7 @@
     "orders": "Đơn hàng",
     "holds": "Giữ hàng",
     "notices": "Thông báo",
-    "unreadNotices": "({count} chưa đọc)",
+    "unreadNotices": "chưa đọc",
     "assistant": "Trợ lý",
     "services": "Yêu cầu dịch vụ"
   },
@@ -1342,7 +1345,6 @@
       "cancelled": "Đã hủy"
     },
     "orderTitle": "Đơn {code}",
-    "openOrder": "Mở đơn {code}",
     "placedAt": "Đặt lúc {time}",
     "firstItem": "{name} và {more} mô hình khác",
     "payBy": "Thanh toán trước {time}, sau đó đơn tự hủy.",
@@ -1642,7 +1644,6 @@
     "empty": "Bạn chưa giữ mô hình nào",
     "emptyHint": "Mở trang một mô hình còn hàng rồi chọn “Đặt cọc giữ hàng”.",
     "holdTitle": "Giữ hàng #{id}",
-    "openHold": "Mở lượt giữ hàng #{id}",
     "allHolds": "Tất cả lượt giữ hàng",
     "noHold": "Không tìm thấy lượt giữ hàng này trong tài khoản của bạn",
     "askedAt": "Yêu cầu lúc {time}",
@@ -1808,7 +1809,6 @@
     "showMore": "Xem thêm",
     "detail": "Xem chi tiết",
     "continue": "Tiếp tục",
-    "openRequest": "Mở yêu cầu {code}",
     "allRequests": "Tất cả yêu cầu",
     "noRequest": "Không tìm thấy yêu cầu này trong tài khoản của bạn",
     "sentAt": "{code} · gửi lúc {time}",
@@ -2736,8 +2736,8 @@
     "unsave": "Bỏ lưu {name}",
     "alertStarted": "Đã bật thông báo. Bạn sẽ nhận tin khi mô hình có hàng trở lại.",
     "alertStopped": "Đã tắt thông báo có hàng.",
-    "startAlertOf": "Báo khi {name} có hàng",
-    "stopAlertOf": "Tắt báo có hàng của {name}",
+    "startAlertOf": "Báo khi có hàng: {name}",
+    "stopAlertOf": "Tắt báo: {name}",
     "alertNote": "Shop báo một lần khi mô hình có hàng trở lại. Thông báo không giữ hàng cho bạn.",
     "alertGone": "Mô hình không còn bán",
     "refusals": {

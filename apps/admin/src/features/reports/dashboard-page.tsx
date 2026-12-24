@@ -9,7 +9,7 @@ import { loadBusinessReport } from './report';
 
 /** Staff get the work of the day; what the shop earns is for an admin. */
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const session = await loadSession();
+  const session = await loadSession({ request });
   // Signed out meanwhile: the frame around the page sends them to the sign-in.
   if (!session) return null;
   const period = readPeriod(new URL(request.url).searchParams);

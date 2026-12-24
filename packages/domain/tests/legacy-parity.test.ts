@@ -170,6 +170,25 @@ const toLegacyCheckout = (input: domain.ICheckoutInput): legacyPromotions.Checko
   };
 };
 
+/** Free shipping would take the rank benefit away: one cart in 3,000 does, so a run could miss it. */
+const CART_OF_RARE_REFUSAL: domain.ICheckoutInput = {
+  lines: [
+    { sku: 'A', quantity: 2, listPriceVnd: 37_422, regularPriceVnd: 37_422, unitCostVnd: 20_582, isShopOwned: true },
+  ],
+  voucher: {
+    ...{ percentBps: 400, fixedVnd: null, capVnd: 537_227, minimumOrderVnd: 0 },
+    ...{ cartType: 'any', eligibleSkus: null, excludedSkus: null, isGuarded: false },
+  },
+  campaignDiscountVnd: 1,
+  rank: { code: 'MU-RANK06', bps: 200, capVnd: 100_000 },
+  freeShipping: { minimumOrderVnd: 0, maximumVnd: 30_000, isGuarded: true },
+  shippingFeeVnd: 18_000,
+  policy: {
+    ...{ keepPlainBps: 9478, keepStackBps: 7618, minimumProfitVnd: 14, minimumMarginBps: 2497 },
+    ...{ feeBps: 172, pointReserveVnd: 1125, pricingApproval: 'recorded' },
+  },
+};
+
 // 20,000 carts take longer than the usual five seconds next to the other checks of `pnpm check`.
 it(
   'gives a cart the same voucher, rank benefit and free shipping as the shop does today',
@@ -203,7 +222,7 @@ it(
         for (const [key, value] of Object.entries(benefits)) if (value) seen.add(key);
         for (const refusal of [benefits.voucherRefusal, benefits.freeShippingRefusal]) if (refusal) seen.add(refusal);
       }),
-      { numRuns: 20_000 },
+      { numRuns: 20_000, examples: [[CART_OF_RARE_REFUSAL]] },
     );
     // The generated carts reach every rule, not only the first refusal.
     expect([...seen].sort()).toEqual([

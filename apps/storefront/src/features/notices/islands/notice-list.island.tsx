@@ -133,31 +133,8 @@ export const NoticeListIsland = () => {
     }
   };
 
-  return (
-    <section aria-labelledby="notices-title" className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="notices-title" className="text-title-sm font-semibold text-navy-950">
-          {t('title')}
-        </h2>
-        {unreadCount > 0 ? (
-          <Button type="button" variant="secondary" isLoading={isMarking} onClick={() => void readAll()}>
-            {t('markAllRead')}
-          </Button>
-        ) : null}
-      </div>
-      <Tabs
-        listLabel={t('filterLabel')}
-        value={filter}
-        onValueChange={(value) => {
-          setFilter(FILTERS.find((known) => known === value) ?? 'all');
-          setPage(1);
-        }}
-        items={FILTERS.map((value) => ({
-          value,
-          label: t(`filters.${value}`),
-          badge: value === 'unread' && unreadCount > 0 ? unreadCount : undefined,
-        }))}
-      />
+  const list = (
+    <>
       {problem === undefined ? null : (
         <Alert tone="danger">
           <p>{problem}</p>
@@ -206,6 +183,36 @@ export const NoticeListIsland = () => {
           }}
         />
       ) : null}
+    </>
+  );
+
+  return (
+    <section aria-labelledby="notices-title" className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="notices-title" className="text-title-sm font-semibold text-navy-950">
+          {t('title')}
+        </h2>
+        {unreadCount > 0 ? (
+          <Button type="button" variant="secondary" isLoading={isMarking} onClick={() => void readAll()}>
+            {t('markAllRead')}
+          </Button>
+        ) : null}
+      </div>
+      <Tabs
+        listLabel={t('filterLabel')}
+        value={filter}
+        onValueChange={(value) => {
+          setFilter(FILTERS.find((known) => known === value) ?? 'all');
+          setPage(1);
+        }}
+        items={FILTERS.map((value) => ({
+          value,
+          label: t(`filters.${value}`),
+          badge: value === 'unread' && unreadCount > 0 ? unreadCount : undefined,
+          content: list,
+        }))}
+        panelClassName="mt-5 space-y-5"
+      />
     </section>
   );
 };

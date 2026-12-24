@@ -198,14 +198,14 @@ export const ContactView = async ({ locale }: IContactViewProps) => {
                       href={channel.href}
                       target={channel.isExternal ? '_blank' : undefined}
                       rel={channel.isExternal ? 'noopener noreferrer' : undefined}
-                      className="flex min-h-11 items-start gap-3 rounded-control transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                      className="flex min-h-11 min-w-0 items-start gap-3 rounded-control transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                     >
                       {channel.mark ? (
                         <ChannelMark name={channel.mark} size={20} />
                       ) : (
                         <Icon name="mail" size={18} className="mt-1 shrink-0 text-navy-700" />
                       )}
-                      <span className="flex flex-col">
+                      <span className="flex min-w-0 flex-col wrap-anywhere">
                         <small className="text-xs text-muted">{tContact(channel.labelKey)}</small>
                         <strong className="text-sm font-semibold text-ink">{channel.value}</strong>
                         <span className="text-xs text-muted">{tContact(channel.noteKey)}</span>

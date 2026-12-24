@@ -131,7 +131,7 @@ export const SiteHeader = ({
 
   const hasCartTrigger = cartCount !== undefined || cartHref !== undefined || onCartClick !== undefined;
   const hasCartBadge = cartCount !== undefined && cartCount > 0;
-  const resolvedCartAriaLabel = hasCartBadge ? `${cartLabel} (${cartCount})` : cartLabel;
+  const resolvedCartAriaLabel = hasCartBadge ? `${cartLabel}: ${cartCount}` : cartLabel;
 
   const cartVisual = (
     <>
@@ -153,7 +153,7 @@ export const SiteHeader = ({
     <header
       className={cn('sticky top-0 z-40 border-b border-white/10 bg-navy-950/95 text-cream backdrop-blur-md', className)}
     >
-      <div className="mu-wrap flex min-h-16 items-center justify-between gap-3 sm:gap-5">
+      <div className="mu-wrap flex min-h-16 items-center justify-between gap-2 sm:gap-5">
         <div className="flex shrink-0 items-center">{brand}</div>
 
         <nav aria-label={navLabel} className="hidden items-center gap-1 lg:flex">

@@ -6,7 +6,7 @@ import { type JSX, type ReactNode, type Ref, useId } from 'react';
 import { cn } from '../../lib/cn';
 
 export const switchVariants = cva(
-  'peer relative inline-flex shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-navy-300/60 transition-colors duration-150 ease-mu after:absolute after:-inset-x-1 after:-inset-y-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-55 data-[state=checked]:bg-brand dark:bg-form-strokedark dark:data-[state=checked]:bg-brand',
+  'peer relative inline-flex shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-field transition-colors duration-150 ease-mu after:absolute after:-inset-x-1 after:-inset-y-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-55 data-[state=checked]:bg-brand dark:bg-form-strokedark dark:data-[state=checked]:bg-brand',
   {
     variants: {
       size: {

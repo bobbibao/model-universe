@@ -6,7 +6,7 @@ import { LoyaltyFacade } from '../../../../customers/loyalty/index.js';
 import type { AgentUndo } from '../agent-undo.js';
 import { AGENT_TASK_REPOSITORY, type IAgentTaskRepository } from '../ports/agent-task.repository.interface.js';
 import { type IShopStateReader, SHOP_STATE_READER } from '../ports/shop-state.reader.interface.js';
-import { type ISopChecklist, SOP_CHECKLIST } from '../ports/sop-checklist.interface.js';
+import { ShippingFacade } from '../../../../sales/shipping/index.js';
 
 type UndoOf<TModule extends AgentUndo['module']> = Extract<AgentUndo, { readonly module: TModule }>;
 
@@ -16,7 +16,7 @@ export class ActionUndoer {
   constructor(
     @Inject(SHOP_STATE_READER) private readonly shop: IShopStateReader,
     @Inject(AGENT_TASK_REPOSITORY) private readonly tasks: IAgentTaskRepository,
-    @Inject(SOP_CHECKLIST) private readonly checklist: ISopChecklist,
+    private readonly shipping: ShippingFacade,
     private readonly products: ProductsFacade,
     private readonly pricing: PricingFacade,
     private readonly loyalty: LoyaltyFacade,
@@ -38,7 +38,7 @@ export class ActionUndoer {
       case 'tasks':
         return this.cancelTask(undo.taskId, transaction);
       case 'checklists':
-        return `${await this.checklist.remove(undo.itemIds, transaction)} checklist item(s) removed`;
+        return `${await this.shipping.removeSopSteps(undo.itemIds, transaction)} checklist item(s) removed`;
       case 'marketing':
       case undefined:
         return 'nothing to undo';

@@ -76,6 +76,7 @@ const DEFAULT_LABELS_BY_LOCALE: Record<UiLocale, IDateTimeInputLabels> = {
 const QUICK_TIME_SLOTS = ['09:00', '12:00', '18:00', '20:00'] as const;
 const HOUR_OPTIONS = Array.from({ length: 24 }, (_, index) => String(index).padStart(2, '0'));
 const MINUTE_OPTIONS = Array.from({ length: 60 }, (_, index) => String(index).padStart(2, '0'));
+const TYPED_PATTERN = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})(?:[\sT]+(\d{1,2}):(\d{2}))?$/;
 const DATE_TIME_PATTERN = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/;
 
 const padTwoDigits = (value: number): string => String(value).padStart(2, '0');
@@ -111,6 +112,22 @@ export const parseDateTimeValue = (value?: string | null): Date | undefined => {
     date.getMinutes() === minute;
 
   return isMatchingCalendarDate ? date : undefined;
+};
+
+/** `25/12/2026` or `25/12/2026 14:35`, as people here write it. What is no date stays as it is. */
+const shownValueOf = (value: string): string => {
+  const [, year, month, day, hour, minute] = DATE_TIME_PATTERN.exec(value) ?? [];
+  if (year === undefined || parseDateTimeValue(value) === undefined) return value;
+  return `${day}/${month}/${year}${hour === undefined ? '' : ` ${hour}:${minute}`}`;
+};
+
+/** The value behind a typed text. What is no date yet stays as it is, so that the form can refuse it. */
+const valueOfTyped = (text: string, mode: DateTimeInputMode): string => {
+  const [, day = '', month = '', year = '', hour, minute] = TYPED_PATTERN.exec(text.trim()) ?? [];
+  if (year === '' || (hour === undefined) === (mode === 'datetime')) return text;
+  const date = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+  const value = hour === undefined ? date : `${date}T${hour.padStart(2, '0')}:${minute}`;
+  return parseDateTimeValue(value) === undefined ? text : value;
 };
 
 const toIntlLocale = (locale: UiLocale): string => (locale === 'en' ? 'en-GB' : 'vi-VN');
@@ -259,7 +276,7 @@ const CalendarPanel = ({
               const nextMonth = new Date(visibleMonth.getFullYear(), Number(event.target.value), 1);
               setVisibleMonth(nextMonth);
             }}
-            className="min-h-9 max-w-36 rounded-control border border-stroke bg-surface px-2 py-1 text-sm font-semibold text-ink capitalize outline-none focus-visible:border-brand dark:border-form-strokedark dark:bg-form-input dark:text-white"
+            className="min-h-9 max-w-36 rounded-control border border-field bg-surface px-2 py-1 text-sm font-semibold text-ink capitalize outline-none focus-visible:border-brand dark:border-form-strokedark dark:bg-form-input dark:text-white"
           >
             {Array.from({ length: 12 }, (_, monthIndex) => (
               <option key={monthIndex} value={monthIndex}>
@@ -284,7 +301,7 @@ const CalendarPanel = ({
                 setVisibleMonth(new Date(parsedYear, visibleMonth.getMonth(), 1));
               }
             }}
-            className="min-h-9 w-18 rounded-control border border-stroke bg-surface px-2 py-1 text-center text-sm font-semibold text-ink tabular-nums outline-none focus-visible:border-brand dark:border-form-strokedark dark:bg-form-input dark:text-white"
+            className="min-h-9 w-18 rounded-control border border-field bg-surface px-2 py-1 text-center text-sm font-semibold text-ink tabular-nums outline-none focus-visible:border-brand dark:border-form-strokedark dark:bg-form-input dark:text-white"
           />
         </div>
 
@@ -378,7 +395,7 @@ const CalendarPanel = ({
             setVisibleMonth(todayMonth);
             setYearText(String(todayMonth.getFullYear()));
           }}
-          className="min-h-9 rounded-control px-2 text-xs font-semibold text-brand transition hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-40 dark:text-brand-glow dark:hover:bg-meta-4"
+          className="min-h-9 rounded-control px-2 text-xs font-semibold text-brand transition hover:bg-brand-soft hover:text-brand-deep disabled:cursor-not-allowed disabled:opacity-40 dark:text-brand-glow dark:hover:bg-meta-4"
         >
           {labels.today}
         </button>
@@ -402,7 +419,7 @@ const CalendarPanel = ({
                 onChange={(event) => {
                   setSelectedHours(event.target.value);
                 }}
-                className="min-h-10 rounded-control border border-stroke bg-surface px-2.5 py-1.5 text-sm font-semibold text-ink tabular-nums outline-none focus-visible:border-brand dark:border-form-strokedark dark:bg-form-input dark:text-white"
+                className="min-h-10 rounded-control border border-field bg-surface px-2.5 py-1.5 text-sm font-semibold text-ink tabular-nums outline-none focus-visible:border-brand dark:border-form-strokedark dark:bg-form-input dark:text-white"
               >
                 {HOUR_OPTIONS.map((hour) => (
                   <option key={hour} value={hour}>
@@ -419,7 +436,7 @@ const CalendarPanel = ({
                 onChange={(event) => {
                   setSelectedMinutes(event.target.value);
                 }}
-                className="min-h-10 rounded-control border border-stroke bg-surface px-2.5 py-1.5 text-sm font-semibold text-ink tabular-nums outline-none focus-visible:border-brand dark:border-form-strokedark dark:bg-form-input dark:text-white"
+                className="min-h-10 rounded-control border border-field bg-surface px-2.5 py-1.5 text-sm font-semibold text-ink tabular-nums outline-none focus-visible:border-brand dark:border-form-strokedark dark:bg-form-input dark:text-white"
               >
                 {MINUTE_OPTIONS.map((minute) => (
                   <option key={minute} value={minute}>
@@ -533,11 +550,13 @@ export const DateTimeInput = ({
 }: IDateTimeInputProps): JSX.Element => {
   const isControlled = value !== undefined;
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
+  /** What is written now; after that the field shows its value. */
+  const [typedText, setTypedText] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
 
   const currentValue = isControlled ? value : uncontrolledValue;
   const isInteractive = !isDisabled && !isReadOnly;
-  const resolvedPlaceholder = placeholder ?? (mode === 'datetime' ? 'YYYY-MM-DDTHH:mm' : 'YYYY-MM-DD');
+  const resolvedPlaceholder = placeholder ?? (mode === 'datetime' ? 'DD/MM/YYYY HH:mm' : 'DD/MM/YYYY');
   const baseLabels = DEFAULT_LABELS_BY_LOCALE[locale];
   const resolvedLabels: IDateTimeInputLabels = {
     openCalendar: labels?.openCalendar ?? baseLabels.openCalendar,
@@ -564,7 +583,8 @@ export const DateTimeInput = ({
   };
 
   const handleInputChange = (event: ChangeEvent<HTMLInputElement>): void => {
-    commitValue(event.target.value);
+    setTypedText(event.target.value);
+    commitValue(valueOfTyped(event.target.value, mode));
   };
 
   const handleOpenChange = (nextOpen: boolean): void => {
@@ -575,6 +595,7 @@ export const DateTimeInput = ({
   };
 
   const handleApply = (nextValue: string): void => {
+    setTypedText(null);
     commitValue(nextValue);
     setIsOpen(false);
   };
@@ -583,13 +604,13 @@ export const DateTimeInput = ({
     <PopoverPrimitive.Root open={isOpen} onOpenChange={handleOpenChange}>
       <PopoverPrimitive.Anchor asChild>
         <div className={cn('relative flex w-full items-center', className)}>
+          {name === undefined ? null : <input type="hidden" name={name} value={currentValue} />}
           <Input
             ref={ref}
             id={id}
-            name={name}
             type="text"
             autoComplete="off"
-            value={currentValue}
+            value={typedText ?? shownValueOf(currentValue)}
             placeholder={resolvedPlaceholder}
             disabled={isDisabled}
             readOnly={isReadOnly}
@@ -598,7 +619,10 @@ export const DateTimeInput = ({
             aria-label={ariaLabel}
             aria-describedby={ariaDescribedBy}
             onChange={handleInputChange}
-            onBlur={onBlur}
+            onBlur={(event) => {
+              setTypedText(null);
+              onBlur?.(event);
+            }}
             className="pr-12 tabular-nums"
           />
           <PopoverPrimitive.Trigger asChild>

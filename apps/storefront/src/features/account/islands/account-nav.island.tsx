@@ -20,7 +20,7 @@ const ACCOUNT_PAGES = [
 /** On a phone the row is wider than the page. */
 const showInRow = (link: HTMLAnchorElement | null): void => {
   const row = link?.parentElement;
-  if (row) row.scrollLeft = link.offsetLeft - row.offsetLeft;
+  if (row) row.scrollLeft = link.offsetLeft;
 };
 
 export const AccountNavIsland = ({ hasAssistant }: { readonly hasAssistant: boolean }) => {
@@ -31,7 +31,7 @@ export const AccountNavIsland = ({ hasAssistant }: { readonly hasAssistant: bool
 
   if (status !== 'signed-in') return null;
   return (
-    <nav aria-label={t('navigation')} className="mt-6 flex gap-2 overflow-x-auto">
+    <nav aria-label={t('navigation')} className="relative mt-6 flex gap-2 overflow-x-auto">
       {ACCOUNT_PAGES.filter(({ key }) => hasAssistant || key !== 'assistant').map(({ key, href, iconName }) => {
         const isCurrent = pathname === href;
         const badge = key === 'notices' ? unreadCount : 0;
@@ -39,7 +39,6 @@ export const AccountNavIsland = ({ hasAssistant }: { readonly hasAssistant: bool
           <Link
             key={key}
             href={href}
-            aria-label={badge > 0 ? `${t(key)} ${t('unreadNotices', { count: badge })}` : undefined}
             aria-current={isCurrent ? 'page' : undefined}
             ref={isCurrent ? showInRow : undefined}
             className={cn(
@@ -54,6 +53,7 @@ export const AccountNavIsland = ({ hasAssistant }: { readonly hasAssistant: bool
             {badge > 0 ? (
               <span className="rounded-full bg-brand px-2 text-xs leading-5 font-semibold text-brand-ink tabular-nums">
                 {badge}
+                <span className="sr-only"> {t('unreadNotices')}</span>
               </span>
             ) : null}
           </Link>

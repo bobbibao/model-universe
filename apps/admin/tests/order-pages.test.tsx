@@ -55,6 +55,21 @@ describe('the orders', () => {
     });
   });
 
+  it('shows several states and channels at once', async () => {
+    const { sentTo, user, address } = openPage('/orders?status=SHIPPED', LIST);
+    await user.click(await screen.findByRole('button', { name: 'Trạng thái đơn: Đang giao' }));
+    await user.click(await screen.findByRole('menuitemcheckbox', { name: 'Chờ xử lý' }));
+    await waitFor(() => {
+      expect(address()).toBe('/orders?status=PROCESSING&status=SHIPPED');
+    });
+    expect(sentTo('GET orders').at(-1)?.search).toContain('status=PROCESSING&status=SHIPPED');
+    await user.keyboard('{Escape}');
+    await user.click(await screen.findByRole('button', { name: /^(Bỏ|Xóa).* Đang giao$/ }));
+    await waitFor(() => {
+      expect(address()).toBe('/orders?status=PROCESSING');
+    });
+  });
+
   it('accepts the orders of the page that wait, and names those the server refused', async () => {
     const { sentTo, user } = openPage('/orders?attention=to_confirm', {
       ...LIST,
@@ -67,6 +82,14 @@ describe('the orders', () => {
 });
 
 describe('one order', () => {
+  it('puts the phone number and the address on the clipboard', async () => {
+    const { user } = openOrder(orderOf());
+    await user.click(await screen.findByRole('button', { name: 'Sao chép số điện thoại' }));
+    expect(await navigator.clipboard.readText()).toBe(orderOf().phone);
+    await user.click(screen.getByRole('button', { name: 'Sao chép địa chỉ' }));
+    expect(await navigator.clipboard.readText()).toContain(orderOf().address);
+  });
+
   it('says why it cannot be accepted', async () => {
     const { user } = openOrder(orderOf(), {
       'POST orders/confirm': () => ({

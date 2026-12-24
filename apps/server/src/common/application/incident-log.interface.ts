@@ -21,9 +21,10 @@ export interface IIncidentLog {
 
   /**
    * For a check that finds the same problem again and again: one incident and one alert when it starts, and nothing
-   * more until it was settled. The numbers of this time belong into `detail`.
+   * more until it was settled. The numbers of this time belong into `detail`. Answers its reference when it starts,
+   * `null` when it is known already.
    */
-  raise(problem: IIncident): Promise<void>;
+  raise(problem: IIncident): Promise<string | null>;
   /** The problem is gone; the next time it starts is told again. */
   settle(problem: IIncident): Promise<void>;
 }

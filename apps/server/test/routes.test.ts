@@ -1,23 +1,50 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, RequestMethod } from '@nestjs/common';
 import { DiscoveryService, MetadataScanner, ModulesContainer, NestFactory } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { expect, it, vi } from 'vitest';
 import { ACCESS_METADATA, Public } from '#platform/auth/access.decorator.js';
+import { REQUEST_LIMIT_METADATA } from '#platform/http/request-limit.guard.js';
 
 /** Nest's key for the path of a route handler. */
 const PATH_METADATA = 'path';
 
-const routesWithoutAccess = (discovery: DiscoveryService): string[] =>
+const METHOD_METADATA = 'method';
+
+const routesOf = (discovery: DiscoveryService) =>
   discovery.getControllers().flatMap(({ metatype }) => {
     if (typeof metatype !== 'function') return [];
     const prototype = metatype.prototype as Record<string, object>;
     return new MetadataScanner()
       .getAllMethodNames(prototype)
       .filter((name) => Reflect.hasMetadata(PATH_METADATA, prototype[name]!))
-      .filter((name) => !Reflect.hasMetadata(ACCESS_METADATA, prototype[name]!))
-      .filter(() => !Reflect.hasMetadata(ACCESS_METADATA, metatype))
-      .map((name) => `${metatype.name}.${name}`);
+      .map((name) => {
+        const handler = prototype[name]!;
+        const access: unknown =
+          Reflect.getMetadata(ACCESS_METADATA, handler) ?? Reflect.getMetadata(ACCESS_METADATA, metatype);
+        return {
+          name: `${metatype.name}.${name}`,
+          access,
+          isRead: Reflect.getMetadata(METHOD_METADATA, handler) === RequestMethod.GET,
+          isLimited: Reflect.hasMetadata(REQUEST_LIMIT_METADATA, handler),
+        };
+      });
   });
+const routesWithoutAccess = (discovery: DiscoveryService): string[] =>
+  routesOf(discovery).flatMap(({ name, access }) => (access === undefined ? [name] : []));
+
+/** Writes without a sign-in that nobody can repeat at will although they have no limit of their own. */
+const GUARDED_OTHERWISE = [
+  // Wrong passwords and codes are counted for each account and address.
+  ...['AdminSessionController.signIn', 'AdminSessionController.beginSetup', 'AdminSessionController.confirmSetup'],
+  ...['AdminSessionController.stepUp', 'SessionController.signIn'],
+  // Ends the session of whoever asks.
+  ...['AdminSessionController.signOut', 'SessionController.signOut'],
+  // A signature or a token comes first.
+  ...['AgentApiController.apply', 'AgentApiController.revert', 'BankConfirmationController.receive'],
+  ...['PayosWebhookController.receive', 'SuperAiWebhookController.receive'],
+  // They count for themselves: messages, questions, and reports that are dropped without a word.
+  ...['McpController.handle', 'AssistantController.chat', 'ClientErrorsController.report'],
+];
 
 it('finds a route without an access decorator', async () => {
   @Controller()
@@ -45,7 +72,7 @@ it('finds a route without an access decorator', async () => {
 const LOAD_TIMEOUT_MS = 90_000;
 
 it(
-  'gives every route of the api an access decorator',
+  'gives every route of the api an access decorator, and every open write a limit',
   async () => {
     vi.stubEnv('DATABASE_URL', 'postgres://unused');
     vi.stubEnv('REDIS_URL', 'redis://unused');
@@ -56,6 +83,12 @@ it(
     const discovery = new DiscoveryService(app.get(ModulesContainer, { strict: false }));
     expect(discovery.getControllers()).not.toEqual([]);
     expect(routesWithoutAccess(discovery)).toEqual([]);
+    const openWrites = routesOf(discovery).filter(
+      ({ access, isRead }) => (access === 'public' || access === 'optional') && !isRead,
+    );
+    expect(openWrites.flatMap(({ name, isLimited }) => (isLimited ? [] : [name])).sort()).toEqual(
+      GUARDED_OTHERWISE.toSorted(),
+    );
   },
   LOAD_TIMEOUT_MS,
 );

@@ -1,12 +1,21 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { NotFoundError } from '#common/domain/errors.js';
+import { omit } from '#common/domain/omit.js';
 import { MediaFacade } from '../../../../../catalog/media/index.js';
 import { RefundsFacade } from '../../../../refunds/index.js';
 import type { Hold } from '../../../domain/hold.entity.js';
 import { HOLD_REPOSITORY, type IHoldEvent, type IHoldRepository } from '../../ports/hold.repository.interface.js';
 import { IdentityFacade } from '../../../../../customers/identity/index.js';
-import { type HoldEventView, toHoldMoney, toHoldCustomer, toHoldView } from '../hold.view.js';
+import {
+  type HoldEventView,
+  toHoldMoney,
+  toHoldCustomer,
+  toHoldEventView,
+  toHoldEvidenceView,
+  toHoldRefundView,
+  toHoldView,
+} from '../hold.view.js';
 import { GetHoldQuery, type IHoldDetailView } from './get-hold.query.js';
 
 /** Their note was written by whoever looked at the bank account. */
@@ -42,7 +51,7 @@ export class GetHoldHandler implements IQueryHandler<GetHoldQuery> {
     return {
       ...toHoldView(hold, new Date()),
       customer: toHoldCustomer(customers.get(customerUserId)),
-      events: canSeeMoney ? events : events.flatMap(withoutMoney),
+      events: canSeeMoney ? events.map(toHoldEventView) : events.flatMap(withoutMoney),
       money: canSeeMoney ? await this.money(hold) : null,
     };
   }
@@ -54,6 +63,11 @@ export class GetHoldHandler implements IQueryHandler<GetHoldQuery> {
       this.media.listOf({ purpose: 'reservation_payment', recordId }, { uploaderUserId }),
       this.refunds.list('hold_refund', recordId),
     ]);
-    return { ...toHoldMoney(hold, payments), payments, evidence, refunds };
+    return {
+      ...toHoldMoney(hold, payments),
+      payments: payments.map((payment) => omit(payment, 'holdId')),
+      evidence: evidence.map(toHoldEvidenceView),
+      refunds: refunds.map(toHoldRefundView),
+    };
   }
 }

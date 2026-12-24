@@ -1,14 +1,13 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
-import { type IIncident, type IIncidentLog, INCIDENT_LOG } from '#common/application/incident-log.interface.js';
 import type { Env } from '#platform/config/env.schema.js';
+import { type IProblem, ProblemsService } from './problems.service.js';
 
 /** One night, and time for a few more tries. */
 const LONGEST_GAP_HOURS = 26;
-const PROBLEM: IIncident = {
-  source: 'worker',
+const PROBLEM: IProblem = {
   where: 'backup',
   code: 'backup_missing',
   message: `Hơn ${LONGEST_GAP_HOURS} giờ chưa có bản sao lưu dữ liệu nào hoàn tất.`,
@@ -22,7 +21,7 @@ export class BackupWatchService {
   constructor(
     config: ConfigService<Env, true>,
     private readonly sequelize: Sequelize,
-    @Inject(INCIDENT_LOG) private readonly incidents: IIncidentLog,
+    private readonly problems: ProblemsService,
   ) {
     this.hasBackups = config.get('HAS_BACKUPS', { infer: true });
   }
@@ -34,7 +33,7 @@ export class BackupWatchService {
          FROM platform.backup_run ORDER BY finished_at DESC LIMIT 1`,
       { replacements: { hours: LONGEST_GAP_HOURS }, type: QueryTypes.SELECT },
     );
-    if (last?.isRecent) await this.incidents.settle(PROBLEM);
-    else await this.incidents.raise({ ...PROBLEM, detail: last ? `Bản cuối: ${last.name}` : 'Chưa có bản nào.' });
+    if (last?.isRecent) await this.problems.settle(PROBLEM);
+    else await this.problems.raise(PROBLEM, last ? `Bản cuối: ${last.name}` : 'Chưa có bản nào.');
   }
 }

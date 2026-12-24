@@ -18,13 +18,16 @@ import {
   type QuoteDeliveryDto,
   quoteDeliverySchema,
 } from '../dto/cart.dto.js';
+import { LimitRequests } from '#platform/http/request-limit.decorator.js';
 
 @ApiTags('checkout')
 @Controller({ path: 'cart', version: '1' })
 export class CartController {
   constructor(private readonly queryBus: QueryBus) {}
 
+  /** Asks the carriers, unlike `quote`. */
   @Post('delivery')
+  @LimitRequests({ name: 'cart-delivery', max: 300 })
   @HttpCode(200)
   @Public()
   @ApiOperation({ summary: 'What each carrier takes to bring this cart to an address' })
@@ -34,6 +37,7 @@ export class CartController {
   }
 
   @Post('quote')
+  @LimitRequests({ name: 'cart-quote', max: 3000 })
   @HttpCode(200)
   @PublicOrSignedIn()
   @ApiOperation({ summary: 'What this cart costs now; codes need a signed-in customer' })

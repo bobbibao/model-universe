@@ -142,7 +142,7 @@ export const QuantityStepper = ({
   return (
     <div
       className={cn(
-        'inline-flex items-center overflow-hidden rounded-control border border-stroke bg-surface dark:border-form-strokedark dark:bg-form-input',
+        'inline-flex items-center overflow-hidden rounded-control border border-field bg-surface dark:border-form-strokedark dark:bg-form-input',
         isDisabled && 'opacity-60',
         className,
       )}

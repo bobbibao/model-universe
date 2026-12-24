@@ -75,7 +75,7 @@ export const ShopStatusBadgeIsland = ({
   return (
     <div className="mt-4 flex flex-wrap items-center gap-3">
       {isOpenNow !== undefined ? (
-        <Badge tone={isOpenNow ? 'success' : 'warning'} appearance="soft" hasDot>
+        <Badge tone={isOpenNow ? 'success' : 'warning'} appearance="soft" hasDot className="whitespace-normal">
           {isOpenNow ? openNowLabel : closedNowLabel}
         </Badge>
       ) : null}

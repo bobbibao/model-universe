@@ -6,7 +6,7 @@ import { type JSX, type ReactNode, type Ref, useId } from 'react';
 import { cn } from '../../lib/cn';
 
 export const checkboxVariants = cva(
-  'group relative inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border border-line-strong bg-surface text-brand-ink transition duration-150 ease-mu after:absolute after:-inset-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-55 data-[state=checked]:border-brand data-[state=checked]:bg-brand data-[state=indeterminate]:border-brand data-[state=indeterminate]:bg-brand dark:border-form-strokedark dark:bg-form-input dark:data-[state=checked]:border-brand dark:data-[state=checked]:bg-brand dark:data-[state=indeterminate]:border-brand dark:data-[state=indeterminate]:bg-brand',
+  'group relative inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border border-field bg-surface text-brand-ink transition duration-150 ease-mu after:absolute after:-inset-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-55 data-[state=checked]:border-brand data-[state=checked]:bg-brand data-[state=indeterminate]:border-brand data-[state=indeterminate]:bg-brand dark:border-form-strokedark dark:bg-form-input dark:data-[state=checked]:border-brand dark:data-[state=checked]:bg-brand dark:data-[state=indeterminate]:border-brand dark:data-[state=indeterminate]:bg-brand',
   {
     variants: {
       hasError: {

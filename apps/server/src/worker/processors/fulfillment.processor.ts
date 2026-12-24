@@ -1,5 +1,6 @@
-import { Processor, WorkerHost } from '@nestjs/bullmq';
+import { Processor } from '@nestjs/bullmq';
 import type { Job } from 'bullmq';
+import { WatchedWorkerHost } from '../watched-worker.host.js';
 import { QUEUES } from '#platform/queue/queues.js';
 import { CheckoutFacade } from '../../modules/sales/checkout/index.js';
 import { OrdersFacade } from '../../modules/sales/orders/index.js';
@@ -8,7 +9,7 @@ import { ShippingFacade } from '../../modules/sales/shipping/index.js';
 
 /** The minute jobs of checkouts, orders, holds and parcels, under the names in `SCHEDULES`: end what nobody paid or answered in time. */
 @Processor('fulfillment', QUEUES.fulfillment)
-export class FulfillmentProcessor extends WorkerHost {
+export class FulfillmentProcessor extends WatchedWorkerHost {
   constructor(
     private readonly checkout: CheckoutFacade,
     private readonly orders: OrdersFacade,

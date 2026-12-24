@@ -15,8 +15,6 @@ import { MarketEventModel } from './market-event.model.js';
 import { MarketFacade } from './market.facade.js';
 import { MarketService } from './market.service.js';
 import { MarketSourceModel } from './market-source.model.js';
-import { PRODUCT_LOOKUP } from './product-lookup.interface.js';
-import { SequelizeProductLookup } from './sequelize-product.lookup.js';
 import { TrendPointModel } from './trend-point.model.js';
 
 @Module({
@@ -37,14 +35,7 @@ import { TrendPointModel } from './trend-point.model.js';
     AdminCompetitorCampaignsController,
     AdminMarketController,
   ],
-  providers: [
-    { provide: PRODUCT_LOOKUP, useClass: SequelizeProductLookup },
-    CompetitorsService,
-    CompetitorPricesService,
-    CompetitorCampaignsService,
-    MarketService,
-    MarketFacade,
-  ],
+  providers: [CompetitorsService, CompetitorPricesService, CompetitorCampaignsService, MarketService, MarketFacade],
   exports: [MarketFacade],
 })
 export class MarketModule {}

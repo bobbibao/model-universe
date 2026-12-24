@@ -9,6 +9,7 @@ import {
   type IDisposalSale,
   latestSales,
   saleProceeds,
+  type ISaleRecords,
 } from '../../domain/pawn-disposal.policy.js';
 import { OrdersFacade } from '../../../../sales/orders/index.js';
 import type { Pawn } from '../../domain/pawn.entity.js';
@@ -17,7 +18,8 @@ import {
   type IRecordedDisposalEntry,
   PAWN_REPOSITORY,
 } from '../ports/pawn.repository.interface.js';
-import { type IShopRecords, SHOP_RECORDS } from '../ports/shop-records.interface.js';
+import { PaymentsFacade } from '../../../../sales/payments/index.js';
+import { SaleReturnsRegistry } from './sale-returns.registry.js';
 
 export interface IDisposalSummary extends IDisposalAmounts {
   /** The proceeds of a sale changed after the customer signed. */
@@ -31,8 +33,9 @@ export interface IDisposalSummary extends IDisposalAmounts {
 export class DisposalReader {
   constructor(
     @Inject(PAWN_REPOSITORY) private readonly pawns: IPawnRepository,
-    @Inject(SHOP_RECORDS) private readonly records: IShopRecords,
     private readonly orders: OrdersFacade,
+    private readonly payments: PaymentsFacade,
+    private readonly returns: SaleReturnsRegistry,
   ) {}
 
   /** Before a write, lock the order of the sale first, and then the contract. */
@@ -40,8 +43,17 @@ export class DisposalReader {
     const { productId, disposedAt } = pawn.props;
     const order = await this.orders.findByLine(orderItemId, transaction);
     if (!order || productId === null || !disposedAt) throw new NotFoundError('Choose the sale of this very unit.');
-    const records = await this.records.findSaleRecords(order.id, transaction);
+    const records = await this.recordsOf(order.id, transaction);
     return saleProceeds({ ...order, ...records }, orderItemId, productId, disposedAt);
+  }
+
+  private async recordsOf(orderId: number, transaction?: ITransaction): Promise<ISaleRecords> {
+    const transfers = await this.payments.listTransfers([orderId], transaction);
+    return {
+      receipt: transfers.find(({ kind }) => kind === 'collection') ?? null,
+      prepayment: transfers.find(({ kind }) => kind === 'receipt') ?? null,
+      ...(await this.returns.findOfOrder(orderId, transaction)),
+    };
   }
 
   /** The entry a sale would add to the ledger, to see what it changes. */

@@ -88,8 +88,8 @@ describe('ProductCard', () => {
           salePriceVnd: undefined,
           discountPercent: undefined,
         }}
-        renderLink={({ href, className, children, 'aria-label': ariaLabel }) => (
-          <a href={href} data-router-link="true" className={className} aria-label={ariaLabel}>
+        renderLink={({ href, className, children }) => (
+          <a href={href} data-router-link="true" className={className}>
             {children}
           </a>
         )}

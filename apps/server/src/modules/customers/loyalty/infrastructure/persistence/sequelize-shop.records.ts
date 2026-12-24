@@ -13,8 +13,8 @@ interface IPriceApproval {
 }
 
 /**
- * Reads, and never writes, the tables of products, inventory and pricing. Each query moves behind the facade of its
- * module when that offers it.
+ * Reads, and never writes, the tables of products, inventory and pricing: one query joins them for every product of a
+ * sale, where their facades would answer product by product.
  */
 @Injectable()
 export class SequelizeShopRecords implements IShopRecords {
@@ -56,15 +56,6 @@ export class SequelizeShopRecords implements IShopRecords {
       {},
     );
     return new Map(rows.map(({ id, stockedAt }) => [id, stockedAt]));
-  }
-
-  async findProductNames(skus: readonly string[]) {
-    if (!skus.length) return new Map<string, { id: number; name: string }>();
-    const rows = await this.select<{ id: number; name: string; sku: string }>(
-      'SELECT id, name, sku FROM products.product WHERE sku IN (:skus)',
-      { skus: [...skus] },
-    );
-    return new Map(rows.map(({ sku, id, name }) => [sku, { id, name }]));
   }
 
   private select<T extends object>(

@@ -3,7 +3,7 @@ import type { IListingProps, Listing } from '../../domain/listing.entity.js';
 import type { IListingPhoto } from '../../domain/listing-photo.js';
 import type { ISellerLimits, Partner, PartnerStatus } from '../../domain/partner.entity.js';
 import type { IListingEvent } from '../ports/listing.repository.interface.js';
-import type { ICustomerContact } from '../ports/shop-records.interface.js';
+import type { ICustomerContact } from '../../../../customers/identity/index.js';
 
 /** Who offers it, for the admin who checks the listing: never the private application. */
 export interface IListingSeller extends ISellerLimits {

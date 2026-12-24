@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type { Transaction } from 'sequelize';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { InvalidRequestError } from '#common/domain/errors.js';
@@ -10,8 +10,8 @@ import { CompetitorsService } from './competitors.service.js';
 import { MarketSourceModel } from './market-source.model.js';
 import type { IFieldError, PriceSource } from './market.policy.js';
 import type { MarketObservationsDto } from './observations.dto.js';
-import { type IProductLookup, PRODUCT_LOOKUP } from './product-lookup.interface.js';
 import { TrendPointModel } from './trend-point.model.js';
+import { ProductsFacade } from '../../catalog/products/index.js';
 
 /** Trends know nothing about prices. */
 const PRICE_SOURCE_OF: Record<MarketObservationsDto['source'], PriceSource | null> = {
@@ -25,7 +25,7 @@ const PRICE_SOURCE_OF: Record<MarketObservationsDto['source'], PriceSource | nul
 export class MarketFacade {
   constructor(
     private readonly competitors: CompetitorsService,
-    @Inject(PRODUCT_LOOKUP) private readonly products: IProductLookup,
+    private readonly products: ProductsFacade,
   ) {}
 
   /**
@@ -37,7 +37,7 @@ export class MarketFacade {
     const { source, status, trends, competitor_prices: prices, competitor_campaigns: campaigns } = report;
     const priceSource = PRICE_SOURCE_OF[source];
     const competitors = await this.competitors.listByName(transaction);
-    const products = await this.products.findIdsBySku(
+    const products = await this.products.findNamesBySku(
       [...new Set(prices.flatMap(({ sku }) => sku ?? []))],
       transaction,
     );
@@ -50,7 +50,7 @@ export class MarketFacade {
     await CompetitorPriceModel.bulkCreate(
       prices.map((price) => ({
         competitorId: competitors.get(price.competitor.toLowerCase())?.id,
-        ourProductId: price.sku === null ? null : products.get(price.sku),
+        ourProductId: price.sku === null ? null : products.get(price.sku)?.id,
         url: price.url,
         // The collector goes on reading the pages it was asked to watch.
         isWatched: priceSource === 'scraper',
@@ -93,7 +93,7 @@ export class MarketFacade {
   private referenceErrors(
     { competitor_prices: prices, competitor_campaigns: campaigns }: MarketObservationsDto,
     competitors: ReadonlyMap<string, CompetitorDto>,
-    products: ReadonlyMap<string, number>,
+    products: ReadonlyMap<string, unknown>,
   ): IFieldError[] {
     const unknownCompetitors = (list: string, items: readonly { readonly competitor: string }[]) =>
       items.flatMap(({ competitor }, index) =>

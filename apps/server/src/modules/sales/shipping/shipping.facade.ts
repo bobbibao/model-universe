@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 import type { IDeliveryAddress, IMeetingPlace, IMeetingWish } from '@mu/domain';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
 import { BookReadyOrdersCommand } from './application/commands/book-ready-orders/book-ready-orders.command.js';
 import { SyncShipmentsCommand } from './application/commands/sync-shipments/sync-shipments.command.js';
@@ -10,6 +11,7 @@ import {
   PACKAGE_PLAN_REPOSITORY,
 } from './application/ports/package-plan.repository.interface.js';
 import { type IShipmentRepository, SHIPMENT_REPOSITORY } from './application/ports/shipment.repository.interface.js';
+import { type ISopChecklist, type ISopSteps, SOP_CHECKLIST } from './application/ports/sop-checklist.interface.js';
 import { type IShippingOptions, SHIPPING_OPTIONS } from './application/ports/shipping-options.interface.js';
 import { AddressChecker } from './application/services/address.checker.js';
 import { type IPackItem, PackagePlanner } from './application/services/package.planner.js';
@@ -35,6 +37,7 @@ export class ShippingFacade {
     @Inject(DELIVERY_SETTINGS) private readonly settings: IDeliverySettings,
     @Inject(SHIPMENT_REPOSITORY) private readonly shipments: IShipmentRepository,
     @Inject(PACKAGE_PLAN_REPOSITORY) private readonly plans: IPackagePlanRepository,
+    @Inject(SOP_CHECKLIST) private readonly checklist: ISopChecklist,
     private readonly addresses: AddressChecker,
     private readonly planner: PackagePlanner,
     private readonly commandBus: CommandBus,
@@ -90,6 +93,16 @@ export class ShippingFacade {
       trackingCode: shipment.carrierCode ?? shipment.trackingNumber,
       productNames: plan?.parcels.find(({ index }) => index === parcelIndex)?.items.map(({ name }) => name) ?? [],
     };
+  }
+
+  /** Extra steps of the packing and shipping instructions; answers with their ids. */
+  addSopSteps(steps: ISopSteps, transaction: ITransaction): Promise<number[]> {
+    return this.checklist.add(steps, transaction);
+  }
+
+  /** Answers how many were still there. */
+  removeSopSteps(stepIds: readonly number[], transaction: ITransaction): Promise<number> {
+    return this.checklist.remove(stepIds, transaction);
   }
 
   /** The minute job: waybills for the orders that are ready, when the admin wants that. */

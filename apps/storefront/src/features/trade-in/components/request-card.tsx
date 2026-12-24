@@ -86,7 +86,7 @@ export const RequestCard = ({ row, label }: { readonly row: IRequestRow; readonl
   return (
     <article className="flex h-full flex-col rounded-panel border border-ivory-line bg-surface p-4 shadow-mu-sm sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <h3 className="min-w-0 font-semibold wrap-anywhere text-navy-950">{name}</h3>
+        <h2 className="min-w-0 font-semibold wrap-anywhere text-navy-950">{name}</h2>
         <StatusBadge status={status} label={statusText} />
       </div>
       <p className="mt-1 text-sm text-muted">
@@ -97,8 +97,9 @@ export const RequestCard = ({ row, label }: { readonly row: IRequestRow; readonl
       <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-ivory-line pt-4">
         <p className="text-sm font-semibold text-ink tabular-nums">{amount ?? t('shopPrices')}</p>
         <Button asChild variant={isYourTurn ? 'primary' : 'secondary'}>
-          <Link href={requestPath(service, id)} aria-label={t('openRequest', { code })}>
+          <Link href={requestPath(service, id)}>
             {t(isYourTurn ? 'continue' : 'detail')}
+            <span className="sr-only"> {code}</span>
           </Link>
         </Button>
       </div>

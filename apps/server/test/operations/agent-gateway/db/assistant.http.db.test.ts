@@ -292,6 +292,61 @@ describe('what the assistant proposes', () => {
   });
 });
 
+describe('the numbers of an answer', () => {
+  const POLICIES = { reads: [{ kind: 'store_policies' }] };
+  const WRONG = 'Shop nhận trả hàng. Bạn có 45 ngày để yêu cầu.';
+  const checks = async () =>
+    (
+      await sequelize.query<{ check: string | null }>(
+        'SELECT number_check AS "check" FROM agent_gateway.assistant_answer ORDER BY id',
+        { type: QueryTypes.SELECT },
+      )
+    ).map(({ check }) => check);
+  beforeEach(() => sequelize.query('TRUNCATE agent_gateway.assistant_answer'));
+
+  it('are those of the shop: a wrong one is written again, and nobody sees it', async () => {
+    decide(POLICIES);
+    decide(
+      { answer: WRONG, tier: 'fast' },
+      { event: 'custom', data: { type: 'answer', delta: 'Shop nhận trả hàng. Bạn có 4' } },
+      { event: 'custom', data: { type: 'answer', delta: '5 ngày để yêu cầu.' } },
+    );
+    decide({ answer: 'Bạn có 30 ngày để yêu cầu.', tier: 'fast' });
+    const { events, last } = await ask({ message: 'Trả hàng thế nào?' });
+    expect(last.answer).toBe('Bạn có 30 ngày để yêu cầu.');
+    expect(events.map(({ delta = '' }) => delta).join('')).not.toContain('4');
+    expect(events.map(({ type }) => type)).toContain('restart');
+    expect(askedOfAgent().at(-1)).toMatchObject({ readsAllowed: false, wrongNumbers: ['45 ngày'] });
+    expect(await checks()).toEqual(['corrected']);
+  });
+
+  it('leave with their sentences when the agent insists, or cannot be asked again', async () => {
+    decide(POLICIES);
+    decide({ answer: WRONG, tier: 'large' });
+    decide({ answer: `${WRONG} Tổng 2.399.000đ.`, tier: 'large' });
+    expect((await ask({ message: 'Trả hàng ra sao?' })).last.answer).toBe('Shop nhận trả hàng.');
+    decide(POLICIES);
+    decide({ answer: WRONG, tier: 'fast' });
+    agent.run({ event: 'error', data: {} });
+    expect((await ask({ message: 'Đổi trả ra sao?' })).last.answer).toBe('Shop nhận trả hàng.');
+    decide({ answer: 'Bạn có 45 ngày.', tier: 'fast' });
+    decide({ answer: 'Bạn có 45 ngày.', tier: 'fast' });
+    expect((await ask({ message: 'Bao lâu?' })).last.answer).toContain('Mình có thể giúp bạn tìm mô hình');
+    expect(await checks()).toEqual(['shortened', 'shortened', 'shortened']);
+  });
+
+  it('may be those the customer wrote, and never those the agent searched for', async () => {
+    decide({ reads: [{ kind: 'search_products', q: 'zaku', maxPrice: 700_000 }] });
+    decide({ answer: 'Dưới 500.000 ₫ chưa có mẫu nào.', tier: 'fast' });
+    expect((await ask({ message: 'Zaku tầm 500 có không?' })).last.answer).toBe('Dưới 500.000 ₫ chưa có mẫu nào.');
+    decide({ reads: [{ kind: 'search_products', q: 'zaku', maxPrice: 700_000 }] });
+    decide({ answer: 'Dưới 700.000 ₫ chưa có mẫu nào.', tier: 'fast' });
+    decide({ answer: 'Chưa có mẫu nào.', tier: 'fast' });
+    expect((await ask({ message: 'Zaku rẻ có không?' })).last.answer).toBe('Chưa có mẫu nào.');
+    expect(await checks()).toEqual([null, 'corrected']);
+  });
+});
+
 describe('the cost and the failures', () => {
   it('answers the first question of guests about the policies once, but never shares a price', async () => {
     decide({ reads: [{ kind: 'store_policies' }] });

@@ -388,16 +388,65 @@ describe('the settings of the customer assistant', () => {
         version: 2,
         updatedAt: AT,
       },
+      { key: 'assistant.reflexes', value: false, version: 0, updatedAt: null },
     ],
     targets: null,
     assistantSpentTodayVnd: 12_345,
     history: [],
   };
-  const open = () =>
+  const OVERVIEW = {
+    ...{ days: 7, spentTodayVnd: 12_345, spentThisMonthVnd: 340_000, handoffCount: 2 },
+    ...{ correctedCount: 3, shortenedCount: 1 },
+    tiers: [
+      { tier: 'code', count: 1 },
+      { tier: 'fast', count: 3 },
+    ],
+    firstWordMs: { median: 900, p95: 2_400 },
+    totalMs: null,
+  };
+  const REFLEX = {
+    ...{ id: 'r-1', locale: 'vi', template: 'Đơn đang {order_status}.', examples: ['đơn # đâu'] },
+    ...{ status: 'on', ownerOff: false, hits: 12, unhelped: 1, matches: 0, misses: 0 },
+  };
+  const open = (answers: Answers = {}) =>
     openPage('/agent/assistant', {
+      'GET agent/assistant/overview': () => ({ body: OVERVIEW }),
+      'GET agent/assistant/reflexes': () => ({ body: [REFLEX] }),
       'GET agent/settings': () => ({ body: SETTINGS }),
       'PUT agent/settings': () => ({ status: 204 }),
+      ...answers,
     });
+
+  it('come after what it did, what it cost and who answered', async () => {
+    open();
+    const overview = within(await screen.findByRole('region', { name: 'Trợ lý đã làm gì' }));
+    expect(overview.getByText('0,9 giây')).toBeInTheDocument();
+    expect(overview.getByText('95% câu trong 2,4 giây')).toBeInTheDocument();
+    expect(overview.getByText('3 (75%)')).toBeInTheDocument();
+    expect(overview.getByText(/3 viết lại, 1 bỏ câu sai/)).toBeInTheDocument();
+  });
+
+  it('let an admin allow learned answers, and switch one of them off', async () => {
+    const { sent, user } = open({
+      'PUT agent/assistant/reflexes/r-1': () => ({ body: { ...REFLEX, ownerOff: true } }),
+    });
+    await user.click(await screen.findByRole('switch', { name: 'Dùng câu: đơn # đâu' }));
+    expect(await screen.findByText('Bạn đã tắt')).toBeInTheDocument();
+    expect(sent('PUT agent/assistant/reflexes/r-1')).toEqual([{ isOn: false }]);
+    await user.click(screen.getByRole('switch', { name: /tự học/ }));
+    await user.click(screen.getByRole('button', { name: 'Lưu cách học' }));
+    await waitFor(() => {
+      expect(sent('PUT agent/settings')).toMatchObject([
+        { change: { key: 'assistant.reflexes', value: true }, expectedVersion: 0 },
+      ]);
+    });
+  });
+
+  it('stay on the page when the agent does not answer', async () => {
+    open({ 'GET agent/assistant/reflexes': () => refusal(503, 'AGENT_UNAVAILABLE') });
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Lưu ngân sách' })).toBeInTheDocument();
+  });
 
   it('have no limit of a day until an admin sets an amount', async () => {
     const { sent, user } = open();

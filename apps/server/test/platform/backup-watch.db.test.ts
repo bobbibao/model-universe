@@ -8,6 +8,7 @@ let worker: TestingModule;
 let sequelize: Sequelize;
 beforeEach(() => {
   vi.stubEnv('DISABLE_BACKGROUND_JOBS', 'true');
+  vi.stubEnv('WORKER_HEALTH_PORT', '21119');
 });
 afterEach(async () => {
   await worker.close();

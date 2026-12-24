@@ -193,23 +193,25 @@ carrier and the map, the one after receives the mail; the shop cannot reach anyt
 | `pnpm compare --base-url <url> --outside-url <url> [--server new]` | Checks a freshly started server. `--server new` uses the paths and answers of `apps/server`, described in `src/recording/new-server.ts` |
 | `pnpm record` | Writes the recordings again from a freshly started copy of today's shop |
 | `pnpm inventory` | Lists every route of today's shop, with callers, inputs, answers, errors and tests, in `.artifacts/ROUTES.md` |
-| `pnpm e2e` | Opens the storefront and the admin at 390 and 1440 px (`STORE_URL`, `ADMIN_URL`, `OUTSIDE_URL`, `E2E_CHROMIUM_PATH`). `SERVER=new` runs the flows of the new sites (`e2e/new`), on a database where no employee has an authenticator app yet |
+| `pnpm e2e` | Opens the storefront and the admin at 390 and 1440 px (`STORE_URL`, `OUTSIDE_URL`, `E2E_CHROMIUM_PATH`) |
 | `pnpm seo --expected <url> --actual <url>` | Compares what search engines read on every page of both sitemaps |
 
-The flows of a customer run against the new shop with made-up goods and customers: find a model, bag, sign up, order with
-a transfer by hand, cancel, ask for a return, hold a model, write to the shop. Every service outside is a local fake.
+The flows of the new shop and its admin site run on made-up goods, customers and employees, in CI too. A customer finds a
+model, fills the bag, signs up, orders with a transfer by hand, cancels, asks for a return, holds a model and writes to
+the shop; an employee opens every page, sends an order, records a deposit and makes a voucher. Every service outside is a
+local fake.
 
 ```bash
-pnpm --filter @mu/server build && SHOP_PUBLIC_URL=http://localhost:6250 pnpm --filter "@mu/storefront..." build
-cd tooling/acceptance
+export SHOP_PUBLIC_URL=http://localhost:6250                                   # the pages hold this address
+pnpm --filter "@mu/server..." --filter "@mu/storefront..." --filter "@mu/admin..." build
 export ACCEPTANCE_DATABASE_URL=postgres://postgres@localhost:5432/flows_test   # dropped and created again
 export ACCEPTANCE_REDIS_URL=redis://localhost:6379/9                           # this database is emptied
-pnpm new-shop                                                                  # port 6250; the fakes and the processes use the five after it
-pnpm flows                                                                     # in a second terminal, at 390 and 1440 px
+pnpm --filter @mu/acceptance flows                                             # starts the shop, runs at 390 and 1440 px, stops it
 ```
 
-`pnpm flows` fills the shop once, so start `pnpm new-shop` again before the next run. The machine needs PostgreSQL with
-pgvector and `psql`, Redis, `openssl`, and Chrome or `E2E_CHROMIUM_PATH`.
+`pnpm new-shop` in `tooling/acceptance` starts the same shop alone, empty, on port 6250 (the fakes and the processes use
+the five after it). `STORE_URL=http://localhost:6250 pnpm flows` then fills and tests that one, once. The machine needs
+PostgreSQL with pgvector and `psql`, Redis, `openssl`, and Chrome or `E2E_CHROMIUM_PATH`.
 
 Another server needs the same data and clock: the seed at `SEED_NOW=2026-12-15T03:00:00.000Z`, the accounts and settings
 of `src/shop/environment.ts`, and `src/shop/preload.ts` loaded with `node --import`.

@@ -278,7 +278,6 @@ export const CommandMenu = ({
         <DialogPrimitive.Trigger asChild>
           <button
             type="button"
-            aria-label={resolvedTriggerLabel}
             className={cn(
               'inline-flex min-h-11 items-center gap-2.5 rounded-full border border-line-strong bg-surface px-3.5 text-sm font-medium text-ink-muted transition-colors duration-150 ease-mu hover:border-brand-deep hover:bg-fill/40 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-form-strokedark dark:bg-boxdark dark:text-bodydark1 dark:hover:border-brand-glow dark:hover:text-white',
               triggerClassName,
@@ -286,7 +285,10 @@ export const CommandMenu = ({
           >
             <Icon name="search" size={17} className="shrink-0" />
             <span className="truncate">{resolvedTriggerLabel}</span>
-            <kbd className="ml-2 hidden shrink-0 rounded border border-line-strong bg-fill/60 px-1.5 py-0.5 font-sans text-[11px] font-medium text-muted sm:inline-block dark:border-form-strokedark dark:bg-navy-900 dark:text-bodydark">
+            <kbd
+              aria-hidden="true"
+              className="ml-2 hidden shrink-0 rounded border border-line-strong bg-fill/60 px-1.5 py-0.5 font-sans text-[11px] font-medium text-muted sm:inline-block dark:border-form-strokedark dark:bg-navy-900 dark:text-bodydark"
+            >
               {resolvedShortcutLabel}
             </kbd>
           </button>

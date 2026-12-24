@@ -183,9 +183,8 @@ describe('sending a unit', () => {
       [LIST]: { body: [buybackOf(), buybackOf({ id: 4, code: 'TM4', status: 'quoted' }), buybackOf(DECIDED_TRADE)] },
     });
     expect(await screen.findByRole('tab', { name: 'Yêu cầu của bạn (2)' })).toHaveAttribute('data-state', 'active');
-    expect(screen.getByRole('link', { name: 'Mở yêu cầu TM5' })).toHaveTextContent('Xem chi tiết');
-    const waiting = screen.getByRole('link', { name: 'Mở yêu cầu TM4' });
-    expect(waiting).toHaveTextContent('Tiếp tục');
+    expect(screen.getByRole('link', { name: /^Xem chi tiết.*TM5$/ })).toBeVisible();
+    const waiting = screen.getByRole('link', { name: /^Tiếp tục.*TM4$/ });
     expect(waiting).toHaveAttribute('href', '/services/sell?yeucau=4');
   });
 });
@@ -355,8 +354,8 @@ describe('all requests in one place', () => {
       </SessionProvider>,
     );
     const paths = (): readonly (string | null)[] =>
-      screen.queryAllByRole('link', { name: /^Mở yêu cầu/ }).map((link) => link.getAttribute('href'));
-    await screen.findByRole('link', { name: 'Mở yêu cầu CC9' });
+      screen.queryAllByRole('link', { name: /(TM|CC)\d+$/ }).map((link) => link.getAttribute('href'));
+    await screen.findByRole('link', { name: /CC9$/ });
     expect(paths()).toEqual([
       '/services/pawn?yeucau=9',
       '/services/trade?yeucau=6',

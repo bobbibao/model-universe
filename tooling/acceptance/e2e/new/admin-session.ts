@@ -4,7 +4,17 @@ import { type BrowserContext } from '@playwright/test';
 import { resumeAdminSession, signInToAdmin } from '../../src/recording/admin-sign-in.ts';
 import { type ICookie } from '../../src/recording/api-client.ts';
 import { ACCOUNTS } from '../../src/shop/environment.ts';
-import { STORE_URL } from '../targets.ts';
+import { STORE_URL } from './targets.ts';
+
+/** Every page of the menu. */
+export const ADMIN_PAGES = [
+  ...['dashboard', 'analytics', 'finance', 'finance/refunds', 'alerts', 'incidents', 'audit'],
+  ...['products', 'products/create', 'products/report', 'products/conditions', 'categories', 'stock', 'suppliers'],
+  ...['orders', 'orders/new', 'returns', 'reservations', 'shipping', 'shipping/print'],
+  ...['customers', 'contacts', 'loyalty', 'coupons', 'recommendations'],
+  ...['buyback', 'pawn', 'partners', 'partner-listings', 'commerce/policies'],
+  ...['pricing', 'pricing/approvals', 'pricing/reconciliation', 'sales', 'marketing'],
+];
 
 const EMPLOYEES = ['admin', 'finance', 'staff'] as const;
 type Employee = (typeof EMPLOYEES)[number];

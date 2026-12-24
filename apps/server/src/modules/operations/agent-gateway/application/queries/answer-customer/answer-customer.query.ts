@@ -35,6 +35,8 @@ export class AnswerCustomerQuery extends Query<IAssistantReply> {
     readonly question: ICustomerQuestion,
     /** `null` for a guest. */
     readonly customerUserId: number | null,
+    /** Tells people apart; the same for the same person. */
+    readonly visitorKey: string,
     readonly signal: AbortSignal,
     readonly onProgress: (progress: AssistantProgress) => void,
   ) {

@@ -1,6 +1,6 @@
 import { runScenario } from '../src/recording/run-scenario.ts';
 import { buy, SKU } from '../src/scenarios/fixtures.ts';
-import { ADMIN_URL, OUTSIDE_URL, SERVER, STORE_URL } from './targets.ts';
+import { OUTSIDE_URL, STORE_URL } from './targets.ts';
 import { expect, open, signIn, test } from './test.ts';
 
 const ADMIN_PAGES = [
@@ -38,8 +38,6 @@ const ADMIN_PAGES = [
 ];
 
 test.describe('admin', () => {
-  test.use({ baseURL: ADMIN_URL });
-
   test('sends a guest to sign in and back to the page asked for', async ({ page }) => {
     await page.goto('/vi/admin/orders');
     await expect(page).toHaveURL(/\/vi\/auth\/signin\?redirect=%2Fvi%2Fadmin%2Forders/);
@@ -62,7 +60,7 @@ test.describe('admin', () => {
           orderId = await buy(shop, 'finance', { sku: SKU.full, key, plan: 'full' });
         },
       },
-      { baseUrl: STORE_URL, outsideUrl: OUTSIDE_URL, server: SERVER, startedAt: new Date() },
+      { baseUrl: STORE_URL, outsideUrl: OUTSIDE_URL, server: 'today', startedAt: new Date() },
     );
     expect(stoppedBy).toBeUndefined();
 
