@@ -11,6 +11,7 @@ export class CouponModel extends Model {
   /** The template a member's own code follows. */
   @Column(DataType.INTEGER) declare templateId: number | null;
   @Column({ type: DataType.TEXT, allowNull: false }) declare source: string;
+  @Column(DataType.TEXT) declare campaignRef: string | null;
   @Column({ type: DataType.TEXT, allowNull: false, defaultValue: 'standard' }) declare kind:
     'standard' | 'member' | 'member_template';
   @Column(DataType.INTEGER) declare ownerUserId: number | null;

@@ -28,6 +28,10 @@ it('schedules its jobs and answers only its health checks', async () => {
     ['prepare-audit-months', 86_400_000],
     ['prune-expired-records', 3_600_000],
   ]);
+  expect((await queue('marketing').getJobSchedulers()).map(({ key, every }) => [key, every]).toSorted()).toEqual([
+    ['follow-up-marketing', 60_000],
+    ['sync-marketing-metrics', 3_600_000],
+  ]);
   const statusOf = async (path: string) => (await fetch(`http://127.0.0.1:${HEALTH_PORT}${path}`)).status;
   expect(await statusOf('/health/live')).toBe(200);
   expect(await statusOf('/health/ready')).toBe(200);
@@ -38,6 +42,6 @@ it('removes the schedules when background jobs are disabled', async () => {
   vi.stubEnv('WORKER_HEALTH_PORT', HEALTH_PORT);
   vi.stubEnv('DISABLE_BACKGROUND_JOBS', 'true');
   worker = await startWorker();
-  for (const name of ['payments', 'fulfillment', 'maintenance'])
+  for (const name of ['payments', 'fulfillment', 'marketing', 'maintenance'])
     expect(await queue(name).getJobSchedulers()).toEqual([]);
 });

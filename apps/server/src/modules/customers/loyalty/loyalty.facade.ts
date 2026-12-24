@@ -62,6 +62,11 @@ export class LoyaltyFacade {
     return this.commandBus.execute(new RewardReviewCommand(userId, review, transaction));
   }
 
+  /** Ends the running codes the agent made for a marketing campaign; answers how many. Safe to repeat. */
+  endCampaignCoupons(campaignRef: string, transaction: ITransaction): Promise<number> {
+    return this.coupons.endCampaign(campaignRef, transaction);
+  }
+
   /** The hourly job: points for the orders whose days of return control have passed. */
   creditMaturedOrders(): Promise<void> {
     return this.commandBus.execute(new CreditMaturedOrdersCommand());

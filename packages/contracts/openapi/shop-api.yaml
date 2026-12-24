@@ -13570,6 +13570,2393 @@ paths:
       summary: How the last run of each collector went
       tags:
         - market
+  /api/v1/admin/marketing/ads/pause:
+    post:
+      operationId: AdminMarketingController_pauseAgentAds_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  stoppedAds:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  unconfirmedAds:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - stoppedAds
+                  - unconfirmedAds
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Pause every ad of the agent
+      tags:
+        - marketing
+  /api/v1/admin/marketing/ads/{ref}/pause:
+    post:
+      operationId: AdminMarketingController_pauseAd_v1
+      parameters:
+        - in: path
+          name: ref
+          required: true
+          schema:
+            pattern: ^[a-z0-9][a-z0-9_-]{2,63}$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  stoppedAds:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  unconfirmedAds:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - stoppedAds
+                  - unconfirmedAds
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Pause one ad
+      tags:
+        - marketing
+  /api/v1/admin/marketing/assets:
+    post:
+      operationId: AdminMarketingController_addAsset_v1
+      parameters: []
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  kind:
+                    enum:
+                      - image
+                      - video
+                    type: string
+                  title:
+                    type: string
+                  url:
+                    type: string
+                required:
+                  - id
+                  - kind
+                  - title
+                  - url
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: "Upload a picture or an MP4 video for posts and ads: one file, at most 50 MB"
+      tags:
+        - marketing
+  /api/v1/admin/marketing/campaigns:
+    get:
+      operationId: AdminMarketingController_campaigns_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  activeAds:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        activeDiscounts:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        ads:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              dailyBudgetVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              endsAt:
+                                format: date-time
+                                nullable: true
+                                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                type: string
+                              objective:
+                                enum:
+                                  - traffic
+                                  - conversions
+                                type: string
+                              platform:
+                                enum:
+                                  - meta
+                                  - google
+                                  - tiktok
+                                type: string
+                              ref:
+                                type: string
+                              spentVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              status:
+                                enum:
+                                  - creating
+                                  - paused
+                                  - active
+                                  - ended
+                                  - reverted
+                                type: string
+                              totalBudgetVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                            required:
+                              - ref
+                              - platform
+                              - status
+                              - objective
+                              - dailyBudgetVnd
+                              - totalBudgetVnd
+                              - spentVnd
+                              - endsAt
+                            type: object
+                          type: array
+                        budgetVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        channels:
+                          items:
+                            enum:
+                              - promotion
+                              - facebook_post
+                              - ads_meta
+                              - ads_google
+                              - ads_tiktok
+                            type: string
+                          type: array
+                        coupons:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              code:
+                                type: string
+                              isUsable:
+                                type: boolean
+                              percent:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                            required:
+                              - code
+                              - percent
+                              - isUsable
+                            type: object
+                          type: array
+                        endsAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        kind:
+                          enum:
+                            - promotion
+                            - content
+                            - ads
+                            - mixed
+                          type: string
+                        name:
+                          type: string
+                        objective:
+                          enum:
+                            - sales
+                            - traffic
+                            - awareness
+                            - clearance
+                          type: string
+                        posts:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              at:
+                                format: date-time
+                                nullable: true
+                                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                type: string
+                              link:
+                                nullable: true
+                                type: string
+                              ref:
+                                type: string
+                              status:
+                                enum:
+                                  - publishing
+                                  - scheduled
+                                  - published
+                                  - unconfirmed
+                                  - removed
+                                  - failed
+                                type: string
+                            required:
+                              - ref
+                              - status
+                              - at
+                              - link
+                            type: object
+                          type: array
+                        ref:
+                          type: string
+                        startsAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        status:
+                          enum:
+                            - draft
+                            - active
+                            - paused
+                            - ended
+                            - reverted
+                          type: string
+                        threadId:
+                          nullable: true
+                          type: string
+                      required:
+                        - ref
+                        - name
+                        - kind
+                        - objective
+                        - status
+                        - channels
+                        - startsAt
+                        - endsAt
+                        - budgetVnd
+                        - threadId
+                        - ads
+                        - posts
+                        - coupons
+                        - activeDiscounts
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - items
+                  - page
+                  - perPage
+                  - total
+                  - activeAds
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The campaigns of the agent, the latest first, with their ads, posts and promotions
+      tags:
+        - marketing
+  /api/v1/admin/marketing/campaigns/{ref}/end:
+    post:
+      operationId: AdminMarketingController_endCampaign_v1
+      parameters:
+        - in: path
+          name: ref
+          required: true
+          schema:
+            pattern: ^[a-z0-9][a-z0-9_-]{2,63}$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  endedCoupons:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  endedDiscounts:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  stoppedAds:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  unconfirmedAds:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - stoppedAds
+                  - unconfirmedAds
+                  - endedCoupons
+                  - endedDiscounts
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: "End a campaign for good: its codes, discounts and ads"
+      tags:
+        - marketing
+  /api/v1/admin/marketing/drafts:
+    get:
+      operationId: AdminMarketingDraftsController_list_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        adStatus:
+                          enum:
+                            - creating
+                            - paused
+                            - active
+                            - ended
+                            - reverted
+                          nullable: true
+                          type: string
+                        campaignStatus:
+                          enum:
+                            - draft
+                            - active
+                            - paused
+                            - ended
+                            - reverted
+                          nullable: true
+                          type: string
+                        content:
+                          additionalProperties: false
+                          properties:
+                            adText:
+                              type: string
+                            audience:
+                              type: string
+                            brief:
+                              type: string
+                            channel:
+                              enum:
+                                - facebook
+                                - meta
+                                - google
+                                - tiktok
+                              type: string
+                            dailyBudgetVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            descriptions:
+                              items:
+                                type: string
+                              type: array
+                            durationDays:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            headline:
+                              type: string
+                            headlines:
+                              items:
+                                type: string
+                              type: array
+                            keywords:
+                              items:
+                                type: string
+                              type: array
+                            linkPath:
+                              type: string
+                            mediaKeys:
+                              items:
+                                type: string
+                              type: array
+                            message:
+                              type: string
+                            name:
+                              type: string
+                            objective:
+                              enum:
+                                - traffic
+                                - conversions
+                              type: string
+                            primaryText:
+                              type: string
+                            scheduledAt:
+                              format: date-time
+                              nullable: true
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                              type: string
+                            skus:
+                              items:
+                                type: string
+                              type: array
+                            startsAt:
+                              format: date-time
+                              nullable: true
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                              type: string
+                            tone:
+                              type: string
+                          required:
+                            - name
+                            - channel
+                            - objective
+                            - brief
+                            - audience
+                            - tone
+                            - linkPath
+                            - skus
+                            - mediaKeys
+                            - scheduledAt
+                            - startsAt
+                            - dailyBudgetVnd
+                            - durationDays
+                            - message
+                            - headline
+                            - primaryText
+                            - headlines
+                            - descriptions
+                            - keywords
+                            - adText
+                          type: object
+                        createdByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        externalId:
+                          nullable: true
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        postStatus:
+                          enum:
+                            - publishing
+                            - scheduled
+                            - published
+                            - unconfirmed
+                            - removed
+                            - failed
+                          nullable: true
+                          type: string
+                        ref:
+                          type: string
+                        status:
+                          enum:
+                            - draft
+                            - submitted
+                          type: string
+                        updatedAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                      required:
+                        - id
+                        - ref
+                        - createdByUserId
+                        - status
+                        - content
+                        - updatedAt
+                        - campaignStatus
+                        - adStatus
+                        - postStatus
+                        - externalId
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - items
+                  - page
+                  - perPage
+                  - total
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Posts and ads admins wrote, the latest first, with what became of them
+      tags:
+        - marketing
+    post:
+      operationId: AdminMarketingDraftsController_create_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                adText:
+                  default: ""
+                  maxLength: 100
+                  type: string
+                audience:
+                  default: ""
+                  maxLength: 1000
+                  type: string
+                brief:
+                  default: ""
+                  maxLength: 3000
+                  type: string
+                channel:
+                  enum:
+                    - facebook
+                    - meta
+                    - google
+                    - tiktok
+                  type: string
+                dailyBudgetVnd:
+                  default: 100000
+                  maximum: 1000000000
+                  minimum: 0
+                  type: integer
+                descriptions:
+                  default: []
+                  items:
+                    maxLength: 90
+                    type: string
+                  maxItems: 4
+                  type: array
+                durationDays:
+                  default: 7
+                  maximum: 30
+                  minimum: 1
+                  type: integer
+                headline:
+                  default: ""
+                  maxLength: 40
+                  type: string
+                headlines:
+                  default: []
+                  items:
+                    maxLength: 30
+                    type: string
+                  maxItems: 15
+                  type: array
+                keywords:
+                  default: []
+                  items:
+                    maxLength: 80
+                    type: string
+                  maxItems: 50
+                  type: array
+                linkPath:
+                  default: /
+                  maxLength: 500
+                  pattern: ^\/(?!\/)[^\s\\]*$
+                  type: string
+                mediaKeys:
+                  default: []
+                  items:
+                    maxLength: 280
+                    pattern: ^(?:product:.+|(?:image|asset):[1-9]\d{0,8})$
+                    type: string
+                  maxItems: 100
+                  type: array
+                message:
+                  default: ""
+                  maxLength: 5000
+                  type: string
+                name:
+                  maxLength: 255
+                  minLength: 1
+                  type: string
+                objective:
+                  default: traffic
+                  enum:
+                    - traffic
+                    - conversions
+                  type: string
+                primaryText:
+                  default: ""
+                  maxLength: 2000
+                  type: string
+                scheduledAt:
+                  format: date-time
+                  nullable: true
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+                  type: string
+                skus:
+                  default: []
+                  items:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                  maxItems: 100
+                  type: array
+                startsAt:
+                  format: date-time
+                  nullable: true
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+                  type: string
+                tone:
+                  default: ""
+                  maxLength: 300
+                  type: string
+              required:
+                - name
+                - channel
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  adStatus:
+                    enum:
+                      - creating
+                      - paused
+                      - active
+                      - ended
+                      - reverted
+                    nullable: true
+                    type: string
+                  campaignStatus:
+                    enum:
+                      - draft
+                      - active
+                      - paused
+                      - ended
+                      - reverted
+                    nullable: true
+                    type: string
+                  content:
+                    additionalProperties: false
+                    properties:
+                      adText:
+                        type: string
+                      audience:
+                        type: string
+                      brief:
+                        type: string
+                      channel:
+                        enum:
+                          - facebook
+                          - meta
+                          - google
+                          - tiktok
+                        type: string
+                      dailyBudgetVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      descriptions:
+                        items:
+                          type: string
+                        type: array
+                      durationDays:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      headline:
+                        type: string
+                      headlines:
+                        items:
+                          type: string
+                        type: array
+                      keywords:
+                        items:
+                          type: string
+                        type: array
+                      linkPath:
+                        type: string
+                      mediaKeys:
+                        items:
+                          type: string
+                        type: array
+                      message:
+                        type: string
+                      name:
+                        type: string
+                      objective:
+                        enum:
+                          - traffic
+                          - conversions
+                        type: string
+                      primaryText:
+                        type: string
+                      scheduledAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      skus:
+                        items:
+                          type: string
+                        type: array
+                      startsAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      tone:
+                        type: string
+                    required:
+                      - name
+                      - channel
+                      - objective
+                      - brief
+                      - audience
+                      - tone
+                      - linkPath
+                      - skus
+                      - mediaKeys
+                      - scheduledAt
+                      - startsAt
+                      - dailyBudgetVnd
+                      - durationDays
+                      - message
+                      - headline
+                      - primaryText
+                      - headlines
+                      - descriptions
+                      - keywords
+                      - adText
+                    type: object
+                  createdByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  externalId:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  postStatus:
+                    enum:
+                      - publishing
+                      - scheduled
+                      - published
+                      - unconfirmed
+                      - removed
+                      - failed
+                    nullable: true
+                    type: string
+                  ref:
+                    type: string
+                  status:
+                    enum:
+                      - draft
+                      - submitted
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                required:
+                  - id
+                  - ref
+                  - createdByUserId
+                  - status
+                  - content
+                  - updatedAt
+                  - campaignStatus
+                  - adStatus
+                  - postStatus
+                  - externalId
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Write a post or an ad down; nothing is sent
+      tags:
+        - marketing
+  /api/v1/admin/marketing/drafts/{draftId}:
+    get:
+      operationId: AdminMarketingDraftsController_get_v1
+      parameters:
+        - in: path
+          name: draftId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  adStatus:
+                    enum:
+                      - creating
+                      - paused
+                      - active
+                      - ended
+                      - reverted
+                    nullable: true
+                    type: string
+                  campaignStatus:
+                    enum:
+                      - draft
+                      - active
+                      - paused
+                      - ended
+                      - reverted
+                    nullable: true
+                    type: string
+                  content:
+                    additionalProperties: false
+                    properties:
+                      adText:
+                        type: string
+                      audience:
+                        type: string
+                      brief:
+                        type: string
+                      channel:
+                        enum:
+                          - facebook
+                          - meta
+                          - google
+                          - tiktok
+                        type: string
+                      dailyBudgetVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      descriptions:
+                        items:
+                          type: string
+                        type: array
+                      durationDays:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      headline:
+                        type: string
+                      headlines:
+                        items:
+                          type: string
+                        type: array
+                      keywords:
+                        items:
+                          type: string
+                        type: array
+                      linkPath:
+                        type: string
+                      mediaKeys:
+                        items:
+                          type: string
+                        type: array
+                      message:
+                        type: string
+                      name:
+                        type: string
+                      objective:
+                        enum:
+                          - traffic
+                          - conversions
+                        type: string
+                      primaryText:
+                        type: string
+                      scheduledAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      skus:
+                        items:
+                          type: string
+                        type: array
+                      startsAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      tone:
+                        type: string
+                    required:
+                      - name
+                      - channel
+                      - objective
+                      - brief
+                      - audience
+                      - tone
+                      - linkPath
+                      - skus
+                      - mediaKeys
+                      - scheduledAt
+                      - startsAt
+                      - dailyBudgetVnd
+                      - durationDays
+                      - message
+                      - headline
+                      - primaryText
+                      - headlines
+                      - descriptions
+                      - keywords
+                      - adText
+                    type: object
+                  createdByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  externalId:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  postStatus:
+                    enum:
+                      - publishing
+                      - scheduled
+                      - published
+                      - unconfirmed
+                      - removed
+                      - failed
+                    nullable: true
+                    type: string
+                  ref:
+                    type: string
+                  status:
+                    enum:
+                      - draft
+                      - submitted
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                required:
+                  - id
+                  - ref
+                  - createdByUserId
+                  - status
+                  - content
+                  - updatedAt
+                  - campaignStatus
+                  - adStatus
+                  - postStatus
+                  - externalId
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: One of them
+      tags:
+        - marketing
+    put:
+      operationId: AdminMarketingDraftsController_change_v1
+      parameters:
+        - in: path
+          name: draftId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                adText:
+                  default: ""
+                  maxLength: 100
+                  type: string
+                audience:
+                  default: ""
+                  maxLength: 1000
+                  type: string
+                brief:
+                  default: ""
+                  maxLength: 3000
+                  type: string
+                channel:
+                  enum:
+                    - facebook
+                    - meta
+                    - google
+                    - tiktok
+                  type: string
+                dailyBudgetVnd:
+                  default: 100000
+                  maximum: 1000000000
+                  minimum: 0
+                  type: integer
+                descriptions:
+                  default: []
+                  items:
+                    maxLength: 90
+                    type: string
+                  maxItems: 4
+                  type: array
+                durationDays:
+                  default: 7
+                  maximum: 30
+                  minimum: 1
+                  type: integer
+                headline:
+                  default: ""
+                  maxLength: 40
+                  type: string
+                headlines:
+                  default: []
+                  items:
+                    maxLength: 30
+                    type: string
+                  maxItems: 15
+                  type: array
+                keywords:
+                  default: []
+                  items:
+                    maxLength: 80
+                    type: string
+                  maxItems: 50
+                  type: array
+                linkPath:
+                  default: /
+                  maxLength: 500
+                  pattern: ^\/(?!\/)[^\s\\]*$
+                  type: string
+                mediaKeys:
+                  default: []
+                  items:
+                    maxLength: 280
+                    pattern: ^(?:product:.+|(?:image|asset):[1-9]\d{0,8})$
+                    type: string
+                  maxItems: 100
+                  type: array
+                message:
+                  default: ""
+                  maxLength: 5000
+                  type: string
+                name:
+                  maxLength: 255
+                  minLength: 1
+                  type: string
+                objective:
+                  default: traffic
+                  enum:
+                    - traffic
+                    - conversions
+                  type: string
+                primaryText:
+                  default: ""
+                  maxLength: 2000
+                  type: string
+                scheduledAt:
+                  format: date-time
+                  nullable: true
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+                  type: string
+                skus:
+                  default: []
+                  items:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                  maxItems: 100
+                  type: array
+                startsAt:
+                  format: date-time
+                  nullable: true
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+                  type: string
+                tone:
+                  default: ""
+                  maxLength: 300
+                  type: string
+              required:
+                - name
+                - channel
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  adStatus:
+                    enum:
+                      - creating
+                      - paused
+                      - active
+                      - ended
+                      - reverted
+                    nullable: true
+                    type: string
+                  campaignStatus:
+                    enum:
+                      - draft
+                      - active
+                      - paused
+                      - ended
+                      - reverted
+                    nullable: true
+                    type: string
+                  content:
+                    additionalProperties: false
+                    properties:
+                      adText:
+                        type: string
+                      audience:
+                        type: string
+                      brief:
+                        type: string
+                      channel:
+                        enum:
+                          - facebook
+                          - meta
+                          - google
+                          - tiktok
+                        type: string
+                      dailyBudgetVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      descriptions:
+                        items:
+                          type: string
+                        type: array
+                      durationDays:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      headline:
+                        type: string
+                      headlines:
+                        items:
+                          type: string
+                        type: array
+                      keywords:
+                        items:
+                          type: string
+                        type: array
+                      linkPath:
+                        type: string
+                      mediaKeys:
+                        items:
+                          type: string
+                        type: array
+                      message:
+                        type: string
+                      name:
+                        type: string
+                      objective:
+                        enum:
+                          - traffic
+                          - conversions
+                        type: string
+                      primaryText:
+                        type: string
+                      scheduledAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      skus:
+                        items:
+                          type: string
+                        type: array
+                      startsAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      tone:
+                        type: string
+                    required:
+                      - name
+                      - channel
+                      - objective
+                      - brief
+                      - audience
+                      - tone
+                      - linkPath
+                      - skus
+                      - mediaKeys
+                      - scheduledAt
+                      - startsAt
+                      - dailyBudgetVnd
+                      - durationDays
+                      - message
+                      - headline
+                      - primaryText
+                      - headlines
+                      - descriptions
+                      - keywords
+                      - adText
+                    type: object
+                  createdByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  externalId:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  postStatus:
+                    enum:
+                      - publishing
+                      - scheduled
+                      - published
+                      - unconfirmed
+                      - removed
+                      - failed
+                    nullable: true
+                    type: string
+                  ref:
+                    type: string
+                  status:
+                    enum:
+                      - draft
+                      - submitted
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                required:
+                  - id
+                  - ref
+                  - createdByUserId
+                  - status
+                  - content
+                  - updatedAt
+                  - campaignStatus
+                  - adStatus
+                  - postStatus
+                  - externalId
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Change a draft that was not sent yet
+      tags:
+        - marketing
+  /api/v1/admin/marketing/drafts/{draftId}/activate:
+    post:
+      operationId: AdminMarketingDraftsController_activate_v1
+      parameters:
+        - in: path
+          name: draftId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  adStatus:
+                    enum:
+                      - creating
+                      - paused
+                      - active
+                      - ended
+                      - reverted
+                    nullable: true
+                    type: string
+                  campaignStatus:
+                    enum:
+                      - draft
+                      - active
+                      - paused
+                      - ended
+                      - reverted
+                    nullable: true
+                    type: string
+                  content:
+                    additionalProperties: false
+                    properties:
+                      adText:
+                        type: string
+                      audience:
+                        type: string
+                      brief:
+                        type: string
+                      channel:
+                        enum:
+                          - facebook
+                          - meta
+                          - google
+                          - tiktok
+                        type: string
+                      dailyBudgetVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      descriptions:
+                        items:
+                          type: string
+                        type: array
+                      durationDays:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      headline:
+                        type: string
+                      headlines:
+                        items:
+                          type: string
+                        type: array
+                      keywords:
+                        items:
+                          type: string
+                        type: array
+                      linkPath:
+                        type: string
+                      mediaKeys:
+                        items:
+                          type: string
+                        type: array
+                      message:
+                        type: string
+                      name:
+                        type: string
+                      objective:
+                        enum:
+                          - traffic
+                          - conversions
+                        type: string
+                      primaryText:
+                        type: string
+                      scheduledAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      skus:
+                        items:
+                          type: string
+                        type: array
+                      startsAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      tone:
+                        type: string
+                    required:
+                      - name
+                      - channel
+                      - objective
+                      - brief
+                      - audience
+                      - tone
+                      - linkPath
+                      - skus
+                      - mediaKeys
+                      - scheduledAt
+                      - startsAt
+                      - dailyBudgetVnd
+                      - durationDays
+                      - message
+                      - headline
+                      - primaryText
+                      - headlines
+                      - descriptions
+                      - keywords
+                      - adText
+                    type: object
+                  createdByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  externalId:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  postStatus:
+                    enum:
+                      - publishing
+                      - scheduled
+                      - published
+                      - unconfirmed
+                      - removed
+                      - failed
+                    nullable: true
+                    type: string
+                  ref:
+                    type: string
+                  status:
+                    enum:
+                      - draft
+                      - submitted
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                required:
+                  - id
+                  - ref
+                  - createdByUserId
+                  - status
+                  - content
+                  - updatedAt
+                  - campaignStatus
+                  - adStatus
+                  - postStatus
+                  - externalId
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Start its ad, which costs money from now on
+      tags:
+        - marketing
+  /api/v1/admin/marketing/drafts/{draftId}/end:
+    post:
+      operationId: AdminMarketingDraftsController_end_v1
+      parameters:
+        - in: path
+          name: draftId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  adStatus:
+                    enum:
+                      - creating
+                      - paused
+                      - active
+                      - ended
+                      - reverted
+                    nullable: true
+                    type: string
+                  campaignStatus:
+                    enum:
+                      - draft
+                      - active
+                      - paused
+                      - ended
+                      - reverted
+                    nullable: true
+                    type: string
+                  content:
+                    additionalProperties: false
+                    properties:
+                      adText:
+                        type: string
+                      audience:
+                        type: string
+                      brief:
+                        type: string
+                      channel:
+                        enum:
+                          - facebook
+                          - meta
+                          - google
+                          - tiktok
+                        type: string
+                      dailyBudgetVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      descriptions:
+                        items:
+                          type: string
+                        type: array
+                      durationDays:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      headline:
+                        type: string
+                      headlines:
+                        items:
+                          type: string
+                        type: array
+                      keywords:
+                        items:
+                          type: string
+                        type: array
+                      linkPath:
+                        type: string
+                      mediaKeys:
+                        items:
+                          type: string
+                        type: array
+                      message:
+                        type: string
+                      name:
+                        type: string
+                      objective:
+                        enum:
+                          - traffic
+                          - conversions
+                        type: string
+                      primaryText:
+                        type: string
+                      scheduledAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      skus:
+                        items:
+                          type: string
+                        type: array
+                      startsAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      tone:
+                        type: string
+                    required:
+                      - name
+                      - channel
+                      - objective
+                      - brief
+                      - audience
+                      - tone
+                      - linkPath
+                      - skus
+                      - mediaKeys
+                      - scheduledAt
+                      - startsAt
+                      - dailyBudgetVnd
+                      - durationDays
+                      - message
+                      - headline
+                      - primaryText
+                      - headlines
+                      - descriptions
+                      - keywords
+                      - adText
+                    type: object
+                  createdByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  externalId:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  postStatus:
+                    enum:
+                      - publishing
+                      - scheduled
+                      - published
+                      - unconfirmed
+                      - removed
+                      - failed
+                    nullable: true
+                    type: string
+                  ref:
+                    type: string
+                  status:
+                    enum:
+                      - draft
+                      - submitted
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                required:
+                  - id
+                  - ref
+                  - createdByUserId
+                  - status
+                  - content
+                  - updatedAt
+                  - campaignStatus
+                  - adStatus
+                  - postStatus
+                  - externalId
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: "End it for good: an ad stops, a planned post is deleted, a post that is up stays"
+      tags:
+        - marketing
+  /api/v1/admin/marketing/drafts/{draftId}/pause:
+    post:
+      operationId: AdminMarketingDraftsController_pause_v1
+      parameters:
+        - in: path
+          name: draftId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  adStatus:
+                    enum:
+                      - creating
+                      - paused
+                      - active
+                      - ended
+                      - reverted
+                    nullable: true
+                    type: string
+                  campaignStatus:
+                    enum:
+                      - draft
+                      - active
+                      - paused
+                      - ended
+                      - reverted
+                    nullable: true
+                    type: string
+                  content:
+                    additionalProperties: false
+                    properties:
+                      adText:
+                        type: string
+                      audience:
+                        type: string
+                      brief:
+                        type: string
+                      channel:
+                        enum:
+                          - facebook
+                          - meta
+                          - google
+                          - tiktok
+                        type: string
+                      dailyBudgetVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      descriptions:
+                        items:
+                          type: string
+                        type: array
+                      durationDays:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      headline:
+                        type: string
+                      headlines:
+                        items:
+                          type: string
+                        type: array
+                      keywords:
+                        items:
+                          type: string
+                        type: array
+                      linkPath:
+                        type: string
+                      mediaKeys:
+                        items:
+                          type: string
+                        type: array
+                      message:
+                        type: string
+                      name:
+                        type: string
+                      objective:
+                        enum:
+                          - traffic
+                          - conversions
+                        type: string
+                      primaryText:
+                        type: string
+                      scheduledAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      skus:
+                        items:
+                          type: string
+                        type: array
+                      startsAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      tone:
+                        type: string
+                    required:
+                      - name
+                      - channel
+                      - objective
+                      - brief
+                      - audience
+                      - tone
+                      - linkPath
+                      - skus
+                      - mediaKeys
+                      - scheduledAt
+                      - startsAt
+                      - dailyBudgetVnd
+                      - durationDays
+                      - message
+                      - headline
+                      - primaryText
+                      - headlines
+                      - descriptions
+                      - keywords
+                      - adText
+                    type: object
+                  createdByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  externalId:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  postStatus:
+                    enum:
+                      - publishing
+                      - scheduled
+                      - published
+                      - unconfirmed
+                      - removed
+                      - failed
+                    nullable: true
+                    type: string
+                  ref:
+                    type: string
+                  status:
+                    enum:
+                      - draft
+                      - submitted
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                required:
+                  - id
+                  - ref
+                  - createdByUserId
+                  - status
+                  - content
+                  - updatedAt
+                  - campaignStatus
+                  - adStatus
+                  - postStatus
+                  - externalId
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Pause its ad
+      tags:
+        - marketing
+  /api/v1/admin/marketing/drafts/{draftId}/publish:
+    post:
+      operationId: AdminMarketingDraftsController_publish_v1
+      parameters:
+        - in: path
+          name: draftId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  adStatus:
+                    enum:
+                      - creating
+                      - paused
+                      - active
+                      - ended
+                      - reverted
+                    nullable: true
+                    type: string
+                  campaignStatus:
+                    enum:
+                      - draft
+                      - active
+                      - paused
+                      - ended
+                      - reverted
+                    nullable: true
+                    type: string
+                  content:
+                    additionalProperties: false
+                    properties:
+                      adText:
+                        type: string
+                      audience:
+                        type: string
+                      brief:
+                        type: string
+                      channel:
+                        enum:
+                          - facebook
+                          - meta
+                          - google
+                          - tiktok
+                        type: string
+                      dailyBudgetVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      descriptions:
+                        items:
+                          type: string
+                        type: array
+                      durationDays:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      headline:
+                        type: string
+                      headlines:
+                        items:
+                          type: string
+                        type: array
+                      keywords:
+                        items:
+                          type: string
+                        type: array
+                      linkPath:
+                        type: string
+                      mediaKeys:
+                        items:
+                          type: string
+                        type: array
+                      message:
+                        type: string
+                      name:
+                        type: string
+                      objective:
+                        enum:
+                          - traffic
+                          - conversions
+                        type: string
+                      primaryText:
+                        type: string
+                      scheduledAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      skus:
+                        items:
+                          type: string
+                        type: array
+                      startsAt:
+                        format: date-time
+                        nullable: true
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      tone:
+                        type: string
+                    required:
+                      - name
+                      - channel
+                      - objective
+                      - brief
+                      - audience
+                      - tone
+                      - linkPath
+                      - skus
+                      - mediaKeys
+                      - scheduledAt
+                      - startsAt
+                      - dailyBudgetVnd
+                      - durationDays
+                      - message
+                      - headline
+                      - primaryText
+                      - headlines
+                      - descriptions
+                      - keywords
+                      - adText
+                    type: object
+                  createdByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  externalId:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  postStatus:
+                    enum:
+                      - publishing
+                      - scheduled
+                      - published
+                      - unconfirmed
+                      - removed
+                      - failed
+                    nullable: true
+                    type: string
+                  ref:
+                    type: string
+                  status:
+                    enum:
+                      - draft
+                      - submitted
+                    type: string
+                  updatedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                required:
+                  - id
+                  - ref
+                  - createdByUserId
+                  - status
+                  - content
+                  - updatedAt
+                  - campaignStatus
+                  - adStatus
+                  - postStatus
+                  - externalId
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: "Post it on the Facebook Page, or create the ad: paused, with its whole budget reserved this month"
+      tags:
+        - marketing
+  /api/v1/admin/marketing/options:
+    get:
+      operationId: AdminMarketingController_options_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  assets:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        kind:
+                          enum:
+                            - image
+                            - video
+                          type: string
+                        title:
+                          type: string
+                        url:
+                          type: string
+                      required:
+                        - id
+                        - kind
+                        - title
+                        - url
+                      type: object
+                    type: array
+                  modes:
+                    additionalProperties: false
+                    properties:
+                      facebook:
+                        enum:
+                          - off
+                          - fake
+                          - live
+                        type: string
+                      google:
+                        enum:
+                          - off
+                          - fake
+                          - live
+                        type: string
+                      meta:
+                        enum:
+                          - off
+                          - fake
+                          - live
+                        type: string
+                      tiktok:
+                        enum:
+                          - off
+                          - fake
+                          - live
+                        type: string
+                    required:
+                      - facebook
+                      - meta
+                      - google
+                      - tiktok
+                    type: object
+                  products:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        imageUrl:
+                          type: string
+                        images:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              id:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              url:
+                                type: string
+                            required:
+                              - id
+                              - url
+                            type: object
+                          type: array
+                        listPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        name:
+                          type: string
+                        sku:
+                          type: string
+                      required:
+                        - id
+                        - sku
+                        - name
+                        - imageUrl
+                        - listPriceVnd
+                        - images
+                      type: object
+                    type: array
+                required:
+                  - assets
+                  - products
+                  - modes
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What a draft can be made of, and which channels are connected
+      tags:
+        - marketing
+  /api/v1/admin/marketing/scorecard:
+    get:
+      operationId: AdminMarketingController_scorecard_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  adCapVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  attributedRevenueVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  incrementalProfitVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  month:
+                    type: string
+                  outcomes:
+                    additionalProperties: false
+                    properties:
+                      inconclusive:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      negative:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      positive:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    type: object
+                  paceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  platforms:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        conversionValueVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        platform:
+                          enum:
+                            - meta
+                            - google
+                            - tiktok
+                          type: string
+                        returnOnSpend:
+                          nullable: true
+                          type: number
+                        spendVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - platform
+                        - spendVnd
+                        - conversionValueVnd
+                        - returnOnSpend
+                      type: object
+                    type: array
+                  revenueVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  spendVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  targetVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                required:
+                  - month
+                  - revenueVnd
+                  - targetVnd
+                  - paceVnd
+                  - attributedRevenueVnd
+                  - incrementalProfitVnd
+                  - outcomes
+                  - spendVnd
+                  - adCapVnd
+                  - platforms
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: This month against its target, and what the campaigns of the agent brought and cost
+      tags:
+        - marketing
   /api/v1/admin/orders/confirm:
     post:
       operationId: AdminOrderController_confirm_v1

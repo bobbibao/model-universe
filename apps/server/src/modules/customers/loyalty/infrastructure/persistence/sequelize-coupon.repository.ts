@@ -74,6 +74,17 @@ export class SequelizeCouponRepository implements ICouponRepository {
     );
   }
 
+  async endCampaign(campaignRef: string, transaction: ITransaction): Promise<number> {
+    const [ended] = await CouponModel.update(
+      { isActive: false },
+      {
+        where: { campaignRef, source: 'agent', isActive: true },
+        transaction: toSequelizeTransaction(transaction),
+      },
+    );
+    return ended;
+  }
+
   async hasClaimed(couponId: number, userId: number, transaction?: ITransaction): Promise<boolean> {
     const count = await VoucherClaimModel.count({
       where: { couponId, userId },
