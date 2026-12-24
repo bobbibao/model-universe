@@ -26,6 +26,7 @@ const pages: readonly IPage[] = [
   { path: '/products/:productId/photo-text', load: () => import('../features/marketing/photo-text-page') },
   { path: '/categories', load: () => import('../features/categories/category-list-page') },
   { path: '/stock', load: () => import('../features/stock/stock-page') },
+  { path: '/suppliers', load: () => import('../features/suppliers/supplier-list-page') },
   { path: '/agent/inbox', load: () => import('../features/agent/inbox-page') },
   { path: '/agent/threads/:proposalId', load: () => import('../features/agent/proposal-page') },
   { path: '/agent/copilot', load: () => import('../features/agent/copilot-page') },
