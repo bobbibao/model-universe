@@ -60,7 +60,7 @@ const AppointmentForm = ({ order, visit, onChanged }: IVisitFormProps) => {
   return (
     <form
       noValidate
-      className="grid items-start gap-4 sm:grid-cols-2"
+      className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2"
       onSubmit={(event) => {
         event.preventDefault();
         void save();

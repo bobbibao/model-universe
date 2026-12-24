@@ -29,6 +29,8 @@ const pages: readonly IPage[] = [
   { path: '/orders/:orderId', load: () => import('../features/orders/order-page') },
   { path: '/returns', load: () => import('../features/returns/return-list-page') },
   { path: '/returns/:returnId', load: () => import('../features/returns/return-page') },
+  { path: '/shipping', load: () => import('../features/shipping/setup-page') },
+  { path: '/shipping/print', load: () => import('../features/shipping/print-page') },
   { path: '/finance/refunds', load: () => import('../features/refunds/refund-list-page') },
 ];
 

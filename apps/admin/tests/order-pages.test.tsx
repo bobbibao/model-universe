@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Order } from '../src/features/orders/order';
 import { refusal, signedIn, stubAdminApi } from './fake-admin-api';
 import { CANCEL_REQUEST, meetingOf, orderOf, orderRow } from './order-fixtures';
+import { deliveryOf } from './shipping-fixtures';
 import { openAdmin } from './render-admin';
 
 type Answers = Parameters<typeof stubAdminApi>[0];
@@ -14,7 +15,11 @@ const openPage = (path: string, answers: Answers, role: 'ADMIN' | 'STAFF' = 'ADM
   return { sentTo, user: userEvent.setup(), ...openAdmin(path) };
 };
 const openOrder = (order: Order, answers: Answers = {}, role?: 'ADMIN' | 'STAFF') =>
-  openPage('/orders/21', { 'GET orders/21': () => ({ body: order }), ...answers }, role);
+  openPage(
+    '/orders/21',
+    { 'GET orders/21': () => ({ body: order }), 'GET orders/21/shipments': () => ({ body: deliveryOf() }), ...answers },
+    role,
+  );
 
 afterEach(() => {
   vi.unstubAllGlobals();
