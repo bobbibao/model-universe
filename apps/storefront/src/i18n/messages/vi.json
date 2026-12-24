@@ -534,7 +534,8 @@
     "increase": "Tăng số lượng",
     "hold": "Đặt cọc giữ hàng",
     "partnerNote": "Mô hình này do một đối tác của shop bán.",
-    "sellerStore": "Xem gian hàng đối tác"
+    "sellerStore": "Xem gian hàng đối tác",
+    "soldBy": "Mô hình này do {name}, một đối tác của shop, bán."
   },
   "homePage": {
     "allGuides": "Tất cả hướng dẫn",
@@ -922,7 +923,8 @@
     "passwordChanged": "Đã đổi mật khẩu.",
     "orders": "Đơn hàng",
     "holds": "Giữ hàng",
-    "notices": "Thông báo"
+    "notices": "Thông báo",
+    "unreadNotices": "({count} chưa đọc)"
   },
   "membership": {
     "title": "Thẻ thành viên",
@@ -1210,7 +1212,8 @@
     "byHandNote": "Bạn vẫn có thể đặt đơn và chuyển khoản sau. Shop liên hệ gửi thông tin tài khoản và chuẩn bị hàng khi nhận được tiền.",
     "byHandConfirm": "Đặt đơn, chuyển khoản sau",
     "back": "Quay lại",
-    "processing": "Đang xử lý…"
+    "processing": "Đang xử lý…",
+    "payFirst": "Chuyển trước"
   },
   "payment": {
     "title": "Quét mã QR để thanh toán",
@@ -1427,8 +1430,8 @@
     },
     "refundTo": "Về tài khoản {account}",
     "refundRetried": "Lần chuyển tiền trước chưa thành công, shop đang xử lý lại.",
-    "refundToSource": "Shop sẽ hoàn tiền về đúng tài khoản bạn đã dùng để thanh toán.",
-    "refundNeedsAccount": "Shop cần tài khoản nhận tiền để hoàn lại khoản bạn đã trả.",
+    "refundToSource": "Shop sẽ hoàn {amount} về đúng tài khoản bạn đã dùng để thanh toán.",
+    "refundNeedsAccount": "Shop cần tài khoản nhận tiền để hoàn lại {amount} bạn đã trả.",
     "messageShop": "Nhắn shop qua Zalo",
     "thanksTitle": "Đặt hàng thành công",
     "thanksCode": "Mã đơn: {code}",
@@ -1443,7 +1446,8 @@
     "returnedUnpaid": "Mã QR vẫn còn hiệu lực trong giỏ hàng.",
     "returnedClosedTitle": "Thanh toán đã kết thúc",
     "returnedClosed": "Chưa có đơn hàng nào được tạo. Giỏ hàng của bạn vẫn còn.",
-    "backToBag": "Về giỏ hàng"
+    "backToBag": "Về giỏ hàng",
+    "outstanding": "Còn phải trả"
   },
   "visit": {
     "date": "Ngày đến shop",
@@ -2347,7 +2351,6 @@
     "retry": "Thử lại",
     "unread": "Chưa đọc",
     "markRead": "Đánh dấu đã đọc",
-    "markPageRead": "Đánh dấu cả trang đã đọc",
     "open": "Xem chi tiết",
     "empty": "Chưa có thông báo",
     "emptyHint": "Shop sẽ báo ở đây khi đơn hàng, lượt giữ hoặc yêu cầu của bạn có thay đổi.",
@@ -2475,7 +2478,14 @@
       "partial_refund": "Hoàn tiền một phần",
       "full_refund": "Hoàn toàn bộ tiền hàng của đơn",
       "compensation": "Bồi hoàn bằng tiền theo thỏa thuận"
-    }
+    },
+    "markAllRead": "Đánh dấu tất cả đã đọc",
+    "filterLabel": "Lọc thông báo",
+    "filters": {
+      "all": "Tất cả",
+      "unread": "Chưa đọc"
+    },
+    "allRead": "Bạn đã đọc hết thông báo."
   },
   "seller": {
     "title": "Gian hàng đối tác",
@@ -2483,7 +2493,7 @@
     "verificationNote": "Xác minh phản ánh các bước kiểm tra đã hoàn tất. Đây không phải điểm uy tín, xếp hạng bán hàng hay bảo đảm nguồn gốc sản phẩm.",
     "separate": "Các mô hình này thuộc đối tác. Voucher và ưu đãi thành viên Model Universe chỉ áp dụng cho hàng của shop.",
     "listings": "Mô hình đã công khai ({count})",
-    "empty": "Đối tác chưa có mô hình đang được công khai."
+    "empty": "Đối tác hiện không có mô hình nào đang bán."
   },
   "partnerListings": {
     "title": "Hàng đăng bán của bạn",

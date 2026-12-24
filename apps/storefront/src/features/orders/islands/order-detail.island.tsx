@@ -3,6 +3,7 @@
 import { Button, Icon, Skeleton } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { RefundRequestIsland } from '@/features/requests/islands/refund-request.island';
 import { useAccountProblem } from '@/features/account/use-account-problem';
 import { useBag } from '@/features/bag/use-bag';
 import { OrderReturnsIsland } from '@/features/returns/islands/order-returns.island';
@@ -32,7 +33,7 @@ export const OrderDetailIsland = ({ orderId }: { readonly orderId: number }) => 
   const t = useTranslations('orders');
   const router = useRouter();
   const problemText = useAccountProblem();
-  const { time } = useShopFormat();
+  const { money, time } = useShopFormat();
   const { add } = useBag();
   const { order, error, load, setOrder } = useOrder(orderId);
   const [shipments, setShipments] = useState<readonly Shipment[]>();
@@ -70,6 +71,8 @@ export const OrderDetailIsland = ({ orderId }: { readonly orderId: number }) => 
     order.status === 'PROCESSING' &&
     visitStatus !== undefined &&
     !['COMPLETED', 'NOT_HELD', 'CANCELLED'].includes(visitStatus);
+  // The shop pays back by itself to the account that paid; any other account the customer names.
+  const isAccountNeeded = order.refundableVnd > 0 && !order.isRefundedToSource;
   const isOver = order.status === 'DELIVERED' || order.status === 'CANCELLED';
 
   return (
@@ -81,6 +84,24 @@ export const OrderDetailIsland = ({ orderId }: { readonly orderId: number }) => 
         </div>
         <div className="mt-5 space-y-3 empty:hidden">
           <OrderNotices order={order} />
+          {isAccountNeeded ? (
+            <>
+              <Notice tone="success">{t('refundNeedsAccount', { amount: money(order.refundableVnd) })}</Notice>
+              <RefundRequestIsland
+                maxVnd={order.refundableVnd}
+                isAmountFixed
+                onSend={async (body, requestKey) => {
+                  await answerOf(
+                    visitorApi().POST('/api/v1/orders/{orderId}/refunds', {
+                      params: { path: { orderId }, header: { 'idempotency-key': requestKey } },
+                      body,
+                    }),
+                  );
+                  await load();
+                }}
+              />
+            </>
+          ) : null}
         </div>
       </SectionCard>
 

@@ -2,11 +2,14 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import UserProfilePage from '@/app/[locale]/user-profile/page';
+import { AccountNavIsland } from '@/features/account/islands/account-nav.island';
 import { NoticeListIsland } from '@/features/notices/islands/notice-list.island';
+import { UnreadNoticesProvider } from '@/features/notices/islands/unread-notices.island';
 import { type Notice, pathOf } from '@/features/notices/notice';
+import { SessionProvider } from '@/features/session/islands/session-provider.island';
 import { PageTexts } from '@/i18n/page-texts';
 import { renderPage } from './render-page';
-import { fakeVisitorApi, refusal } from './visitor-api';
+import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
 
 vi.mock('next/navigation', () => ({
   redirect: (path: string) => {
@@ -32,14 +35,21 @@ const noticeOf = (values: Partial<Notice>): Notice => ({
   ...{ id: 1, kind: 'order_confirmed', entityId: 40, details: {}, readAt: null, createdAt: SENT_AT },
   ...values,
 });
-const pageOf = (items: readonly Notice[], total = items.length) => ({ body: { items, page: 1, perPage: 20, total } });
+const pageOf = (items: readonly Notice[], total = items.length) => ({
+  body: { items, page: 1, perPage: 20, total, unreadCount: items.filter(({ readAt }) => readAt === null).length },
+});
 const readAnswer = (notice: Notice) => ({ body: { ...notice, readAt: SENT_AT } });
 
 const open = (answers: Parameters<typeof fakeVisitorApi>[0]) => {
-  const api = fakeVisitorApi(answers);
+  const api = fakeVisitorApi({ 'GET /api/v1/auth/me': { body: { user: ACCOUNT } }, ...answers });
   renderPage(
-    <PageTexts locale="vi" namespaces={['notices', 'refusals']}>
-      <NoticeListIsland />
+    <PageTexts locale="vi" namespaces={['account', 'notices', 'refusals']}>
+      <SessionProvider>
+        <UnreadNoticesProvider>
+          <AccountNavIsland />
+          <NoticeListIsland />
+        </UnreadNoticesProvider>
+      </SessionProvider>
     </PageTexts>,
   );
   return api;
@@ -85,25 +95,47 @@ describe('the notices of a customer', () => {
     expect(cardOf(unknown).queryByRole('link')).toBeNull();
   });
 
-  it('marks one notice as read, and then the rest of the page', async () => {
+  it('marks one notice as read, and then everything', async () => {
     const [first, second] = [noticeOf({}), noticeOf({ id: 2, kind: 'order_delivered' })];
+    let isAllRead = false;
     const api = open({
-      [LIST]: pageOf([first, second]),
+      [LIST]: () => {
+        const at = isAllRead ? SENT_AT : null;
+        return pageOf([first, second].map((notice) => ({ ...notice, readAt: at })));
+      },
       'PUT /api/v1/notifications/1/read': readAnswer(first),
-      'PUT /api/v1/notifications/2/read': readAnswer(second),
+      'PUT /api/v1/notifications/read': () => {
+        isAllRead = true;
+        return {};
+      },
     });
 
-    const [button] = await screen.findAllByRole('button', { name: 'Đánh dấu đã đọc' });
-    fireEvent.click(button!);
-    await waitFor(() => {
-      expect(screen.getAllByText('Chưa đọc')).toHaveLength(1);
+    expect(await screen.findByRole('link', { name: 'Thông báo (2 chưa đọc)' })).toBeInTheDocument();
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Đánh dấu đã đọc' }))[0]!);
+    expect(await screen.findByRole('link', { name: 'Thông báo (1 chưa đọc)' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Đánh dấu đã đọc' })).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đánh dấu tất cả đã đọc' }));
+    expect(await screen.findByRole('link', { name: 'Thông báo' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Đánh dấu/ })).toBeNull();
+    expect(api.callsOf('PUT /api/v1/notifications/read')).toHaveLength(1);
+  });
+
+  it('shows only what is not read yet', async () => {
+    const answers = [noticeOf({}), noticeOf({ id: 2, kind: 'order_delivered', readAt: SENT_AT })];
+    const asked: string[] = [];
+    open({ [LIST]: pageOf(answers) });
+    const send = globalThis.fetch;
+    vi.stubGlobal('fetch', (request: Request) => {
+      asked.push(new URL(request.url).search);
+      return send(request);
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Đánh dấu cả trang đã đọc' }));
+    const tab = await screen.findByRole('tab', { name: /^Chưa đọc/ });
+    fireEvent.mouseDown(tab);
+    fireEvent.focus(tab);
     await waitFor(() => {
-      expect(screen.queryByText('Chưa đọc')).toBeNull();
+      expect(asked).toContain('?page=1&perPage=20&isRead=false');
     });
-    expect(api.callsOf('PUT /api/v1/notifications/1/read')).toHaveLength(1);
-    expect(api.callsOf('PUT /api/v1/notifications/2/read')).toHaveLength(1);
   });
 
   it('says so when there is nothing', async () => {

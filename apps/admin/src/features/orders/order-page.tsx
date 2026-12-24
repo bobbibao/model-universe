@@ -2,12 +2,12 @@ import { Button, DetailPage, formatDateTime, FormPageSection, Icon, Image, Money
 import type { ReactNode } from 'react';
 import { Link, type LoaderFunctionArgs, useLoaderData, useOutletContext, useRevalidator } from 'react-router';
 import { OrderRefundSection } from '../refunds/order-refund-section';
-import { SaleRefundForm } from '../refunds/sale-refund-form';
+import { SaleRefundSection } from '../refunds/sale-refund-section';
 import { type IAdminSession, mayManageRefunds } from '../session/session';
 import { loadDelivery } from '../shipping/delivery';
 import { DeliverySection } from '../shipping/delivery-section';
 import { MoneySection } from './money-section';
-import { CHANNEL_LABELS, loadOrder, type Order, orderCode, outstandingOf } from './order';
+import { CHANNEL_LABELS, loadOrder, type Order, orderCode } from './order';
 import { OrderStateBadge } from './order-status';
 import { ProcessSection } from './process-section';
 import { VisitSection } from './visit-section';
@@ -135,9 +135,9 @@ export const Page = () => {
       actions={
         <p className="text-sm md:text-right">
           <Money amountVnd={order.totalVnd} size="lg" className="block" />
-          {outstandingOf(order) > 0 ? (
+          {order.outstandingVnd > 0 ? (
             <span className="text-danger">
-              Còn thu <Money amountVnd={outstandingOf(order)} size="sm" tone="danger" />
+              Còn thu <Money amountVnd={order.outstandingVnd} size="sm" tone="danger" />
             </span>
           ) : null}
         </p>
@@ -149,18 +149,12 @@ export const Page = () => {
           {isAdmin && order.status === 'CANCELLED' && order.prepaidVnd > 0 ? (
             <OrderRefundSection
               orderId={order.id}
-              prepaidVnd={order.prepaidVnd}
+              refundableVnd={order.refundableVnd}
               canManage={mayManageRefunds(session)}
+              onRequested={revalidate}
             />
           ) : null}
-          {isAdmin && order.status === 'DELIVERED' ? (
-            <FormPageSection title="Hoàn tiền sau khi giao">
-              <details className="text-sm">
-                <summary className="min-h-11 cursor-pointer py-3 font-semibold">Ghi nhận khoản đã hoàn</summary>
-                <SaleRefundForm order={order} onRecorded={revalidate} />
-              </details>
-            </FormPageSection>
-          ) : null}
+          {isAdmin && order.status === 'DELIVERED' ? <SaleRefundSection order={order} onRecorded={revalidate} /> : null}
         </>
       }
       asideAriaLabel="Xử lý đơn"

@@ -114,6 +114,7 @@ const answerTo = ({ pathname, searchParams }: URL): unknown => {
   if (resource === 'condition-types') return [];
   if (resource === 'sales')
     return key ? EVENTS.find(({ id }) => String(id) === key) : EVENTS.filter(({ status }) => status === 'running');
+  if (resource === 'sellers') return key === '4' ? { id: 4, displayName: 'Kệ Gundam An' } : undefined;
   if (resource !== 'products') return undefined;
   if (key === 'filters')
     return { brandNames: ['Bandai'], scales: ['1/100'], minListPriceVnd: 0, maxListPriceVnd: 1_000_000 };

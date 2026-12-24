@@ -16,12 +16,14 @@ const ACCOUNT_NUMBER = /^\d{4,34}$/;
 
 export interface IRefundRequestIslandProps {
   readonly maxVnd: number;
+  /** Only the whole of it can be asked for. */
+  readonly isAmountFixed?: boolean;
   /** `requestKey` stays the same when the same request is sent again. */
   readonly onSend: (request: IRefundRequest, requestKey: string) => Promise<void>;
 }
 
 /** Asks for money of the customer that is at the shop, to an account the customer names. */
-export const RefundRequestIsland = ({ maxVnd, onSend }: IRefundRequestIslandProps) => {
+export const RefundRequestIsland = ({ maxVnd, isAmountFixed = false, onSend }: IRefundRequestIslandProps) => {
   const t = useTranslations('requests');
   const { locale, money } = useShopFormat();
   const { notify } = useToast();
@@ -76,13 +78,18 @@ export const RefundRequestIsland = ({ maxVnd, onSend }: IRefundRequestIslandProp
         shouldCloseOnOverlayClick={false}
       >
         <form className="space-y-5" noValidate onSubmit={(event) => void submit(event)}>
-          <FormField label={t('refundAmount')} hint={t('atMost', { amount: money(maxVnd) })} isRequired>
+          <FormField
+            label={t('refundAmount')}
+            hint={isAmountFixed ? undefined : t('atMost', { amount: money(maxVnd) })}
+            isRequired
+          >
             {({ id, hasError, 'aria-describedby': describedBy }) => (
               <MoneyInput
                 id={id}
                 hasError={hasError}
                 aria-describedby={describedBy}
                 locale={locale}
+                disabled={isAmountFixed}
                 valueVnd={amountVnd}
                 onValueVndChange={setAmountVnd}
               />

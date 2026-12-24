@@ -4,7 +4,7 @@ import { Alert } from '../../components/alert';
 import { ConfirmField, DateTimeField, SelectField, TextField } from '../../components/fields';
 import { instantOf } from '../../lib/shop-clock';
 import { useWrite } from '../../lib/use-write';
-import { awaitsUpfront, hasOpenCancelRequest, type Order, outstandingOf } from './order';
+import { awaitsUpfront, hasOpenCancelRequest, type Order } from './order';
 import { confirmVisit, handOver, reportMissedVisit } from './order-writes';
 import { REFERENCE_HINT, referenceError } from './verified-money-form';
 import { type IVisit, proposalOf, VISIT_STATUS_LABELS, visitOf, wishText } from './visit';
@@ -104,7 +104,7 @@ const HandoverForm = ({ order, onChanged }: IVisitFormProps) => {
   const [isMoneyVerified, setIsMoneyVerified] = useState(false);
   const [note, setNote] = useState('');
   const [isChecked, setIsChecked] = useState(false);
-  const balanceVnd = outstandingOf(order);
+  const balanceVnd = order.outstandingVnd;
   const isPaidNow = balanceVnd > 0;
   const isTransfer = isPaidNow && method === 'transfer';
   const errors = {

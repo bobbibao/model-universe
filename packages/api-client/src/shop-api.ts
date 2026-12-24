@@ -2870,6 +2870,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/reports/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every customer with a segment, the cohorts, and checkouts nobody paid */
+        get: operations["AdminReportsController_customerStatistics_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/reports/distributions": {
         parameters: {
             query?: never;
@@ -2896,6 +2913,40 @@ export interface paths {
         };
         /** Orders placed, new customers and goods received by month, the oldest first */
         get: operations["AdminReportsController_monthly_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/placed-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Visits, orders placed, discounts and handling of a period, beside the one before */
+        get: operations["AdminReportsController_placedOrders_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What sells, what is only looked at, and what lies on the shelf */
+        get: operations["AdminReportsController_productStatistics_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6126,6 +6177,46 @@ export interface components {
             userId: number;
             version: number;
         };
+        CustomerStatistics: {
+            cancelledOrders: number;
+            cartAdds: number;
+            email: string;
+            /** Format: date-time */
+            firstOrderAt: string | null;
+            firstSource: string | null;
+            /** @enum {string|null} */
+            gender: "M" | "F" | null;
+            interests: string[];
+            /** Format: date-time */
+            joinedAt: string;
+            /** Format: date-time */
+            lastOrderAt: string | null;
+            /** Format: date-time */
+            lastSeenAt: string | null;
+            name: string;
+            orders: number;
+            periodOrders: number;
+            periodSpentVnd: number;
+            phone: string | null;
+            pointsAvailable: number;
+            pointsLifetime: number;
+            productViews: number;
+            province: string | null;
+            restockAlerts: number;
+            returns: number;
+            reviews: number;
+            searches: number;
+            /** @enum {string} */
+            segment: "new" | "active" | "at_risk" | "lapsed" | "browsing" | "dormant";
+            /** @enum {string} */
+            signup: "google" | "email";
+            spentVnd: number;
+            /** @enum {string} */
+            tier: "MEMBER" | "BRONZE" | "SILVER" | "GOLD" | "PLATINUM" | "EMERALD" | "DIAMOND";
+            userId: number;
+            visits: number;
+            wishes: number;
+        };
         Pawn: {
             asset: {
                 accessories: string;
@@ -7078,6 +7169,43 @@ export interface components {
                 quantity: number;
             }[];
             verifiedCashNetVnd: number;
+        };
+        PlacedOrderTotals: {
+            aovVnd: number | null;
+            buyers: number;
+            cancelledOrders: number;
+            createdOrders: number;
+            deliveredOrders: number;
+            deliveredSalesVnd: number;
+            deliveredUnits: number;
+            discountVnd: number;
+            grossSalesVnd: number;
+            netSalesVnd: number;
+            newCustomers: number;
+            orders: number;
+            productViews: number;
+            ratingAverage: number | null;
+            returningBuyers: number;
+            reviews: number;
+            shippingDiscountVnd: number;
+            shippingFeeVnd: number;
+            units: number;
+            visitors: number;
+        };
+        RankedProduct: {
+            cartAdds: number;
+            costVnd: number | null;
+            imageUrl: string;
+            isArchived: boolean;
+            isDuplicate: boolean;
+            name: string;
+            netSalesVnd: number;
+            productId: number;
+            soldIn90Days: number;
+            stock: number;
+            units: number;
+            views: number;
+            wishes: number;
         };
     };
     responses: never;
@@ -19941,6 +20069,75 @@ export interface operations {
             };
         };
     };
+    AdminReportsController_customerStatistics_v1: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        checkouts: {
+                            abandoned: {
+                                /** Format: date-time */
+                                createdAt: string;
+                                items: string[];
+                                name: string;
+                                totalVnd: number;
+                                userId: number;
+                            }[];
+                            completed: number;
+                            started: number;
+                        };
+                        cohorts: {
+                            accounts: number;
+                            buyers: number;
+                            month: string;
+                            repeatBuyers: number;
+                            spentVnd: number;
+                        }[];
+                        customers: components["schemas"]["CustomerStatistics"][];
+                        /** Format: date */
+                        from: string;
+                        points: {
+                            earned: number;
+                            used: number;
+                        };
+                        /** Format: date */
+                        previousFrom: string;
+                        /** Format: date */
+                        previousTo: string;
+                        provinces: {
+                            name: string | null;
+                            netSalesVnd: number;
+                            orders: number;
+                        }[];
+                        /** Format: date */
+                        to: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     AdminReportsController_distributions_v1: {
         parameters: {
             query?: never;
@@ -20010,6 +20207,290 @@ export interface operations {
                         orders: number;
                         revenueVnd: number;
                     }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReportsController_placedOrders_v1: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        current: components["schemas"]["PlacedOrderTotals"];
+                        /** Format: date */
+                        from: string;
+                        funnel: {
+                            cartSessions: number;
+                            checkouts: number;
+                            deliveredOrders: number;
+                            orders: number;
+                            productViewers: number;
+                            visitors: number;
+                        };
+                        /** @enum {string} */
+                        granularity: "day" | "month";
+                        hours: {
+                            hour: number;
+                            netSalesVnd: number;
+                            orders: number;
+                            units: number;
+                            weekday: number;
+                        }[];
+                        operations: {
+                            cancelReasons: {
+                                amountVnd: number;
+                                count: number;
+                                label: string;
+                            }[];
+                            channels: {
+                                amountVnd: number;
+                                count: number;
+                                label: string;
+                            }[];
+                            confirmHours: {
+                                amountVnd: number;
+                                count: number;
+                                from: number;
+                                to: number | null;
+                            }[];
+                            confirmHoursAverage: number | null;
+                            deliveryDays: {
+                                amountVnd: number;
+                                count: number;
+                                from: number;
+                                to: number | null;
+                            }[];
+                            deliveryDaysAverage: number | null;
+                            fulfillmentMethods: {
+                                amountVnd: number;
+                                count: number;
+                                label: string;
+                            }[];
+                            paymentPlans: {
+                                amountVnd: number;
+                                count: number;
+                                label: string;
+                            }[];
+                            paymentStatuses: {
+                                amountVnd: number;
+                                count: number;
+                                label: string;
+                            }[];
+                            returnStatuses: {
+                                amountVnd: number;
+                                count: number;
+                                label: string;
+                            }[];
+                            shippingPayers: {
+                                amountVnd: number;
+                                count: number;
+                                label: string;
+                            }[];
+                            sources: {
+                                amountVnd: number;
+                                count: number;
+                                label: string;
+                            }[];
+                            statuses: {
+                                amountVnd: number;
+                                count: number;
+                                label: string;
+                            }[];
+                        };
+                        orderSizes: {
+                            amountVnd: number;
+                            count: number;
+                            from: number;
+                            to: number | null;
+                        }[];
+                        orderValues: {
+                            amountVnd: number;
+                            count: number;
+                            from: number;
+                            to: number | null;
+                        }[];
+                        previous: components["schemas"]["PlacedOrderTotals"];
+                        /** Format: date */
+                        previousFrom: string;
+                        previousSeries: {
+                            buyers: number;
+                            cancelledOrders: number;
+                            cartAdds: number;
+                            key: string;
+                            netSalesVnd: number;
+                            newCustomers: number;
+                            orders: number;
+                            productViews: number;
+                            units: number;
+                            visitors: number;
+                        }[];
+                        /** Format: date */
+                        previousTo: string;
+                        promotions: {
+                            codes: {
+                                code: string | null;
+                                discountVnd: number;
+                                orders: number;
+                            }[];
+                            memberVnd: number;
+                            rankVnd: number;
+                            shippingVnd: number;
+                            unclassifiedVnd: number;
+                            voucherVnd: number;
+                            withDiscount: {
+                                netSalesVnd: number;
+                                orders: number;
+                                units: number;
+                            };
+                            withoutDiscount: {
+                                netSalesVnd: number;
+                                orders: number;
+                                units: number;
+                            };
+                        };
+                        searches: {
+                            count: number;
+                            query: string;
+                        }[];
+                        series: {
+                            buyers: number;
+                            cancelledOrders: number;
+                            cartAdds: number;
+                            key: string;
+                            netSalesVnd: number;
+                            newCustomers: number;
+                            orders: number;
+                            productViews: number;
+                            units: number;
+                            visitors: number;
+                        }[];
+                        /** Format: date */
+                        to: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReportsController_productStatistics_v1: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        bestSellers: components["schemas"]["RankedProduct"][];
+                        brands: {
+                            amountVnd: number;
+                            count: number;
+                            label: string;
+                        }[];
+                        categories: {
+                            amountVnd: number;
+                            count: number;
+                            label: string;
+                        }[];
+                        categoryProfits: {
+                            amountVnd: number;
+                            count: number;
+                            label: string;
+                        }[];
+                        conditions: {
+                            amountVnd: number;
+                            count: number;
+                            label: string;
+                        }[];
+                        /** Format: date */
+                        from: string;
+                        interest: components["schemas"]["RankedProduct"][];
+                        mostWished: components["schemas"]["RankedProduct"][];
+                        /** Format: date */
+                        previousFrom: string;
+                        /** Format: date */
+                        previousTo: string;
+                        priceBands: {
+                            amountVnd: number;
+                            count: number;
+                            from: number;
+                            to: number | null;
+                        }[];
+                        profit: {
+                            costVnd: number;
+                            coveredUnits: number;
+                            grossProfitVnd: number;
+                            netSalesVnd: number;
+                            units: number;
+                        };
+                        recommendations: {
+                            cartAdds: number;
+                            clicks: number;
+                            impressions: number;
+                        };
+                        stock: {
+                            ageDays: {
+                                amountVnd: number;
+                                count: number;
+                                from: number;
+                                to: number | null;
+                            }[];
+                            byCategory: {
+                                amountVnd: number;
+                                count: number;
+                                label: string;
+                            }[];
+                            inStock: number;
+                            listed: number;
+                            outOfStock: number;
+                            slowMovers: number;
+                            units: number;
+                            valueAtCostVnd: number;
+                        };
+                        /** Format: date */
+                        to: string;
+                        toRestock: components["schemas"]["RankedProduct"][];
+                        viewedNotSold: components["schemas"]["RankedProduct"][];
+                    };
                 };
             };
             /** @description Any error. */

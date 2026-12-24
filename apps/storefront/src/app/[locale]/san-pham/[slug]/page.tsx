@@ -6,6 +6,7 @@ import { getPublicProduct, listAllProducts, listRelatedProducts, type ProductPag
 import { seoConditionOf } from '@/features/catalog/product-card';
 import { getProductReviews } from '@/features/reviews/data';
 import { ProductReviewsIsland } from '@/features/reviews/islands/product-reviews.island';
+import { getSeller } from '@/features/sellers/data';
 import { isEnglish, isLocale } from '@/i18n/config';
 import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
@@ -110,9 +111,10 @@ export default async function ProductPage(props: IProductPageProps) {
   if (!isLocale(locale)) notFound();
   const base = getSiteUrl();
   // The page is whole without these.
-  const [related, reviews] = await Promise.all([
+  const [related, reviews, seller] = await Promise.all([
     listRelatedProducts(page.slug).catch(() => []),
     getProductReviews(page.id).catch(() => null),
+    product.partnerId === null ? null : getSeller(product.partnerId).catch(() => null),
   ]);
   const description =
     [isEnglish(locale) ? product.descriptionEn : product.descriptionVi, product.description].find(Boolean) ??
@@ -200,6 +202,7 @@ export default async function ProductPage(props: IProductPageProps) {
           conditionText: productConditionLabel({ ...unit, condition: seoConditionOf(unit) }, locale),
         }))}
         related={related}
+        sellerName={seller?.displayName}
         reviews={
           reviews ? (
             <PageTexts locale={locale} namespaces={['refusals', 'requests', 'reviews']}>

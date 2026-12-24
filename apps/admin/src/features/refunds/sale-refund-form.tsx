@@ -53,7 +53,12 @@ export const SaleRefundForm = ({ order, onRecorded }: ISaleRefundFormProps) => {
       const params = { path: { orderId: order.id } };
       const saved = bodyOf(await shopApi.POST('/api/v1/admin/orders/{orderId}/sale-refunds', { params, body }));
       await onRecorded();
+      // An empty form, so that the same money is not written down twice.
+      setMerchandiseVnd(null);
+      setShippingVnd(null);
+      setLineVnd({});
       setReference('');
+      setReason('');
       setIsVerified(false);
       setIsChecked(false);
       const recordedVnd = saved.merchandiseVnd + saved.shippingVnd;
