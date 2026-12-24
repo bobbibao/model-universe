@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { BehaviorService } from './behavior.service.js';
+import type { ContactDto } from './contact.dto.js';
+import { ContactsService } from './contacts.service.js';
 import { RestocksService } from './restocks.service.js';
 import type { OwnReviewsDto, ProductReviewsDto, ProductReviewsQueryDto, ReviewEligibilityDto } from './review.dto.js';
 import { ReviewListsService } from './review-lists.service.js';
@@ -16,6 +18,7 @@ export class EngagementFacade {
     private readonly reviews: ReviewsService,
     private readonly reviewLists: ReviewListsService,
     private readonly wishlist: WishlistService,
+    private readonly contacts: ContactsService,
   ) {}
 
   /** What everybody sees on the page of a product. */
@@ -39,6 +42,11 @@ export class EngagementFacade {
 
   listWishlist(userId: number): Promise<WishlistDto> {
     return this.wishlist.list(userId);
+  }
+
+  /** The latest messages from this email address in the contact form. */
+  listMessagesFrom(email: string, limit: number): Promise<ContactDto[]> {
+    return this.contacts.listFrom(email, limit);
   }
 
   /** Tells customers that the goods they waited for are back. */

@@ -43,10 +43,10 @@ export class CustomerProfileReader {
       (await this.engagement.listOwnReviews(userId)).map(
         ({ productName, rating, title }) => `${productName}: ${rating}/5${title ? `, ${title}` : ''}`,
       ),
-    returns: async (userId) =>
-      (await this.returns.listOrdersOf(userId)).map(
-        ({ orderId, isWaiting }) => `Order #${orderId}: ${isWaiting ? 'waiting for the shop' : 'answered by the shop'}`,
-      ),
+    returns: async (userId) => {
+      const { items } = await this.returns.listOfCustomer(userId, { page: 1, perPage: MAX_LINES });
+      return items.map(({ orderId, status }) => `Order #${orderId}: ${status}`);
+    },
     habits: (userId) => this.habits(userId),
     preferences: async (userId) =>
       (await this.memory.listFacts(userId)).map(({ kind, text, quote, learnedAt }) => ({

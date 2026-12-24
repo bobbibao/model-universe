@@ -1,8 +1,11 @@
+import { GetMembershipQuery, type IMembershipView } from './application/queries/get-membership/get-membership.query.js';
+import { GetWalletQuery } from './application/queries/get-wallet/get-wallet.query.js';
+import type { IVoucherView } from './application/queries/voucher.view.js';
 import { ReconcilePromotionsCommand } from './application/commands/reconcile-promotions/reconcile-promotions.command.js';
 import { RunWeeklySaleCommand } from './application/commands/run-weekly-sale/run-weekly-sale.command.js';
 import { RenewStandingOffersCommand } from './application/commands/renew-standing-offers/renew-standing-offers.command.js';
 import { Inject, Injectable } from '@nestjs/common';
-import { CommandBus } from '@nestjs/cqrs';
+import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
 import { AnnounceExpiringVouchersCommand } from './application/commands/announce-expiring-vouchers/announce-expiring-vouchers.command.js';
@@ -27,6 +30,7 @@ import type { Coupon, ICouponHolder } from './domain/coupon.entity.js';
 export class LoyaltyFacade {
   constructor(
     private readonly commandBus: CommandBus,
+    private readonly queryBus: QueryBus,
     private readonly calculator: BenefitCalculator,
     @Inject(COUPON_REPOSITORY) private readonly coupons: ICouponRepository,
     @Inject(POINT_LEDGER) private readonly ledger: IPointLedger,
@@ -69,6 +73,17 @@ export class LoyaltyFacade {
     return this.change(used, transaction, (coupon) => {
       coupon.moveToOrder(holdId, orderId);
     });
+  }
+
+  /** The points of a customer and where they came from. */
+  getMembership(userId: number): Promise<IMembershipView> {
+    return this.queryBus.execute(new GetMembershipQuery(userId));
+  }
+
+  /** The codes only this customer can use now. */
+  async listPersonalVouchers(userId: number): Promise<IVoucherView[]> {
+    const { vouchers } = await this.queryBus.execute(new GetWalletQuery(userId));
+    return vouchers.filter(({ isPersonal }) => isPersonal);
   }
 
   /** In the transaction that saves a review of a received product; its member gets the points once. */
