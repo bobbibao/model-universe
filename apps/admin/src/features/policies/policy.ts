@@ -178,7 +178,7 @@ export const textsOf = (name: PolicyName, settings: Readonly<Record<string, unkn
     Object.entries(POLICIES[name].terms).map(([key, { unit, options }]) => {
       const value = settings[key];
       if (typeof value === 'number' && unit === 'rate' && !options) return [key, String(value / 100).replace('.', ',')];
-      return [key, value === undefined || value === null ? '' : String(value)];
+      return [key, typeof value === 'string' || typeof value === 'number' ? String(value) : ''];
     }),
   );
 

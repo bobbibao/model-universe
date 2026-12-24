@@ -15,7 +15,7 @@ const openPage = (path: string, answers: Answers, role: 'ADMIN' | 'STAFF' = 'ADM
   const calls = stubAdminApi({
     'GET me': () => ({ body: signedIn(role) }),
     'POST agent/server/threads/search': () => ({ body: [] }),
-    'GET admin/notifications/alerts/live': () => ({ body: { latestId: 0, alerts: [] } }),
+    'GET notifications/alerts/live': () => ({ body: { latestId: 0, alerts: [] } }),
     ...answers,
   });
   const sent = (call: string) => calls.filter((made) => made.call === call).map(({ body }) => body);
@@ -112,8 +112,8 @@ describe('alerts and messages', () => {
         return { body: { ...alert, status: 'resolved' } };
       },
     });
-    expect(await screen.findByRole('link', { name: 'Mở đơn #12' })).toHaveAttribute('href', '/admin/orders/12');
-    expect(calls.find(({ call }) => call === 'GET notifications/alerts')?.query).toMatchObject({ status: 'open' });
+    expect(await screen.findByRole('link', { name: 'Mở đơn #12' })).toHaveAttribute('href', '/orders/12');
+    expect(calls.find(({ call }) => call === 'GET notifications/alerts')?.search).toContain('status=open');
     await user.click(screen.getByRole('button', { name: 'Gửi lại' }));
     expect(await screen.findByText('Tin sẽ được gửi lại trong giây lát.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Đánh dấu đã xử lý' }));
@@ -124,28 +124,36 @@ describe('alerts and messages', () => {
 
   it('pops up new orders for staff, never those from before the page was opened', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    const asked: unknown[] = [];
-    openPage(
+    const order = {
+      id: 6,
+      kind: 'order_placed',
+      orderId: 12,
+      title: 'Đơn mới #12',
+      summary: '2 sản phẩm',
+      createdAt: AT,
+    };
+    let isFirst = true;
+    const { calls } = openPage(
       '/orders',
       {
         'GET orders': () => ({ body: NOTHING }),
-        'GET notifications/alerts/live': ({ query }) => {
-          asked.push(query.after);
-          const alerts = [
-            { id: 6, kind: 'order_placed', orderId: 12, title: 'Đơn mới #12', summary: '2 sản phẩm', createdAt: AT },
-          ];
-          return { body: query.after === undefined ? { latestId: 5, alerts: [] } : { latestId: 6, alerts } };
+        'GET notifications/alerts/live': () => {
+          const body = isFirst ? { latestId: 5, alerts: [] } : { latestId: 6, alerts: [order] };
+          isFirst = false;
+          return { body };
         },
       },
       'STAFF',
     );
+    const asked = () =>
+      calls.filter(({ call }) => call === 'GET notifications/alerts/live').map(({ search }) => search);
     await waitFor(() => {
-      expect(asked).toEqual([undefined]);
+      expect(asked()).toEqual(['']);
     });
     await vi.advanceTimersByTimeAsync(15_100);
     expect(await screen.findByText('Đơn mới #12')).toBeInTheDocument();
     await vi.advanceTimersByTimeAsync(15_100);
-    expect(asked).toEqual([undefined, '5', '6']);
+    expect(asked()).toEqual(['', '?after=5', '?after=6']);
   });
 });
 
@@ -174,10 +182,9 @@ describe('the logs', () => {
     await user.type(screen.getByLabelText('Thao tác'), 'refunds.');
     await user.click(screen.getByRole('button', { name: 'Lọc' }));
     await waitFor(() => {
-      expect(calls.filter(({ call }) => call === 'GET audit/events').at(-1)?.query).toMatchObject({
-        outcome: 'denied',
-        action: 'refunds.',
-      });
+      expect(calls.filter(({ call }) => call === 'GET audit/events').at(-1)?.search).toMatch(
+        /action=refunds\.&outcome=denied/,
+      );
     });
     await user.click(screen.getByRole('button', { name: 'Kiểm tra nhật ký có bị sửa' }));
     expect(await screen.findByText(/Nhật ký thao tác bị sửa hoặc xóa từ dòng #2/)).toBeInTheDocument();
@@ -204,14 +211,14 @@ describe('the logs', () => {
       'GET incidents/2/cases': () => ({ body: pageOf(incident) }),
       'PUT incidents/2/status': () => ({ body: { ...group, status: 'resolved' } }),
     });
-    const queries = () => calls.filter(({ call }) => call === 'GET incidents').map(({ query }) => query);
+    const searches = () => calls.filter(({ call }) => call === 'GET incidents').map(({ search }) => search);
     await user.type(await screen.findByLabelText('Mã sự cố'), 'ab12cd');
-    expect(queries()[0]).toMatchObject({ status: 'open' });
+    expect(searches()[0]).toContain('status=open');
     await user.click(screen.getByRole('button', { name: 'Tìm' }));
     await waitFor(() => {
-      expect(queries().at(-1)).toMatchObject({ reference: 'AB12CD' });
+      expect(searches().at(-1)).toContain('reference=AB12CD');
     });
-    expect(queries().at(-1)).not.toHaveProperty('status');
+    expect(searches().at(-1)).not.toContain('status=');
     await user.click(screen.getByRole('button', { name: 'Không đọc được giỏ' }));
     const dialog = within(await screen.findByRole('dialog'));
     expect(await dialog.findByText(/AB12CD/)).toBeInTheDocument();
@@ -230,8 +237,8 @@ it('shows money and stock that do not match, each with its record', async () => 
       ],
     }),
   });
-  expect(await screen.findByRole('link', { name: 'Đơn #12' })).toHaveAttribute('href', '/admin/orders/12');
+  expect(await screen.findByRole('link', { name: 'Đơn #12' })).toHaveAttribute('href', '/orders/12');
   expect(screen.getByText(/^-50\.000/)).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Sản phẩm #9' })).toHaveAttribute('href', '/admin/products/9');
+  expect(screen.getByRole('link', { name: 'Sản phẩm #9' })).toHaveAttribute('href', '/products/9');
   expect(screen.getByText('+1 sản phẩm')).toBeInTheDocument();
 });
