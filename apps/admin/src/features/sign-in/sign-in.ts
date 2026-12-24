@@ -6,17 +6,11 @@ export interface ICredentials {
   readonly password: string;
 }
 
-export interface ISetupStep {
-  readonly name: 'setup';
-  readonly secret: string;
-  readonly uri: string;
-}
-
 /** What the person does next. The server asks for a second factor of everybody, so a first sign-in adds an app. */
 export type SignInStep =
   | { readonly name: 'password' }
   | { readonly name: 'code' }
-  | ISetupStep
+  | { readonly name: 'setup'; readonly secret: string; readonly uri: string }
   | { readonly name: 'recovery'; readonly codes: readonly string[] }
   | { readonly name: 'done' };
 

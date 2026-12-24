@@ -15,8 +15,8 @@ describe('the frame of the admin site', () => {
     stubAdminApi({ 'GET me': () => ({ body: signedIn('STAFF') }) });
     const { address } = openAdmin('/');
     const links = within(await menu());
+    expect(await links.findByRole('link', { name: 'Đơn hàng' })).toHaveAttribute('aria-current', 'page');
     expect(address()).toBe('/orders');
-    expect(links.getByRole('link', { name: 'Đơn hàng' })).toHaveAttribute('aria-current', 'page');
     expect(links.queryByRole('link', { name: 'Chi phí & đối soát' })).not.toBeInTheDocument();
   });
 
