@@ -375,3 +375,60 @@ describe('the settings of the agent', () => {
     });
   });
 });
+
+describe('the settings of the customer assistant', () => {
+  const NAMES = ['orders', 'wishlist', 'viewed', 'points', 'addresses', 'reviews', 'returns', 'habits', 'preferences'];
+  const categories = Object.fromEntries(NAMES.map((name) => [name, true]));
+  const SETTINGS = {
+    settings: [
+      { key: 'assistant.budget', value: { daily_vnd: null }, version: 0, updatedAt: null },
+      {
+        key: 'assistant.memory',
+        value: { enabled: true, retention_days: null, categories },
+        version: 2,
+        updatedAt: AT,
+      },
+    ],
+    targets: null,
+    assistantSpentTodayVnd: 12_345,
+    history: [],
+  };
+  const open = () =>
+    openPage('/agent/assistant', {
+      'GET agent/settings': () => ({ body: SETTINGS }),
+      'PUT agent/settings': () => ({ status: 204 }),
+    });
+
+  it('have no limit of a day until an admin sets an amount', async () => {
+    const { sent, user } = open();
+    expect(await screen.findByText(/12\.345/)).toBeInTheDocument();
+    await user.click(screen.getByRole('switch', { name: 'Giới hạn chi phí mỗi ngày' }));
+    await user.click(screen.getByRole('button', { name: 'Lưu ngân sách' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Hãy điền đủ các ô');
+    await user.type(screen.getByRole('textbox', { name: /^Tối đa mỗi ngày/ }), '50000');
+    await user.click(screen.getByRole('button', { name: 'Lưu ngân sách' }));
+    await waitFor(() => {
+      expect(sent('PUT agent/settings')).toMatchObject([
+        { change: { key: 'assistant.budget', value: { daily_vnd: 50_000 } }, expectedVersion: 0 },
+      ]);
+    });
+  });
+
+  it('switch off one kind of data and keep the rest for some days', async () => {
+    const { sent, user } = open();
+    await user.click(await screen.findByRole('switch', { name: 'Địa chỉ nhận hàng' }));
+    await user.click(screen.getByRole('switch', { name: 'Tự xóa sau một thời gian' }));
+    await user.type(screen.getByRole('textbox', { name: /^Số ngày giữ/ }), '1.5');
+    await user.click(screen.getByRole('button', { name: 'Lưu trí nhớ' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Hãy điền đủ các ô');
+    await user.clear(screen.getByRole('textbox', { name: /^Số ngày giữ/ }));
+    await user.type(screen.getByRole('textbox', { name: /^Số ngày giữ/ }), '180');
+    await user.click(screen.getByRole('button', { name: 'Lưu trí nhớ' }));
+    const value = { enabled: true, retention_days: 180, categories: { ...categories, addresses: false } };
+    await waitFor(() => {
+      expect(sent('PUT agent/settings')).toMatchObject([
+        { change: { key: 'assistant.memory', value }, expectedVersion: 2 },
+      ]);
+    });
+  });
+});

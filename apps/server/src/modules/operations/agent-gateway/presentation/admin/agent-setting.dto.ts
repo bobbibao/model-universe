@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { AUTONOMY_MODES } from '../../domain/capability.js';
+import { CUSTOMER_DATA } from '../../domain/saved-setting.js';
 
 /** Far above any value a small shop sets. */
 const amount = z.int().min(0).max(100_000_000_000);
@@ -50,6 +51,12 @@ const VALUES = {
     .refine((words) => new Set(words.map(({ keyword }) => keyword.toLowerCase())).size === words.length, {
       error: 'A keyword is there twice.',
     }),
+  'assistant.budget': z.strictObject({ daily_vnd: amount.min(1).nullable() }),
+  'assistant.memory': z.strictObject({
+    enabled: z.boolean(),
+    retention_days: z.int().min(1).max(3650).nullable(),
+    categories: z.record(z.enum(CUSTOMER_DATA), z.boolean()),
+  }),
 } as const;
 
 const changeOf = <K extends keyof typeof VALUES>(key: K) => z.object({ key: z.literal(key), value: VALUES[key] });
@@ -62,6 +69,8 @@ const changeSchema = z.discriminatedUnion('key', [
   changeOf('brand.approved'),
   changeOf('approvals.high.two_person'),
   changeOf('market.trend_keywords'),
+  changeOf('assistant.budget'),
+  changeOf('assistant.memory'),
 ]);
 
 export const changeAgentSettingSchema = z
@@ -103,6 +112,8 @@ export const agentSettingsResponseSchema = z.object({
       monthlyAdCapSource: z.enum(['owner', 'auto', 'none']),
     })
     .nullable(),
+  /** By the models of the customer assistant. */
+  assistantSpentTodayVnd: z.int(),
   history: z.array(
     z.object({
       id: z.int(),

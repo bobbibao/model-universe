@@ -55,6 +55,10 @@ export class SequelizeAccountDirectory implements IAccountDirectory {
     return UserModel.count({ where: toWhere(filter) });
   }
 
+  async isGoogleLinked(userId: number): Promise<boolean> {
+    return (await UserModel.count({ where: { id: userId, googleSubject: { [Op.ne]: null } } })) > 0;
+  }
+
   async findEmail(userId: number, transaction?: ITransaction): Promise<string | null> {
     const row = await UserModel.findByPk(userId, {
       attributes: ['email'],

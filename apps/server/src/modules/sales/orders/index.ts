@@ -1,4 +1,4 @@
-export type { IOrderDelivery } from './application/ports/order.reader.interface.js';
+export type { IOrderDelivery, IReadOrder } from './application/ports/order.reader.interface.js';
 export type { IOrderReturns } from './application/ports/order-returns.interface.js';
 export type { IWaybills, WaybillState } from './application/ports/waybills.interface.js';
 export type { IOwnOrderView } from './application/queries/order.view.js';

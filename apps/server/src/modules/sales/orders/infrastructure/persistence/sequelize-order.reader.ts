@@ -117,6 +117,18 @@ export class SequelizeOrderReader implements IOrderReader {
     return this.list(inTab(customerUserId, tab, returnedOrderIds), page, ['createdAt', 'desc']);
   }
 
+  async listAllOfCustomer(customerUserId: number): Promise<IReadOrder[]> {
+    const rows = await OrderModel.findAll({
+      where: { userId: customerUserId },
+      include: [LINES],
+      order: [
+        ['createdAt', 'DESC'],
+        ['id', 'DESC'],
+      ],
+    });
+    return rows.map(toRead);
+  }
+
   countOfCustomer(customerUserId: number, tab: OrderTab): Promise<number> {
     return OrderModel.count({ where: inTab(customerUserId, tab) });
   }

@@ -111,6 +111,8 @@ export interface IOrderReader {
     page: IPageRequest,
     returnedOrderIds?: readonly number[],
   ): Promise<IPage<IReadOrder>>;
+  /** Every order of a customer, the newest first. */
+  listAllOfCustomer(customerUserId: number): Promise<IReadOrder[]>;
   countOfCustomer(customerUserId: number, tab: OrderTab): Promise<number>;
   listCancelled(customerUserId: number): Promise<ICancelledOrder[]>;
   search(search: IOrderSearch): Promise<IPage<IReadOrder>>;

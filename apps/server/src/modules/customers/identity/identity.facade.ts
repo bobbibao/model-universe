@@ -11,6 +11,7 @@ import {
 import type { IPurchaseSource } from './application/ports/purchase-source.interface.js';
 import { ContactLearner } from './application/services/contact.learner.js';
 import { PurchaseRegistry } from './application/services/purchase.registry.js';
+import type { IAccountProps } from './domain/account.entity.js';
 import { contactFromOrder, type IOrderContact } from './domain/contact.policy.js';
 
 const ACTIVE_CUSTOMERS = { roles: ['USER'], isActive: true } as const;
@@ -18,6 +19,10 @@ const CUSTOMER_MATCHES = 10;
 
 interface ICustomerMatch extends Pick<IAccountContact, 'name' | 'email' | 'phone'> {
   readonly id: number;
+}
+
+interface IStaffAccount extends IAccountProps {
+  readonly isGoogleLinked: boolean;
 }
 
 /** What other modules and the worker may ask of identity. */
@@ -75,6 +80,17 @@ export class IdentityFacade {
       email,
       phone,
     }));
+  }
+
+  /** An account as staff see it; `null` without one. */
+  async findAccount(userId: number): Promise<IStaffAccount | null> {
+    const page = { sort: 'id', direction: 'asc', page: 1, perPage: 1 } as const;
+    const [found, isGoogleLinked] = await Promise.all([
+      this.directory.search({ ids: [userId] }, page),
+      this.directory.isGoogleLinked(userId),
+    ]);
+    const account = found.items[0];
+    return account ? { ...account.props, isGoogleLinked } : null;
   }
 
   /** Whether this account is a customer who may still buy. */

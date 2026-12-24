@@ -14,6 +14,8 @@ export interface ICustomerPlannerCall {
   /** Of the browser: it went away. */
   readonly signal: AbortSignal;
   readonly onPiece: (piece: ReplyPiece) => void;
+  /** What a part of the run cost; it can come more than once. */
+  readonly onCost: (costVnd: number) => void;
 }
 
 /** The `customer_assistant` graph: it reads and changes nothing itself and keeps no thread. */

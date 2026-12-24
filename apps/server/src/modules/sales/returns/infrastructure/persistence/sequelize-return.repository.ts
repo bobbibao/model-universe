@@ -128,9 +128,9 @@ export class SequelizeReturnRepository implements IReturnRepository {
     return rows.map(toReturn);
   }
 
-  async search({ status, page, perPage }: IReturnSearch): Promise<IPage<ReturnRequest>> {
+  async search({ status, customerUserId, page, perPage }: IReturnSearch): Promise<IPage<ReturnRequest>> {
     const { rows, count: total } = await ReturnRequestModel.findAndCountAll({
-      where: status ? { status } : {},
+      where: { ...(status && { status }), ...(customerUserId !== undefined && { userId: customerUserId }) },
       include: [LINES],
       order: [
         literal(`array_position(ARRAY['REQUESTED', 'RECEIVED', 'REJECTED'], status::text)`),

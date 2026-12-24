@@ -157,6 +157,7 @@ const NAVIGATION: readonly INavigationGroup[] = [
         pages: [
           { path: '/agent/knowledge', label: 'Tri thức' },
           { path: '/agent/audit', label: 'Nhật ký kiểm toán' },
+          { path: '/agent/assistant', label: 'Trợ lý khách hàng' },
           { path: '/agent/settings', label: 'Cài đặt' },
         ],
       },
