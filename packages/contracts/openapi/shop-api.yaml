@@ -34439,6 +34439,447 @@ paths:
       summary: The latest corrections of a product, the newest first
       tags:
         - inventory
+  /api/v1/admin/recommendations/report:
+    get:
+      operationId: AdminRecommendationsController_readReport_v1
+      parameters:
+        - in: query
+          name: days
+          required: false
+          schema:
+            default: 30
+            maximum: 365
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  byStrategy:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        addToCartPercent:
+                          type: number
+                        addToCarts:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        clicks:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        ctrPercent:
+                          type: number
+                        impressions:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        strategy:
+                          enum:
+                            - for_you
+                            - similar
+                            - related
+                            - bought_together
+                            - trending
+                            - budget_alternative
+                            - cart_addon
+                          type: string
+                      required:
+                        - strategy
+                        - impressions
+                        - clicks
+                        - addToCarts
+                        - ctrPercent
+                        - addToCartPercent
+                      type: object
+                    type: array
+                  bySurface:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        addToCarts:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        clicks:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        ctrPercent:
+                          type: number
+                        impressions:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        surface:
+                          enum:
+                            - home
+                            - product_detail
+                            - cart
+                            - catalog
+                            - wishlist
+                          type: string
+                      required:
+                        - surface
+                        - impressions
+                        - clicks
+                        - addToCarts
+                        - ctrPercent
+                      type: object
+                    type: array
+                  days:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  topProducts:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        addToCarts:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        brandName:
+                          type: string
+                        clicks:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        ctrPercent:
+                          type: number
+                        impressions:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        listPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        name:
+                          type: string
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        scale:
+                          nullable: true
+                          type: string
+                        slug:
+                          type: string
+                        stock:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - productId
+                        - name
+                        - slug
+                        - brandName
+                        - scale
+                        - listPriceVnd
+                        - stock
+                        - impressions
+                        - clicks
+                        - addToCarts
+                        - ctrPercent
+                      type: object
+                    type: array
+                  topSearches:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        count:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        query:
+                          type: string
+                      required:
+                        - query
+                        - count
+                      type: object
+                    type: array
+                  totals:
+                    additionalProperties: false
+                    properties:
+                      addToCartPercent:
+                        type: number
+                      addToCarts:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      behaviorSignals:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      clicks:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      ctrPercent:
+                        type: number
+                      impressions:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      sessions:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - impressions
+                      - clicks
+                      - addToCarts
+                      - ctrPercent
+                      - addToCartPercent
+                      - behaviorSignals
+                      - sessions
+                    type: object
+                required:
+                  - days
+                  - totals
+                  - byStrategy
+                  - bySurface
+                  - topProducts
+                  - topSearches
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What customers did with the recommendations in the last days
+      tags:
+        - admin recommendations
+  /api/v1/admin/recommendations/settings:
+    get:
+      operationId: AdminRecommendationsController_getSettings_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  budgetRatio:
+                    maximum: 0.95
+                    minimum: 0.5
+                    type: number
+                  defaultLimit:
+                    maximum: 12
+                    minimum: 1
+                    type: integer
+                  enableFreeshipGapAddons:
+                    type: boolean
+                  isEnabled:
+                    type: boolean
+                  maxPerBrandScale:
+                    maximum: 8
+                    minimum: 1
+                    type: integer
+                  preferInStockPreowned:
+                    type: boolean
+                  weights:
+                    additionalProperties: false
+                    properties:
+                      business:
+                        maximum: 100
+                        minimum: 0
+                        type: number
+                      cooccurrence:
+                        maximum: 100
+                        minimum: 0
+                        type: number
+                      popularity:
+                        maximum: 100
+                        minimum: 0
+                        type: number
+                      preference:
+                        maximum: 100
+                        minimum: 0
+                        type: number
+                      relevance:
+                        maximum: 100
+                        minimum: 0
+                        type: number
+                    required:
+                      - relevance
+                      - preference
+                      - cooccurrence
+                      - popularity
+                      - business
+                    type: object
+                required:
+                  - isEnabled
+                  - weights
+                  - maxPerBrandScale
+                  - preferInStockPreowned
+                  - budgetRatio
+                  - defaultLimit
+                  - enableFreeshipGapAddons
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: How products are chosen
+      tags:
+        - admin recommendations
+    put:
+      operationId: AdminRecommendationsController_saveSettings_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                budgetRatio:
+                  maximum: 0.95
+                  minimum: 0.5
+                  type: number
+                defaultLimit:
+                  maximum: 12
+                  minimum: 1
+                  type: integer
+                enableFreeshipGapAddons:
+                  type: boolean
+                isEnabled:
+                  type: boolean
+                maxPerBrandScale:
+                  maximum: 8
+                  minimum: 1
+                  type: integer
+                preferInStockPreowned:
+                  type: boolean
+                weights:
+                  properties:
+                    business:
+                      maximum: 100
+                      minimum: 0
+                      type: number
+                    cooccurrence:
+                      maximum: 100
+                      minimum: 0
+                      type: number
+                    popularity:
+                      maximum: 100
+                      minimum: 0
+                      type: number
+                    preference:
+                      maximum: 100
+                      minimum: 0
+                      type: number
+                    relevance:
+                      maximum: 100
+                      minimum: 0
+                      type: number
+                  required:
+                    - relevance
+                    - preference
+                    - cooccurrence
+                    - popularity
+                    - business
+                  type: object
+              required:
+                - isEnabled
+                - weights
+                - maxPerBrandScale
+                - preferInStockPreowned
+                - budgetRatio
+                - defaultLimit
+                - enableFreeshipGapAddons
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  budgetRatio:
+                    maximum: 0.95
+                    minimum: 0.5
+                    type: number
+                  defaultLimit:
+                    maximum: 12
+                    minimum: 1
+                    type: integer
+                  enableFreeshipGapAddons:
+                    type: boolean
+                  isEnabled:
+                    type: boolean
+                  maxPerBrandScale:
+                    maximum: 8
+                    minimum: 1
+                    type: integer
+                  preferInStockPreowned:
+                    type: boolean
+                  weights:
+                    additionalProperties: false
+                    properties:
+                      business:
+                        maximum: 100
+                        minimum: 0
+                        type: number
+                      cooccurrence:
+                        maximum: 100
+                        minimum: 0
+                        type: number
+                      popularity:
+                        maximum: 100
+                        minimum: 0
+                        type: number
+                      preference:
+                        maximum: 100
+                        minimum: 0
+                        type: number
+                      relevance:
+                        maximum: 100
+                        minimum: 0
+                        type: number
+                    required:
+                      - relevance
+                      - preference
+                      - cooccurrence
+                      - popularity
+                      - business
+                    type: object
+                required:
+                  - isEnabled
+                  - weights
+                  - maxPerBrandScale
+                  - preferInStockPreowned
+                  - budgetRatio
+                  - defaultLimit
+                  - enableFreeshipGapAddons
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Change how products are chosen; it applies at once
+      tags:
+        - admin recommendations
   /api/v1/admin/refunds:
     get:
       operationId: AdminRefundController_list_v1
@@ -59834,6 +60275,643 @@ paths:
       summary: Spin the wheel of today
       tags:
         - loyalty
+  /api/v1/recommendations:
+    get:
+      operationId: RecommendationsController_list_v1
+      parameters:
+        - in: query
+          name: surface
+          required: false
+          schema:
+            default: home
+            enum:
+              - home
+              - product_detail
+              - cart
+              - catalog
+              - wishlist
+            type: string
+        - in: query
+          name: strategy
+          required: false
+          schema:
+            enum:
+              - for_you
+              - similar
+              - related
+              - bought_together
+              - trending
+              - budget_alternative
+              - cart_addon
+            type: string
+        - in: query
+          name: sessionKey
+          required: false
+          schema:
+            pattern: ^[\w-]{8,64}$
+            type: string
+        - in: query
+          name: productId
+          required: false
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: query
+          name: recentIds
+          required: false
+          schema:
+            default: ""
+            type: string
+        - in: query
+          name: recentQueries
+          required: false
+          schema:
+            default: ""
+            type: string
+        - in: query
+          name: cartProductIds
+          required: false
+          schema:
+            default: ""
+            type: string
+        - in: query
+          name: cartSubtotalVnd
+          required: false
+          schema:
+            default: 0
+            maximum: 2147483647
+            minimum: 0
+            type: integer
+        - in: query
+          name: category
+          required: false
+          schema:
+            maxLength: 255
+            type: string
+        - in: query
+          name: q
+          required: false
+          schema:
+            maxLength: 120
+            type: string
+        - in: query
+          name: maxPriceVnd
+          required: false
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: query
+          name: limit
+          required: false
+          schema:
+            maximum: 12
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  isEnabled:
+                    type: boolean
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        freeShippingGapVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        hasPreownedOption:
+                          type: boolean
+                        product:
+                          additionalProperties: false
+                          properties:
+                            assemblyState:
+                              enum:
+                                - unassembled
+                                - partially_assembled
+                                - assembled
+                                - painted
+                              type: string
+                            brandName:
+                              type: string
+                            category:
+                              additionalProperties: false
+                              nullable: true
+                              properties:
+                                id:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                name:
+                                  type: string
+                                slug:
+                                  type: string
+                              required:
+                                - id
+                                - name
+                                - slug
+                              type: object
+                            conditionLabels:
+                              items:
+                                type: string
+                              type: array
+                            conditionNodeIds:
+                              items:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              type: array
+                            conditionPercent:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              nullable: true
+                              type: integer
+                            discountEndsAt:
+                              format: date-time
+                              nullable: true
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                              type: string
+                            discountPercent:
+                              type: number
+                            id:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            imageUrl:
+                              type: string
+                            isFeatured:
+                              type: boolean
+                            isListPriceVerified:
+                              type: boolean
+                            itemType:
+                              enum:
+                                - new
+                                - preowned
+                              type: string
+                            listPriceVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            modelCode:
+                              nullable: true
+                              type: string
+                            modelFamilyId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              nullable: true
+                              type: integer
+                            name:
+                              type: string
+                            partnerId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              nullable: true
+                              type: integer
+                            rating:
+                              type: number
+                            reviewCount:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            saleEventId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              nullable: true
+                              type: integer
+                            salePriceVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            salesChannel:
+                              type: string
+                            scale:
+                              nullable: true
+                              type: string
+                            slug:
+                              type: string
+                            sold:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            stock:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            uuid:
+                              format: uuid
+                              pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                              type: string
+                          required:
+                            - id
+                            - uuid
+                            - slug
+                            - name
+                            - brandName
+                            - modelCode
+                            - scale
+                            - category
+                            - partnerId
+                            - modelFamilyId
+                            - itemType
+                            - conditionNodeIds
+                            - conditionLabels
+                            - conditionPercent
+                            - assemblyState
+                            - imageUrl
+                            - stock
+                            - sold
+                            - rating
+                            - reviewCount
+                            - isFeatured
+                            - salesChannel
+                            - listPriceVnd
+                            - isListPriceVerified
+                            - salePriceVnd
+                            - discountPercent
+                            - discountEndsAt
+                            - saleEventId
+                          type: object
+                        reason:
+                          enum:
+                            - category
+                            - brand
+                            - scale
+                            - price
+                            - discover
+                            - bought_together
+                            - viewed_together
+                            - personalized_affinity
+                            - search_match
+                            - budget_friendly
+                            - trending_now
+                            - freeship_completer
+                            - preowned_deal
+                          type: string
+                        savingVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        strategy:
+                          enum:
+                            - for_you
+                            - similar
+                            - related
+                            - bought_together
+                            - trending
+                            - budget_alternative
+                            - cart_addon
+                          type: string
+                      required:
+                        - product
+                        - reason
+                        - strategy
+                        - savingVnd
+                        - hasPreownedOption
+                        - freeShippingGapVnd
+                      type: object
+                    type: array
+                  sections:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        items:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              freeShippingGapVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                nullable: true
+                                type: integer
+                              hasPreownedOption:
+                                type: boolean
+                              product:
+                                additionalProperties: false
+                                properties:
+                                  assemblyState:
+                                    enum:
+                                      - unassembled
+                                      - partially_assembled
+                                      - assembled
+                                      - painted
+                                    type: string
+                                  brandName:
+                                    type: string
+                                  category:
+                                    additionalProperties: false
+                                    nullable: true
+                                    properties:
+                                      id:
+                                        maximum: 9007199254740991
+                                        minimum: -9007199254740991
+                                        type: integer
+                                      name:
+                                        type: string
+                                      slug:
+                                        type: string
+                                    required:
+                                      - id
+                                      - name
+                                      - slug
+                                    type: object
+                                  conditionLabels:
+                                    items:
+                                      type: string
+                                    type: array
+                                  conditionNodeIds:
+                                    items:
+                                      maximum: 9007199254740991
+                                      minimum: -9007199254740991
+                                      type: integer
+                                    type: array
+                                  conditionPercent:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    nullable: true
+                                    type: integer
+                                  discountEndsAt:
+                                    format: date-time
+                                    nullable: true
+                                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                    type: string
+                                  discountPercent:
+                                    type: number
+                                  id:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  imageUrl:
+                                    type: string
+                                  isFeatured:
+                                    type: boolean
+                                  isListPriceVerified:
+                                    type: boolean
+                                  itemType:
+                                    enum:
+                                      - new
+                                      - preowned
+                                    type: string
+                                  listPriceVnd:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  modelCode:
+                                    nullable: true
+                                    type: string
+                                  modelFamilyId:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    nullable: true
+                                    type: integer
+                                  name:
+                                    type: string
+                                  partnerId:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    nullable: true
+                                    type: integer
+                                  rating:
+                                    type: number
+                                  reviewCount:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  saleEventId:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    nullable: true
+                                    type: integer
+                                  salePriceVnd:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  salesChannel:
+                                    type: string
+                                  scale:
+                                    nullable: true
+                                    type: string
+                                  slug:
+                                    type: string
+                                  sold:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  stock:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  uuid:
+                                    format: uuid
+                                    pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                                    type: string
+                                required:
+                                  - id
+                                  - uuid
+                                  - slug
+                                  - name
+                                  - brandName
+                                  - modelCode
+                                  - scale
+                                  - category
+                                  - partnerId
+                                  - modelFamilyId
+                                  - itemType
+                                  - conditionNodeIds
+                                  - conditionLabels
+                                  - conditionPercent
+                                  - assemblyState
+                                  - imageUrl
+                                  - stock
+                                  - sold
+                                  - rating
+                                  - reviewCount
+                                  - isFeatured
+                                  - salesChannel
+                                  - listPriceVnd
+                                  - isListPriceVerified
+                                  - salePriceVnd
+                                  - discountPercent
+                                  - discountEndsAt
+                                  - saleEventId
+                                type: object
+                              reason:
+                                enum:
+                                  - category
+                                  - brand
+                                  - scale
+                                  - price
+                                  - discover
+                                  - bought_together
+                                  - viewed_together
+                                  - personalized_affinity
+                                  - search_match
+                                  - budget_friendly
+                                  - trending_now
+                                  - freeship_completer
+                                  - preowned_deal
+                                type: string
+                              savingVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                nullable: true
+                                type: integer
+                              strategy:
+                                enum:
+                                  - for_you
+                                  - similar
+                                  - related
+                                  - bought_together
+                                  - trending
+                                  - budget_alternative
+                                  - cart_addon
+                                type: string
+                            required:
+                              - product
+                              - reason
+                              - strategy
+                              - savingVnd
+                              - hasPreownedOption
+                              - freeShippingGapVnd
+                            type: object
+                          type: array
+                        strategy:
+                          enum:
+                            - for_you
+                            - similar
+                            - related
+                            - bought_together
+                            - trending
+                            - budget_alternative
+                            - cart_addon
+                          type: string
+                      required:
+                        - strategy
+                        - items
+                      type: object
+                    type: array
+                  strategy:
+                    enum:
+                      - for_you
+                      - similar
+                      - related
+                      - bought_together
+                      - trending
+                      - budget_alternative
+                      - cart_addon
+                    type: string
+                required:
+                  - isEnabled
+                  - strategy
+                  - items
+                  - sections
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+        - access_token: []
+      summary: Products that fit this visitor and this place in the shop
+      tags:
+        - recommendations
+  /api/v1/recommendations/events:
+    post:
+      operationId: RecommendationsController_record_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                categorySlug:
+                  maxLength: 255
+                  nullable: true
+                  type: string
+                dwellMs:
+                  minimum: 0
+                  nullable: true
+                  type: number
+                eventType:
+                  enum:
+                    - product_view
+                    - dwell
+                    - search
+                    - category_view
+                    - add_to_cart
+                    - wishlist_add
+                    - rec_impression
+                    - rec_click
+                    - rec_add_to_cart
+                  type: string
+                productId:
+                  maximum: 2147483647
+                  minimum: 1
+                  nullable: true
+                  type: integer
+                searchQuery:
+                  maxLength: 120
+                  nullable: true
+                  type: string
+                sessionKey:
+                  pattern: ^[\w-]{8,64}$
+                  type: string
+                sourceProductId:
+                  maximum: 2147483647
+                  minimum: 1
+                  nullable: true
+                  type: integer
+                strategy:
+                  enum:
+                    - for_you
+                    - similar
+                    - related
+                    - bought_together
+                    - trending
+                    - budget_alternative
+                    - cart_addon
+                  nullable: true
+                  type: string
+                surface:
+                  enum:
+                    - home
+                    - product_detail
+                    - cart
+                    - catalog
+                    - wishlist
+                  nullable: true
+                  type: string
+              required:
+                - eventType
+                - sessionKey
+              type: object
+        required: true
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+        - access_token: []
+      summary: Tell what a visitor looked at, searched for or did with a recommendation
+      tags:
+        - recommendations
   /api/v1/reservations:
     get:
       operationId: ReservationController_list_v1

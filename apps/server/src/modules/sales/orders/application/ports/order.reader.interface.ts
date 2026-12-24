@@ -88,6 +88,14 @@ export interface ICancelledOrder {
   readonly awaitsAnswer: boolean;
 }
 
+/** A product somebody ordered. */
+export interface IBoughtProduct {
+  readonly productId: number;
+  readonly quantity: number;
+  readonly unitPriceVnd: number;
+  readonly orderedAt: Date;
+}
+
 export interface IOrderReader {
   read(orderId: number, transaction?: ITransaction): Promise<IReadOrder | null>;
   /** Courier orders in progress with their upfront money and no open cancellation request, the oldest first. */
@@ -105,6 +113,10 @@ export interface IOrderReader {
   listCancelled(customerUserId: number): Promise<ICancelledOrder[]>;
   search(search: IOrderSearch): Promise<IPage<IReadOrder>>;
   stats(): Promise<IOrderStats>;
+  /** What the latest orders of a customer that were not cancelled hold. */
+  listBought(customerUserId: number, orderLimit: number): Promise<IBoughtProduct[]>;
+  /** How many of each other product the latest orders with one of these also hold. */
+  countBoughtWith(productIds: readonly number[], orderLimit: number): Promise<ReadonlyMap<number, number>>;
   /** Delivered orders of these customers. */
   listPurchases(userIds: readonly number[]): Promise<ICustomerPurchases[]>;
   /** The next customers with at least `minOrders` delivered orders, in ascending order of the id. */
