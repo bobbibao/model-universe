@@ -15,6 +15,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   ALREADY_RESOLVED: 'Yêu cầu này đã hoàn tất.',
   ALREADY_RESTOCKED: 'Hàng này đã được nhập lại kho.',
   ALREADY_REVIEWED: 'Yêu cầu này đã được kiểm tra. Hãy tải lại trang.',
+  ALREADY_SENT: 'Tin này đã được gửi rồi.',
   APPROVED_RECORD: 'Hồ sơ này đã duyệt nên không rút lại được. Hãy đề xuất hồ sơ mới.',
   BACK_OFFICE_ONLY: 'Tài khoản này không dùng được trang quản trị.',
   BALANCE_REQUIRED: 'Số tiền còn phải thu vừa thay đổi. Hãy tải lại trang và thu đúng số mới.',

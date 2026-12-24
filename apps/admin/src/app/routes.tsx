@@ -55,6 +55,9 @@ const pages: readonly IPage[] = [
   { path: '/shipping', load: () => import('../features/shipping/setup-page') },
   { path: '/shipping/print', load: () => import('../features/shipping/print-page') },
   { path: '/finance/refunds', load: () => import('../features/refunds/refund-list-page') },
+  { path: '/alerts', load: () => import('../features/alerts/alert-page') },
+  { path: '/incidents', load: () => import('../features/audit/incident-page') },
+  { path: '/audit', load: () => import('../features/audit/audit-page') },
 ];
 
 /** `*` answers for the pages that have not moved here yet. */

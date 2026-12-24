@@ -95,3 +95,7 @@ if (typeof HTMLElement !== 'undefined') {
     HTMLElement.prototype.hidePopover = () => undefined;
   }
 }
+
+// A page may still ask for something after its test took the fake API away. That request has no answer; without this
+// it would reach for a real server, and its failure would count against the next test.
+globalThis.fetch = () => new Promise<Response>(() => undefined);
