@@ -22,6 +22,7 @@ import { GetOwnReturnHandler } from './application/queries/get-own-return/get-ow
 import { GetReturnHandler } from './application/queries/get-return/get-return.handler.js';
 import { GetReturnOptionsHandler } from './application/queries/get-return-options/get-return-options.handler.js';
 import { ListReturnsHandler } from './application/queries/list-returns/list-returns.handler.js';
+import { ListSaleRefundsHandler } from './application/queries/list-sale-refunds/list-sale-refunds.handler.js';
 import { OrderReturns } from './application/services/order.returns.js';
 import { ReturnChanger } from './application/services/return.changer.js';
 import { ReturnPresenter } from './application/services/return.presenter.js';
@@ -69,6 +70,7 @@ import { ReturnController } from './presentation/customer/return.controller.js';
     GetReturnHandler,
     GetReturnOptionsHandler,
     ListReturnsHandler,
+    ListSaleRefundsHandler,
   ],
 })
 export class ReturnsModule {}

@@ -39,10 +39,12 @@ export class CartController {
   @ApiOperation({ summary: 'What this cart costs now; codes need a signed-in customer' })
   @ApiOkResponse({ standardSchema: cartResponseSchema })
   quote(
-    @Body({ schema: quoteCartSchema }) cart: QuoteCartDto,
+    @Body({ schema: quoteCartSchema }) { isCourierDelivery, ...cart }: QuoteCartDto,
     @OptionalActor() actor: IActor | null,
   ): Promise<ICartView> {
     if (!actor && (cart.couponCode || cart.freeshipCode)) throw new UnauthorizedError('Sign in to use a code.');
-    return this.queryBus.execute(new QuoteCartQuery({ ...cart, customerUserId: actor?.userId ?? null }));
+    return this.queryBus.execute(
+      new QuoteCartQuery({ ...cart, customerUserId: actor?.userId ?? null }, isCourierDelivery),
+    );
   }
 }

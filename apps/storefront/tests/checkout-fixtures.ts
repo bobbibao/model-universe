@@ -16,6 +16,7 @@ export const quoteOf = (values: Partial<CartQuote> = {}): CartQuote => ({
     },
   ],
   ...{ subtotalVnd: 1_000_000, benefitSubtotalVnd: 1_000_000, discountVnd: 100_000, totalVnd: 900_000 },
+  ...{ depositVnd: 90_000, isOnlinePayment: true },
   ...{ couponCode: 'MEMBER', voucherDiscountVnd: 100_000, voucherRefusal: null },
   ...{ rank: null, rankDiscountVnd: 0, rankRefusal: null },
   ...{ freeshipCode: 'SHIP30', shippingDiscountVnd: 30_000, freeshipRefusal: null },
@@ -55,7 +56,7 @@ export const orderOf = (values: Partial<Order> = {}): Order => ({
   ...{ cancelReason: null, cancelNote: null, cancelledBy: null, cancelledAt: null, cancelRequest: null },
   ...{ cancellationFeeVnd: 0, createdAt: '2026-12-24T03:00:00.000Z', updatedAt: '2026-12-24T03:00:00.000Z' },
   transfers: [{ id: 1, kind: 'receipt', amountVnd: 90_000, createdAt: '2026-12-24T03:05:00.000Z' }],
-  ...{ refunds: [], isRefundedToSource: false },
+  ...{ outstandingVnd: 817_000, refundableVnd: 0, refunds: [], isRefundedToSource: false },
   ...values,
 });
 

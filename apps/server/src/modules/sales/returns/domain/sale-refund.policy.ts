@@ -54,19 +54,34 @@ const assertLineRefunds = (sale: ISale, earlier: readonly IRefundAmounts[], refu
   }
 };
 
+export interface IRefundLeft {
+  readonly merchandiseVnd: number;
+  readonly shippingVnd: number;
+}
+
+const isRefundable = ({ paymentStatus, status }: IRefundableSale): boolean =>
+  paymentStatus === 'PAID' && status === 'DELIVERED';
+
+/** What the shop can still give back of a sale. */
+export const refundLeft = (sale: IRefundableSale, earlier: readonly IRefundAmounts[]): IRefundLeft =>
+  isRefundable(sale)
+    ? {
+        merchandiseVnd: paidForGoodsVnd(sale) - total(earlier.map(({ merchandiseVnd }) => merchandiseVnd)),
+        shippingVnd: sale.shippingFeeVnd - total(earlier.map(({ shippingVnd }) => shippingVnd)),
+      }
+    : { merchandiseVnd: 0, shippingVnd: 0 };
+
 /** All refunds of a sale together never give back more than was paid, for the goods and for the shipping. */
 export const assertRefundPossible = (
   sale: IRefundableSale,
   earlier: readonly IRefundAmounts[],
   refund: IRefundAmounts,
 ): void => {
-  if (sale.paymentStatus !== 'PAID' || sale.status !== 'DELIVERED')
+  if (!isRefundable(sale))
     throw new ConflictError('Only a delivered and paid order has a refund of its sale.', { reason: 'ORDER_NOT_PAID' });
   if (refund.lineRefunds) assertLineRefunds(sale, earlier, refund);
-  if (
-    refund.merchandiseVnd + total(earlier.map(({ merchandiseVnd }) => merchandiseVnd)) > paidForGoodsVnd(sale) ||
-    refund.shippingVnd + total(earlier.map(({ shippingVnd }) => shippingVnd)) > sale.shippingFeeVnd
-  )
+  const left = refundLeft(sale, earlier);
+  if (refund.merchandiseVnd > left.merchandiseVnd || refund.shippingVnd > left.shippingVnd)
     throw new InvalidRequestError('More would go back than the customer paid.', { reason: 'REFUND_TOO_HIGH' });
 };
 
