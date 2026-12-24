@@ -31,7 +31,8 @@ export class HandOverOrderHandler implements ICommandHandler<HandOverOrderComman
       if (handoverCode === null || handover.handoverCode !== handoverCode)
         throw new ConflictError('The code does not belong to this order.', { reason: 'HANDOVER_CODE' });
       const balanceVnd = order.totalVnd - order.prepaidVnd;
-      if (balanceVnd > 0 && handover.amountVnd !== balanceVnd)
+      // Also when nothing is left to pay: the customer may have paid by QR while staff counted cash.
+      if ((handover.amountVnd ?? 0) !== balanceVnd)
         throw new ConflictError(`Verify receipt of exactly the remaining ${balanceVnd} VND.`, {
           reason: 'BALANCE_REQUIRED',
         });

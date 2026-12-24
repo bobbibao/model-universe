@@ -175,6 +175,8 @@ describe('the handover', () => {
       requires_collection_confirmation: false,
     });
     await confirm(id);
+    // Paid by QR while staff counted cash: the cash is not due and must not disappear.
+    expect(await handOver(id, {}, 409)).toMatchObject({ reason: 'BALANCE_REQUIRED' });
     await handOver(id, { amountVnd: null, moneyVerified: false });
     expect(await orderOf(id)).toMatchObject({ status: 'DELIVERED', payment_status: 'PAID' });
     expect(await collections(id)).toEqual([]);
