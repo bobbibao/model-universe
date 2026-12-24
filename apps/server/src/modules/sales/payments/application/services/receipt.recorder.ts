@@ -33,7 +33,10 @@ export class ReceiptRecorder {
       .source(payable.type)
       .applyReceipt(payable.id, { ...receipt, agreedUpfrontVnd: snapshot.upfrontDueVnd }, transaction);
     await this.ledger.add({ ...entry, orderId }, transaction);
-    await this.events.publish([paymentConfirmedEvent.of({ orderId, ...receipt, verifiedBy })], { transaction });
+    const isAtPlacement = payable.type !== 'order';
+    await this.events.publish([paymentConfirmedEvent.of({ orderId, ...receipt, verifiedBy, isAtPlacement })], {
+      transaction,
+    });
     return orderId;
   }
 }
