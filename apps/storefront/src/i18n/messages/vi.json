@@ -503,7 +503,7 @@
     "page": "Trang {target}"
   },
   "deals": {
-    "title": "Voucher, freeship & ưu đãi mô hình",
+    "title": "Ưu đãi hôm nay",
     "badge": "Ưu đãi đang áp dụng"
   },
   "product": {
@@ -564,7 +564,7 @@
       "payment": "Chuyển khoản / COD",
       "paymentNote": "Cọc trước, COD phần còn lại",
       "returns": "Hỗ trợ đổi trả",
-      "returnsNote": "Theo chính sách và tình trạng đã công bố"
+      "returnsNote": "Trong {days} ngày sau khi nhận hàng"
     },
     "purchase": "Mua hàng",
     "chooseAndBuy": "Chọn & mua",
@@ -580,7 +580,14 @@
       "painted": "Đã sơn / custom"
     },
     "noDefects": "Không ghi nhận lỗi",
-    "toInspect": "Cần kiểm tra"
+    "toInspect": "Cần kiểm tra",
+    "terms": {
+      "title": "Giá, giao hàng và đổi trả",
+      "price": "{name} ({condition}) có giá {price} tại Model Universe, {stock, plural, =0 {hiện đã hết hàng} other {còn # sản phẩm}}.",
+      "delivery": "Shop giao hàng toàn quốc. Phí vận chuyển tính theo địa chỉ khi đặt hàng; mã {code} giảm tới {amount} cho đơn từ {minimum}.",
+      "payment": "Trả trước từ {percent}% tiền hàng rồi trả phần còn lại cho người giao (COD), hoặc chuyển khoản đủ một lần.",
+      "returns": "Bạn có thể yêu cầu đổi trả trong {days} ngày sau khi nhận hàng."
+    }
   },
   "homePage": {
     "allGuides": "Tất cả hướng dẫn",
@@ -599,8 +606,8 @@
   },
   "serviceDetails": {
     "sell": {
-      "headline": "Thu mua mô hình lắp ráp",
-      "lead": "Nhận thu mua Gunpla, Mecha và kit Trung Quốc New & 2hand, kể cả đã ráp, ráp dở, thiếu hộp hoặc thiếu phụ kiện.",
+      "headline": "Thu mua mô hình",
+      "lead": "Model Universe thu mua Gunpla, Mecha và kit Trung Quốc, New lẫn 2hand, với giá tới {sellMaxPercent}% giá bán lại, kể cả mô hình đã ráp, thiếu hộp hoặc thiếu phụ kiện. Bạn xem giá dự kiến ngay trên web, mang tới showroom Gò Vấp hoặc gửi bưu điện để shop kiểm tra, rồi nhận tiền trong 15–30 phút sau khi chốt giá.",
       "highlight": "Lên tới {sellMaxPercent}% giá bán lại · Giải ngân trong 15–30 phút",
       "steps": {
         "1": {
@@ -622,8 +629,8 @@
       }
     },
     "trade": {
-      "headline": "Trade & thu cũ đổi mới mô hình",
-      "lead": "Định giá mô hình cũ minh bạch và bù chênh lệch linh hoạt để nâng cấp sang mẫu bạn đang săn tìm.",
+      "headline": "Trade (đổi mô hình)",
+      "lead": "Trade là đổi mô hình của bạn lấy một mô hình shop đang bán. Shop định giá món cũ theo tình trạng; bạn bù phần chênh lệch, hoặc nhận lại nếu món của bạn có giá cao hơn. Đổi tại showroom Gò Vấp hoặc gửi hai chiều toàn quốc.",
       "highlight": "Định giá minh bạch · Bù chênh lệch linh hoạt",
       "steps": {
         "1": {
@@ -641,8 +648,8 @@
       }
     },
     "pawn": {
-      "headline": "Cầm cố mô hình theo thỏa thuận",
-      "lead": "Giải ngân theo thỏa thuận hợp đồng rõ ràng, lưu giữ mô hình trong tủ chống ẩm có camera giám sát 24/7.",
+      "headline": "Cầm cố mô hình",
+      "lead": "Cầm mô hình để nhận {pawnPercent}% giá bán lại và chuộc lại bất cứ lúc nào trong thời hạn hợp đồng, với phí 0.3% mỗi ngày. Mô hình được niêm phong có chữ ký hai bên và giữ trong tủ chống ẩm có camera giám sát 24/7.",
       "highlight": "Định mức {pawnPercent}% giá bán lại · Phí 0.3%/ngày",
       "steps": {
         "1": {
@@ -679,8 +686,8 @@
       }
     },
     "loyalty": {
-      "headline": "Hội viên Collector Club",
-      "lead": "Tích điểm trên mỗi đơn hàng hoàn tất, đổi voucher và nhận thêm chiết khấu theo hạng thành viên.",
+      "headline": "Thành viên và điểm thưởng",
+      "lead": "Mỗi 40.000 ₫ tiền hàng được 1 điểm sau khi đơn hoàn tất. Điểm đổi lấy voucher; hạng thành viên càng cao càng được giảm thêm, tới 2%, khi dùng cùng một mã đủ điều kiện.",
       "highlight": "1 điểm mỗi 40.000 ₫ · Chiết khấu thêm tới 2% theo hạng",
       "steps": {
         "1": {
@@ -698,8 +705,8 @@
       }
     },
     "partner": {
-      "headline": "Hợp tác đối tác & ký gửi mô hình",
-      "lead": "Dành cho cửa hàng, nhà phân phối và collector muốn ký gửi hoặc mở gian hàng trên Model Universe.",
+      "headline": "Bán mô hình trên Model Universe",
+      "lead": "Cửa hàng, nhà phân phối và người sưu tầm có thể bán mô hình của mình trên Model Universe sau khi shop xác minh hồ sơ. Bạn đăng từng món kèm ảnh và tình trạng, shop duyệt rồi mới bán, và tiền hàng được đối soát rõ ràng.",
       "highlight": "Đối soát minh bạch · Tiếp cận cộng đồng collector toàn quốc",
       "steps": {
         "1": {

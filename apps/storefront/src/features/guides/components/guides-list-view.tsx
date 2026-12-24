@@ -1,4 +1,4 @@
-import { Badge, Breadcrumb, Icon } from '@mu/ui';
+import { Badge, Breadcrumb, formatDate, Icon } from '@mu/ui';
 import { localizePath, type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { textsFor } from '@/i18n/texts';
@@ -31,7 +31,7 @@ export const GuidesListView = ({ locale, guides }: IGuidesListViewProps) => {
             >
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone="brand" appearance="soft" size="sm">
-                  {guide.updated.split('-').reverse().join('/')}
+                  <time dateTime={guide.updated}>{formatDate(guide.updated)}</time>
                 </Badge>
               </div>
               <h2 className="mt-3 text-title-sm font-semibold text-navy-950">

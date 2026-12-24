@@ -21,6 +21,8 @@ export interface IGuide {
   readonly title: string;
   readonly description: string;
   readonly answer: string;
+  /** The days it came out and was last edited, such as 2026-11-14. */
+  readonly published: string;
   readonly updated: string;
   readonly sections: readonly IGuideSection[];
   readonly questions: readonly IGuideQuestion[];
@@ -35,6 +37,7 @@ export const GUIDES: readonly IGuide[] = [
       'Gunpla là mô hình nhựa lắp ráp Gundam của Bandai. Phân biệt các dòng HG, RG, MG, PG, SD, EG theo tỷ lệ, độ chi tiết và độ khó để chọn đúng kit.',
     answer:
       'Gunpla (Gundam Plastic Model) là mô hình nhựa lắp ráp của Bandai, lắp bằng cách cắt chi tiết khỏi khung nhựa rồi ráp khớp, không cần keo. Các dòng chính khác nhau ở tỷ lệ và độ chi tiết: HG 1/144 dễ lắp, RG 1/144 chi tiết cao, MG 1/100 có khung xương, PG 1/60 lớn và phức tạp nhất, SD dáng chibi, EG dành cho người mới.',
+    published: '2026-11-14',
     updated: '2026-11-14',
     sections: [
       {
@@ -83,6 +86,7 @@ export const GUIDES: readonly IGuide[] = [
       'Cách chọn mô hình lắp ráp đầu tiên: bắt đầu từ kit ít chi tiết, đúng ngân sách, đúng mẫu mình thích, và những điều cần biết khi mua hàng 2hand.',
     answer:
       'Người mới nên bắt đầu với một kit ít chi tiết, lắp không cần keo và không quá đắt, ví dụ dòng EG hoặc HG tỷ lệ 1/144. Chọn mẫu mình thật sự thích để có động lực lắp xong, rồi mới lên các dòng nhiều chi tiết hơn như RG hay MG.',
+    published: '2026-11-14',
     updated: '2026-11-14',
     sections: [
       {
@@ -133,6 +137,7 @@ export const GUIDES: readonly IGuide[] = [
       'Những dụng cụ cần có để lắp mô hình: kìm cắt, dao gọt, giấy nhám, nhíp; và các bước làm đẹp thêm như kẻ lằn chìm, dán decal, phủ bóng.',
     answer:
       'Để lắp một mô hình nhựa chỉ cần ba thứ: kìm cắt nhựa để cắt chi tiết khỏi khung, dao gọt để xử lý vết cắt, và giấy nhám hoặc dũa để làm mịn. Nhíp, bút kẻ lằn chìm và sơn phủ là các dụng cụ thêm vào khi muốn mô hình đẹp hơn.',
+    published: '2026-11-14',
     updated: '2026-11-14',
     sections: [
       {
@@ -185,6 +190,7 @@ export const GUIDES: readonly IGuide[] = [
       'Năm điểm cần kiểm tra khi mua mô hình lắp ráp 2hand: phụ kiện, khớp và nhựa, hộp và sách hướng dẫn, mức độ hoàn thiện, và mô tả tình trạng của người bán.',
     answer:
       'Khi mua mô hình 2hand, hãy kiểm tra năm điểm: phụ kiện và vũ khí có đủ không, khớp có lỏng hay gãy chốt không, nhựa có bị dán keo hay ố vàng không, còn hộp và sách hướng dẫn không, và mô hình đã ráp, sơn hay chỉnh sửa đến mức nào. Người bán đáng tin sẽ ghi rõ từng điểm này.',
+    published: '2026-11-14',
     updated: '2026-11-14',
     sections: [
       {
@@ -231,6 +237,7 @@ export const GUIDES: readonly IGuide[] = [
       'Kit Trung Quốc là mô hình mecha lắp ráp thiết kế gốc của các hãng như Motor Nuclear, CangDao, Moshow. Điểm khác so với Gunpla và lưu ý khi chọn mua.',
     answer:
       'Kit Trung Quốc ở đây là mô hình mecha lắp ráp do các hãng Trung Quốc tự thiết kế, như Motor Nuclear, CangDao và Moshow, không phải hàng nhái Gunpla. Nhiều mẫu lấy cảm hứng từ nhân vật lịch sử và thần thoại, có nhiều chi tiết giáp, và một số mẫu dùng khung hợp kim. Thông số của từng mẫu khác nhau nên cần đọc mô tả sản phẩm.',
+    published: '2026-11-14',
     updated: '2026-11-14',
     sections: [
       {
@@ -275,6 +282,7 @@ export const GUIDES: readonly IGuide[] = [
       'Bảo quản mô hình lắp ráp đúng cách: tránh nắng trực tiếp, chống ẩm, chống bụi, vệ sinh và tạo dáng để khớp không lỏng, nhựa không ố vàng.',
     answer:
       'Để mô hình bền đẹp, hãy đặt nơi khô ráo, tránh nắng trực tiếp và bụi: dùng tủ kính hoặc hộp trưng bày, thêm gói hút ẩm ở nơi ẩm, và lau bụi định kỳ bằng chổi lông mềm. Nắng và nhiệt làm nhựa ố vàng và giòn; ẩm làm bong decal và gỉ chi tiết kim loại.',
+    published: '2026-11-14',
     updated: '2026-11-14',
     sections: [
       {

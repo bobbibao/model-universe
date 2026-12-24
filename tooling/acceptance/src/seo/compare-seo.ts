@@ -30,9 +30,13 @@ const get = async (origin: string, page: string) => {
 };
 
 const pagesOf = async (origin: string): Promise<string[]> => {
-  const { status, body } = await get(origin, '/sitemap.xml');
-  if (status !== 200) throw new Error(`${origin}/sitemap.xml answers ${status}.`);
-  const pages = readSitemap(body).map((page) => page || '/');
+  const sitemapAt = async (address: string): Promise<string[]> => {
+    const { status, body } = await get(origin, address);
+    if (status !== 200) throw new Error(`${origin}${address} answers ${status}.`);
+    if (!body.includes('<sitemapindex')) return readSitemap(body).map((page) => page || '/');
+    return (await Promise.all(readSitemap(body).map(sitemapAt))).flat();
+  };
+  const pages = await sitemapAt('/sitemap.xml');
   const elsewhere = pages.filter((page) => !page.startsWith('/'));
   if (elsewhere.length > 0) throw new Error(`The sitemap of ${origin} names another host: ${elsewhere[0]}`);
   return pages;
