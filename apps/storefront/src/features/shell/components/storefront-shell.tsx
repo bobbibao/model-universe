@@ -46,6 +46,7 @@ export const StorefrontShell = async ({ locale, children }: IStorefrontShellProp
             navOffers: tNav('offers'),
             navServices: tNav('servicesShort'),
             navGuides: tContact('footerGuides'),
+            navAssistant: getStorefrontEnv().hasAssistant ? tNav('assistantShort') : undefined,
             navSearch: tNav('search'),
             navSaved: tNav('saved'),
             navContact: tNav('contact'),

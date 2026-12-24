@@ -1,51 +1,24 @@
-import { formatVnd, type IBannerSlide } from '@mu/ui';
-import { type Locale } from '@/i18n/config';
-import { textsFor } from '@/i18n/texts';
-import { FREESHIP_TIERS } from '@/lib/shipping-offers';
 import type { ProductCardView } from '@/features/catalog/data';
+import { isDrop, type Promotions, type Voucher } from '@/features/promotions/promotions';
 
-export const getHomeBannerSlides = (
-  locale: Locale,
-  copy: {
-    readonly heroTitle: string;
-    readonly heroLead: string;
-    readonly heroPrimary: string;
-    readonly heroSecondary: string;
-  },
-  featured: readonly ProductCardView[],
-): readonly IBannerSlide[] => {
-  const t = textsFor(locale, 'homePage');
-  const topTier = FREESHIP_TIERS[FREESHIP_TIERS.length - 1];
-  const photos = featured.slice(0, 3).map((product) => ({
-    id: String(product.id),
-    src: product.imageUrl,
-    alt: product.name,
-    href: `/san-pham/${product.slug}`,
-    title: product.name,
-  }));
+const PHOTOS = 3;
+const MAX_VOUCHERS = 10;
 
-  return [
-    {
-      id: 'hero-shop',
-      tone: 'light',
-      headingLevel: 'h1',
-      title: copy.heroTitle,
-      description: copy.heroLead,
-      primaryAction: { label: copy.heroPrimary, href: '/cua-hang', iconName: 'arrow' },
-      secondaryAction: { label: copy.heroSecondary, href: '/uu-dai' },
-      photos,
-    },
-    {
-      id: 'hero-deals',
-      tone: 'sale',
-      headingLevel: 'h2',
-      kicker: t('dealsKicker'),
-      kickerIconName: 'bolt',
-      title: t('dealsTitle', { maxShipping: formatVnd(topTier?.maxShippingVnd ?? 50_000, locale) }),
-      description: t('dealsText'),
-      primaryAction: { label: t('dealsAction'), href: '/uu-dai', iconName: 'arrow' },
-      href: '/uu-dai',
-      photos: photos.slice(0, 2),
-    },
-  ];
+export interface IBannerProduct extends Pick<ProductCardView, 'id' | 'imageUrl' | 'name' | 'slug'> {
+  readonly stock: number;
+}
+
+/** Three products for each banner, starting further down the list for each. Only what a customer can buy is shown. */
+export const bannerPhotos = (products: readonly IBannerProduct[], offset = 0) => {
+  const shown = products.filter(({ imageUrl, stock }) => imageUrl !== '' && stock > 0);
+  return Array.from({ length: Math.min(PHOTOS, shown.length) }, (_, index) => shown[(offset + index) % shown.length])
+    .filter((product) => product !== undefined)
+    .map(({ id, imageUrl, name, slug }) => ({
+      ...{ id: String(id), src: imageUrl, alt: name, title: name },
+      href: `/san-pham/${slug}`,
+    }));
 };
+
+/** The codes everybody can type, then the ones to save that are not all gone. */
+export const vouchersOfToday = ({ standing, drops }: Promotions): readonly Voucher[] =>
+  [...standing, ...drops].filter((voucher) => !isDrop(voucher) || voucher.remaining !== 0).slice(0, MAX_VOUCHERS);

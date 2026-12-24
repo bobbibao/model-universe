@@ -57,15 +57,17 @@ export const DealsView = ({ locale, promotions, events, renderedAt }: IDealsView
         </PageTexts>
       ) : null}
 
-      {events.map((event) => (
-        <SaleEventSection
-          key={event.id}
-          locale={locale}
-          event={event}
-          renderedAt={renderedAt}
-          href={`/su-kien/${String(event.id)}`}
-        />
-      ))}
+      <div id="sale" className="scroll-mt-8">
+        {events.map((event) => (
+          <SaleEventSection
+            key={event.id}
+            locale={locale}
+            event={event}
+            renderedAt={renderedAt}
+            href={`/su-kien/${String(event.id)}`}
+          />
+        ))}
+      </div>
     </div>
   );
 };

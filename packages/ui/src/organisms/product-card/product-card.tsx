@@ -33,7 +33,7 @@ export const productCardVariants = cva(
     variants: {
       variant: {
         grid: '',
-        rail: 'hover:shadow-none',
+        rail: 'h-full hover:shadow-none',
       },
       isSoldOut: {
         true: 'opacity-95',
@@ -142,7 +142,8 @@ export interface IProductCardProps
   readonly isSaveBusy?: boolean | undefined;
   readonly isAdded?: boolean | undefined;
   readonly onToggleSave?: ((product: IProductCardData) => void) | undefined;
-  readonly onAddToCart?: ((product: IProductCardData) => void) | undefined;
+  /** Answers whether it went into the bag. */
+  readonly onAddToCart?: ((product: IProductCardData) => boolean) | undefined;
   readonly renderLink?: ((props: IProductCardLinkProps) => ReactNode) | undefined;
   readonly footerAction?: ReactNode | undefined;
   readonly labels?: Partial<IProductCardLabels> | undefined;
@@ -253,8 +254,8 @@ export const ProductCard = ({
     if (onAddToCart === undefined || isOutOfStock) {
       return;
     }
-    onAddToCart(product);
-    if (isAdded === undefined) {
+    const hasBeenAdded = onAddToCart(product);
+    if (hasBeenAdded && isAdded === undefined) {
       setIsLocalAdded(true);
       if (addedTimerRef.current !== null) {
         clearTimeout(addedTimerRef.current);
@@ -473,9 +474,10 @@ export const ProductCard = ({
                 variant={isCurrentlyAdded ? 'navy' : 'primary'}
                 size="sm"
                 isFullWidth
+                className="gap-1.5 px-2 whitespace-nowrap max-sm:text-[13px]"
                 disabled={isOutOfStock}
                 leadingIcon={<Icon name={isCurrentlyAdded ? 'check' : 'bag'} size={15} />}
-                aria-label={isCurrentlyAdded ? resolvedLabels.addedToCart : resolvedLabels.addToCart}
+                aria-label={`${isCurrentlyAdded ? resolvedLabels.addedToCart : resolvedLabels.addToCart} ${product.name}`}
                 onClick={handleAddToCartClick}
               >
                 {isCurrentlyAdded ? resolvedLabels.addedToCart : resolvedLabels.addToCart}

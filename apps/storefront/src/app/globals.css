@@ -1,2 +1,21 @@
 @import '@mu/ui/theme.css';
 @source '../../../../packages/ui/src';
+
+/* What the keyboard or a link brings into view stays clear of the header, the buttons and the bar at the foot. */
+html {
+  scroll-padding: 5rem 0 10rem;
+}
+
+html:has([data-reminder]) {
+  scroll-padding-bottom: 18rem;
+}
+
+@media (width >= 64rem) {
+  html {
+    scroll-padding-bottom: 6rem;
+  }
+
+  html:has([data-reminder]) {
+    scroll-padding-bottom: 12rem;
+  }
+}

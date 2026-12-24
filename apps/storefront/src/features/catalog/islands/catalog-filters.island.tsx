@@ -6,7 +6,14 @@ import type { SubmitEvent } from 'react';
 import { isEnglish, type Locale } from '@/i18n/config';
 import { useRouter } from '@/i18n/navigation';
 import type { IFilterChoices } from '../data';
-import { ASSEMBLY_STATES, catalogQueryString, type ICatalogSearch, parseCatalogSearch, PRODUCT_SORTS } from '../search';
+import {
+  ASSEMBLY_STATES,
+  catalogQueryString,
+  type ICatalogSearch,
+  parseCatalogSearch,
+  PRODUCT_SORTS,
+  SEARCH_FIELD_ID,
+} from '../search';
 
 interface ICatalogFiltersIslandProps {
   readonly locale: Locale;
@@ -45,6 +52,11 @@ const FilterGroup = ({
   );
 };
 
+/** The magnifier of the header leads to the field, ready to type in. */
+const focusWhenAsked = (field: HTMLInputElement | null): void => {
+  if (location.hash === `#${SEARCH_FIELD_ID}`) field?.focus();
+};
+
 const toChoices = (values: readonly string[]): IChoice[] => values.map((value) => ({ value, label: value }));
 
 export const CatalogFiltersIsland = ({ locale, path, search, choices }: ICatalogFiltersIslandProps) => {
@@ -75,6 +87,8 @@ export const CatalogFiltersIsland = ({ locale, path, search, choices }: ICatalog
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_14rem_auto]">
         <Input
+          ref={focusWhenAsked}
+          id={SEARCH_FIELD_ID}
           type="search"
           name="q"
           defaultValue={search.q}

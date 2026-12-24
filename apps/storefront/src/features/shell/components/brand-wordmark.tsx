@@ -12,11 +12,9 @@ export const BrandWordmark = ({ className }: IBrandWordmarkProps) => (
     aria-label={SITE_NAME}
   >
     <span
-      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-gold/50 bg-navy-900 text-xs font-semibold tracking-wider text-gold"
+      className="h-9 w-9 shrink-0 bg-gold [mask:url(/brand/logo-mark.png)_center/contain_no-repeat]"
       aria-hidden="true"
-    >
-      MU
-    </span>
+    />
     <span className="flex flex-col leading-none">
       <span className="font-wordmark text-sm font-semibold tracking-[0.14em] text-white uppercase">{SITE_NAME}</span>
       <span className="mt-1 text-[10px] tracking-[0.12em] text-navy-300 uppercase">Vũ Trụ Mô Hình</span>

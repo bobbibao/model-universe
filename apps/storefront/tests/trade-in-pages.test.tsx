@@ -4,7 +4,9 @@ import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SessionProvider } from '@/features/session/islands/session-provider.island';
 import { TradeInSection } from '@/features/trade-in/components/trade-in-section';
+import { AllRequestsIsland } from '@/features/trade-in/islands/all-requests.island';
 import type { TradeInService } from '@/features/trade-in/trade-in';
+import { PageTexts } from '@/i18n/page-texts';
 import { renderPage } from './render-page';
 import { buybackOf, DECIDED_TRADE, pawnOf, QUOTED_PAWN, RUNNING_PAWN } from './trade-in-fixtures';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
@@ -329,5 +331,64 @@ describe('a pawn contract', () => {
         payoutAccount: { bankName: 'Vietcombank', accountNumber: '0000000000', holderName: 'AN NGUYEN' },
       },
     ]);
+  });
+});
+
+describe('all requests in one place', () => {
+  it('lists what was sold, traded and pawned, the newest first, and finds one of them', async () => {
+    fakeVisitorApi({
+      ...SIGNED_IN,
+      [LIST]: {
+        body: [
+          buybackOf(),
+          buybackOf({ ...DECIDED_TRADE, id: 6, code: 'TM6', createdAt: '2026-12-25T03:00:00.000Z' }),
+          buybackOf({ id: 7, code: 'TM7', status: 'cancelled', createdAt: '2026-12-20T03:00:00.000Z' }),
+        ],
+      },
+      'GET /api/v1/pawn': { body: [pawnOf({ createdAt: '2026-12-26T03:00:00.000Z' })] },
+    });
+    renderPage(
+      <SessionProvider>
+        <PageTexts locale="vi" namespaces={['account', 'refusals', 'tradeIn']}>
+          <AllRequestsIsland />
+        </PageTexts>
+      </SessionProvider>,
+    );
+    const paths = (): readonly (string | null)[] =>
+      screen.queryAllByRole('link', { name: /^Mở yêu cầu/ }).map((link) => link.getAttribute('href'));
+    await screen.findByRole('link', { name: 'Mở yêu cầu CC9' });
+    expect(paths()).toEqual([
+      '/services/pawn?yeucau=9',
+      '/services/trade?yeucau=6',
+      '/services/sell?yeucau=5',
+      '/services/sell?yeucau=7',
+    ]);
+
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Cần bạn xử lý (1)' }));
+    expect(paths()).toEqual(['/services/trade?yeucau=6']);
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'tm7' } });
+    expect(screen.getByText('Không có yêu cầu nào như vậy.')).toBeInTheDocument();
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Đã xong hoặc đã đóng (1)' }));
+    expect(paths()).toEqual(['/services/sell?yeucau=7']);
+  });
+
+  it('says why it cannot show them and asks again', async () => {
+    let isDown = true;
+    fakeVisitorApi({
+      ...SIGNED_IN,
+      [LIST]: () => (isDown ? refusal(503, 'UNAVAILABLE') : { body: [] }),
+      'GET /api/v1/pawn': { body: [] },
+    });
+    renderPage(
+      <SessionProvider>
+        <PageTexts locale="vi" namespaces={['account', 'refusals', 'tradeIn']}>
+          <AllRequestsIsland />
+        </PageTexts>
+      </SessionProvider>,
+    );
+    const retry = await screen.findByRole('button', { name: 'Thử lại' });
+    isDown = false;
+    fireEvent.click(retry);
+    expect(await screen.findByText('Bạn chưa gửi yêu cầu nào')).toBeInTheDocument();
   });
 });

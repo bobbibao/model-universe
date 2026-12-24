@@ -1,0 +1,89 @@
+import { fireEvent, screen, within } from '@testing-library/react';
+import type { AnchorHTMLAttributes, ReactNode } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { HomeView } from '@/features/home/components/home-view';
+import { bannerPhotos, vouchersOfToday } from '@/features/home/data';
+import type { Promotions } from '@/features/promotions/promotions';
+import { SessionProvider } from '@/features/session/islands/session-provider.island';
+import { RX_78, RX_78_USED, stubShopApi, stubShopApiFailure } from './fake-shop-api';
+import { renderPage } from './render-page';
+import { fakeVisitorApi } from './visitor-api';
+
+const router = vi.hoisted(() => ({ push: vi.fn() }));
+vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => '/',
+  useRouter: () => router,
+  Link: ({
+    href,
+    children,
+    ...rest
+  }: AnchorHTMLAttributes<HTMLAnchorElement> & { readonly href: string; readonly children: ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+
+const openHome = async (locale: 'vi' | 'en' = 'vi') => {
+  const view = await HomeView({ locale });
+  fakeVisitorApi({ 'GET /api/v1/auth/me': { body: { user: null } } });
+  return renderPage(<SessionProvider>{view}</SessionProvider>, locale);
+};
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  localStorage.clear();
+});
+
+describe('the home page', () => {
+  it('leads to the running sale, the offers, the brands and the prices under a million', async () => {
+    const { askedFor } = stubShopApi();
+    await openHome();
+
+    const doors = screen.getByRole('navigation', { name: 'Lối tắt ưu đãi' });
+    expect(within(doors).getAllByRole('link')).toHaveLength(6);
+    expect(within(doors).getByRole('link', { name: 'Flash Sale' })).toHaveAttribute('href', '/su-kien/1');
+    expect(within(doors).getByRole('link', { name: 'Điểm danh' })).toHaveAttribute('href', '/uu-dai#daily');
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole('region', { name: 'Sale 1' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Bandai/ })).toHaveAttribute('href', '/cua-hang?brand=Bandai');
+    expect(screen.getByRole('heading', { name: 'Giá tốt dưới 1 triệu' })).toBeInTheDocument();
+    expect(askedFor().some((url) => url.includes('maxListPriceVnd=1000000'))).toBe(true);
+    expect(screen.getByText('Nhận tới 83% giá bán thực')).toBeInTheDocument();
+  });
+
+  it('puts a product of a shelf into the bag, but no more than the shop has', async () => {
+    stubShopApi();
+    await openHome();
+    const [add] = screen.getAllByRole('button', { name: 'Thêm vào giỏ MG RX-78-2' });
+    for (let press = 0; press < 4 && add; press += 1) fireEvent.click(add);
+    expect(localStorage.getItem('cart')).toBe(JSON.stringify([{ productId: RX_78.id, quantity: RX_78.stock }]));
+    expect(await screen.findByText('Cả 3 sản phẩm còn lại đã ở trong giỏ của bạn.')).toBeInTheDocument();
+  });
+
+  it('is whole in English and without the server', async () => {
+    stubShopApiFailure();
+    await openHome('en');
+    expect(screen.getByRole('link', { name: 'Flash sale' })).toHaveAttribute('href', '/uu-dai#sale');
+    expect(screen.queryByRole('heading', { name: 'New arrivals' })).not.toBeInTheDocument();
+  });
+});
+
+describe('what the home page chooses', () => {
+  it('pictures only what somebody can buy, each banner with other products', () => {
+    const products = [1, 2, 3, 4].map((id) => ({ ...RX_78, id }));
+    expect(bannerPhotos([RX_78_USED, ...products], 3).map(({ id }) => id)).toEqual(['4', '1', '2']);
+    expect(bannerPhotos([RX_78_USED])).toEqual([]);
+  });
+
+  it('leaves out the vouchers that are all gone', () => {
+    const code = { id: 1, code: 'FREESHIP30' };
+    const drops = [
+      { id: 2, claimLimit: 5, remaining: 0 },
+      { id: 3, claimLimit: 5, remaining: 2 },
+      { id: 4, claimLimit: null, remaining: null },
+    ];
+    const promotions: Partial<Record<keyof Promotions, unknown>> = { standing: [code], drops };
+    expect(vouchersOfToday(promotions as Promotions).map(({ id }) => id)).toEqual([1, 3, 4]);
+  });
+});

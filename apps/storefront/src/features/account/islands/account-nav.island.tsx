@@ -10,6 +10,7 @@ const ACCOUNT_PAGES = [
   { key: 'overview', href: '/user-profile', iconName: 'user' },
   { key: 'orders', href: '/order-history', iconName: 'box' },
   { key: 'holds', href: '/reservations', iconName: 'calendar' },
+  { key: 'services', href: '/services?tab=history', iconName: 'exchange' },
   { key: 'saved', href: '/wishlist', iconName: 'heart' },
   { key: 'notices', href: '/account/notifications', iconName: 'bell' },
   { key: 'addresses', href: '/account/addresses', iconName: 'truck' },

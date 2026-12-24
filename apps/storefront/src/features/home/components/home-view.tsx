@@ -1,92 +1,121 @@
 import { Badge, Icon } from '@mu/ui';
-import { getTranslations } from 'next-intl/server';
-import { type Locale } from '@/i18n/config';
-import { Link } from '@/i18n/navigation';
-import { textsFor } from '@/i18n/texts';
-import { getPublicCategories, isIndexableCategory, listFeaturedProducts, listProducts } from '@/features/catalog/data';
+import { getFilterChoices, listFeaturedProducts, listProducts, type ProductListQuery } from '@/features/catalog/data';
 import { toProductCardData } from '@/features/catalog/product-card';
 import { GUIDES } from '@/features/guides/data';
+import { getPromotions } from '@/features/promotions/data';
+import { RecommendationsIsland } from '@/features/recommendations/islands/recommendations.island';
 import { HomeReviews } from '@/features/reviews/components/home-reviews';
 import { listLatestReviews } from '@/features/reviews/data';
-import { COLLECTOR_SERVICES } from '@/features/services/data';
-import { getHomeBannerSlides } from '../data';
-import { RecommendationsIsland } from '@/features/recommendations/islands/recommendations.island';
+import { SaleEventSection } from '@/features/sales/components/sale-event-section';
+import { listSaleEvents } from '@/features/sales/data';
+import { COLLECTOR_SERVICES, serviceFact } from '@/features/services/data';
+import { isEnglish, type Locale } from '@/i18n/config';
+import { Link } from '@/i18n/navigation';
 import { PageTexts } from '@/i18n/page-texts';
-import { HomeShowcaseIsland } from '../islands/home-showcase.island';
+import { textsFor } from '@/i18n/texts';
+import { vouchersOfToday } from '../data';
+import { HomeBannersIsland } from '../islands/home-banners.island';
+import { HomeOffersIsland } from '../islands/home-offers.island';
+import { ProductShelfIsland } from '../islands/product-shelf.island';
+import { bannerSlides } from './banner-slides';
 
 export interface IHomeViewProps {
   readonly locale: Locale;
 }
 
-const BEST_SELLERS = 12;
+const SHELF = 12;
+const SALE_PRODUCTS = 4;
+const GOOD_PRICE_VND = 1_000_000;
+
+/** The page has enough to say without the catalog, so a failure of the API does not take it down. */
+const shelfOf = (query: ProductListQuery) =>
+  listProducts({ isInStock: 'true', perPage: SHELF, ...query })
+    .then(({ items }) => items.map(toProductCardData))
+    .catch(() => []);
 
 export const HomeView = async ({ locale }: IHomeViewProps) => {
-  const [tHome, tExperience, featured, sellers, categories, reviews] = await Promise.all([
-    getTranslations({ locale, namespace: 'home' }),
-    getTranslations({ locale, namespace: 'experience' }),
-    // The page has enough to say without the catalog, so a failure of the API does not take it down.
+  const [featured, promotions, [sale], bestSellers, newest, goodPrices, brands, reviews] = await Promise.all([
     listFeaturedProducts().catch(() => []),
-    listProducts({ isInStock: 'true', sort: 'best_selling', perPage: BEST_SELLERS })
-      .then(({ items }) => items)
+    getPromotions().catch(() => null),
+    listSaleEvents().catch(() => []),
+    shelfOf({ sort: 'best_selling' }),
+    shelfOf({ sort: 'newest' }),
+    shelfOf({ sort: 'best_selling', maxListPriceVnd: GOOD_PRICE_VND }),
+    getFilterChoices()
+      .then(({ brandNames }) => brandNames)
       .catch(() => []),
-    getPublicCategories().catch(() => []),
     listLatestReviews().catch(() => []),
   ]);
+  const tHome = textsFor(locale, 'home');
+  const tExperience = textsFor(locale, 'experience');
   const t = textsFor(locale, 'homePage');
-
-  const slides = getHomeBannerSlides(
-    locale,
-    {
-      heroTitle: tHome('heroTitle'),
-      heroLead: tHome('heroLead'),
-      heroPrimary: tHome('heroPrimary'),
-      heroSecondary: tHome('heroSecondary'),
-    },
-    featured,
-  );
+  const saleHref = sale && `/su-kien/${String(sale.id)}`;
+  const shelf = { locale, moreLabel: t('seeAll') };
 
   return (
     <div className="pb-16">
-      <HomeShowcaseIsland
-        locale={locale}
-        bannerLabel={t('highlights')}
-        slides={slides}
-        bestSellersTitle={t('bestSellers')}
-        bestSellersNote={t('bestSellersNote')}
-        seeAllLabel={t('seeAll')}
-        products={sellers.map(toProductCardData)}
-      >
-        <PageTexts locale={locale} namespaces={['recommendations']}>
-          <RecommendationsIsland surface="home" className="mu-wrap pt-14" />
-        </PageTexts>
-      </HomeShowcaseIsland>
+      <HomeBannersIsland locale={locale} label={t('highlights')} slides={bannerSlides(locale, featured, sale)} />
+      <PageTexts locale={locale} namespaces={['homeOffers', 'promotions', 'refusals', 'tiers', 'voucherTerms']}>
+        <HomeOffersIsland vouchers={promotions ? vouchersOfToday(promotions) : []} saleHref={saleHref} />
+      </PageTexts>
+      {sale ? (
+        <div className="mu-wrap pt-4">
+          <SaleEventSection
+            locale={locale}
+            event={sale}
+            renderedAt={new Date().toISOString()}
+            href={saleHref}
+            limit={SALE_PRODUCTS}
+          />
+        </div>
+      ) : null}
+      <PageTexts locale={locale} namespaces={['recommendations']}>
+        <RecommendationsIsland surface="home" className="mu-wrap pt-14" />
+      </PageTexts>
+      <ProductShelfIsland
+        {...shelf}
+        title={t('bestSellers')}
+        note={t('bestSellersNote')}
+        moreHref="/cua-hang?sort=best_selling"
+        products={bestSellers}
+        isRanked
+      />
+      <HomeReviews locale={locale} reviews={reviews} />
 
-      <section className="mu-wrap pt-16" aria-labelledby="home-categories-heading">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-          <h2 id="home-categories-heading" className="text-title-md font-semibold text-navy-950">
+      {brands.length > 0 ? (
+        <section className="mu-wrap pt-16" aria-labelledby="home-brands-title">
+          <h2 id="home-brands-title" className="mb-5 text-title-md font-semibold text-navy-950">
             {tHome('gradeTitle')}
           </h2>
-          <Link
-            href="/cua-hang"
-            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-brand hover:underline"
-          >
-            <span>{t('allCategories')}</span>
-            <Icon name="arrow" size={16} />
-          </Link>
-        </div>
-        <nav aria-label={tHome('gradeTitle')} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.filter(isIndexableCategory).map((category) => (
-            <Link
-              key={category.slug}
-              href={`/cua-hang/${category.slug}`}
-              className="group flex flex-col justify-between rounded-card border border-ivory-line bg-surface p-5 shadow-mu-sm transition-all hover:border-brand hover:shadow-mu-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-            >
-              <strong className="text-base font-semibold text-navy-950 group-hover:text-brand">{category.name}</strong>
-              <span className="mt-2 text-xs text-muted">{t('kitCount', { count: category.productCount })}</span>
-            </Link>
-          ))}
-        </nav>
-      </section>
+          <nav aria-labelledby="home-brands-title" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {brands.map((brand) => (
+              <Link
+                key={brand}
+                href={`/cua-hang?brand=${encodeURIComponent(brand)}`}
+                className="group flex flex-col justify-between rounded-card border border-ivory-line bg-surface p-4 shadow-mu-sm transition-all hover:border-brand hover:shadow-mu-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              >
+                <strong className="font-semibold wrap-anywhere text-navy-950 group-hover:text-brand">{brand}</strong>
+                <span className="mt-2 text-xs text-muted">{t('browseBrand')}</span>
+              </Link>
+            ))}
+          </nav>
+        </section>
+      ) : null}
+
+      <ProductShelfIsland
+        {...shelf}
+        title={t('newest')}
+        note={t('newestNote')}
+        moreHref="/cua-hang?sort=newest"
+        products={newest}
+      />
+      <ProductShelfIsland
+        {...shelf}
+        title={t('under')}
+        note={t('underNote')}
+        moreHref={`/cua-hang?maxPrice=${String(GOOD_PRICE_VND)}`}
+        products={goodPrices}
+      />
 
       <section className="mu-wrap pt-16" aria-labelledby="home-services-title">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
@@ -121,6 +150,7 @@ export const HomeView = async ({ locale }: IHomeViewProps) => {
                 <p className="mt-2 text-sm leading-relaxed text-navy-300">
                   {tExperience(`serviceSummary.${service.key}`)}
                 </p>
+                <p className="mt-4 text-sm font-medium text-gold">{serviceFact(locale, service.key)}</p>
               </div>
               <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-brand-glow">
                 <span>{t('learnMore')}</span>
@@ -131,43 +161,44 @@ export const HomeView = async ({ locale }: IHomeViewProps) => {
         </div>
       </section>
 
-      <HomeReviews locale={locale} reviews={reviews} />
-
-      <section className="mu-wrap pt-16" aria-labelledby="home-guides-title">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-          <h2 id="home-guides-title" className="text-title-md font-semibold text-navy-950">
-            {t('guides')}
-          </h2>
-          <Link
-            href="/huong-dan"
-            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-brand hover:underline"
-          >
-            <span>{t('allGuides')}</span>
-            <Icon name="arrow" size={16} />
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {GUIDES.slice(0, 3).map((guide) => (
+      {/* Written in Vietnamese only. */}
+      {isEnglish(locale) ? null : (
+        <section className="mu-wrap pt-16" aria-labelledby="home-guides-title">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+            <h2 id="home-guides-title" className="text-title-md font-semibold text-navy-950">
+              {t('guides')}
+            </h2>
             <Link
-              key={guide.slug}
-              href={`/huong-dan/${guide.slug}`}
-              className="group flex flex-col justify-between rounded-card border border-ivory-line bg-surface p-5 shadow-mu-sm transition-all hover:border-brand hover:shadow-mu-md"
+              href="/huong-dan"
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-brand hover:underline"
             >
-              <div>
-                <Badge tone="brand" appearance="soft" size="sm">
-                  {guide.updated.split('-').reverse().join('/')}
-                </Badge>
-                <h3 className="mt-3 text-base font-semibold text-navy-950 group-hover:text-brand">{guide.title}</h3>
-                <p className="mt-2 line-clamp-3 text-sm text-muted">{guide.description}</p>
-              </div>
-              <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand">
-                <span>{t('readOn')}</span>
-                <Icon name="arrow" size={15} />
-              </span>
+              <span>{t('allGuides')}</span>
+              <Icon name="arrow" size={16} />
             </Link>
-          ))}
-        </div>
-      </section>
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {GUIDES.slice(0, 3).map((guide) => (
+              <Link
+                key={guide.slug}
+                href={`/huong-dan/${guide.slug}`}
+                className="group flex flex-col justify-between rounded-card border border-ivory-line bg-surface p-5 shadow-mu-sm transition-all hover:border-brand hover:shadow-mu-md"
+              >
+                <div>
+                  <Badge tone="brand" appearance="soft" size="sm">
+                    {guide.updated.split('-').reverse().join('/')}
+                  </Badge>
+                  <h3 className="mt-3 text-base font-semibold text-navy-950 group-hover:text-brand">{guide.title}</h3>
+                  <p className="mt-2 line-clamp-3 text-sm text-muted">{guide.description}</p>
+                </div>
+                <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand">
+                  <span>{t('readOn')}</span>
+                  <Icon name="arrow" size={15} />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 };

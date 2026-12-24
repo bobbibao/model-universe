@@ -3,6 +3,7 @@
 import { Badge, Breadcrumb, Button, Divider, formatVnd, Icon, PriceTag, ProductGallery, Rating } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { AskAboutIsland } from '@/features/assistant/islands/ask-about.island';
 import { AddToBagIsland } from '@/features/bag/islands/add-to-bag.island';
 import { RestockButtonIsland } from '@/features/saved/islands/restock-button.island';
 import { SaveButtonIsland } from '@/features/saved/islands/save-button.island';
@@ -10,11 +11,14 @@ import { isEnglish, localizePath, type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { CONTACT, messengerWithText } from '@/lib/contact';
 import type { ProductCardView, ProductPageView, ProductUnitView } from '../data';
+import { BuyBarIsland } from '../islands/buy-bar.island';
 import { toPrices } from '../product-card';
 import { RecommendationsIsland } from '@/features/recommendations/islands/recommendations.island';
 import { ProductVisitIsland } from '@/features/recommendations/islands/visit.island';
 import { PageTexts } from '@/i18n/page-texts';
 import { ProductGrid } from './product-grid';
+import { ProductOffers } from './product-offers';
+import { OwnModelLinks, ShoppingPromises } from './product-services';
 
 export interface IProductDetailViewProps {
   readonly locale: Locale;
@@ -29,6 +33,7 @@ export interface IProductDetailViewProps {
   readonly sellerName?: string | undefined;
   /** What buyers say about the model. */
   readonly reviews?: ReactNode;
+  readonly hasAssistant?: boolean | undefined;
 }
 
 const Facts = ({ rows }: { readonly rows: readonly (readonly [string, string | null | undefined])[] }) => (
@@ -52,9 +57,11 @@ export const ProductDetailView = ({
   related,
   sellerName,
   reviews,
+  hasAssistant = false,
 }: IProductDetailViewProps) => {
   const t = useTranslations('product');
   const tCrumb = useTranslations('crumbs');
+  const isShopOwned = product.partnerId === null;
   const conditionText = units.find(({ id }) => id === product.id)?.conditionText;
   const description = (isEnglish(locale) ? product.descriptionEn : product.descriptionVi) ?? product.description;
   const images = [...new Set([product.imageUrl, ...product.images].filter(Boolean))];
@@ -77,6 +84,7 @@ export const ProductDetailView = ({
         <ProductGallery
           key={product.id}
           productName={product.name}
+          locale={locale}
           images={images.map((src, index) => ({ src, alt: `${product.name} ${String(index + 1)}` }))}
           isSoldOut={product.stock <= 0}
         />
@@ -123,6 +131,7 @@ export const ProductDetailView = ({
               saveLabel: (saved) => t('save', { saved }),
             }}
           />
+          <ProductOffers product={product} />
           <p className="text-sm font-medium text-ink" role="status">
             {product.stock > 0 ? t('inStock', { stock: product.stock }) : t('soldOut')}
           </p>
@@ -151,16 +160,23 @@ export const ProductDetailView = ({
             </nav>
           ) : null}
 
-          {product.stock <= 0 ? <RestockButtonIsland productId={product.id} name={product.name} /> : null}
-          {product.partnerId === null && product.stock > 0 ? (
-            <AddToBagIsland
-              key={product.id}
-              productId={product.id}
-              name={product.name}
-              stock={product.stock}
-              isHoldable={product.isHoldable}
-            />
-          ) : null}
+          <BuyBarIsland
+            name={product.name}
+            summary={[conditionText, formatVnd(product.salePriceVnd, locale)].filter(Boolean).join(' · ')}
+            isInStock={product.stock > 0}
+          >
+            {product.stock <= 0 ? <RestockButtonIsland productId={product.id} name={product.name} /> : null}
+            {isShopOwned && product.stock > 0 ? (
+              <AddToBagIsland
+                key={product.id}
+                productId={product.id}
+                name={product.name}
+                stock={product.stock}
+                isHoldable={product.isHoldable}
+              />
+            ) : null}
+            {isShopOwned ? <OwnModelLinks productId={product.id} /> : null}
+          </BuyBarIsland>
           {product.partnerId === null ? null : (
             <p className="flex flex-wrap items-center gap-x-3 text-sm text-ink">
               {sellerName === undefined ? t('partnerNote') : t('soldBy', { name: sellerName })}
@@ -172,6 +188,8 @@ export const ProductDetailView = ({
               </Link>
             </p>
           )}
+
+          <ShoppingPromises />
 
           {description ? (
             <p className="text-sm leading-relaxed whitespace-pre-line text-ink-muted">{description}</p>
@@ -185,15 +203,21 @@ export const ProductDetailView = ({
               [t('modelCode'), product.modelCode],
               [t('scale'), product.scale],
               [t('condition'), conditionText],
+              [t('assembly.title'), t(`assembly.${product.assemblyState}`)],
               [t('conditionNote'), product.conditionNote],
               [t('box'), product.boxCondition],
-              [t('included'), product.includedAccessories.join(', ')],
+              [t('included'), product.includedAccessories.join(', ') || t('toInspect')],
               [t('missing'), product.missingAccessories.join(', ')],
-              [t('defects'), product.defects.join(', ')],
+              [t('defects'), product.defects.join(', ') || t(product.itemType === 'new' ? 'noDefects' : 'toInspect')],
               [t('dimensions'), product.dimensions],
               [t('weight'), product.weight],
+              ['SKU', product.sku],
             ]}
           />
+          <p className="flex gap-2.5 text-sm text-muted">
+            <Icon name="play" size={18} className="mt-0.5 shrink-0 text-brand" />
+            {t('unboxing')}
+          </p>
 
           <div className="flex flex-wrap gap-3 pt-2">
             <Button asChild variant={product.partnerId === null ? 'secondary' : 'primary'}>
@@ -211,6 +235,12 @@ export const ProductDetailView = ({
                 {t('askOnMessenger')}
               </a>
             </Button>
+            {hasAssistant ? (
+              <AskAboutIsland
+                label={t('askAssistant')}
+                question={t('question', { id: product.id, name: product.name })}
+              />
+            ) : null}
             <Button asChild variant="ghost">
               <Link href="/cua-hang">{t('backToStore')}</Link>
             </Button>

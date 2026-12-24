@@ -1,9 +1,11 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { ToastProvider } from '@mu/ui';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ProductPage, { generateMetadata } from '@/app/[locale]/san-pham/[slug]/page';
-import { stubShopApi } from './fake-shop-api';
+import { BuyBarIsland } from '@/features/catalog/islands/buy-bar.island';
+import { toProductCardData } from '@/features/catalog/product-card';
+import { productOf, stubShopApi } from './fake-shop-api';
 import { renderPage } from './render-page';
 
 vi.mock('next/navigation', () => ({
@@ -86,6 +88,52 @@ describe('the page of a product', () => {
     localStorage.clear();
   });
 
+  it('says what comes with the purchase, and what to do with a model one has already', async () => {
+    renderPage(<ToastProvider>{await ProductPage(propsOf('mg-rx-78-2-new'))}</ToastProvider>);
+    expect(screen.getByText(/^Miễn phí vận chuyển tới 30\.000/)).toBeInTheDocument();
+    expect(screen.getByText('Tích 25 điểm')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Cầm cố' })).toHaveAttribute('href', '/services/pawn?mau=10');
+    expect(screen.getByText('Chưa lắp ráp')).toBeInTheDocument();
+    // The assistant is off unless the shop turns it on.
+    expect(screen.queryByRole('button', { name: 'Hỏi trợ lý về mô hình này' })).not.toBeInTheDocument();
+  });
+
+  it('leads back to the way to buy once it is out of sight', () => {
+    let see: (isIntersecting: boolean) => void = vi.fn();
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe = vi.fn();
+        disconnect = vi.fn();
+        constructor(callback: (entries: readonly Pick<IntersectionObserverEntry, 'isIntersecting'>[]) => void) {
+          see = (isIntersecting) => {
+            callback([{ isIntersecting }]);
+          };
+        }
+      },
+    );
+    renderPage(
+      <BuyBarIsland name="MG RX-78-2" summary="New" isInStock>
+        <p>Mua ở đây</p>
+      </BuyBarIsland>,
+    );
+    const purchase = screen.getByRole('group', { name: 'Mua hàng' });
+    const scrollIntoView = vi.fn();
+    purchase.scrollIntoView = scrollIntoView;
+    expect(screen.queryByRole('button', { name: 'Chọn & mua' })).not.toBeInTheDocument();
+
+    act(() => {
+      see(false);
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Chọn & mua' }));
+    expect(scrollIntoView).toHaveBeenCalled();
+    expect(purchase).toHaveFocus();
+    act(() => {
+      see(true);
+    });
+    expect(screen.queryByRole('button', { name: 'Chọn & mua' })).not.toBeInTheDocument();
+  });
+
   it('names the first condition as the canonical address', async () => {
     const metadata = await generateMetadata(propsOf('mg-rx-78-2-2hand'));
     expect(metadata.alternates?.canonical).toBe('https://shop.example/vi/san-pham/mg-rx-78-2-new');
@@ -97,5 +145,26 @@ describe('the page of a product', () => {
     ['what was never sold', 'something-else', '404'],
   ])('answers %s', async (_, slug, answer) => {
     await expect(generateMetadata(propsOf(slug))).rejects.toThrow(answer);
+  });
+});
+
+describe('the card of a product', () => {
+  it('tells free shipping, the scale and the first condition, with how many more there are', () => {
+    const card = toProductCardData(
+      productOf({
+        ...{ id: 1, itemType: 'preowned', conditionPercent: 90, salesChannel: 'outlet' },
+        conditionLabels: ['2hand / 90%', 'Khớp / Lỏng khớp / Tay trái', 'Phụ kiện / Thiếu súng'],
+      }),
+    );
+    expect(card).toMatchObject({ conditionBadge: '2hand / 90%', isShopOwned: true, isFreeShipping: true });
+    expect(card.tags).toEqual(['1/100', 'Outlet', 'Lỏng khớp · Tay trái', '+1']);
+  });
+
+  it('promises no free shipping of the shop for goods of a partner or below the first code', () => {
+    expect(toProductCardData(productOf({ id: 1, partnerId: 4 }))).toMatchObject({
+      isShopOwned: false,
+      isFreeShipping: false,
+    });
+    expect(toProductCardData(productOf({ id: 1, salePriceVnd: 499_999 })).isFreeShipping).toBe(false);
   });
 });

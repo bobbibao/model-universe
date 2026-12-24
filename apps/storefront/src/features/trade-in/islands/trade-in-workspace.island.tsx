@@ -10,10 +10,11 @@ import { Notice } from '@/features/session/components/notice';
 import { idParam } from '@/lib/search-params';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
 import { isTrade, type TradeInService } from '../trade-in';
+import type { ServiceRequests } from '../components/request-card';
 import { BuybackDetailIsland } from './buyback-detail.island';
 import { NewRequestIsland } from './new-request.island';
 import { PawnDetailIsland } from './pawn-detail.island';
-import { RequestListIsland, type ServiceRequests } from './request-list.island';
+import { RequestListIsland } from './request-list.island';
 
 const requestsOf = async (service: TradeInService): Promise<ServiceRequests> => {
   if (service === 'pawn') return { service, requests: await answerOf(visitorApi().GET('/api/v1/pawn')) };

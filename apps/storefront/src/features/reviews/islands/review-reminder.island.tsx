@@ -64,6 +64,7 @@ export const ReviewReminderIsland = () => {
   const count = pending.length;
   return (
     <aside
+      data-reminder
       aria-label={t('label')}
       className="fixed inset-x-4 bottom-38 z-30 flex flex-wrap items-center gap-3 rounded-panel border border-ivory-line bg-surface p-3 shadow-mu-md sm:right-auto sm:w-96 lg:bottom-6 lg:left-6"
     >

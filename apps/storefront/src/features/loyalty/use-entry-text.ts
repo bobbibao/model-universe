@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { prizeTextOf } from '@/features/promotions/promotions';
 import { useShopFormat } from '@/lib/use-shop-format';
 import { type Membership, numberIn, type PointsEntry, textIn } from './membership';
 
@@ -39,9 +40,13 @@ export const useEntryText = (rewards: Membership['rewards']): ((entry: PointsEnt
         const day = numberIn(details, 'day');
         return { title, detail: day === null ? null : t('entries.day', { day }) };
       }
-      case 'wheel':
-        // "Vòng quay: 5 điểm": only the prize is news.
-        return { title, detail: t('entries.prize', { prize: reason.replace(/^[^:]*:\s*/, '') }) };
+      case 'wheel': {
+        // "Vòng quay: +5 điểm": only the prize is news.
+        const label = reason.replace(/^[^:]*:\s*/, '');
+        const prize = prizeTextOf(label);
+        const text = prize ? t(prize.key, prize.values) : label;
+        return { title, detail: prize?.key === 'wheelPrizeNone' ? text : t('entries.prize', { prize: text }) };
+      }
       case 'mission': {
         const mission = textIn(details, 'mission');
         return { title, detail: mission !== null && t.has(`missions.${mission}`) ? t(`missions.${mission}`) : null };

@@ -1,12 +1,13 @@
 'use client';
 
 import { Icon, useToast } from '@mu/ui';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { Locale } from '@/i18n/config';
 import { loadMessages } from '@/i18n/load-messages';
 import type { StorefrontMessages } from '@/i18n/messages';
 import { usePathname } from '@/i18n/navigation';
 import { useRefusalText } from '@/lib/use-refusal-text';
+import { useAssistant } from './assistant-provider.island';
 import type { AssistantPanelIsland } from './assistant-panel.island';
 
 interface IPanel {
@@ -34,20 +35,20 @@ export const AssistantLauncherIsland = ({ locale, label, openLabel }: IAssistant
   const { notify } = useToast();
   const problemText = useRefusalText('saved.refusals');
   const [panel, setPanel] = useState<IPanel>();
-  const [isOpen, setIsOpen] = useState(false);
+  const { isPanelOpen: isOpen, setIsPanelOpen: setIsOpen } = useAssistant();
+  const isMissing = isOpen && panel === undefined;
   const close = useCallback((): void => {
     setIsOpen(false);
-  }, []);
-  if (isHiddenOn(pathname)) return null;
+  }, [setIsOpen]);
 
-  const open = async (): Promise<void> => {
-    try {
-      if (!panel) setPanel(await loadPanel(locale));
-      setIsOpen(true);
-    } catch {
+  useEffect(() => {
+    if (!isMissing) return;
+    loadPanel(locale).then(setPanel, () => {
+      setIsOpen(false);
       notify({ tone: 'danger', title: problemText(new TypeError('The assistant was not loaded.')) });
-    }
-  };
+    });
+  }, [isMissing, locale, setIsOpen, notify, problemText]);
+  if (isHiddenOn(pathname)) return null;
 
   return (
     <>
@@ -56,7 +57,7 @@ export const AssistantLauncherIsland = ({ locale, label, openLabel }: IAssistant
         aria-haspopup="dialog"
         aria-label={openLabel}
         onClick={() => {
-          void open();
+          setIsOpen(true);
         }}
         className="fixed right-4 bottom-22 z-40 inline-flex h-13 min-w-13 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy-950 px-4 text-sm font-semibold text-white shadow-mu-md transition-colors hover:bg-navy-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand lg:right-6 lg:bottom-6"
       >

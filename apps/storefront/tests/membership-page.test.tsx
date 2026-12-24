@@ -121,6 +121,7 @@ describe('the points of a member', () => {
           history: [
             entryOf(9, 'redeem', -60, { rewardKey: 'fixed-60' }),
             entryOf(8, 'wheel', 5, {}, 'Vòng quay: 5 điểm'),
+            entryOf(4, 'wheel', 0, {}, 'Vòng quay: Chúc may mắn'),
             entryOf(7, 'reverse', -1, { orderId: 21, eligibleVnd: 700_000 }),
             entryOf(6, 'earn', 18, { orderId: 21, eligibleVnd: 756_500 }),
             entryOf(5, 'earn', 3, { action: 'review_reward' }),
@@ -133,6 +134,7 @@ describe('the points of a member', () => {
     });
     expect(await screen.findByText('Voucher giảm 50.000 ₫', { selector: 'p' })).toBeInTheDocument();
     expect(screen.getByText('Trúng 5 điểm')).toBeInTheDocument();
+    expect(screen.getByText('Chúc may mắn')).toBeInTheDocument();
     expect(screen.getByText('Tính lại điểm: đơn #21')).toBeInTheDocument();
     expect(screen.getByText('756.500 ₫ tiền hàng đã thanh toán')).toBeInTheDocument();
     expect(screen.getByText('Thưởng đánh giá sản phẩm')).toBeInTheDocument();

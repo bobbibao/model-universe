@@ -3,7 +3,7 @@
 import { Badge, Icon } from '@mu/ui';
 import { useState } from 'react';
 
-export interface IFaqAccordionItem {
+interface IFaqAccordionItem {
   readonly id: string;
   readonly question: string;
   readonly answer: string;

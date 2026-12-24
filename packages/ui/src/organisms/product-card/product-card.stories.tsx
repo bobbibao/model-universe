@@ -52,7 +52,7 @@ const meta: Meta<typeof ProductCard> = {
     locale: 'vi',
     variant: 'grid',
     isSaved: false,
-    onAddToCart: () => undefined,
+    onAddToCart: () => true,
     onToggleSave: () => undefined,
   },
   argTypes: {

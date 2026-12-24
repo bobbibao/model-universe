@@ -12,7 +12,7 @@ export default function ErrorPage({
 }) {
   const t = useTranslations('errorPage');
   return (
-    <main className="flex min-h-[70vh] flex-col items-center justify-center px-4 py-24 text-center">
+    <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 py-24 text-center">
       <p className="text-title-xxl font-semibold text-danger">{t('badge')}</p>
       <h1 className="mt-3 text-title-lg font-semibold text-navy-950">{t('title')}</h1>
       <p className="mt-3 max-w-md text-base text-muted">{t('body')}</p>
@@ -24,6 +24,6 @@ export default function ErrorPage({
           <Link href="/">{t('home')}</Link>
         </Button>
       </div>
-    </main>
+    </div>
   );
 }
