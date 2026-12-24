@@ -124,6 +124,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/audit/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether somebody changed the logs: the first entry whose hash does not match */
+        get: operations["AdminAuditEventsController_check_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/audit/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who did what, the latest first */
+        get: operations["AdminAuditEventsController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/auth/login": {
         parameters: {
             query?: never;
@@ -636,6 +670,57 @@ export interface paths {
         put?: never;
         /** Write down what the goods of an order cost, as a new version */
         post: operations["AdminOrderReviewsController_save_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/incidents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Technical failures people ran into, one row per kind; `reference` finds a quoted one */
+        get: operations["AdminIncidentsController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/incidents/{incidentGroupId}/cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every case of one kind of failure, the latest first */
+        get: operations["AdminIncidentsController_listCases_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/incidents/{incidentGroupId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Resolve, ignore or reopen a kind of failure */
+        put: operations["AdminIncidentsController_changeStatus_v1"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2010,6 +2095,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/client-errors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A page tells the shop about a failure in the browser of its visitor */
+        post: operations["ClientErrorsController_report_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/condition-nodes": {
         parameters: {
             query?: never;
@@ -2607,6 +2709,8 @@ export interface components {
             error: string;
             /** @description A stable name clients can translate, such as PAYMENT_EXPIRED. */
             reason?: string;
+            /** @description Of a failure the shop was told about: the person can quote it. */
+            reference?: string;
             /** @description The same request can succeed later without a change. */
             retryable?: boolean;
         };
@@ -4279,6 +4383,106 @@ export interface operations {
                     "application/json": {
                         /** @enum {boolean} */
                         removed: true;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminAuditEventsController_check_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        events: {
+                            id: number;
+                            /** Format: date-time */
+                            occurredAt: string;
+                        } | null;
+                        incidents: {
+                            id: number;
+                            /** Format: date-time */
+                            occurredAt: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminAuditEventsController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                action?: string;
+                entityType?: string;
+                entityId?: string;
+                actorUserId?: number;
+                outcome?: "success" | "denied" | "failure";
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            action: string;
+                            actorName: string | null;
+                            /** @enum {string} */
+                            actorType: "user" | "guest" | "agent" | "webhook" | "job";
+                            actorUserId: number | null;
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
+                            entityId: string | null;
+                            entityType: string | null;
+                            id: number;
+                            /** Format: date-time */
+                            occurredAt: string;
+                            /** @enum {string} */
+                            outcome: "success" | "denied" | "failure";
+                            reason: string | null;
+                            requestId: string | null;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
                     };
                 };
             };
@@ -6235,6 +6439,181 @@ export interface operations {
                         note: string;
                         reviewedByUserId: number;
                         version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminIncidentsController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                status?: "open" | "resolved" | "ignored";
+                reference?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: date-time */
+                            firstSeenAt: string;
+                            id: number;
+                            incidentCount: number;
+                            /** Format: date-time */
+                            lastSeenAt: string;
+                            latest: {
+                                code: string | null;
+                                detail: string | null;
+                                message: string;
+                                /** Format: date-time */
+                                occurredAt: string;
+                                reference: string;
+                                requestId: string | null;
+                                role: string | null;
+                                /** @enum {string} */
+                                source: "api" | "browser";
+                                status: number | null;
+                                userId: number | null;
+                                where: string;
+                            };
+                            /** @enum {string} */
+                            status: "open" | "resolved" | "ignored";
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminIncidentsController_listCases_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+            };
+            header?: never;
+            path: {
+                incidentGroupId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            code: string | null;
+                            detail: string | null;
+                            message: string;
+                            /** Format: date-time */
+                            occurredAt: string;
+                            reference: string;
+                            requestId: string | null;
+                            role: string | null;
+                            /** @enum {string} */
+                            source: "api" | "browser";
+                            status: number | null;
+                            userId: number | null;
+                            where: string;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminIncidentsController_changeStatus_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                incidentGroupId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "open" | "resolved" | "ignored";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        firstSeenAt: string;
+                        id: number;
+                        incidentCount: number;
+                        /** Format: date-time */
+                        lastSeenAt: string;
+                        latest: {
+                            code: string | null;
+                            detail: string | null;
+                            message: string;
+                            /** Format: date-time */
+                            occurredAt: string;
+                            reference: string;
+                            requestId: string | null;
+                            role: string | null;
+                            /** @enum {string} */
+                            source: "api" | "browser";
+                            status: number | null;
+                            userId: number | null;
+                            where: string;
+                        };
+                        /** @enum {string} */
+                        status: "open" | "resolved" | "ignored";
                     };
                 };
             };
@@ -12414,6 +12793,43 @@ export interface operations {
                         slug: string;
                     }[];
                 };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ClientErrorsController_report_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code?: string;
+                    detail?: string;
+                    message: string;
+                    /** @default  */
+                    page?: string;
+                    ref?: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Any error. */
             default: {
