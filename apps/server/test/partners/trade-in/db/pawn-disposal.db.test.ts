@@ -60,7 +60,12 @@ const cost = async (amountVnd: number, sha256?: string) => ({
 it('a surplus goes to the customer, to the account they signed for and after a second person agreed', async () => {
   const { pawn, orderItemId } = await soldUnit();
   expect(pawn.disposal).toMatchObject({ sales: [{ orderItemId, netProceedsVnd: 1_800_000, recorded: false }] });
-  const offered = await offer(pawn, orderItemId, [await cost(50_000)]);
+  const expense = await cost(50_000);
+  const offered = await offer(pawn, orderItemId, [expense]);
+  // The customer reads the paper finance uploaded for their contract; nobody else does.
+  const paper = `files/${expense.evidenceId}`;
+  expect((await bed.get(paper, customer(pawn.userId))).status).toBe(302);
+  expect((await bed.get(paper, customer(await bed.newCustomer()))).status).toBe(404);
   expect(offered.disposalStatement).toMatchObject({
     status: 'offered',
     netProceedsVnd: 1_800_000,

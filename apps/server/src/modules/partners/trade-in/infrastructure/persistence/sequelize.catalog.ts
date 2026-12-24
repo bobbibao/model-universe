@@ -3,15 +3,13 @@ import { Injectable } from '@nestjs/common';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
-import { ConflictError } from '#common/domain/errors.js';
 import { productSlug } from '#common/domain/product-slug.js';
+import { MediaFacade } from '../../../../catalog/media/index.js';
 import type {
   ICatalog,
   ICatalogProduct,
   IModelFamily,
   INewVariant,
-  IStockIntake,
-  IStockSource,
 } from '../../application/ports/catalog.interface.js';
 import type { IConditionNode } from '../../domain/condition-case.policy.js';
 import { optionally } from './request-queries.js';
@@ -37,12 +35,15 @@ const REVIEWED = `sku, price_vnd AS price, pricing_reference_member_vnd AS "pric
   image_url AS "imageUrl"`;
 
 /**
- * Products, conditions and stock belong to modules that are not built yet. Trade-in changes only what today's shop
- * changes for it: a new combination of conditions, and the stock of the units it takes in and hands over.
+ * The facades of products and conditions do not answer this yet. Trade-in changes only what today's shop changes for it:
+ * a new combination of conditions, and whether customers see a unit.
  */
 @Injectable()
 export class SequelizeCatalog implements ICatalog {
-  constructor(private readonly sequelize: Sequelize) {}
+  constructor(
+    private readonly sequelize: Sequelize,
+    private readonly media: MediaFacade,
+  ) {}
 
   async lockIdentities(transaction: ITransaction): Promise<void> {
     await this.select('SELECT pg_advisory_xact_lock(:namespace, :key)', CATALOG_LOCK, transaction);
@@ -154,41 +155,6 @@ export class SequelizeCatalog implements ICatalog {
       .digest('hex');
   }
 
-  async findIntake({ type, id }: IStockSource, transaction: ITransaction): Promise<number | null> {
-    const [intake] = await this.select<{ productId: number }>(
-      `SELECT product_id AS "productId" FROM products.catalog_intake
-        WHERE source_type = :type AND source_id = :sourceId`,
-      { type, sourceId: String(id) },
-      transaction,
-    );
-    return intake?.productId ?? null;
-  }
-
-  async takeIn(intake: IStockIntake, transaction: ITransaction): Promise<void> {
-    const { productId, source, unitCostVnd, actorUserId, ownershipReference } = intake;
-    const added = await this.select(
-      `INSERT INTO products.catalog_intake (
-         product_id, source_type, source_id, quantity, unit_cost_vnd, actor_user_id, snapshot, created_at, updated_at)
-       SELECT id, :type, :sourceId, 1, :unitCostVnd, :actorUserId,
-              jsonb_build_object('modelFamilyId', model_family_id, 'itemTypeKey', item_type_key,
-                                 'conditionNodeIds', condition_node_ids, 'sku', sku), now(), now()
-         FROM products.product WHERE id = :productId
-       ON CONFLICT (source_type, source_id) DO NOTHING RETURNING id`,
-      { productId, type: source.type, sourceId: String(source.id), unitCostVnd, actorUserId },
-      transaction,
-    );
-    if (added.length === 0) throw new ConflictError('This unit was taken into stock before.');
-    await this.select(
-      `UPDATE products.product
-          SET stock = stock + 1, import_price_vnd = :unitCostVnd, updated_at = now(),
-              ownership_verified_at = CASE WHEN :isProven THEN now() ELSE ownership_verified_at END,
-              ownership_reference = coalesce(:ownershipReference, ownership_reference)
-        WHERE id = :productId`,
-      { productId, unitCostVnd, ownershipReference, isProven: ownershipReference !== null },
-      transaction,
-    );
-  }
-
   putOnSale(productId: number, transaction: ITransaction): Promise<void> {
     return this.change(
       `is_archived = false, listing_status = 'published', publication_requires_intake = false`,
@@ -199,10 +165,6 @@ export class SequelizeCatalog implements ICatalog {
 
   quarantine(productId: number, transaction: ITransaction): Promise<void> {
     return this.change(`inventory_status = 'quarantine', listing_status = 'hidden'`, productId, transaction);
-  }
-
-  handOver(productId: number, transaction: ITransaction): Promise<void> {
-    return this.change('stock = stock - 1, sold = sold + 1', productId, transaction);
   }
 
   /** The address of the model, made unique the way today's shop does it. */
@@ -229,8 +191,8 @@ export class SequelizeCatalog implements ICatalog {
     transaction?: ITransaction,
   ): Promise<ICatalogProduct | null> {
     const query = `SELECT ${PRODUCT} FROM products.product ${condition}`;
-    const [product] = await this.select<ICatalogProduct>(query, replacements, transaction);
-    return product ?? null;
+    const [product] = await this.select<Omit<ICatalogProduct, 'hasUploadedPhoto'>>(query, replacements, transaction);
+    return product ? { ...product, hasUploadedPhoto: this.media.isUploadedPicture(product.imageUrl) } : null;
   }
 
   private select<T extends object>(

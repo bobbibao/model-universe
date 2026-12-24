@@ -15,6 +15,9 @@ import type { IPrivateFile } from './domain/private-file.js';
 
 const PICTURES = 'pictures/';
 
+/** Where the shop kept its uploads before; those addresses stay. */
+const EARLIER_UPLOADS = '/uploads/';
+
 /** What other modules may ask of media. */
 @Injectable()
 export class MediaFacade {
@@ -66,6 +69,11 @@ export class MediaFacade {
     const key = `${PICTURES}${randomUUID()}.${EXTENSIONS[mimeType]}`;
     await this.storage.save('public', key, content, mimeType);
     return this.storage.publicUrl(key);
+  }
+
+  /** Whether somebody uploaded this picture to the shop; anything else is a picture from elsewhere. */
+  isUploadedPicture(url: string): boolean {
+    return url.startsWith(EARLIER_UPLOADS) || this.storage.isPublicUrl(url);
   }
 
   /** Only pictures of `savePublicPicture`; any other address is left alone. */
