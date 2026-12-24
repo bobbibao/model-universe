@@ -1,7 +1,7 @@
 import type { IPage, IPageRequest } from '#common/application/page.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { ICustomerPurchases } from '../../../../customers/identity/index.js';
-import type { Order, OrderStatus } from '../../domain/order.entity.js';
+import type { IOrderLine, Order, OrderStatus } from '../../domain/order.entity.js';
 
 /** A sale staff made at the counter or on the phone. */
 export interface IDirectSale {
@@ -57,7 +57,7 @@ export interface IReadOrder {
   readonly details: IOrderDetails;
 }
 
-/** How a customer finds an order. `returns`: cancelled, or the customer asked to cancel. */
+/** How a customer finds an order. `returns`: cancelled, or the customer asked to cancel or to return goods. */
 export const ORDER_TABS = ['all', 'to_pay', 'to_ship', 'shipping', 'returns'] as const;
 export type OrderTab = (typeof ORDER_TABS)[number];
 
@@ -95,7 +95,15 @@ export interface ICancelledOrder {
 
 export interface IOrderReader {
   read(orderId: number, transaction?: ITransaction): Promise<IReadOrder | null>;
-  listOfCustomer(customerUserId: number, tab: OrderTab, page: IPageRequest): Promise<IPage<IReadOrder>>;
+  /** What was bought, by order. */
+  listLines(orderIds: readonly number[]): Promise<ReadonlyMap<number, readonly IOrderLine[]>>;
+  /** `returnedOrderIds`: they belong to the tab `returns` too. */
+  listOfCustomer(
+    customerUserId: number,
+    tab: OrderTab,
+    page: IPageRequest,
+    returnedOrderIds?: readonly number[],
+  ): Promise<IPage<IReadOrder>>;
   countOfCustomer(customerUserId: number, tab: OrderTab): Promise<number>;
   listCancelled(customerUserId: number): Promise<ICancelledOrder[]>;
   search(search: IOrderSearch): Promise<IPage<IReadOrder>>;

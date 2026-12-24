@@ -25,6 +25,7 @@ import { OwnOrderPresenter } from './application/services/own-order.presenter.js
 import { GetOrderHandler } from './application/queries/get-order/get-order.handler.js';
 import { GetOwnOrderHandler } from './application/queries/get-own-order/get-own-order.handler.js';
 import { OrderMover } from './application/services/order.mover.js';
+import { ReturnRegistry } from './application/services/return.registry.js';
 import { WaybillRegistry } from './application/services/waybill.registry.js';
 import { OrderCanceller } from './application/services/order.canceller.js';
 import { OrderPayableSource } from './application/services/order.payable-source.js';
@@ -52,6 +53,7 @@ import { OrderController } from './presentation/customer/order.controller.js';
     { provide: ORDER_REPOSITORY, useClass: SequelizeOrderRepository },
     { provide: ORDER_READER, useClass: SequelizeOrderReader },
     { provide: SHOP_RECORDS, useClass: SequelizeShopRecords },
+    ReturnRegistry,
     WaybillRegistry,
     { provide: WAYBILLS, useExisting: WaybillRegistry },
     OrderPayableSource,

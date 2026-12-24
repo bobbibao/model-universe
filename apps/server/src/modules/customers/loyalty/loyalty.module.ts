@@ -82,6 +82,7 @@ import { RewardReviewHandler } from './application/commands/reward-review/reward
 import { SettleOrderCouponsHandler } from './application/commands/settle-order-coupons/settle-order-coupons.handler.js';
 import { CreditPointsOnOrderCompletedHandler } from './application/event-handlers/credit-points-on-order-completed.handler.js';
 import { RecountPointsOnRefundCompletedHandler } from './application/event-handlers/recount-points-on-refund-completed.handler.js';
+import { RecountPointsOnSaleRefundedHandler } from './application/event-handlers/recount-points-on-sale-refunded.handler.js';
 import { RewardProfileOnProfileCompletedHandler } from './application/event-handlers/reward-profile-on-profile-completed.handler.js';
 import { SettleCouponsOnOrderCompletedHandler } from './application/event-handlers/settle-coupons-on-order-completed.handler.js';
 import { COUPON_REPOSITORY } from './application/ports/coupon.repository.interface.js';
@@ -193,6 +194,7 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     SettleCouponsOnOrderCompletedHandler,
     CreditPointsOnOrderCompletedHandler,
     RecountPointsOnRefundCompletedHandler,
+    RecountPointsOnSaleRefundedHandler,
     RewardProfileOnProfileCompletedHandler,
     LoyaltyFacade,
   ],

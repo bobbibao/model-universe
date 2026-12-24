@@ -21,6 +21,7 @@ import { CheckoutModule } from './modules/sales/checkout/index.js';
 import { OrdersModule } from './modules/sales/orders/index.js';
 import { PaymentsModule } from './modules/sales/payments/index.js';
 import { RefundsModule } from './modules/sales/refunds/index.js';
+import { ReturnsModule } from './modules/sales/returns/index.js';
 import { ReservationsModule } from './modules/sales/reservations/index.js';
 
 /** The business modules, the same in the api and the worker process. */
@@ -39,6 +40,7 @@ export const FEATURE_MODULES: NonNullable<ModuleMetadata['imports']> = [
   MediaModule,
   PaymentsModule,
   RefundsModule,
+  ReturnsModule,
   ReservationsModule,
   MarketplaceModule,
   TradeInModule,

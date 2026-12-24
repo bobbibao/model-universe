@@ -61,6 +61,14 @@ export class SequelizeSaleItemRepository implements ISaleItemRepository {
     return this.read(productIds, { transaction: inTransaction, lock: inTransaction.LOCK.UPDATE });
   }
 
+  async findMergedInto(productId: number, transaction: ITransaction): Promise<number | null> {
+    const row = await ProductModel.findByPk(productId, {
+      attributes: ['catalogCanonicalId'],
+      transaction: toSequelizeTransaction(transaction),
+    });
+    return row?.catalogCanonicalId ?? null;
+  }
+
   async changeStock(
     { productId, stock = 0, sold = 0 }: IStockChange,
     transaction: ITransaction,

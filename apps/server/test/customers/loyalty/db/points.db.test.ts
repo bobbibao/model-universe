@@ -8,8 +8,10 @@ import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work
 import { profileCompletedEvent } from '#events/identity.events.js';
 import { orderCompletedEvent } from '#events/orders.events.js';
 import { refundCompletedEvent } from '#events/refunds.events.js';
+import { saleRefundedEvent } from '#events/returns.events.js';
 import { CreditPointsOnOrderCompletedHandler } from '#modules/customers/loyalty/application/event-handlers/credit-points-on-order-completed.handler.js';
 import { RecountPointsOnRefundCompletedHandler } from '#modules/customers/loyalty/application/event-handlers/recount-points-on-refund-completed.handler.js';
+import { RecountPointsOnSaleRefundedHandler } from '#modules/customers/loyalty/application/event-handlers/recount-points-on-sale-refunded.handler.js';
 import { RewardProfileOnProfileCompletedHandler } from '#modules/customers/loyalty/application/event-handlers/reward-profile-on-profile-completed.handler.js';
 import { LoyaltyFacade } from '#modules/customers/loyalty/index.js';
 import { insertRow } from '#test/support/insert-row.js';
@@ -92,6 +94,8 @@ const refundPaid = (entityId: number, purpose: 'purchase_refund' | 'hold_refund'
       }),
     ),
   );
+const saleRefunded = (orderId: number) =>
+  app.get(RecountPointsOnSaleRefundedHandler).handle(delivered(saleRefundedEvent.of({ orderId, amountVnd: 1 })));
 const creditMatured = () => app.get(LoyaltyFacade).creditMaturedOrders();
 
 describe('without an approved policy', () => {
@@ -117,7 +121,7 @@ describe('without an approved policy', () => {
     await refund(orderId, 400_000);
     await refundPaid(orderId, 'hold_refund');
     expect(await ledger()).toHaveLength(1);
-    await Promise.all([refundPaid(orderId), refundPaid(orderId)]);
+    await Promise.all([refundPaid(orderId), saleRefunded(orderId)]);
     expect(await ledger()).toEqual([
       { source_reference: `order:${orderId}`, balance_delta: 22 },
       { source_reference: `order:${orderId}:net:400000`, balance_delta: -12 },
