@@ -123,6 +123,12 @@ export class Coupon {
     if (!isTierAtLeast(tier.name, minTier)) throw tierTooLow(minTier);
   }
 
+  /** The same without the cart: whether this customer can use it at all now. */
+  assertLive(subtotalVnd: number, userId: number, now: Date): void {
+    const refusal = this.lifeRefusal(subtotalVnd, userId, now);
+    if (refusal) throw refusal;
+  }
+
   private lifeRefusal(subtotalVnd: number, userId: number | null, now: Date): DomainError | null {
     const coupon = this.current;
     if (RETIRED_CODE.test(coupon.code))

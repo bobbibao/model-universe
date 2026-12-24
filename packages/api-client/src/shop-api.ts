@@ -538,6 +538,42 @@ export interface paths {
         patch: operations["AdminConditionTypesController_update_v1"];
         trace?: never;
     };
+    "/api/v1/admin/coupons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Codes of the shop and of its members */
+        get: operations["AdminCouponsController_list_v1"];
+        put?: never;
+        /** Add a code */
+        post: operations["AdminCouponsController_add_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/coupons/{couponId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the terms of a code */
+        put: operations["AdminCouponsController_change_v1"];
+        post?: never;
+        /** Delete a code nobody used */
+        delete: operations["AdminCouponsController_remove_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/finance/cost-types": {
         parameters: {
             query?: never;
@@ -2277,6 +2313,23 @@ export interface paths {
         put?: never;
         /** Record the choice of a visitor in the cookie banner, without who it was */
         post: operations["ConsentController_record_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/coupons/{code}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a code gives, or why I cannot use it now */
+        get: operations["CouponsController_preview_v1"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6184,6 +6237,366 @@ export interface operations {
                         uniqueUnit: boolean;
                     };
                 };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCouponsController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                search?: string;
+                status?: "active" | "expired" | "inactive" | null;
+                sort?: "id" | "code" | "discountPercent" | "usageCount" | "startsAt" | "expiresAt";
+                direction?: "asc" | "desc";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** @enum {string} */
+                            benefitType: "discount" | "freeship";
+                            budgetUsedVnd: number;
+                            budgetVnd: number | null;
+                            /** @enum {string} */
+                            cartType: "any" | "single" | "basket";
+                            claimLimit: number | null;
+                            claimedCount: number;
+                            code: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            description: string | null;
+                            discountPercent: number;
+                            eligibleSkus: string[] | null;
+                            excludedSkus: string[] | null;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            fixedAmountVnd: number;
+                            id: number;
+                            isActive: boolean;
+                            isClaimRequired: boolean;
+                            isProfitGuarded: boolean;
+                            isPublic: boolean;
+                            /** @enum {string} */
+                            kind: "standard" | "member" | "member_template";
+                            maxDiscountVnd: number | null;
+                            maxShippingVnd: number | null;
+                            minOrderVnd: number;
+                            /** @enum {string|null} */
+                            minTier: "MEMBER" | "BRONZE" | "SILVER" | "GOLD" | "PLATINUM" | "EMERALD" | "DIAMOND" | null;
+                            ownerUserId: number | null;
+                            source: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            title: string;
+                            usageCount: number;
+                            usageLimit: number | null;
+                            /** Format: date-time */
+                            usedAt: string | null;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCouponsController_add_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default discount
+                     * @enum {string}
+                     */
+                    benefitType?: "discount" | "freeship";
+                    /** @default null */
+                    budgetVnd?: number | null;
+                    /**
+                     * @default any
+                     * @enum {string}
+                     */
+                    cartType?: "any" | "single" | "basket";
+                    /** @default null */
+                    claimLimit?: number | null;
+                    code: string;
+                    /** @default null */
+                    description?: string | null;
+                    /** @default 0 */
+                    discountPercent?: number;
+                    /** @default null */
+                    eligibleSkus?: string[] | null;
+                    /** @default null */
+                    excludedSkus?: string[] | null;
+                    expiresAt: string;
+                    /** @default true */
+                    isActive?: boolean;
+                    /** @default false */
+                    isClaimRequired?: boolean;
+                    /** @default false */
+                    isProfitGuarded?: boolean;
+                    /** @default false */
+                    isPublic?: boolean;
+                    /**
+                     * @default standard
+                     * @enum {string}
+                     */
+                    kind?: "standard" | "member_template";
+                    /** @default null */
+                    maxDiscountVnd?: number | null;
+                    /** @default null */
+                    maxShippingVnd?: number | null;
+                    /** @default 0 */
+                    minOrderVnd?: number;
+                    /**
+                     * @default null
+                     * @enum {string|null}
+                     */
+                    minTier?: "MEMBER" | "BRONZE" | "SILVER" | "GOLD" | "PLATINUM" | "EMERALD" | "DIAMOND" | null;
+                    startsAt: string;
+                    title: string;
+                    /** @default null */
+                    usageLimit?: number | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        benefitType: "discount" | "freeship";
+                        budgetUsedVnd: number;
+                        budgetVnd: number | null;
+                        /** @enum {string} */
+                        cartType: "any" | "single" | "basket";
+                        claimLimit: number | null;
+                        claimedCount: number;
+                        code: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        description: string | null;
+                        discountPercent: number;
+                        eligibleSkus: string[] | null;
+                        excludedSkus: string[] | null;
+                        /** Format: date-time */
+                        expiresAt: string;
+                        fixedAmountVnd: number;
+                        id: number;
+                        isActive: boolean;
+                        isClaimRequired: boolean;
+                        isProfitGuarded: boolean;
+                        isPublic: boolean;
+                        /** @enum {string} */
+                        kind: "standard" | "member" | "member_template";
+                        maxDiscountVnd: number | null;
+                        maxShippingVnd: number | null;
+                        minOrderVnd: number;
+                        /** @enum {string|null} */
+                        minTier: "MEMBER" | "BRONZE" | "SILVER" | "GOLD" | "PLATINUM" | "EMERALD" | "DIAMOND" | null;
+                        ownerUserId: number | null;
+                        source: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        title: string;
+                        usageCount: number;
+                        usageLimit: number | null;
+                        /** Format: date-time */
+                        usedAt: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCouponsController_change_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                couponId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default discount
+                     * @enum {string}
+                     */
+                    benefitType?: "discount" | "freeship";
+                    /** @default null */
+                    budgetVnd?: number | null;
+                    /**
+                     * @default any
+                     * @enum {string}
+                     */
+                    cartType?: "any" | "single" | "basket";
+                    /** @default null */
+                    claimLimit?: number | null;
+                    code: string;
+                    /** @default null */
+                    description?: string | null;
+                    /** @default 0 */
+                    discountPercent?: number;
+                    /** @default null */
+                    eligibleSkus?: string[] | null;
+                    /** @default null */
+                    excludedSkus?: string[] | null;
+                    expiresAt: string;
+                    /** @default true */
+                    isActive?: boolean;
+                    /** @default false */
+                    isClaimRequired?: boolean;
+                    /** @default false */
+                    isProfitGuarded?: boolean;
+                    /** @default false */
+                    isPublic?: boolean;
+                    /**
+                     * @default standard
+                     * @enum {string}
+                     */
+                    kind?: "standard" | "member_template";
+                    /** @default null */
+                    maxDiscountVnd?: number | null;
+                    /** @default null */
+                    maxShippingVnd?: number | null;
+                    /** @default 0 */
+                    minOrderVnd?: number;
+                    /**
+                     * @default null
+                     * @enum {string|null}
+                     */
+                    minTier?: "MEMBER" | "BRONZE" | "SILVER" | "GOLD" | "PLATINUM" | "EMERALD" | "DIAMOND" | null;
+                    startsAt: string;
+                    title: string;
+                    /** @default null */
+                    usageLimit?: number | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        benefitType: "discount" | "freeship";
+                        budgetUsedVnd: number;
+                        budgetVnd: number | null;
+                        /** @enum {string} */
+                        cartType: "any" | "single" | "basket";
+                        claimLimit: number | null;
+                        claimedCount: number;
+                        code: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        description: string | null;
+                        discountPercent: number;
+                        eligibleSkus: string[] | null;
+                        excludedSkus: string[] | null;
+                        /** Format: date-time */
+                        expiresAt: string;
+                        fixedAmountVnd: number;
+                        id: number;
+                        isActive: boolean;
+                        isClaimRequired: boolean;
+                        isProfitGuarded: boolean;
+                        isPublic: boolean;
+                        /** @enum {string} */
+                        kind: "standard" | "member" | "member_template";
+                        maxDiscountVnd: number | null;
+                        maxShippingVnd: number | null;
+                        minOrderVnd: number;
+                        /** @enum {string|null} */
+                        minTier: "MEMBER" | "BRONZE" | "SILVER" | "GOLD" | "PLATINUM" | "EMERALD" | "DIAMOND" | null;
+                        ownerUserId: number | null;
+                        source: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        title: string;
+                        usageCount: number;
+                        usageLimit: number | null;
+                        /** Format: date-time */
+                        usedAt: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCouponsController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                couponId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Any error. */
             default: {
@@ -13768,6 +14181,51 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CouponsController_preview_v1: {
+        parameters: {
+            query: {
+                subtotalVnd: number;
+            };
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        benefitType: "discount" | "freeship";
+                        /** @enum {string} */
+                        cartType: "any" | "single" | "basket";
+                        code: string;
+                        discountPercent: number;
+                        /** Format: date-time */
+                        expiresAt: string;
+                        fixedAmountVnd: number;
+                        maxDiscountVnd: number | null;
+                        maxShippingVnd: number | null;
+                        minOrderVnd: number;
+                    };
+                };
             };
             /** @description Any error. */
             default: {

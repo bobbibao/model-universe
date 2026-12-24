@@ -1,0 +1,143 @@
+import { Injectable } from '@nestjs/common';
+import { Op, UniqueConstraintError, type WhereOptions } from 'sequelize';
+import type { IPage } from '#common/application/page.interface.js';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { ConflictError, NotFoundError } from '#common/domain/errors.js';
+import { containsPattern } from '#database/folded-search.js';
+import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
+import type { ICouponCatalog, ICouponSearch } from '../../application/ports/coupon-catalog.interface.js';
+import type { ICouponRecord, ICouponTerms } from '../../domain/coupon-terms.policy.js';
+import { CouponModel } from './coupon.model.js';
+
+const toColumns = ({
+  startsAt,
+  expiresAt,
+  isClaimRequired,
+  isProfitGuarded,
+  eligibleSkus,
+  excludedSkus,
+  ...same
+}: ICouponTerms) => ({
+  ...same,
+  startDate: startsAt,
+  expirationDate: expiresAt,
+  requiresClaim: isClaimRequired,
+  profitGuard: isProfitGuarded,
+  eligibleSkus: eligibleSkus && [...eligibleSkus],
+  excludedSkus: excludedSkus && [...excludedSkus],
+});
+
+const toRecord = (row: CouponModel): ICouponRecord => ({
+  id: row.id as number,
+  code: row.code,
+  title: row.title,
+  description: row.description,
+  kind: row.kind,
+  source: row.source,
+  ownerUserId: row.ownerUserId,
+  isActive: row.isActive,
+  startsAt: row.startDate,
+  expiresAt: row.expirationDate,
+  benefitType: row.benefitType,
+  discountPercent: row.discountPercent,
+  fixedAmountVnd: row.fixedAmountVnd,
+  maxDiscountVnd: row.maxDiscountVnd,
+  maxShippingVnd: row.maxShippingVnd,
+  minOrderVnd: row.minOrderVnd,
+  cartType: row.cartType,
+  eligibleSkus: row.eligibleSkus,
+  excludedSkus: row.excludedSkus,
+  minTier: row.minTier,
+  isClaimRequired: row.requiresClaim,
+  claimLimit: row.claimLimit,
+  claimedCount: row.claimedCount,
+  isPublic: row.isPublic,
+  isProfitGuarded: row.profitGuard,
+  usageLimit: row.usageLimit,
+  usageCount: row.usageCount,
+  budgetVnd: row.budgetVnd,
+  budgetUsedVnd: row.budgetUsedVnd,
+  usedAt: row.usedAt,
+  createdAt: row.createdAt as Date,
+});
+
+const inState = (status: ICouponSearch['status'], now: Date): WhereOptions => {
+  if (status === 'active') return { isActive: true, startDate: { [Op.lte]: now }, expirationDate: { [Op.gte]: now } };
+  if (status === 'expired') return { expirationDate: { [Op.lt]: now } };
+  return status === 'inactive' ? { isActive: false } : {};
+};
+
+const COLUMNS = { startsAt: 'startDate', expiresAt: 'expirationDate' } as const;
+
+const refuseTakenCode = (error: unknown): never => {
+  if (error instanceof UniqueConstraintError)
+    throw new ConflictError('Another coupon has this code.', { reason: 'COUPON_CODE_TAKEN' });
+  throw error;
+};
+
+@Injectable()
+export class SequelizeCouponCatalog implements ICouponCatalog {
+  async search({ search, status, sort, direction, page, perPage }: ICouponSearch): Promise<IPage<ICouponRecord>> {
+    const text = search.trim();
+    const pattern = { [Op.iLike]: containsPattern(text) };
+    const column = sort === 'startsAt' || sort === 'expiresAt' ? COLUMNS[sort] : sort;
+    const { rows, count: total } = await CouponModel.findAndCountAll({
+      where: {
+        [Op.and]: [inState(status, new Date()), text ? { [Op.or]: [{ code: pattern }, { title: pattern }] } : {}],
+      },
+      order: [
+        [column, direction],
+        ['id', direction],
+      ],
+      limit: perPage,
+      offset: (page - 1) * perPage,
+    });
+    return { items: rows.map(toRecord), page, perPage, total };
+  }
+
+  async lock(id: number, transaction: ITransaction): Promise<ICouponRecord | null> {
+    const inTransaction = toSequelizeTransaction(transaction);
+    const row = await CouponModel.findByPk(id, { transaction: inTransaction, lock: inTransaction.LOCK.UPDATE });
+    return row && toRecord(row);
+  }
+
+  async add(terms: ICouponTerms, transaction: ITransaction): Promise<ICouponRecord> {
+    const row = await CouponModel.create(
+      { ...toColumns(terms), source: 'admin' },
+      { transaction: toSequelizeTransaction(transaction) },
+    ).catch(refuseTakenCode);
+    return toRecord(row);
+  }
+
+  async change(id: number, terms: ICouponTerms, transaction: ITransaction): Promise<ICouponRecord> {
+    const [, [row]] = await CouponModel.update(toColumns(terms), {
+      where: { id },
+      returning: true,
+      transaction: toSequelizeTransaction(transaction),
+    }).catch(refuseTakenCode);
+    if (!row) throw new NotFoundError('The code was not found.');
+    return toRecord(row);
+  }
+
+  async remove(id: number, transaction: ITransaction): Promise<void> {
+    await CouponModel.destroy({ where: { id }, transaction: toSequelizeTransaction(transaction) });
+  }
+
+  async hasIssuedFrom(templateId: number, transaction: ITransaction): Promise<boolean> {
+    return (await CouponModel.count({ where: { templateId }, transaction: toSequelizeTransaction(transaction) })) > 0;
+  }
+
+  async addMissing(terms: ICouponTerms): Promise<void> {
+    await CouponModel.bulkCreate([{ ...toColumns(terms), source: 'admin' }], { ignoreDuplicates: true });
+  }
+
+  async extend(
+    codes: readonly string[],
+    { endingBefore, until }: { readonly endingBefore: Date; readonly until: Date },
+  ): Promise<void> {
+    await CouponModel.update(
+      { expirationDate: until },
+      { where: { code: [...codes], isActive: true, expirationDate: { [Op.lt]: endingBefore } } },
+    );
+  }
+}

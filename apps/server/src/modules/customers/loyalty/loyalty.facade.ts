@@ -1,3 +1,4 @@
+import { RenewStandingOffersCommand } from './application/commands/renew-standing-offers/renew-standing-offers.command.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
@@ -64,6 +65,11 @@ export class LoyaltyFacade {
   /** The hourly job: points for the orders whose days of return control have passed. */
   creditMaturedOrders(): Promise<void> {
     return this.commandBus.execute(new CreditMaturedOrdersCommand());
+  }
+
+  /** The hourly job: the offers the shop always has stay valid. */
+  renewStandingOffers(): Promise<void> {
+    return this.commandBus.execute(new RenewStandingOffersCommand());
   }
 
   private async change(
