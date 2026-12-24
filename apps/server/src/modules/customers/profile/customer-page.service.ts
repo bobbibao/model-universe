@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { NotFoundError } from '#common/domain/errors.js';
+import { omit } from '#common/domain/omit.js';
 import { type IReadOrder, OrdersFacade } from '../../sales/orders/index.js';
 import { ReservationsFacade } from '../../sales/reservations/index.js';
 import { ReturnsFacade } from '../../sales/returns/index.js';
@@ -101,7 +102,7 @@ export class CustomerPageService {
       ...messages.map(({ phone, createdAt }): ISeenContact => ({ source: 'contact', at: new Date(createdAt), phone })),
     ]);
     return {
-      account,
+      account: omit(account, 'commerceScopes', 'updatedAt'),
       stats: { ...statsOf(orders), returns: returns.total, wishlist: wishlist.length },
       orders: orders.slice(0, MAX_ORDERS).map(({ order: { props } }) => ({
         id: props.id,

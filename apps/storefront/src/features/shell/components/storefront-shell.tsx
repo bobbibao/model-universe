@@ -13,7 +13,8 @@ import { type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { textsFor } from '@/i18n/texts';
 import { getStorefrontEnv } from '@/lib/env';
-import { getAnnouncementItems, MOBILE_QUICK_NAV_ITEMS } from '../data';
+import { getAnnouncementItems } from '../data';
+import { MOBILE_QUICK_NAV_ITEMS } from '../nav-routes';
 import { StorefrontHeaderIsland } from '../islands/storefront-header.island';
 import { StorefrontFooter } from './storefront-footer';
 

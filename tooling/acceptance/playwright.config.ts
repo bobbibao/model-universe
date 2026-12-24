@@ -7,7 +7,8 @@ const executablePath = process.env.E2E_CHROMIUM_PATH;
 export default defineConfig({
   // The pages of the new shop are other pages, so they have flows of their own.
   testDir: SERVER === 'new' ? 'e2e/new' : 'e2e',
-  testIgnore: SERVER === 'new' ? [] : 'new/**',
+  // The flows of a customer open a shop of their own: playwright.flows.config.ts.
+  testIgnore: SERVER === 'new' ? [] : ['new/**', 'flows/**'],
   outputDir: '.artifacts/e2e',
   globalSetup: './e2e/open-shop.ts',
   timeout: 60_000,

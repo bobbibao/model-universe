@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
 import { SequelizeModule } from '@nestjs/sequelize';
 import type { Env } from '#platform/config/env.schema.js';
+import { receivingAccount } from '#platform/config/receiving-account.js';
 import { CancelPaymentLinksHandler } from './application/commands/cancel-payment-links/cancel-payment-links.handler.js';
 import { CreatePaymentLinkHandler } from './application/commands/create-payment-link/create-payment-link.handler.js';
 import {
@@ -53,6 +54,11 @@ import { PayosWebhookController } from './presentation/webhooks/payos-webhook.co
       useFactory: (config: ConfigService<Env, true>): IPaymentOptions => ({
         linkMinutes: config.get('PAYOS_LINK_MINUTES', { infer: true }),
         shopPublicUrl: config.get('SHOP_PUBLIC_URL', { infer: true }),
+        receivingAccount: receivingAccount({
+          SHOP_BANK_NAME: config.get('SHOP_BANK_NAME', { infer: true }),
+          SHOP_BANK_ACCOUNT: config.get('SHOP_BANK_ACCOUNT', { infer: true }),
+          SHOP_BANK_HOLDER: config.get('SHOP_BANK_HOLDER', { infer: true }),
+        }),
       }),
     },
     {

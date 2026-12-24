@@ -26,6 +26,14 @@ export const createOutsideWorld = (payos: FakePayos, mailbox: Mailbox): Server =
   return createServer((request, response) => {
     const url = new URL(request.url ?? '/', 'http://localhost');
     if (url.pathname.startsWith('/files/')) {
+      // A browser sends the photos of a customer to the store itself.
+      response.setHeader('Access-Control-Allow-Origin', '*');
+      if (request.method === 'OPTIONS') {
+        response
+          .writeHead(204, { 'Access-Control-Allow-Methods': 'GET, PUT', 'Access-Control-Allow-Headers': '*' })
+          .end();
+        return;
+      }
       void files.answer(request, response, url.pathname);
       return;
     }

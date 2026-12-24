@@ -53,6 +53,15 @@ describe('PaymentLink', () => {
     expect(link.isPaid).toBe(true);
   });
 
+  it('leaves a link of the old shop that a person has to check as it is', () => {
+    const { props } = newLink();
+    const link = PaymentLink.restore({ ...props, status: 'RECONCILIATION' });
+    link.confirm(200_000, 'PAYOS-FT1', new Date());
+    link.close('EXPIRED');
+    expect(link.props).toEqual({ ...props, status: 'RECONCILIATION' });
+    expect([link.isOpen, link.isPaid]).toEqual([false, false]);
+  });
+
   it.each(CLOSED_LINK_STATUSES)('takes money that arrives after it was closed as %s', (status) => {
     const link = newLink();
     link.close(status);
