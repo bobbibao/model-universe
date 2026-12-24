@@ -6,6 +6,7 @@ import { SaleRefundSection } from '../refunds/sale-refund-section';
 import { type IAdminSession, mayManageRefunds } from '../session/session';
 import { loadDelivery } from '../shipping/delivery';
 import { DeliverySection } from '../shipping/delivery-section';
+import { loadMessages, MessagesSection } from './messages-section';
 import { MoneySection } from './money-section';
 import { CHANNEL_LABELS, loadOrder, type Order, orderCode } from './order';
 import { OrderStateBadge } from './order-status';
@@ -14,8 +15,12 @@ import { VisitSection } from './visit-section';
 
 export const loader = async ({ params }: LoaderFunctionArgs) => {
   const orderId = Number(params.orderId);
-  const [order, delivery] = await Promise.all([loadOrder(orderId), loadDelivery(orderId)]);
-  return { order, delivery };
+  const [order, delivery, messages] = await Promise.all([
+    loadOrder(orderId),
+    loadDelivery(orderId),
+    loadMessages(orderId),
+  ]);
+  return { order, delivery, messages };
 };
 
 const Items = ({ order }: { readonly order: Order }) => {
@@ -112,7 +117,7 @@ const Recipient = ({ order }: { readonly order: Order }) => {
 };
 
 export const Page = () => {
-  const { order, delivery } = useLoaderData<typeof loader>();
+  const { order, delivery, messages } = useLoaderData<typeof loader>();
   const session = useOutletContext<IAdminSession>();
   const { revalidate } = useRevalidator();
   const isAdmin = session.role === 'ADMIN';
@@ -167,6 +172,7 @@ export const Page = () => {
       ) : null}
       <VisitSection {...work} />
       <Recipient order={order} />
+      <MessagesSection messages={messages} canRetry={isAdmin} onChanged={revalidate} />
     </DetailPage>
   );
 };

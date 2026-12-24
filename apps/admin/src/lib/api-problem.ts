@@ -204,7 +204,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   SOURCE_PUBLICATION_REQUIRED: 'Hãy công bố món hàng này từ hồ sơ thu mua hoặc cầm cố.',
   STATUS_AUTOMATIC: 'Trạng thái của đơn này đổi theo vận đơn hoặc buổi bàn giao, không sửa bằng tay.',
   STATUS_NOT_ALLOWED: 'Đơn không chuyển sang trạng thái này được.',
-  STEP_UP_REQUIRED: 'Hãy nhập lại mật khẩu trước khi duyệt.',
+  STEP_UP_REQUIRED: 'Hãy nhập lại mật khẩu trước.',
   STOCK_CHANGED: 'Tồn kho vừa thay đổi. Hãy tải lại trước khi điều chỉnh.',
   STOCK_HELD: 'Mô hình này đang được giữ hoặc đã bán.',
   STOCK_PARTNER_OWNED: 'Đối tác quản lý tồn kho của sản phẩm này.',

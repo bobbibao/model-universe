@@ -20,6 +20,7 @@ const openOrder = (delivery: Delivery, answers: Answers = {}, role?: 'ADMIN' | '
     '/orders/21',
     {
       'GET orders/21': () => ({ body: orderOf() }),
+      'GET notifications/orders/21': () => ({ body: { alerts: [], customerNotices: [] } }),
       'GET orders/21/shipments': () => ({ body: delivery }),
       ...answers,
     },
@@ -43,6 +44,7 @@ describe('the delivery of an order', () => {
   it('books the parcels one after the other and keeps those made before a refusal', async () => {
     const booked: number[] = [];
     const { sentTo, user } = openOrder(deliveryOf({ plan: storedPlan() }), {
+      'GET notifications/orders/21': () => ({ body: { alerts: [], customerNotices: [] } }),
       'GET orders/21/shipments': () => ({
         body: deliveryOf({ plan: storedPlan(), shipments: booked.map((parcelIndex) => waybillOf({ parcelIndex })) }),
       }),
@@ -235,6 +237,7 @@ describe('the labels at the end of the day', () => {
   it('books every parcel of an order that was forgotten', async () => {
     const { sentTo, user } = openPage('/shipping/print', {
       ...LISTS,
+      'GET notifications/orders/21': () => ({ body: { alerts: [], customerNotices: [] } }),
       'GET orders/21/shipments': () => ({ body: deliveryOf({ plan: storedPlan() }) }),
       'POST orders/21/shipments': () => ({ body: deliveryOf() }),
     });

@@ -17,7 +17,12 @@ const openPage = (path: string, answers: Answers, role: 'ADMIN' | 'STAFF' = 'ADM
 const openOrder = (order: Order, answers: Answers = {}, role?: 'ADMIN' | 'STAFF') =>
   openPage(
     '/orders/21',
-    { 'GET orders/21': () => ({ body: order }), 'GET orders/21/shipments': () => ({ body: deliveryOf() }), ...answers },
+    {
+      'GET orders/21': () => ({ body: order }),
+      'GET notifications/orders/21': () => ({ body: { alerts: [], customerNotices: [] } }),
+      'GET orders/21/shipments': () => ({ body: deliveryOf() }),
+      ...answers,
+    },
     role,
   );
 
@@ -191,5 +196,40 @@ describe('an order the customer collects', () => {
       ...{ handoverCode: '123456', itemsChecked: true, note: null },
       ...{ amountVnd: 817_000, moneyVerified: true, paymentMethod: 'cash', externalReference: null },
     });
+  });
+});
+
+describe('the messages of an order', () => {
+  const AT = '2026-12-24T02:00:00.000Z';
+  const FAILED = { id: 8, channel: 'email', status: 'failed', attemptCount: 5, lastError: 'timeout', sentAt: null };
+  const notice = { id: 1, kind: 'order_confirmed', entityId: 21, details: {}, readAt: null, createdAt: AT };
+  const alert = {
+    ...{ id: 1, kind: 'order_placed', orderId: 21, title: 'Đơn mới', content: 'Khách: An', status: 'open' },
+    ...{ resolvedByUserId: null, createdAt: '2026-12-24T01:00:00.000Z', deliveries: [] },
+  };
+  const messages: Answers = {
+    'GET notifications/orders/21': () => ({
+      body: { alerts: [alert], customerNotices: [{ ...notice, deliveries: [FAILED] }] },
+    }),
+  };
+
+  it('tell what the shop and the customer heard, and a lost one is sent again', async () => {
+    const { sentTo, user } = openOrder(orderOf(), {
+      ...messages,
+      'PUT notifications/deliveries/8/retry': () => ({ body: { ...FAILED, status: 'pending' } }),
+    });
+    expect(await screen.findByRole('heading', { name: 'Thông báo của đơn (2)' })).toBeInTheDocument();
+    expect(screen.getByText('Đặt hàng thành công')).toBeInTheDocument();
+    expect(screen.getByText(/Báo cho khách · chưa đọc/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Gửi lại' }));
+    await waitFor(() => {
+      expect(sentTo('PUT notifications/deliveries/8/retry')).toHaveLength(1);
+    });
+  });
+
+  it('are only read by staff', async () => {
+    openOrder(orderOf(), messages, 'STAFF');
+    expect(await screen.findByText('Đặt hàng thành công')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Gửi lại' })).not.toBeInTheDocument();
   });
 });

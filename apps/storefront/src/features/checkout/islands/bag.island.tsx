@@ -21,6 +21,7 @@ import { SectionCard } from '../components/section-card';
 import { isVisitComplete, VisitFields } from '../components/visit-fields';
 import { type IDeliverySetup, useDeliverySetup } from '../use-delivery-setup';
 import { useOpenCheckout } from '../use-open-checkout';
+import { useKeepContact } from '../use-keep-contact';
 import { usePlaceOrder } from '../use-place-order';
 import { type IChosenCodes, type PricedBag, usePricedBag } from '../use-priced-bag';
 import { CODE_PARAMS } from '../use-voucher-check';
@@ -161,6 +162,7 @@ const useCheckoutForm = (account: Account, setup: IDeliverySetup) => {
     couponCode: bag.quote?.couponCode ?? null,
     freeshipCode: bag.quote?.freeshipCode ?? null,
   };
+  useKeepContact(account, wish);
 
   return { ...{ bag, wish, kind, codes }, setMethod, setAddressId, setVisit, setMessage, setPlan, setCodes, message };
 };
