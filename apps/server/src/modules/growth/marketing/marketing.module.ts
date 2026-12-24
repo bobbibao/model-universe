@@ -65,6 +65,19 @@ import { SequelizeOutcomeRepository } from './infrastructure/persistence/sequeli
 import { SequelizePostRepository } from './infrastructure/persistence/sequelize-post.repository.js';
 import { MarketingFacade } from './marketing.facade.js';
 import { AdminMarketingDraftsController } from './presentation/admin/admin-marketing-drafts.controller.js';
+import { SavePhotoTextHandler } from './application/commands/save-photo-text/save-photo-text.handler.js';
+import { PHOTO_ARTIST } from './application/ports/photo-artist.interface.js';
+import { PHOTO_DOWNLOAD } from './application/ports/photo-download.interface.js';
+import { PHOTO_TEXT_REPOSITORY } from './application/ports/photo-text.repository.interface.js';
+import { FindPhotoPlaceHandler } from './application/queries/find-photo-place/find-photo-place.handler.js';
+import { GetPhotoTextHandler } from './application/queries/get-photo-text/get-photo-text.handler.js';
+import { GetPostedPhotoHandler } from './application/queries/get-posted-photo/get-posted-photo.handler.js';
+import { PhotoProductFinder } from './application/services/photo-product.finder.js';
+import { PostedPhotos } from './application/services/posted-photos.js';
+import { SequelizePhotoTextRepository } from './infrastructure/persistence/sequelize-photo-text.repository.js';
+import { HttpsPhotoDownload } from './infrastructure/photos/https-photo.download.js';
+import { SharpPhotoArtist } from './infrastructure/photos/sharp-photo.artist.js';
+import { AdminPhotoTextController } from './presentation/admin/admin-photo-text.controller.js';
 import { AdminMarketingController } from './presentation/admin/admin-marketing.controller.js';
 
 @Module({
@@ -86,7 +99,7 @@ import { AdminMarketingController } from './presentation/admin/admin-marketing.c
       PostMetricDailyModel,
     ]),
   ],
-  controllers: [AdminMarketingDraftsController, AdminMarketingController],
+  controllers: [AdminPhotoTextController, AdminMarketingDraftsController, AdminMarketingController],
   providers: [
     { provide: AD_PLATFORM_ACCOUNTS, inject: [ConfigService], useFactory: createAdPlatforms },
     { provide: FACEBOOK_PAGE, inject: [ConfigService], useFactory: createFacebookPage },
@@ -98,6 +111,9 @@ import { AdminMarketingController } from './presentation/admin/admin-marketing.c
       }),
     },
     { provide: MARKETING_RECORDS, useClass: SequelizeMarketingRecords },
+    { provide: PHOTO_TEXT_REPOSITORY, useClass: SequelizePhotoTextRepository },
+    { provide: PHOTO_ARTIST, useClass: SharpPhotoArtist },
+    { provide: PHOTO_DOWNLOAD, useClass: HttpsPhotoDownload },
     { provide: MARKETING_OVERVIEW, useClass: SequelizeMarketingOverview },
     { provide: GROWTH_SETTINGS_READER, useClass: SequelizeGrowthSettingsReader },
     { provide: BUDGET_LEDGER, useClass: SequelizeBudgetLedger },
@@ -113,8 +129,11 @@ import { AdminMarketingController } from './presentation/admin/admin-marketing.c
     AdBudgetChanger,
     PostPublisher,
     MarketingMediaFinder,
+    PostedPhotos,
+    PhotoProductFinder,
     AgentWriteGate,
     SaveDraftHandler,
+    SavePhotoTextHandler,
     PublishDraftHandler,
     ActivateDraftAdHandler,
     EndDraftHandler,
@@ -127,6 +146,9 @@ import { AdminMarketingController } from './presentation/admin/admin-marketing.c
     SyncMetricsHandler,
     FollowUpDeliveriesHandler,
     GetOptionsHandler,
+    GetPhotoTextHandler,
+    FindPhotoPlaceHandler,
+    GetPostedPhotoHandler,
     GetDraftHandler,
     ListDraftsHandler,
     ListAgentCampaignsHandler,

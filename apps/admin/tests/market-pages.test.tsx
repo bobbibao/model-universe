@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { errorsOf, EMPTY_FORM, missingOf, requestOf } from '../src/features/marketing/draft';
+import { product } from './catalog-fixtures';
 import { refusal, signedIn, stubAdminApi } from './fake-admin-api';
 import { openAdmin } from './render-admin';
 
@@ -223,5 +224,62 @@ describe('a post or an ad of an admin', () => {
       startsAt: '2026-12-25T02:00:00.000Z',
       scheduledAt: null,
     });
+  });
+});
+
+describe('the text on product photos', () => {
+  const PHOTOS = ['/uploads/a.jpg', '/uploads/b.jpg'];
+  const TEXT = { isEnabled: true, text: 'new {gia}', size: 'm', placements: [], priceText: '550k', photos: PHOTOS };
+  const answers: Answers = {
+    'GET products/9': () => ({ body: product({ id: 9, name: 'Freedom' }) }),
+    'GET marketing/products/9/photo-text': () => ({ body: TEXT }),
+    'POST marketing/products/9/photo-text/place': () => ({ body: { x: 0.5, y: 0.9 } }),
+  };
+  const label = () => screen.findByRole('button', { name: /^Chữ trên ảnh: kéo/ });
+
+  it('is moved with the keys on one photo, and saved', async () => {
+    const { sent, user } = openPage('/products/9/photo-text', {
+      ...answers,
+      'PUT marketing/products/9/photo-text': () => ({
+        body: { ...TEXT, placements: [{ photoUrl: PHOTOS[0], x: 0.51, y: 0.9, scale: 1, angle: 0 }] },
+      }),
+    });
+    expect(await label()).toHaveTextContent('new 550k');
+    expect(screen.getByRole('button', { name: 'Lưu chữ trên ảnh' })).toBeDisabled();
+    await waitFor(async () => {
+      expect(await label()).toHaveStyle({ top: '90%' });
+    });
+    (await label()).focus();
+    await user.keyboard('{ArrowRight}');
+    // The saved picture is no longer the one on the screen.
+    expect(screen.queryByRole('link', { name: 'Xem ảnh khi đăng' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Lưu chữ trên ảnh' }));
+    expect(await screen.findByText('Đã lưu chữ trên ảnh đăng.')).toBeInTheDocument();
+    expect(sent('PUT marketing/products/9/photo-text')).toEqual([
+      {
+        isEnabled: true,
+        text: 'new {gia}',
+        size: 'm',
+        placements: [{ photoUrl: PHOTOS[0], x: 0.51, y: 0.9, scale: 1, angle: 0 }],
+      },
+    ]);
+    expect(screen.getByRole('link', { name: 'Xem ảnh khi đăng' })).toHaveAttribute(
+      'href',
+      '/api/v1/admin/marketing/products/9/posted-photo?photoUrl=%2Fuploads%2Fa.jpg',
+    );
+  });
+
+  it('takes at most four lines, and one place for every photo', async () => {
+    const { user } = openPage('/products/9/photo-text', answers);
+    await label();
+    const text = screen.getByRole('textbox', { name: /^Chữ trên ảnh/ });
+    await user.type(text, '{Enter}a{Enter}b{Enter}c{Enter}d');
+    expect(screen.getByText('Viết tối đa 4 dòng.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Lưu chữ trên ảnh' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Dùng vị trí này cho mọi ảnh' }));
+    await user.click(screen.getByRole('button', { name: 'Ảnh 2' }));
+    expect(screen.getByText('Vị trí do bạn đặt cho ảnh này.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Đặt tự động' }));
+    expect(screen.getByText(/^Vị trí tự động/)).toBeInTheDocument();
   });
 });

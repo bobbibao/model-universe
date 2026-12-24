@@ -17592,6 +17592,307 @@ paths:
       summary: What a draft can be made of, and which channels are connected
       tags:
         - marketing
+  /api/v1/admin/marketing/products/{productId}/photo-text:
+    get:
+      operationId: AdminPhotoTextController_get_v1
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  isEnabled:
+                    type: boolean
+                  photos:
+                    items:
+                      type: string
+                    type: array
+                  placements:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        angle:
+                          type: number
+                        photoUrl:
+                          type: string
+                        scale:
+                          type: number
+                        x:
+                          type: number
+                        y:
+                          type: number
+                      required:
+                        - x
+                        - y
+                        - photoUrl
+                        - scale
+                        - angle
+                      type: object
+                    type: array
+                  priceText:
+                    type: string
+                  size:
+                    enum:
+                      - s
+                      - m
+                      - l
+                    type: string
+                  text:
+                    type: string
+                required:
+                  - isEnabled
+                  - text
+                  - size
+                  - placements
+                  - priceText
+                  - photos
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The text for the photos of a product, and where it is on each
+      tags:
+        - marketing
+    put:
+      operationId: AdminPhotoTextController_save_v1
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                isEnabled:
+                  type: boolean
+                placements:
+                  items:
+                    additionalProperties: false
+                    properties:
+                      angle:
+                        default: 0
+                        maximum: 180
+                        minimum: -180
+                        type: number
+                      photoUrl:
+                        maxLength: 500
+                        minLength: 1
+                        type: string
+                      scale:
+                        default: 1
+                        maximum: 3
+                        minimum: 0.4
+                        type: number
+                      x:
+                        maximum: 1
+                        minimum: 0
+                        type: number
+                      y:
+                        maximum: 1
+                        minimum: 0
+                        type: number
+                    required:
+                      - photoUrl
+                      - x
+                      - y
+                    type: object
+                  maxItems: 40
+                  type: array
+                size:
+                  enum:
+                    - s
+                    - m
+                    - l
+                  type: string
+                text:
+                  type: string
+              required:
+                - isEnabled
+                - text
+                - size
+                - placements
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  isEnabled:
+                    type: boolean
+                  photos:
+                    items:
+                      type: string
+                    type: array
+                  placements:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        angle:
+                          type: number
+                        photoUrl:
+                          type: string
+                        scale:
+                          type: number
+                        x:
+                          type: number
+                        y:
+                          type: number
+                      required:
+                        - x
+                        - y
+                        - photoUrl
+                        - scale
+                        - angle
+                      type: object
+                    type: array
+                  priceText:
+                    type: string
+                  size:
+                    enum:
+                      - s
+                      - m
+                      - l
+                    type: string
+                  text:
+                    type: string
+                required:
+                  - isEnabled
+                  - text
+                  - size
+                  - placements
+                  - priceText
+                  - photos
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Change it; what was posted before stays as it is
+      tags:
+        - marketing
+  /api/v1/admin/marketing/products/{productId}/photo-text/place:
+    post:
+      operationId: AdminPhotoTextController_findPlace_v1
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                photoUrl:
+                  maxLength: 500
+                  minLength: 1
+                  type: string
+                size:
+                  enum:
+                    - s
+                    - m
+                    - l
+                  type: string
+                text:
+                  type: string
+              required:
+                - photoUrl
+                - text
+                - size
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  x:
+                    type: number
+                  y:
+                    type: number
+                required:
+                  - x
+                  - y
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Where a text would go by itself on one photo; saves nothing
+      tags:
+        - marketing
+  /api/v1/admin/marketing/products/{productId}/posted-photo:
+    get:
+      operationId: AdminPhotoTextController_postedPhoto_v1
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: query
+          name: photoUrl
+          required: true
+          schema:
+            maxLength: 500
+            minLength: 1
+            type: string
+      responses:
+        "302":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: "A photo as a post shows it: sends the browser to the photo with the saved text on it"
+      tags:
+        - marketing
   /api/v1/admin/marketing/scorecard:
     get:
       operationId: AdminMarketingController_scorecard_v1

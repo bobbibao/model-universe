@@ -5,6 +5,7 @@ import request from 'supertest';
 import { OBJECT_STORAGE } from '#common/application/object-storage.interface.js';
 import { AD_PLATFORM_ACCOUNTS } from '#modules/growth/marketing/application/ports/ad-platform.interface.js';
 import { FACEBOOK_PAGE } from '#modules/growth/marketing/application/ports/facebook-page.interface.js';
+import { PHOTO_DOWNLOAD } from '#modules/growth/marketing/application/ports/photo-download.interface.js';
 import { type IAgentWriteRecord, MarketingFacade } from '#modules/growth/marketing/index.js';
 import { FakeFacebookPage, fakeAdPlatforms } from '#test/fakes/fake-marketing-accounts.js';
 import { InMemoryObjectStorage } from '#test/fakes/in-memory-object.storage.js';
@@ -18,6 +19,9 @@ export const ADMIN_ID = 9;
 export const startMarketing = async () => {
   const platforms = fakeAdPlatforms();
   const page = new FakeFacebookPage();
+  const storage = new InMemoryObjectStorage();
+  /** Photos on other sites, by their address. */
+  const remotePhotos = new Map<string, Uint8Array>();
   const app = await startApi({
     override: (builder) =>
       builder
@@ -26,7 +30,9 @@ export const startMarketing = async () => {
         .overrideProvider(FACEBOOK_PAGE)
         .useValue(page)
         .overrideProvider(OBJECT_STORAGE)
-        .useValue(new InMemoryObjectStorage()),
+        .useValue(storage)
+        .overrideProvider(PHOTO_DOWNLOAD)
+        .useValue({ download: (url: string) => Promise.resolve(remotePhotos.get(url) ?? null) }),
   });
   const sequelize = app.get(Sequelize);
   const admin = signedInAs({ userId: ADMIN_ID, role: 'ADMIN' });
@@ -45,6 +51,8 @@ export const startMarketing = async () => {
     app,
     platforms,
     page,
+    storage,
+    remotePhotos,
     sequelize,
     http,
     admin,
