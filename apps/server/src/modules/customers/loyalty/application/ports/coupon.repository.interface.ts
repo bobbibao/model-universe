@@ -38,6 +38,12 @@ export interface ICouponRepository {
    * everybody. The ones that end first come first.
    */
   listWallet(userId: number, typedCodes: readonly string[], now: Date): Promise<IWalletCoupon[]>;
+  /** Up to 8 public codes that work now; free shipping comes first, then the lowest minimum order. */
+  listStanding(now: Date): Promise<IWalletCoupon[]>;
+  /** Up to 30 codes to save that are open or open within a day. */
+  listDrops(now: Date): Promise<(IWalletCoupon & ICouponSupply)[]>;
+  /** Which of these the member saved. */
+  listClaimed(userId: number, couponIds: readonly number[]): Promise<ReadonlySet<number>>;
   listRewards(ownerUserId: number, couponIds: readonly number[]): Promise<IRewardCoupon[]>;
 }
 
