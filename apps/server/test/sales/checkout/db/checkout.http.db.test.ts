@@ -232,6 +232,16 @@ describe('a paid checkout', () => {
     expect(await stock()).toEqual({ stock: 3, sold: 2 });
   });
 
+  it('is an order whatever reference the customer gave another order', async () => {
+    const { id } = await open();
+    const link = gateway.created.at(-1)!;
+    const requestKey = `checkout-session-${id}`;
+    await send('orders', order({ requestKey, items: [{ productId, quantity: 1 }], expectedTotalVnd: PRICE }));
+    await pay(200_000, 'FT-SAME-KEY', link);
+    expect(await read(id)).toMatchObject({ status: 'COMPLETED' });
+    await send('orders', order({ requestKey: `checkout-session/${id}` }), 400);
+  });
+
   it('is found by asking payOS when its webhook got lost', async () => {
     const { id } = await open();
     const { providerOrderCode } = gateway.created.at(-1)!;
@@ -279,6 +289,31 @@ describe('a paid checkout', () => {
     await failOnProblem();
     expect((await read(id)).status).toBe('COMPLETED');
     expect(await events('orders.OrderPlaced.v1')).toHaveLength(1);
+  });
+});
+
+// Each of these once waited for a second connection of the pool while it held the first.
+describe('more requests at once than the database has connections', () => {
+  const MANY = 15;
+
+  it('make one order of the same request', async () => {
+    const body = order();
+    const answers = await Promise.all(Array.from({ length: MANY }, () => send<{ orderId: number }>('orders', body)));
+    expect(new Set(answers.map(({ orderId }) => orderId)).size).toBe(1);
+  });
+
+  it('book the payments of as many checkouts', async () => {
+    const payments: { userId: number; link: (typeof gateway.created)[number] }[] = [];
+    for (let userId = 101; userId <= 100 + MANY; userId++) {
+      await sequelize.query(`INSERT INTO identity."user"
+          (id, email, password_hash, first_name, last_name, created_at, updated_at)
+        VALUES (${userId}, '${userId}@test.example', '-', 'Test', 'User', now(), now())`);
+      const items = [{ productId: await addProduct(sequelize, {}), quantity: 2 }];
+      await send('checkout/sessions', order({ items }), 201, { userId, role: 'USER' });
+      payments.push({ userId, link: gateway.created.at(-1)! });
+    }
+    await Promise.all(payments.map(({ userId, link }) => pay(200_000, `FT-MANY-${userId}`, link)));
+    expect(await events('orders.OrderPlaced.v1')).toHaveLength(MANY);
   });
 });
 
