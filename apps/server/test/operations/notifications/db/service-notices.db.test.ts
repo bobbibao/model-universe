@@ -5,6 +5,9 @@ import { Sequelize } from 'sequelize-typescript';
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
 import type { IDomainEvent } from '#common/application/events/domain-event.interface.js';
 import type { IEventHandler } from '#common/application/events/event-handler.interface.js';
+import { contactReceivedEvent, productRestockedEvent } from '#events/engagement.events.js';
+import { AnnounceContactReceivedHandler } from '#modules/operations/notifications/event-handlers/announce-contact-received.handler.js';
+import { AnnounceProductRestockedHandler } from '#modules/operations/notifications/event-handlers/announce-product-restocked.handler.js';
 import { voucherExpiringEvent } from '#events/loyalty.events.js';
 import {
   guaranteeAcceptedEvent,
@@ -97,6 +100,26 @@ interface ICase {
   readonly alert: object | null;
 }
 const cases = (): ICase[] => [
+  {
+    handler: AnnounceContactReceivedHandler,
+    event: contactReceivedEvent.of({ messageId: 3, senderName: 'Minh' }),
+    customer: null,
+    alert: { kind: 'contact_received', title: 'Tin nhắn liên hệ mới #3' },
+  },
+  {
+    handler: AnnounceProductRestockedHandler,
+    event: productRestockedEvent.of({
+      subscriptionId: 2,
+      cycle: 1,
+      userId: 1,
+      productId: 9,
+      productName: 'Zaku',
+      slug: 'zaku',
+      stock: 4,
+    }),
+    customer: { kind: 'restock', entityId: 9, details: { productName: 'Zaku', observedStock: 4 } },
+    alert: null,
+  },
   {
     handler: AnnounceReservationChangedHandler,
     event: reservationChangedEvent.of({ reservationId: 3, customerUserId: 1, eventId: 6, action: 'extended' }),
