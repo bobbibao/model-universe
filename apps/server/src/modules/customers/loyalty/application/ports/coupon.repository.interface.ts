@@ -10,6 +10,12 @@ export interface IRewardCoupon extends Pick<
   readonly expirationDate: Date;
 }
 
+export interface IWalletCoupon {
+  readonly coupon: Coupon;
+  readonly title: string;
+  readonly description: string | null;
+}
+
 export interface ICouponRepository {
   find(code: string): Promise<Coupon | null>;
   /** Nobody else uses or changes the code until the transaction ends. */
@@ -25,6 +31,11 @@ export interface ICouponRepository {
   lockDrop(couponId: number, transaction: ITransaction): Promise<(ICouponSupply & { readonly coupon: Coupon }) | null>;
   /** The member saves the code. */
   addClaim(couponId: number, userId: number, transaction: ITransaction): Promise<void>;
+  /**
+   * What the customer can choose from now: own codes, public ones, saved ones and, of `typedCodes`, those for
+   * everybody. The ones that end first come first.
+   */
+  listWallet(userId: number, typedCodes: readonly string[], now: Date): Promise<IWalletCoupon[]>;
   listRewards(ownerUserId: number, couponIds: readonly number[]): Promise<IRewardCoupon[]>;
 }
 

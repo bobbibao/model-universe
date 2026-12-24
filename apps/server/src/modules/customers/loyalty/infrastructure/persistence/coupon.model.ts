@@ -6,6 +6,10 @@ import type { CouponSlot } from '../../domain/coupon.entity.js';
 export class CouponModel extends Model {
   @Column({ type: DataType.TEXT, allowNull: false }) declare code: string;
   @Column({ type: DataType.STRING, allowNull: false }) declare title: string;
+  @Column(DataType.TEXT) declare description: string | null;
+  @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: false }) declare isPublic: boolean;
+  /** The template a member's own code follows. */
+  @Column(DataType.INTEGER) declare templateId: number | null;
   @Column({ type: DataType.TEXT, allowNull: false }) declare source: string;
   @Column({ type: DataType.TEXT, allowNull: false, defaultValue: 'standard' }) declare kind:
     'standard' | 'member' | 'member_template';
