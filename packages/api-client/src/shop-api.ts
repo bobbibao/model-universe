@@ -28409,7 +28409,8 @@ export interface operations {
                         discountVnd: number;
                         merchandiseVnd: number;
                         minimumInitialVnd: number;
-                        ruleVersion: string;
+                        /** @enum {string} */
+                        ruleVersion: "hold-deposit-2026-10-28";
                         terms: string;
                         totalVnd: number;
                         voucherRefusal: string | null;

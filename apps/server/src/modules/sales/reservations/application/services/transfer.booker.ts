@@ -1,3 +1,4 @@
+import { holdDays } from '@mu/domain';
 import { Inject, Injectable } from '@nestjs/common';
 import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
@@ -6,7 +7,6 @@ import { StockFacade } from '../../../../catalog/inventory/index.js';
 import { ProductsFacade } from '../../../../catalog/products/index.js';
 import { PaymentsFacade } from '../../../payments/index.js';
 import type { Hold } from '../../domain/hold.entity.js';
-import { holdDays } from '../../domain/hold-terms.js';
 import { canBeHeld } from './holdable.js';
 import { HOLD_REPOSITORY, type IHoldRepository } from '../ports/hold.repository.interface.js';
 import { HoldChanger } from './hold.changer.js';

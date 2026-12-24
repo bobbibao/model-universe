@@ -146,7 +146,13 @@ export const ProductDetailView = ({ locale, product, units, related }: IProductD
           ) : null}
 
           {product.partnerId === null ? (
-            <AddToBagIsland key={product.id} productId={product.id} name={product.name} stock={product.stock} />
+            <AddToBagIsland
+              key={product.id}
+              productId={product.id}
+              name={product.name}
+              stock={product.stock}
+              isHoldable={product.isHoldable}
+            />
           ) : null}
 
           {description ? (

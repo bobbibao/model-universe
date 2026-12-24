@@ -8,8 +8,15 @@ import { Link, usePathname } from '@/i18n/navigation';
 const ACCOUNT_PAGES = [
   { key: 'overview', href: '/user-profile', iconName: 'user' },
   { key: 'orders', href: '/order-history', iconName: 'box' },
+  { key: 'holds', href: '/reservations', iconName: 'calendar' },
   { key: 'addresses', href: '/account/addresses', iconName: 'truck' },
 ] as const satisfies readonly { readonly key: string; readonly href: string; readonly iconName: IconName }[];
+
+/** On a phone the row is wider than the page. */
+const showInRow = (link: HTMLAnchorElement | null): void => {
+  const row = link?.parentElement;
+  if (row) row.scrollLeft = link.offsetLeft - row.offsetLeft;
+};
 
 export const AccountNavIsland = () => {
   const t = useTranslations('account');
@@ -26,6 +33,7 @@ export const AccountNavIsland = () => {
             key={key}
             href={href}
             aria-current={isCurrent ? 'page' : undefined}
+            ref={isCurrent ? showInRow : undefined}
             className={cn(
               'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-control border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand',
               isCurrent

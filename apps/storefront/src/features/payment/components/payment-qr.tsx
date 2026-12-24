@@ -1,52 +1,19 @@
 'use client';
 
+import { bankNameOf } from '@mu/domain';
 import { Button, Icon, useCountdown, useToast } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { QRCodeSVG } from 'qrcode.react';
 import { type ReactNode, useRef } from 'react';
 import type { CheckoutSession } from '@/features/checkout/checkout';
-import { useCopy } from '@/lib/use-copy';
 import { useShopFormat } from '@/lib/use-shop-format';
-import { bankNameOf } from '../banks';
 import { saveQr } from '../save-qr';
 import { useDeadline } from '../use-deadline';
+import { PaymentRow } from './payment-row';
 
 type Payment = NonNullable<CheckoutSession['payment']>;
 
 const QR_SIZE = 208;
-
-interface IPaymentRowProps {
-  readonly label: string;
-  readonly value: string;
-  /** What is copied: an amount without the signs a bank app does not take. */
-  readonly copied?: string;
-}
-
-const PaymentRow = ({ label, value, copied }: IPaymentRowProps) => {
-  const t = useTranslations('payment');
-  const copy = useCopy();
-  return (
-    <div className="flex items-center justify-between gap-3 py-1.5">
-      <div className="min-w-0">
-        <dt className="text-xs text-muted">{label}</dt>
-        <dd className="font-semibold wrap-anywhere text-ink tabular-nums">{value}</dd>
-      </div>
-      {copied === undefined ? null : (
-        <Button
-          type="button"
-          variant="ghost"
-          aria-label={t('copy', { label })}
-          onClick={() => {
-            copy(copied, t('copied', { label }), t('copyFailed', { label }));
-          }}
-        >
-          <Icon name="copy" size={16} />
-          {t('copyShort')}
-        </Button>
-      )}
-    </div>
-  );
-};
 
 export interface IPaymentQrProps {
   readonly payment: Payment;

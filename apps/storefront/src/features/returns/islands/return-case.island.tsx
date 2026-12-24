@@ -1,9 +1,10 @@
 'use client';
 
-import { Button, FormField, Icon, Skeleton, Textarea, Timeline } from '@mu/ui';
+import { Button, FormField, Skeleton, Textarea, Timeline } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { useAccountProblem } from '@/features/account/use-account-problem';
+import { EvidenceLinks } from '@/features/requests/components/evidence-links';
 import { Notice } from '@/features/session/components/notice';
 import { useShopFormat } from '@/lib/use-shop-format';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
@@ -90,23 +91,7 @@ export const ReturnCaseIsland = ({ returnId, onAnswered }: IReturnCaseIslandProp
       {customerNote ? (
         <p className="text-sm wrap-anywhere text-muted">{t('yourNote', { note: customerNote })}</p>
       ) : null}
-      {evidence.length > 0 ? (
-        <ul className="flex flex-wrap gap-2">
-          {evidence.map(({ id, originalName }) => (
-            <li key={id} className="max-w-full">
-              <a
-                href={`/api/v1/files/${String(id)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-control border border-ivory-line px-3 text-sm text-ink hover:border-brand"
-              >
-                <span className="min-w-0 truncate">{originalName}</span>
-                <Icon name="external-link" size={14} />
-              </a>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <EvidenceLinks files={evidence} />
 
       {terms ? <ReturnOffer terms={terms} version={resolutionVersion} /> : null}
       {!terms && status !== 'REJECTED' ? <p className="text-sm text-muted">{t('underReview')}</p> : null}

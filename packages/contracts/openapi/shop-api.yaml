@@ -59915,6 +59915,8 @@ paths:
                     minimum: -9007199254740991
                     type: integer
                   ruleVersion:
+                    enum:
+                      - hold-deposit-2026-10-28
                     type: string
                   terms:
                     type: string
