@@ -1,9 +1,12 @@
 import type { AgentServerMethod } from '../../domain/agent-route.policy.js';
 
-/** Who asks. Every admin acts as the owner; a customer may only run the customer graph and see their own threads. */
+/**
+ * Who asks. Every admin acts as the owner; a customer may only run the customer graph and see their own threads;
+ * `system` is the shop itself, in its worker.
+ */
 export interface IAgentActor {
-  readonly role: 'owner' | 'customer';
-  /** How the Agent Server knows them: the id of an admin, or a `CustomerSubject`. */
+  readonly role: 'owner' | 'customer' | 'system';
+  /** How the Agent Server knows them: the id of an admin, a `CustomerSubject`, or the name of a job. */
   readonly subject: string;
 }
 

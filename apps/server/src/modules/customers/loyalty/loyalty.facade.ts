@@ -13,6 +13,7 @@ import {
   type IAgentCoupon,
   type ICouponRepository,
 } from './application/ports/coupon.repository.interface.js';
+import { type IPointLedger, POINT_LEDGER } from './application/ports/point-ledger.interface.js';
 import { BenefitCalculator, type ICartRequest } from './application/services/benefit.calculator.js';
 import type { IReviewForPoints } from './domain/bonus-points.policy.js';
 import type { ICartBenefits, IUsedCoupons } from './domain/cart-benefits.js';
@@ -28,7 +29,13 @@ export class LoyaltyFacade {
     private readonly commandBus: CommandBus,
     private readonly calculator: BenefitCalculator,
     @Inject(COUPON_REPOSITORY) private readonly coupons: ICouponRepository,
+    @Inject(POINT_LEDGER) private readonly ledger: IPointLedger,
   ) {}
+
+  /** The points this member can spend. */
+  async availablePoints(userId: number): Promise<number> {
+    return Math.max(0, await this.ledger.availablePoints(userId));
+  }
 
   /** For the cart: a code that does not fit the cart comes back with its refusal, an unusable one throws. */
   quote(request: ICartRequest): Promise<ICartBenefits> {

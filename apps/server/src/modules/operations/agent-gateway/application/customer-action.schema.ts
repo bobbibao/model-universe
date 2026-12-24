@@ -114,6 +114,8 @@ export const customerDecisionSchema = z.object({
   productIds: list,
   answer: z.string().trim().catch(''),
   route: z.record(z.string(), z.unknown()).optional().catch(undefined),
+  /** Who answered: `code` and `reflex` are no model. */
+  tier: z.string().optional().catch(undefined),
 });
 
 /** A model fills every field of its form, most with `null`. */

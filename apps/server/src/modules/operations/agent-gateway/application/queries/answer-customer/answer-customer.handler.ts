@@ -10,6 +10,10 @@ import { customerPath, productKeyOf, productPath } from '../../../domain/custome
 import { ASSISTANT_TEXTS } from '../../assistant-texts.js';
 import { customerDecisionSchema, customerReadSchema, withoutNulls } from '../../customer-action.schema.js';
 import {
+  CUSTOMER_MEMORY_REPOSITORY,
+  type ICustomerMemoryRepository,
+} from '../../ports/customer-memory.repository.interface.js';
+import {
   CUSTOMER_PLANNER,
   type CustomerSubject,
   type ICustomerPlanner,
@@ -17,6 +21,7 @@ import {
 } from '../../ports/customer.planner.interface.js';
 import { ActionChecker, type CheckedAction } from '../../services/action.checker.js';
 import { AssistantMeter } from '../../services/assistant.meter.js';
+import { CustomerProfileReader } from '../../services/customer-profile.reader.js';
 import { CustomerReader } from '../../services/customer.reader.js';
 import { ProductsFacade } from '../../../../../catalog/products/index.js';
 import { AnswerCustomerQuery, type IAssistantReply, type ICustomerQuestion } from './answer-customer.query.js';
@@ -29,6 +34,8 @@ const MAX_ACTIONS = 4;
 const MAX_ANSWER_LENGTH = 12_000;
 const TURN_MS = 180_000;
 const SHARED_REPLY_MS = 300_000;
+/** The tiers that answer without a model. */
+const NO_MODEL: ReadonlySet<string> = new Set(['code', 'reflex']);
 
 type Decision = z.output<typeof customerDecisionSchema>;
 
@@ -58,6 +65,8 @@ export class AnswerCustomerHandler implements IQueryHandler<AnswerCustomerQuery>
     private readonly reader: CustomerReader,
     private readonly checker: ActionChecker,
     private readonly meter: AssistantMeter,
+    private readonly profiles: CustomerProfileReader,
+    @Inject(CUSTOMER_MEMORY_REPOSITORY) private readonly memory: ICustomerMemoryRepository,
   ) {}
 
   async execute(query: AnswerCustomerQuery): Promise<IAssistantReply> {
@@ -96,8 +105,14 @@ export class AnswerCustomerHandler implements IQueryHandler<AnswerCustomerQuery>
     const settings = await this.meter.settingsForAgent();
     const path = await this.openPage(question.path, facts);
     const subject: CustomerSubject = customerUserId === null ? `guest:${randomUUID()}` : `user:${customerUserId}`;
-    const customer =
-      customerUserId === null ? null : (await this.identity.publicAuthorsOf([customerUserId])).get(customerUserId);
+    const { enabled: isMemoryOn, categories } = settings.memory;
+    const [customer, profile] =
+      customerUserId === null
+        ? [null, null]
+        : await Promise.all([
+            this.identity.publicAuthorsOf([customerUserId]).then((authors) => authors.get(customerUserId)),
+            isMemoryOn ? this.profiles.read(customerUserId, categories) : null,
+          ]);
     let route: Decision['route'];
     let round = 0;
 
@@ -114,6 +129,7 @@ export class AnswerCustomerHandler implements IQueryHandler<AnswerCustomerQuery>
         loggedIn: customerUserId !== null,
         customer: customer ? { name: customer.name } : null,
         settings,
+        ...(profile && { profile }),
       };
       const decision = customerDecisionSchema.parse(
         await this.planner.decide({ subject, request, signal, onPiece, onCost }),
@@ -141,7 +157,20 @@ export class AnswerCustomerHandler implements IQueryHandler<AnswerCustomerQuery>
     }
     const reply = await this.replyOf(decision, facts, { customerUserId, locale });
     signal.throwIfAborted();
+    // A greeting or the state of an order says nothing about a customer.
+    const isLearnedFrom = isMemoryOn && categories.preferences && !NO_MODEL.has(decision.tier ?? '');
+    if (customerUserId !== null && isLearnedFrom) await this.remember(customerUserId, message, reply.answer);
     return { reply, isTimeless: reply.actions.length === 0 && facts.isTimeless };
+  }
+
+  /** For the worker, which learns from it within minutes. The customer has their answer even when this fails. */
+  private async remember(userId: number, said: string, answered: string): Promise<void> {
+    try {
+      await this.memory.addTurn({ userId, said, answered });
+    } catch (error) {
+      // Only the name: the rest of a database error can hold what the customer said.
+      this.logger.error(`A turn was not kept: ${error instanceof Error ? error.name : 'unknown'}`);
+    }
   }
 
   /** The agent knows a product page by the id of the product. */
