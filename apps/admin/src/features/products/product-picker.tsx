@@ -10,11 +10,15 @@ const RESULTS = 10;
 interface IProductPickerProps {
   readonly label: ReactNode;
   readonly takenIds?: readonly number[];
+  /** What else tells the products apart here. */
+  readonly detailOf?: (product: ProductRow) => string;
+  /** Products this page can do nothing with. */
+  readonly isBlocked?: (product: ProductRow) => boolean;
   readonly onPick: (product: ProductRow) => void;
 }
 
 /** Finds one product by its name, brand or SKU. */
-export const ProductPicker = ({ label, takenIds = [], onPick }: IProductPickerProps) => {
+export const ProductPicker = ({ label, takenIds = [], detailOf, isBlocked, onPick }: IProductPickerProps) => {
   const [text, setText] = useState('');
   const wanted = useDebouncedValue(text.trim());
   const [found, setFound] = useState<readonly ProductRow[]>();
@@ -68,7 +72,7 @@ export const ProductPicker = ({ label, takenIds = [], onPick }: IProductPickerPr
               <li key={product.id}>
                 <button
                   type="button"
-                  disabled={isTaken}
+                  disabled={isTaken || isBlocked?.(product)}
                   onClick={() => {
                     setText('');
                     setFound(undefined);
@@ -81,6 +85,7 @@ export const ProductPicker = ({ label, takenIds = [], onPick }: IProductPickerPr
                     {product.sku} · Tồn {product.stock}
                     {product.isArchived ? ' · Tạm ngưng' : ''}
                     {isTaken ? ' · Đã chọn' : ''}
+                    {detailOf ? ` · ${detailOf(product)}` : ''}
                   </span>
                 </button>
               </li>

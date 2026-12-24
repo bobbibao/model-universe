@@ -168,6 +168,11 @@ export const Page = () => {
     <ListPage
       title="Đơn hàng"
       subtitle={`${total} đơn hàng`}
+      actions={
+        <Button asChild>
+          <Link to="/orders/new">Tạo đơn bán trực tiếp</Link>
+        </Button>
+      }
       stats={
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           {cardOf(SHORTCUTS.toConfirm, {

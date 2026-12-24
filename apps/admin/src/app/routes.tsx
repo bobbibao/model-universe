@@ -41,6 +41,7 @@ const pages: readonly IPage[] = [
   { path: '/marketing/new', load: () => import('../features/marketing/draft-page') },
   { path: '/marketing/:draftId', load: () => import('../features/marketing/draft-page') },
   { path: '/orders', load: () => import('../features/orders/order-list-page') },
+  { path: '/orders/new', load: () => import('../features/orders/direct-sale-page') },
   { path: '/orders/:orderId', load: () => import('../features/orders/order-page') },
   { path: '/returns', load: () => import('../features/returns/return-list-page') },
   { path: '/returns/:returnId', load: () => import('../features/returns/return-page') },
