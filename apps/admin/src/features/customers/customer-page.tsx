@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Link, type LoaderFunctionArgs, useLoaderData } from 'react-router';
 import { bodyOf } from '../../lib/api-answer';
 import { shopApi } from '../../lib/shop-api';
+import { HOLD_STATUSES, holdPath } from '../holds/hold';
 import { orderCode, orderPath, STATUS_LABELS } from '../orders/order';
 import { STATUS_LABELS as RETURN_LABELS } from '../returns/return';
 import { CONTACT_LABELS } from './contact';
@@ -20,18 +21,6 @@ const SOURCE_LABELS: Readonly<Record<Customer['phones'][number]['sources'][numbe
   address_book: 'Sổ địa chỉ',
   hold: 'Giữ hàng',
   contact: 'Form liên hệ',
-};
-const HOLD_LABELS: Readonly<Record<Customer['holds'][number]['status'], string>> = {
-  awaiting_payment: 'Chờ thanh toán',
-  holding: 'Đang giữ',
-  fully_paid: 'Đã trả đủ',
-  PAID_IN_FULL: 'Đã trả đủ',
-  delivery_requested: 'Chờ giao',
-  fulfilling: 'Đang giao',
-  completed: 'Đã chuyển đơn',
-  expired: 'Hết hạn',
-  cancelled: 'Đã hủy',
-  cancel_requested: 'Chờ hủy',
 };
 const TIER_LABELS: Readonly<Record<string, string>> = {
   MEMBER: 'Thành viên',
@@ -262,8 +251,15 @@ export const Page = () => {
         emptyText="Không có."
         rows={holds.map(({ id, productName, status, paidVnd, totalVnd, createdAt }) => ({
           key: id,
-          text: `#${id} ${productName}`,
-          note: `${HOLD_LABELS[status]} · đã trả ${formatVnd(paidVnd)} / ${formatVnd(totalVnd)} · ${formatDate(createdAt)}`,
+          text: (
+            <>
+              <Link to={holdPath(id)} className="underline">
+                H{id}
+              </Link>{' '}
+              {productName}
+            </>
+          ),
+          note: `${HOLD_STATUSES[status].label} · đã trả ${formatVnd(paidVnd)} / ${formatVnd(totalVnd)} · ${formatDate(createdAt)}`,
         }))}
       />
       <RowsSection

@@ -71,6 +71,12 @@ export const INTENDED_DIFFERENCES: readonly IIntendedDifference[] = [
     reason: 'The page of a customer has the facts of today under the names of the new modules, such as `holds`.',
   },
   {
+    request: /^admin GET \/api\/admin\/agent\/settings$/,
+    today: 200,
+    newServer: 200,
+    reason: 'The shopping assistant has two settings of its own: its memory and its limit of a day.',
+  },
+  {
     request: /^customer GET \/api\/recommendations$/,
     today: 200,
     newServer: 200,

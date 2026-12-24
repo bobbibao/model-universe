@@ -36,12 +36,13 @@ export class GetPrintQueueHandler implements IQueryHandler<GetPrintQueueQuery> {
 
   /** The customer has a part of the order and waits for the rest. */
   private async listLeftBehind(): Promise<IOrderWithoutWaybill[]> {
-    const missing = await this.shipments.listHalfBooked(LIMIT);
-    const orders = await this.orders.listOnTheirWay([...missing.keys()]);
-    return orders.map((sold) => ({
-      ...summaryOf(sold),
-      ...{ isPlanned: true, isOnItsWay: true, missingParcels: missing.get(sold.order.id) ?? 0 },
-    }));
+    const orders = await this.orders.listOnTheirWay(LIMIT);
+    const missing = await this.shipments.countLeftBehind(orders.map(({ order }) => order.id));
+    return orders.flatMap((sold) => {
+      const missingParcels = missing.get(sold.order.id);
+      if (missingParcels === undefined) return [];
+      return { ...summaryOf(sold), isPlanned: true, isOnItsWay: true, missingParcels };
+    });
   }
 
   private async listWaiting(): Promise<IOrderWithoutWaybill[]> {

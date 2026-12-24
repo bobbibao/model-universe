@@ -24,8 +24,7 @@ export const moderateListing = async (listingId: number, body: ListingModeration
 export const recordGuaranteeTransfer = async (listingId: number, body: GuaranteeTransferBody, headers: RequestKey) =>
   bodyOf(
     await shopApi.POST('/api/v1/admin/partner-listings/{listingId}/guarantee', {
-      params: { path: { listingId } },
+      params: { path: { listingId }, header: headers },
       body,
-      headers,
     }),
   );

@@ -113,9 +113,9 @@ export class OrdersFacade {
     return (await this.reader.listPaidForCourier(limit)).map(toCourierOrder);
   }
 
-  /** Those of these courier orders that are on their way. */
-  async listOnTheirWay(orderIds: readonly number[]): Promise<ICourierOrder[]> {
-    return (await this.reader.listOnTheirWay(orderIds)).map(toCourierOrder);
+  /** The same for orders on their way: a parcel left, and not all of them arrived. */
+  async listOnTheirWay(limit: number): Promise<ICourierOrder[]> {
+    return (await this.reader.listOnTheirWay(limit)).map(toCourierOrder);
   }
 
   /** As this customer sees them, the latest first. */
