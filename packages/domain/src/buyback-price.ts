@@ -16,3 +16,23 @@ const marginVnd = (sellingPriceVnd: number): number => {
 
 /** What the shop pays for a unit it sells for S: 2,075,000 VND for 2,500,000 VND. */
 export const buybackPriceVnd = (sellingPriceVnd: number): number => sellingPriceVnd - marginVnd(sellingPriceVnd);
+
+export interface IResaleCandidate {
+  readonly sellingPriceVnd: number;
+  readonly marginVnd: number;
+}
+
+/** The lowest selling price of each margin step for which the shop pays exactly this, a proposal for staff. */
+export const resaleCandidates = (buybackVnd: number): IResaleCandidate[] => {
+  const steps = [...MARGIN_TIERS, { maxPriceVnd: Infinity, basisPoints: TOP_MARGIN_BASIS_POINTS }];
+  return steps.flatMap(({ maxPriceVnd, basisPoints }, index) => {
+    const abovePriceVnd = steps[index - 1]?.maxPriceVnd ?? 0;
+    const nearVnd = Math.floor((buybackVnd * 10_000) / (10_000 - basisPoints));
+    const guesses = [buybackVnd + MIN_MARGIN_VND, ...[-2, -1, 0, 1, 2].map((delta) => nearVnd + delta)].filter(
+      (priceVnd) => priceVnd > abovePriceVnd && priceVnd <= maxPriceVnd && buybackPriceVnd(priceVnd) === buybackVnd,
+    );
+    if (!guesses.length) return [];
+    const sellingPriceVnd = Math.min(...guesses);
+    return { sellingPriceVnd, marginVnd: sellingPriceVnd - buybackVnd };
+  });
+};

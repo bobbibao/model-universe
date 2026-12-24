@@ -59,6 +59,8 @@ import { GetMyPromotionsHandler } from './application/queries/get-my-promotions/
 import { RECONCILIATION_REPOSITORY } from './application/ports/reconciliation.repository.interface.js';
 import { SequelizeReconciliationRepository } from './infrastructure/persistence/sequelize-reconciliation.repository.js';
 import { PromotionReconciliationModel } from './infrastructure/persistence/promotion-reconciliation.model.js';
+import { CalculateVoucherLimitsHandler } from './application/queries/calculate-voucher-limits/calculate-voucher-limits.handler.js';
+import { SimulateCouponHandler } from './application/queries/simulate-coupon/simulate-coupon.handler.js';
 import { AddGiftHandler } from './application/commands/add-gift/add-gift.handler.js';
 import { AdjustPointsHandler } from './application/commands/adjust-points/adjust-points.handler.js';
 import { CatchUpPointsHandler } from './application/commands/catch-up-points/catch-up-points.handler.js';
@@ -144,6 +146,8 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     CreditOrderPointsHandler,
     CreditMaturedOrdersHandler,
     AddGiftHandler,
+    SimulateCouponHandler,
+    CalculateVoucherLimitsHandler,
     ReconcilePromotionsHandler,
     ListReconciliationsHandler,
     GetPromotionsHandler,

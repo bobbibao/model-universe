@@ -1,4 +1,19 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
+import { z } from 'zod';
+import {
+  CalculateVoucherLimitsQuery,
+  type ICalculatorView,
+} from '../../application/queries/calculate-voucher-limits/calculate-voucher-limits.query.js';
+import {
+  type ISimulatedCoupon,
+  SimulateCouponQuery,
+} from '../../application/queries/simulate-coupon/simulate-coupon.query.js';
+import {
+  type CalculatorDto,
+  calculatorResponseSchema,
+  calculatorSchema,
+  simulationResponseSchema,
+} from '../dto/voucher-calculator.dto.js';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { IPage } from '#common/application/page.interface.js';
@@ -40,6 +55,20 @@ export class AdminCouponsController {
   @ApiOkResponse({ standardSchema: couponPageResponseSchema })
   list(@Query({ schema: listCouponsSchema }) search: ListCouponsDto): Promise<IPage<ICouponRecord>> {
     return this.queryBus.execute(new ListCouponsQuery(search));
+  }
+
+  @Get('calculator')
+  @ApiOperation({ summary: 'Selling prices for a buyback price, and what a voucher may take off a product' })
+  @ApiOkResponse({ standardSchema: calculatorResponseSchema })
+  calculate(@Query({ schema: calculatorSchema }) amounts: CalculatorDto): Promise<ICalculatorView> {
+    return this.queryBus.execute(new CalculateVoucherLimitsQuery(amounts));
+  }
+
+  @Get(':code/simulation')
+  @ApiOperation({ summary: 'What a code would do to every product in stock' })
+  @ApiOkResponse({ standardSchema: simulationResponseSchema })
+  simulate(@Param('code', { schema: z.string().trim().min(1).max(64) }) code: string): Promise<ISimulatedCoupon> {
+    return this.queryBus.execute(new SimulateCouponQuery(code));
   }
 
   @Post()

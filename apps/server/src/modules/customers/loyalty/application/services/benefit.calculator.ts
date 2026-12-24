@@ -23,6 +23,7 @@ import {
 } from '../../domain/cart-benefits.js';
 import { type Coupon, type CouponSlot, couponNotFound, normalizeCouponCode } from '../../domain/coupon.entity.js';
 import type { IVoucherResult } from '../../domain/voucher-choice.policy.js';
+import { type IVoucherSimulation, simulateVoucher } from '../../domain/voucher-calculator.policy.js';
 import { isTrustedListPrice } from '../../domain/list-price.policy.js';
 import { COUPON_REPOSITORY, type ICouponRepository } from '../ports/coupon.repository.interface.js';
 import { type IPointLedger, POINT_LEDGER } from '../ports/point-ledger.interface.js';
@@ -160,6 +161,19 @@ export class BenefitCalculator {
         return line?.listPriceVnd && line.unitCostVnd > 0 ? [] : item.id;
       }),
     };
+  }
+
+  /** The code on each line alone, for the admin. */
+  async simulate(
+    coupon: Coupon,
+    shopLines: readonly (ICartLine & { readonly item: Pick<ISaleItem, 'name'> })[],
+  ): Promise<IVoucherSimulation> {
+    const { voucherLines, policy } = await this.goodsOf(shopLines);
+    const goods = shopLines.flatMap(({ item: { name } }, index) => {
+      const line = voucherLines[index];
+      return line ? { name, line } : [];
+    });
+    return simulateVoucher(coupon.voucher, goods, policy);
   }
 
   private async goodsOf(shopLines: readonly ICartLine[], transaction?: ITransaction) {
