@@ -7,6 +7,7 @@ import { AdminNoticeModel } from './admin-notice.model.js';
 import { LIVE_KINDS } from './alert.policy.js';
 import { CustomerNoticeModel } from './customer-notice.model.js';
 import { DeliveriesService } from './deliveries.service.js';
+import { LiveNoticesService } from './live-notices.service.js';
 import type {
   AdminNoticeDto,
   AlertDto,
@@ -15,6 +16,8 @@ import type {
   ListAlertsDto,
   ListNoticesDto,
   LiveAlertsResponseDto,
+  LiveNoticesResponseDto,
+  LiveStaffNewsDto,
   MessageStateDto,
   OrderMessagesDto,
 } from './notification.dto.js';
@@ -52,7 +55,10 @@ const toAlert = (row: AdminAlertModel, deliveries: MessageStateDto[] = []): Aler
 /** What customers find in their inbox, and staff in the admin site. */
 @Injectable()
 export class InboxService {
-  constructor(private readonly deliveries: DeliveriesService) {}
+  constructor(
+    private readonly deliveries: DeliveriesService,
+    private readonly live: LiveNoticesService,
+  ) {}
 
   async listOfCustomer(userId: number, { page, perPage, isRead }: ListNoticesDto): Promise<CustomerNoticePageDto> {
     const visible = visibleTo(userId);
@@ -66,6 +72,23 @@ export class InboxService {
       CustomerNoticeModel.count({ where: { ...visible, readAt: null } }),
     ]);
     return { items: rows.map(toCustomerNotice), page, perPage, total, unreadCount };
+  }
+
+  /** The notices since the last one a page knows, and how many are unread. */
+  async readNews(userId: number, after: number | undefined): Promise<LiveNoticesResponseDto> {
+    const visible = visibleTo(userId);
+    const [newest, unreadCount] = await Promise.all([
+      CustomerNoticeModel.max<number | null, CustomerNoticeModel>('id', { where: visible }),
+      CustomerNoticeModel.count({ where: { ...visible, readAt: null } }),
+    ]);
+    const latestId = Math.max(newest ?? 0, after ?? 0);
+    if (after === undefined || latestId === after) return { latestId, unreadCount, notices: [] };
+    const rows = await CustomerNoticeModel.findAll({
+      where: { ...visible, id: { [Op.gt]: after, [Op.lte]: latestId } },
+      order: LIST_ORDER,
+      limit: LIVE_LIMIT,
+    });
+    return { latestId, unreadCount, notices: rows.map(toCustomerNotice) };
   }
 
   async markAllRead(userId: number): Promise<void> {
@@ -108,6 +131,14 @@ export class InboxService {
     };
   }
 
+  async readStaffNews(after: number | undefined): Promise<LiveStaffNewsDto> {
+    const [news, openCount] = await Promise.all([
+      this.listLiveAlerts(after),
+      AdminAlertModel.count({ where: { status: 'open' } }),
+    ]);
+    return { ...news, openCount };
+  }
+
   async resolveAlert(alertId: number, actorUserId: number): Promise<AlertDto> {
     const row = await AdminAlertModel.findByPk(alertId);
     if (!row) throw new NotFoundError('The alert was not found.');
@@ -115,6 +146,7 @@ export class InboxService {
       { status: 'resolved', resolvedByUserId: actorUserId },
       { where: { id: alertId, status: 'open' } },
     );
+    this.live.announce('staff');
     const [alert] = await this.withStates([await row.reload()]);
     return alert ?? toAlert(row);
   }
