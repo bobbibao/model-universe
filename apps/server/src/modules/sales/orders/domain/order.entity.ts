@@ -148,6 +148,11 @@ export class Order {
     this.moveOn(next, staffUserId, now);
   }
 
+  /** The order follows its parcels or the handover; `staffUserId` is null when a carrier reported it. */
+  follow(next: 'SHIPPED' | 'DELIVERED', staffUserId: number | null, now: Date): void {
+    this.moveOn(next, staffUserId, now);
+  }
+
   cancel(cancellation: ICancellation, decidedByUserId: number | null): void {
     this.requireNext('CANCELLED');
     const { cancelRequest } = this.current;

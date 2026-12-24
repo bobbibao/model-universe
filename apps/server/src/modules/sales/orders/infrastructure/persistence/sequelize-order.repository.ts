@@ -148,6 +148,22 @@ export class SequelizeOrderRepository implements IOrderRepository {
     return listIds([{ paymentPlan: { [Op.ne]: null } }, where(deadline, { [Op.lt]: now })], limit);
   }
 
+  async listReadyToShip(limit: number): Promise<number[]> {
+    const rows = await OrderModel.findAll({
+      attributes: ['id'],
+      where: {
+        status: 'PROCESSING',
+        fulfillmentMethod: 'COURIER_COD',
+        confirmedAt: { [Op.ne]: null },
+        prepaidVnd: { [Op.gt]: 0, [Op.gte]: col('upfront_due_vnd') },
+        [Op.and]: literal(`COALESCE(cancel_request->>'status', '') <> 'PENDING'`),
+      },
+      order: [['id', 'ASC']],
+      limit,
+    });
+    return rows.map(({ id }) => id as number);
+  }
+
   listUnansweredRequests(askedBefore: Date, limit: number): Promise<number[]> {
     const askedAt = literal(`(cancel_request->>'requestedAt')::timestamptz`);
     return listIds([{ cancelRequest: { status: 'PENDING' } }, where(askedAt, { [Op.lt]: askedBefore })], limit);

@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { literal, Op, QueryTypes, type WhereOptions } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { IPage, IPageRequest } from '#common/application/page.interface.js';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import { containsPattern, foldedContains } from '#database/folded-search.js';
 import type { ICustomerPurchases } from '../../../../customers/identity/index.js';
 import type {
@@ -70,8 +72,11 @@ const ATTENTIONS: Readonly<Record<NonNullable<IOrderSearch['attention']>, string
 export class SequelizeOrderReader implements IOrderReader {
   constructor(private readonly sequelize: Sequelize) {}
 
-  async read(orderId: number): Promise<IReadOrder | null> {
-    const row = await OrderModel.findByPk(orderId, { include: [LINES] });
+  async read(orderId: number, transaction?: ITransaction): Promise<IReadOrder | null> {
+    const row = await OrderModel.findByPk(orderId, {
+      include: [LINES],
+      transaction: transaction ? toSequelizeTransaction(transaction) : null,
+    });
     return row && toRead(row);
   }
 

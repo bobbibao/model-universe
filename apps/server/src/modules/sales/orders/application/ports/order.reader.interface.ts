@@ -1,4 +1,5 @@
 import type { IPage, IPageRequest } from '#common/application/page.interface.js';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { ICustomerPurchases } from '../../../../customers/identity/index.js';
 import type { Order, OrderStatus } from '../../domain/order.entity.js';
 
@@ -34,6 +35,22 @@ export interface IOrderDetails {
   readonly note: string | null;
   readonly updatedAt: Date;
 }
+
+/** Where an order goes and what its delivery was sold as. */
+export type IOrderDelivery = Pick<
+  IOrderDetails,
+  | 'address'
+  | 'ward'
+  | 'district'
+  | 'city'
+  | 'provinceCode'
+  | 'districtCode'
+  | 'communeCode'
+  | 'note'
+  | 'shippingQuote'
+  | 'meeting'
+  | 'handoverCode'
+>;
 
 export interface IReadOrder {
   readonly order: Order;
@@ -77,7 +94,7 @@ export interface ICancelledOrder {
 }
 
 export interface IOrderReader {
-  read(orderId: number): Promise<IReadOrder | null>;
+  read(orderId: number, transaction?: ITransaction): Promise<IReadOrder | null>;
   listOfCustomer(customerUserId: number, tab: OrderTab, page: IPageRequest): Promise<IPage<IReadOrder>>;
   countOfCustomer(customerUserId: number, tab: OrderTab): Promise<number>;
   listCancelled(customerUserId: number): Promise<ICancelledOrder[]>;

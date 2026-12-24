@@ -1,15 +1,15 @@
 import { randomInt } from 'node:crypto';
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type { IDeliveryAddress } from '@mu/domain';
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
-import { ProductsFacade } from '../../../../catalog/products/index.js';
-import { mergeCartItems } from '../../domain/cart.js';
+import { type IShippingQuote, ShippingFacade } from '../../../shipping/index.js';
+import type { ICartItem } from '../../domain/cart.js';
 import type { ICheckoutRequest, IDeliveryPlan } from '../../domain/checkout-request.js';
 import { assertMeetingPossible, type IMeetingPlace, requestedMeeting } from '../../domain/meeting.policy.js';
-import { DELIVERY, type IDelivery, type IDeliveryQuote } from '../ports/delivery.interface.js';
+import { CartPricer } from './cart.pricer.js';
 
 export interface IPlannedDelivery extends IDeliveryPlan {
-  readonly quote: IDeliveryQuote | null;
+  readonly quote: IShippingQuote | null;
 }
 
 const LOWEST_CODE = 100_000;
@@ -18,8 +18,8 @@ const HIGHEST_CODE = 999_999;
 @Injectable()
 export class DeliveryPlanner {
   constructor(
-    @Inject(DELIVERY) private readonly delivery: IDelivery,
-    private readonly products: ProductsFacade,
+    private readonly shipping: ShippingFacade,
+    private readonly pricer: CartPricer,
   ) {}
 
   /** Asks the carrier, so call it before the transaction. */
@@ -40,7 +40,7 @@ export class DeliveryPlanner {
     }
     if (request.fulfillmentMethod === null || !request.deliveryAddress)
       return { recipient: { ...contact, address, ward, district, city }, area: null, meetingPlace: null, quote: null };
-    const area = await this.delivery.confirmAddress(request.deliveryAddress);
+    const area = await this.shipping.confirmAddress(request.deliveryAddress);
     const recipient = {
       ...contact,
       address: area.street,
@@ -48,16 +48,36 @@ export class DeliveryPlanner {
       district: area.districtName,
       city: area.provinceName,
     };
-    return { recipient, area, meetingPlace: null, quote: await this.quote(request, area) };
+    return { recipient, area, meetingPlace: null, quote: await this.quote(request.items, area) };
+  }
+
+  /** The cheapest carrier for the bag, with the declared value of what the customer pays for the goods. */
+  async quote(items: readonly ICartItem[], address: IDeliveryAddress): Promise<IShippingQuote> {
+    const lines = await this.pricer.findLines(items);
+    // A lack of stock does not change the parcel; the order refuses it with its own reason.
+    const parcel = lines.flatMap(({ item, price, quantity }) =>
+      item && price
+        ? {
+            productId: item.id,
+            name: item.name,
+            quantity,
+            lineTotalVnd: price.salePriceVnd * quantity,
+            packaging: item.packaging,
+          }
+        : [],
+    );
+    if (parcel.length < lines.length)
+      throw new InvalidRequestError('A product in the bag is no longer sold.', { reason: 'CART_INVALID' });
+    return this.shipping.quote(parcel, address);
   }
 
   /** `null` when no courier collects cash. */
   codLimitVnd({ area }: IDeliveryPlan): number | null {
-    return area && this.delivery.codLimitVnd;
+    return area && this.shipping.codLimitVnd;
   }
 
   private async meetingPlace({ meeting }: ICheckoutRequest): Promise<IMeetingPlace> {
-    const place = await this.delivery.findMeetingPlace();
+    const place = await this.shipping.findShowroom();
     if (!place)
       throw new ConflictError('The shop has not set the address where customers collect orders yet.', {
         reason: 'SHOWROOM_MISSING',
@@ -65,18 +85,6 @@ export class DeliveryPlanner {
     if (!meeting) throw new InvalidRequestError('Choose a date and time.', { reason: 'MEETING_INVALID' });
     assertMeetingPossible(meeting, place, new Date());
     return place;
-  }
-
-  private async quote({ items }: ICheckoutRequest, address: IDeliveryAddress): Promise<IDeliveryQuote> {
-    const wanted = mergeCartItems(items);
-    const products = await this.products.findSaleItems(wanted.map(({ productId }) => productId));
-    const parcel = wanted.flatMap(({ productId, quantity }) => {
-      const item = products.get(productId);
-      return item ? [{ item, quantity }] : [];
-    });
-    if (parcel.length < wanted.length)
-      throw new InvalidRequestError('A product in the bag is no longer sold.', { reason: 'CART_INVALID' });
-    return this.delivery.quote({ items: parcel, address });
   }
 }
 

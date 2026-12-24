@@ -29,6 +29,7 @@ const toSaleItem = (row: ProductModel, conditionLabels: string[]): ISaleItem => 
   importPriceVnd: row.importPriceVnd,
   stock: row.stock,
   isSellable: isSellable(row),
+  isSetAside: row.inventoryStatus !== 'available',
   ownershipVerifiedAt: row.ownershipVerifiedAt,
   packaging: row.packaging,
   condition: row.condition,

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { idSchema, POSTGRES_INTEGER_MAX } from '#platform/http/request.schema.js';
+import { deliveryAddressSchema } from '../../../../customers/profile/index.js';
 import { MAX_CART_LINES, MAX_LINE_QUANTITY } from '../../domain/cart.js';
 
 export const couponCodeSchema = z
@@ -21,6 +22,26 @@ export const quoteCartSchema = z.object({
   shippingFeeVnd: z.int().min(0).max(POSTGRES_INTEGER_MAX).default(0),
 });
 export type QuoteCartDto = z.output<typeof quoteCartSchema>;
+
+export const quoteDeliverySchema = z.object({ items: cartItemsSchema.min(1), address: deliveryAddressSchema });
+export type QuoteDeliveryDto = z.output<typeof quoteDeliverySchema>;
+
+const carrierQuote = z.object({
+  carrierId: z.int(),
+  carrierName: z.string(),
+  shipmentFeeVnd: z.int(),
+  insuranceFeeVnd: z.int(),
+  feeVnd: z.int(),
+  estimatedPickup: z.string().nullable(),
+  estimatedDelivery: z.string().nullable(),
+});
+export const deliveryResponseSchema = z.object({
+  feeVnd: z.int(),
+  carrier: carrierQuote.nullable(),
+  options: z.array(carrierQuote),
+  source: z.enum(['superai', 'estimate']),
+  parcels: z.int(),
+});
 
 const refusal = z
   .enum(['SKU_INELIGIBLE', 'MISSING_DATA', 'MINIMUM_ORDER', 'CART_TYPE', 'NO_SHIPPING_FEE', 'NOT_FOR_THIS_CART'])

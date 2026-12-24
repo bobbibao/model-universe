@@ -8,7 +8,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { PaymentProblemDetectedPayload } from '#events/payments.events.js';
 import { FailCheckoutOnPaymentProblemHandler } from '#modules/sales/checkout/application/event-handlers/fail-checkout-on-payment-problem.handler.js';
 import { RememberAddressOnOrderPlacedHandler } from '#modules/sales/checkout/application/event-handlers/remember-address-on-order-placed.handler.js';
-import { DELIVERY } from '#modules/sales/checkout/application/ports/delivery.interface.js';
+import { ShippingFacade } from '#modules/sales/shipping/index.js';
 import type { ICheckoutView } from '#modules/sales/checkout/application/queries/checkout.view.js';
 import { CheckoutFacade } from '#modules/sales/checkout/index.js';
 import { CancelOverdueOrdersCommand } from '#modules/sales/orders/application/commands/cancel-overdue-orders/cancel-overdue-orders.command.js';
@@ -42,7 +42,7 @@ beforeAll(async () => {
       builder
         .overrideProvider(PAYMENT_GATEWAY)
         .useValue((gateway = new FakePaymentGateway()))
-        .overrideProvider(DELIVERY)
+        .overrideProvider(ShippingFacade)
         .useValue((delivery = new FakeDelivery())),
   });
   sequelize = app.get(Sequelize);
@@ -389,7 +389,7 @@ describe('the delivery', () => {
       meeting: { status: 'WAITING_FOR_APPOINTMENT', requested: { date, slot: '12-15' } },
     });
     expect(row?.handover_code).toMatch(/^\d{6}$/);
-    delivery.meetingPlace = null;
+    delivery.showroom = null;
     await refuse({ fulfillmentMethod: 'DIRECT_MEETING', meeting: { date, slot: '12-15' } }, 409, 'SHOWROOM_MISSING');
   });
 });
