@@ -8284,6 +8284,1481 @@ paths:
       summary: Rename, describe, order or retire a condition; the rules only of an added one
       tags:
         - conditions
+  /api/v1/admin/finance/cost-types:
+    get:
+      operationId: AdminCostTypesController_list_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    basis:
+                      enum:
+                        - ORDER
+                        - PARCEL
+                        - QUANTITY
+                        - ACTUAL
+                      type: string
+                    category:
+                      enum:
+                        - PACKAGING
+                        - SHIPPING
+                        - LABOUR
+                        - OPERATING
+                        - OTHER
+                      type: string
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    isActive:
+                      type: boolean
+                    name:
+                      type: string
+                    unit:
+                      type: string
+                    unitCostVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    version:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - id
+                    - name
+                    - category
+                    - basis
+                    - unit
+                    - unitCostVnd
+                    - isActive
+                    - version
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What the shop spends money on and the usual price of each, those in use first
+      tags:
+        - finance
+    post:
+      operationId: AdminCostTypesController_create_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                basis:
+                  enum:
+                    - ORDER
+                    - PARCEL
+                    - QUANTITY
+                    - ACTUAL
+                  type: string
+                category:
+                  enum:
+                    - PACKAGING
+                    - SHIPPING
+                    - LABOUR
+                    - OPERATING
+                    - OTHER
+                  type: string
+                isActive:
+                  type: boolean
+                name:
+                  maxLength: 100
+                  minLength: 1
+                  type: string
+                unit:
+                  maxLength: 30
+                  minLength: 1
+                  type: string
+                unitCostVnd:
+                  maximum: 1000000000000
+                  minimum: 0
+                  type: integer
+              required:
+                - name
+                - category
+                - basis
+                - unit
+                - unitCostVnd
+                - isActive
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  basis:
+                    enum:
+                      - ORDER
+                      - PARCEL
+                      - QUANTITY
+                      - ACTUAL
+                    type: string
+                  category:
+                    enum:
+                      - PACKAGING
+                      - SHIPPING
+                      - LABOUR
+                      - OPERATING
+                      - OTHER
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isActive:
+                    type: boolean
+                  name:
+                    type: string
+                  unit:
+                    type: string
+                  unitCostVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - name
+                  - category
+                  - basis
+                  - unit
+                  - unitCostVnd
+                  - isActive
+                  - version
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Add a cost type
+      tags:
+        - finance
+  /api/v1/admin/finance/cost-types/{costTypeId}:
+    put:
+      operationId: AdminCostTypesController_update_v1
+      parameters:
+        - in: path
+          name: costTypeId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                basis:
+                  enum:
+                    - ORDER
+                    - PARCEL
+                    - QUANTITY
+                    - ACTUAL
+                  type: string
+                category:
+                  enum:
+                    - PACKAGING
+                    - SHIPPING
+                    - LABOUR
+                    - OPERATING
+                    - OTHER
+                  type: string
+                expectedVersion:
+                  maximum: 9007199254740991
+                  minimum: 1
+                  type: integer
+                isActive:
+                  type: boolean
+                name:
+                  maxLength: 100
+                  minLength: 1
+                  type: string
+                unit:
+                  maxLength: 30
+                  minLength: 1
+                  type: string
+                unitCostVnd:
+                  maximum: 1000000000000
+                  minimum: 0
+                  type: integer
+              required:
+                - name
+                - category
+                - basis
+                - unit
+                - unitCostVnd
+                - isActive
+                - expectedVersion
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  basis:
+                    enum:
+                      - ORDER
+                      - PARCEL
+                      - QUANTITY
+                      - ACTUAL
+                    type: string
+                  category:
+                    enum:
+                      - PACKAGING
+                      - SHIPPING
+                      - LABOUR
+                      - OPERATING
+                      - OTHER
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isActive:
+                    type: boolean
+                  name:
+                    type: string
+                  unit:
+                    type: string
+                  unitCostVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - name
+                  - category
+                  - basis
+                  - unit
+                  - unitCostVnd
+                  - isActive
+                  - version
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Change a cost type; recorded expenses keep the price and unit they were written with
+      tags:
+        - finance
+  /api/v1/admin/finance/cost-types/{costTypeId}/remove:
+    post:
+      operationId: AdminCostTypesController_remove_v1
+      parameters:
+        - in: path
+          name: costTypeId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                expectedVersion:
+                  maximum: 9007199254740991
+                  minimum: 1
+                  type: integer
+              required:
+                - expectedVersion
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  removed:
+                    enum:
+                      - true
+                    type: boolean
+                required:
+                  - removed
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Take a cost type off the list; its expenses stay
+      tags:
+        - finance
+  /api/v1/admin/finance/expenses:
+    get:
+      operationId: AdminExpensesController_list_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: from
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+        - in: query
+          name: to
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        amountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        basis:
+                          enum:
+                            - ORDER
+                            - PARCEL
+                            - QUANTITY
+                            - ACTUAL
+                          type: string
+                        category:
+                          enum:
+                            - PACKAGING
+                            - SHIPPING
+                            - LABOUR
+                            - OPERATING
+                            - OTHER
+                          type: string
+                        costTypeId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        incurredOn:
+                          format: date
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                          type: string
+                        isReversed:
+                          type: boolean
+                        name:
+                          type: string
+                        note:
+                          type: string
+                        orderId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        quantity:
+                          type: number
+                        recordedByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reversesId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        typeVersion:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        unit:
+                          type: string
+                        unitCostVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - costTypeId
+                        - typeVersion
+                        - orderId
+                        - name
+                        - category
+                        - basis
+                        - unit
+                        - quantity
+                        - unitCostVnd
+                        - amountVnd
+                        - incurredOn
+                        - note
+                        - recordedByUserId
+                        - reversesId
+                        - createdAt
+                        - isReversed
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - items
+                  - page
+                  - perPage
+                  - total
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What the shop spent in a period, the newest first; this month unless told otherwise
+      tags:
+        - finance
+    post:
+      operationId: AdminExpensesController_record_v1
+      parameters:
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                costTypeId:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                expectedTypeVersion:
+                  maximum: 9007199254740991
+                  minimum: 1
+                  type: integer
+                incurredOn:
+                  format: date
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                  type: string
+                note:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+                orderId:
+                  default: null
+                  maximum: 2147483647
+                  minimum: 1
+                  nullable: true
+                  type: integer
+                quantity:
+                  exclusiveMinimum: true
+                  maximum: 1000000
+                  minimum: 0
+                  multipleOf: 0.001
+                  type: number
+                unitCostVnd:
+                  maximum: 1000000000000
+                  minimum: 0
+                  type: integer
+              required:
+                - costTypeId
+                - quantity
+                - incurredOn
+                - note
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  amountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  basis:
+                    enum:
+                      - ORDER
+                      - PARCEL
+                      - QUANTITY
+                      - ACTUAL
+                    type: string
+                  category:
+                    enum:
+                      - PACKAGING
+                      - SHIPPING
+                      - LABOUR
+                      - OPERATING
+                      - OTHER
+                    type: string
+                  costTypeId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  incurredOn:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  name:
+                    type: string
+                  note:
+                    type: string
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  quantity:
+                    type: number
+                  recordedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reversesId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  typeVersion:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  unit:
+                    type: string
+                  unitCostVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - costTypeId
+                  - typeVersion
+                  - orderId
+                  - name
+                  - category
+                  - basis
+                  - unit
+                  - quantity
+                  - unitCostVnd
+                  - amountVnd
+                  - incurredOn
+                  - note
+                  - recordedByUserId
+                  - reversesId
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Record an expense with the price and unit of its cost type today
+      tags:
+        - finance
+  /api/v1/admin/finance/expenses/{expenseId}/reverse:
+    post:
+      operationId: AdminExpensesController_reverse_v1
+      parameters:
+        - in: path
+          name: expenseId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                note:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+              required:
+                - note
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  amountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  basis:
+                    enum:
+                      - ORDER
+                      - PARCEL
+                      - QUANTITY
+                      - ACTUAL
+                    type: string
+                  category:
+                    enum:
+                      - PACKAGING
+                      - SHIPPING
+                      - LABOUR
+                      - OPERATING
+                      - OTHER
+                    type: string
+                  costTypeId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  incurredOn:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  name:
+                    type: string
+                  note:
+                    type: string
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  quantity:
+                    type: number
+                  recordedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reversesId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  typeVersion:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  unit:
+                    type: string
+                  unitCostVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - costTypeId
+                  - typeVersion
+                  - orderId
+                  - name
+                  - category
+                  - basis
+                  - unit
+                  - quantity
+                  - unitCostVnd
+                  - amountVnd
+                  - incurredOn
+                  - note
+                  - recordedByUserId
+                  - reversesId
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Take an expense back with an opposite entry on the same day
+      tags:
+        - finance
+  /api/v1/admin/finance/orders:
+    get:
+      operationId: AdminOrderReviewsController_search_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: from
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+        - in: query
+          name: to
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+        - in: query
+          name: q
+          required: false
+          schema:
+            default: ""
+            maxLength: 100
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        deliveredAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        discountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        items:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              id:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              partnerId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                nullable: true
+                                type: integer
+                              productId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              productName:
+                                type: string
+                              quantity:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              unitPriceVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                            required:
+                              - id
+                              - productId
+                              - productName
+                              - quantity
+                              - unitPriceVnd
+                              - partnerId
+                            type: object
+                          type: array
+                        recipientName:
+                          type: string
+                        review:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            costsReviewed:
+                              type: boolean
+                            createdAt:
+                              format: date-time
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                              type: string
+                            items:
+                              items:
+                                additionalProperties: false
+                                properties:
+                                  orderItemId:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  unitCostVnd:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    nullable: true
+                                    type: integer
+                                required:
+                                  - orderItemId
+                                  - unitCostVnd
+                                type: object
+                              type: array
+                            note:
+                              type: string
+                            reviewedByUserId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            version:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - version
+                            - items
+                            - costsReviewed
+                            - note
+                            - reviewedByUserId
+                            - createdAt
+                          type: object
+                        salesChannel:
+                          enum:
+                            - WEBSITE
+                            - COUNTER
+                            - ASSISTED
+                          type: string
+                        shippingDiscountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        shippingFeeVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        status:
+                          enum:
+                            - PROCESSING
+                            - SHIPPED
+                            - DELIVERED
+                            - CANCELLED
+                          type: string
+                        subtotalVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        taxVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        totalVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - status
+                        - salesChannel
+                        - recipientName
+                        - subtotalVnd
+                        - discountVnd
+                        - shippingFeeVnd
+                        - shippingDiscountVnd
+                        - taxVnd
+                        - totalVnd
+                        - createdAt
+                        - deliveredAt
+                        - items
+                        - review
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - items
+                  - page
+                  - perPage
+                  - total
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Orders placed in a period with what is known of their costs, the newest first
+      tags:
+        - finance
+  /api/v1/admin/finance/orders/{orderId}:
+    get:
+      operationId: AdminOrderReviewsController_get_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  deliveredAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  discountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  expenses:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        amountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        basis:
+                          enum:
+                            - ORDER
+                            - PARCEL
+                            - QUANTITY
+                            - ACTUAL
+                          type: string
+                        category:
+                          enum:
+                            - PACKAGING
+                            - SHIPPING
+                            - LABOUR
+                            - OPERATING
+                            - OTHER
+                          type: string
+                        costTypeId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        incurredOn:
+                          format: date
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                          type: string
+                        name:
+                          type: string
+                        note:
+                          type: string
+                        orderId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        quantity:
+                          type: number
+                        recordedByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reversesId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        typeVersion:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        unit:
+                          type: string
+                        unitCostVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - costTypeId
+                        - typeVersion
+                        - orderId
+                        - name
+                        - category
+                        - basis
+                        - unit
+                        - quantity
+                        - unitCostVnd
+                        - amountVnd
+                        - incurredOn
+                        - note
+                        - recordedByUserId
+                        - reversesId
+                        - createdAt
+                      type: object
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        partnerId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productName:
+                          type: string
+                        quantity:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        unitPriceVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - productId
+                        - productName
+                        - quantity
+                        - unitPriceVnd
+                        - partnerId
+                      type: object
+                    type: array
+                  recipientName:
+                    type: string
+                  review:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      costsReviewed:
+                        type: boolean
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      items:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            orderItemId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            unitCostVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              nullable: true
+                              type: integer
+                          required:
+                            - orderItemId
+                            - unitCostVnd
+                          type: object
+                        type: array
+                      note:
+                        type: string
+                      reviewedByUserId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      version:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - version
+                      - items
+                      - costsReviewed
+                      - note
+                      - reviewedByUserId
+                      - createdAt
+                    type: object
+                  reviews:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        costsReviewed:
+                          type: boolean
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        items:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              orderItemId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              unitCostVnd:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                nullable: true
+                                type: integer
+                            required:
+                              - orderItemId
+                              - unitCostVnd
+                            type: object
+                          type: array
+                        note:
+                          type: string
+                        reviewedByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        version:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - version
+                        - items
+                        - costsReviewed
+                        - note
+                        - reviewedByUserId
+                        - createdAt
+                      type: object
+                    type: array
+                  salesChannel:
+                    enum:
+                      - WEBSITE
+                      - COUNTER
+                      - ASSISTED
+                    type: string
+                  shipments:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        shippingFeeVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        status:
+                          type: string
+                        trackingNumber:
+                          nullable: true
+                          type: string
+                      required:
+                        - trackingNumber
+                        - shippingFeeVnd
+                        - status
+                      type: object
+                    type: array
+                  shippingDiscountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  shippingFeeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - PROCESSING
+                      - SHIPPED
+                      - DELIVERED
+                      - CANCELLED
+                    type: string
+                  subtotalVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  taxVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  totalVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - status
+                  - salesChannel
+                  - recipientName
+                  - subtotalVnd
+                  - discountVnd
+                  - shippingFeeVnd
+                  - shippingDiscountVnd
+                  - taxVnd
+                  - totalVnd
+                  - createdAt
+                  - deliveredAt
+                  - items
+                  - review
+                  - expenses
+                  - reviews
+                  - shipments
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: One order with its expenses, its waybills and every review of its costs
+      tags:
+        - finance
+  /api/v1/admin/finance/orders/{orderId}/reviews:
+    post:
+      operationId: AdminOrderReviewsController_save_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                costsReviewed:
+                  type: boolean
+                expectedVersion:
+                  maximum: 9007199254740991
+                  minimum: 0
+                  type: integer
+                items:
+                  items:
+                    properties:
+                      orderItemId:
+                        maximum: 2147483647
+                        minimum: 1
+                        type: integer
+                      unitCostVnd:
+                        maximum: 1000000000000
+                        minimum: 0
+                        nullable: true
+                        type: integer
+                    required:
+                      - orderItemId
+                      - unitCostVnd
+                    type: object
+                  type: array
+                note:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+              required:
+                - expectedVersion
+                - items
+                - costsReviewed
+                - note
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  costsReviewed:
+                    type: boolean
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        orderItemId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        unitCostVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                      required:
+                        - orderItemId
+                        - unitCostVnd
+                      type: object
+                    type: array
+                  note:
+                    type: string
+                  reviewedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - version
+                  - items
+                  - costsReviewed
+                  - note
+                  - reviewedByUserId
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Write down what the goods of an order cost, as a new version
+      tags:
+        - finance
   /api/v1/admin/orders/confirm:
     post:
       operationId: AdminOrderController_confirm_v1

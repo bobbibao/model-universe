@@ -8,7 +8,9 @@ const LINES = [
 const cost = (orderItemId: number, unitCostVnd: number | null = 100_000) => ({ orderItemId, unitCostVnd });
 
 it('takes every line of the order once, with a cost or without', () => {
-  expect(() => assertCoversOrder([cost(2), cost(1, null)], LINES)).not.toThrow();
+  expect(() => {
+    assertCoversOrder([cost(2), cost(1, null)], LINES);
+  }).not.toThrow();
 });
 
 it.each([
@@ -16,9 +18,13 @@ it.each([
   ['a line twice', [cost(1), cost(1)]],
   ['a line of another order', [cost(1), cost(3)]],
 ])('refuses %s', (_, costs) => {
-  expect(() => assertCoversOrder(costs, LINES)).toThrow(/line/);
+  expect(() => {
+    assertCoversOrder(costs, LINES);
+  }).toThrow(/line/);
 });
 
 it('refuses a total nobody can compute exactly', () => {
-  expect(() => assertCoversOrder([cost(1, 1_000_000_000_000)], [{ id: 1, quantity: 10_000 }])).toThrow('too large');
+  expect(() => {
+    assertCoversOrder([cost(1, 1_000_000_000_000)], [{ id: 1, quantity: 10_000 }]);
+  }).toThrow('too large');
 });
