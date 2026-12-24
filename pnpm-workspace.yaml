@@ -1,5 +1,6 @@
 # Only the new platform. apps/web-ecommerce (Yarn) and apps/agent-service (uv) keep their own tools until cutover.
 packages:
+  - apps/admin
   - apps/server
   - packages/*
   - tooling/*
