@@ -1,9 +1,10 @@
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
+import { CheckoutPayableSource } from '#modules/sales/checkout/application/services/checkout.payable-source.js';
 import { OrderPayableSource } from '#modules/sales/orders/application/services/order.payable-source.js';
 import { PAYMENT_GATEWAY } from '#modules/sales/payments/application/ports/payment-gateway.interface.js';
 import { PAYOUT_GATEWAY } from '#modules/sales/refunds/application/ports/payout-gateway.interface.js';
-import { PaymentsFacade, PaymentsModule } from '#modules/sales/payments/index.js';
+import { PaymentsModule } from '#modules/sales/payments/index.js';
 import { TRANSFER_PHOTO_STORE } from '#modules/sales/refunds/application/ports/transfer-photo.store.interface.js';
 import {
   type IPayosPayoutOptions,
@@ -33,6 +34,11 @@ export const createPaymentsTestbed = async () => {
         })
         .overrideProvider(OrderPayableSource)
         .useFactory({ inject: [Sequelize], factory: (database: Sequelize) => new FakePayableSource('order', database) })
+        .overrideProvider(CheckoutPayableSource)
+        .useFactory({
+          inject: [Sequelize],
+          factory: (database: Sequelize) => new FakePayableSource('checkout_session', database),
+        })
         .overrideProvider(TRANSFER_PHOTO_STORE)
         .useValue(photos),
   });
@@ -40,8 +46,7 @@ export const createPaymentsTestbed = async () => {
   const sequelize = app.get(Sequelize);
   await FakePayableSource.createTable(sequelize);
   const orders = app.get<FakePayableSource>(OrderPayableSource);
-  const sessions = new FakePayableSource('checkout_session', sequelize);
-  app.get(PaymentsFacade).registerPayable(sessions);
+  const sessions = app.get<FakePayableSource>(CheckoutPayableSource);
 
   /** The events in the outbox: only what was committed, the oldest first. */
   const publishedEvents = async (): Promise<object[]> => {

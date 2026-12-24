@@ -64,5 +64,15 @@ export class OrderModel extends Model {
   @Column(DataType.DOUBLE) declare latitude: number | null;
   @Column(DataType.DOUBLE) declare longitude: number | null;
   @Column(DataType.TEXT) declare note: string | null;
+  @Column(DataType.TEXT) declare checkoutKey: string | null;
+  @Column(DataType.TEXT) declare checkoutDigest: string | null;
+  @Column(DataType.TEXT) declare utmSource: string | null;
+  @Column(DataType.TEXT) declare utmMedium: string | null;
+  @Column(DataType.TEXT) declare utmCampaign: string | null;
+  @Column(DataType.TEXT) declare utmContent: string | null;
+  @Column(DataType.TEXT) declare utmTerm: string | null;
+  @Column(DataType.TEXT) declare clickId: string | null;
+  @Column(DataType.TEXT) declare clickIdType: string | null;
+  @Column(DataType.TEXT) declare landingPath: string | null;
   @HasMany(() => OrderItemModel, 'orderId') declare items: OrderItemModel[];
 }

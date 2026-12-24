@@ -20,7 +20,6 @@ export interface IOrderDetails {
   /** The handover in person and its history. */
   readonly meeting: Readonly<Record<string, unknown>> | null;
   readonly handoverCode: string | null;
-  readonly freeshipCode: string | null;
   /** The voucher and rank benefit the order was placed with; what they earn the shop is for staff only. */
   readonly benefitSnapshot: Readonly<Record<string, unknown>> | null;
   readonly address: string;

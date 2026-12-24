@@ -4,6 +4,7 @@ import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/appli
 import { ConflictError, NotFoundError } from '#common/domain/errors.js';
 import { orderCancelledEvent } from '#events/orders.events.js';
 import { StockFacade } from '../../../../catalog/inventory/index.js';
+import { LoyaltyFacade } from '../../../../customers/loyalty/index.js';
 import type { ICancellation, IStatedReason } from '../../domain/cancellation.policy.js';
 import type { Order } from '../../domain/order.entity.js';
 import { type IOrderRepository, ORDER_REPOSITORY } from '../ports/order.repository.interface.js';
@@ -26,6 +27,7 @@ export class OrderCanceller {
     @Inject(WAYBILLS) private readonly waybills: IWaybills,
     @Inject(EVENT_PUBLISHER) private readonly events: IEventPublisher,
     private readonly stock: StockFacade,
+    private readonly loyalty: LoyaltyFacade,
   ) {}
 
   /** The system cancels unpaid orders only: `requireUnpaid`. */
@@ -69,6 +71,8 @@ export class OrderCanceller {
       await this.stock.giveBack(lines, { type: 'order', id: orderId }, transaction);
       await this.stock.undoSold(lines, transaction);
     }
+    // After the products, in the order in which placing an order locks them.
+    await this.loyalty.release(order.props, { type: 'order', id: orderId }, transaction);
     await this.orders.saveProgress(order, transaction);
     const { reason, by: cancelledBy } = cancellation;
     await this.events.publish([orderCancelledEvent.of({ orderId, reason, cancelledBy })], { transaction });
