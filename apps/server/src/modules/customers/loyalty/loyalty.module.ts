@@ -32,6 +32,11 @@ import { COUPON_CATALOG } from './application/ports/coupon-catalog.interface.js'
 import { SequelizeCouponCatalog } from './infrastructure/persistence/sequelize-coupon.catalog.js';
 import { AdminCouponsController } from './presentation/admin/admin-coupons.controller.js';
 import { CouponsController } from './presentation/customer/coupons.controller.js';
+import { IssueMemberCodeHandler } from './application/commands/issue-member-code/issue-member-code.handler.js';
+import { GetWalletHandler } from './application/queries/get-wallet/get-wallet.handler.js';
+import { CompareVouchersHandler } from './application/queries/compare-vouchers/compare-vouchers.handler.js';
+import { VoucherPresenter } from './application/services/voucher.presenter.js';
+import { VouchersController } from './presentation/customer/vouchers.controller.js';
 import { AddGiftHandler } from './application/commands/add-gift/add-gift.handler.js';
 import { AdjustPointsHandler } from './application/commands/adjust-points/adjust-points.handler.js';
 import { CatchUpPointsHandler } from './application/commands/catch-up-points/catch-up-points.handler.js';
@@ -92,6 +97,7 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     ClaimsController,
     PromotionsController,
     CouponsController,
+    VouchersController,
     AdminCouponsController,
     AdminLoyaltyController,
     AdminClaimsController,
@@ -110,6 +116,10 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     CreditOrderPointsHandler,
     CreditMaturedOrdersHandler,
     AddGiftHandler,
+    IssueMemberCodeHandler,
+    GetWalletHandler,
+    CompareVouchersHandler,
+    VoucherPresenter,
     AddCouponHandler,
     ChangeCouponHandler,
     RemoveCouponHandler,

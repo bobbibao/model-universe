@@ -37326,6 +37326,476 @@ paths:
       summary: What the shop pays for a product, and lends on it
       tags:
         - trade-in
+  /api/v1/vouchers:
+    get:
+      operationId: VouchersController_wallet_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  memberCode:
+                    nullable: true
+                    type: string
+                  ruleVersion:
+                    type: string
+                  vouchers:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        benefitType:
+                          enum:
+                            - discount
+                            - freeship
+                          type: string
+                        cartType:
+                          enum:
+                            - any
+                            - single
+                            - basket
+                          type: string
+                        code:
+                          type: string
+                        description:
+                          nullable: true
+                          type: string
+                        discountPercent:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        excludedProducts:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            items:
+                              items:
+                                additionalProperties: false
+                                properties:
+                                  id:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  name:
+                                    type: string
+                                required:
+                                  - id
+                                  - name
+                                type: object
+                              type: array
+                            more:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - items
+                            - more
+                          type: object
+                        expiresAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        fixedAmountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        isClaimRequired:
+                          type: boolean
+                        isPersonal:
+                          type: boolean
+                        maxDiscountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        maxShippingVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        minOrderVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        minTier:
+                          enum:
+                            - MEMBER
+                            - BRONZE
+                            - SILVER
+                            - GOLD
+                            - PLATINUM
+                            - EMERALD
+                            - DIAMOND
+                          nullable: true
+                          type: string
+                        onlyProducts:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            items:
+                              items:
+                                additionalProperties: false
+                                properties:
+                                  id:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  name:
+                                    type: string
+                                required:
+                                  - id
+                                  - name
+                                type: object
+                              type: array
+                            more:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - items
+                            - more
+                          type: object
+                        source:
+                          type: string
+                        startsAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        title:
+                          type: string
+                        usesLeft:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                      required:
+                        - id
+                        - code
+                        - title
+                        - description
+                        - source
+                        - benefitType
+                        - discountPercent
+                        - fixedAmountVnd
+                        - maxDiscountVnd
+                        - maxShippingVnd
+                        - minOrderVnd
+                        - cartType
+                        - minTier
+                        - isClaimRequired
+                        - startsAt
+                        - expiresAt
+                        - onlyProducts
+                        - excludedProducts
+                        - isPersonal
+                        - usesLeft
+                      type: object
+                    type: array
+                required:
+                  - ruleVersion
+                  - memberCode
+                  - vouchers
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: The codes I can use
+      tags:
+        - loyalty
+  /api/v1/vouchers/evaluate:
+    post:
+      operationId: VouchersController_compare_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                codes:
+                  default: []
+                  items:
+                    maxLength: 64
+                    type: string
+                  maxItems: 5
+                  type: array
+                items:
+                  items:
+                    properties:
+                      productId:
+                        maximum: 2147483647
+                        minimum: 1
+                        type: integer
+                      quantity:
+                        maximum: 999
+                        minimum: 1
+                        type: integer
+                    required:
+                      - productId
+                      - quantity
+                    type: object
+                  maxItems: 100
+                  type: array
+                shippingFeeVnd:
+                  default: 0
+                  maximum: 2147483647
+                  minimum: 0
+                  type: integer
+              required:
+                - items
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  bestCode:
+                    nullable: true
+                    type: string
+                  bestFreeshipCode:
+                    nullable: true
+                    type: string
+                  options:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        benefitType:
+                          enum:
+                            - discount
+                            - freeship
+                          type: string
+                        cartType:
+                          enum:
+                            - any
+                            - single
+                            - basket
+                          type: string
+                        code:
+                          type: string
+                        description:
+                          nullable: true
+                          type: string
+                        discountPercent:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        discountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        excludedProducts:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            items:
+                              items:
+                                additionalProperties: false
+                                properties:
+                                  id:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  name:
+                                    type: string
+                                required:
+                                  - id
+                                  - name
+                                type: object
+                              type: array
+                            more:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - items
+                            - more
+                          type: object
+                        expiresAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        fixedAmountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        isClaimRequired:
+                          type: boolean
+                        isPersonal:
+                          type: boolean
+                        maxDiscountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        maxShippingVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        minOrderVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        minTier:
+                          enum:
+                            - MEMBER
+                            - BRONZE
+                            - SILVER
+                            - GOLD
+                            - PLATINUM
+                            - EMERALD
+                            - DIAMOND
+                          nullable: true
+                          type: string
+                        missingVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        onlyProducts:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            items:
+                              items:
+                                additionalProperties: false
+                                properties:
+                                  id:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  name:
+                                    type: string
+                                required:
+                                  - id
+                                  - name
+                                type: object
+                              type: array
+                            more:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - items
+                            - more
+                          type: object
+                        rankDiscountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        rankRefusal:
+                          nullable: true
+                          type: string
+                        refusal:
+                          nullable: true
+                          type: string
+                        source:
+                          type: string
+                        startsAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        title:
+                          type: string
+                        usesLeft:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                      required:
+                        - id
+                        - code
+                        - title
+                        - description
+                        - source
+                        - benefitType
+                        - discountPercent
+                        - fixedAmountVnd
+                        - maxDiscountVnd
+                        - maxShippingVnd
+                        - minOrderVnd
+                        - cartType
+                        - minTier
+                        - isClaimRequired
+                        - startsAt
+                        - expiresAt
+                        - onlyProducts
+                        - excludedProducts
+                        - isPersonal
+                        - usesLeft
+                        - refusal
+                        - discountVnd
+                        - rankDiscountVnd
+                        - rankRefusal
+                        - missingVnd
+                      type: object
+                    type: array
+                  rank:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      bps:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      capVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      code:
+                        type: string
+                    required:
+                      - code
+                      - bps
+                      - capVnd
+                    type: object
+                  ruleVersion:
+                    type: string
+                  unpricedProductIds:
+                    items:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    type: array
+                required:
+                  - ruleVersion
+                  - rank
+                  - options
+                  - bestCode
+                  - bestFreeshipCode
+                  - unpricedProductIds
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: What each of my codes does for a cart, and the best ones
+      tags:
+        - loyalty
 servers:
   - url: /
 tags: []

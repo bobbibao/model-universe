@@ -81,6 +81,17 @@ export class Coupon {
     return this.current.source === 'loyalty';
   }
 
+  /** Whether nothing is left of it: a customer has no use for seeing it. */
+  get isSpent(): boolean {
+    const { code, usedAt, reservedOrderId, usageLimit, usageCount, budgetVnd, budgetUsedVnd } = this.current;
+    return (
+      RETIRED_CODE.test(code) ||
+      (usedAt ?? reservedOrderId) !== null ||
+      (usageLimit !== null && usageCount >= usageLimit) ||
+      (budgetVnd !== null && budgetUsedVnd >= budgetVnd)
+    );
+  }
+
   /** As a main voucher of the voucher rules. */
   get voucher(): IVoucher {
     const coupon = this.current;

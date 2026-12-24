@@ -1,5 +1,8 @@
+import { isDeepStrictEqual } from 'node:util';
+import { VOUCHER_RULE_VERSION } from '@mu/domain';
 import { Injectable } from '@nestjs/common';
 import { Op, UniqueConstraintError, type WhereOptions } from 'sequelize';
+import { Sequelize } from 'sequelize-typescript';
 import type { IPage } from '#common/application/page.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, NotFoundError } from '#common/domain/errors.js';
@@ -7,6 +10,7 @@ import { containsPattern } from '#database/folded-search.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type { ICouponCatalog, ICouponSearch } from '../../application/ports/coupon-catalog.interface.js';
 import type { ICouponRecord, ICouponTerms } from '../../domain/coupon-terms.policy.js';
+import { type IMemberCode, memberCodeOf } from '../../domain/member-code.js';
 import { CouponModel } from './coupon.model.js';
 
 const toColumns = ({
@@ -61,6 +65,19 @@ const toRecord = (row: CouponModel): ICouponRecord => ({
   createdAt: row.createdAt as Date,
 });
 
+const toMemberColumns = ({ expiresAt, isProfitGuarded, eligibleSkus, excludedSkus, ...same }: IMemberCode) => ({
+  ...same,
+  expirationDate: expiresAt,
+  profitGuard: isProfitGuarded,
+  eligibleSkus: eligibleSkus && [...eligibleSkus],
+  excludedSkus: excludedSkus && [...excludedSkus],
+  usageLimit: null,
+  isActive: true,
+});
+
+const pick = (row: CouponModel, columns: object): object =>
+  Object.fromEntries(Object.keys(columns).map((key) => [key, row.get(key) ?? null]));
+
 const inState = (status: ICouponSearch['status'], now: Date): WhereOptions => {
   if (status === 'active') return { isActive: true, startDate: { [Op.lte]: now }, expirationDate: { [Op.gte]: now } };
   if (status === 'expired') return { expirationDate: { [Op.lt]: now } };
@@ -77,6 +94,8 @@ const refuseTakenCode = (error: unknown): never => {
 
 @Injectable()
 export class SequelizeCouponCatalog implements ICouponCatalog {
+  constructor(private readonly sequelize: Sequelize) {}
+
   async search({ search, status, sort, direction, page, perPage }: ICouponSearch): Promise<IPage<ICouponRecord>> {
     const text = search.trim();
     const pattern = { [Op.iLike]: containsPattern(text) };
@@ -129,6 +148,49 @@ export class SequelizeCouponCatalog implements ICouponCatalog {
 
   async addMissing(terms: ICouponTerms): Promise<void> {
     await CouponModel.bulkCreate([{ ...toColumns(terms), source: 'admin' }], { ignoreDuplicates: true });
+  }
+
+  async findMemberTemplate(now: Date): Promise<ICouponRecord | null> {
+    const row = await CouponModel.findOne({
+      where: { [Op.and]: [{ kind: 'member_template' }, inState('active', now)] },
+      order: [['id', 'DESC']],
+    });
+    return row && toRecord(row);
+  }
+
+  async saveMemberCode(userId: number, terms: IMemberCode): Promise<void> {
+    const code = memberCodeOf(userId);
+    const columns = toMemberColumns(terms);
+    const current = await CouponModel.findOne({ where: { code } });
+    if (current && isDeepStrictEqual(pick(current, columns), columns)) return;
+    await this.sequelize.transaction(async (transaction) => {
+      await CouponModel.bulkCreate(
+        [
+          {
+            ...columns,
+            code,
+            startDate: new Date(),
+            source: 'member',
+            kind: 'member',
+            ownerUserId: userId,
+            policySnapshot: { ruleVersion: VOUCHER_RULE_VERSION, templateId: terms.templateId },
+          },
+        ],
+        {
+          conflictAttributes: ['code'],
+          updateOnDuplicate: [...(Object.keys(columns) as (keyof typeof columns)[]), 'updatedAt'],
+          transaction,
+        },
+      );
+      await CouponModel.update(
+        { isActive: false },
+        { where: { ownerUserId: userId, kind: 'member', code: { [Op.ne]: code }, isActive: true }, transaction },
+      );
+    });
+  }
+
+  async stopMemberCode(userId: number): Promise<void> {
+    await CouponModel.update({ isActive: false }, { where: { code: memberCodeOf(userId), isActive: true } });
   }
 
   async extend(

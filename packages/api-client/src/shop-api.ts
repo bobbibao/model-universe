@@ -3037,6 +3037,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vouchers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The codes I can use */
+        get: operations["VouchersController_wallet_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vouchers/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What each of my codes does for a cart, and the best ones */
+        post: operations["VouchersController_compare_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -17577,6 +17611,171 @@ export interface operations {
                             sku: string;
                             slug: string;
                         };
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    VouchersController_wallet_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        memberCode: string | null;
+                        ruleVersion: string;
+                        vouchers: {
+                            /** @enum {string} */
+                            benefitType: "discount" | "freeship";
+                            /** @enum {string} */
+                            cartType: "any" | "single" | "basket";
+                            code: string;
+                            description: string | null;
+                            discountPercent: number;
+                            excludedProducts: {
+                                items: {
+                                    id: number;
+                                    name: string;
+                                }[];
+                                more: number;
+                            } | null;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            fixedAmountVnd: number;
+                            id: number;
+                            isClaimRequired: boolean;
+                            isPersonal: boolean;
+                            maxDiscountVnd: number | null;
+                            maxShippingVnd: number | null;
+                            minOrderVnd: number;
+                            /** @enum {string|null} */
+                            minTier: "MEMBER" | "BRONZE" | "SILVER" | "GOLD" | "PLATINUM" | "EMERALD" | "DIAMOND" | null;
+                            onlyProducts: {
+                                items: {
+                                    id: number;
+                                    name: string;
+                                }[];
+                                more: number;
+                            } | null;
+                            source: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            title: string;
+                            usesLeft: number | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    VouchersController_compare_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default [] */
+                    codes?: string[];
+                    items: {
+                        productId: number;
+                        quantity: number;
+                    }[];
+                    /** @default 0 */
+                    shippingFeeVnd?: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        bestCode: string | null;
+                        bestFreeshipCode: string | null;
+                        options: {
+                            /** @enum {string} */
+                            benefitType: "discount" | "freeship";
+                            /** @enum {string} */
+                            cartType: "any" | "single" | "basket";
+                            code: string;
+                            description: string | null;
+                            discountPercent: number;
+                            discountVnd: number;
+                            excludedProducts: {
+                                items: {
+                                    id: number;
+                                    name: string;
+                                }[];
+                                more: number;
+                            } | null;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            fixedAmountVnd: number;
+                            id: number;
+                            isClaimRequired: boolean;
+                            isPersonal: boolean;
+                            maxDiscountVnd: number | null;
+                            maxShippingVnd: number | null;
+                            minOrderVnd: number;
+                            /** @enum {string|null} */
+                            minTier: "MEMBER" | "BRONZE" | "SILVER" | "GOLD" | "PLATINUM" | "EMERALD" | "DIAMOND" | null;
+                            missingVnd: number;
+                            onlyProducts: {
+                                items: {
+                                    id: number;
+                                    name: string;
+                                }[];
+                                more: number;
+                            } | null;
+                            rankDiscountVnd: number;
+                            rankRefusal: string | null;
+                            refusal: string | null;
+                            source: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            title: string;
+                            usesLeft: number | null;
+                        }[];
+                        rank: {
+                            bps: number;
+                            capVnd: number;
+                            code: string;
+                        } | null;
+                        ruleVersion: string;
+                        unpricedProductIds: number[];
                     };
                 };
             };

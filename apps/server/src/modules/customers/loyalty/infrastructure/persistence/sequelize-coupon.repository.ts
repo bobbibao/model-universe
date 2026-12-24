@@ -2,7 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { Op } from 'sequelize';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import type { ICouponRepository, IRewardCoupon } from '../../application/ports/coupon.repository.interface.js';
+import type {
+  ICouponRepository,
+  IWalletCoupon,
+  IRewardCoupon,
+} from '../../application/ports/coupon.repository.interface.js';
 import { Coupon, type ICouponSupply } from '../../domain/coupon.entity.js';
 import type { INewMemberCoupon } from '../../domain/member-coupon.js';
 import { CouponModel } from './coupon.model.js';
@@ -107,6 +111,29 @@ export class SequelizeCouponRepository implements ICouponRepository {
     const inTransaction = toSequelizeTransaction(transaction);
     await VoucherClaimModel.create({ couponId, userId }, { transaction: inTransaction });
     await CouponModel.increment('claimedCount', { where: { id: couponId }, transaction: inTransaction });
+  }
+
+  async listWallet(userId: number, typedCodes: readonly string[], now: Date): Promise<IWalletCoupon[]> {
+    const claims = await VoucherClaimModel.findAll({ where: { userId }, attributes: ['couponId'] });
+    const forEverybody = { ownerUserId: null, requiresClaim: false };
+    const rows = await CouponModel.findAll({
+      where: {
+        isActive: true,
+        startDate: { [Op.lte]: now },
+        expirationDate: { [Op.gte]: now },
+        kind: { [Op.ne]: 'member_template' },
+        [Op.or]: [
+          { ownerUserId: userId },
+          { ...forEverybody, isPublic: true },
+          { ...forEverybody, code: [...typedCodes] },
+          { requiresClaim: true, id: claims.map(({ couponId }) => couponId) },
+        ],
+      },
+      order: ['expirationDate', 'id'],
+    });
+    return rows
+      .map((row) => ({ coupon: toCoupon(row), title: row.title, description: row.description }))
+      .filter(({ coupon }) => !coupon.isSpent);
   }
 
   async listRewards(ownerUserId: number, couponIds: readonly number[]): Promise<IRewardCoupon[]> {

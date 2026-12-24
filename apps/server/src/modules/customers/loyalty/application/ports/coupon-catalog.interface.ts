@@ -1,6 +1,7 @@
 import type { IPage, IPageRequest } from '#common/application/page.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { ICouponRecord, ICouponTerms } from '../../domain/coupon-terms.policy.js';
+import type { IMemberCode } from '../../domain/member-code.js';
 
 export const COUPON_SORTS = ['id', 'code', 'discountPercent', 'usageCount', 'startsAt', 'expiresAt'] as const;
 
@@ -27,6 +28,11 @@ export interface ICouponCatalog {
   hasIssuedFrom(templateId: number, transaction: ITransaction): Promise<boolean>;
   /** Adds an offer the shop does not have; one that exists keeps its terms. */
   addMissing(terms: ICouponTerms): Promise<void>;
+  /** The running member offer; the newest one when there are several. */
+  findMemberTemplate(now: Date): Promise<ICouponRecord | null>;
+  /** The member has this code, and no older member code. Writes only what is different. */
+  saveMemberCode(userId: number, terms: IMemberCode): Promise<void>;
+  stopMemberCode(userId: number): Promise<void>;
   /** Active codes among these that end too soon end later. */
   extend(codes: readonly string[], dates: { readonly endingBefore: Date; readonly until: Date }): Promise<void>;
 }
