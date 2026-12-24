@@ -5,7 +5,8 @@ import { SelectField } from '../../components/fields';
 import { useWrite } from '../../lib/use-write';
 import type { Parcel } from './delivery';
 import { bookWaybill, type MeasuredPackage, quoteParcel } from './delivery-writes';
-import { BOX_FIELDS, type BoxKey, completeValues, WholeFields, type WholeValues } from './whole-fields';
+import { completeValues, WholeFields, type WholeValues } from '../../components/whole-fields';
+import { BOX_FIELDS, type BoxKey } from './box-fields';
 
 type Quotes = Awaited<ReturnType<typeof quoteParcel>>;
 

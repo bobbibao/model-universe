@@ -111,10 +111,12 @@ export class Order {
     if (!this.isPayable || receivedVnd <= prepaidVnd || receivedVnd > totalVnd)
       throw new ConflictError('This order cannot take this payment.');
     const isSettled = receivedVnd === totalVnd;
+    const { paymentSource } = this.current;
     this.current = {
       ...this.current,
       prepaidVnd: receivedVnd,
-      paymentSource: isSettled ? 'BANK_TRANSFER' : 'TRANSFER_PLUS_COD',
+      // A direct sale may be paid ahead in cash.
+      paymentSource: paymentSource === 'CASH' ? 'CASH' : isSettled ? 'BANK_TRANSFER' : 'TRANSFER_PLUS_COD',
       ...(isSettled && { paymentStatus: 'PAID', requiresCollectionConfirmation: false }),
     };
   }

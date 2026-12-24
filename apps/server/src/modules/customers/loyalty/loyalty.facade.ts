@@ -5,6 +5,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
+import { AnnounceExpiringVouchersCommand } from './application/commands/announce-expiring-vouchers/announce-expiring-vouchers.command.js';
 import { CreditMaturedOrdersCommand } from './application/commands/credit-matured-orders/credit-matured-orders.command.js';
 import { type IReviewReward, RewardReviewCommand } from './application/commands/reward-review/reward-review.command.js';
 import {
@@ -96,6 +97,11 @@ export class LoyaltyFacade {
   /** The hourly job: the report of yesterday is written once. */
   reconcilePromotions(): Promise<void> {
     return this.commandBus.execute(new ReconcilePromotionsCommand());
+  }
+
+  /** Members hear that their own vouchers end soon. */
+  announceExpiringVouchers(): Promise<void> {
+    return this.commandBus.execute(new AnnounceExpiringVouchersCommand());
   }
 
   /** Every minute: a new week starts its sale soon after midnight on Monday. */

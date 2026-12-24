@@ -128,18 +128,18 @@ export const MoneyField = ({
 );
 
 interface IDateTimeFieldProps extends IFieldProps {
-  /** `YYYY-MM-DDTHH:mm` on the clock of the shop. */
   readonly value: string;
   readonly onValueChange: (value: string) => void;
 }
 
+/** `YYYY-MM-DDTHH:mm` on the clock of the shop. */
 export const DateTimeField = ({ label, hint, error, isRequired = false, className, ...input }: IDateTimeFieldProps) => (
   <FormField label={label} hint={hint} error={error} isRequired={isRequired} className={className}>
     {(attrs) => <DateTimeInput {...input} {...attrs} mode="datetime" />}
   </FormField>
 );
 
-/** `YYYY-MM-DD`. */
+/** `YYYY-MM-DD`, a day of the shop's calendar. */
 export const DateField = ({ label, hint, error, isRequired = false, className, ...input }: IDateTimeFieldProps) => (
   <FormField label={label} hint={hint} error={error} isRequired={isRequired} className={className}>
     {(attrs) => <DateTimeInput {...input} {...attrs} mode="date" />}

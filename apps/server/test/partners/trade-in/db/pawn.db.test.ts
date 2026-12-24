@@ -131,9 +131,11 @@ describe('a contract', () => {
       bed.post(path, actor, { expectedVersion: pawn.version, ...transfer });
     expect((await pay(admin, bed.transfer(PRINCIPAL_VND))).status).toBe(403);
     expect((await pay(finance, bed.transfer(PRINCIPAL_VND - 1))).status).toBe(409);
+    await bed.takeEvents();
     const transfer = bed.transfer(PRINCIPAL_VND);
     const answers = await Promise.all([pay(finance, transfer), pay(finance, transfer)]);
     expect(answers.map(({ status }) => status)).toEqual([200, 200]);
+    expect(await bed.takeEvents()).toMatchObject([{ type: 'tradeIn.PawnChanged.v1', requestId: pawn.id }]);
     const active = await bed.pawnOf(pawn.id);
     expect(active).toMatchObject({ status: 'active', payments: [{ kind: 'disbursement', amountVnd: PRINCIPAL_VND }] });
     expect(+new Date(active.dueAt!) - +new Date(active.disbursedAt!)).toBe(30 * 24 * 60 * 60 * 1000);
