@@ -4,7 +4,8 @@ import type { Queue } from 'bullmq';
 import { afterEach, expect, it, vi } from 'vitest';
 import { startWorker } from '../support/test-apps.js';
 
-const HEALTH_PORT = '43117';
+// Below the ports that Linux gives to outgoing connections; those can be taken at any moment.
+const HEALTH_PORT = '21117';
 let worker: TestingModule;
 afterEach(async () => {
   await worker.close();
