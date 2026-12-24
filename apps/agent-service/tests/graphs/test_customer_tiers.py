@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from shop_agent import decision, llm
+from shop_agent import decision, llm, usage
 from shop_agent.agents.shopping import code_answers, decisions
+from shop_agent.config import get_settings
+from shop_agent.domain.model_calls import ModelPrice, Tier
 from shop_agent.graphs.shopping.customer_assistant import graph
 
 ANSWER = decisions.FinalDecision(actions=[], productIds=[], answer="Đây là gợi ý.")
@@ -219,3 +222,28 @@ async def test_an_english_quantity_is_not_an_order_number(monkeypatch: pytest.Mo
     Models(monkeypatch)
     assert (await ask("order 2", loggedIn=True, history=[{"role": "assistant", "text": "How many?"}]))["reads"] == []
     assert (await ask("order #2", loggedIn=True))["reads"] == [{"kind": "my_order", "orderId": 2}]
+
+
+async def test_every_node_tells_what_its_models_cost(monkeypatch: pytest.MonkeyPatch) -> None:
+    def cost(output_tokens: int) -> None:
+        price = ModelPrice(input=1, output=1_000_000 / get_settings().llm_usd_vnd, cached=1)
+        usage.record(role="r", tier=Tier.FAST, model="m", price=price, latency_ms=1, tokens=(0, 0, output_tokens))
+
+    async def decide(*_: Any, **__: Any) -> dict[str, decision.DecisionAnswer]:
+        cost(3)
+        return {"intent": decision.DecisionAnswer(choice="other", confidence=0.95)}
+
+    async def invoke(_messages: Any, _config: Any) -> dict[str, Any]:
+        await asyncio.create_task(asyncio.to_thread(cost, 40))
+        return {"parsed": ANSWER, "raw": None}
+
+    model = Mock()
+    model.with_structured_output.return_value.ainvoke = invoke
+    monkeypatch.setattr(decision, "decide", decide)
+    monkeypatch.setattr(llm, "chat_model", lambda _role: model)
+    asked = {"request": {"message": "Tư vấn giúp mình", "readsAllowed": True}}
+    updates = [update async for update in graph.astream(asked, stream_mode="updates")]
+    assert [update[node]["costVnd"] for update in updates for node in update] == [3, 40]
+
+    greeting = [u async for u in graph.astream({"request": {"message": "Xin chào"}}, stream_mode="updates")]
+    assert greeting[-1]["plan"]["costVnd"] == 0

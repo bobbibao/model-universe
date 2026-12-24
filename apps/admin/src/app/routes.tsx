@@ -35,6 +35,7 @@ const pages: readonly IPage[] = [
   { path: '/agent/knowledge', load: () => import('../features/agent/case-library-page') },
   { path: '/agent/audit', load: () => import('../features/agent/action-log-page') },
   { path: '/agent/settings', load: () => import('../features/agent/settings-page') },
+  { path: '/agent/assistant', load: () => import('../features/agent/assistant-page') },
   { path: '/agent/growth', load: () => import('../features/marketing/growth-page') },
   { path: '/agent/campaigns', load: () => import('../features/marketing/agent-campaign-page') },
   { path: '/agent/market', load: () => import('../features/market/market-page') },

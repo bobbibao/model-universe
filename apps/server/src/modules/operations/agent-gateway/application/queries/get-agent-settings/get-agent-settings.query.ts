@@ -9,6 +9,8 @@ export interface IAgentSettingsView {
     readonly updatedAt: Date | null;
   })[];
   readonly targets: IGrowthTargets | null;
+  /** By the models of the customer assistant. */
+  readonly assistantSpentTodayVnd: number;
   readonly history: readonly ISettingHistoryEntry[];
 }
 

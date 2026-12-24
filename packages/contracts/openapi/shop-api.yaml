@@ -6599,6 +6599,10 @@ paths:
               schema:
                 additionalProperties: false
                 properties:
+                  assistantSpentTodayVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                   history:
                     items:
                       additionalProperties: false
@@ -6651,6 +6655,8 @@ paths:
                             - brand.approved
                             - approvals.high.two_person
                             - market.trend_keywords
+                            - assistant.budget
+                            - assistant.memory
                           type: string
                         updatedAt:
                           format: date-time
@@ -6715,6 +6721,7 @@ paths:
                 required:
                   - settings
                   - targets
+                  - assistantSpentTodayVnd
                   - history
                 type: object
           description: ""
@@ -6929,6 +6936,64 @@ paths:
                             type: object
                           maxItems: 20
                           type: array
+                      required:
+                        - key
+                        - value
+                      type: object
+                    - properties:
+                        key:
+                          enum:
+                            - assistant.budget
+                          type: string
+                        value:
+                          additionalProperties: false
+                          properties:
+                            daily_vnd:
+                              maximum: 100000000000
+                              minimum: 1
+                              nullable: true
+                              type: integer
+                          required:
+                            - daily_vnd
+                          type: object
+                      required:
+                        - key
+                        - value
+                      type: object
+                    - properties:
+                        key:
+                          enum:
+                            - assistant.memory
+                          type: string
+                        value:
+                          additionalProperties: false
+                          properties:
+                            categories:
+                              additionalProperties:
+                                type: boolean
+                              required:
+                                - orders
+                                - wishlist
+                                - viewed
+                                - points
+                                - addresses
+                                - reviews
+                                - returns
+                                - habits
+                                - preferences
+                              type: object
+                            enabled:
+                              type: boolean
+                            retention_days:
+                              maximum: 3650
+                              minimum: 1
+                              nullable: true
+                              type: integer
+                          required:
+                            - enabled
+                            - retention_days
+                            - categories
+                          type: object
                       required:
                         - key
                         - value

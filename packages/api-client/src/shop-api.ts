@@ -7792,6 +7792,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        assistantSpentTodayVnd: number;
                         history: {
                             changedByUserId: number | null;
                             /** Format: date-time */
@@ -7805,7 +7806,7 @@ export interface operations {
                         }[];
                         settings: {
                             /** @enum {string} */
-                            key: "growth.enabled" | "growth.goal" | "growth.caps" | "autonomy" | "brand.approved" | "approvals.high.two_person" | "market.trend_keywords";
+                            key: "growth.enabled" | "growth.goal" | "growth.caps" | "autonomy" | "brand.approved" | "approvals.high.two_person" | "market.trend_keywords" | "assistant.budget" | "assistant.memory";
                             /** Format: date-time */
                             updatedAt: string | null;
                             value: unknown;
@@ -7901,6 +7902,22 @@ export interface operations {
                             category?: string | null;
                             keyword: string;
                         }[];
+                    } | {
+                        /** @enum {string} */
+                        key: "assistant.budget";
+                        value: {
+                            daily_vnd: number | null;
+                        };
+                    } | {
+                        /** @enum {string} */
+                        key: "assistant.memory";
+                        value: {
+                            categories: {
+                                [key: string]: boolean;
+                            };
+                            enabled: boolean;
+                            retention_days: number | null;
+                        };
                     };
                     expectedVersion: number;
                     /** @default false */
