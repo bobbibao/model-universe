@@ -1,5 +1,5 @@
 export type { IUnitReceipt } from './application/ports/receivable-product.repository.interface.js';
-export type { IProductCard, IProductPageView, IProductUnitView } from './application/queries/product-card.view.js';
+export type { IProductCard, IProductUnitView } from './application/queries/product-card.view.js';
 export { SHOP_SORTS } from './application/ports/product.catalog.interface.js';
 export type { IPriceCounts, IProductPrices } from './domain/product-prices.js';
 export type { ISaleItem } from './domain/sale-item.js';
