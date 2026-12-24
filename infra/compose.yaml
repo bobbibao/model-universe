@@ -1,6 +1,7 @@
 # The new platform: PostgreSQL, Redis, the migrations, the api and worker processes from one image, and Caddy.
 # (infra/docker-compose.yml is today's stack.) The profile `assistant` adds the Agent Server, which answers customers and
-# the admins' questions; COMPOSE_PROFILES in the env file switches it on.
+# the admins' questions; the profile `backup` saves the databases every night. COMPOSE_PROFILES in the env file switches
+# them on.
 #
 #   cp infra/platform.env.example infra/.env.platform     # then fill it in
 #   docker compose -f infra/compose.yaml --env-file infra/.env.platform up --build --wait
@@ -21,6 +22,8 @@ x-server-env: &server-env
   REDIS_URL: redis://:${REDIS_PASSWORD:?set it in infra/.env.platform}@redis:6379
   SHOP_PUBLIC_URL: ${SHOP_PUBLIC_URL:?set it in infra/.env.platform}
   DISABLE_BACKGROUND_JOBS: ${DISABLE_BACKGROUND_JOBS:-false}
+  # The server knows that there are backups, not how to reach them.
+  HAS_BACKUPS: ${BACKUP_BUCKET:+true}
   ADMIN_EMAIL: ${ADMIN_EMAIL:-}
   SHOP_BANK_NAME: ${SHOP_BANK_NAME:-}
   SHOP_BANK_ACCOUNT: ${SHOP_BANK_ACCOUNT:-}
@@ -185,6 +188,34 @@ services:
     networks: [data, app]
     restart: unless-stopped
 
+  # Saves both databases every night into a private bucket and encrypts them for a key that is not on this server.
+  backup:
+    profiles: [backup]
+    image: model-universe/backup:${SERVER_TAG:-local}
+    build: ./backup
+    init: true
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    environment:
+      PGHOST: postgres
+      PGUSER: mu
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      TZ: Asia/Ho_Chi_Minh
+      BACKUP_AT: ${BACKUP_AT:-02:00}
+      BACKUP_PUBLIC_KEY: ${BACKUP_PUBLIC_KEY:-}
+      BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      BACKUP_BUCKET: ${BACKUP_BUCKET:-}
+      BACKUP_ACCESS_KEY_ID: ${BACKUP_ACCESS_KEY_ID:-}
+      BACKUP_SECRET_ACCESS_KEY: ${BACKUP_SECRET_ACCESS_KEY:-}
+    volumes: [backup:/work]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
+    networks: [data, app]
+    restart: unless-stopped
+
   # The read-only role for the shop's views, and the agent's own database. Runs at every start and sets the passwords.
   agent-setup:
     profiles: [assistant]
@@ -307,5 +338,7 @@ networks:
   app: {}
 
 volumes:
+  # Empty between two backups.
+  backup: {}
   postgres: {}
   redis: {}

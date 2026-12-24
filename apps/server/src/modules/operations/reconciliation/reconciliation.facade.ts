@@ -32,7 +32,7 @@ export class ReconciliationFacade {
       const found = differences.filter((difference) => difference.kind === kind);
       if (found.length)
         this.incidents.report({
-          source: 'api',
+          source: 'worker',
           where: 'daily reconciliation',
           code: kind,
           message: PROBLEMS[kind],

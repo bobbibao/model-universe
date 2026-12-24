@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 const port = z.coerce.number().int().min(1).max(65_535);
 const isTrue = z.stringbool().default(false);
+/** Compose sets it from another variable, and passes an empty string without that one. */
+const isGiven = z.union([z.literal('').transform(() => false), z.stringbool()]).default(false);
 const areAllOrNone = (values: readonly unknown[]): boolean => new Set(values.map(Boolean)).size === 1;
 /** Compose passes an unset variable as an empty string. */
 const optionalSecret = z
@@ -36,6 +38,8 @@ export const envSchema = z
     REDIS_URL: z.url({ protocol: /^rediss?$/ }),
     /** Test copies of the shop set this: no schedules and no event delivery. */
     DISABLE_BACKGROUND_JOBS: isTrue,
+    /** The databases are saved every night (infra/backup), so a night without a backup is a problem. */
+    HAS_BACKUPS: isGiven,
     /** Where customers return after paying, without a trailing slash. */
     SHOP_PUBLIC_URL: z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, '')),
     /** The owner: the admin account with every scope, who gives scopes to the other admins. */

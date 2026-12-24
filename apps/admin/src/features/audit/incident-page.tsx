@@ -36,7 +36,11 @@ const STATUSES = [
   { value: 'ignored', label: 'Bỏ qua', tone: 'neutral' },
 ] as const satisfies readonly { readonly value: Status; readonly label: string; readonly tone: string }[];
 
-const SOURCES: Readonly<Record<Group['latest']['source'], string>> = { api: 'Máy chủ', browser: 'Trình duyệt' };
+const SOURCES: Readonly<Record<Group['latest']['source'], string>> = {
+  api: 'Máy chủ',
+  browser: 'Trình duyệt',
+  worker: 'Việc chạy nền',
+};
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const search = new URL(request.url).searchParams;

@@ -13252,6 +13252,7 @@ paths:
                               enum:
                                 - api
                                 - browser
+                                - worker
                               type: string
                             status:
                               maximum: 9007199254740991
@@ -13385,6 +13386,7 @@ paths:
                           enum:
                             - api
                             - browser
+                            - worker
                           type: string
                         status:
                           maximum: 9007199254740991
@@ -13518,6 +13520,7 @@ paths:
                         enum:
                           - api
                           - browser
+                          - worker
                         type: string
                       status:
                         maximum: 9007199254740991

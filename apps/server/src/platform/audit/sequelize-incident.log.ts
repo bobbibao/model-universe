@@ -29,11 +29,32 @@ export class SequelizeIncidentLog implements IIncidentLog {
     return reference;
   }
 
-  private async save(details: IIncidentDetails, wantedReference: string): Promise<void> {
+  async raise(problem: IIncident): Promise<void> {
+    if ((await this.statusOf(problem)) !== 'resolved') return;
+    await this.save(toDetails(problem), newReference(), true);
+  }
+
+  async settle(problem: IIncident): Promise<void> {
+    await this.sequelize.query(
+      `UPDATE audit.incident_group SET status = 'resolved' WHERE fingerprint = :fingerprint AND status = 'open'`,
+      { replacements: { fingerprint: fingerprintOf(toDetails(problem)) } },
+    );
+  }
+
+  /** One that never happened counts as resolved. */
+  private async statusOf(problem: IIncident): Promise<IKnownGroup['status']> {
+    const [group] = await this.sequelize.query<Pick<IKnownGroup, 'status'>>(
+      'SELECT status FROM audit.incident_group WHERE fingerprint = :fingerprint',
+      { replacements: { fingerprint: fingerprintOf(toDetails(problem)) }, type: QueryTypes.SELECT },
+    );
+    return group?.status ?? 'resolved';
+  }
+
+  private async save(details: IIncidentDetails, wantedReference: string, isAlwaysTold = false): Promise<void> {
     const requestId = this.cls.isActive() ? this.cls.getId() : null;
     await this.sequelize.transaction(async (transaction) => {
       const fingerprint = fingerprintOf(details);
-      const isWorthAnAlert = await this.count(fingerprint, transaction);
+      const isWorthAnAlert = (await this.count(fingerprint, transaction)) || isAlwaysTold;
       const reference = await this.unusedReference(wantedReference, transaction);
       if (isWorthAnAlert) {
         const { source, where, message, code, status, userId } = details;
