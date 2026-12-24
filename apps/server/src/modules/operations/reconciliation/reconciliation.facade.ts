@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { type IIncidentLog, INCIDENT_LOG } from '#common/application/incident-log.interface.js';
 import { DIFFERENCE_KINDS, DifferenceFinder, type DifferenceKind, type IDifference } from './difference.finder.js';
+import { ProductGapsService } from './product-gaps.service.js';
 
 const PROBLEMS: Readonly<Record<DifferenceKind, string>> = {
   order_deposit: 'The upfront money of an order differs from its transfers.',
@@ -23,7 +24,13 @@ export class ReconciliationFacade {
   constructor(
     private readonly finder: DifferenceFinder,
     @Inject(INCIDENT_LOG) private readonly incidents: IIncidentLog,
+    private readonly gaps: ProductGapsService,
   ) {}
+
+  /** The job every ten minutes: what is missing of the products on sale. */
+  checkProducts(): Promise<void> {
+    return this.gaps.check();
+  }
 
   /** The daily job: staff find each kind of difference among the incidents. Nothing is corrected by itself. */
   async reportDifferences(): Promise<void> {

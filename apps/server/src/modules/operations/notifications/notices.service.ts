@@ -57,10 +57,21 @@ export interface IAdminNotice {
   /** Without the limits of a day: what the agent stopped by itself is always told. */
   readonly isAlwaysSent?: boolean;
 }
+export interface IAlertList {
+  readonly kind: AlertKind;
+  readonly alerts: readonly Pick<IAlert, 'dedupeKey' | 'title' | 'lines'>[];
+}
+
 /** `repeated` and `over_limit`: it is in the admin site, and nobody gets a message about it. */
 export type NoticeOutcome = 'sent' | 'repeated' | 'over_limit';
 
 type NewDelivery = Pick<DeliveryModel, 'channel' | 'recipient' | 'subject' | 'body'> & { readonly mailbox?: Mailbox };
+
+/** Nobody settled the row: it ended by itself, and now it is back. */
+const isNews = (row: AdminAlertModel, words: Pick<AdminAlertModel, 'title' | 'content'>): boolean =>
+  row.title !== words.title ||
+  row.content !== words.content ||
+  (row.status === 'resolved' && row.resolvedByUserId === null);
 
 /**
  * Saves what people have to know, with the messages about it, in the transaction of its cause. `DeliveriesService` sends
@@ -130,6 +141,27 @@ export class NoticesService {
       ...(isEmailed(kind) ? await this.emailsToAdmins({ subject: title, html, mailbox }, unit) : []),
     ];
     await this.addDeliveries(deliveries, 'admin_alert', row.id as number, unit);
+  }
+
+  /**
+   * A list of work that nobody gets a message about: exactly these are open afterwards. What staff settled stays settled
+   * until its words change.
+   */
+  async keepAlerts({ kind, alerts }: IAlertList, unit: ITransaction): Promise<void> {
+    const transaction = toSequelizeTransaction(unit);
+    const known = new Map(
+      (await AdminAlertModel.findAll({ where: { kind }, transaction })).map((row) => [row.dedupeKey, row]),
+    );
+    for (const { dedupeKey, title, lines } of alerts) {
+      const words = { title: title.slice(0, TITLE_LENGTH), content: lines.join('\n') };
+      const row = known.get(dedupeKey);
+      known.delete(dedupeKey);
+      if (!row) await AdminAlertModel.create({ kind, dedupeKey, ...words }, { transaction });
+      else if (isNews(row, words))
+        await row.update({ ...words, status: 'open', resolvedByUserId: null }, { transaction });
+    }
+    for (const row of known.values())
+      if (row.status === 'open') await row.update({ status: 'resolved' }, { transaction });
   }
 
   /** What the agent and the ads did. Every notice is kept; at most `NOTICES_PER_DAY` a day are sent. */

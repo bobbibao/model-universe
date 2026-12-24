@@ -24,11 +24,13 @@ import {
 import { type Coupon, type CouponSlot, couponNotFound, normalizeCouponCode } from '../../domain/coupon.entity.js';
 import type { IVoucherResult } from '../../domain/voucher-choice.policy.js';
 import { type IVoucherSimulation, simulateVoucher } from '../../domain/voucher-calculator.policy.js';
-import { isTrustedListPrice } from '../../domain/list-price.policy.js';
+import { type IPriceEvidence, isTrustedListPrice } from '../../domain/list-price.policy.js';
 import { COUPON_REPOSITORY, type ICouponRepository } from '../ports/coupon.repository.interface.js';
 import { type IPointLedger, POINT_LEDGER } from '../ports/point-ledger.interface.js';
 import { type IShopRecords, SHOP_RECORDS } from '../ports/shop-records.interface.js';
 import { readVoucherPolicy } from './read-voucher-policy.js';
+
+type PricedGoods = Pick<ISaleItem, 'id' | 'listPriceVnd' | 'sellingPriceVnd'>;
 
 export interface ICartLine {
   readonly item: Pick<ISaleItem, 'id' | 'sku' | 'partnerId' | 'listPriceVnd' | 'sellingPriceVnd' | 'importPriceVnd'>;
@@ -163,6 +165,16 @@ export class BenefitCalculator {
     };
   }
 
+  /** Products whose price the shop does not stand for, by id: a cart with one of them takes no code of the shop. */
+  async listUntrustedPrices(items: readonly PricedGoods[]): Promise<ReadonlySet<number>> {
+    const [{ policy }, evidenceOf] = await Promise.all([
+      readVoucherPolicy(this.records),
+      this.evidence(items.map(({ id }) => id)),
+    ]);
+    const untrusted = items.filter((item) => !isTrustedListPrice(evidenceOf(item), policy.pricingApproval));
+    return new Set(untrusted.map(({ id }) => id));
+  }
+
   /** The code on each line alone, for the admin. */
   async simulate(
     coupon: Coupon,
@@ -207,23 +219,27 @@ export class BenefitCalculator {
     policy: IVoucherPolicy,
     transaction?: ITransaction,
   ): Promise<IVoucherLine[]> {
-    const approvals = await this.records.findPriceApprovals(
+    const evidenceOf = await this.evidence(
       lines.map(({ item }) => item.id),
       transaction,
     );
     return lines.map(({ item, price, quantity }) => {
-      const evidence = {
-        ...item,
-        ...(approvals.get(item.id) ?? { isListPriceVerified: false, approvedPriceVnd: null }),
-      };
       return {
         sku: item.sku,
         quantity,
-        listPriceVnd: isTrustedListPrice(evidence, policy.pricingApproval) ? price.salePriceVnd : null,
+        listPriceVnd: isTrustedListPrice(evidenceOf(item), policy.pricingApproval) ? price.salePriceVnd : null,
         regularPriceVnd: price.saleEventId === null ? price.salePriceVnd : item.listPriceVnd,
         unitCostVnd: costs.get(item.id) ?? 0,
         isShopOwned: true,
       };
+    });
+  }
+
+  private async evidence(productIds: readonly number[], transaction?: ITransaction) {
+    const approvals = await this.records.findPriceApprovals(productIds, transaction);
+    return (item: PricedGoods): IPriceEvidence => ({
+      ...item,
+      ...(approvals.get(item.id) ?? { isListPriceVerified: false, approvedPriceVnd: null }),
     });
   }
 
