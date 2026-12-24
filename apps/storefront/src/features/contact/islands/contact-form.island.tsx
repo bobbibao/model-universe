@@ -5,7 +5,11 @@ import { Badge, Button, ControlledFormField, Icon, Input, PhoneInput, Textarea }
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { CONTACT, isShopOpen, messengerWithText } from '@/lib/contact';
+import { Notice } from '@/features/session/components/notice';
+import { useSession } from '@/features/session/islands/session-provider.island';
+import { isShopOpen, messengerWithText } from '@/lib/contact';
+import { useRefusalText } from '@/lib/use-refusal-text';
+import { answerOf, visitorApi } from '@/lib/visitor-api';
 import { CONTACT_TOPIC_KEYS, type ContactTopicKey } from '../data';
 
 export interface IContactFormLabels {
@@ -25,10 +29,9 @@ export interface IContactFormLabels {
   readonly messagePlaceholder: string;
   readonly send: string;
   readonly privacy: string;
-  readonly ready: string;
-  readonly readyHint: string;
+  readonly thanks: string;
+  readonly reply: string;
   readonly viaMessenger: string;
-  readonly viaEmail: string;
   readonly sendAnother: string;
   readonly nameError: string;
   readonly emailError: string;
@@ -84,12 +87,12 @@ export const ShopStatusBadgeIsland = ({
   );
 };
 
-const emailWithText = (subject: string, text: string): string =>
-  `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
-
 export const ContactFormIsland = ({ labels }: IContactFormIslandProps) => {
   const [selectedTopic, setSelectedTopic] = useState<ContactTopicKey>('topicAdviceTitle');
-  const [readyMessage, setReadyMessage] = useState<string | undefined>(undefined);
+  const [isSent, setIsSent] = useState(false);
+  const [failure, setFailure] = useState<{ readonly text: string; readonly message: string }>();
+  const refusalText = useRefusalText();
+  const { account } = useSession();
 
   const schema = z.object({
     name: z.string().trim().min(1, labels.nameError),
@@ -99,7 +102,12 @@ export const ContactFormIsland = ({ labels }: IContactFormIslandProps) => {
     message: z.string().trim().min(10, labels.messageError).max(1900),
   });
 
-  const { control, handleSubmit, reset } = useForm<IContactFormValues>({
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { isSubmitting },
+  } = useForm<IContactFormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
       name: '',
@@ -108,12 +116,30 @@ export const ContactFormIsland = ({ labels }: IContactFormIslandProps) => {
       company: '',
       message: '',
     },
+    ...(account && {
+      values: {
+        name: `${account.lastName} ${account.firstName}`.trim(),
+        email: account.email,
+        phone: account.phone ?? '',
+        company: '',
+        message: '',
+      },
+    }),
+    // The account may arrive after the visitor has begun to write.
+    resetOptions: { keepDirtyValues: true },
   });
 
-  // The new server has no contact messages yet, so the visitor sends the text in a channel the shop reads.
-  const handleValidSubmit = ({ name, email, phone, company, message }: IContactFormValues): void => {
-    const sender = [name, company, phone, email].filter(Boolean).join(' · ');
-    setReadyMessage(`[${labels.topicLabels[selectedTopic]}] ${message}\n${sender}`);
+  const handleValidSubmit = async (values: IContactFormValues): Promise<void> => {
+    // Staff read the topic at the start of the message.
+    const message = `[${labels.topicLabels[selectedTopic]}] ${values.message}`;
+    setFailure(undefined);
+    try {
+      await answerOf(visitorApi().POST('/api/v1/contact', { body: { ...values, message } }));
+      setIsSent(true);
+      reset();
+    } catch (error) {
+      setFailure({ text: refusalText(error), message });
+    }
   };
 
   return (
@@ -126,36 +152,23 @@ export const ContactFormIsland = ({ labels }: IContactFormIslandProps) => {
       </h2>
       <p className="mt-2 text-sm text-muted">{labels.formIntro}</p>
 
-      {readyMessage !== undefined ? (
+      {isSent ? (
         <div className="mt-6 rounded-card border border-brand/25 bg-brand-soft/60 p-6 text-center" role="status">
           <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-brand text-brand-ink">
             <Icon name="check" size={22} />
           </span>
-          <h3 className="mt-4 text-title-xsm font-semibold text-navy-950">{labels.ready}</h3>
-          <p className="mt-2 text-sm text-muted">{labels.readyHint}</p>
-          <p className="mt-4 rounded-control bg-surface p-4 text-left text-sm whitespace-pre-line text-ink">
-            {readyMessage}
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Button asChild variant="primary">
-              <a href={messengerWithText(readyMessage)} target="_blank" rel="noopener noreferrer">
-                {labels.viaMessenger}
-              </a>
-            </Button>
-            <Button asChild variant="secondary">
-              <a href={emailWithText(labels.topicLabels[selectedTopic], readyMessage)}>{labels.viaEmail}</a>
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => {
-                setReadyMessage(undefined);
-                reset();
-              }}
-            >
-              {labels.sendAnother}
-            </Button>
-          </div>
+          <h3 className="mt-4 text-title-xsm font-semibold text-navy-950">{labels.thanks}</h3>
+          <p className="mt-2 text-sm text-muted">{labels.reply}</p>
+          <Button
+            type="button"
+            variant="secondary"
+            className="mt-6"
+            onClick={() => {
+              setIsSent(false);
+            }}
+          >
+            {labels.sendAnother}
+          </Button>
         </div>
       ) : (
         <form
@@ -290,7 +303,20 @@ export const ContactFormIsland = ({ labels }: IContactFormIslandProps) => {
             )}
           />
 
-          <Button type="submit" variant="primary" isFullWidth>
+          {failure === undefined ? null : (
+            <Notice tone="danger">
+              <p>{failure.text}</p>
+              <a
+                href={messengerWithText(failure.message)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center font-semibold underline"
+              >
+                {labels.viaMessenger}
+              </a>
+            </Notice>
+          )}
+          <Button type="submit" variant="primary" isFullWidth isLoading={isSubmitting}>
             {labels.send}
           </Button>
           <p className="text-xs text-muted">{labels.privacy}</p>

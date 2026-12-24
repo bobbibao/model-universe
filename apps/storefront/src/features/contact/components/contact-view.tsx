@@ -2,6 +2,7 @@ import { Badge, Breadcrumb, Button, Icon } from '@mu/ui';
 import { getTranslations } from 'next-intl/server';
 import { localizePath, type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
+import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
 import { CONTACT } from '@/lib/contact';
 import { OTHER_CHANNELS, QUICK_CHANNELS } from '../data';
@@ -205,40 +206,41 @@ export const ContactView = async ({ locale }: IContactViewProps) => {
           </section>
         </div>
 
-        <ContactFormIsland
-          labels={{
-            openNow: tContact('openNow'),
-            closedNow: tContact('closedNow'),
-            openHours: tContact('openHours', { hours: CONTACT.hours }),
-            formTitle: tContact('formTitle'),
-            formIntro: tContact('formIntro'),
-            formTopic: tContact('formTopic'),
-            topicLabels: {
-              topicAdviceTitle: tContact('topicAdviceTitle'),
-              topicOrderTitle: tContact('topicOrderTitle'),
-              topicServiceTitle: tContact('topicServiceTitle'),
-              topicPartnerTitle: tContact('topicPartnerTitle'),
-              topicOther: tContact('topicOther'),
-            },
-            name: tStudio('name'),
-            email: 'Email',
-            phone: tStudio('phone'),
-            company: tStudio('company'),
-            optional: tStudio('optional'),
-            message: tStudio('message'),
-            messagePlaceholder: tContact('messagePlaceholder'),
-            send: tStudio('send'),
-            privacy: tContact('privacy'),
-            ready: tStudio('ready'),
-            readyHint: tStudio('readyHint'),
-            viaMessenger: tStudio('viaMessenger'),
-            viaEmail: tStudio('viaEmail'),
-            sendAnother: tStudio('sendAnother'),
-            nameError: tStudio('nameError'),
-            emailError: tStudio('emailError'),
-            messageError: tStudio('messageError', { count: 10 }),
-          }}
-        />
+        <PageTexts locale={locale} namespaces={['refusals']}>
+          <ContactFormIsland
+            labels={{
+              openNow: tContact('openNow'),
+              closedNow: tContact('closedNow'),
+              openHours: tContact('openHours', { hours: CONTACT.hours }),
+              formTitle: tContact('formTitle'),
+              formIntro: tContact('formIntro'),
+              formTopic: tContact('formTopic'),
+              topicLabels: {
+                topicAdviceTitle: tContact('topicAdviceTitle'),
+                topicOrderTitle: tContact('topicOrderTitle'),
+                topicServiceTitle: tContact('topicServiceTitle'),
+                topicPartnerTitle: tContact('topicPartnerTitle'),
+                topicOther: tContact('topicOther'),
+              },
+              name: tStudio('name'),
+              email: 'Email',
+              phone: tStudio('phone'),
+              company: tStudio('company'),
+              optional: tStudio('optional'),
+              message: tStudio('message'),
+              messagePlaceholder: tContact('messagePlaceholder'),
+              send: tStudio('send'),
+              privacy: tContact('privacy'),
+              thanks: tStudio('thanks'),
+              reply: tStudio('reply'),
+              viaMessenger: tStudio('viaMessenger'),
+              sendAnother: tStudio('sendAnother'),
+              nameError: tStudio('nameError'),
+              emailError: tStudio('emailError'),
+              messageError: tStudio('messageError', { count: 10 }),
+            }}
+          />
+        </PageTexts>
       </div>
     </div>
   );
