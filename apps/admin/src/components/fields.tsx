@@ -139,6 +139,13 @@ export const DateTimeField = ({ label, hint, error, isRequired = false, classNam
   </FormField>
 );
 
+/** `YYYY-MM-DD`. */
+export const DateField = ({ label, hint, error, isRequired = false, className, ...input }: IDateTimeFieldProps) => (
+  <FormField label={label} hint={hint} error={error} isRequired={isRequired} className={className}>
+    {(attrs) => <DateTimeInput {...input} {...attrs} mode="date" />}
+  </FormField>
+);
+
 interface IConfirmFieldProps {
   readonly label: ReactNode;
   readonly isChecked: boolean;

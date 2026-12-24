@@ -1,0 +1,38 @@
+import { ListPage, Tabs } from '@mu/ui';
+import { useLoaderData, useSearchParams } from 'react-router';
+import { CompetitorCampaigns } from './competitor-campaigns';
+import { CompetitorPrices } from './competitor-prices';
+import { Competitors } from './competitors';
+import { loadMarket } from './market';
+import { Trends } from './trends';
+
+export { loadMarket as loader };
+
+const TABS = [
+  { value: 'competitors', label: 'Đối thủ' },
+  { value: 'prices', label: 'Giá đối thủ' },
+  { value: 'campaigns', label: 'Chương trình của đối thủ' },
+  { value: 'trends', label: 'Xu hướng và sự kiện' },
+];
+
+/** What the agent knows of the market around the shop. */
+export const Page = () => {
+  const data = useLoaderData<typeof loadMarket>();
+  const [, setSearch] = useSearchParams();
+  return (
+    <ListPage title="Dữ liệu thị trường" subtitle="Agent đọc các dữ liệu này khi phân tích giá và khuyến mãi.">
+      <Tabs
+        items={TABS}
+        value={data.tab}
+        listLabel="Các loại dữ liệu"
+        onValueChange={(tab) => {
+          setSearch({ tab });
+        }}
+      />
+      {data.tab === 'competitors' ? <Competitors competitors={data.competitors} /> : null}
+      {data.tab === 'prices' ? <CompetitorPrices {...data} /> : null}
+      {data.tab === 'campaigns' ? <CompetitorCampaigns {...data} /> : null}
+      {data.tab === 'trends' ? <Trends {...data} /> : null}
+    </ListPage>
+  );
+};
