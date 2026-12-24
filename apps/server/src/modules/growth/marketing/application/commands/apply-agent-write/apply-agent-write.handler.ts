@@ -4,6 +4,7 @@ import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/appli
 import { NotFoundError } from '#common/domain/errors.js';
 import { Ad } from '../../../domain/ad.entity.js';
 import type { AgentWrite, IAdRequest, ICampaignRequest, IPostRequest } from '../../../domain/agent-write.js';
+import type { IWriteRefusal } from '../../../domain/agent-write.policy.js';
 import { DAY_MS, startOf } from '../../../domain/budget.policy.js';
 import { campaignKind } from '../../../domain/capability.js';
 import { type IMarketingPost, publishTime } from '../../../domain/marketing-post.js';
@@ -18,11 +19,22 @@ import { AdOpener } from '../../services/ad.opener.js';
 import { AgentWriteGate } from '../../services/agent-write.gate.js';
 import { MarketingMediaFinder } from '../../services/marketing-media.finder.js';
 import { PostPublisher } from '../../services/post.publisher.js';
-import { type AgentWriteResult, ApplyAgentWriteCommand, type IAppliedWrite } from './apply-agent-write.command.js';
+import {
+  type AgentWriteResult,
+  ApplyAgentWriteCommand,
+  type IAppliedWrite,
+  type IRecordedWrite,
+} from './apply-agent-write.command.js';
 
 /** What was written, and what the platform still has to do after the transaction. */
 interface IWritten extends IAppliedWrite {
   readonly send?: () => Promise<unknown>;
+}
+/** Rolls the record back too. */
+class WriteRefused extends Error {
+  constructor(readonly refusal: IWriteRefusal) {
+    super(refusal.detail);
+  }
 }
 type WriteOf<TKind extends AgentWrite['kind']> = Extract<AgentWrite, { readonly kind: TKind }>;
 
@@ -42,21 +54,31 @@ export class ApplyAgentWriteHandler implements ICommandHandler<ApplyAgentWriteCo
     private readonly publisher: PostPublisher,
   ) {}
 
-  async execute({ write, isGranted, agentActionId }: ApplyAgentWriteCommand): Promise<AgentWriteResult> {
+  async execute({ write, isGranted, record }: ApplyAgentWriteCommand): Promise<AgentWriteResult> {
+    try {
+      const { send, ...written } = await this.unitOfWork.run((transaction) =>
+        this.writeRecorded({ write, isGranted, record }, transaction),
+      );
+      await send?.();
+      return { isApplied: true, ...written };
+    } catch (error) {
+      if (error instanceof WriteRefused) return { isApplied: false, refusal: error.refusal };
+      throw error;
+    }
+  }
+
+  private async writeRecorded(
+    { write, isGranted, record }: Pick<ApplyAgentWriteCommand, 'write' | 'isGranted' | 'record'>,
+    transaction: ITransaction,
+  ): Promise<IRecordedWrite & Pick<IWritten, 'send'>> {
     const now = new Date();
-    const result = await this.unitOfWork.run(async (transaction) => {
-      const decision = await this.gate.decide(write, isGranted, now, transaction);
-      return decision.isAllowed
-        ? { decision, written: await this.write(write, now, agentActionId, transaction) }
-        : { refusal: decision.refusal };
-    });
-    if (result.refusal) return { isApplied: false, refusal: result.refusal };
-    const {
-      decision: { approval, capabilities },
-      written: { detail, undo, send },
-    } = result;
-    await send?.();
-    return { isApplied: true, approval, capabilities, detail, undo };
+    const agentActionId = await record.open(transaction);
+    const decision = await this.gate.decide(write, isGranted, now, transaction);
+    if (!decision.isAllowed) throw new WriteRefused(decision.refusal);
+    const { send, ...applied } = await this.write(write, now, agentActionId, transaction);
+    const written = { ...applied, approval: decision.approval, capabilities: decision.capabilities };
+    await record.close(agentActionId, written, transaction);
+    return { ...written, ...(send && { send }) };
   }
 
   private write(write: AgentWrite, now: Date, agentActionId: number, transaction: ITransaction): Promise<IWritten> {

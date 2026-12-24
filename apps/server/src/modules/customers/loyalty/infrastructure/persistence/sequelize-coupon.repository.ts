@@ -3,6 +3,7 @@ import { Op } from 'sequelize';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type {
+  IAgentCoupon,
   ICouponRepository,
   IWalletCoupon,
   IRewardCoupon,
@@ -91,6 +92,25 @@ export class SequelizeCouponRepository implements ICouponRepository {
       },
     );
     return ended;
+  }
+
+  async addAgentCoupon({ startsAt, expiresAt, ...terms }: IAgentCoupon, transaction: ITransaction): Promise<number> {
+    const row = await CouponModel.create(
+      { ...terms, startDate: startsAt, expirationDate: expiresAt, source: 'agent' },
+      { transaction: toSequelizeTransaction(transaction) },
+    );
+    return row.id as number;
+  }
+
+  async endAgentCoupon(
+    coupon: { readonly code: string } | { readonly id: number },
+    transaction: ITransaction,
+  ): Promise<boolean> {
+    const [ended] = await CouponModel.update(
+      { isActive: false },
+      { where: { ...coupon, source: 'agent', isActive: true }, transaction: toSequelizeTransaction(transaction) },
+    );
+    return ended > 0;
   }
 
   async hasClaimed(couponId: number, userId: number, transaction?: ITransaction): Promise<boolean> {

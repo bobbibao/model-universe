@@ -3,7 +3,7 @@ import { Op } from 'sequelize';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type { IPriceRepository } from '../../application/ports/price.repository.interface.js';
-import type { ICampaignDiscounts, IDiscount } from '../../domain/sale-price.policy.js';
+import type { IAgentDiscounts, ICampaignDiscounts, IDiscount } from '../../domain/sale-price.policy.js';
 import type { ICostProfile } from '../../domain/unit-cost.js';
 import { ProductCostProfileModel } from './product-cost-profile.model.js';
 import { ProductDiscountModel } from './product-discount.model.js';
@@ -41,12 +41,60 @@ export class SequelizePriceRepository implements IPriceRepository {
     );
   }
 
-  async endDiscounts(campaignRef: string, now: Date, transaction: ITransaction): Promise<number> {
+  async endDiscounts(
+    { campaignRef, isAgentOnly }: { readonly campaignRef: string; readonly isAgentOnly: boolean },
+    now: Date,
+    transaction: ITransaction,
+  ): Promise<number> {
     const [ended] = await ProductDiscountModel.update(
       { revokedAt: now },
-      { where: { campaignRef, revokedAt: null, endsAt: { [Op.gt]: now } }, ...inside(transaction) },
+      {
+        where: {
+          campaignRef,
+          revokedAt: null,
+          endsAt: { [Op.gt]: now },
+          ...(isAgentOnly && { agentActionId: { [Op.ne]: null } }),
+        },
+        ...inside(transaction),
+      },
     );
     return ended;
+  }
+
+  async addAgentDiscounts({ items, ...common }: IAgentDiscounts, transaction: ITransaction): Promise<number[]> {
+    const rows = await ProductDiscountModel.bulkCreate(
+      items.map((item) => ({ ...item, ...common })),
+      inside(transaction),
+    );
+    return rows.map(({ id }) => id as number);
+  }
+
+  async endAgentDiscounts(ofActionIds: readonly number[], now: Date, transaction: ITransaction): Promise<number[]> {
+    const [, rows] = await ProductDiscountModel.update(
+      { revokedAt: now },
+      {
+        where: { agentActionId: { [Op.in]: [...ofActionIds] }, revokedAt: null },
+        returning: true,
+        ...inside(transaction),
+      },
+    );
+    return rows.map(({ id }) => id as number);
+  }
+
+  async endByIds(ids: readonly number[], now: Date, transaction: ITransaction): Promise<number> {
+    const [ended] = await ProductDiscountModel.update(
+      { revokedAt: now },
+      { where: { id: { [Op.in]: [...ids] }, revokedAt: null }, ...inside(transaction) },
+    );
+    return ended;
+  }
+
+  async resume(ids: readonly number[], now: Date, transaction: ITransaction): Promise<number> {
+    const [resumed] = await ProductDiscountModel.update(
+      { revokedAt: null },
+      { where: { id: { [Op.in]: [...ids] }, endsAt: { [Op.gt]: now } }, ...inside(transaction) },
+    );
+    return resumed;
   }
 
   async approvedCosts(

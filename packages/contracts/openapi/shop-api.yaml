@@ -6030,6 +6030,192 @@ paths:
       summary: Remove an address from the book; orders keep theirs
       tags:
         - addresses
+  /api/v1/admin/agent/actions:
+    get:
+      operationId: AdminAgentActionsController_list_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: writeClass
+          required: false
+          schema:
+            enum:
+              - shop_change
+              - protective
+              - ingestion
+            type: string
+        - in: query
+          name: text
+          required: false
+          schema:
+            maxLength: 100
+            minLength: 1
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        actionId:
+                          nullable: true
+                          type: string
+                        answer:
+                          additionalProperties: false
+                          properties:
+                            detail:
+                              type: string
+                            ref:
+                              type: string
+                          required:
+                            - ref
+                            - detail
+                          type: object
+                        approvalMode:
+                          nullable: true
+                          type: string
+                        approverUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        endpoint:
+                          type: string
+                        grantJti:
+                          nullable: true
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        idempotencyKey:
+                          type: string
+                        modelProfile:
+                          nullable: true
+                          type: string
+                        optionId:
+                          nullable: true
+                          type: string
+                        policyVersion:
+                          nullable: true
+                          type: string
+                        promptVersion:
+                          nullable: true
+                          type: string
+                        revertedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        revertedByKey:
+                          nullable: true
+                          type: string
+                        riskTier:
+                          nullable: true
+                          type: string
+                        runId:
+                          nullable: true
+                          type: string
+                        status:
+                          enum:
+                            - pending
+                            - applied
+                            - reverted
+                            - failed
+                          type: string
+                        stepNo:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        threadId:
+                          nullable: true
+                          type: string
+                        traceId:
+                          nullable: true
+                          type: string
+                        writeClass:
+                          nullable: true
+                          type: string
+                      required:
+                        - id
+                        - idempotencyKey
+                        - endpoint
+                        - status
+                        - answer
+                        - revertedByKey
+                        - revertedAt
+                        - threadId
+                        - runId
+                        - optionId
+                        - actionId
+                        - stepNo
+                        - writeClass
+                        - approvalMode
+                        - approverUserId
+                        - grantJti
+                        - riskTier
+                        - policyVersion
+                        - modelProfile
+                        - promptVersion
+                        - traceId
+                        - createdAt
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - items
+                  - page
+                  - perPage
+                  - total
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What the agent changed and who allowed it, the latest first
+      tags:
+        - agent
   /api/v1/admin/audit/check:
     get:
       operationId: AdminAuditEventsController_check_v1

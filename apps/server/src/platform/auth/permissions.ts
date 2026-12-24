@@ -32,6 +32,7 @@ type AdminPermission =
   | 'accounts:manage'
   | 'accounts:read'
   | 'accounts:reset-second-factor'
+  | 'agent:manage'
   | 'audit:manage'
   | 'audit:read'
   | 'finance:manage'
