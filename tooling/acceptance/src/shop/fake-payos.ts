@@ -22,7 +22,9 @@ const PAYER = {
 
 const asText = (value: unknown): string => {
   const sorted = (item: object) => Object.fromEntries(Object.entries(item).sort(([a], [b]) => (a < b ? -1 : 1)));
-  return Array.isArray(value) ? JSON.stringify((value as object[]).map(sorted)) : String(value ?? '');
+  return Array.isArray(value)
+    ? JSON.stringify((value as object[]).map(sorted))
+    : String((value as string | number | null) ?? '');
 };
 
 const signature = (data: object, checksumKey: string): string =>

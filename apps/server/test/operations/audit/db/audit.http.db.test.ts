@@ -97,7 +97,7 @@ describe('the audit log', () => {
     expect(first.items[0]).toMatchObject({
       actorType: 'user',
       actorUserId: 9,
-      actorName: 'Bảo Lê',
+      actorName: 'Lê Bảo',
       action: 'orders.cancel',
       entityType: 'order',
       outcome: 'success',

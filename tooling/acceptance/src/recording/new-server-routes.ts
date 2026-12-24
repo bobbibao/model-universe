@@ -127,8 +127,10 @@ const QUERY_NAMES: readonly (readonly [RegExp, Readonly<Record<string, string>>]
 ];
 
 const newServerQuery = (query: string, route: string): string => {
-  const names = Object.assign({}, ...QUERY_NAMES.flatMap(([asked, known]) => (asked.test(route) ? [known] : [])));
-  return query.replaceAll(/(?<=^|&)\w+(?==)/g, (name) => (names as Record<string, string>)[name] ?? name);
+  const names = Object.fromEntries(
+    QUERY_NAMES.flatMap(([asked, known]) => (asked.test(route) ? Object.entries(known) : [])),
+  );
+  return query.replaceAll(/(?<=^|&)\w+(?==)/g, (name) => names[name] ?? name);
 };
 
 /** Records that the path of the new server names besides the one in today's path. */
@@ -143,11 +145,11 @@ export const newServerRoute = (
   { orderId = NO_RECORD, couponCode = String(NO_RECORD) }: INamedInPath = {},
 ): { method: Method; path: string } => {
   if (CALLED_BY_OTHERS.test(path)) return { method, path };
-  const [route = '', query] = path.split('?');
+  const [route, query] = path.split('?') as [string, string?];
   const today = `${method} ${route.replace(/^\/api\//, '')}`;
   const renamed = RULES.reduce((name, [pattern, replacement]) => name.replace(pattern, replacement), today);
   const named = renamed.replace('{order}', String(orderId)).replace('{code}', couponCode);
-  const [newMethod, below = ''] = named.split(' ') as [Method, string];
+  const [newMethod, below] = named.split(' ') as [Method, string];
   return {
     method: newMethod,
     path: `/api/v1/${below}${query === undefined ? '' : `?${newServerQuery(query, route)}`}`,

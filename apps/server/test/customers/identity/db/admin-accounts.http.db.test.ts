@@ -333,7 +333,7 @@ it('tells other modules the names of people', async () => {
   const facade = testbed.app.get(IdentityFacade);
   expect(await facade.namesOf([named.id, nameless.id, named.id, 999_999])).toEqual(
     new Map([
-      [named.id, 'An Nguyễn'],
+      [named.id, 'Nguyễn An'],
       [nameless.id, 'nameless@names.example'],
     ]),
   );

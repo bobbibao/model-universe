@@ -29,6 +29,9 @@ const says = (text: RegExp) => (response: unknown) => text.test(JSON.stringify(r
 const isUnknownCode = says(/không tồn tại|KHONGCO/);
 const isAboutTerms = says(/Chấp nhận đúng/);
 
+/** The length of a page unless the request says otherwise. */
+const PAGE = 10;
+
 /** What the new server does not have yet. Take a line away when its module is merged. */
 const NOT_BUILT: readonly (readonly [RegExp, string])[] = [
   [
@@ -189,6 +192,25 @@ export const INTENDED_DIFFERENCES: readonly IIntendedDifference[] = [
     request: /^guest GET \/api\/(?:reservations|pawn|buyback)\/notifications$/,
     newServer: 401,
     reason: 'Notices belong to somebody who is signed in; today a visitor gets an empty list.',
+  },
+  {
+    // Some shorter lists of other scenarios are compared.
+    request: /^customer GET \/api\/notifications$/,
+    appliesTo: (response) => isObject(response) && Number(response.count) > PAGE,
+    newServer: 200,
+    reason: 'The list holds the notices of loans and holds too, so its first page is another one.',
+  },
+  {
+    request: /^\w+ GET \/api\/admin\/pricing\/alerts$/,
+    today: 200,
+    newServer: 200,
+    reason: 'An alert names its goods and the recipient, says a reason in Vietnamese and lists where it was sent.',
+  },
+  {
+    request: /^admin GET \/api\/admin\/pricing\/reconciliation$/,
+    newServer: 200,
+    reason:
+      'It also shows money that payOS confirmed and that belongs to no order, such as a transfer that is too low.',
   },
   {
     request: /^admin GET \/api\/admin\/marketing\/options$/,

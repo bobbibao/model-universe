@@ -34,21 +34,27 @@ const accessOf = (method: Method, route: string): readonly Role[] => {
 const patternOf = (route: string, segment: string) =>
   new RegExp(`^${route.replace(/:\w+/g, segment).replace(/\/\*$/, '/.+')}$`);
 
+const NO_COVERAGE: ReturnType<typeof readCoverage> = { requests: [], serviceCalls: new Map() };
+
 const listFiles = (directory: string): string[] =>
   readdirSync(path.join(appDir, directory), { recursive: true, encoding: 'utf8' })
     .filter((file) => /\.tsx?$/.test(file))
     .map((file) => path.join(appDir, directory, file));
 
-/** Every route of today's shop, read from its code; a few seconds. Needs no installed dependencies of the shop. */
-export const readShopRoutes = (): readonly IRoute[] => {
+/**
+ * Every route of today's shop, read from its code. Needs no installed dependencies of the shop. Which tests cover a
+ * route is read only on request, because that takes several times as long.
+ */
+export const readShopRoutes = ({ hasCoverage = true } = {}): readonly IRoute[] => {
   const config = ts.readConfigFile(path.join(appDir, 'tsconfig.json'), (file) => readFileSync(file, 'utf8'));
   const { options } = ts.parseJsonConfigFileContent(config.config, ts.sys, appDir);
-  const program = ts.createProgram([...listFiles('src/app/api'), ...listFiles('tests'), ...listFiles('e2e')], {
+  const tests = hasCoverage ? [...listFiles('tests'), ...listFiles('e2e')] : [];
+  const program = ts.createProgram([...listFiles('src/app/api'), ...tests], {
     ...options,
     noEmit: true,
   });
   const reader = new RouteReader(program, appDir);
-  const coverage = readCoverage(program, reader, appDir);
+  const coverage = hasCoverage ? readCoverage(program, reader, appDir) : NO_COVERAGE;
   const found = reader.read();
 
   return found.map(({ calls, ...route }, index): IRoute => {

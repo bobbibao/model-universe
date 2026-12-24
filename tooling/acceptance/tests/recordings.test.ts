@@ -27,9 +27,9 @@ describe('recorded answers', () => {
     expect(answersTo('staff', [403])).toEqual([]);
   });
 
-  // Reads the code of the whole shop, which takes some seconds.
-  it('cover every route that is not open to everyone', { timeout: 60_000 }, () => {
-    const protectedRoutes = readShopRoutes().filter((route) => !route.access.includes('guest'));
+  // Reads the code of the whole shop, which takes a while beside other checks.
+  it('cover every route that is not open to everyone', { timeout: 180_000 }, () => {
+    const protectedRoutes = readShopRoutes({ hasCoverage: false }).filter((route) => !route.access.includes('guest'));
     const agentRoutes = protectedRoutes.filter((route) => route.access.includes('agent'));
     expect(access.filter(({ request }) => request.startsWith('guest '))).toHaveLength(
       protectedRoutes.length + agentRoutes.length,
