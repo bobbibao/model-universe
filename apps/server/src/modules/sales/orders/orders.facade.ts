@@ -76,6 +76,15 @@ export class OrdersFacade {
     return (await this.reader.read(orderId, transaction))?.details ?? null;
   }
 
+  /**
+   * Courier orders in progress with their upfront money and no open cancellation request, confirmed or not, the oldest
+   * first.
+   */
+  async listPaidForCourier(limit: number): Promise<{ readonly order: IOrder; readonly delivery: IOrderDelivery }[]> {
+    const orders = await this.reader.listPaidForCourier(limit);
+    return orders.map(({ order, details }) => ({ order: order.props, delivery: details }));
+  }
+
   /** What was bought, by order. */
   listLines(orderIds: readonly number[]): Promise<ReadonlyMap<number, readonly IOrderLine[]>> {
     return this.reader.listLines(orderIds);

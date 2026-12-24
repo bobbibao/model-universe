@@ -9,6 +9,7 @@ import type {
   IStoredPlan,
   NewPlan,
 } from '../../application/ports/package-plan.repository.interface.js';
+import type { IPackagePlan } from '../../domain/packing/package-plan.js';
 import { OrderPackagePlanModel } from './order-package-plan.model.js';
 
 @Injectable()
@@ -22,6 +23,21 @@ export class SequelizePackagePlanRepository implements IPackagePlanRepository {
       transaction: transaction ? toSequelizeTransaction(transaction) : null,
     });
     return rows.flatMap((row) => toStored(row) ?? []);
+  }
+
+  async findPlans(ids: readonly number[]): Promise<ReadonlyMap<number, IPackagePlan>> {
+    const rows = await this.plans.findAll({ attributes: ['id', 'plan'], where: { id: [...ids] } });
+    return new Map(rows.flatMap(({ id, plan }) => (plan ? [[id as number, plan] as const] : [])));
+  }
+
+  async countParcels(orderIds: readonly number[]): Promise<ReadonlyMap<number, number>> {
+    const rows = await this.plans.findAll({
+      attributes: ['orderId', 'plan'],
+      where: { orderId: [...orderIds], plan: { [Op.ne]: null } },
+      order: [['version', 'ASC']],
+    });
+    // The newest version comes last and wins.
+    return new Map(rows.map(({ orderId, plan }) => [orderId, plan?.parcels.length ?? 0]));
   }
 
   async add(orderId: number, plan: NewPlan, transaction: ITransaction): Promise<IStoredPlan> {

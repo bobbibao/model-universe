@@ -102,6 +102,8 @@ export const bookedSchema = z.object({
   status: code.default('2'),
 });
 
+export const labelTokenSchema = z.object({ token: z.string().min(1) });
+
 export const trackedSchema = z.object({
   order: z.object({
     carrier_id: carrierId,

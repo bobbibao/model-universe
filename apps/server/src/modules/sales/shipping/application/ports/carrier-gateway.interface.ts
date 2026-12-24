@@ -73,6 +73,8 @@ export interface ICarrierGateway {
    */
   book(request: IWaybillRequest): Promise<IBooking>;
   cancel(trackingNumber: string): Promise<void>;
+  /** The address of a page with the carriers' own labels of these waybills, ready to print. */
+  findLabelsUrl(trackingNumbers: readonly string[]): Promise<string>;
   track(trackingNumber: string): Promise<ICarrierReport>;
   /** `null` for a call about anything but the status of a parcel. */
   readNotice(body: unknown): ICarrierNotice | null;

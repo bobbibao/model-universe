@@ -34,7 +34,7 @@ const NEXT_STATUSES: Readonly<Record<ShipmentStatus, readonly ShipmentStatus[]>>
 export const FINAL_STATUSES: readonly ShipmentStatus[] = ['DELIVERED', 'RETURNED', 'CANCELLED'];
 /** Its parcel can get another waybill. */
 export const GONE_STATUSES: readonly ShipmentStatus[] = ['CANCELLED', 'RETURNED'];
-const AT_SHOP: readonly ShipmentStatus[] = ['CREATED', 'AWAITING_PICKUP'];
+export const AT_SHOP: readonly ShipmentStatus[] = ['CREATED', 'AWAITING_PICKUP'];
 
 const MINUTE_MS = 60_000;
 /** A carrier answers within seconds; a request older than this will not be answered any more. */
@@ -95,7 +95,9 @@ export interface IShipment {
   readonly carrierStatus: string | null;
   readonly failureReason: string | null;
   readonly lastSyncedAt: Date | null;
+  /** When its label was printed last. */
   readonly printedAt: Date | null;
+  readonly printCount: number;
   readonly createdAt: Date;
 }
 

@@ -1,4 +1,4 @@
-import type { Includeable } from 'sequelize';
+import { col, type Includeable, literal, Op, type WhereOptions } from 'sequelize';
 import type { ICancellation, ICancelRequest } from '../../domain/cancellation.policy.js';
 import { Order } from '../../domain/order.entity.js';
 import { OrderItemModel } from './order-item.model.js';
@@ -27,6 +27,14 @@ const toCancelRequest = (stored: IStoredCancelRequest): ICancelRequest => ({
   decidedByUserId: stored.decidedByUserId ?? null,
   decisionNote: stored.decisionNote ?? null,
 });
+
+/** Courier orders in progress with their upfront money, whose customer does not ask to cancel. */
+export const PAID_FOR_COURIER = {
+  status: 'PROCESSING',
+  fulfillmentMethod: 'COURIER_COD',
+  prepaidVnd: { [Op.gt]: 0, [Op.gte]: col('upfront_due_vnd') },
+  [Op.and]: literal(`COALESCE(cancel_request->>'status', '') <> 'PENDING'`),
+} satisfies WhereOptions;
 
 export const toStoredCancelRequest = (request: ICancelRequest): IStoredCancelRequest => ({
   ...request,
