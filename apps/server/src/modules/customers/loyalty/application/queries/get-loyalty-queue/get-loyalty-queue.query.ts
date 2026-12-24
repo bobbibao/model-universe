@@ -1,0 +1,30 @@
+import { Query } from '@nestjs/cqrs';
+import type { IClaim } from '../../../domain/claim.entity.js';
+import type { IRedemption } from '../../../domain/redemption.entity.js';
+
+export interface ILoyaltyQueueView {
+  /** Completed orders in their days of return control, with the points they will give. */
+  readonly holds: {
+    readonly returnControlDays: number | null;
+    readonly orders: readonly {
+      readonly orderId: number;
+      readonly userId: number;
+      readonly points: number;
+      readonly creditsAt: Date;
+    }[];
+  };
+  /** Old purchases nobody checked yet. */
+  readonly claims: readonly IClaim[];
+  /** Gifts that did not go out yet. */
+  readonly gifts: readonly IRedemption[];
+  /** By user id. */
+  readonly customers: Readonly<
+    Record<
+      string,
+      { readonly id: number; readonly name: string; readonly email: string; readonly phone: string | null }
+    >
+  >;
+}
+
+/** What waits for staff. */
+export class GetLoyaltyQueueQuery extends Query<ILoyaltyQueueView> {}

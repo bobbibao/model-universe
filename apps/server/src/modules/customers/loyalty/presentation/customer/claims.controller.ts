@@ -1,0 +1,52 @@
+import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { CommandBus, QueryBus } from '@nestjs/cqrs';
+import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { SignedIn } from '#platform/auth/access.decorator.js';
+import type { IActor } from '#platform/auth/actor.interface.js';
+import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
+import { idSchema } from '#platform/http/request.schema.js';
+import { SubmitClaimCommand } from '../../application/commands/submit-claim/submit-claim.command.js';
+import { type MemberClaimView, toMemberClaim } from '../../application/queries/claim.view.js';
+import { type ClaimEvidence, GetClaimQuery } from '../../application/queries/get-claim/get-claim.query.js';
+import {
+  memberClaimDetailResponseSchema,
+  memberClaimResponseSchema,
+  type SubmitClaimDto,
+  submitClaimSchema,
+} from '../dto/claim.dto.js';
+
+/** Points for purchases from before the shop recorded them; a claim of somebody else is a 404. */
+@ApiTags('loyalty')
+@SignedIn()
+@Controller({ path: 'loyalty/claims', version: '1' })
+export class ClaimsController {
+  constructor(
+    private readonly commandBus: CommandBus,
+    private readonly queryBus: QueryBus,
+  ) {}
+
+  @Post()
+  @ApiOperation({ summary: 'Ask points for an old purchase' })
+  @ApiCreatedResponse({ standardSchema: memberClaimResponseSchema })
+  async submit(
+    @Body({ schema: submitClaimSchema }) { evidenceIds, transactionDate, ...claim }: SubmitClaimDto,
+    @CurrentActor() { userId }: IActor,
+  ): Promise<MemberClaimView> {
+    const command = new SubmitClaimCommand(
+      { userId, ...claim, transactionDate: new Date(transactionDate) },
+      evidenceIds,
+    );
+    return toMemberClaim(await this.commandBus.execute(command));
+  }
+
+  @Get(':claimId')
+  @ApiOperation({ summary: 'My claim with its photos' })
+  @ApiOkResponse({ standardSchema: memberClaimDetailResponseSchema })
+  async get(
+    @Param('claimId', { schema: idSchema }) id: number,
+    @CurrentActor() { userId }: IActor,
+  ): Promise<MemberClaimView & { readonly evidence: readonly ClaimEvidence[] }> {
+    const { evidence, ...claim } = await this.queryBus.execute(new GetClaimQuery(id, { userId }));
+    return { ...toMemberClaim(claim), evidence };
+  }
+}

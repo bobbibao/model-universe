@@ -9759,6 +9759,990 @@ paths:
       summary: Write down what the goods of an order cost, as a new version
       tags:
         - finance
+  /api/v1/admin/loyalty:
+    get:
+      operationId: AdminLoyaltyController_queue_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  claims:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        claimedVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        note:
+                          nullable: true
+                          type: string
+                        recognizedVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        reviewReason:
+                          nullable: true
+                          type: string
+                        reviewedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        reviewedByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        status:
+                          enum:
+                            - submitted
+                            - approved
+                            - rejected
+                          type: string
+                        transactionDate:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        transactionReference:
+                          type: string
+                        userId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        verifiedReference:
+                          nullable: true
+                          type: string
+                      required:
+                        - id
+                        - userId
+                        - status
+                        - transactionReference
+                        - transactionDate
+                        - claimedVnd
+                        - note
+                        - recognizedVnd
+                        - verifiedReference
+                        - reviewReason
+                        - reviewedAt
+                        - createdAt
+                        - reviewedByUserId
+                      type: object
+                    type: array
+                  customers:
+                    additionalProperties:
+                      additionalProperties: false
+                      properties:
+                        email:
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        name:
+                          type: string
+                        phone:
+                          nullable: true
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - email
+                        - phone
+                      type: object
+                    type: object
+                  gifts:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        couponId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        fulfilledAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        fulfilledByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        fulfillmentReference:
+                          nullable: true
+                          type: string
+                        giftProductId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        pointsCost:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        requestKey:
+                          type: string
+                        rewardKey:
+                          type: string
+                        rewardSnapshot:
+                          additionalProperties: {}
+                          type: object
+                        shipping:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            address:
+                              type: string
+                            city:
+                              type: string
+                            district:
+                              nullable: true
+                              type: string
+                            note:
+                              nullable: true
+                              type: string
+                            phone:
+                              type: string
+                            recipientName:
+                              type: string
+                            ward:
+                              nullable: true
+                              type: string
+                          required:
+                            - recipientName
+                            - phone
+                            - address
+                            - ward
+                            - district
+                            - city
+                            - note
+                          type: object
+                        status:
+                          enum:
+                            - issued
+                            - requested
+                            - fulfilled
+                          type: string
+                        userId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - userId
+                        - requestKey
+                        - rewardKey
+                        - pointsCost
+                        - rewardSnapshot
+                        - couponId
+                        - giftProductId
+                        - status
+                        - shipping
+                        - fulfillmentReference
+                        - fulfilledAt
+                        - createdAt
+                        - fulfilledByUserId
+                      type: object
+                    type: array
+                  holds:
+                    additionalProperties: false
+                    properties:
+                      orders:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            creditsAt:
+                              format: date-time
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                              type: string
+                            orderId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            points:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            userId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - orderId
+                            - userId
+                            - points
+                            - creditsAt
+                          type: object
+                        type: array
+                      returnControlDays:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                    required:
+                      - returnControlDays
+                      - orders
+                    type: object
+                required:
+                  - holds
+                  - claims
+                  - gifts
+                  - customers
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Gifts to send, and orders whose points are still held
+      tags:
+        - loyalty
+  /api/v1/admin/loyalty/adjustments:
+    post:
+      operationId: AdminLoyaltyController_adjust_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                pointsDelta:
+                  maximum: 2147483647
+                  minimum: -2147483647
+                  type: integer
+                reason:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+                requestKey:
+                  pattern: ^[A-Za-z0-9:_.-]{8,128}$
+                  type: string
+                userId:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+              required:
+                - userId
+                - pointsDelta
+                - reason
+                - requestKey
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  actorUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  balanceDelta:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  details:
+                    additionalProperties: {}
+                    type: object
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  kind:
+                    enum:
+                      - earn
+                      - reverse
+                      - redeem
+                      - adjust
+                      - historical
+                    type: string
+                  lifetimeDelta:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  policyVersion:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reason:
+                    type: string
+                  sourceReference:
+                    type: string
+                  usedDelta:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  userId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - userId
+                  - sourceReference
+                  - kind
+                  - balanceDelta
+                  - lifetimeDelta
+                  - usedDelta
+                  - policyVersion
+                  - reason
+                  - details
+                  - createdAt
+                  - actorUserId
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Correct the points a member can spend
+      tags:
+        - loyalty
+  /api/v1/admin/loyalty/catch-up:
+    post:
+      operationId: AdminLoyaltyController_catchUp_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                confirm:
+                  enum:
+                    - true
+                  type: boolean
+                reason:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+              required:
+                - reason
+                - confirm
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  orders:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  points:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - orders
+                  - points
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Give points for purchases completed before the loyalty policy was approved
+      tags:
+        - loyalty
+  /api/v1/admin/loyalty/claims/{claimId}:
+    get:
+      operationId: AdminClaimsController_get_v1
+      parameters:
+        - in: path
+          name: claimId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  claimedVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  customer:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      email:
+                        type: string
+                      name:
+                        type: string
+                      phone:
+                        nullable: true
+                        type: string
+                    required:
+                      - name
+                      - email
+                      - phone
+                    type: object
+                  evidence:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        mimeType:
+                          type: string
+                        originalName:
+                          type: string
+                        sizeBytes:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - originalName
+                        - mimeType
+                        - sizeBytes
+                        - createdAt
+                      type: object
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  note:
+                    nullable: true
+                    type: string
+                  recognizedVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  reviewReason:
+                    nullable: true
+                    type: string
+                  reviewedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  reviewedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  status:
+                    enum:
+                      - submitted
+                      - approved
+                      - rejected
+                    type: string
+                  transactionDate:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  transactionReference:
+                    type: string
+                  userId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  verifiedReference:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - userId
+                  - status
+                  - transactionReference
+                  - transactionDate
+                  - claimedVnd
+                  - note
+                  - recognizedVnd
+                  - verifiedReference
+                  - reviewReason
+                  - reviewedAt
+                  - createdAt
+                  - reviewedByUserId
+                  - evidence
+                  - customer
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: A claim for an old purchase, with its photos and the member
+      tags:
+        - loyalty
+  /api/v1/admin/loyalty/claims/{claimId}/review:
+    post:
+      operationId: AdminClaimsController_review_v1
+      parameters:
+        - in: path
+          name: claimId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - properties:
+                    decision:
+                      enum:
+                        - rejected
+                      type: string
+                    reason:
+                      maxLength: 1000
+                      minLength: 1
+                      type: string
+                  required:
+                    - decision
+                    - reason
+                  type: object
+                - properties:
+                    decision:
+                      enum:
+                        - approved
+                      type: string
+                    reason:
+                      maxLength: 1000
+                      minLength: 1
+                      type: string
+                    recognizedVnd:
+                      maximum: 2147483647
+                      minimum: 1
+                      type: integer
+                    transactionVerified:
+                      enum:
+                        - true
+                      type: boolean
+                    verifiedReference:
+                      pattern: ^[A-Za-z0-9:_.-]{8,128}$
+                      type: string
+                  required:
+                    - decision
+                    - reason
+                    - recognizedVnd
+                    - verifiedReference
+                    - transactionVerified
+                  type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  claimedVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  customer:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      email:
+                        type: string
+                      name:
+                        type: string
+                      phone:
+                        nullable: true
+                        type: string
+                    required:
+                      - name
+                      - email
+                      - phone
+                    type: object
+                  evidence:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        mimeType:
+                          type: string
+                        originalName:
+                          type: string
+                        sizeBytes:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - originalName
+                        - mimeType
+                        - sizeBytes
+                        - createdAt
+                      type: object
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  note:
+                    nullable: true
+                    type: string
+                  recognizedVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  reviewReason:
+                    nullable: true
+                    type: string
+                  reviewedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  reviewedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  status:
+                    enum:
+                      - submitted
+                      - approved
+                      - rejected
+                    type: string
+                  transactionDate:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  transactionReference:
+                    type: string
+                  userId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  verifiedReference:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - userId
+                  - status
+                  - transactionReference
+                  - transactionDate
+                  - claimedVnd
+                  - note
+                  - recognizedVnd
+                  - verifiedReference
+                  - reviewReason
+                  - reviewedAt
+                  - createdAt
+                  - reviewedByUserId
+                  - evidence
+                  - customer
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Give points for an old purchase, or refuse
+      tags:
+        - loyalty
+  /api/v1/admin/loyalty/gifts:
+    post:
+      operationId: AdminLoyaltyController_addGift_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                pointsCost:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                productId:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                titleEn:
+                  maxLength: 255
+                  minLength: 1
+                  type: string
+                titleVi:
+                  maxLength: 255
+                  minLength: 1
+                  type: string
+              required:
+                - productId
+                - pointsCost
+                - titleEn
+                - titleVi
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isActive:
+                    type: boolean
+                  pointsCost:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  productId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  titleEn:
+                    type: string
+                  titleVi:
+                    type: string
+                required:
+                  - id
+                  - productId
+                  - titleEn
+                  - titleVi
+                  - pointsCost
+                  - isActive
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Offer a product of the shop for points
+      tags:
+        - loyalty
+  /api/v1/admin/loyalty/gifts/{redemptionId}/fulfill:
+    post:
+      operationId: AdminLoyaltyController_fulfillGift_v1
+      parameters:
+        - in: path
+          name: redemptionId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                fulfillmentReference:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+                handoverVerified:
+                  enum:
+                    - true
+                  type: boolean
+              required:
+                - fulfillmentReference
+                - handoverVerified
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  couponId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  fulfilledAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  fulfilledByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  fulfillmentReference:
+                    nullable: true
+                    type: string
+                  giftProductId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  pointsCost:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  requestKey:
+                    type: string
+                  rewardKey:
+                    type: string
+                  rewardSnapshot:
+                    additionalProperties: {}
+                    type: object
+                  shipping:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      address:
+                        type: string
+                      city:
+                        type: string
+                      district:
+                        nullable: true
+                        type: string
+                      note:
+                        nullable: true
+                        type: string
+                      phone:
+                        type: string
+                      recipientName:
+                        type: string
+                      ward:
+                        nullable: true
+                        type: string
+                    required:
+                      - recipientName
+                      - phone
+                      - address
+                      - ward
+                      - district
+                      - city
+                      - note
+                    type: object
+                  status:
+                    enum:
+                      - issued
+                      - requested
+                      - fulfilled
+                    type: string
+                  userId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - userId
+                  - requestKey
+                  - rewardKey
+                  - pointsCost
+                  - rewardSnapshot
+                  - couponId
+                  - giftProductId
+                  - status
+                  - shipping
+                  - fulfillmentReference
+                  - fulfilledAt
+                  - createdAt
+                  - fulfilledByUserId
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Record that a gift was handed over or sent
+      tags:
+        - loyalty
   /api/v1/admin/orders/confirm:
     post:
       operationId: AdminOrderController_confirm_v1
@@ -24396,6 +25380,1045 @@ paths:
       summary: "Read a private file: sends the browser to an address that works for a minute"
       tags:
         - media
+  /api/v1/loyalty:
+    get:
+      operationId: MembershipController_get_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  active:
+                    type: boolean
+                  balances:
+                    additionalProperties: false
+                    properties:
+                      available:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      debt:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      lifetime:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      nextTier:
+                        additionalProperties: false
+                        nullable: true
+                        properties:
+                          name:
+                            type: string
+                          points:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                        required:
+                          - name
+                          - points
+                        type: object
+                      tier:
+                        additionalProperties: false
+                        properties:
+                          name:
+                            type: string
+                          points:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                        required:
+                          - name
+                          - points
+                        type: object
+                      used:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - available
+                      - debt
+                      - lifetime
+                      - used
+                      - tier
+                      - nextTier
+                    type: object
+                  claims:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        claimedVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        note:
+                          nullable: true
+                          type: string
+                        recognizedVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        reviewReason:
+                          nullable: true
+                          type: string
+                        reviewedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        status:
+                          enum:
+                            - submitted
+                            - approved
+                            - rejected
+                          type: string
+                        transactionDate:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        transactionReference:
+                          type: string
+                        userId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        verifiedReference:
+                          nullable: true
+                          type: string
+                      required:
+                        - id
+                        - userId
+                        - status
+                        - transactionReference
+                        - transactionDate
+                        - claimedVnd
+                        - note
+                        - recognizedVnd
+                        - verifiedReference
+                        - reviewReason
+                        - reviewedAt
+                        - createdAt
+                      type: object
+                    type: array
+                  gifts:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        available:
+                          type: boolean
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        isActive:
+                          type: boolean
+                        pointsCost:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        titleEn:
+                          type: string
+                        titleVi:
+                          type: string
+                      required:
+                        - id
+                        - productId
+                        - titleEn
+                        - titleVi
+                        - pointsCost
+                        - isActive
+                        - available
+                      type: object
+                    type: array
+                  history:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        balanceDelta:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        details:
+                          additionalProperties: {}
+                          type: object
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        kind:
+                          enum:
+                            - earn
+                            - reverse
+                            - redeem
+                            - adjust
+                            - historical
+                          type: string
+                        lifetimeDelta:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        policyVersion:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reason:
+                          type: string
+                        sourceReference:
+                          type: string
+                        usedDelta:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        userId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - userId
+                        - sourceReference
+                        - kind
+                        - balanceDelta
+                        - lifetimeDelta
+                        - usedDelta
+                        - policyVersion
+                        - reason
+                        - details
+                        - createdAt
+                      type: object
+                    type: array
+                  pending:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        creditsAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        orderId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        paymentStatus:
+                          enum:
+                            - PENDING
+                            - PAID
+                          type: string
+                        points:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        status:
+                          enum:
+                            - PROCESSING
+                            - SHIPPED
+                            - DELIVERED
+                            - RETURN_CONTROL
+                          type: string
+                      required:
+                        - orderId
+                        - status
+                        - paymentStatus
+                        - createdAt
+                        - creditsAt
+                        - points
+                      type: object
+                    type: array
+                  policyVersion:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  rewards:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        amount:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        key:
+                          type: string
+                        kind:
+                          enum:
+                            - fixed
+                            - percent
+                          type: string
+                        maxDiscountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        minOrderVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        points:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - key
+                        - kind
+                        - points
+                        - amount
+                        - minOrderVnd
+                        - maxDiscountVnd
+                      type: object
+                    type: array
+                  tiers:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        name:
+                          type: string
+                        points:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - name
+                        - points
+                      type: object
+                    type: array
+                  wallet:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        coupon:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            code:
+                              type: string
+                            discountPercent:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            expirationDate:
+                              format: date-time
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                              type: string
+                            fixedAmountVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            id:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            maxDiscountVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              nullable: true
+                              type: integer
+                            minOrderVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            reservedOrderId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              nullable: true
+                              type: integer
+                            usedAt:
+                              format: date-time
+                              nullable: true
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                              type: string
+                          required:
+                            - id
+                            - code
+                            - discountPercent
+                            - fixedAmountVnd
+                            - maxDiscountVnd
+                            - minOrderVnd
+                            - expirationDate
+                            - reservedOrderId
+                            - usedAt
+                          type: object
+                        couponId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        fulfilledAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        fulfillmentReference:
+                          nullable: true
+                          type: string
+                        giftProductId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        pointsCost:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        requestKey:
+                          type: string
+                        rewardKey:
+                          type: string
+                        rewardSnapshot:
+                          additionalProperties: {}
+                          type: object
+                        shipping:
+                          additionalProperties: false
+                          nullable: true
+                          properties:
+                            address:
+                              type: string
+                            city:
+                              type: string
+                            district:
+                              nullable: true
+                              type: string
+                            note:
+                              nullable: true
+                              type: string
+                            phone:
+                              type: string
+                            recipientName:
+                              type: string
+                            ward:
+                              nullable: true
+                              type: string
+                          required:
+                            - recipientName
+                            - phone
+                            - address
+                            - ward
+                            - district
+                            - city
+                            - note
+                          type: object
+                        status:
+                          enum:
+                            - issued
+                            - requested
+                            - fulfilled
+                          type: string
+                        userId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - userId
+                        - requestKey
+                        - rewardKey
+                        - pointsCost
+                        - rewardSnapshot
+                        - couponId
+                        - giftProductId
+                        - status
+                        - shipping
+                        - fulfillmentReference
+                        - fulfilledAt
+                        - createdAt
+                        - coupon
+                      type: object
+                    type: array
+                required:
+                  - active
+                  - policyVersion
+                  - balances
+                  - tiers
+                  - pending
+                  - rewards
+                  - gifts
+                  - claims
+                  - history
+                  - wallet
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: My points, tier, rewards and what I can get for points
+      tags:
+        - loyalty
+  /api/v1/loyalty/claims:
+    post:
+      operationId: ClaimsController_submit_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                claimedVnd:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                evidenceIds:
+                  items:
+                    maximum: 2147483647
+                    minimum: 1
+                    type: integer
+                  maxItems: 12
+                  minItems: 1
+                  type: array
+                note:
+                  nullable: true
+                  type: string
+                transactionDate:
+                  maxLength: 40
+                  type: string
+                transactionReference:
+                  pattern: ^[A-Za-z0-9:_.-]{8,128}$
+                  type: string
+              required:
+                - transactionReference
+                - transactionDate
+                - claimedVnd
+                - evidenceIds
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  claimedVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  note:
+                    nullable: true
+                    type: string
+                  recognizedVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  reviewReason:
+                    nullable: true
+                    type: string
+                  reviewedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  status:
+                    enum:
+                      - submitted
+                      - approved
+                      - rejected
+                    type: string
+                  transactionDate:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  transactionReference:
+                    type: string
+                  userId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  verifiedReference:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - userId
+                  - status
+                  - transactionReference
+                  - transactionDate
+                  - claimedVnd
+                  - note
+                  - recognizedVnd
+                  - verifiedReference
+                  - reviewReason
+                  - reviewedAt
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Ask points for an old purchase
+      tags:
+        - loyalty
+  /api/v1/loyalty/claims/{claimId}:
+    get:
+      operationId: ClaimsController_get_v1
+      parameters:
+        - in: path
+          name: claimId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  claimedVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  evidence:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        mimeType:
+                          type: string
+                        originalName:
+                          type: string
+                        sizeBytes:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - originalName
+                        - mimeType
+                        - sizeBytes
+                        - createdAt
+                      type: object
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  note:
+                    nullable: true
+                    type: string
+                  recognizedVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  reviewReason:
+                    nullable: true
+                    type: string
+                  reviewedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  status:
+                    enum:
+                      - submitted
+                      - approved
+                      - rejected
+                    type: string
+                  transactionDate:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  transactionReference:
+                    type: string
+                  userId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  verifiedReference:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - userId
+                  - status
+                  - transactionReference
+                  - transactionDate
+                  - claimedVnd
+                  - note
+                  - recognizedVnd
+                  - verifiedReference
+                  - reviewReason
+                  - reviewedAt
+                  - createdAt
+                  - evidence
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: My claim with its photos
+      tags:
+        - loyalty
+  /api/v1/loyalty/gifts/{redemptionId}/delivery:
+    post:
+      operationId: MembershipController_requestDelivery_v1
+      parameters:
+        - in: path
+          name: redemptionId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                shipping:
+                  properties:
+                    address:
+                      maxLength: 500
+                      minLength: 4
+                      type: string
+                    city:
+                      maxLength: 500
+                      minLength: 1
+                      type: string
+                    district:
+                      maxLength: 500
+                      nullable: true
+                      type: string
+                    note:
+                      maxLength: 500
+                      nullable: true
+                      type: string
+                    phone:
+                      pattern: ^\+?[0-9\s.-]{8,15}$
+                      type: string
+                    recipientName:
+                      maxLength: 500
+                      minLength: 1
+                      type: string
+                    ward:
+                      maxLength: 500
+                      nullable: true
+                      type: string
+                  required:
+                    - recipientName
+                    - phone
+                    - address
+                    - city
+                  type: object
+              required:
+                - shipping
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  couponId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  fulfilledAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  fulfillmentReference:
+                    nullable: true
+                    type: string
+                  giftProductId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  pointsCost:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  requestKey:
+                    type: string
+                  rewardKey:
+                    type: string
+                  rewardSnapshot:
+                    additionalProperties: {}
+                    type: object
+                  shipping:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      address:
+                        type: string
+                      city:
+                        type: string
+                      district:
+                        nullable: true
+                        type: string
+                      note:
+                        nullable: true
+                        type: string
+                      phone:
+                        type: string
+                      recipientName:
+                        type: string
+                      ward:
+                        nullable: true
+                        type: string
+                    required:
+                      - recipientName
+                      - phone
+                      - address
+                      - ward
+                      - district
+                      - city
+                      - note
+                    type: object
+                  status:
+                    enum:
+                      - issued
+                      - requested
+                      - fulfilled
+                    type: string
+                  userId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - userId
+                  - requestKey
+                  - rewardKey
+                  - pointsCost
+                  - rewardSnapshot
+                  - couponId
+                  - giftProductId
+                  - status
+                  - shipping
+                  - fulfillmentReference
+                  - fulfilledAt
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Say where my gift should go
+      tags:
+        - loyalty
+  /api/v1/loyalty/redeem:
+    post:
+      operationId: MembershipController_redeem_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                requestKey:
+                  pattern: ^[A-Za-z0-9:_.-]{8,128}$
+                  type: string
+                rewardKey:
+                  maxLength: 40
+                  type: string
+              required:
+                - rewardKey
+                - requestKey
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  couponId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  fulfilledAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  fulfillmentReference:
+                    nullable: true
+                    type: string
+                  giftProductId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  pointsCost:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  requestKey:
+                    type: string
+                  rewardKey:
+                    type: string
+                  rewardSnapshot:
+                    additionalProperties: {}
+                    type: object
+                  shipping:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      address:
+                        type: string
+                      city:
+                        type: string
+                      district:
+                        nullable: true
+                        type: string
+                      note:
+                        nullable: true
+                        type: string
+                      phone:
+                        type: string
+                      recipientName:
+                        type: string
+                      ward:
+                        nullable: true
+                        type: string
+                    required:
+                      - recipientName
+                      - phone
+                      - address
+                      - ward
+                      - district
+                      - city
+                      - note
+                    type: object
+                  status:
+                    enum:
+                      - issued
+                      - requested
+                      - fulfilled
+                    type: string
+                  userId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - userId
+                  - requestKey
+                  - rewardKey
+                  - pointsCost
+                  - rewardSnapshot
+                  - couponId
+                  - giftProductId
+                  - status
+                  - shipping
+                  - fulfillmentReference
+                  - fulfilledAt
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Exchange points for a voucher or a gift
+      tags:
+        - loyalty
   /api/v1/model-families:
     get:
       operationId: ConditionsController_searchFamilies_v1
