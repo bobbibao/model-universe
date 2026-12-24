@@ -1,6 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { matchRoutes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { routes } from '../src/app/routes';
+import { destinationsOf } from '../src/features/shell/navigation';
 import { NOBODY, signedIn, stubAdminApi } from './fake-admin-api';
 import { openAdmin } from './render-admin';
 
@@ -29,13 +32,22 @@ describe('the frame of the admin site', () => {
     });
   });
 
-  it('opens the pages of the menu for an admin and says which have not moved yet', async () => {
-    stubAdminApi({ 'GET me': () => ({ body: signedIn('ADMIN') }) });
+  it('opens a page of the menu for an admin', async () => {
+    stubAdminApi({
+      'GET me': () => ({ body: signedIn('ADMIN') }),
+      'GET pawn': () => ({ body: [] }),
+    });
     const { address } = openAdmin('/');
     await userEvent.click(within(await menu()).getByRole('link', { name: 'Lưu giữ cầm cố' }));
+    await waitFor(() => {
+      expect(document.title).toBe('Lưu giữ cầm cố | Model Universe');
+    });
     expect(address()).toBe('/pawn');
-    expect(await screen.findByText(/chưa có ở trang quản trị mới/)).toBeInTheDocument();
-    expect(document.title).toBe('Lưu giữ cầm cố | Model Universe');
+  });
+
+  it('has a page behind every entry of the menu', () => {
+    for (const { path } of destinationsOf('ADMIN'))
+      expect(matchRoutes(routes, path)?.at(-1)?.route.path, path).toBe(path);
   });
 
   it('opens a page from the quick search', async () => {
