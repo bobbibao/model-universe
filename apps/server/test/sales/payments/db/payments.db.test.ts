@@ -101,6 +101,7 @@ describe('a payment payOS confirms', () => {
         isSettled: false,
         externalReference: `PAYOS-${reference}`,
         verifiedBy: 'payos',
+        isAtPlacement: false,
       },
     ]);
   });

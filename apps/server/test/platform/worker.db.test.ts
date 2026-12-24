@@ -40,6 +40,7 @@ it('schedules its jobs and answers only its health checks', async () => {
     ['sync-marketing-metrics', 3_600_000],
   ]);
   expect((await queue('notifications').getJobSchedulers()).map(({ key, every }) => [key, every])).toEqual([
+    ['remind-of-late-orders', 60_000],
     ['send-due-messages', 10_000],
   ]);
   const statusOf = async (path: string) => (await fetch(`http://127.0.0.1:${HEALTH_PORT}${path}`)).status;

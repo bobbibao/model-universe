@@ -52,7 +52,7 @@ export const Page = () => {
         images: uploadedGallery.map(({ url }) => url),
       };
       const { id, name } = bodyOf(
-        await shopApi.POST('/api/v1/admin/products', { body: request, headers: headersFor(request) }),
+        await shopApi.POST('/api/v1/admin/products', { body: request, params: { header: headersFor(request) } }),
       );
       release();
       await navigate(productPath(id));

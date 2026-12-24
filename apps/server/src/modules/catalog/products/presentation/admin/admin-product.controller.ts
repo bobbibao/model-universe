@@ -14,8 +14,10 @@ import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { Idempotent } from '@nestjs/idempotency';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import {
+  ApiBody,
   ApiConsumes,
   ApiCreatedResponse,
+  ApiHeader,
   ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
@@ -73,6 +75,13 @@ export class AdminProductController {
   @RequirePermission('products:draft')
   @UseInterceptors(FilesInterceptor('files', MAX_PICTURES, { limits: { fileSize: MAX_PICTURE_BYTES } }))
   @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['files'],
+      properties: { files: { type: 'array', items: { type: 'string', format: 'binary' }, maxItems: MAX_PICTURES } },
+    },
+  })
   @ApiOperation({ summary: 'Upload up to 10 pictures for products; answers with their addresses' })
   @ApiCreatedResponse({ standardSchema: pictureUrlsResponseSchema })
   uploadPictures(@UploadedFiles() files: readonly { readonly buffer: Buffer }[] | undefined): Promise<string[]> {
@@ -84,6 +93,7 @@ export class AdminProductController {
   @HttpCode(200)
   @RequirePermission('products:manage')
   @Idempotent({ required: true })
+  @ApiHeader({ name: 'idempotency-key', required: true })
   @ApiOperation({ summary: 'Give up to 50 products the same conditions, or feature them: all or none' })
   @ApiOkResponse({ standardSchema: bulkResultResponseSchema })
   editInBulk(
@@ -104,6 +114,7 @@ export class AdminProductController {
   @Post()
   @RequirePermission('products:draft')
   @Idempotent({ required: true })
+  @ApiHeader({ name: 'idempotency-key', required: true })
   @ApiOperation({ summary: 'Add a product without stock; what staff add waits for an admin' })
   @ApiCreatedResponse({ standardSchema: productResponseSchema })
   async add(
@@ -128,6 +139,7 @@ export class AdminProductController {
   @Post(':productId/conditions')
   @RequirePermission('products:draft')
   @Idempotent({ required: true })
+  @ApiHeader({ name: 'idempotency-key', required: true })
   @ApiOperation({ summary: 'Add the model of this product in another condition, hidden until it is published' })
   @ApiCreatedResponse({ standardSchema: productResponseSchema })
   async addCondition(

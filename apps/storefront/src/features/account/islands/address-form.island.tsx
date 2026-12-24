@@ -75,8 +75,9 @@ export interface IAddressFormIslandProps {
   /** Whether the server has the lists of areas; without them the customer types the names. */
   readonly hasAreas: boolean;
   readonly saved?: SavedAddress | undefined;
-  readonly onSaved: () => Promise<void>;
-  readonly onCancel: () => void;
+  readonly onSaved: (address: SavedAddress) => Promise<void> | void;
+  /** Without it the form is part of the page and cannot be left. */
+  readonly onCancel?: () => void;
 }
 
 export const AddressFormIsland = ({ hasAreas, saved, onSaved, onCancel }: IAddressFormIslandProps) => {
@@ -127,7 +128,7 @@ export const AddressFormIsland = ({ hasAreas, saved, onSaved, onCancel }: IAddre
 
     setProblem(undefined);
     try {
-      await answerOf(
+      const address = await answerOf<SavedAddress>(
         saved
           ? visitorApi().PUT('/api/v1/addresses/{addressId}', {
               params: { path: { addressId: saved.id } },
@@ -135,7 +136,7 @@ export const AddressFormIsland = ({ hasAreas, saved, onSaved, onCancel }: IAddre
             })
           : visitorApi().POST('/api/v1/addresses', { body: { ...body, requestKey: request.current.key } }),
       );
-      await onSaved();
+      await onSaved(address);
     } catch (error) {
       setProblem(problemText(error));
     }
@@ -219,9 +220,11 @@ export const AddressFormIsland = ({ hasAreas, saved, onSaved, onCancel }: IAddre
       />
       {problem === undefined ? null : <Notice tone="danger">{problem}</Notice>}
       <div className="flex justify-end gap-3">
-        <Button type="button" variant="ghost" onClick={onCancel}>
-          {t('cancel')}
-        </Button>
+        {onCancel ? (
+          <Button type="button" variant="ghost" onClick={onCancel}>
+            {t('cancel')}
+          </Button>
+        ) : null}
         <Button type="submit" isLoading={formState.isSubmitting}>
           {t('save')}
         </Button>

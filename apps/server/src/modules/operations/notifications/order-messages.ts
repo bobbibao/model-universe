@@ -3,7 +3,7 @@ import type { IOrder, IOrderDelivery } from '../../sales/orders/index.js';
 import { type IDetailRow, renderNotice, vndText } from './notice-email.js';
 import type { IAlert, ICustomerNotice } from './notices.service.js';
 
-const HOTLINE = '0373725104';
+export const HOTLINE = '0373725104';
 const ALERT_PRODUCTS = 3;
 const CANCEL_REASONS: Readonly<Record<string, string>> = {
   changed_mind: 'Đổi ý, không muốn mua nữa',
@@ -15,9 +15,12 @@ const CANCEL_REASONS: Readonly<Record<string, string>> = {
   other: 'Lý do khác',
 };
 
-const codeOf = ({ id }: IOrder) => `#${transferMemo(id)}`;
-const openOrder = (shopUrl: string) => ({ text: 'Xem đơn hàng', url: `${shopUrl}/vi/user-profile?section=orders` });
-const timeText = (at: Date) =>
+export const codeOf = ({ id }: IOrder) => `#${transferMemo(id)}`;
+export const openOrder = (shopUrl: string) => ({
+  text: 'Xem đơn hàng',
+  url: `${shopUrl}/vi/user-profile?section=orders`,
+});
+export const timeText = (at: Date) =>
   at.toLocaleString('vi-VN', {
     timeZone: 'Asia/Ho_Chi_Minh',
     hour: '2-digit',
@@ -28,7 +31,7 @@ const timeText = (at: Date) =>
   });
 
 /** Each part once: the address of a pickup already holds the ward and the city of the showroom. */
-const addressText = ({ address, ward, district, city }: IOrderDelivery): string => {
+export const addressText = ({ address, ward, district, city }: IOrderDelivery): string => {
   const parts: string[] = [];
   for (const part of [address, ward, district, city].map((text) => text?.trim() ?? ''))
     if (part && !parts.some((kept) => kept.toLowerCase().includes(part.toLowerCase()))) parts.push(part);
@@ -234,5 +237,47 @@ export const cancelRejectedNotice = (order: IOrder, note: string, shopUrl: strin
     dedupeKey: `order:${order.id}:cancel-rejected:${askedAt}`,
     details: { orderCode: transferMemo(order.id), note },
     email: { subject: title, html, mailbox: 'orders' },
+  };
+};
+
+export const orderShippedNotice = (order: IOrder, shopUrl: string): ICustomerNotice => {
+  const code = codeOf(order);
+  const title = `Đơn hàng ${code} đã được giao cho đơn vị vận chuyển`;
+  const notice = {
+    badge: 'Đã xuất kho',
+    title,
+    message: [`Đơn hàng ${code} của bạn đã được đóng gói và bàn giao cho đơn vị vận chuyển.`],
+    details: [{ label: 'Mã đơn hàng', value: code, isHighlighted: true }],
+    action: openOrder(shopUrl),
+  };
+  return {
+    customerUserId: order.customerUserId,
+    kind: 'order_shipped',
+    entityId: order.id,
+    dedupeKey: `email-shipped:${order.id}`,
+    details: { orderId: order.id },
+    email: { subject: title, html: renderNotice(notice, shopUrl), mailbox: 'orders' },
+  };
+};
+
+export const orderDeliveredNotice = (order: IOrder, shopUrl: string): ICustomerNotice => {
+  const code = codeOf(order);
+  const title = `Đơn hàng ${code} đã được giao thành công`;
+  const notice = {
+    badge: 'Giao hàng thành công',
+    title,
+    message: [
+      `Đơn hàng ${code} của bạn đã được giao hoàn tất. Bạn có thể kiểm tra sản phẩm và gửi đánh giá để nhận tới +40 điểm thưởng tích lũy (Model Universe Rewards).`,
+    ],
+    details: [{ label: 'Mã đơn hàng', value: code, isHighlighted: true }],
+    action: openOrder(shopUrl),
+  };
+  return {
+    customerUserId: order.customerUserId,
+    kind: 'order_delivered',
+    entityId: order.id,
+    dedupeKey: `email-delivered:${order.id}`,
+    details: { orderId: order.id },
+    email: { subject: title, html: renderNotice(notice, shopUrl), mailbox: 'orders' },
   };
 };

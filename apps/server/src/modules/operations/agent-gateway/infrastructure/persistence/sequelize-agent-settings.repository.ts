@@ -5,12 +5,20 @@ import { z } from 'zod';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type { AgentCapability } from '../../domain/capability.js';
-import type { IAgentSettingsRepository } from '../../application/ports/agent-settings.repository.interface.js';
-import { type AutonomyModes, DEFAULT_AGENT_SETTINGS, type IAgentSettings } from '../../domain/agent-settings.js';
+import type {
+  IAgentSettingsRepository,
+  IGrowthTargets,
+  ISettingHistoryEntry,
+  ISettingSave,
+  IStoredSettings,
+} from '../../application/ports/agent-settings.repository.interface.js';
+import type { AutonomyModes, IAgentSettings } from '../../domain/agent-settings.js';
+import { AUTONOMY_MODES } from '../../domain/capability.js';
+import { SETTING_DEFAULTS } from '../../domain/saved-setting.js';
+import { AgentSettingAuditModel } from './agent-setting-audit.model.js';
+import { AgentSettingModel } from './agent-setting.model.js';
 
-const { modes: defaults, isAgentEnabled, marginFloorPercent } = DEFAULT_AGENT_SETTINGS;
-const modeOf = (capability: AgentCapability) =>
-  z.enum(['off', 'shadow', 'ask', 'auto_low']).default(defaults[capability]);
+const modeOf = (capability: AgentCapability) => z.enum(AUTONOMY_MODES).default(SETTING_DEFAULTS.autonomy[capability]);
 const modesSchema = z.object({
   promotion: modeOf('promotion'),
   facebook_post: modeOf('facebook_post'),
@@ -23,8 +31,8 @@ const modesSchema = z.object({
 
 /** A value that makes no sense stops the write: the agent never falls back to a rule the owner did not choose. */
 const settingsSchema = z.object({
-  'growth.enabled': z.boolean().default(isAgentEnabled),
-  'growth.goal': z.object({ margin_floor_pct: z.number() }).default({ margin_floor_pct: marginFloorPercent }),
+  'growth.enabled': z.boolean().default(SETTING_DEFAULTS['growth.enabled']),
+  'growth.goal': z.object({ margin_floor_pct: z.number() }).default(SETTING_DEFAULTS['growth.goal']),
   autonomy: modesSchema.prefault({}),
 });
 
@@ -43,6 +51,75 @@ export class SequelizeAgentSettingsRepository implements IAgentSettingsRepositor
       modes: settings.autonomy,
       marginFloorPercent: settings['growth.goal'].margin_floor_pct,
     };
+  }
+
+  async readAll(transaction?: ITransaction): Promise<IStoredSettings> {
+    const rows = await AgentSettingModel.findAll(
+      transaction ? { transaction: toSequelizeTransaction(transaction) } : {},
+    );
+    return {
+      values: { ...SETTING_DEFAULTS, ...Object.fromEntries(rows.map(({ key, value }) => [key, value])) },
+      saved: new Map(rows.map(({ key, version, updatedAt }) => [key, { version, updatedAt: updatedAt as Date }])),
+    };
+  }
+
+  async save(
+    { change: { key, value }, oldValue, expectedVersion, userId, reason }: ISettingSave,
+    transaction: ITransaction,
+  ): Promise<boolean> {
+    const inTransaction = { transaction: toSequelizeTransaction(transaction) };
+    const version = expectedVersion + 1;
+    // Of two people who saved at the same time, the version lets one in.
+    const [saved] = await this.sequelize.query(
+      `INSERT INTO agent_gateway.agent_setting AS setting
+              (key, value, version, updated_by_user_id, created_at, updated_at)
+       VALUES (:key, CAST(:value AS jsonb), :version, :userId, now(), now())
+       ON CONFLICT (key) DO UPDATE
+          SET value = EXCLUDED.value, version = EXCLUDED.version, updated_by_user_id = EXCLUDED.updated_by_user_id,
+              updated_at = now()
+        WHERE setting.version = :expectedVersion
+       RETURNING version`,
+      {
+        replacements: { key, value: JSON.stringify(value), version, userId, expectedVersion },
+        type: QueryTypes.SELECT,
+        ...inTransaction,
+      },
+    );
+    const isSaved = saved !== undefined;
+    if (isSaved)
+      await AgentSettingAuditModel.create(
+        { key, oldValue, newValue: value, version, changedByUserId: userId, reason },
+        inTransaction,
+      );
+    return isSaved;
+  }
+
+  async listHistory(limit: number): Promise<ISettingHistoryEntry[]> {
+    const rows = await AgentSettingAuditModel.findAll({ order: [['id', 'DESC']], limit });
+    return rows.map((row) => ({
+      id: row.id as number,
+      key: row.key,
+      oldValue: row.oldValue,
+      newValue: row.newValue,
+      version: row.version,
+      changedByUserId: row.changedByUserId,
+      reason: row.reason,
+      createdAt: row.createdAt as Date,
+    }));
+  }
+
+  async findTargets(): Promise<IGrowthTargets | null> {
+    const [targets] = await this.sequelize.query<IGrowthTargets>(
+      `SELECT month::text AS month,
+              trailing_monthly_revenue_vnd::float8 AS "trailingMonthlyRevenueVnd",
+              revenue_target_vnd::float8 AS "revenueTargetVnd",
+              revenue_target_source AS "revenueTargetSource",
+              coalesce(monthly_ad_cap_vnd, 0)::float8 AS "monthlyAdCapVnd",
+              monthly_ad_cap_source AS "monthlyAdCapSource"
+         FROM analytics.growth_targets`,
+      { type: QueryTypes.SELECT },
+    );
+    return targets ?? null;
   }
 
   async demote(

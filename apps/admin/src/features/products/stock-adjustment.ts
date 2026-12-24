@@ -20,9 +20,9 @@ export const ADJUSTMENT_REASON_LABELS: Readonly<Record<AdjustmentReason, string>
 
 export const adjustStock = async (
   request: AdjustmentRequest,
-  headers: Readonly<Record<string, string>>,
+  header: { readonly 'idempotency-key': string },
 ): Promise<AdjustmentResult> =>
-  bodyOf(await shopApi.POST('/api/v1/admin/stock-adjustments', { body: request, headers }));
+  bodyOf(await shopApi.POST('/api/v1/admin/stock-adjustments', { body: request, params: { header } }));
 
 export const loadAdjustments = async (productId: number): Promise<readonly StockAdjustment[]> =>
   bodyOf(

@@ -1,4 +1,5 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
+import { ToastProvider } from '@mu/ui';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ProductPage, { generateMetadata } from '@/app/[locale]/san-pham/[slug]/page';
@@ -14,6 +15,7 @@ vi.mock('next/navigation', () => ({
   },
 }));
 vi.mock('@/i18n/navigation', () => ({
+  useRouter: () => ({ push: vi.fn() }),
   Link: ({
     href,
     children,
@@ -42,7 +44,10 @@ const propsOf = (slug: string, searchParams = {}) => ({
 
 describe('the page of a product', () => {
   it('offers every condition of the model at one address', async () => {
-    const { container } = renderPage(await ProductPage(propsOf('mg-rx-78-2-new', { 'tinh-trang': '11' })));
+    const { container } = renderPage(
+      <ToastProvider>{await ProductPage(propsOf('mg-rx-78-2-new', { 'tinh-trang': '11' }))}</ToastProvider>,
+    );
+    expect(screen.getByRole('button', { name: 'Hết hàng' })).toBeDisabled();
     expect(screen.getByText('Hết hàng', { selector: '[role=status]' })).toBeInTheDocument();
     expect(screen.getByText('Beam saber')).toBeInTheDocument();
     const conditions = screen.getByRole('navigation', { name: 'Các tình trạng của mẫu này' });
@@ -64,6 +69,19 @@ describe('the page of a product', () => {
         itemCondition: 'https://schema.org/DamagedCondition',
       },
     ]);
+  });
+
+  it('puts the chosen condition into the bag, but no more than the shop has', async () => {
+    renderPage(<ToastProvider>{await ProductPage(propsOf('mg-rx-78-2-new'))}</ToastProvider>);
+    fireEvent.click(screen.getByRole('button', { name: 'Tăng số lượng' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm vào giỏ' }));
+    expect(await screen.findByText('Trong giỏ đã có 2.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Tăng số lượng' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm vào giỏ' }));
+
+    expect(screen.getByRole('button', { name: 'Thêm vào giỏ' })).toBeDisabled();
+    expect(localStorage.getItem('cart')).toBe('[{"productId":10,"quantity":3}]');
+    localStorage.clear();
   });
 
   it('names the first condition as the canonical address', async () => {

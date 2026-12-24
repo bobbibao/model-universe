@@ -30,7 +30,7 @@ export class FakeDelivery extends ShippingFacade {
     const settings = { findShowroom: () => Promise.resolve(this.showroom) } as IDeliverySettings;
     const options = { codLimitVnd: 50_000_000, webhookUrl: null, webhookToken: undefined };
     const unused = undefined as never;
-    super(options, settings, unused, unused, unused);
+    super(options, settings, unused, unused, unused, unused, unused);
   }
 
   override confirmAddress(address: IDeliveryAddress): Promise<IDeliveryAddress> {

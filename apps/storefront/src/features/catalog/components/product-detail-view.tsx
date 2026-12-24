@@ -14,6 +14,7 @@ import {
   Rating,
 } from '@mu/ui';
 import { useTranslations } from 'next-intl';
+import { AddToBagIsland } from '@/features/bag/islands/add-to-bag.island';
 import { isEnglish, localizePath, type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { CONTACT, messengerWithText } from '@/lib/contact';
@@ -144,6 +145,10 @@ export const ProductDetailView = ({ locale, product, units, related }: IProductD
             </nav>
           ) : null}
 
+          {product.partnerId === null ? (
+            <AddToBagIsland key={product.id} productId={product.id} name={product.name} stock={product.stock} />
+          ) : null}
+
           {description ? (
             <p className="text-sm leading-relaxed whitespace-pre-line text-ink-muted">{description}</p>
           ) : null}
@@ -167,7 +172,7 @@ export const ProductDetailView = ({ locale, product, units, related }: IProductD
           />
 
           <div className="flex flex-wrap gap-3 pt-2">
-            <Button asChild variant="primary">
+            <Button asChild variant={product.partnerId === null ? 'secondary' : 'primary'}>
               <a href={CONTACT.zalo} target="_blank" rel="noopener noreferrer">
                 <Icon name="phone" size={16} />
                 {t('orderOnZalo')}
