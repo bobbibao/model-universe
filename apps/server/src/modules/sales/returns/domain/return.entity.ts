@@ -136,7 +136,8 @@ export class ReturnRequest {
 
   reject(adminNote: string, adminUserId: number, now: Date): void {
     this.assertWaiting();
-    if (this.current.resolutionStatus === 'accepted')
+    const { resolutionStatus } = this.current;
+    if (resolutionStatus === 'accepted' || resolutionStatus === 'resolved')
       throw new ConflictError('The customer accepted an offer, so the shop has to keep it.', {
         reason: 'OFFER_ACCEPTED',
       });

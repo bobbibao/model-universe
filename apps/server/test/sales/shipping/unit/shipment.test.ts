@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   areAllDelivered,
+  isLeftBehind,
   type ICarrierReport,
   type IShipment,
   Shipment,
@@ -123,4 +124,24 @@ it('counts the latest waybill of each parcel for a delivered order', () => {
   expect(areAllDelivered([of(1, 1, 'RETURNED'), of(2, 2, 'DELIVERED')])).toBe(false);
   expect(areAllDelivered([of(1, 1, 'RETURNED'), of(2, 2, 'DELIVERED'), of(3, 1, 'DELIVERED')])).toBe(true);
   expect(areAllDelivered([of(1, 1, 'DELIVERED'), of(2, 1, 'CANCELLED')])).toBe(true);
+});
+
+describe('of an order with two parcels', () => {
+  const of = (parcelIndex: number, status: ShipmentStatus) =>
+    shipmentIn(status, { id: parcelIndex, parcelIndex, parcelCount: 2 }).props;
+
+  it('the one without a waybill has not arrived', () => {
+    expect(areAllDelivered([of(1, 'DELIVERED')])).toBe(false);
+    expect(areAllDelivered([of(1, 'DELIVERED'), of(2, 'CANCELLED')])).toBe(false);
+    expect(areAllDelivered([of(1, 'DELIVERED'), of(2, 'DELIVERED')])).toBe(true);
+  });
+
+  it('the second is left behind until it has a waybill that counts', () => {
+    expect(isLeftBehind([], 2)).toBe(false);
+    expect(isLeftBehind([of(1, 'CANCELLED')], 2)).toBe(false);
+    expect(isLeftBehind([of(1, 'IN_TRANSIT')], 2)).toBe(true);
+    expect(isLeftBehind([of(1, 'DELIVERED'), of(2, 'CANCELLED')], 2)).toBe(true);
+    expect(isLeftBehind([of(1, 'DELIVERED'), of(2, 'RETURNED')], 2)).toBe(false);
+    expect(isLeftBehind([of(1, 'IN_TRANSIT')], 1)).toBe(false);
+  });
 });

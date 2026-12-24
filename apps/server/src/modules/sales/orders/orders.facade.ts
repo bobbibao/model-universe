@@ -14,6 +14,7 @@ import {
 import {
   type IBoughtProduct,
   type IOrderDelivery,
+  type IReadOrder,
   type IOrderReader,
   ORDER_READER,
 } from './application/ports/order.reader.interface.js';
@@ -31,6 +32,12 @@ import type { IOrder, IOrderLine, Order } from './domain/order.entity.js';
 const DELIVERED_LIMIT = 50;
 const BOUGHT_ORDERS = 25;
 const COMPARED_ORDERS = 300;
+
+/** For a courier: what was bought and where it goes. */
+export interface ICourierOrder {
+  readonly order: IOrder;
+  readonly delivery: IOrderDelivery;
+}
 
 /** What other modules may ask of orders. They follow its changes through `orders.*.v1` events. */
 @Injectable()
@@ -102,9 +109,13 @@ export class OrdersFacade {
    * Courier orders in progress with their upfront money and no open cancellation request, confirmed or not, the oldest
    * first.
    */
-  async listPaidForCourier(limit: number): Promise<{ readonly order: IOrder; readonly delivery: IOrderDelivery }[]> {
-    const orders = await this.reader.listPaidForCourier(limit);
-    return orders.map(({ order, details }) => ({ order: order.props, delivery: details }));
+  async listPaidForCourier(limit: number): Promise<ICourierOrder[]> {
+    return (await this.reader.listPaidForCourier(limit)).map(toCourierOrder);
+  }
+
+  /** Those of these courier orders that are on their way. */
+  async listOnTheirWay(orderIds: readonly number[]): Promise<ICourierOrder[]> {
+    return (await this.reader.listOnTheirWay(orderIds)).map(toCourierOrder);
   }
 
   /** As this customer sees them, the latest first. */
@@ -214,3 +225,5 @@ export class OrdersFacade {
     return order;
   }
 }
+
+const toCourierOrder = ({ order, details }: IReadOrder): ICourierOrder => ({ order: order.props, delivery: details });

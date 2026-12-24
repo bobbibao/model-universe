@@ -10,8 +10,11 @@ export interface IShippableOrder {
   readonly upfrontDueVnd: number;
 }
 
-/** Why the order gets no waybill now; `null` when it may leave. Nothing about who confirmed it. */
-export const shippingRefusal = (order: IShippableOrder): ConflictError | null => {
+/**
+ * Why the order gets no waybill now; `null` when it may leave. Nothing about who confirmed it. `isLeftBehind`: the other
+ * parcels of the order are on their way, and this one still has to follow them.
+ */
+export const shippingRefusal = (order: IShippableOrder, isLeftBehind = false): ConflictError | null => {
   if (order.fulfillmentMethod !== 'COURIER_COD')
     return new ConflictError('Only an order for a courier gets a waybill.', { reason: 'NOT_FOR_COURIER' });
   // No parcel leaves for an order the customer wants to cancel.
@@ -19,7 +22,8 @@ export const shippingRefusal = (order: IShippableOrder): ConflictError | null =>
     return new ConflictError('The customer asked to cancel this order: answer the request first.', {
       reason: 'CANCEL_REQUEST_PENDING',
     });
-  if (order.status !== 'PROCESSING' || order.prepaidVnd <= 0 || order.prepaidVnd < order.upfrontDueVnd)
+  const isOpen = order.status === 'PROCESSING' || (order.status === 'SHIPPED' && isLeftBehind);
+  if (!isOpen || order.prepaidVnd <= 0 || order.prepaidVnd < order.upfrontDueVnd)
     return new ConflictError('The order ships after its upfront payment is verified.', {
       reason: 'PREPAYMENT_REQUIRED',
     });

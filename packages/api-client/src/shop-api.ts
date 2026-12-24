@@ -23426,6 +23426,7 @@ export interface operations {
                         }[];
                         ordersWithoutWaybill: {
                             address: string;
+                            isOnItsWay: boolean;
                             isPlanned: boolean;
                             missingParcels: number;
                             orderCode: string;

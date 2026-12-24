@@ -46445,6 +46445,8 @@ paths:
                       properties:
                         address:
                           type: string
+                        isOnItsWay:
+                          type: boolean
                         isPlanned:
                           type: boolean
                         missingParcels:
@@ -46463,6 +46465,7 @@ paths:
                         - orderId
                         - orderCode
                         - isPlanned
+                        - isOnItsWay
                         - missingParcels
                         - recipientName
                         - address

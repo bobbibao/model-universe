@@ -57,8 +57,17 @@ export const waybillOf = ({ shipments }: Delivery, parcelIndex: number): Waybill
     (shipment) => shipment.parcelIndex === parcelIndex && !['CANCELLED', 'RETURNED'].includes(shipment.status),
   );
 
-/** The parcels nobody has booked a carrier for, by their number. An order without a plan is one parcel. */
-export const parcelsToBook = (delivery: Delivery): readonly number[] =>
-  (delivery.plan?.plan.parcels.map(({ index }) => index) ?? [1]).filter((index) => !waybillOf(delivery, index));
+/**
+ * The parcels nobody has booked a carrier for, by their number. An order without a plan is one parcel. Once a parcel
+ * left, only those can follow that never had a waybill or whose waybill was cancelled.
+ */
+export const parcelsToBook = (delivery: Delivery, isOnItsWay = false): readonly number[] => {
+  const planned = delivery.plan?.plan.parcels.map(({ index }) => index) ?? [1];
+  if (!isOnItsWay) return planned.filter((index) => !waybillOf(delivery, index));
+  const sent = new Set(
+    delivery.shipments.filter(({ status }) => status !== 'CANCELLED').map(({ parcelIndex }) => parcelIndex),
+  );
+  return sent.size === 0 ? [] : planned.filter((index) => !sent.has(index));
+};
 
 export const kg = (gram: number): string => `${(gram / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} kg`;
