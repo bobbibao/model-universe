@@ -53,7 +53,7 @@ interface ICopilotChatProps {
 
 export const CopilotChat = ({ chatId, onStarted, onFinished }: ICopilotChatProps) => {
   const [draft, setDraft] = useState(readDraft);
-  const [problem, setProblem] = useState<string>();
+  const [problem, setProblem] = useState<{ readonly chatId: string | null; readonly text: string }>();
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const { messages, interrupt, isLoading, isThreadLoading, submit, stop } = useStream<
@@ -66,7 +66,7 @@ export const CopilotChat = ({ chatId, onStarted, onFinished }: ICopilotChatProps
     onThreadId: onStarted,
     onFinish: onFinished,
     onError: (error) => {
-      setProblem(problemMessage(error));
+      setProblem({ chatId, text: problemMessage(error) });
     },
   });
   const review = interrupt?.value;
@@ -142,7 +142,7 @@ export const CopilotChat = ({ chatId, onStarted, onFinished }: ICopilotChatProps
             onDecide={(said) => void decide(said)}
           />
         ) : null}
-        {problem ? <Alert>{problem}</Alert> : null}
+        {problem?.chatId === chatId ? <Alert>{problem.text}</Alert> : null}
       </div>
       <form
         className="flex items-end gap-2 border-t border-ivory-line p-3 dark:border-strokedark"

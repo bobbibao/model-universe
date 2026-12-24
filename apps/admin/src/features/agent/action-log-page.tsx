@@ -82,11 +82,14 @@ const COLUMNS: readonly IDataTableColumn<Action>[] = [
     header: 'Thao tác',
     isEssential: true,
     className: 'min-w-64',
-    render: ({ endpoint, answer, idempotencyKey }) => (
+    render: ({ endpoint, answer, idempotencyKey, traceId }) => (
       <>
         <span className="font-medium">{endpoint}</span>
         <span className="block text-xs">{answer.detail}</span>
-        <span className="block text-xs break-all text-muted dark:text-bodydark">{idempotencyKey}</span>
+        <span className="block text-xs break-all text-muted dark:text-bodydark">
+          {idempotencyKey}
+          {traceId ? ` · ${traceId}` : null}
+        </span>
       </>
     ),
   },
@@ -124,7 +127,6 @@ const COLUMNS: readonly IDataTableColumn<Action>[] = [
         '—'
       ),
   },
-  { key: 'traceId', header: 'Mã theo dõi', render: ({ traceId }) => traceId ?? '—' },
   {
     key: 'status',
     header: 'Trạng thái',

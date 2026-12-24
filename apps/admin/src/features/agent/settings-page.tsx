@@ -241,40 +241,49 @@ export const Page = () => {
   return (
     <FormPage title="Cài đặt Agent">
       <div className="grid items-start gap-6 xl:grid-cols-2">
-        <FormPageSection title="Công tắc">
-          <div className="flex flex-col gap-5">
-            {SWITCHES.map(({ key, label, description }) => (
-              <Switch
-                key={key}
-                label={label}
-                description={description}
-                disabled={isBusy}
-                checked={settingOf(settings, key).value}
-                onCheckedChange={(isOn) => void turn(key, isOn)}
-              />
-            ))}
-            {problem ? <Alert>{problem}</Alert> : null}
-          </div>
-        </FormPageSection>
-        <AutonomyForm key={versionOf('autonomy')} modes={autonomy.value} version={autonomy.version} onSaved={onSaved} />
-        <GoalForm key={versionOf('growth.goal')} {...shared} />
-        <CapsForm key={versionOf('growth.caps')} {...shared} />
-        <FormPageSection title="Lịch sử thay đổi">
-          {history.length === 0 ? (
-            <p className="text-sm text-muted dark:text-bodydark">Chưa có thay đổi nào.</p>
-          ) : (
-            <ul className="flex flex-col gap-2 text-sm">
-              {history.map(({ id, key, createdAt, changedByUserId, reason }) => (
-                <li key={id}>
-                  <span className="text-muted dark:text-bodydark">{formatDateTime(createdAt)}</span> ·{' '}
-                  {SETTING_LABELS[key] ?? key}
-                  {changedByUserId === null ? ' · hệ thống' : ` · quản trị viên #${changedByUserId}`}
-                  {reason ? <span className="block text-muted dark:text-bodydark">“{reason}”</span> : null}
-                </li>
+        <div className="flex min-w-0 flex-col gap-6">
+          <FormPageSection title="Công tắc">
+            <div className="flex flex-col gap-5">
+              {SWITCHES.map(({ key, label, description }) => (
+                <Switch
+                  key={key}
+                  label={label}
+                  description={description}
+                  disabled={isBusy}
+                  checked={settingOf(settings, key).value}
+                  onCheckedChange={(isOn) => void turn(key, isOn)}
+                />
               ))}
-            </ul>
-          )}
-        </FormPageSection>
+              {problem ? <Alert>{problem}</Alert> : null}
+            </div>
+          </FormPageSection>
+          <GoalForm key={versionOf('growth.goal')} {...shared} />
+          <CapsForm key={versionOf('growth.caps')} {...shared} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-6">
+          <AutonomyForm
+            key={versionOf('autonomy')}
+            modes={autonomy.value}
+            version={autonomy.version}
+            onSaved={onSaved}
+          />
+          <FormPageSection title="Lịch sử thay đổi">
+            {history.length === 0 ? (
+              <p className="text-sm text-muted dark:text-bodydark">Chưa có thay đổi nào.</p>
+            ) : (
+              <ul className="flex flex-col gap-2 text-sm">
+                {history.map(({ id, key, createdAt, changedByUserId, reason }) => (
+                  <li key={id}>
+                    <span className="text-muted dark:text-bodydark">{formatDateTime(createdAt)}</span> ·{' '}
+                    {SETTING_LABELS[key] ?? key}
+                    {changedByUserId === null ? ' · hệ thống' : ` · quản trị viên #${changedByUserId}`}
+                    {reason ? <span className="block text-muted dark:text-bodydark">“{reason}”</span> : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </FormPageSection>
+        </div>
       </div>
     </FormPage>
   );
