@@ -1,12 +1,15 @@
 import { defineConfig } from '@playwright/test';
 import base from '../../playwright.config.ts';
 
-// `globalSetup` opens an empty shop; this one has old records already.
-const { globalSetup: _openShop, ...settings } = base;
+// Without `globalSetup`, which fills an empty shop: this one has old records already.
+const { projects = [], use = {}, timeout = 0, expect = {} } = base;
 
 /** For infra/rehearse.sh. */
 export default defineConfig({
-  ...settings,
+  projects,
+  use,
+  timeout,
+  expect,
   testDir: '.',
   outputDir: '../../.artifacts/rehearsal',
   reporter: 'list',
