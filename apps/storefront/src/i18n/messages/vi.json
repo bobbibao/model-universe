@@ -800,7 +800,8 @@
     "notices": "Thông báo",
     "partnerListings": "Hàng đăng bán của tôi",
     "seller": "Gian hàng đối tác",
-    "saved": "Mô hình yêu thích"
+    "saved": "Mô hình yêu thích",
+    "assistantMemory": "Trợ lý nhớ gì về bạn"
   },
   "conditions": {
     "new": "New",
@@ -962,6 +963,7 @@
     "holds": "Giữ hàng",
     "notices": "Thông báo",
     "unreadNotices": "({count} chưa đọc)",
+    "assistant": "Trợ lý",
     "services": "Yêu cầu dịch vụ"
   },
   "membership": {
@@ -3067,7 +3069,9 @@
     "increase": "Tăng số lượng",
     "emptyBag": "Giỏ hàng đang trống.",
     "checkoutNote": "Giỏ có {count} sản phẩm. Bạn xem tổng tiền, địa chỉ và cách thanh toán ở trang giỏ hàng rồi mới đặt.",
-    "order": "Đơn hàng {code}"
+    "order": "Đơn hàng {code}",
+    "memoryNote": "Khi bạn đăng nhập, trợ lý có thể đọc thông tin tài khoản và ghi lại sở thích bạn nói ra.",
+    "memoryLink": "Xem và xóa"
   },
   "recommendations": {
     "label": "Chiến lược gợi ý mô hình",
@@ -3118,6 +3122,44 @@
     "body": "Nhận đến +{points} điểm khi đánh giá kèm ảnh",
     "review": "Đánh giá ngay",
     "later": "Để sau"
+  },
+  "assistantMemory": {
+    "title": "Trợ lý nhớ gì về bạn",
+    "intro": "Khi bạn đăng nhập, trợ lý có thể đọc thông tin tài khoản của bạn để tư vấn và ghi lại sở thích bạn nói ra. Bạn xem và xóa được ở đây.",
+    "loading": "Đang tải…",
+    "factsTitle": "Điều bạn đã nói",
+    "empty": "Trợ lý chưa ghi lại điều gì",
+    "delay": "Điều bạn vừa nói có thể mất vài phút mới hiện ở đây.",
+    "quote": "Bạn nói: “{quote}”",
+    "kinds": {
+      "interest": "Sở thích",
+      "budget": "Ngân sách",
+      "goal": "Mục tiêu",
+      "avoid": "Không muốn"
+    },
+    "remove": "Xóa",
+    "removeOne": "Xóa: {text}",
+    "removeAll": "Xóa tất cả",
+    "removeTitle": "Xóa điều này?",
+    "removeAllTitle": "Xóa tất cả điều trợ lý ghi lại?",
+    "removeAllNote": "Trợ lý sẽ quên mọi điều bạn đã nói. Đơn hàng và tài khoản của bạn không thay đổi.",
+    "removed": "Đã xóa.",
+    "cancel": "Hủy",
+    "processing": "Đang xóa…",
+    "usedTitle": "Trợ lý được đọc",
+    "usedNote": "Chỉ khi bạn hỏi, và chỉ của tài khoản bạn.",
+    "usedNothing": "Shop đang tắt phần này: trợ lý không đọc gì từ tài khoản của bạn.",
+    "used": {
+      "orders": "Đơn hàng",
+      "wishlist": "Mô hình yêu thích",
+      "viewed": "Mô hình đã xem",
+      "points": "Điểm thành viên",
+      "addresses": "Địa chỉ giao hàng, không có tên và số điện thoại",
+      "reviews": "Đánh giá bạn đã viết",
+      "returns": "Yêu cầu đổi trả",
+      "habits": "Thói quen mua, tính từ đơn hàng",
+      "preferences": "Điều bạn đã nói với trợ lý"
+    }
   },
   "homeOffers": {
     "endsIn": "Kết thúc sau",

@@ -94,6 +94,15 @@ export class SequelizeOrderReader implements IOrderReader {
     return rows.map(toRead);
   }
 
+  async listOnTheirWay(orderIds: readonly number[]): Promise<IReadOrder[]> {
+    const rows = await OrderModel.findAll({
+      where: { ...PAID_FOR_COURIER, status: 'SHIPPED', id: [...orderIds] },
+      include: [LINES],
+      order: [['id', 'ASC']],
+    });
+    return rows.map(toRead);
+  }
+
   async listLines(orderIds: readonly number[]): Promise<ReadonlyMap<number, readonly IOrderLine[]>> {
     const rows = await OrderModel.findAll({ where: { id: [...new Set(orderIds)] }, include: [LINES] });
     return new Map(rows.map((row) => [row.id as number, toOrder(row).props.lines]));

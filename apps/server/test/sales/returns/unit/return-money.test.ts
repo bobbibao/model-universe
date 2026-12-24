@@ -14,6 +14,7 @@ import {
   type IRefundableSale,
   type IRefundAmounts,
   isSameRefund,
+  refundLeft,
 } from '#modules/sales/returns/domain/sale-refund.policy.js';
 import { assertRefundOffer } from '#modules/sales/returns/domain/support-offer.policy.js';
 
@@ -27,6 +28,7 @@ const sale: IRefundableSale = {
   subtotalVnd: 1_000_000,
   discountVnd: 100_000,
   shippingFeeVnd: 30_000,
+  shippingDiscountVnd: 0,
   lines: [
     { id: 1, productName: 'A', quantity: 3, unitPriceVnd: 100_000 },
     { id: 2, productName: 'B', quantity: 1, unitPriceVnd: 700_000 },
@@ -104,6 +106,16 @@ describe('a refund of a sale', () => {
     expect(possible(refund(400_000), [refund(500_000)])).toBe(true);
     expect(() => possible(refund(400_001), [refund(500_000)])).toThrow('More');
     expect(() => possible(refund(0, { shippingVnd: 1 }), [refund(0, { shippingVnd: 30_000 })])).toThrow('More');
+  });
+
+  it('gives of the delivery only what the customer paid of it', () => {
+    const withVoucher = { ...sale, shippingDiscountVnd: 20_000 };
+    expect(possible(refund(0, { shippingVnd: 10_000 }), [], withVoucher)).toBe(true);
+    expect(() => possible(refund(0, { shippingVnd: 10_001 }), [], withVoucher)).toThrow('More');
+    const free = { ...sale, shippingDiscountVnd: 30_000 };
+    expect(refundLeft(free, [])).toEqual({ merchandiseVnd: 900_000, shippingVnd: 0 });
+    // More went back once than may go now; the goods are not affected.
+    expect(possible(refund(900_000), [refund(0, { shippingVnd: 30_000 })], free)).toBe(true);
   });
 
   it('needs a delivered and paid order', () => {

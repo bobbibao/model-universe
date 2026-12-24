@@ -67,6 +67,21 @@ describe('the delivery of an order', () => {
     expect(bodies[0]?.requestKey).not.toBe(bodies[1]?.requestKey);
   });
 
+  it('books the parcel that is left behind while the order is on its way, but not one that came back', async () => {
+    const { sentTo, user } = openOrder(
+      deliveryOf({ plan: storedPlan(), shipments: [waybillOf({ parcelIndex: 1, status: 'RETURNED' })] }),
+      {
+        'GET orders/21': () => ({ body: orderOf({ status: 'SHIPPED' }) }),
+        'POST orders/21/shipments': () => ({ body: deliveryOf() }),
+      },
+    );
+    expect(await screen.findByText(/còn 1 kiện chưa có vận đơn/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Tạo vận đơn cho 1 kiện' }));
+    await waitFor(() => {
+      expect(sentTo('POST orders/21/shipments')[0]?.body).toMatchObject({ parcelIndex: 2 });
+    });
+  });
+
   it('packs the order another way against the version on the screen', async () => {
     const { sentTo, user } = openOrder(deliveryOf({ plan: storedPlan() }), {
       'POST orders/21/package-plan': () => refusal(409, 'PLAN_CHANGED'),
@@ -171,7 +186,14 @@ describe('the labels at the end of the day', () => {
     ...{ createdAt: '2026-12-24T03:00:00.000Z', ...values },
   });
   const waiting = (orderId: number, isPlanned: boolean) => ({
-    ...{ orderId, orderCode: `MU${orderId}`, isPlanned, missingParcels: 2, recipientName: 'Bình Trần' },
+    ...{
+      orderId,
+      orderCode: `MU${orderId}`,
+      isPlanned,
+      isOnItsWay: false,
+      missingParcels: 2,
+      recipientName: 'Bình Trần',
+    },
     address: '2 Đường Thử',
   });
   const LISTS: Answers = {

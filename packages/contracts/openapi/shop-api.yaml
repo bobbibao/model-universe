@@ -46510,6 +46510,8 @@ paths:
                       properties:
                         address:
                           type: string
+                        isOnItsWay:
+                          type: boolean
                         isPlanned:
                           type: boolean
                         missingParcels:
@@ -46528,6 +46530,7 @@ paths:
                         - orderId
                         - orderCode
                         - isPlanned
+                        - isOnItsWay
                         - missingParcels
                         - recipientName
                         - address
@@ -52883,6 +52886,123 @@ paths:
         - {}
         - access_token: []
       summary: Ask the assistant; each line of the answer is one JSON event, the last one the reply
+      tags:
+        - assistant
+  /api/v1/assistant/memory:
+    delete:
+      operationId: CustomerMemoryController_forgetAll_v1
+      parameters: []
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Forget everything the customer told the assistant
+      tags:
+        - assistant
+    get:
+      operationId: CustomerMemoryController_get_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  facts:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        kind:
+                          enum:
+                            - interest
+                            - budget
+                            - goal
+                            - avoid
+                          type: string
+                        learnedAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        quote:
+                          type: string
+                        text:
+                          type: string
+                      required:
+                        - id
+                        - kind
+                        - text
+                        - quote
+                        - learnedAt
+                      type: object
+                    type: array
+                  used:
+                    items:
+                      enum:
+                        - orders
+                        - wishlist
+                        - viewed
+                        - points
+                        - addresses
+                        - reviews
+                        - returns
+                        - habits
+                        - preferences
+                      type: string
+                    type: array
+                required:
+                  - used
+                  - facts
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: What the assistant reads of the account, and what the customer told it
+      tags:
+        - assistant
+  /api/v1/assistant/memory/{factId}:
+    delete:
+      operationId: CustomerMemoryController_forget_v1
+      parameters:
+        - in: path
+          name: factId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Forget one thing the customer told the assistant
       tags:
         - assistant
   /api/v1/auth/change-password:

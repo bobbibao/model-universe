@@ -51,6 +51,14 @@ export class BehaviorService {
     await RecommendationEventModel.create({ ...about, categoryId, dwellMs, priceVnd: product?.listPriceVnd ?? null });
   }
 
+  /** What this account looked at, the latest first, each product once. */
+  async listViewedNames(userId: number, limit: number): Promise<string[]> {
+    const events = await this.listOwn(null, userId);
+    const ids = events.flatMap(({ eventType, productId }) => (eventType === 'product_view' ? (productId ?? []) : []));
+    const listings = await this.products.findListings(ids);
+    return [...new Set(ids.flatMap((id) => listings.get(id)?.name ?? []))].slice(0, limit);
+  }
+
   /** The latest of this browser and this account. */
   listOwn(sessionKey: string | null, userId: number | null): Promise<RecommendationEventModel[]> {
     const own = [...(sessionKey === null ? [] : [{ sessionKey }]), ...(userId === null ? [] : [{ userId }])];

@@ -1,3 +1,4 @@
+import { DEFAULT_RECOMMENDATION_SETTINGS } from '@mu/domain';
 import { Inject, Injectable } from '@nestjs/common';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
@@ -5,11 +6,7 @@ import { z } from 'zod';
 import { AUDIT_LOG, type IAuditLog } from '#common/application/audit-log.interface.js';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import {
-  DEFAULT_RECOMMENDATION_SETTINGS,
-  type RecommendationSettings,
-  recommendationSettingsSchema,
-} from './recommendation-settings.dto.js';
+import { type RecommendationSettings, recommendationSettingsSchema } from './recommendation-settings.dto.js';
 
 const KEY = 'recommendation.config.v1';
 

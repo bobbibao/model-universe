@@ -207,6 +207,7 @@ describe('the queue', () => {
       orderId: id,
       orderCode: `MU${id}`,
       isPlanned: false,
+      isOnItsWay: false,
       missingParcels: 1,
       recipientName: expect.any(String),
       address: '12 Kim Mã, Phường Kim Mã, Quận Ba Đình, Thành phố Hà Nội',
@@ -239,7 +240,15 @@ describe('the queue', () => {
     const { parcelCount } = shipments[0]!;
     expect(parcelCount).toBeGreaterThan(1);
     const order = (await queue()).ordersWithoutWaybill.find(({ orderId }) => orderId === id);
-    expect(order).toMatchObject({ isPlanned: true, missingParcels: parcelCount - 1 });
+    expect(order).toMatchObject({ isPlanned: true, isOnItsWay: false, missingParcels: parcelCount - 1 });
+
+    // The first parcel left without the others: they are not forgotten.
+    const path = `admin/orders/${id}/shipments/${shipments[0]!.id}/status`;
+    await call('post', path, { body: { status: 'PICKED_UP' } });
+    const rest = (await queue()).ordersWithoutWaybill.filter(({ orderId }) => orderId === id);
+    expect(rest).toMatchObject([{ isPlanned: true, isOnItsWay: true, missingParcels: parcelCount - 1 }]);
+    for (let parcelIndex = 2; parcelIndex <= parcelCount; parcelIndex++) await book(id, { parcelIndex });
+    expect((await queue()).ordersWithoutWaybill.map(({ orderId }) => orderId)).not.toContain(id);
   });
 });
 

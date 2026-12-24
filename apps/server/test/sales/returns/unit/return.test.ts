@@ -85,9 +85,14 @@ describe('the review', () => {
 
   it('cannot reject what the shop promised', () => {
     const request = accepted();
-    expect(() => {
+    const reject = () => {
       request.reject('-', ADMIN, now);
-    }).toThrow('accepted an offer');
+    };
+    expect(reject).toThrow('accepted an offer');
+    // Nor what it has done already.
+    request.resolve();
+    expect(reject).toThrow('accepted an offer');
+    expect(request.props).toMatchObject({ status: 'REQUESTED', resolutionStatus: 'resolved' });
   });
 });
 

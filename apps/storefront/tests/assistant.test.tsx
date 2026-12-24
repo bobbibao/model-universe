@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AssistantPage from '@/app/[locale]/assistant/page';
@@ -114,6 +114,15 @@ afterEach(() => {
 });
 
 describe('a conversation with the assistant', () => {
+  it('tells who is signed in, and nobody else, what it remembers and where to delete it', async () => {
+    await open(MEMBER);
+    const link = await screen.findByRole('link', { name: 'Xem và xóa' });
+    expect(link).toHaveAttribute('href', '/account/assistant');
+    cleanup();
+    await open(GUEST);
+    expect(screen.queryByRole('link', { name: 'Xem và xóa' })).not.toBeInTheDocument();
+  });
+
   it('shows the answer while it is written, and the reply in its place', async () => {
     localStorage.setItem('cart', JSON.stringify([{ productId: 4, quantity: 2 }]));
     const answer = openAnswer();

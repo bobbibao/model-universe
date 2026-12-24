@@ -2,11 +2,13 @@ import { Query } from '@nestjs/cqrs';
 import type { IParcelLabel } from '../../../domain/print-batch.js';
 import type { PrintState } from '../../ports/shipment.repository.interface.js';
 
-/** A paid order with parcels that have no waybill yet, so that nothing waits unnoticed. */
+/** A paid order with parcels that have no waybill yet, also one whose other parcels left, so that nothing waits unnoticed. */
 export interface IOrderWithoutWaybill {
   readonly orderId: number;
   readonly orderCode: string;
   readonly isPlanned: boolean;
+  /** Its other parcels left already. */
+  readonly isOnItsWay: boolean;
   readonly missingParcels: number;
   readonly recipientName: string;
   readonly address: string;

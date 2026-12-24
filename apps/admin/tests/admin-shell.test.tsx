@@ -32,10 +32,10 @@ describe('the frame of the admin site', () => {
   it('opens the pages of the menu for an admin and says which have not moved yet', async () => {
     stubAdminApi({ 'GET me': () => ({ body: signedIn('ADMIN') }) });
     const { address } = openAdmin('/');
-    await userEvent.click(within(await menu()).getByRole('link', { name: 'Gợi ý thông minh' }));
-    expect(address()).toBe('/recommendations');
+    await userEvent.click(within(await menu()).getByRole('link', { name: 'Lưu giữ cầm cố' }));
+    expect(address()).toBe('/pawn');
     expect(await screen.findByText(/chưa có ở trang quản trị mới/)).toBeInTheDocument();
-    expect(document.title).toBe('Gợi ý thông minh | Model Universe');
+    expect(document.title).toBe('Lưu giữ cầm cố | Model Universe');
   });
 
   it('opens a page from the quick search', async () => {
