@@ -21,8 +21,8 @@ interface ITodaysReport {
   readonly previous: PeriodSummary;
   readonly series: readonly object[];
 }
-const todaysFile = '../../../../../web-ecommerce/src/shared/finance.ts';
-const today = (await import(todaysFile)) as {
+const load = async (file: string): Promise<unknown> => import(`../../../../../web-ecommerce/src/shared/${file}.ts`);
+const today = (await load('finance')) as {
   buildFinanceReport(facts: object, from: string, to: string): ITodaysReport;
 };
 
@@ -110,7 +110,8 @@ const randomOrder = fc
   })
   .map(({ lines, addsUp, review, ...order }) => ({ lines, addsUp, review, order }));
 
-const toOrder = ({ lines, addsUp, review, order }: fc.TypeOf<typeof randomOrder>, index: number): IReportedOrder => {
+type RandomOrder = typeof randomOrder extends fc.Arbitrary<infer T> ? T : never;
+const toOrder = ({ lines, addsUp, review, order }: RandomOrder, index: number): IReportedOrder => {
   const items = lines.map((line, position) => ({
     ...line,
     id: index * 10 + position,
