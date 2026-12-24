@@ -51,6 +51,8 @@ export interface IAdminNotice {
   readonly severity: NoticeSeverity;
   /** The same key is sent once a day. */
   readonly dedupeKey: string | null;
+  /** Without the limits of a day: what the agent stopped by itself is always told. */
+  readonly isAlwaysSent?: boolean;
 }
 /** `repeated` and `over_limit`: it is in the admin site, and nobody gets a message about it. */
 export type NoticeOutcome = 'sent' | 'repeated' | 'over_limit';
@@ -112,7 +114,10 @@ export class NoticesService {
   }
 
   /** What the agent and the ads did. Every notice is kept; at most `NOTICES_PER_DAY` a day are sent. */
-  async noticeAdmins({ subject, message, ...notice }: IAdminNotice, unit: ITransaction): Promise<NoticeOutcome> {
+  async noticeAdmins(
+    { subject, message, isAlwaysSent = false, ...notice }: IAdminNotice,
+    unit: ITransaction,
+  ): Promise<NoticeOutcome> {
     const transaction = toSequelizeTransaction(unit);
     await this.sequelize.query('SELECT pg_advisory_xact_lock(:lock)', {
       replacements: { lock: NOTICE_LOCK },
@@ -123,8 +128,9 @@ export class NoticesService {
       where: { createdAt: { [Op.gte]: businessTime(businessDay(new Date())) }, recipients: { [Op.gt]: 0 } },
       transaction,
     });
-    const isRepeated = notice.dedupeKey !== null && today.some(({ dedupeKey }) => dedupeKey === notice.dedupeKey);
-    const outcome = isRepeated ? 'repeated' : today.length >= NOTICES_PER_DAY ? 'over_limit' : 'sent';
+    const isRepeated =
+      !isAlwaysSent && notice.dedupeKey !== null && today.some(({ dedupeKey }) => dedupeKey === notice.dedupeKey);
+    const outcome = isRepeated ? 'repeated' : !isAlwaysSent && today.length >= NOTICES_PER_DAY ? 'over_limit' : 'sent';
     const title = subject.slice(0, TITLE_LENGTH);
     const lines = message.split('\n').filter((line) => line !== '');
     const link = { text: 'Mở trang quản trị', url: this.adminUrl('alerts') };

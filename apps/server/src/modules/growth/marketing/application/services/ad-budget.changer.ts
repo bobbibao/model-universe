@@ -72,7 +72,8 @@ export class AdBudgetChanger {
   private giveBack(ref: string, budget: IBudget, amountVnd: number, agentActionId: number | null): Promise<void> {
     return this.unitOfWork.run(async (transaction) => {
       const ad = await this.ads.lock(ref, transaction);
-      if (!ad) return;
+      // Equal: somebody gave it back already.
+      if (!ad || ad.props.dailyBudgetVnd === budget.dailyBudgetVnd) return;
       await this.ledger.release({ adRef: ref, amountVnd, agentActionId }, transaction);
       const spentVnd = await this.ledger.spentByAd(ref, transaction);
       ad.setBudget(budget.dailyBudgetVnd, budget.totalBudgetVnd, spentVnd);

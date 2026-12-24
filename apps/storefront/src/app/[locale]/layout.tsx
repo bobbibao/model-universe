@@ -4,6 +4,7 @@ import { Be_Vietnam_Pro } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
+import { SessionProvider } from '@/features/session/islands/session-provider.island';
 import { StorefrontShell } from '@/features/shell/components/storefront-shell';
 import { isLocale, LOCALES } from '@/i18n/config';
 import { getClientMessages } from '@/i18n/messages';
@@ -48,7 +49,9 @@ export default async function LocaleRootLayout({
       <body suppressHydrationWarning className="min-h-screen bg-paper font-sans text-ink antialiased">
         <NextIntlClientProvider locale={locale} messages={getClientMessages(locale)} timeZone={SHOP_TIME_ZONE}>
           <ToastProvider>
-            <StorefrontShell locale={locale}>{children}</StorefrontShell>
+            <SessionProvider>
+              <StorefrontShell locale={locale}>{children}</StorefrontShell>
+            </SessionProvider>
           </ToastProvider>
         </NextIntlClientProvider>
       </body>

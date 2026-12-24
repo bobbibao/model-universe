@@ -27,6 +27,7 @@ export const StorefrontShell = async ({ locale, children }: IStorefrontShellProp
     mobileShop: tNav('mobileShop'),
     servicesShort: tNav('servicesShort'),
     contact: tNav('contact'),
+    account: tNav('account'),
   } as const;
 
   return (
@@ -43,6 +44,8 @@ export const StorefrontShell = async ({ locale, children }: IStorefrontShellProp
             navGuides: tContact('footerGuides'),
             navSearch: tNav('search'),
             navContact: tNav('contact'),
+            navSignIn: tNav('signin'),
+            navAccount: tNav('account'),
             mainNav: tNav('mainNav'),
             menuNav: tNav('menuNav'),
             menu: tNav('menu'),
@@ -53,7 +56,7 @@ export const StorefrontShell = async ({ locale, children }: IStorefrontShellProp
       }
       footer={<StorefrontFooter locale={locale} />}
       mobileNav={
-        <nav aria-label={tNav('quickNav')} className="grid grid-cols-4 px-2 py-1.5">
+        <nav aria-label={tNav('quickNav')} className="grid grid-cols-5 px-2 py-1.5">
           {MOBILE_QUICK_NAV_ITEMS.map((item) => (
             <Link
               key={item.key}

@@ -210,6 +210,13 @@ describe('saving', () => {
     expect(chat.sent).toHaveLength(20);
   });
 
+  it('always tells what the agent stopped by itself', async () => {
+    for (let count = 0; count < 20; count += 1) await notice();
+    const stopped = { subject: 'S', message: 'M', severity: 'warning', dedupeKey: 'p', isAlwaysSent: true } as const;
+    const outcome = inTransaction((transaction) => app.get(NotificationsFacade).noticeAdmins(stopped, transaction));
+    expect([await outcome, await notice()]).toEqual(['sent', 'over_limit']);
+  });
+
   it('does not go over the daily limit when notices arrive at once', async () => {
     const outcomes = await Promise.all(Array.from({ length: 25 }, () => notice()));
     expect(outcomes.filter((outcome) => outcome === 'sent')).toHaveLength(20);

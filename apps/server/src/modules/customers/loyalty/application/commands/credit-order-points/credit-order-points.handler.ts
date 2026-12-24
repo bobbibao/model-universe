@@ -20,7 +20,7 @@ export class CreditOrderPointsHandler implements ICommandHandler<CreditOrderPoin
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
   ) {}
 
-  execute({ orderId, catchUp }: CreditOrderPointsCommand): Promise<number | null> {
+  execute({ orderId, options: { catchUp, isRecount = false } }: CreditOrderPointsCommand): Promise<number | null> {
     return this.unitOfWork.run(async (transaction) => {
       const customerUserId = (await this.purchases.findPurchase(orderId, transaction))?.customerUserId;
       if (customerUserId === undefined) return null;
@@ -28,13 +28,15 @@ export class CreditOrderPointsHandler implements ICommandHandler<CreditOrderPoin
       // Read again: another refund of the order may have been counted while this one waited for the lock.
       const purchase = await this.purchases.findPurchase(orderId, transaction);
       if (!purchase) return null;
+      const entries = await this.ledger.listOrderEntries(customerUserId, orderId, transaction);
+      if (isRecount && !entries.length) return null;
       const policy = await this.purchases.findPointsPolicy(transaction);
       const rule = policy
         ? { returnControlDays: returnControlDays(policy.settings), policyVersion: policy.version }
         : RULE_WITHOUT_POLICY;
       const entry = orderPointsEntry(
         purchase,
-        await this.ledger.listOrderEntries(customerUserId, orderId, transaction),
+        entries,
         memberTier(await this.ledger.lifetimePoints(customerUserId, transaction)).name,
         rule,
         new Date(),

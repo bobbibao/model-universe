@@ -4,6 +4,7 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { ACTOR_RESOLVER } from '#platform/auth/actor-resolver.interface.js';
 import type { Env } from '#platform/config/env.schema.js';
+import { PoliciesModule } from '../../operations/policies/index.js';
 import { AssignScopesHandler } from './application/commands/assign-scopes/assign-scopes.handler.js';
 import { BeginSecondFactorSetupHandler } from './application/commands/begin-second-factor-setup/begin-second-factor-setup.handler.js';
 import { ChangeAccountRoleHandler } from './application/commands/change-account-role/change-account-role.handler.js';
@@ -34,7 +35,6 @@ import { AUTHENTICATOR } from './application/ports/authenticator.interface.js';
 import { EMAIL_VERIFICATION_REPOSITORY } from './application/ports/email-verification.repository.interface.js';
 import { GOOGLE_IDENTITY_PROVIDER } from './application/ports/google-identity-provider.interface.js';
 import { PASSWORD_HASHER } from './application/ports/password-hasher.interface.js';
-import { SCOPE_HISTORY } from './application/ports/scope-history.interface.js';
 import { SECOND_FACTOR_LIMITER } from './application/ports/second-factor-limiter.interface.js';
 import { SECOND_FACTOR_REPOSITORY } from './application/ports/second-factor.repository.interface.js';
 import { SESSION_REPOSITORY } from './application/ports/session.repository.interface.js';
@@ -60,7 +60,6 @@ import { SecondFactorModel } from './infrastructure/persistence/second-factor.mo
 import { SequelizeAccountDirectory } from './infrastructure/persistence/sequelize-account.directory.js';
 import { SequelizeAccountRepository } from './infrastructure/persistence/sequelize-account.repository.js';
 import { SequelizeEmailVerificationRepository } from './infrastructure/persistence/sequelize-email-verification.repository.js';
-import { SequelizeScopeHistory } from './infrastructure/persistence/sequelize-scope.history.js';
 import { SequelizeSecondFactorRepository } from './infrastructure/persistence/sequelize-second-factor.repository.js';
 import { SequelizeSessionRepository } from './infrastructure/persistence/sequelize-session.repository.js';
 import { SessionModel } from './infrastructure/persistence/session.model.js';
@@ -86,6 +85,7 @@ import { SessionCookies } from './presentation/session.cookies.js';
   imports: [
     MailModule,
     CqrsModule,
+    PoliciesModule,
     SequelizeModule.forFeature([UserModel, SessionModel, EmailVerificationModel, SecondFactorModel]),
   ],
   controllers: [
@@ -102,7 +102,6 @@ import { SessionCookies } from './presentation/session.cookies.js';
   providers: [
     { provide: ACCOUNT_REPOSITORY, useClass: SequelizeAccountRepository },
     { provide: ACCOUNT_DIRECTORY, useClass: SequelizeAccountDirectory },
-    { provide: SCOPE_HISTORY, useClass: SequelizeScopeHistory },
     { provide: SESSION_REPOSITORY, useClass: SequelizeSessionRepository },
     { provide: EMAIL_VERIFICATION_REPOSITORY, useClass: SequelizeEmailVerificationRepository },
     { provide: ACCOUNT_MAILER, useClass: SmtpAccountMailer },

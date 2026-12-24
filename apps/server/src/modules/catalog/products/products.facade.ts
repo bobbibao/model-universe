@@ -18,6 +18,11 @@ import {
   type IStockChange,
   SALE_ITEM_REPOSITORY,
 } from './application/ports/sale-item.repository.interface.js';
+import {
+  type IProductPlacement,
+  type IProductPlacementRepository,
+  PRODUCT_PLACEMENT_REPOSITORY,
+} from './application/ports/product-placement.repository.interface.js';
 import type { IFilterChoices, ShopSort } from './application/ports/product.catalog.interface.js';
 import type { ISalePrices } from './application/ports/sale-prices.interface.js';
 import { GetProductFiltersQuery } from './application/queries/get-product-filters/get-product-filters.query.js';
@@ -39,6 +44,7 @@ export class ProductsFacade {
     @Inject(SALE_ITEM_REPOSITORY) private readonly items: ISaleItemRepository,
     @Inject(RECEIVABLE_PRODUCT_REPOSITORY) private readonly receivable: IReceivableProductRepository,
     @Inject(PRODUCT_PRICES_REPOSITORY) private readonly prices: IProductPricesRepository,
+    @Inject(PRODUCT_PLACEMENT_REPOSITORY) private readonly placements: IProductPlacementRepository,
     private readonly salePrices: SalePricesRegistry,
     private readonly queryBus: QueryBus,
   ) {}
@@ -77,6 +83,11 @@ export class ProductsFacade {
     transaction: ITransaction,
   ): Promise<ReadonlyMap<number, ISaleItem>> {
     return byId(await this.items.lock(productIds, transaction));
+  }
+
+  /** The product under which these goods are sold now: another one after two entries of the same goods were merged. */
+  async currentIdOf(productId: number, transaction: ITransaction): Promise<number> {
+    return (await this.items.findMergedInto(productId, transaction)) ?? productId;
   }
 
   /** Only for `inventory`, which writes the stock ledger with it. Other modules use `StockFacade`. */
@@ -147,6 +158,16 @@ export class ProductsFacade {
   /** Only for `pricing`, after `lockPrices`: from now on the shop buys back at the price that follows from S. */
   approveSellingPrice(productId: number, approvedByUserId: number, transaction: ITransaction): Promise<void> {
     return this.prices.saveApproval({ productId, approvedByUserId, approvedAt: new Date() }, transaction);
+  }
+
+  /** Only for the gateway of the agent: whether these may be sold and where. Unknown ones are missing. */
+  lockPlacements(skus: readonly string[], transaction: ITransaction): Promise<IProductPlacement[]> {
+    return this.placements.lockBySku(skus, transaction);
+  }
+
+  /** After `lockPlacements`. */
+  changePlacement(placement: IProductPlacement, transaction: ITransaction): Promise<void> {
+    return this.placements.save(placement, transaction);
   }
 
   /** Whether a product names this supplier. */

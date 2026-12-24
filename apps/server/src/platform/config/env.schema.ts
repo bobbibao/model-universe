@@ -143,6 +143,10 @@ export const envSchema = z
     TIKTOK_ADVERTISER_ID: optionalSecret,
     TIKTOK_IDENTITY_ID: optionalSecret,
     TIKTOK_PIXEL_ID: optionalSecret,
+    /** What the shop agent sends with every write; without it the Agent API is off. */
+    AGENT_API_TOKEN: optionalSecret,
+    /** Signs what a person approved for the agent; without it only the low-risk modes of the owner let it act. */
+    AGENT_APPROVAL_SECRET: optionalSecret,
   })
   .refine((env) => areAllOrNone([env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET]), {
     error: 'Set both GOOGLE_* credentials, or none to turn signing in with Google off.',

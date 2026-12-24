@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { missingContent, TEXT_LIMITS } from '../../domain/ad-content.js';
 import type { AgentWrite } from '../../domain/agent-write.js';
 import { MAX_AD_DAYS, MAX_BUDGET_VND, MIN_DAILY_BUDGET_VND } from '../../domain/budget.policy.js';
-import { AD_PLATFORMS, GROWTH_CAPABILITIES } from '../../domain/capability.js';
+import { AD_PLATFORMS, AGENT_CAPABILITIES, GROWTH_CAPABILITIES } from '../../domain/capability.js';
 import type { IMeasuredOutcome } from '../../domain/outcome.js';
 import { linkPathSchema, refSchema } from '../dto/marketing.dto.js';
 
@@ -144,7 +144,7 @@ export const agentOutcomeSchema = z
   .strictObject({
     thread_id: text(64),
     campaign_ref: optional(text(64)),
-    capability: z.enum(GROWTH_CAPABILITIES),
+    capability: z.enum(AGENT_CAPABILITIES),
     verdict: z.enum(['positive', 'negative', 'inconclusive']),
     incremental_revenue_vnd: optional(z.int()),
     incremental_profit_vnd: optional(z.int()),

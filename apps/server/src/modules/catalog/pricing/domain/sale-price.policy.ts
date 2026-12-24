@@ -22,7 +22,17 @@ export interface ICampaignDiscounts {
   readonly items: readonly { readonly productId: number; readonly percent: number }[];
 }
 
-export const assertDiscounts = ({ startsAt, endsAt, items }: ICampaignDiscounts): void => {
+/** The same of the agent; every discount belongs to the recorded action that made it. */
+export interface IAgentDiscounts extends Omit<ICampaignDiscounts, 'campaignRef'> {
+  readonly campaignRef: string | null;
+  readonly agentActionId: number;
+}
+
+export const assertDiscounts = ({
+  startsAt,
+  endsAt,
+  items,
+}: Pick<ICampaignDiscounts, 'startsAt' | 'endsAt' | 'items'>): void => {
   if (startsAt >= endsAt) throw new InvalidRequestError('A discount ends after it starts.');
   if (items.some(({ percent }) => !(percent > 0 && percent <= MAX_DISCOUNT_PERCENT)))
     throw new InvalidRequestError(`A discount is above 0% and at most ${MAX_DISCOUNT_PERCENT}%.`);

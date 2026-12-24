@@ -1,0 +1,13 @@
+import { Command } from '@nestjs/cqrs';
+import type { IAgentAnswer, IAgentRequest } from '../../../domain/agent-request.js';
+
+/** Takes an earlier action back. Protective: also after the owner switched the agent off, and without an approval. */
+export class RevertAgentActionCommand extends Command<IAgentAnswer> {
+  constructor(
+    readonly request: IAgentRequest,
+    /** The Idempotency-Key of the action. */
+    readonly ofKey: string,
+  ) {
+    super();
+  }
+}

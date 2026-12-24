@@ -5,7 +5,7 @@ import request from 'supertest';
 import { OBJECT_STORAGE } from '#common/application/object-storage.interface.js';
 import { AD_PLATFORM_ACCOUNTS } from '#modules/growth/marketing/application/ports/ad-platform.interface.js';
 import { FACEBOOK_PAGE } from '#modules/growth/marketing/application/ports/facebook-page.interface.js';
-import { MarketingFacade } from '#modules/growth/marketing/index.js';
+import { type IAgentWriteRecord, MarketingFacade } from '#modules/growth/marketing/index.js';
 import { FakeFacebookPage, fakeAdPlatforms } from '#test/fakes/fake-marketing-accounts.js';
 import { InMemoryObjectStorage } from '#test/fakes/in-memory-object.storage.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
@@ -54,16 +54,18 @@ export const startMarketing = async () => {
     put: (path: string, body: object) => send('put', path, body),
     select: <T extends object>(sql: string) => sequelize.query<T>(sql, { type: QueryTypes.SELECT }),
     saveSetting,
-    /** The recorded action a write of the agent belongs to. */
-    addAction: () =>
-      insertRow(sequelize, 'agent_gateway.agent_action', {
+    /** The record the gateway keeps of a write of the agent. */
+    addRecord: async (): Promise<IAgentWriteRecord> => {
+      const id = await insertRow(sequelize, 'agent_gateway.agent_action', {
         idempotency_key: randomUUID(),
         endpoint: 'marketing',
         request_hash: '-',
         response_body: '{}',
         created_at: new Date(),
         updated_at: new Date(),
-      }),
+      });
+      return { open: () => Promise.resolve(id), close: () => Promise.resolve() };
+    },
     /** An empty marketing with 10,000,000 VND for ads this month, and accounts that work. */
     reset: async () => {
       page.reset();
