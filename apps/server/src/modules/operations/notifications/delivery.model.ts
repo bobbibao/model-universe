@@ -1,7 +1,7 @@
 import type { Mailbox } from '#common/application/mailer.interface.js';
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
 
-export const DELIVERY_CHANNELS = ['email', 'telegram'] as const;
+export const DELIVERY_CHANNELS = ['email', 'telegram', 'push'] as const;
 export const DELIVERY_STATUSES = ['pending', 'sending', 'sent', 'failed', 'skipped', 'cancelled'] as const;
 /** `customer_notification`, `admin_alert` and `admin_notification` are the tables the message belongs to. */
 export type DeliverySource = 'customer_notification' | 'admin_alert' | 'admin_notification';
@@ -13,10 +13,10 @@ export class DeliveryModel extends Model {
   @Column({ type: DataType.STRING(255), allowNull: false }) declare channel: (typeof DELIVERY_CHANNELS)[number];
   @Column({ type: DataType.STRING(255), allowNull: false }) declare sourceType: DeliverySource;
   @Column({ type: DataType.INTEGER, allowNull: false }) declare sourceId: number;
-  /** An email address, or the topic whose Telegram group gets it. */
+  /** An email address, the topic whose Telegram group gets it, or the id of a push subscription. */
   @Column({ type: DataType.STRING(255), allowNull: false }) declare recipient: string;
   @Column({ type: DataType.STRING(255), allowNull: false }) declare subject: string;
-  /** The HTML of an email, or the JSON of a chat message. */
+  /** The HTML of an email, or the JSON of a chat or push message. */
   @Column({ type: DataType.TEXT, allowNull: false }) declare body: string;
   @Column({ type: DataType.TEXT, allowNull: false, defaultValue: 'general' }) declare mailbox: Mailbox;
   @Column({ type: DataType.STRING(255), allowNull: false, defaultValue: 'pending' })

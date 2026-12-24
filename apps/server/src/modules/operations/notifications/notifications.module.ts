@@ -66,13 +66,19 @@ import { AnnounceVoucherExpiringHandler } from './event-handlers/announce-vouche
 import { AnnounceWaybillBookedHandler } from './event-handlers/announce-waybill-booked.handler.js';
 import { AnnounceWaybillFailedHandler } from './event-handlers/announce-waybill-failed.handler.js';
 import { InboxService } from './inbox.service.js';
+import { LiveNoticesService } from './live-notices.service.js';
+import { NoticePreferenceModel } from './notice-preference.model.js';
 import { NoticesController } from './notices.controller.js';
 import { NoticesService } from './notices.service.js';
 import { NotificationsFacade } from './notifications.facade.js';
+import { PreferencesService } from './preferences.service.js';
+import { PUSH_SENDER } from './push-sender.interface.js';
+import { PushSubscriptionModel } from './push-subscription.model.js';
 import { RemindersService } from './reminders.service.js';
 import { TelegramGroupModel } from './telegram-group.model.js';
 import { TelegramGroupsService } from './telegram-groups.service.js';
 import { TelegramNotifier } from './telegram.notifier.js';
+import { WebPushSender } from './web-push.sender.js';
 
 @Module({
   imports: [
@@ -86,12 +92,15 @@ import { TelegramNotifier } from './telegram.notifier.js';
       AdminNoticeModel,
       CustomerNoticeModel,
       DeliveryModel,
+      NoticePreferenceModel,
+      PushSubscriptionModel,
       TelegramGroupModel,
     ]),
   ],
   controllers: [NoticesController, AdminNotificationsController],
   providers: [
     { provide: CHAT_NOTIFIER, useClass: TelegramNotifier },
+    { provide: PUSH_SENDER, useClass: WebPushSender },
     AnnounceAdsStoppedHandler,
     AnnounceBuybackEvidenceRequestedHandler,
     AnnounceBuybackOfferedHandler,
@@ -147,8 +156,10 @@ import { TelegramNotifier } from './telegram.notifier.js';
     Announcer,
     DeliveriesService,
     InboxService,
+    LiveNoticesService,
     NoticesService,
     NotificationsFacade,
+    PreferencesService,
     RemindersService,
     TelegramGroupsService,
   ],

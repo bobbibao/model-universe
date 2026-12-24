@@ -1,6 +1,7 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { EventSourceStub } from './event-source-stub';
 import { signedIn, stubAdminApi } from './fake-admin-api';
 import { openAdmin } from './render-admin';
 
@@ -14,7 +15,6 @@ const openPage = (path: string, answers: Answers, role: 'ADMIN' | 'STAFF' = 'ADM
   const calls = stubAdminApi({
     'GET me': () => ({ body: signedIn(role) }),
     'POST agent/server/threads/search': () => ({ body: [] }),
-    'GET notifications/alerts/live': () => ({ body: { latestId: 0, alerts: [] } }),
     ...answers,
   });
   const sent = (call: string) => calls.filter((made) => made.call === call).map(({ body }) => body);
@@ -60,38 +60,37 @@ describe('alerts and messages', () => {
     expect(sent('PUT notifications/alerts/4/resolution')).toHaveLength(1);
   });
 
-  it('pops up new orders for staff, never those from before the page was opened', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+  it('pops up new orders for staff, who have no page of alerts to open', async () => {
     const order = {
       id: 6,
       kind: 'order_placed',
       orderId: 12,
       title: 'Đơn mới #12',
-      summary: '2 sản phẩm',
+      summary: '2 mô hình',
       createdAt: AT,
     };
-    let isFirst = true;
-    const { calls } = openPage(
-      '/orders',
-      {
-        'GET orders': () => ({ body: NOTHING }),
-        'GET notifications/alerts/live': () => {
-          const body = isFirst ? { latestId: 5, alerts: [] } : { latestId: 6, alerts: [order] };
-          isFirst = false;
-          return { body };
-        },
-      },
-      'STAFF',
-    );
-    const asked = () =>
-      calls.filter(({ call }) => call === 'GET notifications/alerts/live').map(({ search }) => search);
+    openPage('/orders', { 'GET orders': () => ({ body: NOTHING }) }, 'STAFF');
     await waitFor(() => {
-      expect(asked()).toEqual(['']);
+      expect([...EventSourceStub.open].map(({ url }) => url)).toEqual(['/api/v1/admin/notifications/alerts/stream']);
     });
-    await vi.advanceTimersByTimeAsync(15_100);
+    act(() => {
+      EventSourceStub.send({ latestId: 6, alerts: [order], openCount: 3 });
+    });
     expect(await screen.findByText('Đơn mới #12')).toBeInTheDocument();
-    await vi.advanceTimersByTimeAsync(15_100);
-    expect(asked()).toEqual(['', '?after=5', '?after=6']);
+    expect(screen.queryByRole('link', { name: /cảnh báo chưa xử lý/ })).not.toBeInTheDocument();
+  });
+
+  it('counts the open alerts on the bell of an admin, and forgets those that were settled', async () => {
+    openPage('/audit', {});
+    expect(await screen.findByRole('link', { name: 'Cảnh báo' })).toHaveAttribute('href', '/alerts');
+    act(() => {
+      EventSourceStub.send({ latestId: 5, alerts: [], openCount: 2 });
+    });
+    expect(await screen.findByRole('link', { name: '2 cảnh báo chưa xử lý' })).toBeInTheDocument();
+    act(() => {
+      EventSourceStub.send({ latestId: 5, alerts: [], openCount: 0 });
+    });
+    expect(screen.queryByRole('link', { name: /chưa xử lý/ })).not.toBeInTheDocument();
   });
 });
 

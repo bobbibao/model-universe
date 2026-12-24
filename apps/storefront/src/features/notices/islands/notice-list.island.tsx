@@ -81,7 +81,7 @@ const NoticeCard = ({ notice, onRead }: INoticeCardProps) => {
 export const NoticeListIsland = () => {
   const t = useTranslations('notices');
   const problemText = useAccountProblem();
-  const { count: unreadCount, setCount } = useUnreadNotices();
+  const { count: unreadCount, latestId, setCount } = useUnreadNotices();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('all');
   const [page, setPage] = useState(1);
   const [notices, setNotices] = useState<NoticePage>();
@@ -100,9 +100,10 @@ export const NoticeListIsland = () => {
     }
   }, [page, filter, problemText, setCount]);
 
+  // Again whenever a notice arrives while the page is open.
   useEffect(() => {
     void load();
-  }, [load]);
+  }, [load, latestId]);
 
   const readOne = async (notice: Notice): Promise<void> => {
     setProblem(undefined);

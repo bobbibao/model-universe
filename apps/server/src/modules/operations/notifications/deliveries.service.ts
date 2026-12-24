@@ -10,8 +10,10 @@ import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type { Topic } from './alert.policy.js';
 import { CHAT_NOTIFIER, chatMessageSchema, type IChatNotifier } from './chat-notifier.interface.js';
 import { MAX_ATTEMPTS, nextAttemptAt, SENDING_MINUTES } from './delivery.policy.js';
-import { DeliveryModel, type DeliverySource } from './delivery.model.js';
+import { DELIVERY_CHANNELS, DeliveryModel, type DeliverySource } from './delivery.model.js';
 import type { DeliveryDto, ListDeliveriesDto, MessageStateDto } from './notification.dto.js';
+import { PUSH_SENDER, type IPushSender, pushMessageSchema } from './push-sender.interface.js';
+import { PushSubscriptionModel } from './push-subscription.model.js';
 import { TelegramGroupsService } from './telegram-groups.service.js';
 
 /** Sent at the same time; a run takes at most so many turns, and the next run goes on. */
@@ -46,9 +48,16 @@ export class DeliveriesService {
     private readonly groups: TelegramGroupsService,
     @Inject(MAILER) private readonly mailer: IMailer,
     @Inject(CHAT_NOTIFIER) private readonly chat: IChatNotifier,
+    @Inject(PUSH_SENDER) private readonly push: IPushSender,
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
     @Inject(AUDIT_LOG) private readonly auditLog: IAuditLog,
   ) {}
+
+  private readonly senders: Readonly<Record<DeliveryModel['channel'], (row: DeliveryModel) => Promise<ISent>>> = {
+    email: (row) => this.email(row),
+    telegram: (row) => this.write(row),
+    push: (row) => this.pushTo(row),
+  };
 
   /** Two runs at once never take the same message. After a crash one can go out twice, but none is lost. */
   async sendDue(): Promise<void> {
@@ -75,7 +84,7 @@ export class DeliveriesService {
   async statesOf(sourceType: DeliverySource, sourceIds: readonly number[]): Promise<Map<number, MessageStateDto[]>> {
     const rows = await DeliveryModel.findAll({
       // Rows of the Zalo channel, which the shop removed, stay in the table.
-      where: { sourceType, sourceId: [...sourceIds], channel: ['email', 'telegram'] },
+      where: { sourceType, sourceId: [...sourceIds], channel: [...DELIVERY_CHANNELS] },
       attributes: { exclude: ['body'] },
       order: [['id', 'ASC']],
     });
@@ -136,7 +145,7 @@ export class DeliveriesService {
 
   private async send(row: DeliveryModel): Promise<void> {
     try {
-      const { obstacle, messageId } = row.channel === 'email' ? await this.email(row) : await this.write(row);
+      const { obstacle, messageId } = await this.senders[row.channel](row);
       if (obstacle) await row.update({ status: 'skipped', lastError: obstacle });
       else await row.update({ status: 'sent', providerMessageId: messageId, sentAt: new Date(), lastError: null });
     } catch (error) {
@@ -158,6 +167,15 @@ export class DeliveriesService {
     const chatId = await this.groups.findChat(recipient as Topic);
     if (chatId === null) return { obstacle: 'No Telegram group is connected.' };
     return { messageId: await this.chat.send(chatId, chatMessageSchema.parse(JSON.parse(body))) };
+  }
+
+  private async pushTo({ recipient, body }: DeliveryModel): Promise<ISent> {
+    if (this.push.applicationKey === null) return { obstacle: 'Web Push is not configured.' };
+    const browser = await PushSubscriptionModel.findByPk(Number(recipient));
+    if (!browser) return { obstacle: 'The customer turned it off on this browser.' };
+    if ((await this.push.send(browser, pushMessageSchema.parse(JSON.parse(body)))) === 'sent') return {};
+    await browser.destroy();
+    return { obstacle: 'The browser does not take messages any more.' };
   }
 }
 

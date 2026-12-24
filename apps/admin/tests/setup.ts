@@ -1,12 +1,14 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
+import { EventSourceStub } from './event-source-stub';
 
 // The pages are loaded when they are opened; on a busy build machine the first one takes more than the usual second.
 configure({ asyncUtilTimeout: 10_000 });
 
 afterEach(() => {
   cleanup();
+  EventSourceStub.open.clear();
 });
 
 class ResizeObserverStub implements ResizeObserver {
@@ -99,3 +101,6 @@ if (typeof HTMLElement !== 'undefined') {
 // A page may still ask for something after its test took the fake API away. That request has no answer; without this
 // it would reach for a real server, and its failure would count against the next test.
 globalThis.fetch = () => new Promise<Response>(() => undefined);
+
+// Nothing comes in live unless a test sends it: `EventSourceStub.send()`.
+Object.defineProperty(globalThis, 'EventSource', { value: EventSourceStub, writable: true, configurable: true });

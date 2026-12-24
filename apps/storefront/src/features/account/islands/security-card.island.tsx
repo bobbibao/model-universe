@@ -8,6 +8,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Notice } from '@/features/session/components/notice';
 import { PasswordField } from '@/features/session/components/password-field';
+import { stopBrowserPush } from '@/features/notices/browser-push';
 import { useSession } from '@/features/session/islands/session-provider.island';
 import { newPasswordSchema } from '@/features/session/new-password.schema';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
@@ -109,6 +110,8 @@ export const SecurityCardIsland = () => {
     setIsSigningOut(true);
     setProblem(undefined);
     try {
+      // While the session still allows it. A browser that cannot be reached must not keep anybody signed in.
+      await stopBrowserPush().catch(() => undefined);
       await answerOf(visitorApi().POST('/api/v1/auth/logout'));
       setAccount(null);
     } catch (error) {

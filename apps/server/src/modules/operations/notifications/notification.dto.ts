@@ -3,6 +3,8 @@ import { idSchema, pageQueryFields } from '#platform/http/request.schema.js';
 import { ALERT_STATUSES } from './admin-alert.model.js';
 import { NOTICE_SEVERITIES } from './admin-notice.model.js';
 import { DELIVERY_CHANNELS, DELIVERY_STATUSES } from './delivery.model.js';
+import { NOTICE_TOPICS } from './notice-topic.policy.js';
+import { isPushServiceUrl } from './push-services.js';
 
 export const pageQuerySchema = z.object(pageQueryFields);
 export type PageQueryDto = z.output<typeof pageQuerySchema>;
@@ -10,12 +12,12 @@ export type PageQueryDto = z.output<typeof pageQuerySchema>;
 export const listAlertsSchema = z.object({ ...pageQueryFields, status: z.enum(ALERT_STATUSES).optional() });
 export type ListAlertsDto = z.output<typeof listAlertsSchema>;
 
-/** The last alert the page showed; without it only the id of the newest one is answered. */
 export const listNoticesSchema = z.object({ ...pageQueryFields, isRead: z.stringbool().optional() });
 export type ListNoticesDto = z.output<typeof listNoticesSchema>;
 
-export const liveAlertsSchema = z.object({ after: z.union([z.literal('0').transform(() => 0), idSchema]).optional() });
-export type LiveAlertsDto = z.output<typeof liveAlertsSchema>;
+/** The last alert or notice the page showed; without it only the id of the newest one is answered. */
+export const liveSchema = z.object({ after: z.union([z.literal('0').transform(() => 0), idSchema]).optional() });
+export type LiveDto = z.output<typeof liveSchema>;
 
 export const listDeliveriesSchema = z.object({ ...pageQueryFields, status: z.enum(DELIVERY_STATUSES).optional() });
 export type ListDeliveriesDto = z.output<typeof listDeliveriesSchema>;
@@ -58,6 +60,52 @@ export const customerNoticePageResponseSchema = pageOf(customerNoticeResponseSch
 });
 export type CustomerNoticePageDto = z.output<typeof customerNoticePageResponseSchema>;
 
+export const liveNoticesResponseSchema = z.object({
+  /** Ask for what came after this one next time. */
+  latestId: id,
+  unreadCount: z.int(),
+  notices: z.array(customerNoticeResponseSchema),
+});
+export type LiveNoticesResponseDto = z.output<typeof liveNoticesResponseSchema>;
+
+const choice = { hasEmail: z.boolean(), hasInbox: z.boolean(), hasPush: z.boolean() };
+export const noticePreferencesResponseSchema = z.object({
+  topics: z.array(
+    z.object({
+      topic: z.enum(NOTICE_TOPICS),
+      /** Money and contracts: always by email and in the inbox. */
+      isRequired: z.boolean(),
+      ...choice,
+    }),
+  ),
+  /** What a browser needs to subscribe; `null` while Web Push is off. */
+  pushKey: z.string().nullable(),
+});
+export type NoticePreferencesDto = z.output<typeof noticePreferencesResponseSchema>;
+/** Topics that are left out stay as they are. */
+export const saveNoticePreferencesSchema = z.object({
+  topics: z
+    .array(z.object({ topic: z.enum(NOTICE_TOPICS), ...choice }))
+    .min(1)
+    .refine((topics) => new Set(topics.map(({ topic }) => topic)).size === topics.length, 'Name each topic once.'),
+});
+export type SaveNoticePreferencesDto = z.output<typeof saveNoticePreferencesSchema>;
+
+const endpoint = z.url().max(2000).refine(isPushServiceUrl, 'Not the address of a known push service.');
+const keyOf = (bytes: number) =>
+  z
+    .string()
+    .regex(/^[\w-]+={0,2}$/)
+    .refine((key) => Buffer.from(key, 'base64url').length === bytes, `Use ${bytes} bytes in base64url.`);
+/** As `PushSubscription.toJSON()` of the browser. */
+export const pushSubscriptionSchema = z.object({
+  endpoint,
+  keys: z.object({ p256dh: keyOf(65), auth: keyOf(16) }),
+});
+export type PushSubscriptionDto = z.output<typeof pushSubscriptionSchema>;
+export const removePushSubscriptionSchema = z.object({ endpoint });
+export type RemovePushSubscriptionDto = z.output<typeof removePushSubscriptionSchema>;
+
 export const alertResponseSchema = z.object({
   id,
   kind: z.string(),
@@ -87,6 +135,10 @@ export const liveAlertsResponseSchema = z.object({
   ),
 });
 export type LiveAlertsResponseDto = z.output<typeof liveAlertsResponseSchema>;
+
+/** For the bell of the admin site. */
+export const liveStaffNewsSchema = liveAlertsResponseSchema.extend({ openCount: z.int() });
+export type LiveStaffNewsDto = z.output<typeof liveStaffNewsSchema>;
 
 export const adminNoticePageResponseSchema = pageOf(
   z.object({
