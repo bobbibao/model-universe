@@ -4,6 +4,7 @@ import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/appli
 import {
   type AgentWriteResult,
   ApplyAgentWriteCommand,
+  type IAgentWriteRecord,
 } from './application/commands/apply-agent-write/apply-agent-write.command.js';
 import { FollowUpDeliveriesCommand } from './application/commands/follow-up-deliveries/follow-up-deliveries.command.js';
 import { RecordOutcomeCommand } from './application/commands/record-outcome/record-outcome.command.js';
@@ -34,11 +35,11 @@ export class MarketingFacade {
   }
 
   /** Call it outside a transaction: it asks the ad platforms and Facebook. */
-  applyAgentWrite(write: AgentWrite, isGranted: boolean, agentActionId: number): Promise<AgentWriteResult> {
-    return this.commandBus.execute(new ApplyAgentWriteCommand(write, isGranted, agentActionId));
+  applyAgentWrite(write: AgentWrite, isGranted: boolean, record: IAgentWriteRecord): Promise<AgentWriteResult> {
+    return this.commandBus.execute(new ApplyAgentWriteCommand(write, isGranted, record));
   }
 
-  /** The same. Also after the owner switched the agent off. */
+  /** The same. Also after the owner switched the agent off. Doing it twice changes nothing more. */
   undoAgentWrite(undo: AgentUndo): Promise<string> {
     return this.commandBus.execute(new UndoAgentWriteCommand(undo));
   }

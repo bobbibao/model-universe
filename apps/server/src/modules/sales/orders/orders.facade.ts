@@ -11,11 +11,13 @@ import {
   ORDER_REPOSITORY,
 } from './application/ports/order.repository.interface.js';
 import { type IOrderDelivery, type IOrderReader, ORDER_READER } from './application/ports/order.reader.interface.js';
+import type { IOrderReturns } from './application/ports/order-returns.interface.js';
 import type { IWaybills } from './application/ports/waybills.interface.js';
 import { OrderMover } from './application/services/order.mover.js';
+import { ReturnRegistry } from './application/services/return.registry.js';
 import { WaybillRegistry } from './application/services/waybill.registry.js';
 import type { INewOrder } from './domain/new-order.js';
-import type { IOrder, Order } from './domain/order.entity.js';
+import type { IOrder, IOrderLine, Order } from './domain/order.entity.js';
 
 const DELIVERED_LIMIT = 50;
 
@@ -28,12 +30,18 @@ export class OrdersFacade {
     private readonly commandBus: CommandBus,
     @Inject(ORDER_READER) private readonly reader: IOrderReader,
     private readonly waybills: WaybillRegistry,
+    private readonly returns: ReturnRegistry,
     private readonly mover: OrderMover,
   ) {}
 
   /** Shipping answers what became of the parcels of an order. */
   registerWaybills(source: IWaybills): void {
     this.waybills.register(source);
+  }
+
+  /** Returns answer which orders a customer returned something of. */
+  registerReturns(source: IOrderReturns): void {
+    this.returns.register(source);
   }
 
   /**
@@ -66,6 +74,11 @@ export class OrdersFacade {
   /** Where the order goes; `null` for an order that does not exist. */
   async findDelivery(orderId: number, transaction?: ITransaction): Promise<IOrderDelivery | null> {
     return (await this.reader.read(orderId, transaction))?.details ?? null;
+  }
+
+  /** What was bought, by order. */
+  listLines(orderIds: readonly number[]): Promise<ReadonlyMap<number, readonly IOrderLine[]>> {
+    return this.reader.listLines(orderIds);
   }
 
   /** Confirmed courier orders with their upfront money and no open cancellation request, the oldest first. */

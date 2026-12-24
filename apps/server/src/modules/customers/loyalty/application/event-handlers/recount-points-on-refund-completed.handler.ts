@@ -19,7 +19,7 @@ export class RecountPointsOnRefundCompletedHandler implements IEventHandler<Payl
 
   async handle({ id, payload }: IDomainEvent<Payload>): Promise<void> {
     if (payload.purpose !== 'purchase_refund') return;
-    const command = new CreditOrderPointsCommand(payload.entityId);
+    const command = new CreditOrderPointsCommand(payload.entityId, { isRecount: true });
     await this.inbox.once(id, 'loyalty.recountOrderPoints', () => this.commandBus.execute(command));
   }
 }

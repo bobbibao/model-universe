@@ -7,7 +7,11 @@ import type { ITransaction } from '#common/application/unit-of-work.interface.js
 import { ConflictError } from '#common/domain/errors.js';
 import { CreditMaturedOrdersCommand } from './application/commands/credit-matured-orders/credit-matured-orders.command.js';
 import { type IReviewReward, RewardReviewCommand } from './application/commands/reward-review/reward-review.command.js';
-import { COUPON_REPOSITORY, type ICouponRepository } from './application/ports/coupon.repository.interface.js';
+import {
+  COUPON_REPOSITORY,
+  type IAgentCoupon,
+  type ICouponRepository,
+} from './application/ports/coupon.repository.interface.js';
 import { BenefitCalculator, type ICartRequest } from './application/services/benefit.calculator.js';
 import type { IReviewForPoints } from './domain/bonus-points.policy.js';
 import type { ICartBenefits, IUsedCoupons } from './domain/cart-benefits.js';
@@ -67,6 +71,16 @@ export class LoyaltyFacade {
   /** Ends the running codes the agent made for a marketing campaign; answers how many. Safe to repeat. */
   endCampaignCoupons(campaignRef: string, transaction: ITransaction): Promise<number> {
     return this.coupons.endCampaign(campaignRef, transaction);
+  }
+
+  /** Only for the gateway of the agent, which holds the code against its limits. Answers its id. */
+  addAgentCoupon(coupon: IAgentCoupon, transaction: ITransaction): Promise<number> {
+    return this.coupons.addAgentCoupon(coupon, transaction);
+  }
+
+  /** Nobody can use this code of the agent any more; `false` when nobody could before. Codes of people go on. */
+  endAgentCoupon(coupon: { readonly code: string } | { readonly id: number }, transaction: ITransaction) {
+    return this.coupons.endAgentCoupon(coupon, transaction);
   }
 
   /** The hourly job: points for the orders whose days of return control have passed. */

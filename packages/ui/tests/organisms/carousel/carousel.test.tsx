@@ -119,6 +119,19 @@ describe('Carousel', () => {
     expect(handleSelect).toHaveBeenCalledWith(0);
   });
 
+  it('puts the arrows beside the dots when they would cover the slides', () => {
+    render(
+      <Carousel label="Banners" arrowPlacement="below" nextLabel="Next slide">
+        <div>One</div>
+        <div>Two</div>
+      </Carousel>,
+    );
+
+    const nextButton = screen.getByRole('button', { name: 'Next slide' });
+    expect(nextButton).not.toHaveClass('absolute');
+    expect(nextButton.parentElement).toContainElement(screen.getByRole('button', { name: 'Trang 1' }));
+  });
+
   it('disables autoplay when prefers-reduced-motion is active', () => {
     setReducedMotion(true);
 
@@ -195,16 +208,15 @@ describe('BannerCarousel', () => {
 });
 
 describe('SlidingShelf', () => {
-  it('renders header, rank badges up to 10, aside, and more link', () => {
+  it('renders header, items, aside, and more link', () => {
     const items = Array.from({ length: 12 }, (_, index) => <div key={index}>Kit {index + 1}</div>);
 
-    const { container } = render(
+    render(
       <SlidingShelf
         title="Bán chạy"
         note="Xếp hạng theo tuần"
         moreHref="/cua-hang"
         moreLabel="Xem tất cả"
-        isRanked
         aside={<span>Lọc</span>}
         items={items}
       />,
@@ -214,10 +226,7 @@ describe('SlidingShelf', () => {
     expect(screen.getByText('Xếp hạng theo tuần')).toBeInTheDocument();
     expect(screen.getByText('Lọc')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Xem tất cả' })).toHaveAttribute('href', '/cua-hang');
-    expect(container.querySelectorAll('[data-rank]')).toHaveLength(10);
-    expect(screen.getByText('01')).toBeInTheDocument();
-    expect(screen.getByText('10')).toBeInTheDocument();
-    expect(screen.queryByText('11')).not.toBeInTheDocument();
+    expect(screen.getByText('Kit 12')).toBeInTheDocument();
   });
 
   it('renders skeleton placeholders while loading and returns null when empty', () => {

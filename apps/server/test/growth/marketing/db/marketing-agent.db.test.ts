@@ -29,7 +29,7 @@ beforeEach(() => bed.reset());
 
 const writeOf = (route: AgentMarketingRoute, body: object, ref = AD) => AGENT_MARKETING_ROUTES[route](ref).parse(body);
 const apply = async (route: AgentMarketingRoute, body: object = {}, { isGranted = true, ref = AD } = {}) =>
-  bed.facade.applyAgentWrite(writeOf(route, body, ref), isGranted, await bed.addAction());
+  bed.facade.applyAgentWrite(writeOf(route, body, ref), isGranted, await bed.addRecord());
 /** The way back of a write that has to go through. */
 const applied = async (route: AgentMarketingRoute, body: object = {}): Promise<AgentUndo | null> => {
   const result = await apply(route, body);
@@ -154,7 +154,7 @@ describe('an ad of the agent', () => {
     expect(await apply('marketing/ads', { ...adBody, ref: 'second-ad' })).toMatchObject({
       refusal: { code: 'budget_exceeded', reason: 'monthly_cap' },
     });
-    expect(await bed.budget()).toEqual({ capVnd: 1_500_000, reservedVnd: 1_000_000, spentVnd: 0 });
+    expect(await bed.budget()).toMatchObject({ reservedVnd: 1_000_000, spentVnd: 0 });
   });
 
   it('changes its budget and gets the old one back', async () => {

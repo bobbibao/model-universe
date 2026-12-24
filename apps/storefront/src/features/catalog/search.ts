@@ -1,6 +1,6 @@
+import type { PageSearchParams } from '@/lib/search-params';
 import type { ProductListQuery } from './data';
 
-export type PageSearchParams = Readonly<Record<string, string | string[] | undefined>>;
 type AssemblyState = 'assembled' | 'painted' | 'partially_assembled' | 'unassembled';
 
 export const PRODUCT_SORTS = ['newest', 'price_asc', 'price_desc', 'name', 'best_selling', 'rating'] as const;

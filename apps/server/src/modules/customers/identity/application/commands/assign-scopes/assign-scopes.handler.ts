@@ -2,17 +2,17 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { NotFoundError } from '#common/domain/errors.js';
+import { PoliciesFacade } from '../../../../../operations/policies/index.js';
 import type { Account } from '../../../domain/account.entity.js';
 import { ACCOUNT_REPOSITORY, type IAccountRepository } from '../../ports/account.repository.interface.js';
-import { type IScopeHistory, SCOPE_HISTORY } from '../../ports/scope-history.interface.js';
 import { AssignScopesCommand } from './assign-scopes.command.js';
 
 @CommandHandler(AssignScopesCommand)
 export class AssignScopesHandler implements ICommandHandler<AssignScopesCommand> {
   constructor(
     @Inject(ACCOUNT_REPOSITORY) private readonly accounts: IAccountRepository,
-    @Inject(SCOPE_HISTORY) private readonly history: IScopeHistory,
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
+    private readonly policies: PoliciesFacade,
   ) {}
 
   /** The scopes the admin has already leave no second entry in the history. */
@@ -23,7 +23,7 @@ export class AssignScopesHandler implements ICommandHandler<AssignScopesCommand>
       const previousScopes = account.props.commerceScopes;
       if (!account.assignScopes(scopes)) return account;
       const saved = await this.accounts.save(account, transaction);
-      await this.history.add(
+      await this.policies.recordScopes(
         { userId, scopes: saved.props.commerceScopes, previousScopes, assignedByUserId, reason },
         transaction,
       );

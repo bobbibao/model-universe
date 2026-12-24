@@ -4,10 +4,10 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { ProductDetailView } from '@/features/catalog/components/product-detail-view';
 import { getPublicProduct, listAllProducts, listRelatedProducts, type ProductPageView } from '@/features/catalog/data';
 import { seoConditionOf } from '@/features/catalog/product-card';
-import type { PageSearchParams } from '@/features/catalog/search';
 import { isEnglish, isLocale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 import { getSiteUrl } from '@/lib/env';
+import type { PageSearchParams } from '@/lib/search-params';
 import { breadcrumbSchema, organizationId, productSpecifications } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
 import {
