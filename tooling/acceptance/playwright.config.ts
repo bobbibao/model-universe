@@ -1,11 +1,13 @@
 import { defineConfig } from '@playwright/test';
-import { STORE_URL } from './e2e/targets.ts';
+import { SERVER, STORE_URL } from './e2e/targets.ts';
 
 const executablePath = process.env.E2E_CHROMIUM_PATH;
 
 /** Both widths share one shop, and each flow uses products and records of its own width. */
 export default defineConfig({
-  testDir: 'e2e',
+  // The pages of the new shop are other pages, so they have flows of their own.
+  testDir: SERVER === 'new' ? 'e2e/new' : 'e2e',
+  testIgnore: SERVER === 'new' ? [] : 'new/**',
   outputDir: '.artifacts/e2e',
   globalSetup: './e2e/open-shop.ts',
   timeout: 60_000,

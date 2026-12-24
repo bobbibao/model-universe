@@ -240,7 +240,8 @@ export class SequelizeOrderReader implements IOrderReader {
   }
 
   private matches(search: string): WhereOptions {
-    const orderNumber = Number(search.replace(/^#/, ''));
+    // As people write it: 901, #901 or the code on the transfer, MU901.
+    const orderNumber = Number(search.replace(/^(?:#|mu)/i, ''));
     const phone = search.replace(/[\s.-]/g, '');
     const email = this.sequelize.escape(containsPattern(search));
     return {

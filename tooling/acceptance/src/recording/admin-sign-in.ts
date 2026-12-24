@@ -1,5 +1,5 @@
 import { generate } from 'otplib';
-import { ApiClient } from './api-client.ts';
+import { ApiClient, type ICookie } from './api-client.ts';
 
 interface IAccount {
   readonly email: string;
@@ -8,6 +8,11 @@ interface IAccount {
 
 /** An authenticator app is set up once and a code works once, so a session serves every scenario of a run. */
 const sessions = new Map<string, ApiClient>();
+
+/** Goes on with a session that another process opened. */
+export const resumeAdminSession = (baseUrl: string, { email }: IAccount, cookies: readonly ICookie[]): void => {
+  sessions.set(email, new ApiClient(baseUrl, 'new', cookies));
+};
 
 /** The new server lets employees in with an authenticator app; this one is set up with the first sign-in. */
 export const signInToAdmin = async (baseUrl: string, account: IAccount, now: Date): Promise<ApiClient> => {
