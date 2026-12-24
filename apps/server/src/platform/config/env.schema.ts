@@ -65,6 +65,8 @@ export const envSchema = z
     PAYOS_CHECKSUM_KEY: optionalSecret,
     /** How long a payment QR stays valid: the checkout countdown. */
     PAYOS_LINK_MINUTES: z.coerce.number().int().min(5).max(1440).default(30),
+    /** How long an order waits for a transfer made by hand. */
+    ORDER_PAYMENT_HOURS: z.coerce.number().int().min(1).max(72).default(24),
     /** The payOS account that pays refunds; its keys are not those of the payment links. */
     PAYOS_PAYOUT_CLIENT_ID: optionalSecret,
     PAYOS_PAYOUT_API_KEY: optionalSecret,

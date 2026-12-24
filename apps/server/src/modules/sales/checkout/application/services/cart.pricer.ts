@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { LoyaltyFacade } from '../../../../customers/loyalty/index.js';
 import { type ISalePrice, PricingFacade } from '../../../../catalog/pricing/index.js';
 import { type ISaleItem, ProductsFacade } from '../../../../catalog/products/index.js';
@@ -21,7 +22,7 @@ export interface IPricedLine extends ICartLine {
 }
 
 /** A line that can be bought. */
-interface IOrderableLine extends IPricedLine {
+export interface IOrderableLine extends IPricedLine {
   readonly item: ISaleItem;
   readonly price: ISalePrice;
 }
@@ -45,9 +46,17 @@ export class CartPricer {
     return { lines, benefits: await this.loyalty.quote({ ...cart, lines: lines.filter(isOrderable) }) };
   }
 
-  private async priceLines(items: readonly ICartItem[]): Promise<IPricedLine[]> {
-    const products = await this.products.findSaleItems(items.map(({ productId }) => productId));
-    const prices = await this.pricing.salePrices([...products.values()]);
+  /** For an order: until the transaction ends nobody else changes these products. */
+  lockLines(items: readonly ICartItem[], transaction: ITransaction): Promise<IPricedLine[]> {
+    return this.priceLines(mergeCartItems(items), transaction);
+  }
+
+  private async priceLines(items: readonly ICartItem[], transaction?: ITransaction): Promise<IPricedLine[]> {
+    const ids = items.map(({ productId }) => productId);
+    const products = await (transaction
+      ? this.products.lockSaleItems(ids, transaction)
+      : this.products.findSaleItems(ids));
+    const prices = await this.pricing.salePrices([...products.values()], transaction && { transaction });
     return items.map((cartItem) => {
       const item = products.get(cartItem.productId) ?? null;
       const price = prices.get(cartItem.productId) ?? null;

@@ -1628,6 +1628,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/checkout/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The checkouts that still wait for their payment */
+        get: operations["CheckoutController_listOpen_v1"];
+        put?: never;
+        /** Hold the goods and open the QR payment; the order exists once it is paid */
+        post: operations["CheckoutController_open_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/checkout/sessions/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Is it paid? The QR page asks every few seconds */
+        get: operations["CheckoutController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/checkout/sessions/{sessionId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give up an unpaid checkout and its goods */
+        post: operations["CheckoutController_cancel_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/consent": {
         parameters: {
             query?: never;
@@ -1672,7 +1724,8 @@ export interface paths {
         /** My orders, the latest first */
         get: operations["OrderController_list_v1"];
         put?: never;
-        post?: never;
+        /** Place an order that waits for a bank transfer made by hand */
+        post: operations["CheckoutController_placeOrder_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9915,6 +9968,337 @@ export interface operations {
             };
         };
     };
+    CheckoutController_listOpen_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        balanceVnd: number;
+                        carrierName: string | null;
+                        depositDueVnd: number;
+                        discountVnd: number;
+                        /** Format: date-time */
+                        expiresAt: string;
+                        id: number;
+                        orderId: number | null;
+                        payment: {
+                            accountName: string | null;
+                            accountNumber: string | null;
+                            amountVnd: number;
+                            bankBin: string | null;
+                            /** Format: uri */
+                            checkoutUrl: string;
+                            description: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            qrCode: string | null;
+                            /** Format: date-time */
+                            serverTime: string;
+                        } | null;
+                        /** @enum {string} */
+                        paymentPlan: "deposit" | "full";
+                        /** Format: date-time */
+                        serverTime: string;
+                        shippingDiscountVnd: number;
+                        shippingFeeVnd: number;
+                        /** @enum {string} */
+                        status: "OPEN" | "PAID" | "COMPLETED" | "EXPIRED" | "CANCELLED" | "FAILED";
+                        subtotalVnd: number;
+                        totalVnd: number;
+                        underpaid: {
+                            expectedVnd: number;
+                            reference: string | null;
+                        } | null;
+                        upfrontDueVnd: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CheckoutController_open_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    couponCode?: string | null;
+                    /** @default null */
+                    deliveryAddress?: {
+                        communeCode: string;
+                        /** @default  */
+                        communeName?: string;
+                        /** @default  */
+                        districtCode?: string;
+                        /** @default  */
+                        districtName?: string;
+                        /** @default null */
+                        latitude?: number | null;
+                        /** @default null */
+                        longitude?: number | null;
+                        provinceCode: string;
+                        /** @default  */
+                        provinceName?: string;
+                        street: string;
+                    } | null;
+                    depositVnd?: number | null;
+                    expectedTotalVnd: number;
+                    freeshipCode?: string | null;
+                    /**
+                     * @default null
+                     * @enum {string|null}
+                     */
+                    fulfillmentMethod?: "COURIER_COD" | "DIRECT_MEETING" | null;
+                    items: {
+                        productId: number;
+                        quantity: number;
+                    }[];
+                    /**
+                     * @default vi
+                     * @enum {string}
+                     */
+                    locale?: "vi" | "en";
+                    meeting?: {
+                        /** Format: date */
+                        date: string;
+                        note?: string | null;
+                        /** @enum {string} */
+                        slot: "09-12" | "12-15" | "15-18" | "18-21";
+                    } | null;
+                    /** @enum {string} */
+                    paymentPlan: "deposit" | "full";
+                    quoteId?: string | null;
+                    requestKey: string;
+                    shipping: {
+                        /** @default  */
+                        address?: string;
+                        /** @default  */
+                        city?: string;
+                        district?: string | null;
+                        note?: string | null;
+                        phone: string;
+                        recipientName: string;
+                        ward?: string | null;
+                    };
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        balanceVnd: number;
+                        carrierName: string | null;
+                        depositDueVnd: number;
+                        discountVnd: number;
+                        /** Format: date-time */
+                        expiresAt: string;
+                        id: number;
+                        orderId: number | null;
+                        payment: {
+                            accountName: string | null;
+                            accountNumber: string | null;
+                            amountVnd: number;
+                            bankBin: string | null;
+                            /** Format: uri */
+                            checkoutUrl: string;
+                            description: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            qrCode: string | null;
+                            /** Format: date-time */
+                            serverTime: string;
+                        } | null;
+                        /** @enum {string} */
+                        paymentPlan: "deposit" | "full";
+                        /** Format: date-time */
+                        serverTime: string;
+                        shippingDiscountVnd: number;
+                        shippingFeeVnd: number;
+                        /** @enum {string} */
+                        status: "OPEN" | "PAID" | "COMPLETED" | "EXPIRED" | "CANCELLED" | "FAILED";
+                        subtotalVnd: number;
+                        totalVnd: number;
+                        underpaid: {
+                            expectedVnd: number;
+                            reference: string | null;
+                        } | null;
+                        upfrontDueVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CheckoutController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        balanceVnd: number;
+                        carrierName: string | null;
+                        depositDueVnd: number;
+                        discountVnd: number;
+                        /** Format: date-time */
+                        expiresAt: string;
+                        id: number;
+                        orderId: number | null;
+                        payment: {
+                            accountName: string | null;
+                            accountNumber: string | null;
+                            amountVnd: number;
+                            bankBin: string | null;
+                            /** Format: uri */
+                            checkoutUrl: string;
+                            description: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            qrCode: string | null;
+                            /** Format: date-time */
+                            serverTime: string;
+                        } | null;
+                        /** @enum {string} */
+                        paymentPlan: "deposit" | "full";
+                        /** Format: date-time */
+                        serverTime: string;
+                        shippingDiscountVnd: number;
+                        shippingFeeVnd: number;
+                        /** @enum {string} */
+                        status: "OPEN" | "PAID" | "COMPLETED" | "EXPIRED" | "CANCELLED" | "FAILED";
+                        subtotalVnd: number;
+                        totalVnd: number;
+                        underpaid: {
+                            expectedVnd: number;
+                            reference: string | null;
+                        } | null;
+                        upfrontDueVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CheckoutController_cancel_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        balanceVnd: number;
+                        carrierName: string | null;
+                        depositDueVnd: number;
+                        discountVnd: number;
+                        /** Format: date-time */
+                        expiresAt: string;
+                        id: number;
+                        orderId: number | null;
+                        payment: {
+                            accountName: string | null;
+                            accountNumber: string | null;
+                            amountVnd: number;
+                            bankBin: string | null;
+                            /** Format: uri */
+                            checkoutUrl: string;
+                            description: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            qrCode: string | null;
+                            /** Format: date-time */
+                            serverTime: string;
+                        } | null;
+                        /** @enum {string} */
+                        paymentPlan: "deposit" | "full";
+                        /** Format: date-time */
+                        serverTime: string;
+                        shippingDiscountVnd: number;
+                        shippingFeeVnd: number;
+                        /** @enum {string} */
+                        status: "OPEN" | "PAID" | "COMPLETED" | "EXPIRED" | "CANCELLED" | "FAILED";
+                        subtotalVnd: number;
+                        totalVnd: number;
+                        underpaid: {
+                            expectedVnd: number;
+                            reference: string | null;
+                        } | null;
+                        upfrontDueVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     ConsentController_record_v1: {
         parameters: {
             query?: never;
@@ -10115,6 +10499,94 @@ export interface operations {
                         page: number;
                         perPage: number;
                         total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CheckoutController_placeOrder_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    couponCode?: string | null;
+                    /** @default null */
+                    deliveryAddress?: {
+                        communeCode: string;
+                        /** @default  */
+                        communeName?: string;
+                        /** @default  */
+                        districtCode?: string;
+                        /** @default  */
+                        districtName?: string;
+                        /** @default null */
+                        latitude?: number | null;
+                        /** @default null */
+                        longitude?: number | null;
+                        provinceCode: string;
+                        /** @default  */
+                        provinceName?: string;
+                        street: string;
+                    } | null;
+                    depositVnd?: number | null;
+                    expectedTotalVnd: number;
+                    freeshipCode?: string | null;
+                    /**
+                     * @default null
+                     * @enum {string|null}
+                     */
+                    fulfillmentMethod?: "COURIER_COD" | "DIRECT_MEETING" | null;
+                    items: {
+                        productId: number;
+                        quantity: number;
+                    }[];
+                    meeting?: {
+                        /** Format: date */
+                        date: string;
+                        note?: string | null;
+                        /** @enum {string} */
+                        slot: "09-12" | "12-15" | "15-18" | "18-21";
+                    } | null;
+                    /** @enum {string} */
+                    paymentPlan: "deposit" | "full";
+                    quoteId?: string | null;
+                    requestKey: string;
+                    shipping: {
+                        /** @default  */
+                        address?: string;
+                        /** @default  */
+                        city?: string;
+                        district?: string | null;
+                        note?: string | null;
+                        phone: string;
+                        recipientName: string;
+                        ward?: string | null;
+                    };
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        orderId: number;
                     };
                 };
             };

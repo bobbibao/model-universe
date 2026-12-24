@@ -20231,6 +20231,870 @@ paths:
       summary: The categories by name, with the number of products in each
       tags:
         - categories
+  /api/v1/checkout/sessions:
+    get:
+      operationId: CheckoutController_listOpen_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    balanceVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    carrierName:
+                      nullable: true
+                      type: string
+                    depositDueVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    discountVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    expiresAt:
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      type: string
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    orderId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      nullable: true
+                      type: integer
+                    payment:
+                      additionalProperties: false
+                      nullable: true
+                      properties:
+                        accountName:
+                          nullable: true
+                          type: string
+                        accountNumber:
+                          nullable: true
+                          type: string
+                        amountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        bankBin:
+                          nullable: true
+                          type: string
+                        checkoutUrl:
+                          format: uri
+                          type: string
+                        description:
+                          type: string
+                        expiresAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        qrCode:
+                          nullable: true
+                          type: string
+                        serverTime:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                      required:
+                        - checkoutUrl
+                        - amountVnd
+                        - expiresAt
+                        - serverTime
+                        - qrCode
+                        - bankBin
+                        - accountNumber
+                        - accountName
+                        - description
+                      type: object
+                    paymentPlan:
+                      enum:
+                        - deposit
+                        - full
+                      type: string
+                    serverTime:
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      type: string
+                    shippingDiscountVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    shippingFeeVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    status:
+                      enum:
+                        - OPEN
+                        - PAID
+                        - COMPLETED
+                        - EXPIRED
+                        - CANCELLED
+                        - FAILED
+                      type: string
+                    subtotalVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    totalVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    underpaid:
+                      additionalProperties: false
+                      nullable: true
+                      properties:
+                        expectedVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        reference:
+                          nullable: true
+                          type: string
+                      required:
+                        - expectedVnd
+                        - reference
+                      type: object
+                    upfrontDueVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - id
+                    - status
+                    - orderId
+                    - subtotalVnd
+                    - discountVnd
+                    - shippingFeeVnd
+                    - shippingDiscountVnd
+                    - totalVnd
+                    - upfrontDueVnd
+                    - depositDueVnd
+                    - balanceVnd
+                    - paymentPlan
+                    - expiresAt
+                    - serverTime
+                    - carrierName
+                    - payment
+                    - underpaid
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: The checkouts that still wait for their payment
+      tags:
+        - checkout
+    post:
+      operationId: CheckoutController_open_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                couponCode:
+                  maxLength: 64
+                  nullable: true
+                  type: string
+                deliveryAddress:
+                  default: null
+                  nullable: true
+                  properties:
+                    communeCode:
+                      maxLength: 16
+                      minLength: 1
+                      type: string
+                    communeName:
+                      default: ""
+                      maxLength: 500
+                      type: string
+                    districtCode:
+                      default: ""
+                      maxLength: 16
+                      type: string
+                    districtName:
+                      default: ""
+                      maxLength: 500
+                      type: string
+                    latitude:
+                      default: null
+                      maximum: 24
+                      minimum: 8
+                      nullable: true
+                      type: number
+                    longitude:
+                      default: null
+                      maximum: 110
+                      minimum: 102
+                      nullable: true
+                      type: number
+                    provinceCode:
+                      maxLength: 16
+                      minLength: 1
+                      type: string
+                    provinceName:
+                      default: ""
+                      maxLength: 500
+                      type: string
+                    street:
+                      maxLength: 255
+                      minLength: 4
+                      type: string
+                  required:
+                    - provinceCode
+                    - communeCode
+                    - street
+                  type: object
+                depositVnd:
+                  maximum: 2147483647
+                  minimum: 1
+                  nullable: true
+                  type: integer
+                expectedTotalVnd:
+                  maximum: 9007199254740991
+                  minimum: 0
+                  type: integer
+                freeshipCode:
+                  maxLength: 64
+                  nullable: true
+                  type: string
+                fulfillmentMethod:
+                  default: null
+                  enum:
+                    - COURIER_COD
+                    - DIRECT_MEETING
+                  nullable: true
+                  type: string
+                items:
+                  items:
+                    properties:
+                      productId:
+                        maximum: 2147483647
+                        minimum: 1
+                        type: integer
+                      quantity:
+                        maximum: 999
+                        minimum: 1
+                        type: integer
+                    required:
+                      - productId
+                      - quantity
+                    type: object
+                  maxItems: 100
+                  minItems: 1
+                  type: array
+                locale:
+                  default: vi
+                  enum:
+                    - vi
+                    - en
+                  type: string
+                meeting:
+                  nullable: true
+                  properties:
+                    date:
+                      format: date
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                      type: string
+                    note:
+                      maxLength: 500
+                      nullable: true
+                      type: string
+                    slot:
+                      enum:
+                        - 09-12
+                        - 12-15
+                        - 15-18
+                        - 18-21
+                      type: string
+                  required:
+                    - date
+                    - slot
+                  type: object
+                paymentPlan:
+                  enum:
+                    - deposit
+                    - full
+                  type: string
+                quoteId:
+                  maxLength: 500
+                  nullable: true
+                  type: string
+                requestKey:
+                  pattern: ^[A-Za-z0-9:_-]{8,128}$
+                  type: string
+                shipping:
+                  properties:
+                    address:
+                      default: ""
+                      maxLength: 255
+                      type: string
+                    city:
+                      default: ""
+                      maxLength: 255
+                      type: string
+                    district:
+                      maxLength: 255
+                      nullable: true
+                      type: string
+                    note:
+                      maxLength: 500
+                      nullable: true
+                      type: string
+                    phone:
+                      pattern: ^\+?[0-9\s.-]{8,15}$
+                      type: string
+                    recipientName:
+                      maxLength: 255
+                      minLength: 1
+                      type: string
+                    ward:
+                      maxLength: 255
+                      nullable: true
+                      type: string
+                  required:
+                    - recipientName
+                    - phone
+                  type: object
+              required:
+                - requestKey
+                - items
+                - shipping
+                - paymentPlan
+                - expectedTotalVnd
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  balanceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  carrierName:
+                    nullable: true
+                    type: string
+                  depositDueVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  discountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  expiresAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  payment:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      accountName:
+                        nullable: true
+                        type: string
+                      accountNumber:
+                        nullable: true
+                        type: string
+                      amountVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      bankBin:
+                        nullable: true
+                        type: string
+                      checkoutUrl:
+                        format: uri
+                        type: string
+                      description:
+                        type: string
+                      expiresAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      qrCode:
+                        nullable: true
+                        type: string
+                      serverTime:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                    required:
+                      - checkoutUrl
+                      - amountVnd
+                      - expiresAt
+                      - serverTime
+                      - qrCode
+                      - bankBin
+                      - accountNumber
+                      - accountName
+                      - description
+                    type: object
+                  paymentPlan:
+                    enum:
+                      - deposit
+                      - full
+                    type: string
+                  serverTime:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  shippingDiscountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  shippingFeeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - OPEN
+                      - PAID
+                      - COMPLETED
+                      - EXPIRED
+                      - CANCELLED
+                      - FAILED
+                    type: string
+                  subtotalVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  totalVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  underpaid:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      expectedVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      reference:
+                        nullable: true
+                        type: string
+                    required:
+                      - expectedVnd
+                      - reference
+                    type: object
+                  upfrontDueVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - status
+                  - orderId
+                  - subtotalVnd
+                  - discountVnd
+                  - shippingFeeVnd
+                  - shippingDiscountVnd
+                  - totalVnd
+                  - upfrontDueVnd
+                  - depositDueVnd
+                  - balanceVnd
+                  - paymentPlan
+                  - expiresAt
+                  - serverTime
+                  - carrierName
+                  - payment
+                  - underpaid
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Hold the goods and open the QR payment; the order exists once it is paid
+      tags:
+        - checkout
+  /api/v1/checkout/sessions/{sessionId}:
+    get:
+      operationId: CheckoutController_get_v1
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  balanceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  carrierName:
+                    nullable: true
+                    type: string
+                  depositDueVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  discountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  expiresAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  payment:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      accountName:
+                        nullable: true
+                        type: string
+                      accountNumber:
+                        nullable: true
+                        type: string
+                      amountVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      bankBin:
+                        nullable: true
+                        type: string
+                      checkoutUrl:
+                        format: uri
+                        type: string
+                      description:
+                        type: string
+                      expiresAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      qrCode:
+                        nullable: true
+                        type: string
+                      serverTime:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                    required:
+                      - checkoutUrl
+                      - amountVnd
+                      - expiresAt
+                      - serverTime
+                      - qrCode
+                      - bankBin
+                      - accountNumber
+                      - accountName
+                      - description
+                    type: object
+                  paymentPlan:
+                    enum:
+                      - deposit
+                      - full
+                    type: string
+                  serverTime:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  shippingDiscountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  shippingFeeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - OPEN
+                      - PAID
+                      - COMPLETED
+                      - EXPIRED
+                      - CANCELLED
+                      - FAILED
+                    type: string
+                  subtotalVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  totalVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  underpaid:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      expectedVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      reference:
+                        nullable: true
+                        type: string
+                    required:
+                      - expectedVnd
+                      - reference
+                    type: object
+                  upfrontDueVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - status
+                  - orderId
+                  - subtotalVnd
+                  - discountVnd
+                  - shippingFeeVnd
+                  - shippingDiscountVnd
+                  - totalVnd
+                  - upfrontDueVnd
+                  - depositDueVnd
+                  - balanceVnd
+                  - paymentPlan
+                  - expiresAt
+                  - serverTime
+                  - carrierName
+                  - payment
+                  - underpaid
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Is it paid? The QR page asks every few seconds
+      tags:
+        - checkout
+  /api/v1/checkout/sessions/{sessionId}/cancel:
+    post:
+      operationId: CheckoutController_cancel_v1
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  balanceVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  carrierName:
+                    nullable: true
+                    type: string
+                  depositDueVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  discountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  expiresAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  payment:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      accountName:
+                        nullable: true
+                        type: string
+                      accountNumber:
+                        nullable: true
+                        type: string
+                      amountVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      bankBin:
+                        nullable: true
+                        type: string
+                      checkoutUrl:
+                        format: uri
+                        type: string
+                      description:
+                        type: string
+                      expiresAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      qrCode:
+                        nullable: true
+                        type: string
+                      serverTime:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                    required:
+                      - checkoutUrl
+                      - amountVnd
+                      - expiresAt
+                      - serverTime
+                      - qrCode
+                      - bankBin
+                      - accountNumber
+                      - accountName
+                      - description
+                    type: object
+                  paymentPlan:
+                    enum:
+                      - deposit
+                      - full
+                    type: string
+                  serverTime:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  shippingDiscountVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  shippingFeeVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  status:
+                    enum:
+                      - OPEN
+                      - PAID
+                      - COMPLETED
+                      - EXPIRED
+                      - CANCELLED
+                      - FAILED
+                    type: string
+                  subtotalVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  totalVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  underpaid:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      expectedVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      reference:
+                        nullable: true
+                        type: string
+                    required:
+                      - expectedVnd
+                      - reference
+                    type: object
+                  upfrontDueVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - status
+                  - orderId
+                  - subtotalVnd
+                  - discountVnd
+                  - shippingFeeVnd
+                  - shippingDiscountVnd
+                  - totalVnd
+                  - upfrontDueVnd
+                  - depositDueVnd
+                  - balanceVnd
+                  - paymentPlan
+                  - expiresAt
+                  - serverTime
+                  - carrierName
+                  - payment
+                  - underpaid
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Give up an unpaid checkout and its goods
+      tags:
+        - checkout
   /api/v1/consent:
     post:
       operationId: ConsentController_record_v1
@@ -20791,6 +21655,207 @@ paths:
       summary: My orders, the latest first
       tags:
         - orders
+    post:
+      operationId: CheckoutController_placeOrder_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                couponCode:
+                  maxLength: 64
+                  nullable: true
+                  type: string
+                deliveryAddress:
+                  default: null
+                  nullable: true
+                  properties:
+                    communeCode:
+                      maxLength: 16
+                      minLength: 1
+                      type: string
+                    communeName:
+                      default: ""
+                      maxLength: 500
+                      type: string
+                    districtCode:
+                      default: ""
+                      maxLength: 16
+                      type: string
+                    districtName:
+                      default: ""
+                      maxLength: 500
+                      type: string
+                    latitude:
+                      default: null
+                      maximum: 24
+                      minimum: 8
+                      nullable: true
+                      type: number
+                    longitude:
+                      default: null
+                      maximum: 110
+                      minimum: 102
+                      nullable: true
+                      type: number
+                    provinceCode:
+                      maxLength: 16
+                      minLength: 1
+                      type: string
+                    provinceName:
+                      default: ""
+                      maxLength: 500
+                      type: string
+                    street:
+                      maxLength: 255
+                      minLength: 4
+                      type: string
+                  required:
+                    - provinceCode
+                    - communeCode
+                    - street
+                  type: object
+                depositVnd:
+                  maximum: 2147483647
+                  minimum: 1
+                  nullable: true
+                  type: integer
+                expectedTotalVnd:
+                  maximum: 9007199254740991
+                  minimum: 0
+                  type: integer
+                freeshipCode:
+                  maxLength: 64
+                  nullable: true
+                  type: string
+                fulfillmentMethod:
+                  default: null
+                  enum:
+                    - COURIER_COD
+                    - DIRECT_MEETING
+                  nullable: true
+                  type: string
+                items:
+                  items:
+                    properties:
+                      productId:
+                        maximum: 2147483647
+                        minimum: 1
+                        type: integer
+                      quantity:
+                        maximum: 999
+                        minimum: 1
+                        type: integer
+                    required:
+                      - productId
+                      - quantity
+                    type: object
+                  maxItems: 100
+                  minItems: 1
+                  type: array
+                meeting:
+                  nullable: true
+                  properties:
+                    date:
+                      format: date
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                      type: string
+                    note:
+                      maxLength: 500
+                      nullable: true
+                      type: string
+                    slot:
+                      enum:
+                        - 09-12
+                        - 12-15
+                        - 15-18
+                        - 18-21
+                      type: string
+                  required:
+                    - date
+                    - slot
+                  type: object
+                paymentPlan:
+                  enum:
+                    - deposit
+                    - full
+                  type: string
+                quoteId:
+                  maxLength: 500
+                  nullable: true
+                  type: string
+                requestKey:
+                  pattern: ^[A-Za-z0-9:_-]{8,128}$
+                  type: string
+                shipping:
+                  properties:
+                    address:
+                      default: ""
+                      maxLength: 255
+                      type: string
+                    city:
+                      default: ""
+                      maxLength: 255
+                      type: string
+                    district:
+                      maxLength: 255
+                      nullable: true
+                      type: string
+                    note:
+                      maxLength: 500
+                      nullable: true
+                      type: string
+                    phone:
+                      pattern: ^\+?[0-9\s.-]{8,15}$
+                      type: string
+                    recipientName:
+                      maxLength: 255
+                      minLength: 1
+                      type: string
+                    ward:
+                      maxLength: 255
+                      nullable: true
+                      type: string
+                  required:
+                    - recipientName
+                    - phone
+                  type: object
+              required:
+                - requestKey
+                - items
+                - shipping
+                - paymentPlan
+                - expectedTotalVnd
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - orderId
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Place an order that waits for a bank transfer made by hand
+      tags:
+        - checkout
   /api/v1/orders/summary:
     get:
       operationId: OrderController_count_v1

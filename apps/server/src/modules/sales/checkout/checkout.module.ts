@@ -1,33 +1,104 @@
 import { randomBytes } from 'node:crypto';
-import { Module } from '@nestjs/common';
+import { Module, type OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
+import { SequelizeModule } from '@nestjs/sequelize';
 import type { Env } from '#platform/config/env.schema.js';
+import { InventoryModule } from '../../catalog/inventory/index.js';
 import { PricingModule } from '../../catalog/pricing/index.js';
 import { ProductsModule } from '../../catalog/products/index.js';
+import { IdentityModule } from '../../customers/identity/index.js';
 import { LoyaltyModule } from '../../customers/loyalty/index.js';
-import { QUOTE_KEY, type QuoteKey } from './application/ports/quote-key.interface.js';
+import { ProfileModule } from '../../customers/profile/index.js';
+import { OrdersModule } from '../orders/index.js';
+import { PaymentsFacade, PaymentsModule } from '../payments/index.js';
+import { CancelCheckoutHandler } from './application/commands/cancel-checkout/cancel-checkout.handler.js';
+import { ExpireCheckoutsHandler } from './application/commands/expire-checkouts/expire-checkouts.handler.js';
+import { FailPaidCheckoutHandler } from './application/commands/fail-paid-checkout/fail-paid-checkout.handler.js';
+import { OpenCheckoutHandler } from './application/commands/open-checkout/open-checkout.handler.js';
+import { PlaceOrderHandler } from './application/commands/place-order/place-order.handler.js';
+import { FailCheckoutOnPaymentProblemHandler } from './application/event-handlers/fail-checkout-on-payment-problem.handler.js';
+import { RememberAddressOnOrderPlacedHandler } from './application/event-handlers/remember-address-on-order-placed.handler.js';
+import { CHECKOUT_OPTIONS, type ICheckoutOptions } from './application/ports/checkout-options.interface.js';
+import { CHECKOUT_SESSION_REPOSITORY } from './application/ports/checkout-session.repository.interface.js';
+import { DELIVERY } from './application/ports/delivery.interface.js';
+import { GetCheckoutHandler } from './application/queries/get-checkout/get-checkout.handler.js';
+import { ListOpenCheckoutsHandler } from './application/queries/list-open-checkouts/list-open-checkouts.handler.js';
 import { QuoteCartHandler } from './application/queries/quote-cart/quote-cart.handler.js';
 import { CartPricer } from './application/services/cart.pricer.js';
+import { CheckoutCloser } from './application/services/checkout.closer.js';
+import { CheckoutPayableSource } from './application/services/checkout.payable-source.js';
+import { CheckoutPresenter } from './application/services/checkout.presenter.js';
+import { CheckoutRefresher } from './application/services/checkout.refresher.js';
+import { DeliveryPlanner } from './application/services/delivery.planner.js';
+import { OrderMaker } from './application/services/order.maker.js';
 import { QuoteSigner } from './application/services/quote.signer.js';
+import { CheckoutFacade } from './checkout.facade.js';
+import { MissingDelivery } from './infrastructure/missing.delivery.js';
+import { CheckoutSessionModel } from './infrastructure/persistence/checkout-session.model.js';
+import { SequelizeCheckoutSessionRepository } from './infrastructure/persistence/sequelize-checkout-session.repository.js';
 import { CartController } from './presentation/customer/cart.controller.js';
+import { CheckoutController } from './presentation/customer/checkout.controller.js';
 
 @Module({
-  imports: [CqrsModule, LoyaltyModule, PricingModule, ProductsModule],
-  controllers: [CartController],
+  imports: [
+    CqrsModule,
+    IdentityModule,
+    InventoryModule,
+    LoyaltyModule,
+    OrdersModule,
+    PaymentsModule,
+    PricingModule,
+    ProductsModule,
+    ProfileModule,
+    SequelizeModule.forFeature([CheckoutSessionModel]),
+  ],
+  controllers: [CartController, CheckoutController],
   providers: [
     {
-      provide: QUOTE_KEY,
+      provide: CHECKOUT_OPTIONS,
       inject: [ConfigService],
-      useFactory: (config: ConfigService<Env, true>): QuoteKey => {
+      useFactory: (config: ConfigService<Env, true>): ICheckoutOptions => {
         const key = config.get('CART_QUOTE_KEY', { infer: true });
-        // Without a configured key, quotes end with the process that gave them.
-        return key === undefined ? randomBytes(32) : Buffer.from(key, 'base64');
+        return {
+          // Without a configured key, quotes end with the process that gave them.
+          quoteKey: key === undefined ? randomBytes(32) : Buffer.from(key, 'base64'),
+          sessionMinutes: config.get('PAYOS_LINK_MINUTES', { infer: true }),
+          orderPaymentHours: config.get('ORDER_PAYMENT_HOURS', { infer: true }),
+        };
       },
     },
+    { provide: CHECKOUT_SESSION_REPOSITORY, useClass: SequelizeCheckoutSessionRepository },
+    { provide: DELIVERY, useClass: MissingDelivery },
     CartPricer,
     QuoteSigner,
+    DeliveryPlanner,
+    OrderMaker,
+    CheckoutCloser,
+    CheckoutRefresher,
+    CheckoutPresenter,
+    CheckoutPayableSource,
+    OpenCheckoutHandler,
+    CancelCheckoutHandler,
+    PlaceOrderHandler,
+    ExpireCheckoutsHandler,
+    FailPaidCheckoutHandler,
+    FailCheckoutOnPaymentProblemHandler,
+    RememberAddressOnOrderPlacedHandler,
     QuoteCartHandler,
+    GetCheckoutHandler,
+    ListOpenCheckoutsHandler,
+    CheckoutFacade,
   ],
+  exports: [CheckoutFacade],
 })
-export class CheckoutModule {}
+export class CheckoutModule implements OnModuleInit {
+  constructor(
+    private readonly payments: PaymentsFacade,
+    private readonly payable: CheckoutPayableSource,
+  ) {}
+
+  onModuleInit(): void {
+    this.payments.registerPayable(this.payable);
+  }
+}

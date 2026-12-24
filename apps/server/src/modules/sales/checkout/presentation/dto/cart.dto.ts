@@ -2,17 +2,19 @@ import { z } from 'zod';
 import { idSchema, POSTGRES_INTEGER_MAX } from '#platform/http/request.schema.js';
 import { MAX_CART_LINES, MAX_LINE_QUANTITY } from '../../domain/cart.js';
 
-const couponCodeSchema = z
+export const couponCodeSchema = z
   .string()
   .trim()
   .max(64)
   .nullish()
   .transform((code) => (code === '' ? null : (code ?? null)));
 
+export const cartItemsSchema = z
+  .array(z.object({ productId: idSchema, quantity: z.int().min(1).max(MAX_LINE_QUANTITY) }))
+  .max(MAX_CART_LINES);
+
 export const quoteCartSchema = z.object({
-  items: z
-    .array(z.object({ productId: idSchema, quantity: z.int().min(1).max(MAX_LINE_QUANTITY) }))
-    .max(MAX_CART_LINES),
+  items: cartItemsSchema,
   couponCode: couponCodeSchema,
   freeshipCode: couponCodeSchema,
   /** The fee the page shows for the delivery; an order computes its own. */
