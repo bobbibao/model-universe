@@ -440,7 +440,7 @@ const DataTableView = <TData extends RowData>({
                           type="button"
                           disabled={isLoading}
                           onClick={header.column.getToggleSortingHandler()}
-                          className="inline-flex min-h-11 cursor-pointer items-center text-left text-inherit transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-55 dark:hover:text-white"
+                          className="inline-flex min-h-11 cursor-pointer items-center text-left text-inherit uppercase transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-55 dark:hover:text-white"
                         >
                           <table.FlexRender header={header} />
                           <SortIndicator direction={sortDirection} />

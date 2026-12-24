@@ -1,4 +1,5 @@
-import type { RouteObject } from 'react-router';
+import type { ComponentType } from 'react';
+import type { LoaderFunction, RouteObject } from 'react-router';
 import { loadSession } from '../features/session/session';
 import { AdminShell } from '../features/shell/admin-shell';
 import { DestinationPage } from '../features/shell/destination-page';
@@ -6,8 +7,27 @@ import { HomeRedirect } from '../features/shell/home-redirect';
 import { SignInPage } from '../features/sign-in/sign-in-page';
 import { ErrorPage } from './error-page';
 import { LoadingPage } from './loading-page';
+import { PageAccess } from './page-access';
+import { PageProblem } from './page-problem';
 
-/** A page that moves here gets its own route above `*`, which answers for the pages that have not moved yet. */
+interface IPage {
+  readonly path: string;
+  /** Each page is a file of its own that the browser fetches when somebody opens it. */
+  readonly load: () => Promise<{ readonly loader: LoaderFunction; readonly Page: ComponentType }>;
+}
+
+/** The pages with a screen of their own here. */
+const pages: readonly IPage[] = [
+  { path: '/products', load: () => import('../features/products/product-list-page') },
+  { path: '/products/create', load: () => import('../features/products/product-create-page') },
+  { path: '/products/report', load: () => import('../features/products/stock-report-page') },
+  { path: '/products/conditions', load: () => import('../features/conditions/condition-library-page') },
+  { path: '/products/:productId', load: () => import('../features/products/product-edit-page') },
+  { path: '/categories', load: () => import('../features/categories/category-list-page') },
+  { path: '/stock', load: () => import('../features/stock/stock-page') },
+];
+
+/** `*` answers for the pages that have not moved here yet. */
 export const routes: RouteObject[] = [
   {
     path: '/login',
@@ -24,6 +44,23 @@ export const routes: RouteObject[] = [
     hydrateFallbackElement: <LoadingPage />,
     children: [
       { index: true, element: <HomeRedirect /> },
+      ...pages.map(({ path, load }) => ({
+        path,
+        lazy: async () => {
+          const { loader, Page } = await load();
+          const Component = () => (
+            <PageAccess>
+              <Page />
+            </PageAccess>
+          );
+          return { loader, Component };
+        },
+        errorElement: (
+          <PageAccess>
+            <PageProblem />
+          </PageAccess>
+        ),
+      })),
       { path: '*', element: <DestinationPage /> },
     ],
   },

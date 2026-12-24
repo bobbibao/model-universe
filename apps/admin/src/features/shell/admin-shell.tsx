@@ -64,6 +64,7 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
           <CommandMenu
             items={destinationsOf(session.role).map(({ path, label, group }) => ({ key: path, label, group }))}
             onSelectItem={({ key }) => void navigate(key)}
+            triggerClassName="max-sm:px-3 max-sm:[&>span]:sr-only"
             labels={{
               triggerLabel: 'Tìm nhanh trang',
               dialogTitle: 'Tìm nhanh trang',
