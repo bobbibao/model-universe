@@ -3125,6 +3125,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/reservations/{reservationId}/refund-to-source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The same preview for the deposit of an ended hold */
+        get: operations["AdminRefundController_previewHoldToSource_v1"];
+        put?: never;
+        /** Give the deposit of an ended hold back to the account that paid, within the same limits */
+        post: operations["AdminRefundController_refundHoldToSource_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/reservations/{reservationId}/refunds": {
         parameters: {
             query?: never;
@@ -21762,6 +21780,129 @@ export interface operations {
                         status: "awaiting_payment" | "holding" | "fully_paid" | "PAID_IN_FULL" | "delivery_requested" | "fulfilling" | "completed" | "expired" | "cancelled" | "cancel_requested";
                         totalVnd: number;
                         unitPriceVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminRefundController_previewHoldToSource_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        account: {
+                            accountName: string | null;
+                            bankName: string | null;
+                            maskedAccount: string;
+                        } | null;
+                        amountVnd: number;
+                        dailyLeftVnd: number | null;
+                        isAutomatic: boolean;
+                        /** @enum {string|null} */
+                        obstacle: "no_source" | "missing_account" | "several_accounts" | "paid_less_than_refund" | "no_customer" | "nothing_owed" | "cancellation_fee" | "existing_refund" | null;
+                        perRefundCapVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminRefundController_refundHoldToSource_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        account: {
+                            bank: string;
+                            holder: string;
+                            number: string;
+                        };
+                        accountHash: string;
+                        amountVnd: number;
+                        approvedByUserId: number | null;
+                        /** Format: date-time */
+                        completedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        entityId: number;
+                        externalReference: string | null;
+                        history: {
+                            action: string;
+                            /** Format: date-time */
+                            at: string;
+                            by?: number;
+                            photos?: {
+                                id: number;
+                                sha256: string;
+                            }[];
+                            reason?: string;
+                            reference?: string;
+                        }[];
+                        id: number;
+                        isAutomatic: boolean;
+                        paidFrom: {
+                            bankName: string | null;
+                            maskedAccount: string;
+                            paidVnd: number;
+                            paymentSourceIds: number[];
+                        } | null;
+                        payout: {
+                            /** Format: date-time */
+                            checkedAt?: string;
+                            providerId?: string;
+                            referenceId: string;
+                            /** @enum {string} */
+                            state: "SUBMITTING" | "RECEIVED" | "PROCESSING" | "CANCELLED" | "SUCCEEDED" | "ON_HOLD" | "REVERSED" | "FAILED";
+                            transactionId?: string;
+                        } | null;
+                        /** @enum {string} */
+                        purpose: "purchase_refund" | "hold_refund" | "pawn_credit_refund" | "pawn_disposal_surplus";
+                        reason: string;
+                        requestedByUserId: number;
+                        /** @enum {string} */
+                        status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                        version: number;
                     };
                 };
             };

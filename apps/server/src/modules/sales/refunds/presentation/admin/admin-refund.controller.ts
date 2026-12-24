@@ -103,6 +103,29 @@ export class AdminRefundController {
     return this.commandBus.execute(new RefundToSourceCommand('purchase_refund', orderId, userId));
   }
 
+  @Get('reservations/:reservationId/refund-to-source')
+  @RequirePermission('refunds:manage')
+  @ApiOperation({ summary: 'The same preview for the deposit of an ended hold' })
+  @ApiOkResponse({ standardSchema: refundToSourcePreviewResponseSchema })
+  previewHoldToSource(
+    @Param('reservationId', { schema: idSchema }) reservationId: number,
+  ): Promise<IRefundToSourcePreview> {
+    return this.queryBus.execute(new PreviewRefundToSourceQuery('hold_refund', reservationId));
+  }
+
+  @Post('reservations/:reservationId/refund-to-source')
+  @HttpCode(200)
+  @RequirePermission('refunds:manage')
+  @Idempotent({ required: true })
+  @ApiOperation({ summary: 'Give the deposit of an ended hold back to the account that paid, within the same limits' })
+  @ApiOkResponse({ standardSchema: refundResponseSchema })
+  refundHoldToSource(
+    @Param('reservationId', { schema: idSchema }) reservationId: number,
+    @CurrentActor() { userId }: IActor,
+  ): Promise<IRefundView> {
+    return this.commandBus.execute(new RefundToSourceCommand('hold_refund', reservationId, userId));
+  }
+
   @Post('refunds/:refundId/confirmation')
   @HttpCode(200)
   @RequirePermission('refunds:confirm')

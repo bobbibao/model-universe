@@ -200,6 +200,7 @@ const MESSAGES_BY_CODE: Readonly<Partial<Record<ApiError['code'], string>>> = {
   unauthorized: 'Phiên đăng nhập đã hết hạn. Hãy tải lại trang để đăng nhập.',
   forbidden: 'Bạn không có quyền thực hiện việc này.',
   not_found: 'Không tìm thấy dữ liệu này. Có thể nó vừa bị xóa.',
+  conflict: 'Trạng thái hiện tại không cho phép việc này. Hãy tải lại trang để xem thay đổi mới.',
 };
 
 const FALLBACK = 'Chưa thực hiện được. Vui lòng thử lại sau ít phút.';

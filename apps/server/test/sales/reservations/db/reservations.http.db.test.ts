@@ -29,6 +29,7 @@ const stranger: IActor = { userId: 2, role: 'USER' };
 const staff: IActor = { userId: 8, role: 'STAFF', scopes: ['finance', 'compliance'] };
 const plainAdmin: IActor = { userId: 9, role: 'ADMIN' };
 const admin: IActor = { userId: 9, role: 'ADMIN', scopes: ['finance', 'compliance'] };
+const adminWithoutScopes: IActor = { userId: 9, role: 'ADMIN' };
 const recipient = { recipientName: 'Trần Lan', phone: '0912345678', address: '12 Hai Bà Trưng', city: 'Hà Nội' };
 const account = { bank: '970422', number: '0123456789', holder: 'TRAN LAN' };
 
@@ -99,6 +100,13 @@ const transfer = (id: number, amountVnd: number, externalReference = newReferenc
     `admin/reservations/${id}/payments`,
     { amountVnd, externalReference, bankEvidenceReference: 'STATEMENT-1', reason: 'Seen', moneyVerified: true },
     admin,
+    status,
+  );
+const openLink = (id: number, amountVnd: number, status = 200) =>
+  send<{ amountVnd: number; description: string; reason?: string }>(
+    `reservations/${id}/payment-link`,
+    { amountVnd },
+    customer,
     status,
   );
 const act = (id: number, action: string, body: object = { reason: 'Decided' }, status = 200) =>
@@ -293,14 +301,6 @@ describe('money staff saw at the bank', () => {
 });
 
 describe('money payOS confirmed', () => {
-  const openLink = (id: number, amountVnd: number, status = 200) =>
-    send<{ amountVnd: number; description: string; reason?: string }>(
-      `reservations/${id}/payment-link`,
-      { amountVnd },
-      customer,
-      status,
-    );
-
   it('starts the hold with a QR for the amount the customer chose', async () => {
     const { id } = await create();
     expect(await openLink(id, 250_000)).toMatchObject({ amountVnd: 250_000, description: `H${id}` });
@@ -584,6 +584,22 @@ describe('a refund', () => {
     const refund = await ask(id, 200_000);
     expect(await own(id)).toMatchObject({ refunds: [{ id: refund.id, status: 'requested', amountVnd: 200_000 }] });
     await ask(id, 1, 409);
+  });
+
+  it('goes back to the account that paid the QR, once', async () => {
+    const { id } = await create();
+    await openLink(id, 200_000);
+    await payosReports([[newReference(), 200_000]]);
+    const path = `admin/reservations/${id}/refund-to-source`;
+    await get(path, admin, 409);
+    await send(path, {}, admin, 409);
+    await act(id, 'cancel');
+    expect(await get(path, admin)).toMatchObject({ amountVnd: 200_000, obstacle: null });
+    await get(path, adminWithoutScopes, 403);
+    await send(path, {}, adminWithoutScopes, 403);
+    expect(await send(path, {}, admin)).toMatchObject({ purpose: 'hold_refund', entityId: id, amountVnd: 200_000 });
+    await send(path, {}, admin, 409);
+    expect(await own(id)).toMatchObject({ refunds: [{ amountVnd: 200_000 }] });
   });
 });
 
