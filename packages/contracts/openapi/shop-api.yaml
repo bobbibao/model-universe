@@ -1604,6 +1604,171 @@ components:
         - review
         - listing
       type: object
+    CustomerStatistics:
+      additionalProperties: false
+      properties:
+        cancelledOrders:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        cartAdds:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        email:
+          type: string
+        firstOrderAt:
+          format: date-time
+          nullable: true
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+          type: string
+        firstSource:
+          nullable: true
+          type: string
+        gender:
+          enum:
+            - M
+            - F
+          nullable: true
+          type: string
+        interests:
+          items:
+            type: string
+          type: array
+        joinedAt:
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+          type: string
+        lastOrderAt:
+          format: date-time
+          nullable: true
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+          type: string
+        lastSeenAt:
+          format: date-time
+          nullable: true
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+          type: string
+        name:
+          type: string
+        orders:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        periodOrders:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        periodSpentVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        phone:
+          nullable: true
+          type: string
+        pointsAvailable:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        pointsLifetime:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        productViews:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        province:
+          nullable: true
+          type: string
+        restockAlerts:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        returns:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        reviews:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        searches:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        segment:
+          enum:
+            - new
+            - active
+            - at_risk
+            - lapsed
+            - browsing
+            - dormant
+          type: string
+        signup:
+          enum:
+            - google
+            - email
+          type: string
+        spentVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        tier:
+          enum:
+            - MEMBER
+            - BRONZE
+            - SILVER
+            - GOLD
+            - PLATINUM
+            - EMERALD
+            - DIAMOND
+          type: string
+        userId:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        visits:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        wishes:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+      required:
+        - userId
+        - name
+        - email
+        - phone
+        - gender
+        - joinedAt
+        - signup
+        - segment
+        - tier
+        - pointsAvailable
+        - pointsLifetime
+        - orders
+        - spentVnd
+        - firstOrderAt
+        - lastOrderAt
+        - cancelledOrders
+        - returns
+        - reviews
+        - wishes
+        - restockAlerts
+        - lastSeenAt
+        - province
+        - firstSource
+        - periodOrders
+        - periodSpentVnd
+        - visits
+        - productViews
+        - cartAdds
+        - searches
+        - interests
+      type: object
     Pawn:
       additionalProperties: false
       properties:
@@ -5241,6 +5406,174 @@ components:
         - expenseGroups
         - topProductsByRevenue
         - topProducts
+      type: object
+    PlacedOrderTotals:
+      additionalProperties: false
+      properties:
+        aovVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          nullable: true
+          type: integer
+        buyers:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        cancelledOrders:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        createdOrders:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        deliveredOrders:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        deliveredSalesVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        deliveredUnits:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        discountVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        grossSalesVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        netSalesVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        newCustomers:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        orders:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        productViews:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        ratingAverage:
+          nullable: true
+          type: number
+        returningBuyers:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        reviews:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        shippingDiscountVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        shippingFeeVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        units:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        visitors:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+      required:
+        - netSalesVnd
+        - grossSalesVnd
+        - discountVnd
+        - shippingDiscountVnd
+        - shippingFeeVnd
+        - orders
+        - units
+        - aovVnd
+        - deliveredOrders
+        - deliveredUnits
+        - deliveredSalesVnd
+        - createdOrders
+        - cancelledOrders
+        - newCustomers
+        - buyers
+        - returningBuyers
+        - visitors
+        - productViews
+        - reviews
+        - ratingAverage
+      type: object
+    RankedProduct:
+      additionalProperties: false
+      properties:
+        cartAdds:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        costVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          nullable: true
+          type: integer
+        imageUrl:
+          type: string
+        isArchived:
+          type: boolean
+        isDuplicate:
+          type: boolean
+        name:
+          type: string
+        netSalesVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        productId:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        soldIn90Days:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        stock:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        units:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        views:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        wishes:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+      required:
+        - productId
+        - name
+        - imageUrl
+        - stock
+        - isArchived
+        - isDuplicate
+        - units
+        - netSalesVnd
+        - views
+        - cartAdds
+        - wishes
+        - soldIn90Days
+        - costVnd
       type: object
   securitySchemes:
     __Host-mu_admin:
@@ -36159,6 +36492,186 @@ paths:
       summary: Revenue, cost, expenses and profit of a period; this month unless told otherwise
       tags:
         - reports
+  /api/v1/admin/reports/customers:
+    get:
+      operationId: AdminReportsController_customerStatistics_v1
+      parameters:
+        - in: query
+          name: from
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+        - in: query
+          name: to
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  checkouts:
+                    additionalProperties: false
+                    properties:
+                      abandoned:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            createdAt:
+                              format: date-time
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                              type: string
+                            items:
+                              items:
+                                type: string
+                              type: array
+                            name:
+                              type: string
+                            totalVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            userId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - userId
+                            - name
+                            - items
+                            - totalVnd
+                            - createdAt
+                          type: object
+                        type: array
+                      completed:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      started:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - started
+                      - completed
+                      - abandoned
+                    type: object
+                  cohorts:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        accounts:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        buyers:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        month:
+                          type: string
+                        repeatBuyers:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        spentVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - month
+                        - accounts
+                        - buyers
+                        - repeatBuyers
+                        - spentVnd
+                      type: object
+                    type: array
+                  customers:
+                    items:
+                      $ref: "#/components/schemas/CustomerStatistics"
+                    type: array
+                  from:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  points:
+                    additionalProperties: false
+                    properties:
+                      earned:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      used:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - earned
+                      - used
+                    type: object
+                  previousFrom:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  previousTo:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  provinces:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        name:
+                          nullable: true
+                          type: string
+                        netSalesVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        orders:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - name
+                        - orders
+                        - netSalesVnd
+                      type: object
+                    type: array
+                  to:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                required:
+                  - from
+                  - to
+                  - previousFrom
+                  - previousTo
+                  - customers
+                  - cohorts
+                  - points
+                  - provinces
+                  - checkouts
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Every customer with a segment, the cohorts, and checkouts nobody paid
+      tags:
+        - reports
   /api/v1/admin/reports/distributions:
     get:
       operationId: AdminReportsController_distributions_v1
@@ -36309,6 +36822,999 @@ paths:
       security:
         - __Host-mu_admin: []
       summary: Orders placed, new customers and goods received by month, the oldest first
+      tags:
+        - reports
+  /api/v1/admin/reports/placed-orders:
+    get:
+      operationId: AdminReportsController_placedOrders_v1
+      parameters:
+        - in: query
+          name: from
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+        - in: query
+          name: to
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  current:
+                    $ref: "#/components/schemas/PlacedOrderTotals"
+                  from:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  funnel:
+                    additionalProperties: false
+                    properties:
+                      cartSessions:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      checkouts:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      deliveredOrders:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      orders:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      productViewers:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      visitors:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - visitors
+                      - productViewers
+                      - cartSessions
+                      - checkouts
+                      - orders
+                      - deliveredOrders
+                    type: object
+                  granularity:
+                    enum:
+                      - day
+                      - month
+                    type: string
+                  hours:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        hour:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        netSalesVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        orders:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        units:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        weekday:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - weekday
+                        - hour
+                        - orders
+                        - units
+                        - netSalesVnd
+                      type: object
+                    type: array
+                  operations:
+                    additionalProperties: false
+                    properties:
+                      cancelReasons:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            amountVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            count:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            label:
+                              type: string
+                          required:
+                            - label
+                            - count
+                            - amountVnd
+                          type: object
+                        type: array
+                      channels:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            amountVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            count:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            label:
+                              type: string
+                          required:
+                            - label
+                            - count
+                            - amountVnd
+                          type: object
+                        type: array
+                      confirmHours:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            amountVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            count:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            from:
+                              type: number
+                            to:
+                              nullable: true
+                              type: number
+                          required:
+                            - from
+                            - to
+                            - count
+                            - amountVnd
+                          type: object
+                        type: array
+                      confirmHoursAverage:
+                        nullable: true
+                        type: number
+                      deliveryDays:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            amountVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            count:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            from:
+                              type: number
+                            to:
+                              nullable: true
+                              type: number
+                          required:
+                            - from
+                            - to
+                            - count
+                            - amountVnd
+                          type: object
+                        type: array
+                      deliveryDaysAverage:
+                        nullable: true
+                        type: number
+                      fulfillmentMethods:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            amountVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            count:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            label:
+                              type: string
+                          required:
+                            - label
+                            - count
+                            - amountVnd
+                          type: object
+                        type: array
+                      paymentPlans:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            amountVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            count:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            label:
+                              type: string
+                          required:
+                            - label
+                            - count
+                            - amountVnd
+                          type: object
+                        type: array
+                      paymentStatuses:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            amountVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            count:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            label:
+                              type: string
+                          required:
+                            - label
+                            - count
+                            - amountVnd
+                          type: object
+                        type: array
+                      returnStatuses:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            amountVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            count:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            label:
+                              type: string
+                          required:
+                            - label
+                            - count
+                            - amountVnd
+                          type: object
+                        type: array
+                      shippingPayers:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            amountVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            count:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            label:
+                              type: string
+                          required:
+                            - label
+                            - count
+                            - amountVnd
+                          type: object
+                        type: array
+                      sources:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            amountVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            count:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            label:
+                              type: string
+                          required:
+                            - label
+                            - count
+                            - amountVnd
+                          type: object
+                        type: array
+                      statuses:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            amountVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            count:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            label:
+                              type: string
+                          required:
+                            - label
+                            - count
+                            - amountVnd
+                          type: object
+                        type: array
+                    required:
+                      - statuses
+                      - paymentStatuses
+                      - paymentPlans
+                      - fulfillmentMethods
+                      - shippingPayers
+                      - channels
+                      - sources
+                      - cancelReasons
+                      - returnStatuses
+                      - confirmHours
+                      - confirmHoursAverage
+                      - deliveryDays
+                      - deliveryDaysAverage
+                    type: object
+                  orderSizes:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        amountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        count:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        from:
+                          type: number
+                        to:
+                          nullable: true
+                          type: number
+                      required:
+                        - from
+                        - to
+                        - count
+                        - amountVnd
+                      type: object
+                    type: array
+                  orderValues:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        amountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        count:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        from:
+                          type: number
+                        to:
+                          nullable: true
+                          type: number
+                      required:
+                        - from
+                        - to
+                        - count
+                        - amountVnd
+                      type: object
+                    type: array
+                  previous:
+                    $ref: "#/components/schemas/PlacedOrderTotals"
+                  previousFrom:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  previousSeries:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        buyers:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        cancelledOrders:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        cartAdds:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        key:
+                          type: string
+                        netSalesVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        newCustomers:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        orders:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productViews:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        units:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        visitors:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - key
+                        - netSalesVnd
+                        - orders
+                        - units
+                        - cancelledOrders
+                        - buyers
+                        - newCustomers
+                        - visitors
+                        - productViews
+                        - cartAdds
+                      type: object
+                    type: array
+                  previousTo:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  promotions:
+                    additionalProperties: false
+                    properties:
+                      codes:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            code:
+                              nullable: true
+                              type: string
+                            discountVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            orders:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - code
+                            - orders
+                            - discountVnd
+                          type: object
+                        type: array
+                      memberVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      rankVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      shippingVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      unclassifiedVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      voucherVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      withDiscount:
+                        additionalProperties: false
+                        properties:
+                          netSalesVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          orders:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          units:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                        required:
+                          - orders
+                          - units
+                          - netSalesVnd
+                        type: object
+                      withoutDiscount:
+                        additionalProperties: false
+                        properties:
+                          netSalesVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          orders:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          units:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                        required:
+                          - orders
+                          - units
+                          - netSalesVnd
+                        type: object
+                    required:
+                      - memberVnd
+                      - voucherVnd
+                      - rankVnd
+                      - unclassifiedVnd
+                      - shippingVnd
+                      - codes
+                      - withDiscount
+                      - withoutDiscount
+                    type: object
+                  searches:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        count:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        query:
+                          type: string
+                      required:
+                        - query
+                        - count
+                      type: object
+                    type: array
+                  series:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        buyers:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        cancelledOrders:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        cartAdds:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        key:
+                          type: string
+                        netSalesVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        newCustomers:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        orders:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        productViews:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        units:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        visitors:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - key
+                        - netSalesVnd
+                        - orders
+                        - units
+                        - cancelledOrders
+                        - buyers
+                        - newCustomers
+                        - visitors
+                        - productViews
+                        - cartAdds
+                      type: object
+                    type: array
+                  to:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                required:
+                  - from
+                  - to
+                  - previousFrom
+                  - previousTo
+                  - granularity
+                  - current
+                  - previous
+                  - series
+                  - previousSeries
+                  - funnel
+                  - hours
+                  - orderValues
+                  - orderSizes
+                  - promotions
+                  - operations
+                  - searches
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Visits, orders placed, discounts and handling of a period, beside the one before
+      tags:
+        - reports
+  /api/v1/admin/reports/products:
+    get:
+      operationId: AdminReportsController_productStatistics_v1
+      parameters:
+        - in: query
+          name: from
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+        - in: query
+          name: to
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  bestSellers:
+                    items:
+                      $ref: "#/components/schemas/RankedProduct"
+                    type: array
+                  brands:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        amountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        count:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        label:
+                          type: string
+                      required:
+                        - label
+                        - count
+                        - amountVnd
+                      type: object
+                    type: array
+                  categories:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        amountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        count:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        label:
+                          type: string
+                      required:
+                        - label
+                        - count
+                        - amountVnd
+                      type: object
+                    type: array
+                  categoryProfits:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        amountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        count:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        label:
+                          type: string
+                      required:
+                        - label
+                        - count
+                        - amountVnd
+                      type: object
+                    type: array
+                  conditions:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        amountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        count:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        label:
+                          type: string
+                      required:
+                        - label
+                        - count
+                        - amountVnd
+                      type: object
+                    type: array
+                  from:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  interest:
+                    items:
+                      $ref: "#/components/schemas/RankedProduct"
+                    type: array
+                  mostWished:
+                    items:
+                      $ref: "#/components/schemas/RankedProduct"
+                    type: array
+                  previousFrom:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  previousTo:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  priceBands:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        amountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        count:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        from:
+                          type: number
+                        to:
+                          nullable: true
+                          type: number
+                      required:
+                        - from
+                        - to
+                        - count
+                        - amountVnd
+                      type: object
+                    type: array
+                  profit:
+                    additionalProperties: false
+                    properties:
+                      costVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      coveredUnits:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      grossProfitVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      netSalesVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      units:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - netSalesVnd
+                      - costVnd
+                      - grossProfitVnd
+                      - coveredUnits
+                      - units
+                    type: object
+                  recommendations:
+                    additionalProperties: false
+                    properties:
+                      cartAdds:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      clicks:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      impressions:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - impressions
+                      - clicks
+                      - cartAdds
+                    type: object
+                  stock:
+                    additionalProperties: false
+                    properties:
+                      ageDays:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            amountVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            count:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            from:
+                              type: number
+                            to:
+                              nullable: true
+                              type: number
+                          required:
+                            - from
+                            - to
+                            - count
+                            - amountVnd
+                          type: object
+                        type: array
+                      byCategory:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            amountVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            count:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            label:
+                              type: string
+                          required:
+                            - label
+                            - count
+                            - amountVnd
+                          type: object
+                        type: array
+                      inStock:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      listed:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      outOfStock:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      slowMovers:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      units:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      valueAtCostVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - listed
+                      - inStock
+                      - outOfStock
+                      - units
+                      - valueAtCostVnd
+                      - slowMovers
+                      - ageDays
+                      - byCategory
+                    type: object
+                  to:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  toRestock:
+                    items:
+                      $ref: "#/components/schemas/RankedProduct"
+                    type: array
+                  viewedNotSold:
+                    items:
+                      $ref: "#/components/schemas/RankedProduct"
+                    type: array
+                required:
+                  - from
+                  - to
+                  - previousFrom
+                  - previousTo
+                  - bestSellers
+                  - viewedNotSold
+                  - toRestock
+                  - mostWished
+                  - interest
+                  - categories
+                  - brands
+                  - conditions
+                  - priceBands
+                  - profit
+                  - categoryProfits
+                  - recommendations
+                  - stock
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What sells, what is only looked at, and what lies on the shelf
       tags:
         - reports
   /api/v1/admin/reservations:
