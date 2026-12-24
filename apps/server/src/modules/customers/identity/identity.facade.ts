@@ -21,6 +21,14 @@ interface ICustomerMatch extends Pick<IAccountContact, 'name' | 'email' | 'phone
   readonly id: number;
 }
 
+/** Who staff call about a request. */
+export interface ICustomerContact {
+  readonly id: number;
+  readonly name: string;
+  readonly email: string;
+  readonly phone: string | null;
+}
+
 interface IStaffAccount extends IAccountProps {
   readonly isGoogleLinked: boolean;
 }
@@ -53,6 +61,12 @@ export class IdentityFacade {
   /** How staff recognise and reach these people, by account id. */
   contactsOf(userIds: readonly number[], transaction?: ITransaction): Promise<ReadonlyMap<number, IAccountContact>> {
     return this.directory.contactsOf(userIds, transaction);
+  }
+
+  /** One of them, for the page of a request; `null` without an account. */
+  async findContact(userId: number): Promise<ICustomerContact | null> {
+    const contact = (await this.contactsOf([userId])).get(userId);
+    return contact ? { id: userId, name: contact.name, email: contact.email, phone: contact.phone } : null;
   }
 
   /** Where to write to everybody who runs the shop. */

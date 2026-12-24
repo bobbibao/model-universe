@@ -1,6 +1,7 @@
 import type { ModuleMetadata } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test, type TestingModule, type TestingModuleBuilder } from '@nestjs/testing';
+import { ContractInterceptor } from './contract.interceptor.js';
 import { FakeActorResolver } from './fake-actor.resolver.js';
 import { prepareEnvironment } from './test-environment.js';
 
@@ -28,6 +29,7 @@ export const startApi = async ({
   const module = await override(builder).compile();
   const app = module.createNestApplication<NestExpressApplication>();
   configureHttpApp(app);
+  app.useGlobalInterceptors(new ContractInterceptor());
   await app.listen(0);
   return app;
 };

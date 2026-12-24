@@ -29,9 +29,25 @@ export class SequelizeIncidentLog implements IIncidentLog {
     return reference;
   }
 
-  async raise(problem: IIncident): Promise<void> {
-    if ((await this.statusOf(problem)) !== 'resolved') return;
-    await this.save(toDetails(problem), newReference(), true);
+  async raise(problem: IIncident): Promise<string | null> {
+    const details = toDetails(problem);
+    const fingerprint = fingerprintOf(details);
+    return this.sequelize.transaction(async (transaction) => {
+      // Two processes that see it at once: only one of them starts it. One that staff ignore stays quiet.
+      const [started] = await this.sequelize.query(
+        `INSERT INTO audit.incident_group AS known (fingerprint) VALUES (:fingerprint)
+         ON CONFLICT (fingerprint) DO UPDATE
+           SET status = 'open', incident_count = known.incident_count + 1, last_seen_at = now()
+           WHERE known.status = 'resolved'
+         RETURNING id`,
+        { replacements: { fingerprint }, transaction, type: QueryTypes.SELECT },
+      );
+      if (!started) return null;
+      const reference = await this.unusedReference(newReference(), transaction);
+      await this.tell(details, reference, transaction);
+      await this.append(details, { reference, fingerprint, requestId: null }, transaction);
+      return reference;
+    });
   }
 
   async settle(problem: IIncident): Promise<void> {
@@ -41,33 +57,34 @@ export class SequelizeIncidentLog implements IIncidentLog {
     );
   }
 
-  /** One that never happened counts as resolved. */
-  private async statusOf(problem: IIncident): Promise<IKnownGroup['status']> {
-    const [group] = await this.sequelize.query<Pick<IKnownGroup, 'status'>>(
-      'SELECT status FROM audit.incident_group WHERE fingerprint = :fingerprint',
-      { replacements: { fingerprint: fingerprintOf(toDetails(problem)) }, type: QueryTypes.SELECT },
-    );
-    return group?.status ?? 'resolved';
-  }
-
-  private async save(details: IIncidentDetails, wantedReference: string, isAlwaysTold = false): Promise<void> {
+  private async save(details: IIncidentDetails, wantedReference: string): Promise<void> {
     const requestId = this.cls.isActive() ? this.cls.getId() : null;
     await this.sequelize.transaction(async (transaction) => {
       const fingerprint = fingerprintOf(details);
-      const isWorthAnAlert = (await this.count(fingerprint, transaction)) || isAlwaysTold;
+      const isWorthAnAlert = await this.count(fingerprint, transaction);
       const reference = await this.unusedReference(wantedReference, transaction);
-      if (isWorthAnAlert) {
-        const { source, where, message, code, status, userId } = details;
-        const event = incidentReportedEvent.of({ reference, source, where, message, code, status, userId });
-        await this.events.publish([event], { transaction });
-      }
-      // Last: everybody who writes the log waits until this transaction ends.
-      await this.sequelize.query(
-        `INSERT INTO audit.incident (reference_code, fingerprint, request_id, details)
-         VALUES (:reference, :fingerprint, :requestId, :details)`,
-        { replacements: { reference, fingerprint, requestId, details: JSON.stringify(details) }, transaction },
-      );
+      if (isWorthAnAlert) await this.tell(details, reference, transaction);
+      await this.append(details, { reference, fingerprint, requestId }, transaction);
     });
+  }
+
+  private async tell(details: IIncidentDetails, reference: string, transaction: Transaction): Promise<void> {
+    const { source, where, message, code, status, userId } = details;
+    const event = incidentReportedEvent.of({ reference, source, where, message, code, status, userId });
+    await this.events.publish([event], { transaction });
+  }
+
+  /** Last: everybody who writes the log waits until this transaction ends. */
+  private async append(
+    details: IIncidentDetails,
+    keys: { readonly reference: string; readonly fingerprint: string; readonly requestId: string | null },
+    transaction: Transaction,
+  ): Promise<void> {
+    await this.sequelize.query(
+      `INSERT INTO audit.incident (reference_code, fingerprint, request_id, details)
+       VALUES (:reference, :fingerprint, :requestId, :details)`,
+      { replacements: { ...keys, details: JSON.stringify(details) }, transaction },
+    );
   }
 
   /** Adds it to its group. A kind of failure that hits many people is worth one alert an hour, an ignored one none. */

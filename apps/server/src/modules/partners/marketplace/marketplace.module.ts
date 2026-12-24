@@ -32,7 +32,6 @@ import { LISTING_PHOTO_REPOSITORY } from './application/ports/listing-photo.repo
 import { LISTING_REPOSITORY } from './application/ports/listing.repository.interface.js';
 import { type IMarketplaceOptions, MARKETPLACE_OPTIONS } from './application/ports/marketplace-options.interface.js';
 import { PARTNER_REPOSITORY } from './application/ports/partner.repository.interface.js';
-import { SHOP_RECORDS } from './application/ports/shop-records.interface.js';
 import { GetGuaranteesHandler } from './application/queries/get-guarantees/get-guarantees.handler.js';
 import { GetListingHandler } from './application/queries/get-listing/get-listing.handler.js';
 import { GetPartnerHandler } from './application/queries/get-partner/get-partner.handler.js';
@@ -55,13 +54,13 @@ import { SequelizeGuaranteeRepository } from './infrastructure/persistence/seque
 import { SequelizeListingPhotoRepository } from './infrastructure/persistence/sequelize-listing-photo.repository.js';
 import { SequelizeListingRepository } from './infrastructure/persistence/sequelize-listing.repository.js';
 import { SequelizePartnerRepository } from './infrastructure/persistence/sequelize-partner.repository.js';
-import { SequelizeShopRecords } from './infrastructure/persistence/sequelize-shop.records.js';
 import { AdminPartnerListingController } from './presentation/admin/admin-partner-listing.controller.js';
 import { AdminPartnerController } from './presentation/admin/admin-partner.controller.js';
 import { ListingGuaranteeController } from './presentation/customer/listing-guarantee.controller.js';
 import { PartnerListingController } from './presentation/customer/partner-listing.controller.js';
 import { PartnerController } from './presentation/customer/partner.controller.js';
 import { SellerController } from './presentation/customer/seller.controller.js';
+import { PoliciesModule } from '../../operations/policies/index.js';
 
 @Module({
   imports: [
@@ -72,6 +71,7 @@ import { SellerController } from './presentation/customer/seller.controller.js';
     MediaModule,
     OrdersModule,
     PaymentsModule,
+    PoliciesModule,
     ProductsModule,
     SequelizeModule.forFeature([
       PartnerProfileModel,
@@ -96,7 +96,6 @@ import { SellerController } from './presentation/customer/seller.controller.js';
     { provide: LISTING_PHOTO_REPOSITORY, useClass: SequelizeListingPhotoRepository },
     { provide: GUARANTEE_REPOSITORY, useClass: SequelizeGuaranteeRepository },
     { provide: EVIDENCE_STORE, useClass: MediaEvidenceStore },
-    { provide: SHOP_RECORDS, useClass: SequelizeShopRecords },
     {
       provide: MARKETPLACE_OPTIONS,
       inject: [ConfigService],

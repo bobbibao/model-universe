@@ -369,7 +369,8 @@
   "errorPage": {
     "badge": "Lỗi",
     "title": "Đã có lỗi xảy ra",
-    "body": "Vui lòng thử lại. Nếu lỗi vẫn tiếp diễn, hãy quay lại sau.",
+    "body": "Shop đã nhận được thông báo. Vui lòng thử lại; nếu lỗi vẫn tiếp diễn, hãy quay lại sau ít phút.",
+    "reference": "Mã lỗi: {reference}",
     "retry": "Thử lại",
     "home": "Về trang chủ"
   },

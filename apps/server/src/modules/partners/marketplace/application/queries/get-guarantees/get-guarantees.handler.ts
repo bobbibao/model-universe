@@ -7,9 +7,9 @@ import { GUARANTEE_REPOSITORY, type IGuaranteeRepository } from '../../ports/gua
 import { type IListingRepository, LISTING_REPOSITORY } from '../../ports/listing.repository.interface.js';
 import { type IMarketplaceOptions, MARKETPLACE_OPTIONS } from '../../ports/marketplace-options.interface.js';
 import { type IPartnerRepository, PARTNER_REPOSITORY } from '../../ports/partner.repository.interface.js';
-import { type IShopRecords, SHOP_RECORDS } from '../../ports/shop-records.interface.js';
 import { type IListingGuaranteesView, toGuaranteeView } from '../guarantee.view.js';
 import { GetGuaranteesQuery } from './get-guarantees.query.js';
+import { PoliciesFacade } from '../../../../../operations/policies/index.js';
 
 @QueryHandler(GetGuaranteesQuery)
 export class GetGuaranteesHandler implements IQueryHandler<GetGuaranteesQuery> {
@@ -17,8 +17,8 @@ export class GetGuaranteesHandler implements IQueryHandler<GetGuaranteesQuery> {
     @Inject(LISTING_REPOSITORY) private readonly listings: IListingRepository,
     @Inject(PARTNER_REPOSITORY) private readonly partners: IPartnerRepository,
     @Inject(GUARANTEE_REPOSITORY) private readonly guarantees: IGuaranteeRepository,
-    @Inject(SHOP_RECORDS) private readonly records: IShopRecords,
     @Inject(MARKETPLACE_OPTIONS) private readonly options: IMarketplaceOptions,
+    private readonly policies: PoliciesFacade,
   ) {}
 
   async execute({ listingId, sellerUserId }: GetGuaranteesQuery): Promise<IListingGuaranteesView> {
@@ -29,7 +29,7 @@ export class GetGuaranteesHandler implements IQueryHandler<GetGuaranteesQuery> {
 
     const { status, stock, version: listingVersion } = listing.props;
     const isQuoted = status === 'approved' && stock > 0;
-    const quote = isQuoted ? quoteGuarantee(await this.records.findPolicy(), listing.props) : null;
+    const quote = isQuoted ? quoteGuarantee(await this.policies.findLatest('marketplace'), listing.props) : null;
     const guarantees = await this.guarantees.list([listingId]);
     const due = guarantees.find(({ awaitsTransfer }) => awaitsTransfer)?.props;
     return {

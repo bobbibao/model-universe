@@ -10,10 +10,10 @@ import {
   type IListingReviewRepository,
   LISTING_REVIEW_REPOSITORY,
 } from '../../ports/listing-review.repository.interface.js';
-import { type IShopRecords, SHOP_RECORDS } from '../../ports/shop-records.interface.js';
 import { type ITradeInOptions, TRADE_IN_OPTIONS } from '../../ports/trade-in-options.interface.js';
 import { type IBuybackView, toBuybackSummary } from '../buyback.view.js';
 import { GetBuybackQuery } from './get-buyback.query.js';
+import { IdentityFacade } from '../../../../../customers/identity/index.js';
 
 @QueryHandler(GetBuybackQuery)
 export class GetBuybackHandler implements IQueryHandler<GetBuybackQuery> {
@@ -22,8 +22,8 @@ export class GetBuybackHandler implements IQueryHandler<GetBuybackQuery> {
     private readonly products: TradeProductsFacade,
     @Inject(EVIDENCE_STORE) private readonly evidence: IEvidenceStore,
     @Inject(LISTING_REVIEW_REPOSITORY) private readonly reviews: IListingReviewRepository,
-    @Inject(SHOP_RECORDS) private readonly records: IShopRecords,
     @Inject(TRADE_IN_OPTIONS) private readonly options: ITradeInOptions,
+    private readonly identity: IdentityFacade,
   ) {}
 
   async execute({ requestId, ownerUserId }: GetBuybackQuery): Promise<IBuybackView> {
@@ -64,7 +64,7 @@ export class GetBuybackHandler implements IQueryHandler<GetBuybackQuery> {
       differenceTransfer:
         owedByCustomerVnd > 0 ? { amountVnd: owedByCustomerVnd, memo: buybackCode(requestId), account } : null,
       ...(isForAdmin && {
-        customer: await this.records.findCustomer(userId),
+        customer: await this.identity.findContact(userId),
         ...(await this.listingState(buyback)),
       }),
     };

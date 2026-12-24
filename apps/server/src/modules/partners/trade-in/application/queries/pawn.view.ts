@@ -5,7 +5,7 @@ import type { IRefundView } from '../../../../sales/refunds/index.js';
 import type { IEvidenceFile } from '../ports/evidence.store.interface.js';
 import type { IRecordedPawnPayment } from '../ports/pawn.repository.interface.js';
 import type { IRequestEvent } from '../ports/request-event.interface.js';
-import type { ICustomerContact } from '../ports/shop-records.interface.js';
+import type { ICustomerContact } from '../../../../customers/identity/index.js';
 import type { IDisposalSummary } from '../services/disposal.reader.js';
 import type { ITransferInstruction } from './request.view.js';
 
