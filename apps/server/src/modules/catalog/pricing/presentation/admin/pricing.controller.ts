@@ -1,7 +1,14 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { Idempotent } from '@nestjs/idempotency';
-import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiCreatedResponse,
+  ApiHeader,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
@@ -55,6 +62,7 @@ export class PricingController {
 
   @Post('products/:productId/costs')
   @Idempotent({ required: true })
+  @ApiHeader({ name: 'idempotency-key', required: true })
   @ApiOperation({ summary: 'Propose what one unit costs; another admin approves it' })
   @ApiCreatedResponse({ standardSchema: costsResponseSchema })
   proposeCosts(

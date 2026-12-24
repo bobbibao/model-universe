@@ -231,14 +231,15 @@ describe('data of the agent', () => {
     expect((await bed.call('market/observations', { body: report })).body).toHaveProperty('ref');
   });
 
-  it('a notice is kept once a day, and 20 of them', async () => {
+  it('every notice is kept; each is sent once a day, and 20 of them', async () => {
     const send = async (key: string) =>
       (await bed.call('notifications/admins', { body: { subject: 'S', message: 'M', dedupe_key: key } })).body.detail;
     expect(await send('n0')).toBe('kept for the admins: S');
     expect(await send('n0')).toBe('already sent today');
     for (let index = 1; index < 20; index += 1) await send(`n${index}`);
     expect(await send('n20')).toBe('not sent: 20 notifications today already');
-    expect(await countOf('notifications.admin_notification')).toBe(20);
+    expect(await countOf('notifications.admin_notification')).toBe(22);
+    expect(await countOf('notifications.admin_notification WHERE recipients > 0')).toBe(20);
   });
 });
 

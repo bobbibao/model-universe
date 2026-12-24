@@ -2,10 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { UnavailableError } from '#common/domain/errors.js';
+import { NotificationsFacade } from '../../../notifications/index.js';
 import type { IAgentOutcome } from '../agent-order.js';
 import type { IAgentAnswer, IAgentRequest } from '../../domain/agent-request.js';
 import { AgentRefusedError } from '../../domain/agent-refused.error.js';
-import { ADMIN_NOTICES, type IAdminNotices } from '../ports/admin-notices.interface.js';
 import {
   AGENT_ACTION_REPOSITORY,
   type IAgentActionRepository,
@@ -27,7 +27,7 @@ export class ActionRecorder {
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
     @Inject(AGENT_ACTION_REPOSITORY) private readonly actions: IAgentActionRepository,
     @Inject(AGENT_SETTINGS_REPOSITORY) private readonly settings: IAgentSettingsRepository,
-    @Inject(ADMIN_NOTICES) private readonly notices: IAdminNotices,
+    private readonly notifications: NotificationsFacade,
   ) {}
 
   /**
@@ -90,12 +90,13 @@ export class ActionRecorder {
     if (outcome.writeClass === 'protective') {
       if (context.actionId?.startsWith(INCIDENT_PREFIX))
         await this.settings.demote(outcome.capabilities, `incident ${context.actionId} (${endpoint})`, transaction);
-      await this.notices.addProtective(
+      await this.notifications.noticeAdmins(
         {
           subject: 'Agent đã thực hiện một thao tác bảo vệ',
           message: `Thao tác: ${endpoint}\nKết quả: ${detail}\nMã yêu cầu: ${idempotencyKey}`,
           severity: 'warning',
           dedupeKey: `protective:${idempotencyKey}`,
+          isAlwaysSent: true,
         },
         transaction,
       );

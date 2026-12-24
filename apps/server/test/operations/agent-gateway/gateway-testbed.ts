@@ -75,7 +75,7 @@ export const startGateway = async () => {
       await bed.sequelize.query(`
         TRUNCATE agent_gateway.agent_action, agent_gateway.agent_task, agent_gateway.agent_setting_audit,
                  pricing.product_discount, loyalty.coupon, shipping.sop_checklist_item, products.product,
-                 notifications.admin_notification CASCADE`);
+                 notifications.admin_notification, notifications.notification_delivery CASCADE`);
     },
     action: async (key: string) =>
       (

@@ -59,6 +59,19 @@ export const envSchema = z
     SMTP_PASS: optionalSecret,
     SMTP_FROM: optionalSecret,
     SMTP_REPLY_TO: optionalSecret,
+    /** A mailbox of its own for the emails about orders; without it they come from the one above. */
+    SMTP_FROM_ORDERS: optionalSecret,
+    SMTP_ORDERS_USER: optionalSecret,
+    SMTP_ORDERS_PASS: optionalSecret,
+    /** The shop's bot. A group of staff follows a topic after somebody writes `/ketnoi <topic>` in it. */
+    TELEGRAM_BOT_TOKEN: optionalSecret,
+    /** Set a group by hand: for everything, or for one topic. */
+    TELEGRAM_CHAT_ID: optionalSecret,
+    TELEGRAM_CHAT_ORDERS: optionalSecret,
+    TELEGRAM_CHAT_SHIPPING: optionalSecret,
+    TELEGRAM_CHAT_PAYMENTS: optionalSecret,
+    TELEGRAM_CHAT_REQUESTS: optionalSecret,
+    TELEGRAM_CHAT_SYSTEM: optionalSecret,
     /** The OAuth client for signing in with Google; its callback is `<SHOP_PUBLIC_URL>/api/auth/google/callback`. */
     GOOGLE_CLIENT_ID: optionalSecret,
     GOOGLE_CLIENT_SECRET: optionalSecret,

@@ -4,10 +4,10 @@ const SHOP_EMAIL = 'support@modeluniverse.vn';
 const SHOP_ADDRESS = '730/126 Đ. Lê Đức Thọ, An Hội Đông, Hồ Chí Minh, Việt Nam';
 
 export const NAVY = '#102a43';
-const INK = '#1f2933';
+export const INK = '#1f2933';
 export const MUTED = '#627d98';
 export const PANEL = '#f7f9fb';
-const HAIRLINE = '#e4e9f0';
+export const HAIRLINE = '#e4e9f0';
 const GROUND = '#eef2f7';
 const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 

@@ -42,10 +42,12 @@ export interface IAccountDirectory {
   search(filter: IAccountFilter, page: IAccountPageRequest): Promise<IPage<Account>>;
   count(filter: IAccountFilter): Promise<number>;
   /** By id; an unknown id is missing. */
-  contactsOf(userIds: readonly number[]): Promise<ReadonlyMap<number, IAccountContact>>;
+  contactsOf(userIds: readonly number[], transaction?: ITransaction): Promise<ReadonlyMap<number, IAccountContact>>;
   /** By id; an unknown id is missing, and somebody without a name has the email address instead. */
   namesOf(userIds: readonly number[]): Promise<ReadonlyMap<number, string>>;
   findEmail(userId: number, transaction?: ITransaction): Promise<string | null>;
+  /** Of every active admin, the owner included. */
+  listAdminEmails(transaction?: ITransaction): Promise<string[]>;
 }
 
 export const ACCOUNT_DIRECTORY = Symbol('ACCOUNT_DIRECTORY');

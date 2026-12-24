@@ -8510,7 +8510,12 @@ paths:
         - categories
     post:
       operationId: AdminCategoriesController_create_v1
-      parameters: []
+      parameters:
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -8955,7 +8960,12 @@ paths:
         - conditions
     post:
       operationId: AdminConditionTreeController_create_v1
-      parameters: []
+      parameters:
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -9326,7 +9336,12 @@ paths:
         - conditions
     post:
       operationId: AdminConditionTypesController_create_v1
-      parameters: []
+      parameters:
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -17276,6 +17291,880 @@ paths:
       summary: This month against its target, and what the campaigns of the agent brought and cost
       tags:
         - marketing
+  /api/v1/admin/notifications/alerts:
+    get:
+      operationId: AdminNotificationsController_listAlerts_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: status
+          required: false
+          schema:
+            enum:
+              - open
+              - resolved
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        content:
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        deliveries:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              attemptCount:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              channel:
+                                enum:
+                                  - email
+                                  - telegram
+                                type: string
+                              id:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              lastError:
+                                nullable: true
+                                type: string
+                              sentAt:
+                                format: date-time
+                                nullable: true
+                                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                type: string
+                              status:
+                                enum:
+                                  - pending
+                                  - sending
+                                  - sent
+                                  - failed
+                                  - skipped
+                                  - cancelled
+                                type: string
+                            required:
+                              - id
+                              - channel
+                              - status
+                              - attemptCount
+                              - lastError
+                              - sentAt
+                            type: object
+                          type: array
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        kind:
+                          type: string
+                        orderId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        resolvedByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        status:
+                          enum:
+                            - open
+                            - resolved
+                          type: string
+                        title:
+                          type: string
+                      required:
+                        - id
+                        - kind
+                        - orderId
+                        - title
+                        - content
+                        - status
+                        - resolvedByUserId
+                        - createdAt
+                        - deliveries
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - items
+                  - page
+                  - perPage
+                  - total
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What staff have to look at, the latest first, and whether its messages went out
+      tags:
+        - notifications
+  /api/v1/admin/notifications/alerts/live:
+    get:
+      operationId: AdminNotificationsController_listLiveAlerts_v1
+      parameters:
+        - in: query
+          name: after
+          required: false
+          schema:
+            anyOf:
+              - enum:
+                  - "0"
+                type: string
+              - maximum: 2147483647
+                minimum: 1
+                type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  alerts:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        kind:
+                          type: string
+                        orderId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        summary:
+                          type: string
+                        title:
+                          type: string
+                      required:
+                        - id
+                        - kind
+                        - orderId
+                        - title
+                        - summary
+                        - createdAt
+                      type: object
+                    type: array
+                  latestId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - latestId
+                  - alerts
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: New alerts about orders since the one the page showed last
+      tags:
+        - notifications
+  /api/v1/admin/notifications/alerts/{alertId}/resolution:
+    put:
+      operationId: AdminNotificationsController_resolve_v1
+      parameters:
+        - in: path
+          name: alertId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  content:
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  deliveries:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        attemptCount:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        channel:
+                          enum:
+                            - email
+                            - telegram
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        lastError:
+                          nullable: true
+                          type: string
+                        sentAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        status:
+                          enum:
+                            - pending
+                            - sending
+                            - sent
+                            - failed
+                            - skipped
+                            - cancelled
+                          type: string
+                      required:
+                        - id
+                        - channel
+                        - status
+                        - attemptCount
+                        - lastError
+                        - sentAt
+                      type: object
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  kind:
+                    type: string
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  resolvedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  status:
+                    enum:
+                      - open
+                      - resolved
+                    type: string
+                  title:
+                    type: string
+                required:
+                  - id
+                  - kind
+                  - orderId
+                  - title
+                  - content
+                  - status
+                  - resolvedByUserId
+                  - createdAt
+                  - deliveries
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Somebody took care of the alert
+      tags:
+        - notifications
+  /api/v1/admin/notifications/deliveries:
+    get:
+      operationId: AdminNotificationsController_listDeliveries_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: status
+          required: false
+          schema:
+            enum:
+              - pending
+              - sending
+              - sent
+              - failed
+              - skipped
+              - cancelled
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        attemptCount:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        channel:
+                          enum:
+                            - email
+                            - telegram
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        lastError:
+                          nullable: true
+                          type: string
+                        recipient:
+                          type: string
+                        sentAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        status:
+                          enum:
+                            - pending
+                            - sending
+                            - sent
+                            - failed
+                            - skipped
+                            - cancelled
+                          type: string
+                        subject:
+                          type: string
+                      required:
+                        - id
+                        - channel
+                        - status
+                        - attemptCount
+                        - lastError
+                        - sentAt
+                        - recipient
+                        - subject
+                        - createdAt
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - items
+                  - page
+                  - perPage
+                  - total
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Emails and Telegram messages, for example those that failed
+      tags:
+        - notifications
+  /api/v1/admin/notifications/deliveries/{deliveryId}/retry:
+    put:
+      operationId: AdminNotificationsController_retry_v1
+      parameters:
+        - in: path
+          name: deliveryId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  attemptCount:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  channel:
+                    enum:
+                      - email
+                      - telegram
+                    type: string
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  lastError:
+                    nullable: true
+                    type: string
+                  recipient:
+                    type: string
+                  sentAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  status:
+                    enum:
+                      - pending
+                      - sending
+                      - sent
+                      - failed
+                      - skipped
+                      - cancelled
+                    type: string
+                  subject:
+                    type: string
+                required:
+                  - id
+                  - channel
+                  - status
+                  - attemptCount
+                  - lastError
+                  - sentAt
+                  - recipient
+                  - subject
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Send a message again that did not go out
+      tags:
+        - notifications
+  /api/v1/admin/notifications/notices:
+    get:
+      operationId: AdminNotificationsController_listNotices_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        deliveries:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              attemptCount:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              channel:
+                                enum:
+                                  - email
+                                  - telegram
+                                type: string
+                              id:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              lastError:
+                                nullable: true
+                                type: string
+                              sentAt:
+                                format: date-time
+                                nullable: true
+                                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                type: string
+                              status:
+                                enum:
+                                  - pending
+                                  - sending
+                                  - sent
+                                  - failed
+                                  - skipped
+                                  - cancelled
+                                type: string
+                            required:
+                              - id
+                              - channel
+                              - status
+                              - attemptCount
+                              - lastError
+                              - sentAt
+                            type: object
+                          type: array
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        message:
+                          type: string
+                        severity:
+                          enum:
+                            - info
+                            - warning
+                            - critical
+                          type: string
+                        subject:
+                          type: string
+                      required:
+                        - id
+                        - subject
+                        - message
+                        - severity
+                        - createdAt
+                        - deliveries
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - items
+                  - page
+                  - perPage
+                  - total
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What the agent and the ads did, also when nobody got a message about it
+      tags:
+        - notifications
+  /api/v1/admin/notifications/orders/{orderId}:
+    get:
+      operationId: AdminNotificationsController_listOfOrder_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  alerts:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        content:
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        deliveries:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              attemptCount:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              channel:
+                                enum:
+                                  - email
+                                  - telegram
+                                type: string
+                              id:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              lastError:
+                                nullable: true
+                                type: string
+                              sentAt:
+                                format: date-time
+                                nullable: true
+                                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                type: string
+                              status:
+                                enum:
+                                  - pending
+                                  - sending
+                                  - sent
+                                  - failed
+                                  - skipped
+                                  - cancelled
+                                type: string
+                            required:
+                              - id
+                              - channel
+                              - status
+                              - attemptCount
+                              - lastError
+                              - sentAt
+                            type: object
+                          type: array
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        kind:
+                          type: string
+                        orderId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        resolvedByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        status:
+                          enum:
+                            - open
+                            - resolved
+                          type: string
+                        title:
+                          type: string
+                      required:
+                        - id
+                        - kind
+                        - orderId
+                        - title
+                        - content
+                        - status
+                        - resolvedByUserId
+                        - createdAt
+                        - deliveries
+                      type: object
+                    type: array
+                  customerNotices:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        deliveries:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              attemptCount:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              channel:
+                                enum:
+                                  - email
+                                  - telegram
+                                type: string
+                              id:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                              lastError:
+                                nullable: true
+                                type: string
+                              sentAt:
+                                format: date-time
+                                nullable: true
+                                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                type: string
+                              status:
+                                enum:
+                                  - pending
+                                  - sending
+                                  - sent
+                                  - failed
+                                  - skipped
+                                  - cancelled
+                                type: string
+                            required:
+                              - id
+                              - channel
+                              - status
+                              - attemptCount
+                              - lastError
+                              - sentAt
+                            type: object
+                          type: array
+                        details:
+                          additionalProperties: {}
+                          type: object
+                        entityId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        kind:
+                          type: string
+                        readAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                      required:
+                        - id
+                        - kind
+                        - entityId
+                        - details
+                        - readAt
+                        - createdAt
+                        - deliveries
+                      type: object
+                    type: array
+                required:
+                  - alerts
+                  - customerNotices
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What staff and the customer heard about an order
+      tags:
+        - notifications
   /api/v1/admin/orders:
     get:
       operationId: AdminOrderController_list_v1
@@ -29199,6 +30088,11 @@ paths:
             maximum: 2147483647
             minimum: 1
             type: integer
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -29735,7 +30629,12 @@ paths:
         - products
     post:
       operationId: AdminProductController_add_v1
-      parameters: []
+      parameters:
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -30367,7 +31266,12 @@ paths:
   /api/v1/admin/products/bulk:
     post:
       operationId: AdminProductController_editInBulk_v1
-      parameters: []
+      parameters:
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -30794,6 +31698,21 @@ paths:
     post:
       operationId: AdminProductController_uploadPictures_v1
       parameters: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              properties:
+                files:
+                  items:
+                    format: binary
+                    type: string
+                  maxItems: 10
+                  type: array
+              required:
+                - files
+              type: object
+        required: true
       responses:
         "201":
           content:
@@ -32045,6 +32964,11 @@ paths:
             maximum: 2147483647
             minimum: 1
             type: integer
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -43356,7 +44280,12 @@ paths:
   /api/v1/admin/stock-adjustments:
     post:
       operationId: StockController_adjust_v1
-      parameters: []
+      parameters:
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -44076,7 +45005,12 @@ paths:
         - inventory
     post:
       operationId: SupplierController_create_v1
-      parameters: []
+      parameters:
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -49479,6 +50413,160 @@ paths:
       summary: The conditions of a model with an approved price, for buyback and pawn
       tags:
         - products
+  /api/v1/notifications:
+    get:
+      operationId: NoticesController_list_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        details:
+                          additionalProperties: {}
+                          type: object
+                        entityId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        kind:
+                          type: string
+                        readAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                      required:
+                        - id
+                        - kind
+                        - entityId
+                        - details
+                        - readAt
+                        - createdAt
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - items
+                  - page
+                  - perPage
+                  - total
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: What the shop told this customer, the latest first
+      tags:
+        - notifications
+  /api/v1/notifications/{noticeId}/read:
+    put:
+      operationId: NoticesController_markRead_v1
+      parameters:
+        - in: path
+          name: noticeId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  details:
+                    additionalProperties: {}
+                    type: object
+                  entityId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  kind:
+                    type: string
+                  readAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                required:
+                  - id
+                  - kind
+                  - entityId
+                  - details
+                  - readAt
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: The customer read it
+      tags:
+        - notifications
   /api/v1/orders:
     get:
       operationId: OrderController_list_v1

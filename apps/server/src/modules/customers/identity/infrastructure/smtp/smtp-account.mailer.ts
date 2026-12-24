@@ -1,40 +1,18 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createTransport, type Transporter } from 'nodemailer';
+import { type IMailer, MAILER } from '#common/application/mailer.interface.js';
 import type { Env } from '#platform/config/env.schema.js';
+import { escapeHtml, MUTED, NAVY, PANEL, paragraph, renderEmail } from '#platform/mail/email-layout.js';
 import type { IAccountMailer, MailLocale } from '../../application/ports/account-mailer.interface.js';
-import { escapeHtml, MUTED, NAVY, PANEL, paragraph, renderEmail } from './email-layout.js';
-
-/** Encrypted from the first byte; every other port must switch to TLS before it takes the password. */
-const TLS_PORT = 465;
 
 @Injectable()
 export class SmtpAccountMailer implements IAccountMailer {
-  private readonly transporter: Transporter | null;
-  private readonly sender: { readonly from: string | undefined; readonly replyTo: string | undefined };
   private readonly shopUrl: string;
 
-  constructor(config: ConfigService<Env, true>) {
-    const host = config.get('SMTP_HOST', { infer: true });
-    const port = config.get('SMTP_PORT', { infer: true });
-    const user = config.get('SMTP_USER', { infer: true });
-    const pass = config.get('SMTP_PASS', { infer: true });
-    this.transporter = host
-      ? createTransport({
-          host,
-          port,
-          secure: port === TLS_PORT,
-          requireTLS: port !== TLS_PORT,
-          connectionTimeout: 15_000,
-          greetingTimeout: 15_000,
-          socketTimeout: 20_000,
-          ...(user && pass && { auth: { user, pass } }),
-        })
-      : null;
-    this.sender = {
-      from: config.get('SMTP_FROM', { infer: true }) ?? user,
-      replyTo: config.get('SMTP_REPLY_TO', { infer: true }),
-    };
+  constructor(
+    @Inject(MAILER) private readonly mailer: IMailer,
+    config: ConfigService<Env, true>,
+  ) {
     this.shopUrl = config.get('SHOP_PUBLIC_URL', { infer: true });
   }
 
@@ -88,13 +66,6 @@ export class SmtpAccountMailer implements IAccountMailer {
   }
 
   private async send(to: string, subject: string, text: string, html: string): Promise<void> {
-    if (!this.transporter) throw new Error('Email is not configured (SMTP_HOST).');
-    try {
-      await this.transporter.sendMail({ ...this.sender, to, subject, text, html });
-    } catch (error) {
-      const code = error instanceof Error && 'code' in error ? String(error.code) : 'unknown';
-      // eslint-disable-next-line preserve-caught-error -- it names the recipient, which must not reach the logs
-      throw new Error(`The mail server did not take the message (${code}).`);
-    }
+    await this.mailer.send({ to, subject, text, html });
   }
 }

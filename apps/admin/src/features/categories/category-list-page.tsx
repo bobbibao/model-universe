@@ -25,7 +25,7 @@ const saveCategory = async (
   const body = { name, slug };
   assertDone(
     id === undefined
-      ? await shopApi.POST('/api/v1/admin/categories', { body, headers: headersFor(body) })
+      ? await shopApi.POST('/api/v1/admin/categories', { body, params: { header: headersFor(body) } })
       : await shopApi.PUT(PATH, { params: { path: { categoryId: id } }, body }),
   );
 };

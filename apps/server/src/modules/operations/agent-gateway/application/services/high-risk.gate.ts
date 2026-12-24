@@ -3,8 +3,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, ForbiddenError, InvalidRequestError } from '#common/domain/errors.js';
 import { IdentityFacade } from '../../../../customers/identity/index.js';
+import { NotificationsFacade } from '../../../notifications/index.js';
 import { toGranted } from '../../domain/planned-action.js';
-import { ADMIN_NOTICES, type IAdminNotices } from '../ports/admin-notices.interface.js';
 import {
   AGENT_SETTINGS_REPOSITORY,
   type IAgentSettingsRepository,
@@ -32,8 +32,8 @@ export class HighRiskGate {
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
     @Inject(AGENT_SETTINGS_REPOSITORY) private readonly settings: IAgentSettingsRepository,
     @Inject(HIGH_RISK_APPROVAL_REPOSITORY) private readonly approvals: IHighRiskApprovalRepository,
-    @Inject(ADMIN_NOTICES) private readonly notices: IAdminNotices,
     private readonly identity: IdentityFacade,
+    private readonly notifications: NotificationsFacade,
   ) {}
 
   async assertApproved(decision: IHighRiskDecision): Promise<void> {
@@ -65,7 +65,7 @@ export class HighRiskGate {
   async tellAdmins({ userId, threadId, option }: IHighRiskDecision, jti: string): Promise<void> {
     const email = await this.identity.findEmail(userId);
     await this.unitOfWork.run((transaction) =>
-      this.notices.addProtective(
+      this.notifications.noticeAdmins(
         {
           subject: 'Một phương án rủi ro cao của Agent đã được duyệt',
           message:
@@ -73,6 +73,7 @@ export class HighRiskGate {
             `Phương án: ${option.option_id} (${option.strategy})\nTổng tiền: ${option.total_vnd ?? 0} VND`,
           severity: 'warning',
           dedupeKey: `approval:${jti}`,
+          isAlwaysSent: true,
         },
         transaction,
       ),

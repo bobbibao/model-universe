@@ -29,7 +29,7 @@ export interface INotice {
   readonly subject: string;
   readonly message: string;
   readonly severity: 'info' | 'warning' | 'critical';
-  /** The same one is kept once a day. */
+  /** The same one is sent once a day. */
   readonly dedupeKey: string | null;
 }
 

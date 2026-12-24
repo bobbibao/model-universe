@@ -62,12 +62,26 @@ export class SequelizeAccountDirectory implements IAccountDirectory {
     return row?.email ?? null;
   }
 
-  async contactsOf(userIds: readonly number[]): Promise<ReadonlyMap<number, IAccountContact>> {
+  async listAdminEmails(transaction?: ITransaction): Promise<string[]> {
+    const rows = await UserModel.findAll({
+      attributes: ['email'],
+      where: { role: 'ADMIN', isActive: true },
+      order: [['id', 'ASC']],
+      transaction: transaction ? toSequelizeTransaction(transaction) : null,
+    });
+    return rows.map(({ email }) => email);
+  }
+
+  async contactsOf(
+    userIds: readonly number[],
+    transaction?: ITransaction,
+  ): Promise<ReadonlyMap<number, IAccountContact>> {
     const ids = [...new Set(userIds)];
     if (!ids.length) return new Map();
     const rows = await UserModel.findAll({
       attributes: ['id', 'email', 'phone', 'firstName', 'lastName', 'isActive'],
       where: { id: { [Op.in]: ids } },
+      transaction: transaction ? toSequelizeTransaction(transaction) : null,
     });
     return new Map(
       rows.map(({ id, email, phone, firstName, lastName, isActive }) => [

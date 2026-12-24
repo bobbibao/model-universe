@@ -28,6 +28,7 @@ import { StepUpHandler } from './application/commands/step-up/step-up.handler.js
 import { UpdateProfileHandler } from './application/commands/update-profile/update-profile.handler.js';
 import { VerifySignUpCodeHandler } from './application/commands/verify-sign-up-code/verify-sign-up-code.handler.js';
 import { ACCOUNT_DIRECTORY } from './application/ports/account-directory.interface.js';
+import { MailModule } from '#platform/mail/mail.module.js';
 import { ACCOUNT_MAILER } from './application/ports/account-mailer.interface.js';
 import { ACCOUNT_REPOSITORY } from './application/ports/account.repository.interface.js';
 import { AUTHENTICATOR } from './application/ports/authenticator.interface.js';
@@ -82,6 +83,7 @@ import { SessionCookies } from './presentation/session.cookies.js';
 
 @Module({
   imports: [
+    MailModule,
     CqrsModule,
     PoliciesModule,
     SequelizeModule.forFeature([UserModel, SessionModel, EmailVerificationModel, SecondFactorModel]),

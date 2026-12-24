@@ -9,12 +9,12 @@ import { IdentityModule } from '../../customers/identity/index.js';
 import { LoyaltyModule } from '../../customers/loyalty/index.js';
 import { MarketModule } from '../../growth/market/index.js';
 import { MarketingModule } from '../../growth/marketing/index.js';
+import { NotificationsModule } from '../notifications/index.js';
 import { ApplyAgentRequestHandler } from './application/commands/apply-agent-request/apply-agent-request.handler.js';
 import { ChangeAgentSettingHandler } from './application/commands/change-agent-setting/change-agent-setting.handler.js';
 import { ForwardToAgentHandler } from './application/commands/forward-to-agent/forward-to-agent.handler.js';
 import { RevertAgentActionHandler } from './application/commands/revert-agent-action/revert-agent-action.handler.js';
 import { SetAgentTaskStatusHandler } from './application/commands/set-agent-task-status/set-agent-task-status.handler.js';
-import { ADMIN_NOTICES } from './application/ports/admin-notices.interface.js';
 import { AGENT_ACTION_REPOSITORY } from './application/ports/agent-action.repository.interface.js';
 import { AGENT_SERVER } from './application/ports/agent-server.interface.js';
 import { AGENT_SETTINGS_REPOSITORY } from './application/ports/agent-settings.repository.interface.js';
@@ -47,7 +47,6 @@ import { AgentApprovalModel } from './infrastructure/persistence/agent-approval.
 import { AgentSettingAuditModel } from './infrastructure/persistence/agent-setting-audit.model.js';
 import { AgentSettingModel } from './infrastructure/persistence/agent-setting.model.js';
 import { AgentTaskModel } from './infrastructure/persistence/agent-task.model.js';
-import { SequelizeAdminNotices } from './infrastructure/persistence/sequelize-admin.notices.js';
 import { SequelizeAgentActionRepository } from './infrastructure/persistence/sequelize-agent-action.repository.js';
 import { SequelizeAgentSettingsRepository } from './infrastructure/persistence/sequelize-agent-settings.repository.js';
 import { SequelizeAgentTaskRepository } from './infrastructure/persistence/sequelize-agent-task.repository.js';
@@ -68,6 +67,7 @@ import { AgentApiController } from './presentation/agent/agent-api.controller.js
     LoyaltyModule,
     MarketModule,
     MarketingModule,
+    NotificationsModule,
     PricingModule,
     ProductsModule,
     SequelizeModule.forFeature([
@@ -107,7 +107,6 @@ import { AgentApiController } from './presentation/agent/agent-api.controller.js
           actorSecret: config.get('AGENT_ACTOR_SECRET', { infer: true }),
         }),
     },
-    { provide: ADMIN_NOTICES, useClass: SequelizeAdminNotices },
     { provide: AGENT_ACTION_REPOSITORY, useClass: SequelizeAgentActionRepository },
     { provide: AGENT_SETTINGS_REPOSITORY, useClass: SequelizeAgentSettingsRepository },
     { provide: AGENT_TASK_REPOSITORY, useClass: SequelizeAgentTaskRepository },
