@@ -432,6 +432,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/condition-nodes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The tree of detailed conditions, with the number of products below each */
+        get: operations["AdminConditionTreeController_list_v1"];
+        put?: never;
+        /** Add a condition or a group */
+        post: operations["AdminConditionTreeController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/condition-nodes/{nodeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a condition that was never used */
+        delete: operations["AdminConditionTreeController_remove_v1"];
+        options?: never;
+        head?: never;
+        /** Change, move or retire a condition; what products have stays valid */
+        patch: operations["AdminConditionTreeController_update_v1"];
+        trace?: never;
+    };
+    "/api/v1/admin/condition-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The conditions a unit can be sold in, with the number of products in each */
+        get: operations["AdminConditionTypesController_list_v1"];
+        put?: never;
+        /** Add a condition with its rules */
+        post: operations["AdminConditionTypesController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/condition-types/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an added condition no product has */
+        delete: operations["AdminConditionTypesController_remove_v1"];
+        options?: never;
+        head?: never;
+        /** Rename, describe, order or retire a condition; the rules only of an added one */
+        patch: operations["AdminConditionTypesController_update_v1"];
+        trace?: never;
+    };
     "/api/v1/admin/orders/confirm": {
         parameters: {
             query?: never;
@@ -1577,6 +1649,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/condition-nodes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The tree of detailed conditions, retired ones included */
+        get: operations["ConditionsController_listNodes_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/condition-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The conditions a unit can be sold in, retired ones included */
+        get: operations["ConditionsController_listTypes_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/consent": {
         parameters: {
             query?: never;
@@ -1603,6 +1709,23 @@ export interface paths {
         };
         /** Read a private file: sends the browser to an address that works for a minute */
         get: operations["UploadController_read_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/model-families": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The first 50 models of the shop whose name or code contains the text */
+        get: operations["ConditionsController_searchFamilies_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4684,6 +4807,384 @@ export interface operations {
                             /** Format: date-time */
                             updatedAt: string;
                         };
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminConditionTreeController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        description: string | null;
+                        id: number;
+                        isActive: boolean;
+                        itemTypes: ("new" | "preowned")[];
+                        key: string;
+                        nameEn: string;
+                        nameVi: string;
+                        parentId: number | null;
+                        productCount: number;
+                        selectable: boolean;
+                        /** @enum {string} */
+                        selectionMode: "multiple" | "single";
+                        sortOrder: number;
+                        version: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminConditionTreeController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    description?: string | null;
+                    isActive?: boolean;
+                    itemTypes?: ("new" | "preowned")[];
+                    key?: string;
+                    nameEn?: string;
+                    nameVi: string;
+                    parentId?: number | null;
+                    selectable?: boolean;
+                    /** @enum {string} */
+                    selectionMode?: "multiple" | "single";
+                    sortOrder?: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        description: string | null;
+                        id: number;
+                        isActive: boolean;
+                        itemTypes: ("new" | "preowned")[];
+                        key: string;
+                        nameEn: string;
+                        nameVi: string;
+                        parentId: number | null;
+                        selectable: boolean;
+                        /** @enum {string} */
+                        selectionMode: "multiple" | "single";
+                        sortOrder: number;
+                        version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminConditionTreeController_remove_v1: {
+        parameters: {
+            query: {
+                expectedVersion: number;
+            };
+            header?: never;
+            path: {
+                nodeId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminConditionTreeController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nodeId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default false */
+                    confirmImpact?: boolean;
+                    description?: string | null;
+                    expectedVersion: number;
+                    isActive?: boolean;
+                    itemTypes?: ("new" | "preowned")[];
+                    nameEn?: string;
+                    nameVi?: string;
+                    parentId?: number | null;
+                    selectable?: boolean;
+                    /** @enum {string} */
+                    selectionMode?: "multiple" | "single";
+                    sortOrder?: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        description: string | null;
+                        id: number;
+                        isActive: boolean;
+                        itemTypes: ("new" | "preowned")[];
+                        key: string;
+                        nameEn: string;
+                        nameVi: string;
+                        parentId: number | null;
+                        selectable: boolean;
+                        /** @enum {string} */
+                        selectionMode: "multiple" | "single";
+                        sortOrder: number;
+                        version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminConditionTypesController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        descriptionEn: string | null;
+                        descriptionVi: string | null;
+                        isActive: boolean;
+                        isSystem: boolean;
+                        key: string;
+                        nameEn: string;
+                        nameVi: string;
+                        productCount: number;
+                        requiresDefects: boolean;
+                        requiresMissingAccessories: boolean;
+                        skuSuffix: string;
+                        sortOrder: number;
+                        uniqueUnit: boolean;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminConditionTypesController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    descriptionEn?: string | null;
+                    descriptionVi?: string | null;
+                    isActive?: boolean;
+                    key?: string;
+                    nameEn: string;
+                    nameVi: string;
+                    requiresDefects?: boolean;
+                    requiresMissingAccessories?: boolean;
+                    skuSuffix?: string;
+                    sortOrder?: number;
+                    uniqueUnit?: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        descriptionEn: string | null;
+                        descriptionVi: string | null;
+                        isActive: boolean;
+                        isSystem: boolean;
+                        key: string;
+                        nameEn: string;
+                        nameVi: string;
+                        requiresDefects: boolean;
+                        requiresMissingAccessories: boolean;
+                        skuSuffix: string;
+                        sortOrder: number;
+                        uniqueUnit: boolean;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminConditionTypesController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminConditionTypesController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    descriptionEn?: string | null;
+                    descriptionVi?: string | null;
+                    isActive?: boolean;
+                    nameEn?: string;
+                    nameVi?: string;
+                    requiresDefects?: boolean;
+                    requiresMissingAccessories?: boolean;
+                    skuSuffix?: string;
+                    sortOrder?: number;
+                    uniqueUnit?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        descriptionEn: string | null;
+                        descriptionVi: string | null;
+                        isActive: boolean;
+                        isSystem: boolean;
+                        key: string;
+                        nameEn: string;
+                        nameVi: string;
+                        requiresDefects: boolean;
+                        requiresMissingAccessories: boolean;
+                        skuSuffix: string;
+                        sortOrder: number;
+                        uniqueUnit: boolean;
                     };
                 };
             };
@@ -9518,6 +10019,89 @@ export interface operations {
             };
         };
     };
+    ConditionsController_listNodes_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        description: string | null;
+                        id: number;
+                        isActive: boolean;
+                        itemTypes: ("new" | "preowned")[];
+                        key: string;
+                        nameEn: string;
+                        nameVi: string;
+                        parentId: number | null;
+                        selectable: boolean;
+                        /** @enum {string} */
+                        selectionMode: "multiple" | "single";
+                        sortOrder: number;
+                        version: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ConditionsController_listTypes_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        descriptionEn: string | null;
+                        descriptionVi: string | null;
+                        isActive: boolean;
+                        isSystem: boolean;
+                        key: string;
+                        nameEn: string;
+                        nameVi: string;
+                        requiresDefects: boolean;
+                        requiresMissingAccessories: boolean;
+                        skuSuffix: string;
+                        sortOrder: number;
+                        uniqueUnit: boolean;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     ConsentController_record_v1: {
         parameters: {
             query?: never;
@@ -9567,6 +10151,43 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ConditionsController_searchFamilies_v1: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        brandName: string;
+                        id: number;
+                        imageUrl: string | null;
+                        modelCode: string | null;
+                        name: string;
+                        scale: string | null;
+                    }[];
+                };
             };
             /** @description Any error. */
             default: {

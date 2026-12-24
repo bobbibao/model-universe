@@ -1,5 +1,5 @@
 import { ConflictError } from '#common/domain/errors.js';
-import type { ItemType } from './condition-tree.js';
+import type { ItemType } from './item-type.policy.js';
 
 export interface IReceivableProduct {
   readonly id: number;

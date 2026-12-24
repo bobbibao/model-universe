@@ -7588,6 +7588,702 @@ paths:
       summary: Replace the scopes of an admin; only the shop owner may
       tags:
         - identity
+  /api/v1/admin/condition-nodes:
+    get:
+      operationId: AdminConditionTreeController_list_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    description:
+                      nullable: true
+                      type: string
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    isActive:
+                      type: boolean
+                    itemTypes:
+                      items:
+                        enum:
+                          - new
+                          - preowned
+                        type: string
+                      type: array
+                    key:
+                      type: string
+                    nameEn:
+                      type: string
+                    nameVi:
+                      type: string
+                    parentId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      nullable: true
+                      type: integer
+                    productCount:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    selectable:
+                      type: boolean
+                    selectionMode:
+                      enum:
+                        - multiple
+                        - single
+                      type: string
+                    sortOrder:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    version:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - id
+                    - parentId
+                    - key
+                    - nameVi
+                    - nameEn
+                    - description
+                    - selectable
+                    - selectionMode
+                    - itemTypes
+                    - sortOrder
+                    - isActive
+                    - version
+                    - productCount
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The tree of detailed conditions, with the number of products below each
+      tags:
+        - conditions
+    post:
+      operationId: AdminConditionTreeController_create_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                description:
+                  maxLength: 2000
+                  nullable: true
+                  type: string
+                isActive:
+                  type: boolean
+                itemTypes:
+                  items:
+                    enum:
+                      - new
+                      - preowned
+                    type: string
+                  maxItems: 2
+                  minItems: 1
+                  type: array
+                key:
+                  pattern: ^[a-z][a-z0-9-]{1,99}$
+                  type: string
+                nameEn:
+                  maxLength: 120
+                  minLength: 1
+                  type: string
+                nameVi:
+                  maxLength: 120
+                  minLength: 1
+                  type: string
+                parentId:
+                  maximum: 2147483647
+                  minimum: 1
+                  nullable: true
+                  type: integer
+                selectable:
+                  type: boolean
+                selectionMode:
+                  enum:
+                    - multiple
+                    - single
+                  type: string
+                sortOrder:
+                  maximum: 2147483647
+                  minimum: -2147483648
+                  type: integer
+              required:
+                - nameVi
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  description:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isActive:
+                    type: boolean
+                  itemTypes:
+                    items:
+                      enum:
+                        - new
+                        - preowned
+                      type: string
+                    type: array
+                  key:
+                    type: string
+                  nameEn:
+                    type: string
+                  nameVi:
+                    type: string
+                  parentId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  selectable:
+                    type: boolean
+                  selectionMode:
+                    enum:
+                      - multiple
+                      - single
+                    type: string
+                  sortOrder:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - parentId
+                  - key
+                  - nameVi
+                  - nameEn
+                  - description
+                  - selectable
+                  - selectionMode
+                  - itemTypes
+                  - sortOrder
+                  - isActive
+                  - version
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Add a condition or a group
+      tags:
+        - conditions
+  /api/v1/admin/condition-nodes/{nodeId}:
+    delete:
+      operationId: AdminConditionTreeController_remove_v1
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: query
+          name: expectedVersion
+          required: true
+          schema:
+            type: number
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Delete a condition that was never used
+      tags:
+        - conditions
+    patch:
+      operationId: AdminConditionTreeController_update_v1
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                confirmImpact:
+                  default: false
+                  type: boolean
+                description:
+                  maxLength: 2000
+                  nullable: true
+                  type: string
+                expectedVersion:
+                  maximum: 9007199254740991
+                  minimum: 0
+                  type: integer
+                isActive:
+                  type: boolean
+                itemTypes:
+                  items:
+                    enum:
+                      - new
+                      - preowned
+                    type: string
+                  maxItems: 2
+                  minItems: 1
+                  type: array
+                nameEn:
+                  maxLength: 120
+                  minLength: 1
+                  type: string
+                nameVi:
+                  maxLength: 120
+                  minLength: 1
+                  type: string
+                parentId:
+                  maximum: 2147483647
+                  minimum: 1
+                  nullable: true
+                  type: integer
+                selectable:
+                  type: boolean
+                selectionMode:
+                  enum:
+                    - multiple
+                    - single
+                  type: string
+                sortOrder:
+                  maximum: 2147483647
+                  minimum: -2147483648
+                  type: integer
+              required:
+                - expectedVersion
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  description:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isActive:
+                    type: boolean
+                  itemTypes:
+                    items:
+                      enum:
+                        - new
+                        - preowned
+                      type: string
+                    type: array
+                  key:
+                    type: string
+                  nameEn:
+                    type: string
+                  nameVi:
+                    type: string
+                  parentId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  selectable:
+                    type: boolean
+                  selectionMode:
+                    enum:
+                      - multiple
+                      - single
+                    type: string
+                  sortOrder:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - parentId
+                  - key
+                  - nameVi
+                  - nameEn
+                  - description
+                  - selectable
+                  - selectionMode
+                  - itemTypes
+                  - sortOrder
+                  - isActive
+                  - version
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Change, move or retire a condition; what products have stays valid
+      tags:
+        - conditions
+  /api/v1/admin/condition-types:
+    get:
+      operationId: AdminConditionTypesController_list_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    descriptionEn:
+                      nullable: true
+                      type: string
+                    descriptionVi:
+                      nullable: true
+                      type: string
+                    isActive:
+                      type: boolean
+                    isSystem:
+                      type: boolean
+                    key:
+                      type: string
+                    nameEn:
+                      type: string
+                    nameVi:
+                      type: string
+                    productCount:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    requiresDefects:
+                      type: boolean
+                    requiresMissingAccessories:
+                      type: boolean
+                    skuSuffix:
+                      type: string
+                    sortOrder:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    uniqueUnit:
+                      type: boolean
+                  required:
+                    - key
+                    - nameVi
+                    - nameEn
+                    - descriptionVi
+                    - descriptionEn
+                    - skuSuffix
+                    - sortOrder
+                    - isActive
+                    - isSystem
+                    - uniqueUnit
+                    - requiresMissingAccessories
+                    - requiresDefects
+                    - productCount
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The conditions a unit can be sold in, with the number of products in each
+      tags:
+        - conditions
+    post:
+      operationId: AdminConditionTypesController_create_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                descriptionEn:
+                  maxLength: 500
+                  nullable: true
+                  type: string
+                descriptionVi:
+                  maxLength: 500
+                  nullable: true
+                  type: string
+                isActive:
+                  type: boolean
+                key:
+                  type: string
+                nameEn:
+                  maxLength: 80
+                  minLength: 1
+                  type: string
+                nameVi:
+                  maxLength: 80
+                  minLength: 1
+                  type: string
+                requiresDefects:
+                  type: boolean
+                requiresMissingAccessories:
+                  type: boolean
+                skuSuffix:
+                  pattern: ^[A-Z0-9]{1,8}$
+                  type: string
+                sortOrder:
+                  maximum: 10000
+                  minimum: 0
+                  type: integer
+                uniqueUnit:
+                  type: boolean
+              required:
+                - nameVi
+                - nameEn
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  descriptionEn:
+                    nullable: true
+                    type: string
+                  descriptionVi:
+                    nullable: true
+                    type: string
+                  isActive:
+                    type: boolean
+                  isSystem:
+                    type: boolean
+                  key:
+                    type: string
+                  nameEn:
+                    type: string
+                  nameVi:
+                    type: string
+                  requiresDefects:
+                    type: boolean
+                  requiresMissingAccessories:
+                    type: boolean
+                  skuSuffix:
+                    type: string
+                  sortOrder:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  uniqueUnit:
+                    type: boolean
+                required:
+                  - key
+                  - nameVi
+                  - nameEn
+                  - descriptionVi
+                  - descriptionEn
+                  - skuSuffix
+                  - sortOrder
+                  - isActive
+                  - isSystem
+                  - uniqueUnit
+                  - requiresMissingAccessories
+                  - requiresDefects
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Add a condition with its rules
+      tags:
+        - conditions
+  /api/v1/admin/condition-types/{key}:
+    delete:
+      operationId: AdminConditionTypesController_remove_v1
+      parameters:
+        - in: path
+          name: key
+          required: true
+          schema:
+            maxLength: 40
+            type: string
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Delete an added condition no product has
+      tags:
+        - conditions
+    patch:
+      operationId: AdminConditionTypesController_update_v1
+      parameters:
+        - in: path
+          name: key
+          required: true
+          schema:
+            maxLength: 40
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                descriptionEn:
+                  maxLength: 500
+                  nullable: true
+                  type: string
+                descriptionVi:
+                  maxLength: 500
+                  nullable: true
+                  type: string
+                isActive:
+                  type: boolean
+                nameEn:
+                  maxLength: 80
+                  minLength: 1
+                  type: string
+                nameVi:
+                  maxLength: 80
+                  minLength: 1
+                  type: string
+                requiresDefects:
+                  type: boolean
+                requiresMissingAccessories:
+                  type: boolean
+                skuSuffix:
+                  pattern: ^[A-Z0-9]{1,8}$
+                  type: string
+                sortOrder:
+                  maximum: 10000
+                  minimum: 0
+                  type: integer
+                uniqueUnit:
+                  type: boolean
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  descriptionEn:
+                    nullable: true
+                    type: string
+                  descriptionVi:
+                    nullable: true
+                    type: string
+                  isActive:
+                    type: boolean
+                  isSystem:
+                    type: boolean
+                  key:
+                    type: string
+                  nameEn:
+                    type: string
+                  nameVi:
+                    type: string
+                  requiresDefects:
+                    type: boolean
+                  requiresMissingAccessories:
+                    type: boolean
+                  skuSuffix:
+                    type: string
+                  sortOrder:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  uniqueUnit:
+                    type: boolean
+                required:
+                  - key
+                  - nameVi
+                  - nameEn
+                  - descriptionVi
+                  - descriptionEn
+                  - skuSuffix
+                  - sortOrder
+                  - isActive
+                  - isSystem
+                  - uniqueUnit
+                  - requiresMissingAccessories
+                  - requiresDefects
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Rename, describe, order or retire a condition; the rules only of an added one
+      tags:
+        - conditions
   /api/v1/admin/orders/confirm:
     post:
       operationId: AdminOrderController_confirm_v1
@@ -19222,6 +19918,154 @@ paths:
       summary: The categories by name, with the number of products in each
       tags:
         - categories
+  /api/v1/condition-nodes:
+    get:
+      operationId: ConditionsController_listNodes_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    description:
+                      nullable: true
+                      type: string
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    isActive:
+                      type: boolean
+                    itemTypes:
+                      items:
+                        enum:
+                          - new
+                          - preowned
+                        type: string
+                      type: array
+                    key:
+                      type: string
+                    nameEn:
+                      type: string
+                    nameVi:
+                      type: string
+                    parentId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      nullable: true
+                      type: integer
+                    selectable:
+                      type: boolean
+                    selectionMode:
+                      enum:
+                        - multiple
+                        - single
+                      type: string
+                    sortOrder:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    version:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - id
+                    - parentId
+                    - key
+                    - nameVi
+                    - nameEn
+                    - description
+                    - selectable
+                    - selectionMode
+                    - itemTypes
+                    - sortOrder
+                    - isActive
+                    - version
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: The tree of detailed conditions, retired ones included
+      tags:
+        - conditions
+  /api/v1/condition-types:
+    get:
+      operationId: ConditionsController_listTypes_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    descriptionEn:
+                      nullable: true
+                      type: string
+                    descriptionVi:
+                      nullable: true
+                      type: string
+                    isActive:
+                      type: boolean
+                    isSystem:
+                      type: boolean
+                    key:
+                      type: string
+                    nameEn:
+                      type: string
+                    nameVi:
+                      type: string
+                    requiresDefects:
+                      type: boolean
+                    requiresMissingAccessories:
+                      type: boolean
+                    skuSuffix:
+                      type: string
+                    sortOrder:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    uniqueUnit:
+                      type: boolean
+                  required:
+                    - key
+                    - nameVi
+                    - nameEn
+                    - descriptionVi
+                    - descriptionEn
+                    - skuSuffix
+                    - sortOrder
+                    - isActive
+                    - isSystem
+                    - uniqueUnit
+                    - requiresMissingAccessories
+                    - requiresDefects
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: The conditions a unit can be sold in, retired ones included
+      tags:
+        - conditions
   /api/v1/consent:
     post:
       operationId: ConsentController_record_v1
@@ -19280,6 +20124,63 @@ paths:
       summary: "Read a private file: sends the browser to an address that works for a minute"
       tags:
         - media
+  /api/v1/model-families:
+    get:
+      operationId: ConditionsController_searchFamilies_v1
+      parameters:
+        - in: query
+          name: q
+          required: false
+          schema:
+            default: ""
+            maxLength: 120
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    brandName:
+                      type: string
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    imageUrl:
+                      nullable: true
+                      type: string
+                    modelCode:
+                      nullable: true
+                      type: string
+                    name:
+                      type: string
+                    scale:
+                      nullable: true
+                      type: string
+                  required:
+                    - id
+                    - name
+                    - brandName
+                    - modelCode
+                    - scale
+                    - imageUrl
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: The first 50 models of the shop whose name or code contains the text
+      tags:
+        - conditions
   /api/v1/orders/{orderId}:
     get:
       operationId: OrderController_get_v1

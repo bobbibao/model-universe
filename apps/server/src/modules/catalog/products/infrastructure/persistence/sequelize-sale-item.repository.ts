@@ -4,13 +4,13 @@ import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type { ISaleItemRepository, IStockChange } from '../../application/ports/sale-item.repository.interface.js';
-import { conditionPath, type IConditionNode, itemTypeOf } from '../../domain/condition-tree.js';
+import { type ConditionNodes, ConditionsFacade } from '../../../conditions/index.js';
+import { itemTypeOf } from '../../domain/item-type.policy.js';
 import { isSellable } from '../../domain/listing.policy.js';
 import type { ISaleItem } from '../../domain/sale-item.js';
-import { ConditionNodeModel } from './condition-node.model.js';
 import { ProductModel } from './product.model.js';
 
-const toSaleItem = (row: ProductModel, nodes: ReadonlyMap<number, IConditionNode>): ISaleItem => ({
+const toSaleItem = (row: ProductModel, conditionLabels: string[]): ISaleItem => ({
   id: row.id as number,
   sku: row.sku,
   slug: row.slug,
@@ -35,7 +35,7 @@ const toSaleItem = (row: ProductModel, nodes: ReadonlyMap<number, IConditionNode
   itemType: itemTypeOf(row),
   modelFamilyId: row.modelFamilyId,
   conditionNodeIds: row.conditionNodeIds,
-  conditionLabels: row.conditionNodeIds.map((id) => conditionPath(id, nodes)),
+  conditionLabels,
   conditionNote: row.conditionNote,
   assemblyState: row.assemblyState,
   boxCondition: row.boxCondition,
@@ -46,7 +46,10 @@ const toSaleItem = (row: ProductModel, nodes: ReadonlyMap<number, IConditionNode
 
 @Injectable()
 export class SequelizeSaleItemRepository implements ISaleItemRepository {
-  constructor(private readonly sequelize: Sequelize) {}
+  constructor(
+    private readonly sequelize: Sequelize,
+    private readonly conditions: ConditionsFacade,
+  ) {}
 
   find(productIds: readonly number[], transaction?: ITransaction): Promise<ISaleItem[]> {
     return this.read(productIds, transaction ? { transaction: toSequelizeTransaction(transaction) } : {});
@@ -86,10 +89,9 @@ export class SequelizeSaleItemRepository implements ISaleItemRepository {
       order: [['id', 'ASC']],
       ...options,
     });
-    const nodes = rows.some(({ conditionNodeIds }) => conditionNodeIds.length)
-      ? await ConditionNodeModel.findAll({ transaction: options.transaction ?? null })
-      : [];
-    const nodeById = new Map(nodes.map((node) => [node.id as number, node]));
-    return rows.map((row) => toSaleItem(row, nodeById as ReadonlyMap<number, IConditionNode>));
+    const nodes: ConditionNodes = rows.some(({ conditionNodeIds }) => conditionNodeIds.length)
+      ? await this.conditions.nodes(options.transaction)
+      : new Map();
+    return rows.map((row) => toSaleItem(row, this.conditions.labelsOf(row.conditionNodeIds, nodes)));
   }
 }
