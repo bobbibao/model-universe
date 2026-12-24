@@ -1,5 +1,5 @@
 import { BANKS } from '@mu/domain';
-import { Button, useToast } from '@mu/ui';
+import { Button, formatVnd, useToast } from '@mu/ui';
 import { useState } from 'react';
 import { Alert } from '../../components/alert';
 import { MoneyField, SelectField, TextAreaField, TextField } from '../../components/fields';
@@ -60,7 +60,9 @@ export const RefundRequestForm = ({ record, amountVnd: owedVnd, onRequested }: I
     >
       <MoneyField
         label="Số tiền hoàn"
-        hint="Phải đúng bằng khoản cửa hàng còn phải hoàn."
+        hint={
+          record.kind === 'order' ? 'Phải đúng bằng khoản cửa hàng còn phải hoàn.' : `Tối đa ${formatVnd(owedVnd)}.`
+        }
         isRequired
         valueVnd={amountVnd}
         error={shown?.amount}

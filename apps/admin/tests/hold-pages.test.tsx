@@ -134,6 +134,36 @@ describe('money of a hold', () => {
       expect(sentTo(`POST ${path}`)[0]?.requestKey).toBeTruthy();
     });
   });
+
+  it('that fits nothing can go back while the hold runs, without what was asked for already', async () => {
+    const path = 'POST reservations/5/refunds';
+    const refunds = [
+      { id: 8, status: 'requested' as const, amountVnd: 50_000, createdAt: AT },
+      { id: 7, status: 'rejected' as const, amountVnd: 90_000, createdAt: AT },
+    ];
+    const { sentTo, user } = openHold(holdOf({ needsReconciliation: true, money: { ...DEPOSIT, refunds } }), {
+      [path]: () => ({ body: { ...refunds[0], id: 9, amountVnd: 150_000 } }),
+    });
+    const send = await screen.findByRole('button', { name: 'Lập yêu cầu hoàn tiền' });
+    const form = within(send.closest('form')!);
+    expect(form.getByText(/^Tối đa 150.000/)).toBeInTheDocument();
+    await user.click(form.getByRole('combobox', { name: /Ngân hàng nhận/ }));
+    await user.click(await screen.findByRole('option', { name: 'ACB' }));
+    await user.type(form.getByLabelText(/^Số tài khoản/), '0000111122');
+    await user.type(form.getByLabelText(/^Tên chủ tài khoản/), 'AN NGUYEN');
+    await user.type(form.getByLabelText(/^Lý do và thông tin/), 'Chuyển thừa');
+    await user.click(send);
+    await waitFor(() => {
+      expect(sentTo(path)[0]?.body).toMatchObject({ amountVnd: 150_000 });
+    });
+    expect(sentTo('GET reservations/5/refund-to-source')).toHaveLength(0);
+  });
+
+  it('of a disputed hold stays where it is', async () => {
+    openHold(holdOf({ needsReconciliation: true, isDisputed: true }));
+    expect(await screen.findByText(/Đang có tranh chấp/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Lập yêu cầu hoàn tiền' })).not.toBeInTheDocument();
+  });
 });
 
 describe('the goods of a hold', () => {

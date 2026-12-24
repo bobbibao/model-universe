@@ -1,9 +1,19 @@
 import { Button, DetailPage, formatDateTime, FormPageSection, Icon, Money, StatusBadge } from '@mu/ui';
 import { Link, type LoaderFunctionArgs, useLoaderData, useOutletContext, useRevalidator } from 'react-router';
+import { RefundRequestForm } from '../refunds/refund-request-form';
 import { RefundSection } from '../refunds/refund-section';
 import { type IAdminSession, mayManageRefunds, maySettleDisputes } from '../session/session';
 import { DisputeSection } from './dispute-section';
-import { EVENT_LABELS, type Hold, HOLD_STATUSES, isEnded, LEGACY_RULES, loadHold } from './hold';
+import {
+  EVENT_LABELS,
+  type Hold,
+  HOLD_STATUSES,
+  holdsStrayMoney,
+  isEnded,
+  LEGACY_RULES,
+  loadHold,
+  refundableVndOf,
+} from './hold';
 import { HoldMoneySection } from './hold-money-section';
 import { HoldProcessSection } from './hold-process-section';
 
@@ -71,6 +81,7 @@ export const Page = () => {
   const isLegacy = hold.ruleVersion === LEGACY_RULES;
   const canHandleMoney = mayManageRefunds(session);
   const { money } = hold;
+  const refundableVnd = money ? refundableVndOf(money) : 0;
 
   return (
     <DetailPage
@@ -97,10 +108,20 @@ export const Page = () => {
               key={`${hold.isDisputed} ${money.unresolvedDepositVnd}`}
               kind="hold"
               id={hold.id}
-              refundableVnd={money.unresolvedDepositVnd}
+              refundableVnd={refundableVnd}
               canManage
               onRequested={revalidate}
             />
+          ) : null}
+          {canHandleMoney && !isEnded(hold) && holdsStrayMoney(hold) && refundableVnd > 0 ? (
+            <FormPageSection title="Hoàn tiền cho khách">
+              <RefundRequestForm
+                key={refundableVnd}
+                record={{ kind: 'hold', id: hold.id }}
+                amountVnd={refundableVnd}
+                onRequested={revalidate}
+              />
+            </FormPageSection>
           ) : null}
         </>
       }

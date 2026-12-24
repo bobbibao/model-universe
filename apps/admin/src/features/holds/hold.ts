@@ -82,6 +82,16 @@ export const isPayable = ({ status, remainingVnd, ruleVersion }: Hold): boolean 
   remainingVnd > 0 &&
   (status === 'awaiting_payment' || status === 'holding' || status === 'delivery_requested');
 
+/** What can still be asked back; refunds that are on their way are taken off. */
+export const refundableVndOf = ({ unresolvedDepositVnd, refunds }: HoldMoney): number =>
+  refunds
+    .filter(({ status }) => status === 'requested' || status === 'approved')
+    .reduce((leftVnd, { amountVnd }) => Math.max(0, leftVnd - amountVnd), unresolvedDepositVnd);
+
+/** Money that fits nothing can go back while the hold runs on. */
+export const holdsStrayMoney = ({ needsReconciliation, isDisputed }: Hold): boolean =>
+  needsReconciliation && !isDisputed;
+
 export const isEnded = ({ status }: Pick<Hold, 'status'>): boolean => status === 'cancelled' || status === 'expired';
 
 export const loadHold = async (reservationId: number): Promise<Hold> =>
