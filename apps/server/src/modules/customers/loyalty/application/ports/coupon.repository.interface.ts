@@ -10,6 +10,12 @@ export interface IRewardCoupon extends Pick<
   readonly expirationDate: Date;
 }
 
+export interface IWalletCoupon {
+  readonly coupon: Coupon;
+  readonly title: string;
+  readonly description: string | null;
+}
+
 export interface ICouponRepository {
   find(code: string): Promise<Coupon | null>;
   /** Nobody else uses or changes the code until the transaction ends. */
@@ -18,6 +24,8 @@ export interface ICouponRepository {
   saveUse(coupon: Coupon, transaction: ITransaction): Promise<void>;
   /** The rewards reserved for the order are used for good. Safe to repeat. */
   settleOrder(orderId: number, now: Date): Promise<void>;
+  /** Nobody can use the running codes the agent made for this campaign any more. Answers how many that were. */
+  endCampaign(campaignRef: string, transaction: ITransaction): Promise<number>;
   /** The customer saved the coupon to the wallet. */
   hasClaimed(couponId: number, userId: number, transaction?: ITransaction): Promise<boolean>;
   addMemberCoupon(coupon: INewMemberCoupon, transaction: ITransaction): Promise<number>;
@@ -25,6 +33,11 @@ export interface ICouponRepository {
   lockDrop(couponId: number, transaction: ITransaction): Promise<(ICouponSupply & { readonly coupon: Coupon }) | null>;
   /** The member saves the code. */
   addClaim(couponId: number, userId: number, transaction: ITransaction): Promise<void>;
+  /**
+   * What the customer can choose from now: own codes, public ones, saved ones and, of `typedCodes`, those for
+   * everybody. The ones that end first come first.
+   */
+  listWallet(userId: number, typedCodes: readonly string[], now: Date): Promise<IWalletCoupon[]>;
   listRewards(ownerUserId: number, couponIds: readonly number[]): Promise<IRewardCoupon[]>;
 }
 

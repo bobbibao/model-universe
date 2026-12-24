@@ -1,16 +1,13 @@
 import { z } from 'zod';
 import { idSchema, vndSchema } from '#platform/http/request.schema.js';
-import { reasonSchema, requestKeySchema } from './reward.dto.js';
+import { dateTextSchema, reasonSchema, requestKeySchema } from './reward.dto.js';
 
 const isoTime = z.iso.datetime();
 
 export const submitClaimSchema = z.object({
   /** The number of the old invoice or transfer. */
   transactionReference: requestKeySchema,
-  transactionDate: z
-    .string()
-    .max(40)
-    .refine((date) => Number.isFinite(Date.parse(date)), 'Enter a date.'),
+  transactionDate: dateTextSchema,
   claimedVnd: vndSchema,
   note: z
     .string()

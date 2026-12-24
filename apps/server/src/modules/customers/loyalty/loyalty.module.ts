@@ -22,6 +22,21 @@ import { GetRecentRewardsHandler } from './application/queries/get-recent-reward
 import { MISSION_RECORDS } from './application/ports/mission-records.interface.js';
 import { SequelizeMissionRecords } from './infrastructure/persistence/sequelize-mission.records.js';
 import { PromotionsController } from './presentation/customer/promotions.controller.js';
+import { AddCouponHandler } from './application/commands/add-coupon/add-coupon.handler.js';
+import { ChangeCouponHandler } from './application/commands/change-coupon/change-coupon.handler.js';
+import { RemoveCouponHandler } from './application/commands/remove-coupon/remove-coupon.handler.js';
+import { RenewStandingOffersHandler } from './application/commands/renew-standing-offers/renew-standing-offers.handler.js';
+import { ListCouponsHandler } from './application/queries/list-coupons/list-coupons.handler.js';
+import { PreviewCouponHandler } from './application/queries/preview-coupon/preview-coupon.handler.js';
+import { COUPON_CATALOG } from './application/ports/coupon-catalog.interface.js';
+import { SequelizeCouponCatalog } from './infrastructure/persistence/sequelize-coupon.catalog.js';
+import { AdminCouponsController } from './presentation/admin/admin-coupons.controller.js';
+import { CouponsController } from './presentation/customer/coupons.controller.js';
+import { IssueMemberCodeHandler } from './application/commands/issue-member-code/issue-member-code.handler.js';
+import { GetWalletHandler } from './application/queries/get-wallet/get-wallet.handler.js';
+import { CompareVouchersHandler } from './application/queries/compare-vouchers/compare-vouchers.handler.js';
+import { VoucherPresenter } from './application/services/voucher.presenter.js';
+import { VouchersController } from './presentation/customer/vouchers.controller.js';
 import { AddGiftHandler } from './application/commands/add-gift/add-gift.handler.js';
 import { AdjustPointsHandler } from './application/commands/adjust-points/adjust-points.handler.js';
 import { CatchUpPointsHandler } from './application/commands/catch-up-points/catch-up-points.handler.js';
@@ -81,11 +96,15 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     MembershipController,
     ClaimsController,
     PromotionsController,
+    CouponsController,
+    VouchersController,
+    AdminCouponsController,
     AdminLoyaltyController,
     AdminClaimsController,
   ],
   providers: [
     { provide: MISSION_RECORDS, useClass: SequelizeMissionRecords },
+    { provide: COUPON_CATALOG, useClass: SequelizeCouponCatalog },
     { provide: CLAIM_REPOSITORY, useClass: SequelizeClaimRepository },
     { provide: REWARD_REPOSITORY, useClass: SequelizeRewardRepository },
     { provide: COUPON_REPOSITORY, useClass: SequelizeCouponRepository },
@@ -97,6 +116,16 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     CreditOrderPointsHandler,
     CreditMaturedOrdersHandler,
     AddGiftHandler,
+    IssueMemberCodeHandler,
+    GetWalletHandler,
+    CompareVouchersHandler,
+    VoucherPresenter,
+    AddCouponHandler,
+    ChangeCouponHandler,
+    RemoveCouponHandler,
+    RenewStandingOffersHandler,
+    ListCouponsHandler,
+    PreviewCouponHandler,
     CheckInHandler,
     SpinWheelHandler,
     ClaimMissionHandler,
