@@ -33,7 +33,11 @@ export const DELIVERY_STATUSES = [
   { value: 'cancelled', label: 'Đã hủy', tone: 'neutral' },
 ] as const satisfies readonly { readonly value: Delivery['status']; readonly label: string; readonly tone: string }[];
 
-export const CHANNELS: Readonly<Record<Delivery['channel'], string>> = { email: 'Email', telegram: 'Telegram' };
+export const CHANNELS: Readonly<Record<Delivery['channel'], string>> = {
+  email: 'Email',
+  telegram: 'Telegram',
+  push: 'Trình duyệt',
+};
 
 /** Whether staff may ask for it to go out again. */
 export const isStuck = ({ status }: Pick<Delivery, 'status'>): boolean =>

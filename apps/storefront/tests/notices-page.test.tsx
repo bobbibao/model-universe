@@ -1,13 +1,15 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import UserProfilePage from '@/app/[locale]/user-profile/page';
 import { AccountNavIsland } from '@/features/account/islands/account-nav.island';
 import { NoticeListIsland } from '@/features/notices/islands/notice-list.island';
+import { NoticePreferencesIsland } from '@/features/notices/islands/notice-preferences.island';
 import { UnreadNoticesProvider } from '@/features/notices/islands/unread-notices.island';
 import { type Notice, pathOf } from '@/features/notices/notice';
 import { SessionProvider } from '@/features/session/islands/session-provider.island';
 import { PageTexts } from '@/i18n/page-texts';
+import { EventSourceStub } from './event-source-stub';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
 
@@ -182,5 +184,109 @@ describe('the links of the emails', () => {
       searchParams: Promise.resolve({ section }),
     });
     await expect(page).rejects.toThrow(`307 ${path}`);
+  });
+});
+
+describe('a page of notices that stays open', () => {
+  it('shows a new notice and the new number without being asked', async () => {
+    let items = [noticeOf({ id: 1, readAt: SENT_AT })];
+    const { callsOf } = open({ [LIST]: () => pageOf(items) });
+    await screen.findByText('Đặt hàng thành công');
+    act(() => {
+      EventSourceStub.send({ latestId: 1, unreadCount: 0, notices: [] });
+    });
+    const asked = () => callsOf(LIST).length;
+    expect(asked()).toBe(1);
+
+    const news = noticeOf({ id: 2, kind: 'refund_update' });
+    items = [news, ...items];
+    act(() => {
+      EventSourceStub.send({ latestId: 2, unreadCount: 1, notices: [news] });
+    });
+    expect(await screen.findByText('Cập nhật hoàn tiền')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Thông báo (1 chưa đọc)' })).toBeInTheDocument();
+    expect([...EventSourceStub.open].map(({ url }) => url)).toEqual(['/api/v1/notifications/stream']);
+  });
+});
+
+describe('how a customer hears from the shop', () => {
+  const PREFERENCES = 'GET /api/v1/notifications/preferences';
+  const SAVE = 'PUT /api/v1/notifications/preferences';
+  const SUBSCRIPTION = '/api/v1/notifications/push-subscription';
+  const ON = { hasEmail: true, hasInbox: true, hasPush: true };
+  const topics = [
+    { topic: 'service', isRequired: true, ...ON },
+    { topic: 'voucher', isRequired: false, ...ON },
+  ];
+  const openPreferences = (answers: Parameters<typeof fakeVisitorApi>[0], pushKey: string | null = null) => {
+    const api = fakeVisitorApi({
+      'GET /api/v1/auth/me': { body: { user: ACCOUNT } },
+      [PREFERENCES]: { body: { topics, pushKey } },
+      ...answers,
+    });
+    renderPage(
+      <PageTexts locale="vi" namespaces={['account', 'notices', 'refusals']}>
+        <SessionProvider>
+          <NoticePreferencesIsland />
+        </SessionProvider>
+      </PageTexts>,
+    );
+    return api;
+  };
+
+  it('can be changed for vouchers, not for money and contracts', async () => {
+    const changed = { topic: 'voucher', isRequired: false, ...ON, hasEmail: false };
+    const { callsOf } = openPreferences({ [SAVE]: { body: { topics: [topics[0], changed], pushKey: null } } });
+    const service = within(await screen.findByRole('group', { name: 'Đơn hàng, thanh toán và hợp đồng' }));
+    for (const box of service.getAllByRole('checkbox')) expect(box).toBeDisabled();
+    const voucher = within(screen.getByRole('group', { name: 'Voucher sắp hết hạn' }));
+    expect(voucher.queryByRole('checkbox', { name: 'Trình duyệt' })).not.toBeInTheDocument();
+    fireEvent.click(voucher.getByRole('checkbox', { name: 'Email' }));
+    await waitFor(() => {
+      expect(voucher.getByRole('checkbox', { name: 'Email' })).not.toBeChecked();
+    });
+    expect(callsOf(SAVE)).toEqual([{ topics: [{ topic: 'voucher', ...ON, hasEmail: false }] }]);
+  });
+
+  it('says when a browser cannot show notices', async () => {
+    openPreferences({}, 'the-key');
+    expect(await screen.findByText(/Trình duyệt này không hiện được thông báo/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Bật trên trình duyệt/ })).not.toBeInTheDocument();
+  });
+
+  it('subscribes this browser after a click, and lets it go again', async () => {
+    const endpoint = 'https://fcm.googleapis.com/fcm/send/a';
+    const keys = { p256dh: 'public', auth: 'secret' };
+    let current: object | null = null;
+    const unsubscribe = vi.fn(() => {
+      current = null;
+      return Promise.resolve(true);
+    });
+    const subscribe = vi.fn(() => {
+      current = { endpoint, unsubscribe, toJSON: () => ({ endpoint, keys }) };
+      return Promise.resolve(current);
+    });
+    const worker = { pushManager: { getSubscription: () => Promise.resolve(current), subscribe } };
+    const register = vi.fn(() => Promise.resolve(worker));
+    vi.stubGlobal('PushManager', vi.fn());
+    vi.stubGlobal('Notification', { permission: 'default', requestPermission: () => Promise.resolve('granted') });
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: { register, ready: Promise.resolve(worker), getRegistration: () => Promise.resolve(worker) },
+    });
+    const { callsOf } = openPreferences(
+      { [`PUT ${SUBSCRIPTION}`]: { status: 204 }, [`DELETE ${SUBSCRIPTION}`]: { status: 204 } },
+      'the-key',
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Bật trên trình duyệt này' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Tắt trên trình duyệt này' }));
+    expect(await screen.findByRole('button', { name: 'Bật trên trình duyệt này' })).toBeInTheDocument();
+    Reflect.deleteProperty(navigator, 'serviceWorker');
+
+    expect(register).toHaveBeenCalledWith('/sw.js');
+    expect(subscribe).toHaveBeenCalledWith({ userVisibleOnly: true, applicationServerKey: 'the-key' });
+    expect(unsubscribe).toHaveBeenCalledOnce();
+    expect(callsOf(`PUT ${SUBSCRIPTION}`)).toEqual([{ endpoint, keys }]);
+    expect(callsOf(`DELETE ${SUBSCRIPTION}`)).toEqual([{ endpoint }]);
   });
 });

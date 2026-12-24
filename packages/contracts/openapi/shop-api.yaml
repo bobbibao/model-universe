@@ -18459,6 +18459,7 @@ paths:
                                 enum:
                                   - email
                                   - telegram
+                                  - push
                                 type: string
                               id:
                                 maximum: 9007199254740991
@@ -18629,6 +18630,85 @@ paths:
       summary: New alerts about orders since the one the page showed last
       tags:
         - notifications
+  /api/v1/admin/notifications/alerts/stream:
+    get:
+      operationId: AdminNotificationsController_streamAlerts_v1
+      parameters:
+        - in: query
+          name: after
+          required: false
+          schema:
+            anyOf:
+              - enum:
+                  - "0"
+                type: string
+              - maximum: 2147483647
+                minimum: 1
+                type: integer
+      responses:
+        "200":
+          content:
+            text/event-stream:
+              schema:
+                additionalProperties: false
+                properties:
+                  alerts:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        kind:
+                          type: string
+                        orderId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        summary:
+                          type: string
+                        title:
+                          type: string
+                      required:
+                        - id
+                        - kind
+                        - orderId
+                        - title
+                        - summary
+                        - createdAt
+                      type: object
+                    type: array
+                  latestId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  openCount:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - latestId
+                  - alerts
+                  - openCount
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The same as server-sent events, with the number of open alerts
+      tags:
+        - notifications
   /api/v1/admin/notifications/alerts/{alertId}/resolution:
     put:
       operationId: AdminNotificationsController_resolve_v1
@@ -18665,6 +18745,7 @@ paths:
                           enum:
                             - email
                             - telegram
+                            - push
                           type: string
                         id:
                           maximum: 9007199254740991
@@ -18793,6 +18874,7 @@ paths:
                           enum:
                             - email
                             - telegram
+                            - push
                           type: string
                         createdAt:
                           format: date-time
@@ -18891,6 +18973,7 @@ paths:
                     enum:
                       - email
                       - telegram
+                      - push
                     type: string
                   createdAt:
                     format: date-time
@@ -18991,6 +19074,7 @@ paths:
                                 enum:
                                   - email
                                   - telegram
+                                  - push
                                 type: string
                               id:
                                 maximum: 9007199254740991
@@ -19115,6 +19199,7 @@ paths:
                                 enum:
                                   - email
                                   - telegram
+                                  - push
                                 type: string
                               id:
                                 maximum: 9007199254740991
@@ -19201,6 +19286,7 @@ paths:
                                 enum:
                                   - email
                                   - telegram
+                                  - push
                                 type: string
                               id:
                                 maximum: 9007199254740991
@@ -31813,6 +31899,7 @@ paths:
                         - discountPercent
                         - discountEndsAt
                         - saleEventId
+                        - updatedAt
                         - sku
                         - importPriceVnd
                         - sellingPriceVnd
@@ -31822,7 +31909,6 @@ paths:
                         - needsReview
                         - receivedAt
                         - createdAt
-                        - updatedAt
                       type: object
                     type: array
                   page:
@@ -32876,6 +32962,7 @@ paths:
                               - discountPercent
                               - discountEndsAt
                               - saleEventId
+                              - updatedAt
                               - sku
                               - importPriceVnd
                               - sellingPriceVnd
@@ -32885,7 +32972,6 @@ paths:
                               - needsReview
                               - receivedAt
                               - createdAt
-                              - updatedAt
                             type: object
                           type: array
                       required:
@@ -49695,6 +49781,10 @@ paths:
                               maximum: 9007199254740991
                               minimum: -9007199254740991
                               type: integer
+                            updatedAt:
+                              format: date-time
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                              type: string
                             uuid:
                               format: uuid
                               pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -49728,6 +49818,7 @@ paths:
                             - discountPercent
                             - discountEndsAt
                             - saleEventId
+                            - updatedAt
                           type: object
                         type: array
                       type:
@@ -49893,6 +49984,10 @@ paths:
                                       maximum: 9007199254740991
                                       minimum: -9007199254740991
                                       type: integer
+                                    updatedAt:
+                                      format: date-time
+                                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                      type: string
                                     uuid:
                                       format: uuid
                                       pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -49926,6 +50021,7 @@ paths:
                                     - discountPercent
                                     - discountEndsAt
                                     - saleEventId
+                                    - updatedAt
                                   type: object
                                 returnLines:
                                   items:
@@ -50076,6 +50172,10 @@ paths:
                                       maximum: 9007199254740991
                                       minimum: -9007199254740991
                                       type: integer
+                                    updatedAt:
+                                      format: date-time
+                                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                      type: string
                                     uuid:
                                       format: uuid
                                       pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -50109,6 +50209,7 @@ paths:
                                     - discountPercent
                                     - discountEndsAt
                                     - saleEventId
+                                    - updatedAt
                                   type: object
                                 productId:
                                   maximum: 2147483647
@@ -50268,6 +50369,10 @@ paths:
                                       maximum: 9007199254740991
                                       minimum: -9007199254740991
                                       type: integer
+                                    updatedAt:
+                                      format: date-time
+                                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                      type: string
                                     uuid:
                                       format: uuid
                                       pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -50301,6 +50406,7 @@ paths:
                                     - discountPercent
                                     - discountEndsAt
                                     - saleEventId
+                                    - updatedAt
                                   type: object
                                 productId:
                                   maximum: 2147483647
@@ -50460,6 +50566,10 @@ paths:
                                       maximum: 9007199254740991
                                       minimum: -9007199254740991
                                       type: integer
+                                    updatedAt:
+                                      format: date-time
+                                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                      type: string
                                     uuid:
                                       format: uuid
                                       pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -50493,6 +50603,7 @@ paths:
                                     - discountPercent
                                     - discountEndsAt
                                     - saleEventId
+                                    - updatedAt
                                   type: object
                                 productId:
                                   maximum: 2147483647
@@ -50647,6 +50758,10 @@ paths:
                                       maximum: 9007199254740991
                                       minimum: -9007199254740991
                                       type: integer
+                                    updatedAt:
+                                      format: date-time
+                                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                      type: string
                                     uuid:
                                       format: uuid
                                       pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -50680,6 +50795,7 @@ paths:
                                     - discountPercent
                                     - discountEndsAt
                                     - saleEventId
+                                    - updatedAt
                                   type: object
                                 returnLines:
                                   items:
@@ -50829,6 +50945,10 @@ paths:
                                       maximum: 9007199254740991
                                       minimum: -9007199254740991
                                       type: integer
+                                    updatedAt:
+                                      format: date-time
+                                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                      type: string
                                     uuid:
                                       format: uuid
                                       pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -50862,6 +50982,7 @@ paths:
                                     - discountPercent
                                     - discountEndsAt
                                     - saleEventId
+                                    - updatedAt
                                   type: object
                                 productId:
                                   maximum: 2147483647
@@ -51016,6 +51137,10 @@ paths:
                                       maximum: 9007199254740991
                                       minimum: -9007199254740991
                                       type: integer
+                                    updatedAt:
+                                      format: date-time
+                                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                      type: string
                                     uuid:
                                       format: uuid
                                       pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -51049,6 +51174,7 @@ paths:
                                     - discountPercent
                                     - discountEndsAt
                                     - saleEventId
+                                    - updatedAt
                                   type: object
                                 returnLines:
                                   items:
@@ -51207,6 +51333,10 @@ paths:
                                       maximum: 9007199254740991
                                       minimum: -9007199254740991
                                       type: integer
+                                    updatedAt:
+                                      format: date-time
+                                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                      type: string
                                     uuid:
                                       format: uuid
                                       pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -51240,6 +51370,7 @@ paths:
                                     - discountPercent
                                     - discountEndsAt
                                     - saleEventId
+                                    - updatedAt
                                   type: object
                                 returnLines:
                                   items:
@@ -51405,6 +51536,10 @@ paths:
                                       maximum: 9007199254740991
                                       minimum: -9007199254740991
                                       type: integer
+                                    updatedAt:
+                                      format: date-time
+                                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                      type: string
                                     uuid:
                                       format: uuid
                                       pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -51438,6 +51573,7 @@ paths:
                                     - discountPercent
                                     - discountEndsAt
                                     - saleEventId
+                                    - updatedAt
                                   type: object
                                 returnLines:
                                   items:
@@ -51590,6 +51726,10 @@ paths:
                                       maximum: 9007199254740991
                                       minimum: -9007199254740991
                                       type: integer
+                                    updatedAt:
+                                      format: date-time
+                                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                      type: string
                                     uuid:
                                       format: uuid
                                       pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -51623,6 +51763,7 @@ paths:
                                     - discountPercent
                                     - discountEndsAt
                                     - saleEventId
+                                    - updatedAt
                                   type: object
                                 productId:
                                   maximum: 2147483647
@@ -51791,6 +51932,10 @@ paths:
                                       maximum: 9007199254740991
                                       minimum: -9007199254740991
                                       type: integer
+                                    updatedAt:
+                                      format: date-time
+                                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                      type: string
                                     uuid:
                                       format: uuid
                                       pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -51824,6 +51969,7 @@ paths:
                                     - discountPercent
                                     - discountEndsAt
                                     - saleEventId
+                                    - updatedAt
                                   type: object
                                 returnLines:
                                   items:
@@ -51981,6 +52127,10 @@ paths:
                                       maximum: 9007199254740991
                                       minimum: -9007199254740991
                                       type: integer
+                                    updatedAt:
+                                      format: date-time
+                                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                      type: string
                                     uuid:
                                       format: uuid
                                       pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -52014,6 +52164,7 @@ paths:
                                     - discountPercent
                                     - discountEndsAt
                                     - saleEventId
+                                    - updatedAt
                                   type: object
                                 returnItems:
                                   items:
@@ -52208,6 +52359,10 @@ paths:
                                       maximum: 9007199254740991
                                       minimum: -9007199254740991
                                       type: integer
+                                    updatedAt:
+                                      format: date-time
+                                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                      type: string
                                     uuid:
                                       format: uuid
                                       pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -52241,6 +52396,7 @@ paths:
                                     - discountPercent
                                     - discountEndsAt
                                     - saleEventId
+                                    - updatedAt
                                   type: object
                                 returnLines:
                                   items:
@@ -52390,6 +52546,10 @@ paths:
                                       maximum: 9007199254740991
                                       minimum: -9007199254740991
                                       type: integer
+                                    updatedAt:
+                                      format: date-time
+                                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                      type: string
                                     uuid:
                                       format: uuid
                                       pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -52423,6 +52583,7 @@ paths:
                                     - discountPercent
                                     - discountEndsAt
                                     - saleEventId
+                                    - updatedAt
                                   type: object
                                 returnLines:
                                   items:
@@ -52597,6 +52758,10 @@ paths:
                                       maximum: 9007199254740991
                                       minimum: -9007199254740991
                                       type: integer
+                                    updatedAt:
+                                      format: date-time
+                                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                      type: string
                                     uuid:
                                       format: uuid
                                       pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -52630,6 +52795,7 @@ paths:
                                     - discountPercent
                                     - discountEndsAt
                                     - saleEventId
+                                    - updatedAt
                                   type: object
                                 returnLines:
                                   items:
@@ -52773,6 +52939,10 @@ paths:
                               maximum: 9007199254740991
                               minimum: -9007199254740991
                               type: integer
+                            updatedAt:
+                              format: date-time
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                              type: string
                             uuid:
                               format: uuid
                               pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -52806,6 +52976,7 @@ paths:
                             - discountPercent
                             - discountEndsAt
                             - saleEventId
+                            - updatedAt
                           type: object
                         type: array
                       sources:
@@ -57779,6 +57950,233 @@ paths:
       summary: What the shop told this customer, the latest first
       tags:
         - notifications
+  /api/v1/notifications/preferences:
+    get:
+      operationId: NoticesController_getPreferences_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  pushKey:
+                    nullable: true
+                    type: string
+                  topics:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        hasEmail:
+                          type: boolean
+                        hasInbox:
+                          type: boolean
+                        hasPush:
+                          type: boolean
+                        isRequired:
+                          type: boolean
+                        topic:
+                          enum:
+                            - service
+                            - delivery
+                            - loyalty
+                            - voucher
+                            - restock
+                          type: string
+                      required:
+                        - topic
+                        - isRequired
+                        - hasEmail
+                        - hasInbox
+                        - hasPush
+                      type: object
+                    type: array
+                required:
+                  - topics
+                  - pushKey
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: How this customer hears about each topic
+      tags:
+        - notifications
+    put:
+      operationId: NoticesController_savePreferences_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                topics:
+                  items:
+                    properties:
+                      hasEmail:
+                        type: boolean
+                      hasInbox:
+                        type: boolean
+                      hasPush:
+                        type: boolean
+                      topic:
+                        enum:
+                          - service
+                          - delivery
+                          - loyalty
+                          - voucher
+                          - restock
+                        type: string
+                    required:
+                      - topic
+                      - hasEmail
+                      - hasInbox
+                      - hasPush
+                    type: object
+                  minItems: 1
+                  type: array
+              required:
+                - topics
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  pushKey:
+                    nullable: true
+                    type: string
+                  topics:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        hasEmail:
+                          type: boolean
+                        hasInbox:
+                          type: boolean
+                        hasPush:
+                          type: boolean
+                        isRequired:
+                          type: boolean
+                        topic:
+                          enum:
+                            - service
+                            - delivery
+                            - loyalty
+                            - voucher
+                            - restock
+                          type: string
+                      required:
+                        - topic
+                        - isRequired
+                        - hasEmail
+                        - hasInbox
+                        - hasPush
+                      type: object
+                    type: array
+                required:
+                  - topics
+                  - pushKey
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Change it; email and inbox of money and contracts stay on whatever is sent
+      tags:
+        - notifications
+  /api/v1/notifications/push-subscription:
+    delete:
+      operationId: NoticesController_unsubscribe_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                endpoint:
+                  format: uri
+                  maxLength: 2000
+                  type: string
+              required:
+                - endpoint
+              type: object
+        required: true
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: This browser stops showing them
+      tags:
+        - notifications
+    put:
+      operationId: NoticesController_subscribe_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                endpoint:
+                  format: uri
+                  maxLength: 2000
+                  type: string
+                keys:
+                  properties:
+                    auth:
+                      pattern: ^[\w-]+={0,2}$
+                      type: string
+                    p256dh:
+                      pattern: ^[\w-]+={0,2}$
+                      type: string
+                  required:
+                    - p256dh
+                    - auth
+                  type: object
+              required:
+                - endpoint
+                - keys
+              type: object
+        required: true
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: This browser shows the notices of the account from now on
+      tags:
+        - notifications
   /api/v1/notifications/read:
     put:
       operationId: NoticesController_markAllRead_v1
@@ -57796,6 +58194,89 @@ paths:
         - access_token: []
         - __Host-mu_admin: []
       summary: The customer read everything
+      tags:
+        - notifications
+  /api/v1/notifications/stream:
+    get:
+      operationId: NoticesController_stream_v1
+      parameters:
+        - in: query
+          name: after
+          required: false
+          schema:
+            anyOf:
+              - enum:
+                  - "0"
+                type: string
+              - maximum: 2147483647
+                minimum: 1
+                type: integer
+      responses:
+        "200":
+          content:
+            text/event-stream:
+              schema:
+                additionalProperties: false
+                properties:
+                  latestId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  notices:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        details:
+                          additionalProperties: {}
+                          type: object
+                        entityId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        kind:
+                          type: string
+                        readAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                      required:
+                        - id
+                        - kind
+                        - entityId
+                        - details
+                        - readAt
+                        - createdAt
+                      type: object
+                    type: array
+                  unreadCount:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - latestId
+                  - unreadCount
+                  - notices
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: New notices as server-sent events, with the number of unread ones
       tags:
         - notifications
   /api/v1/notifications/{noticeId}/read:
@@ -64829,6 +65310,10 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        updatedAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
                         uuid:
                           format: uuid
                           pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -64862,6 +65347,7 @@ paths:
                         - discountPercent
                         - discountEndsAt
                         - saleEventId
+                        - updatedAt
                       type: object
                     type: array
                   page:
@@ -65217,6 +65703,10 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        updatedAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
                         uuid:
                           format: uuid
                           pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -65250,6 +65740,7 @@ paths:
                         - discountPercent
                         - discountEndsAt
                         - saleEventId
+                        - updatedAt
                         - sku
                         - conditionNote
                         - boxCondition
@@ -65292,6 +65783,10 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  updatedAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
                   uuid:
                     format: uuid
                     pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -65328,6 +65823,7 @@ paths:
                   - discountPercent
                   - discountEndsAt
                   - saleEventId
+                  - updatedAt
                   - sku
                   - conditionNote
                   - boxCondition
@@ -65489,6 +65985,10 @@ paths:
                           maximum: 9007199254740991
                           minimum: -9007199254740991
                           type: integer
+                        updatedAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
                         uuid:
                           format: uuid
                           pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -65522,6 +66022,7 @@ paths:
                         - discountPercent
                         - discountEndsAt
                         - saleEventId
+                        - updatedAt
                       type: object
                     reason:
                       enum:
@@ -66925,6 +67426,10 @@ paths:
                               maximum: 9007199254740991
                               minimum: -9007199254740991
                               type: integer
+                            updatedAt:
+                              format: date-time
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                              type: string
                             uuid:
                               format: uuid
                               pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -66958,6 +67463,7 @@ paths:
                             - discountPercent
                             - discountEndsAt
                             - saleEventId
+                            - updatedAt
                           type: object
                         reason:
                           enum:
@@ -67129,6 +67635,10 @@ paths:
                                     maximum: 9007199254740991
                                     minimum: -9007199254740991
                                     type: integer
+                                  updatedAt:
+                                    format: date-time
+                                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                    type: string
                                   uuid:
                                     format: uuid
                                     pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
@@ -67162,6 +67672,7 @@ paths:
                                   - discountPercent
                                   - discountEndsAt
                                   - saleEventId
+                                  - updatedAt
                                 type: object
                               reason:
                                 enum:

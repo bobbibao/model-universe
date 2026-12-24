@@ -50,7 +50,7 @@ describe('sale events', () => {
   it('keeps the other offers when there are no events to show', async () => {
     stubShopApiFailure();
     renderPage(await deals('en'), 'en');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Vouchers, free shipping & deals');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent("Today's offers");
   });
 
   it('announces a sale with the price a customer still pays today', async () => {

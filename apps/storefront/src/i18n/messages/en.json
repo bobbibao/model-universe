@@ -503,7 +503,7 @@
     }
   },
   "deals": {
-    "title": "Vouchers, free shipping & deals",
+    "title": "Today's offers",
     "badge": "Current offers"
   },
   "product": {
@@ -564,7 +564,7 @@
       "payment": "Bank transfer / COD",
       "paymentNote": "Deposit first, balance on delivery",
       "returns": "Returns support",
-      "returnsNote": "Subject to policy and disclosed condition"
+      "returnsNote": "Within {days} days after delivery"
     },
     "purchase": "Purchase",
     "chooseAndBuy": "Choose & buy",
@@ -580,7 +580,14 @@
       "painted": "Painted / customized"
     },
     "noDefects": "No issues recorded",
-    "toInspect": "Requires inspection"
+    "toInspect": "Requires inspection",
+    "terms": {
+      "title": "Price, delivery and returns",
+      "price": "{name} ({condition}) costs {price} at Model Universe, {stock, plural, =0 {out of stock for now} other {# in stock}}.",
+      "delivery": "The shop delivers across Vietnam. The fee depends on the address and is shown at checkout; the code {code} takes up to {amount} off it for orders from {minimum}.",
+      "payment": "Pay at least {percent}% of the goods upfront and the rest to the courier (cash on delivery), or everything by bank transfer.",
+      "returns": "You can ask for a return within {days} days after delivery."
+    }
   },
   "homePage": {
     "allGuides": "All guides",
@@ -600,7 +607,7 @@
   "serviceDetails": {
     "sell": {
       "headline": "Sell your model kits",
-      "lead": "We buy new and pre-owned Gunpla, mecha and Chinese model kits, including built, part-built, boxless or incomplete kits.",
+      "lead": "Model Universe buys new and pre-owned Gunpla, mecha and Chinese kits for up to {sellMaxPercent}% of the resale price, also when they are built, boxless or incomplete. You see the expected price on the site, bring the kit to the Go Vap showroom or post it for inspection, and are paid within 15–30 minutes once the price is agreed.",
       "highlight": "Up to {sellMaxPercent}% of resale price · Paid in 15–30 minutes",
       "steps": {
         "1": {
@@ -622,8 +629,8 @@
       }
     },
     "trade": {
-      "headline": "Trade and swap model kits",
-      "lead": "Transparent valuation for your current kit so you only top up the difference for your next build.",
+      "headline": "Trade a model kit",
+      "lead": "A trade swaps your model for one the shop sells. The shop values yours by its condition; you pay the difference, or get it back when yours is worth more. Swap at the Go Vap showroom, or by post in both directions anywhere in Vietnam.",
       "highlight": "Clear valuation · Flexible top-up",
       "steps": {
         "1": {
@@ -641,8 +648,8 @@
       }
     },
     "pawn": {
-      "headline": "Pawn loans on model kits",
-      "lead": "Clear written contract and 24/7 monitored dry-cabinet storage while you keep ownership of your collection.",
+      "headline": "Pawn a model kit",
+      "lead": "Pawn a model for {pawnPercent}% of its resale value and take it back at any time within the contract, for a fee of 0.3% a day. It is sealed with the signature of both sides and kept in a dry cabinet under 24/7 cameras.",
       "highlight": "{pawnPercent}% of resale value · 0.3%/day fee",
       "steps": {
         "1": {
@@ -679,8 +686,8 @@
       }
     },
     "loyalty": {
-      "headline": "Collector Club Membership",
-      "lead": "Earn points on every completed order, trade points for vouchers and unlock tier discounts.",
+      "headline": "Membership and points",
+      "lead": "Every 40,000 VND paid for goods earns 1 point once the order is complete. Points buy vouchers, and a higher tier takes up to 2% more off together with an eligible code.",
       "highlight": "1 point per 40,000 VND · Up to 2% extra tier perk",
       "steps": {
         "1": {
@@ -698,8 +705,8 @@
       }
     },
     "partner": {
-      "headline": "Partner & consignment program",
-      "lead": "For model shops, distributors and collectors looking to consign or sell through Model Universe.",
+      "headline": "Sell on Model Universe",
+      "lead": "Shops, distributors and collectors can sell their own models on Model Universe once the shop has verified them. You list each item with photos and its condition, the shop approves it before it goes on sale, and payouts are settled transparently.",
       "highlight": "Transparent settlement · Nationwide collector reach",
       "steps": {
         "1": {
@@ -2538,7 +2545,38 @@
       "all": "All",
       "unread": "Unread"
     },
-    "allRead": "You have read everything."
+    "allRead": "You have read everything.",
+    "preferences": {
+      "title": "How you hear from us",
+      "retry": "Try again",
+      "channels": {
+        "inbox": "Account page",
+        "email": "Email",
+        "browser": "Browser"
+      },
+      "topics": {
+        "service": "Orders, payments and contracts",
+        "delivery": "Delivery progress",
+        "loyalty": "Member points",
+        "voucher": "Vouchers about to expire",
+        "restock": "Models back in stock"
+      },
+      "hints": {
+        "service": "Includes refunds, holds, buyback, pawn and consignment. We always send these by email and to your account page.",
+        "delivery": "When your order is packed, picked up and on its way.",
+        "loyalty": "When you earn points.",
+        "voucher": "Before a voucher in your wallet expires.",
+        "restock": "When a model you are waiting for is available."
+      },
+      "browser": {
+        "on": "This browser shows our notices, even when the site is closed.",
+        "off": "This browser does not show our notices yet.",
+        "blocked": "Your browser blocks notifications. Allow them in the browser settings.",
+        "unsupported": "This browser cannot show notices. On an iPhone, add the site to your home screen and open it from there.",
+        "start": "Turn on in this browser",
+        "stop": "Turn off in this browser"
+      }
+    }
   },
   "seller": {
     "title": "Seller storefront",

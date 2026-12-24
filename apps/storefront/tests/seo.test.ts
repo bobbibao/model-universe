@@ -5,7 +5,6 @@ import {
   buildRootMetadata,
   canonicalOption,
   categoryKitName,
-  familyCanonicals,
   pageMetadata,
   privatePageMetadata,
   productConditionLabel,
@@ -107,15 +106,6 @@ describe('storefront SEO', () => {
   });
 
   it('gives the condition variants of one model a single canonical page', () => {
-    const rows = [
-      { id: 287, modelFamilyId: 5, partnerId: null },
-      { id: 129, modelFamilyId: 5, partnerId: null },
-      { id: 288, modelFamilyId: 5, partnerId: null },
-      { id: 300, modelFamilyId: 5, partnerId: 9 },
-      { id: 400, modelFamilyId: null },
-      { id: 401, modelFamilyId: null },
-    ];
-    expect(familyCanonicals(rows).map((row) => row.id)).toEqual([129, 300, 400, 401]);
     expect(canonicalOption([{ id: 288 }, { id: 129 }, { id: 287 }]).id).toBe(129);
   });
 

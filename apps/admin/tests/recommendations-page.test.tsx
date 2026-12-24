@@ -33,7 +33,6 @@ const openPage = () => {
   const calls = stubAdminApi({
     'GET me': () => ({ body: signedIn('ADMIN') }),
     'POST agent/server/threads/search': () => ({ body: [] }),
-    'GET notifications/alerts/live': () => ({ body: { latestId: 0, alerts: [] } }),
     'GET recommendations/report': () => ({ body: report }),
     'GET recommendations/settings': () => ({ body: settings }),
     'PUT recommendations/settings': (body) => ({ body }),

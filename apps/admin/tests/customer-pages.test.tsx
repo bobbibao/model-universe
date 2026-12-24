@@ -13,7 +13,6 @@ const openPage = (path: string, answers: Answers, role: 'ADMIN' | 'STAFF' = 'ADM
   const calls = stubAdminApi({
     'GET me': () => ({ body: signedIn(role) }),
     'POST agent/server/threads/search': () => ({ body: [] }),
-    'GET notifications/alerts/live': () => ({ body: { latestId: 0, alerts: [] } }),
     ...answers,
   });
   const sent = (call: string) => calls.filter((made) => made.call === call).map(({ body }) => body);

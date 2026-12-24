@@ -72,6 +72,9 @@ export const envSchema = z
     TELEGRAM_CHAT_PAYMENTS: optionalSecret,
     TELEGRAM_CHAT_REQUESTS: optionalSecret,
     TELEGRAM_CHAT_SYSTEM: optionalSecret,
+    /** Web Push, from `web-push generate-vapid-keys`; new keys silence every browser until it subscribes again. */
+    VAPID_PUBLIC_KEY: optionalSecret,
+    VAPID_PRIVATE_KEY: optionalSecret,
     /** The OAuth client for signing in with Google; its callback is `<SHOP_PUBLIC_URL>/api/auth/google/callback`. */
     GOOGLE_CLIENT_ID: optionalSecret,
     GOOGLE_CLIENT_SECRET: optionalSecret,
@@ -154,6 +157,10 @@ export const envSchema = z
   .refine((env) => areAllOrNone([env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET]), {
     error: 'Set both GOOGLE_* credentials, or none to turn signing in with Google off.',
     path: ['GOOGLE_CLIENT_ID'],
+  })
+  .refine((env) => areAllOrNone([env.VAPID_PUBLIC_KEY, env.VAPID_PRIVATE_KEY]), {
+    error: 'Set both VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY, or none to keep Web Push off.',
+    path: ['VAPID_PUBLIC_KEY'],
   })
   .refine((env) => areAllOrNone([env.AGENT_SERVER_URL, env.AGENT_ACTOR_SECRET]), {
     error: 'Set both AGENT_SERVER_URL and AGENT_ACTOR_SECRET, or none.',

@@ -1621,6 +1621,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/notifications/alerts/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The same as server-sent events, with the number of open alerts */
+        get: operations["AdminNotificationsController_streamAlerts_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/notifications/alerts/{alertId}/resolution": {
         parameters: {
             query?: never;
@@ -4426,6 +4443,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How this customer hears about each topic */
+        get: operations["NoticesController_getPreferences_v1"];
+        /** Change it; email and inbox of money and contracts stay on whatever is sent */
+        put: operations["NoticesController_savePreferences_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/push-subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** This browser shows the notices of the account from now on */
+        put: operations["NoticesController_subscribe_v1"];
+        post?: never;
+        /** This browser stops showing them */
+        delete: operations["NoticesController_unsubscribe_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications/read": {
         parameters: {
             query?: never;
@@ -4436,6 +4489,23 @@ export interface paths {
         get?: never;
         /** The customer read everything */
         put: operations["NoticesController_markAllRead_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** New notices as server-sent events, with the number of unread ones */
+        get: operations["NoticesController_stream_v1"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -13333,7 +13403,7 @@ export interface operations {
                             deliveries: {
                                 attemptCount: number;
                                 /** @enum {string} */
-                                channel: "email" | "telegram";
+                                channel: "email" | "telegram" | "push";
                                 id: number;
                                 lastError: string | null;
                                 /** Format: date-time */
@@ -13407,6 +13477,48 @@ export interface operations {
             };
         };
     };
+    AdminNotificationsController_streamAlerts_v1: {
+        parameters: {
+            query?: {
+                after?: "0" | number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": {
+                        alerts: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            kind: string;
+                            orderId: number | null;
+                            summary: string;
+                            title: string;
+                        }[];
+                        latestId: number;
+                        openCount: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     AdminNotificationsController_resolve_v1: {
         parameters: {
             query?: never;
@@ -13430,7 +13542,7 @@ export interface operations {
                         deliveries: {
                             attemptCount: number;
                             /** @enum {string} */
-                            channel: "email" | "telegram";
+                            channel: "email" | "telegram" | "push";
                             id: number;
                             lastError: string | null;
                             /** Format: date-time */
@@ -13481,7 +13593,7 @@ export interface operations {
                         items: {
                             attemptCount: number;
                             /** @enum {string} */
-                            channel: "email" | "telegram";
+                            channel: "email" | "telegram" | "push";
                             /** Format: date-time */
                             createdAt: string;
                             id: number;
@@ -13529,7 +13641,7 @@ export interface operations {
                     "application/json": {
                         attemptCount: number;
                         /** @enum {string} */
-                        channel: "email" | "telegram";
+                        channel: "email" | "telegram" | "push";
                         /** Format: date-time */
                         createdAt: string;
                         id: number;
@@ -13578,7 +13690,7 @@ export interface operations {
                             deliveries: {
                                 attemptCount: number;
                                 /** @enum {string} */
-                                channel: "email" | "telegram";
+                                channel: "email" | "telegram" | "push";
                                 id: number;
                                 lastError: string | null;
                                 /** Format: date-time */
@@ -13633,7 +13745,7 @@ export interface operations {
                             deliveries: {
                                 attemptCount: number;
                                 /** @enum {string} */
-                                channel: "email" | "telegram";
+                                channel: "email" | "telegram" | "push";
                                 id: number;
                                 lastError: string | null;
                                 /** Format: date-time */
@@ -13655,7 +13767,7 @@ export interface operations {
                             deliveries: {
                                 attemptCount: number;
                                 /** @enum {string} */
-                                channel: "email" | "telegram";
+                                channel: "email" | "telegram" | "push";
                                 id: number;
                                 lastError: string | null;
                                 /** Format: date-time */
@@ -24826,6 +24938,8 @@ export interface operations {
                             slug: string;
                             sold: number;
                             stock: number;
+                            /** Format: date-time */
+                            updatedAt: string;
                             /** Format: uuid */
                             uuid: string;
                         }[];
@@ -24879,6 +24993,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -24926,6 +25042,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -24975,6 +25093,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25024,6 +25144,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25072,6 +25194,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25119,6 +25243,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25167,6 +25293,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25216,6 +25344,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25268,6 +25398,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25316,6 +25448,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25368,6 +25502,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25417,6 +25553,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25474,6 +25612,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25521,6 +25661,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25577,6 +25719,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -25622,6 +25766,8 @@ export interface operations {
                             slug: string;
                             sold: number;
                             stock: number;
+                            /** Format: date-time */
+                            updatedAt: string;
                             /** Format: uuid */
                             uuid: string;
                         }[];
@@ -27898,6 +28044,164 @@ export interface operations {
             };
         };
     };
+    NoticesController_getPreferences_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        pushKey: string | null;
+                        topics: {
+                            hasEmail: boolean;
+                            hasInbox: boolean;
+                            hasPush: boolean;
+                            isRequired: boolean;
+                            /** @enum {string} */
+                            topic: "service" | "delivery" | "loyalty" | "voucher" | "restock";
+                        }[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    NoticesController_savePreferences_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    topics: {
+                        hasEmail: boolean;
+                        hasInbox: boolean;
+                        hasPush: boolean;
+                        /** @enum {string} */
+                        topic: "service" | "delivery" | "loyalty" | "voucher" | "restock";
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        pushKey: string | null;
+                        topics: {
+                            hasEmail: boolean;
+                            hasInbox: boolean;
+                            hasPush: boolean;
+                            isRequired: boolean;
+                            /** @enum {string} */
+                            topic: "service" | "delivery" | "loyalty" | "voucher" | "restock";
+                        }[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    NoticesController_subscribe_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uri */
+                    endpoint: string;
+                    keys: {
+                        auth: string;
+                        p256dh: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    NoticesController_unsubscribe_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uri */
+                    endpoint: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     NoticesController_markAllRead_v1: {
         parameters: {
             query?: never;
@@ -27912,6 +28216,51 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    NoticesController_stream_v1: {
+        parameters: {
+            query?: {
+                after?: "0" | number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": {
+                        latestId: number;
+                        notices: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            details: {
+                                [key: string]: unknown;
+                            };
+                            entityId: number;
+                            id: number;
+                            kind: string;
+                            /** Format: date-time */
+                            readAt: string | null;
+                        }[];
+                        unreadCount: number;
+                    };
+                };
             };
             /** @description Any error. */
             default: {
@@ -30521,6 +30870,8 @@ export interface operations {
                             slug: string;
                             sold: number;
                             stock: number;
+                            /** Format: date-time */
+                            updatedAt: string;
                             /** Format: uuid */
                             uuid: string;
                         }[];
@@ -30670,6 +31021,8 @@ export interface operations {
                             slug: string;
                             sold: number;
                             stock: number;
+                            /** Format: date-time */
+                            updatedAt: string;
                             /** Format: uuid */
                             uuid: string;
                         }[];
@@ -30683,6 +31036,8 @@ export interface operations {
                         slug: string;
                         sold: number;
                         stock: number;
+                        /** Format: date-time */
+                        updatedAt: string;
                         /** Format: uuid */
                         uuid: string;
                         weight: string | null;
@@ -30752,6 +31107,8 @@ export interface operations {
                             slug: string;
                             sold: number;
                             stock: number;
+                            /** Format: date-time */
+                            updatedAt: string;
                             /** Format: uuid */
                             uuid: string;
                         };
@@ -31304,6 +31661,8 @@ export interface operations {
                                 slug: string;
                                 sold: number;
                                 stock: number;
+                                /** Format: date-time */
+                                updatedAt: string;
                                 /** Format: uuid */
                                 uuid: string;
                             };
@@ -31352,6 +31711,8 @@ export interface operations {
                                     slug: string;
                                     sold: number;
                                     stock: number;
+                                    /** Format: date-time */
+                                    updatedAt: string;
                                     /** Format: uuid */
                                     uuid: string;
                                 };

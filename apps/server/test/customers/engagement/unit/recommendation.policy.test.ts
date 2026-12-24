@@ -41,6 +41,7 @@ const candidate = (
     discountPercent: 0,
     discountEndsAt: null,
     saleEventId: null,
+    updatedAt: new Date('2026-12-01T00:00:00Z'),
     rating: 4.8,
     reviewCount: 6,
     salesChannel: 'web',

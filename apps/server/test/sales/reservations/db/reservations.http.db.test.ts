@@ -507,6 +507,7 @@ describe('the end of a hold', () => {
       status: 'expired',
       customer: { name: 'Trần Lan' },
     });
+    expect(overdue.flatMap(({ customer }) => Object.keys(customer ?? {}))).not.toContain('isActive');
     await app.get(ReservationsFacade).followDeadlines();
     await app.get(ReservationsFacade).followDeadlines();
     const ended = await own(id);

@@ -57,7 +57,6 @@ describe('dashboard', () => {
     expect(await screen.findByRole('link', { name: /Chờ xác nhận/ })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Hoàn tiền|Cảnh báo/ })).not.toBeInTheDocument();
     expect(screen.queryByText('Kết quả kinh doanh')).not.toBeInTheDocument();
-    // Staff do hear about new orders: `alerts/live` is theirs too.
     expect(calls.filter(({ call }) => /reports|refunds|alerts$/.test(call))).toEqual([]);
   });
 
