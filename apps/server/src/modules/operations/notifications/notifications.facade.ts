@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
-import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { Inject, Injectable } from '@nestjs/common';
+import { type ITransaction, type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { DeliveriesService } from './deliveries.service.js';
+import { incidentAlert, type ReportedIncident } from './incident-message.js';
 import { type IAdminNotice, NoticesService, type NoticeOutcome } from './notices.service.js';
 import { RemindersService } from './reminders.service.js';
 import { TelegramGroupsService } from './telegram-groups.service.js';
@@ -13,11 +14,17 @@ export class NotificationsFacade {
     private readonly deliveries: DeliveriesService,
     private readonly groups: TelegramGroupsService,
     private readonly reminders: RemindersService,
+    @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
   ) {}
 
   /** Tells every admin, in the transaction of what happened. */
   noticeAdmins(notice: IAdminNotice, transaction: ITransaction): Promise<NoticeOutcome> {
     return this.notices.noticeAdmins(notice, transaction);
+  }
+
+  /** Without the event, for a problem of the way events take. The event that comes later finds it told already. */
+  tellIncident(incident: ReportedIncident): Promise<void> {
+    return this.unitOfWork.run((transaction) => this.notices.alertAdmins(incidentAlert(incident), transaction));
   }
 
   /** The job every few seconds. */

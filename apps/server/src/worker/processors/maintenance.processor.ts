@@ -1,4 +1,4 @@
-import { Processor, WorkerHost } from '@nestjs/bullmq';
+import { Processor } from '@nestjs/bullmq';
 import type { Job } from 'bullmq';
 import { OutboxInbox } from '@nestjs/outbox';
 import { AuditFacade } from '../../modules/operations/audit/index.js';
@@ -9,6 +9,7 @@ import { PostgresIdempotencyStore } from '#platform/idempotency/postgres-idempot
 import { IdentityFacade } from '../../modules/customers/identity/index.js';
 import { LoyaltyFacade } from '../../modules/customers/loyalty/index.js';
 import { BackupWatchService } from '../backup-watch.service.js';
+import { WatchedWorkerHost } from '../watched-worker.host.js';
 import { QUEUES } from '#platform/queue/queues.js';
 
 /** Longer than a failed event stays in its queue, so a replay from there is still recognised. */
@@ -16,7 +17,7 @@ const INBOX_RETENTION = '60d';
 
 /** The housekeeping jobs, under the names in `SCHEDULES`. */
 @Processor('maintenance', QUEUES.maintenance)
-export class MaintenanceProcessor extends WorkerHost {
+export class MaintenanceProcessor extends WatchedWorkerHost {
   constructor(
     private readonly idempotencyKeys: PostgresIdempotencyStore,
     private readonly inbox: OutboxInbox,

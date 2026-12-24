@@ -1,11 +1,12 @@
-import { Processor, WorkerHost } from '@nestjs/bullmq';
+import { Processor } from '@nestjs/bullmq';
 import type { Job } from 'bullmq';
 import { AgentGatewayFacade } from '../../modules/operations/agent-gateway/index.js';
+import { WatchedWorkerHost } from '../watched-worker.host.js';
 import { QUEUES } from '#platform/queue/queues.js';
 
 /** The memory of the customer assistant, under the names in `SCHEDULES`. Its models are slow, so it has its own queue. */
 @Processor('assistant', QUEUES.assistant)
-export class AssistantProcessor extends WorkerHost {
+export class AssistantProcessor extends WatchedWorkerHost {
   constructor(private readonly gateway: AgentGatewayFacade) {
     super();
   }
