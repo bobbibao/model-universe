@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { SignJWT } from 'jose';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { DEFAULT_AGENT_SETTINGS } from '#modules/operations/agent-gateway/domain/agent-settings.js';
+import { SETTING_DEFAULTS } from '#modules/operations/agent-gateway/domain/saved-setting.js';
 import { canonicalJson, requestHash } from '#modules/operations/agent-gateway/domain/request-hash.js';
 import { JoseGrantVerifier } from '#modules/operations/agent-gateway/infrastructure/jose-grant.verifier.js';
 
@@ -33,20 +33,8 @@ describe('the hash of a request', () => {
 });
 
 it('the settings of the agent start as the contract says', () => {
-  const { defaults } = z
-    .object({
-      defaults: z.object({
-        'growth.enabled': z.boolean(),
-        'growth.goal': z.object({ margin_floor_pct: z.number() }),
-        autonomy: z.record(z.string(), z.string()),
-      }),
-    })
-    .parse(readVectors('agent-settings.json'));
-  expect(DEFAULT_AGENT_SETTINGS).toEqual({
-    isAgentEnabled: defaults['growth.enabled'],
-    marginFloorPercent: defaults['growth.goal'].margin_floor_pct,
-    modes: defaults.autonomy,
-  });
+  const { defaults } = z.object({ defaults: z.unknown() }).parse(readVectors('agent-settings.json'));
+  expect(SETTING_DEFAULTS).toEqual(defaults);
 });
 
 describe('an approval grant', () => {

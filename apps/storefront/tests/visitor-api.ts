@@ -33,7 +33,9 @@ export const refusal = (status: number, reason: string, headers: Record<string, 
 /** What the browser asks the server, and what it gets back: `'POST /api/v1/auth/login'` and an answer. */
 export const fakeVisitorApi = (answers: Readonly<Record<string, Answer | ((body: unknown) => Answer)>>) => {
   const calls: ICall[] = [];
-  vi.stubGlobal('fetch', async (request: Request): Promise<Response> => {
+  vi.stubGlobal('fetch', async (target: Request | string, init?: RequestInit): Promise<Response> => {
+    // A file goes to the address of the storage; the file of jsdom cannot be read back here.
+    const request = typeof target === 'string' ? new Request(target, { ...init, body: null }) : target;
     const route = `${request.method} ${new URL(request.url).pathname}`;
     const text = await request.text();
     const body: unknown = text === '' ? undefined : JSON.parse(text);

@@ -6216,6 +6216,527 @@ paths:
       summary: What the agent changed and who allowed it, the latest first
       tags:
         - agent
+  /api/v1/admin/agent/settings:
+    get:
+      operationId: AdminAgentSettingsController_get_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  history:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        changedByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        key:
+                          type: string
+                        newValue: {}
+                        oldValue: {}
+                        reason:
+                          nullable: true
+                          type: string
+                        version:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - key
+                        - oldValue
+                        - newValue
+                        - version
+                        - changedByUserId
+                        - reason
+                        - createdAt
+                      type: object
+                    type: array
+                  settings:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        key:
+                          enum:
+                            - growth.enabled
+                            - growth.goal
+                            - growth.caps
+                            - autonomy
+                            - brand.approved
+                            - approvals.high.two_person
+                            - market.trend_keywords
+                          type: string
+                        updatedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        value: {}
+                        version:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - key
+                        - value
+                        - version
+                        - updatedAt
+                      type: object
+                    type: array
+                  targets:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      month:
+                        format: date
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                        type: string
+                      monthlyAdCapSource:
+                        enum:
+                          - owner
+                          - auto
+                          - none
+                        type: string
+                      monthlyAdCapVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      revenueTargetSource:
+                        enum:
+                          - owner
+                          - auto_last_year
+                          - auto_trailing_3m
+                          - none
+                        type: string
+                      revenueTargetVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                      trailingMonthlyRevenueVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                    required:
+                      - month
+                      - trailingMonthlyRevenueVnd
+                      - revenueTargetVnd
+                      - revenueTargetSource
+                      - monthlyAdCapVnd
+                      - monthlyAdCapSource
+                    type: object
+                required:
+                  - settings
+                  - targets
+                  - history
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What the owner lets the agent do, what it aims at, and the latest changes
+      tags:
+        - agent
+    put:
+      operationId: AdminAgentSettingsController_change_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                change:
+                  oneOf:
+                    - properties:
+                        key:
+                          enum:
+                            - growth.enabled
+                          type: string
+                        value:
+                          type: boolean
+                      required:
+                        - key
+                        - value
+                      type: object
+                    - properties:
+                        key:
+                          enum:
+                            - growth.goal
+                          type: string
+                        value:
+                          additionalProperties: false
+                          properties:
+                            margin_floor_pct:
+                              maximum: 90
+                              minimum: 0
+                              type: number
+                            max_spend_ratio_pct:
+                              maximum: 50
+                              minimum: 0
+                              type: number
+                            revenue_target_vnd:
+                              anyOf:
+                                - maximum: 100000000000
+                                  minimum: 0
+                                  type: integer
+                                - enum:
+                                    - auto
+                                  type: string
+                          required:
+                            - revenue_target_vnd
+                            - margin_floor_pct
+                            - max_spend_ratio_pct
+                          type: object
+                      required:
+                        - key
+                        - value
+                      type: object
+                    - properties:
+                        key:
+                          enum:
+                            - growth.caps
+                          type: string
+                        value:
+                          additionalProperties: false
+                          properties:
+                            monthly_ad_cap_vnd:
+                              anyOf:
+                                - maximum: 100000000000
+                                  minimum: 0
+                                  type: integer
+                                - enum:
+                                    - auto
+                                  type: string
+                            per_campaign_vnd:
+                              maximum: 100000000000
+                              minimum: 0
+                              type: integer
+                            per_day_vnd:
+                              maximum: 100000000000
+                              minimum: 0
+                              type: integer
+                          required:
+                            - monthly_ad_cap_vnd
+                            - per_campaign_vnd
+                            - per_day_vnd
+                          type: object
+                      required:
+                        - key
+                        - value
+                      type: object
+                    - properties:
+                        key:
+                          enum:
+                            - autonomy
+                          type: string
+                        value:
+                          additionalProperties: false
+                          properties:
+                            ads_google:
+                              enum:
+                                - off
+                                - shadow
+                                - ask
+                                - auto_low
+                              type: string
+                            ads_meta:
+                              enum:
+                                - off
+                                - shadow
+                                - ask
+                                - auto_low
+                              type: string
+                            ads_tiktok:
+                              enum:
+                                - off
+                                - shadow
+                                - ask
+                                - auto_low
+                              type: string
+                            facebook_post:
+                              enum:
+                                - off
+                                - shadow
+                                - ask
+                                - auto_low
+                              type: string
+                            inventory:
+                              enum:
+                                - off
+                                - shadow
+                                - ask
+                                - auto_low
+                              type: string
+                            ops_tasks:
+                              enum:
+                                - off
+                                - shadow
+                                - ask
+                                - auto_low
+                              type: string
+                            promotion:
+                              enum:
+                                - off
+                                - shadow
+                                - ask
+                                - auto_low
+                              type: string
+                          required:
+                            - promotion
+                            - facebook_post
+                            - ads_meta
+                            - ads_google
+                            - ads_tiktok
+                            - inventory
+                            - ops_tasks
+                          type: object
+                      required:
+                        - key
+                        - value
+                      type: object
+                    - properties:
+                        key:
+                          enum:
+                            - brand.approved
+                          type: string
+                        value:
+                          type: boolean
+                      required:
+                        - key
+                        - value
+                      type: object
+                    - properties:
+                        key:
+                          enum:
+                            - approvals.high.two_person
+                          type: string
+                        value:
+                          type: boolean
+                      required:
+                        - key
+                        - value
+                      type: object
+                    - properties:
+                        key:
+                          enum:
+                            - market.trend_keywords
+                          type: string
+                        value:
+                          items:
+                            properties:
+                              category:
+                                default: null
+                                nullable: true
+                                type: string
+                              keyword:
+                                maxLength: 60
+                                minLength: 2
+                                type: string
+                            required:
+                              - keyword
+                            type: object
+                          maxItems: 20
+                          type: array
+                      required:
+                        - key
+                        - value
+                      type: object
+                expectedVersion:
+                  maximum: 9007199254740991
+                  minimum: 0
+                  type: integer
+                isForced:
+                  default: false
+                  type: boolean
+                reason:
+                  default: null
+                  maxLength: 500
+                  nullable: true
+                  type: string
+              required:
+                - change
+                - expectedVersion
+              type: object
+        required: true
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Change one setting; more freedom for the agent has to be earned
+      tags:
+        - agent
+  /api/v1/admin/agent/tasks:
+    get:
+      operationId: AdminAgentTasksController_list_v1
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            default: 1
+            maximum: 100000
+            minimum: 1
+            type: integer
+        - in: query
+          name: perPage
+          required: false
+          schema:
+            default: 10
+            maximum: 100
+            minimum: 1
+            type: integer
+        - in: query
+          name: status
+          required: false
+          schema:
+            enum:
+              - OPEN
+              - DONE
+              - CANCELLED
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  items:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        assigneeRole:
+                          type: string
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        description:
+                          nullable: true
+                          type: string
+                        dueAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        status:
+                          enum:
+                            - OPEN
+                            - DONE
+                            - CANCELLED
+                          type: string
+                        title:
+                          type: string
+                      required:
+                        - id
+                        - title
+                        - assigneeRole
+                        - description
+                        - dueAt
+                        - status
+                        - createdAt
+                      type: object
+                    type: array
+                  page:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  perPage:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  total:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - items
+                  - page
+                  - perPage
+                  - total
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What the agent asks people to do, open tasks first
+      tags:
+        - agent
+  /api/v1/admin/agent/tasks/{id}/status:
+    put:
+      operationId: AdminAgentTasksController_setStatus_v1
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                status:
+                  enum:
+                    - OPEN
+                    - DONE
+                  type: string
+              required:
+                - status
+              type: object
+        required: true
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Finish a task, or open it again
+      tags:
+        - agent
   /api/v1/admin/audit/check:
     get:
       operationId: AdminAuditEventsController_check_v1
@@ -7989,7 +8510,12 @@ paths:
         - categories
     post:
       operationId: AdminCategoriesController_create_v1
-      parameters: []
+      parameters:
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -8434,7 +8960,12 @@ paths:
         - conditions
     post:
       operationId: AdminConditionTreeController_create_v1
-      parameters: []
+      parameters:
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -8805,7 +9336,12 @@ paths:
         - conditions
     post:
       operationId: AdminConditionTypesController_create_v1
-      parameters: []
+      parameters:
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -29552,6 +30088,11 @@ paths:
             maximum: 2147483647
             minimum: 1
             type: integer
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -30088,7 +30629,12 @@ paths:
         - products
     post:
       operationId: AdminProductController_add_v1
-      parameters: []
+      parameters:
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -30720,7 +31266,12 @@ paths:
   /api/v1/admin/products/bulk:
     post:
       operationId: AdminProductController_editInBulk_v1
-      parameters: []
+      parameters:
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -31147,6 +31698,21 @@ paths:
     post:
       operationId: AdminProductController_uploadPictures_v1
       parameters: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              properties:
+                files:
+                  items:
+                    format: binary
+                    type: string
+                  maxItems: 10
+                  type: array
+              required:
+                - files
+              type: object
+        required: true
       responses:
         "201":
           content:
@@ -32398,6 +32964,11 @@ paths:
             maximum: 2147483647
             minimum: 1
             type: integer
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -43709,7 +44280,12 @@ paths:
   /api/v1/admin/stock-adjustments:
     post:
       operationId: StockController_adjust_v1
-      parameters: []
+      parameters:
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -44429,7 +45005,12 @@ paths:
         - inventory
     post:
       operationId: SupplierController_create_v1
-      parameters: []
+      parameters:
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:

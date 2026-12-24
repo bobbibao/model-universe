@@ -27,6 +27,8 @@ const listIds = async (conditions: readonly WhereOptions[], limit: number): Prom
   return rows.map(({ id }) => id as number);
 };
 
+const NO_OPEN_REQUEST = literal(`COALESCE(cancel_request->>'status', '') <> 'PENDING'`);
+
 @Injectable()
 export class SequelizeOrderRepository implements IOrderRepository {
   async add(order: INewOrder, transaction: ITransaction): Promise<number> {
@@ -146,6 +148,22 @@ export class SequelizeOrderRepository implements IOrderRepository {
     // The same deadline as `Order.paymentDeadline`.
     const deadline = literal(`COALESCE(payment_due_at, created_at + interval '24 hours')`);
     return listIds([{ paymentPlan: { [Op.ne]: null } }, where(deadline, { [Op.lt]: now })], limit);
+  }
+
+  async listToConfirm(placedBefore: Date, limit: number): Promise<Order[]> {
+    const rows = await OrderModel.findAll({
+      where: {
+        status: 'PROCESSING',
+        confirmedAt: null,
+        createdAt: { [Op.lt]: placedBefore },
+        prepaidVnd: { [Op.gte]: col('upfront_due_vnd') },
+        [Op.and]: NO_OPEN_REQUEST,
+      },
+      include: [LINES],
+      order: [['createdAt', 'ASC']],
+      limit,
+    });
+    return rows.map(toOrder);
   }
 
   async listReadyToShip(limit: number): Promise<number[]> {

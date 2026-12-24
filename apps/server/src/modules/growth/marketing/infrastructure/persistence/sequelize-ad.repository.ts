@@ -5,6 +5,7 @@ import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type { IAdDay } from '../../application/ports/ad-platform.interface.js';
 import type { IAdRepository } from '../../application/ports/ad.repository.interface.js';
 import { Ad } from '../../domain/ad.entity.js';
+import type { AdPlatformName } from '../../domain/capability.js';
 import { AdCampaignModel } from './ad-campaign.model.js';
 import { readCreative, writeCreative } from './ad-creative.schema.js';
 import { AdMetricDailyModel } from './ad-metric-daily.model.js';
@@ -65,6 +66,15 @@ export class SequelizeAdRepository implements IAdRepository {
   async find(ref: string): Promise<Ad | null> {
     const row = await AdCampaignModel.findOne({ where: { ref } });
     return row && toAd(row);
+  }
+
+  async platformsOf(refs: readonly string[], transaction: ITransaction): Promise<ReadonlyMap<string, AdPlatformName>> {
+    const rows = await AdCampaignModel.findAll({
+      attributes: ['ref', 'platform'],
+      where: { ref: [...refs] },
+      transaction: toSequelizeTransaction(transaction),
+    });
+    return new Map(rows.map(({ ref, platform }) => [ref, platform]));
   }
 
   lockActive({ isOfAgentOnly }: { readonly isOfAgentOnly: boolean }, transaction: ITransaction): Promise<Ad[]> {

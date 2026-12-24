@@ -10,9 +10,16 @@ import { FollowUpDeliveriesCommand } from './application/commands/follow-up-deli
 import { RecordOutcomeCommand } from './application/commands/record-outcome/record-outcome.command.js';
 import { type ISyncedMetrics, SyncMetricsCommand } from './application/commands/sync-metrics/sync-metrics.command.js';
 import { UndoAgentWriteCommand } from './application/commands/undo-agent-write/undo-agent-write.command.js';
+import { AD_REPOSITORY, type IAdRepository } from './application/ports/ad.repository.interface.js';
+import {
+  type IOutcomeCount,
+  type IOutcomeRepository,
+  OUTCOME_REPOSITORY,
+} from './application/ports/outcome.repository.interface.js';
 import { AgentWriteGate } from './application/services/agent-write.gate.js';
 import type { WriteDecision } from './domain/agent-write.policy.js';
 import type { AgentUndo, AgentWrite } from './domain/agent-write.js';
+import { adCapability, type AgentCapability } from './domain/capability.js';
 import type { IMeasuredOutcome } from './domain/outcome.js';
 
 const LOOKBACK_DAYS = 2;
@@ -25,6 +32,8 @@ const LOOKBACK_DAYS = 2;
 export class MarketingFacade {
   constructor(
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
+    @Inject(AD_REPOSITORY) private readonly ads: IAdRepository,
+    @Inject(OUTCOME_REPOSITORY) private readonly outcomes: IOutcomeRepository,
     private readonly commandBus: CommandBus,
     private readonly gate: AgentWriteGate,
   ) {}
@@ -47,6 +56,20 @@ export class MarketingFacade {
   /** `true`: this was one negative result too many, and the agent has to ask again before it uses the capability. */
   recordOutcome(outcome: IMeasuredOutcome, transaction: ITransaction): Promise<boolean> {
     return this.commandBus.execute(new RecordOutcomeCommand(outcome, transaction));
+  }
+
+  /** How the campaigns of the agent did since then. */
+  countOutcomes(capability: AgentCapability, since: Date, transaction: ITransaction): Promise<IOutcomeCount> {
+    return this.outcomes.count(capability, since, transaction);
+  }
+
+  /** By the ref of the ad: which capability of the agent runs it. */
+  async capabilitiesOfAds(
+    refs: readonly string[],
+    transaction: ITransaction,
+  ): Promise<ReadonlyMap<string, AgentCapability>> {
+    const platforms = await this.ads.platformsOf(refs, transaction);
+    return new Map([...platforms].map(([ref, platform]) => [ref, adCapability(platform)]));
   }
 
   /** The hourly job, and the agent when it wants fresh numbers. */

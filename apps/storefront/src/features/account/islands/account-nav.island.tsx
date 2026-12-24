@@ -7,6 +7,7 @@ import { Link, usePathname } from '@/i18n/navigation';
 
 const ACCOUNT_PAGES = [
   { key: 'overview', href: '/user-profile', iconName: 'user' },
+  { key: 'orders', href: '/order-history', iconName: 'box' },
   { key: 'addresses', href: '/account/addresses', iconName: 'truck' },
 ] as const satisfies readonly { readonly key: string; readonly href: string; readonly iconName: IconName }[];
 

@@ -3,6 +3,8 @@
 import { Icon, SiteHeader, type ISiteHeaderLinkProps, type ISiteNavItem } from '@mu/ui';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
+import { countOf } from '@/features/bag/bag';
+import { useBag } from '@/features/bag/use-bag';
 import { useSession } from '@/features/session/islands/session-provider.island';
 import { type Locale } from '@/i18n/config';
 import { Link, usePathname } from '@/i18n/navigation';
@@ -18,6 +20,7 @@ interface IStorefrontHeaderLabels {
   readonly navContact: string;
   readonly navSignIn: string;
   readonly navAccount: string;
+  readonly navCart: string;
   readonly mainNav: string;
   readonly menuNav: string;
   readonly menu: string;
@@ -71,6 +74,7 @@ const AccountLink = ({ labels }: Pick<IStorefrontHeaderIslandProps, 'labels'>) =
 
 export const StorefrontHeaderIsland = ({ locale, labels }: IStorefrontHeaderIslandProps) => {
   const pathname = usePathname();
+  const { items } = useBag();
 
   const routeLabels = {
     catalogShort: labels.navCatalog,
@@ -106,6 +110,9 @@ export const StorefrontHeaderIsland = ({ locale, labels }: IStorefrontHeaderIsla
       closeMenuLabel={labels.closeMenu}
       mobileMenuTitle={labels.menu}
       renderLink={renderHeaderLink}
+      cartHref="/cart"
+      cartCount={countOf(items)}
+      cartLabel={labels.navCart}
       actionsSlot={
         <div className="flex items-center gap-1.5">
           <Suspense

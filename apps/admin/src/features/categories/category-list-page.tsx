@@ -20,12 +20,12 @@ const MAX_LENGTH = 255;
 
 const saveCategory = async (
   { id, name, slug }: ICategoryDraft,
-  headersFor: (request: unknown) => Readonly<Record<string, string>>,
+  headersFor: (request: unknown) => { readonly 'idempotency-key': string },
 ): Promise<void> => {
   const body = { name, slug };
   assertDone(
     id === undefined
-      ? await shopApi.POST('/api/v1/admin/categories', { body, headers: headersFor(body) })
+      ? await shopApi.POST('/api/v1/admin/categories', { body, params: { header: headersFor(body) } })
       : await shopApi.PUT(PATH, { params: { path: { categoryId: id } }, body }),
   );
 };

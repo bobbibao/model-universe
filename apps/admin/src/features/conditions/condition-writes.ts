@@ -28,8 +28,11 @@ const withoutEmptyName = <TDraft extends { readonly nameEn?: string }>({ nameEn,
 });
 
 /** Answers with the id of the new condition. */
-export const addCondition = async (draft: ConditionDraft, headers: Readonly<Record<string, string>>): Promise<number> =>
-  bodyOf(await shopApi.POST('/api/v1/admin/condition-nodes', { body: withoutEmptyName(draft), headers })).id;
+export const addCondition = async (
+  draft: ConditionDraft,
+  header: { readonly 'idempotency-key': string },
+): Promise<number> =>
+  bodyOf(await shopApi.POST('/api/v1/admin/condition-nodes', { body: withoutEmptyName(draft), params: { header } })).id;
 
 export const changeCondition = async (nodeId: number, change: ConditionChange): Promise<void> => {
   assertDone(await shopApi.PATCH(PATH, { params: { path: { nodeId } }, body: withoutEmptyName(change) }));
