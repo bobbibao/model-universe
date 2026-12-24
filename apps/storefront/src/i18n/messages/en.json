@@ -369,7 +369,8 @@
   "errorPage": {
     "badge": "Error",
     "title": "Something went wrong",
-    "body": "Please try again. If it keeps happening, come back a little later.",
+    "body": "The shop has been told. Please try again; if it keeps happening, come back a little later.",
+    "reference": "Reference: {reference}",
     "retry": "Try again",
     "home": "Back to home"
   },
