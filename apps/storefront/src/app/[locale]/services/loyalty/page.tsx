@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { MembershipIsland } from '@/features/loyalty/islands/membership.island';
 import { ServiceDetailView } from '@/features/services/components/service-detail-view';
 import { isLocale } from '@/i18n/config';
+import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
 import { getSiteUrl } from '@/lib/env';
 import { breadcrumbSchema } from '@/seo/json-ld';
@@ -42,7 +44,24 @@ export default async function MembershipPage({ params }: ILocalePageProps) {
           ]),
         ]}
       />
-      <ServiceDetailView locale={locale} serviceKey="loyalty" />
+      <ServiceDetailView locale={locale} serviceKey="loyalty">
+        <PageTexts
+          locale={locale}
+          namespaces={[
+            'account',
+            'addressPicker',
+            'addresses',
+            'checkout',
+            'loyalty',
+            'membership',
+            'refusals',
+            'requests',
+            'tiers',
+          ]}
+        >
+          <MembershipIsland />
+        </PageTexts>
+      </ServiceDetailView>
     </>
   );
 }

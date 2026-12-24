@@ -21,7 +21,7 @@ import { AllRequestsLink, RequestFallback } from '../components/request-fallback
 import { RequestHistory } from '../components/request-history';
 import { UnitFacts } from '../components/unit-facts';
 import { canCancelPawn, isPawnRunning, needsEvidence, type Pawn } from '../trade-in';
-import { useRequest } from '../use-request';
+import { useRequest } from '@/features/requests/use-request';
 import { type DisposalDecision, PawnDisposalIsland } from './pawn-disposal.island';
 import { PawnExtensionIsland } from './pawn-extension.island';
 import { SendEvidenceIsland } from './send-evidence.island';

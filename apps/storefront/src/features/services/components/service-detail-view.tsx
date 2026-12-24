@@ -93,7 +93,7 @@ export const ServiceDetailView = async ({
         </nav>
 
         <section className="rounded-panel border border-ivory-line bg-surface p-7 shadow-mu-sm sm:p-9">
-          <Badge tone="brand" appearance="soft" size="sm">
+          <Badge tone="brand" appearance="soft" size="sm" className="max-w-full whitespace-normal">
             {detail.highlight}
           </Badge>
           <h1 className="mt-4 text-title-lg font-semibold text-navy-950">{detail.headline}</h1>

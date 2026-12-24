@@ -1,14 +1,19 @@
 'use client';
 
 import type { paths } from '@mu/api-client';
-import { BANKS } from '@mu/domain';
-import { Button, Checkbox, FormField, Input, Select } from '@mu/ui';
+import { Button, Checkbox } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { type SyntheticEvent, useState } from 'react';
 import { useSending } from '@/features/account/use-sending';
 import { AmountList } from '@/features/checkout/components/amount-list';
 import { EvidenceField } from '@/features/requests/components/evidence-field';
 import { EvidenceLinks } from '@/features/requests/components/evidence-links';
+import {
+  accountNumberOf,
+  isAccountComplete,
+  NO_ACCOUNT,
+  PayoutAccountFields,
+} from '@/features/requests/components/payout-account-fields';
 import { ReasonActionIsland } from '@/features/requests/islands/reason-action.island';
 import { useEvidence } from '@/features/requests/use-evidence';
 import { Notice } from '@/features/session/components/notice';
@@ -19,9 +24,6 @@ export type DisposalDecision =
   paths['/api/v1/pawn/{contractId}/disposal/decision']['post']['requestBody']['content']['application/json'];
 type Statement = NonNullable<Pawn['disposalStatement']>;
 
-const HOLDER_MAX = 150;
-const ACCOUNT_NUMBER = /^\d{4,34}$/;
-
 export interface IPawnDisposalIslandProps {
   readonly request: Pawn;
   readonly statement: Statement;
@@ -30,25 +32,26 @@ export interface IPawnDisposalIslandProps {
 
 const AcceptStatement = ({ request, statement, onDecide }: IPawnDisposalIslandProps) => {
   const t = useTranslations('tradeIn.disposal');
-  const tRequests = useTranslations('requests');
   const evidence = useEvidence('pawn_settlement');
   const { isSending, problem, setProblem, send } = useSending();
   const [isTermsAccepted, setIsTermsAccepted] = useState(false);
   const [isCostsAccepted, setIsCostsAccepted] = useState(false);
   const [isAccrualKnown, setIsAccrualKnown] = useState(false);
-  const [bankName, setBankName] = useState('');
-  const [number, setNumber] = useState('');
-  const [holder, setHolder] = useState('');
+  const [account, setAccount] = useState(NO_ACCOUNT);
   const hasSurplus = statement.surplusVnd > 0;
   const isAgreed = isTermsAccepted && isCostsAccepted && isAccrualKnown && evidence.files.length > 0;
 
   const submit = async (event: SyntheticEvent): Promise<void> => {
     event.preventDefault();
-    const accountNumber = number.replaceAll(/[\s.-]/g, '');
-    if (hasSurplus && (bankName === '' || !ACCOUNT_NUMBER.test(accountNumber) || holder.trim() === '')) {
+    if (hasSurplus && !isAccountComplete(account)) {
       setProblem(t('accountIncomplete'));
       return;
     }
+    const payoutAccount = {
+      bankName: account.bankName.trim(),
+      accountNumber: accountNumberOf(account),
+      holderName: account.accountHolder.trim(),
+    };
     await send(() =>
       onDecide(
         {
@@ -58,7 +61,7 @@ const AcceptStatement = ({ request, statement, onDecide }: IPawnDisposalIslandPr
           costsAccepted: true,
           accrualAcknowledged: true,
           evidenceIds: evidence.ids,
-          ...(hasSurplus ? { payoutAccount: { bankName, accountNumber, holderName: holder.trim() } } : {}),
+          ...(hasSurplus ? { payoutAccount } : {}),
         },
         t('acceptedNow'),
       ),
@@ -68,52 +71,7 @@ const AcceptStatement = ({ request, statement, onDecide }: IPawnDisposalIslandPr
   return (
     <form className="space-y-5 border-t border-ivory-line pt-5" noValidate onSubmit={(event) => void submit(event)}>
       <EvidenceField evidence={evidence} label={t('signedCopy')} hint={t('signedCopyHint')} isRequired />
-      {hasSurplus ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormField label={tRequests('bank')} isRequired>
-            {({ id, hasError, 'aria-describedby': describedBy }) => (
-              <Select
-                id={id}
-                hasError={hasError}
-                aria-describedby={describedBy}
-                placeholder={tRequests('chooseBank')}
-                options={BANKS.map(({ name }) => ({ value: name, label: name }))}
-                value={bankName}
-                onValueChange={setBankName}
-              />
-            )}
-          </FormField>
-          <FormField label={tRequests('accountNumber')} isRequired>
-            {({ hasError, ...attrs }) => (
-              <Input
-                {...attrs}
-                hasError={hasError}
-                inputMode="numeric"
-                autoComplete="off"
-                value={number}
-                onChange={(event) => {
-                  setNumber(event.target.value);
-                }}
-              />
-            )}
-          </FormField>
-          <FormField label={tRequests('accountHolder')} isRequired>
-            {({ hasError, ...attrs }) => (
-              <Input
-                {...attrs}
-                hasError={hasError}
-                autoComplete="off"
-                autoCapitalize="characters"
-                maxLength={HOLDER_MAX}
-                value={holder}
-                onChange={(event) => {
-                  setHolder(event.target.value);
-                }}
-              />
-            )}
-          </FormField>
-        </div>
-      ) : null}
+      {hasSurplus ? <PayoutAccountFields account={account} onChange={setAccount} /> : null}
       <div className="space-y-2">
         <Checkbox
           checked={isTermsAccepted}

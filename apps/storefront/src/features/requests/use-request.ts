@@ -6,6 +6,7 @@ import { ApiProblem } from '@/lib/visitor-api';
 /** Somebody at the shop took a step in the meantime. */
 const CHANGED: ReadonlySet<string | undefined> = new Set([
   'BUYBACK_STATE_CHANGED',
+  'PARTNER_STATE_CHANGED',
   'PAWN_STATE_CHANGED',
   'PAWN_STATEMENT_STALE',
 ]);

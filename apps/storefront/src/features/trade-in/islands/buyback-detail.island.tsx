@@ -17,8 +17,8 @@ import { RequestFallback, AllRequestsLink } from '../components/request-fallback
 import { RequestHistory } from '../components/request-history';
 import { UnitFacts } from '../components/unit-facts';
 import { type Buyback, canCancelBuyback, needsEvidence, sideOf, type TradeInService } from '../trade-in';
-import { useRequest } from '../use-request';
-import { ConfirmActionIsland } from './confirm-action.island';
+import { useRequest } from '@/features/requests/use-request';
+import { ConfirmActionIsland } from '@/features/requests/islands/confirm-action.island';
 import { SendEvidenceIsland } from './send-evidence.island';
 
 const TRACKING_MAX = 255;

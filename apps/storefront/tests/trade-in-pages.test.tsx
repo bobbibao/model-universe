@@ -319,16 +319,14 @@ describe('a pawn contract', () => {
     expect(await screen.findByText(/Hãy điền đủ ngân hàng/)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/^Số tài khoản/), { target: { value: '0000 000 000' } });
     fireEvent.change(screen.getByLabelText(/^Tên chủ tài khoản/), { target: { value: 'AN NGUYEN' } });
-    const bank = document.querySelector('select');
-    const bankName = bank?.options[1]?.value ?? '';
-    fireEvent.change(bank as HTMLSelectElement, { target: { value: bankName } });
+    fireEvent.change(screen.getByLabelText(/^Ngân hàng nhận/), { target: { value: 'Vietcombank' } });
     await press('Đồng ý phụ lục đã ký');
     expect(await screen.findByText(/Bạn đã đồng ý phụ lục này/)).toBeInTheDocument();
     expect(callsOf(decision)).toEqual([
       {
         ...{ decision: 'accept', expectedVersion: 2, termsAccepted: true, costsAccepted: true },
         ...{ accrualAcknowledged: true, evidenceIds: [40] },
-        payoutAccount: { bankName, accountNumber: '0000000000', holderName: 'AN NGUYEN' },
+        payoutAccount: { bankName: 'Vietcombank', accountNumber: '0000000000', holderName: 'AN NGUYEN' },
       },
     ]);
   });
