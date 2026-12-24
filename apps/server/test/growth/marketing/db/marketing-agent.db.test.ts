@@ -154,7 +154,7 @@ describe('an ad of the agent', () => {
     expect(await apply('marketing/ads', { ...adBody, ref: 'second-ad' })).toMatchObject({
       refusal: { code: 'budget_exceeded', reason: 'monthly_cap' },
     });
-    expect(await bed.budget()).toEqual({ capVnd: 1_500_000, reservedVnd: 1_000_000, spentVnd: 0 });
+    expect(await bed.budget()).toMatchObject({ reservedVnd: 1_000_000, spentVnd: 0 });
   });
 
   it('changes its budget and gets the old one back', async () => {

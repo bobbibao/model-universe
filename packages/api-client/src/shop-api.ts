@@ -124,6 +124,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/agent/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the agent changed and who allowed it, the latest first */
+        get: operations["AdminAgentActionsController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/audit/check": {
         parameters: {
             query?: never;
@@ -5931,6 +5948,73 @@ export interface operations {
                     "application/json": {
                         /** @enum {boolean} */
                         removed: true;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminAgentActionsController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                writeClass?: "shop_change" | "protective" | "ingestion";
+                text?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            actionId: string | null;
+                            answer: {
+                                detail: string;
+                                ref: string;
+                            };
+                            approvalMode: string | null;
+                            approverUserId: number | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            endpoint: string;
+                            grantJti: string | null;
+                            id: number;
+                            idempotencyKey: string;
+                            modelProfile: string | null;
+                            optionId: string | null;
+                            policyVersion: string | null;
+                            promptVersion: string | null;
+                            /** Format: date-time */
+                            revertedAt: string | null;
+                            revertedByKey: string | null;
+                            riskTier: string | null;
+                            runId: string | null;
+                            /** @enum {string} */
+                            status: "pending" | "applied" | "reverted" | "failed";
+                            stepNo: number | null;
+                            threadId: string | null;
+                            traceId: string | null;
+                            writeClass: string | null;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
                     };
                 };
             };
