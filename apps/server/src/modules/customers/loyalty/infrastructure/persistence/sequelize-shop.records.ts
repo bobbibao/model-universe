@@ -3,6 +3,7 @@ import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
+import { PoliciesFacade } from '../../../../operations/policies/index.js';
 import type { IShopRecords, IVoucherPolicyRecord } from '../../application/ports/shop-records.interface.js';
 
 interface IPriceApproval {
@@ -12,20 +13,18 @@ interface IPriceApproval {
 }
 
 /**
- * Reads, and never writes, the tables of policies, products, inventory and pricing. Each query moves behind the facade of its
+ * Reads, and never writes, the tables of products, inventory and pricing. Each query moves behind the facade of its
  * module when that offers it.
  */
 @Injectable()
 export class SequelizeShopRecords implements IShopRecords {
-  constructor(private readonly sequelize: Sequelize) {}
+  constructor(
+    private readonly sequelize: Sequelize,
+    private readonly policies: PoliciesFacade,
+  ) {}
 
-  async findVoucherPolicy(transaction?: ITransaction): Promise<IVoucherPolicyRecord | null> {
-    const [policy] = await this.select<IVoucherPolicyRecord>(
-      `SELECT version, settings FROM policies.commerce_policy WHERE name = 'voucher' ORDER BY version DESC LIMIT 1`,
-      {},
-      transaction,
-    );
-    return policy ?? null;
+  findVoucherPolicy(transaction?: ITransaction): Promise<IVoucherPolicyRecord | null> {
+    return this.policies.findLatest('voucher', transaction);
   }
 
   async findPriceApprovals(productIds: readonly number[], transaction?: ITransaction) {

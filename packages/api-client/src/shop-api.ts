@@ -2013,6 +2013,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Approved policies and scopes of admins by name, the latest version first */
+        get: operations["AdminPoliciesController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/policies/{name}/approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve new settings of a policy, as its next version */
+        post: operations["AdminPoliciesController_approve_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/pricing/costs/{costProfileId}/approval": {
         parameters: {
             query?: never;
@@ -15111,6 +15145,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PawnForAdmin"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPoliciesController_list_v1: {
+        parameters: {
+            query?: {
+                name?: "reservation" | "loyalty" | "pawn" | "marketplace" | "buyback" | "voucher";
+                page?: number;
+                perPage?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            approvedByUserId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            name: string;
+                            reason: string;
+                            settings: {
+                                [key: string]: unknown;
+                            };
+                            version: number;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminPoliciesController_approve_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: "reservation" | "loyalty" | "pawn" | "marketplace" | "buyback" | "voucher";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedVersion: number;
+                    /** @enum {boolean} */
+                    isConfirmed: true;
+                    reason: string;
+                    settings: {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        approvedByUserId: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        name: string;
+                        reason: string;
+                        settings: {
+                            [key: string]: unknown;
+                        };
+                        version: number;
+                    };
                 };
             };
             /** @description Any error. */
