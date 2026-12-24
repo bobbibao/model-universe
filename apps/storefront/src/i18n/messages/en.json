@@ -769,7 +769,8 @@
     "notices": "Notifications",
     "partnerListings": "My listings",
     "seller": "Seller storefront",
-    "saved": "Saved models"
+    "saved": "Saved models",
+    "assistantMemory": "What the assistant remembers about you"
   },
   "conditions": {
     "new": "New",
@@ -929,7 +930,8 @@
     "orders": "Orders",
     "holds": "Holds",
     "notices": "Notifications",
-    "unreadNotices": "({count} unread)"
+    "unreadNotices": "({count} unread)",
+    "assistant": "Assistant"
   },
   "membership": {
     "title": "Membership",
@@ -3023,7 +3025,9 @@
     "increase": "Increase quantity",
     "emptyBag": "Your bag is empty.",
     "checkoutNote": "Your bag holds {count} items. Check the total, the address and the payment on the bag page before you order.",
-    "order": "Order {code}"
+    "order": "Order {code}",
+    "memoryNote": "When you are signed in, the assistant may read your account details and note the preferences you tell it.",
+    "memoryLink": "See and delete"
   },
   "recommendations": {
     "label": "Model recommendation strategies",
@@ -3074,5 +3078,43 @@
     "body": "Earn up to +{points} points with photo reviews",
     "review": "Review now",
     "later": "Later"
+  },
+  "assistantMemory": {
+    "title": "What the assistant remembers about you",
+    "intro": "When you are signed in, the assistant may read your account details to advise you and note the preferences you tell it. You can see and delete them here.",
+    "loading": "Loading…",
+    "factsTitle": "What you told it",
+    "empty": "The assistant has not noted anything",
+    "delay": "What you just said can take a few minutes to appear here.",
+    "quote": "You said: “{quote}”",
+    "kinds": {
+      "interest": "Interest",
+      "budget": "Budget",
+      "goal": "Goal",
+      "avoid": "Not wanted"
+    },
+    "remove": "Delete",
+    "removeOne": "Delete: {text}",
+    "removeAll": "Delete all",
+    "removeTitle": "Delete this?",
+    "removeAllTitle": "Delete everything the assistant noted?",
+    "removeAllNote": "The assistant forgets everything you told it. Your orders and your account do not change.",
+    "removed": "Deleted.",
+    "cancel": "Cancel",
+    "processing": "Deleting…",
+    "usedTitle": "What the assistant may read",
+    "usedNote": "Only when you ask it something, and only of your account.",
+    "usedNothing": "The shop has switched this off: the assistant reads nothing from your account.",
+    "used": {
+      "orders": "Orders",
+      "wishlist": "Saved models",
+      "viewed": "Models you viewed",
+      "points": "Member points",
+      "addresses": "Delivery addresses, without name and phone number",
+      "reviews": "Reviews you wrote",
+      "returns": "Return requests",
+      "habits": "Buying habits, worked out from your orders",
+      "preferences": "What you told the assistant"
+    }
   }
 }

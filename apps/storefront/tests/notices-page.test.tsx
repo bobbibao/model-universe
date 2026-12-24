@@ -46,7 +46,7 @@ const open = (answers: Parameters<typeof fakeVisitorApi>[0]) => {
     <PageTexts locale="vi" namespaces={['account', 'notices', 'refusals']}>
       <SessionProvider>
         <UnreadNoticesProvider>
-          <AccountNavIsland />
+          <AccountNavIsland hasAssistant={false} />
           <NoticeListIsland />
         </UnreadNoticesProvider>
       </SessionProvider>

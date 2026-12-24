@@ -3,6 +3,7 @@ import { UnreadNoticesProvider } from '@/features/notices/islands/unread-notices
 import type { Locale } from '@/i18n/config';
 import { type IPageTextsProps, PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
+import { getStorefrontEnv } from '@/lib/env';
 import { AccountGateIsland } from '../islands/account-gate.island';
 import { AccountNavIsland } from '../islands/account-nav.island';
 
@@ -40,7 +41,7 @@ export const AccountPageView = ({ locale, namespaces = [], children }: IAccountP
               {t('title')}
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">{t('intro')}</p>
-            <AccountNavIsland />
+            <AccountNavIsland hasAssistant={getStorefrontEnv().hasAssistant} />
           </header>
           <div className="mt-8">
             <AccountGateIsland>{children}</AccountGateIsland>
