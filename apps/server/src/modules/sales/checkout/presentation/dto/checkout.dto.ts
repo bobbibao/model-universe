@@ -18,10 +18,16 @@ const optionalText = (maxLength: number) =>
     .nullish()
     .transform((value) => (value === '' ? null : (value ?? null)));
 
+export const requestKeySchema = z.string().regex(/^[A-Za-z0-9:_-]{8,128}$/);
+export const phoneSchema = z
+  .string()
+  .trim()
+  .regex(/^\+?[0-9\s.-]{8,15}$/, 'Enter a valid phone number.');
+
 export const placeOrderSchema = z
   .object({
     /** Made once for each order the customer confirms, so that sending it twice never makes two. */
-    requestKey: z.string().regex(/^[A-Za-z0-9:_-]{8,128}$/),
+    requestKey: requestKeySchema,
     quoteId: z
       .string()
       .max(500)
@@ -32,10 +38,7 @@ export const placeOrderSchema = z
     freeshipCode: couponCodeSchema,
     shipping: z.object({
       recipientName: text.min(1),
-      phone: z
-        .string()
-        .trim()
-        .regex(/^\+?[0-9\s.-]{8,15}$/, 'Enter a valid phone number.'),
+      phone: phoneSchema,
       /** Needed only when the shop arranges the delivery by hand. */
       address: text.default(''),
       ward: optionalText(255),

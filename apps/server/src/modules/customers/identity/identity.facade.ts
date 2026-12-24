@@ -12,6 +12,13 @@ import { ContactLearner } from './application/services/contact.learner.js';
 import { PurchaseRegistry } from './application/services/purchase.registry.js';
 import { contactFromOrder, type IOrderContact } from './domain/contact.policy.js';
 
+const ACTIVE_CUSTOMERS = { roles: ['USER'], isActive: true } as const;
+const CUSTOMER_MATCHES = 10;
+
+interface ICustomerMatch extends Pick<IAccountContact, 'name' | 'email' | 'phone'> {
+  readonly id: number;
+}
+
 /** What other modules and the worker may ask of identity. */
 @Injectable()
 export class IdentityFacade {
@@ -45,6 +52,23 @@ export class IdentityFacade {
   /** The names staff see, by account id; somebody without a name is shown by email address. */
   namesOf(userIds: readonly number[]): Promise<ReadonlyMap<number, string>> {
     return this.directory.namesOf(userIds);
+  }
+
+  /** Active customers with this in their email address, phone or name, the oldest account first; at most ten. */
+  async findCustomers(search: string): Promise<ICustomerMatch[]> {
+    const page = { sort: 'id', direction: 'asc', page: 1, perPage: CUSTOMER_MATCHES } as const;
+    const { items } = await this.directory.search({ ...ACTIVE_CUSTOMERS, search }, page);
+    return items.map(({ props: { id, firstName, lastName, email, phone } }) => ({
+      id,
+      name: `${firstName} ${lastName}`.trim() || email,
+      email,
+      phone,
+    }));
+  }
+
+  /** Whether this account is a customer who may still buy. */
+  async isActiveCustomer(userId: number): Promise<boolean> {
+    return (await this.directory.count({ ...ACTIVE_CUSTOMERS, ids: [userId] })) > 0;
   }
 
   /** The hourly clean-up. */
