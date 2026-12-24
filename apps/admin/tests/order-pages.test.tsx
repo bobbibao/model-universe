@@ -135,9 +135,21 @@ describe('one order', () => {
 
   it('confirms the cash of a delivered order at the exact amount', async () => {
     const order = orderOf({ status: 'DELIVERED', requiresCollectionConfirmation: true });
-    openOrder(order);
+    const { sentTo, user } = openOrder(order, {
+      'POST orders/21/collection': () => ({ body: { prepaidVnd: 90_000 } }),
+    });
     expect(await screen.findByLabelText(/^Số tiền thực nhận/)).toBeDisabled();
-    expect(screen.getByLabelText(/^Số tiền thực nhận/)).toHaveValue('817.000');
+    await user.type(screen.getByLabelText(/^Mã phiếu thu/), 'COD-MADE-UP-1');
+    await user.type(screen.getByLabelText(/^Thông tin đối chiếu/), 'Phiếu của đơn vị vận chuyển');
+    await user.click(screen.getByRole('checkbox'));
+    await user.click(screen.getByRole('button', { name: 'Xác nhận đã thu tiền' }));
+    expect(await screen.findByText('Đã ghi nhận khoản tiền.')).toBeInTheDocument();
+    const [sent] = sentTo('POST orders/21/collection');
+    expect(sent?.body).toEqual({
+      ...{ amountVnd: 817_000, externalReference: 'COD-MADE-UP-1', reason: 'Phiếu của đơn vị vận chuyển' },
+      moneyVerified: true,
+    });
+    expect(sent?.requestKey).toBeTruthy();
   });
 });
 
