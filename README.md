@@ -46,11 +46,12 @@ Current commerce implementation, owner decisions and launch gates: [Model Univer
 apps/web-ecommerce   Next.js + Express e-commerce, the agent console and the Agent API (/api/agent/v1)
 apps/agent-service   Python 3.13, LangGraph (package shop_agent)
 apps/server          the new platform: NestJS api and worker (beside the live shop, not in use yet)
+apps/storefront      the new platform's shop: Next.js 16, in Vietnamese and English
 apps/admin           the new platform's admin site: Vite + React, at /admin beside /api
 packages/            contracts (OpenAPI, shared test vectors), api-client, domain (money rules), ui
 tooling/             shared ESLint and TypeScript settings
-infra/               docker-compose (Postgres 18 + pgvector, Agent Server, web; profile prod-like: Aegra + Redis;
-                     secrets from infra/.env), sql/ (roles)
+infra/               docker-compose.yml: today's stack (Postgres 18 + pgvector, Agent Server, web; profile prod-like:
+                     Aegra + Redis; secrets from infra/.env); compose.yaml: the new platform; sql/ (roles)
 scripts/             gate.py (phase acceptance gates), dev helpers
 .claude/             Claude Code subagents and skills for this repo
 docs/                architecture, agents, runbook, decisions, business rules, glossary
