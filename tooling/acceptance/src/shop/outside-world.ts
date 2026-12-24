@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { json } from 'node:stream/consumers';
 import { z } from 'zod';
 import { answerCarrier } from './fake-carrier.ts';
+import { FakeFileStore } from './fake-file-store.ts';
 import { type FakePayos } from './fake-payos.ts';
 import { type Mailbox } from './mailbox.ts';
 
@@ -21,8 +22,14 @@ export const createOutsideWorld = (payos: FakePayos, mailbox: Mailbox): Server =
     if (url.pathname === '/mail') return mailbox.mails.filter(({ to }) => to === url.searchParams.get('to'));
     return payos.answer(request.method ?? 'GET', url.pathname, body) ?? answerCarrier(url);
   };
+  const files = new FakeFileStore();
   return createServer((request, response) => {
-    answer(request, new URL(request.url ?? '/', 'http://localhost'))
+    const url = new URL(request.url ?? '/', 'http://localhost');
+    if (url.pathname.startsWith('/files/')) {
+      void files.answer(request, response, url.pathname);
+      return;
+    }
+    answer(request, url)
       .then((data) =>
         response.writeHead(data ? 200 : 404, { 'Content-Type': 'application/json' }).end(JSON.stringify(data ?? {})),
       )

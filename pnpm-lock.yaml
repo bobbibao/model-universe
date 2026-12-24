@@ -748,6 +748,9 @@ importers:
       eslint:
         specifier: 'catalog:'
         version: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
+      otplib:
+        specifier: ^13.6.0
+        version: 13.6.0
       prettier:
         specifier: 'catalog:'
         version: 3.10.3

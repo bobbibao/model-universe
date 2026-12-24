@@ -20,7 +20,7 @@ export const loadSession = async (): Promise<IAdminSession | null> => {
   const { user, isOwner } = data;
   if (!user || user.role === 'USER') return null;
   const { firstName, lastName, email, role } = user;
-  return { name: `${firstName} ${lastName}`.trim() || email, email, role, isOwner };
+  return { name: `${lastName} ${firstName}`.trim() || email, email, role, isOwner };
 };
 
 export const signOut = async (): Promise<void> => {

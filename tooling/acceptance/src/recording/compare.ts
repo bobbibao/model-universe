@@ -10,7 +10,7 @@ import path from 'node:path';
 import { SCENARIOS } from '../scenarios/index.ts';
 import { RECORDED_AT } from '../shop/environment.ts';
 import { differences } from './differences.ts';
-import { answerOfNewServer, expectedOfNewServer } from './new-server.ts';
+import { compareWithNewServer } from './new-server.ts';
 import { RECORDINGS_DIR, readTarget } from './options.ts';
 import { runScenario } from './run-scenario.ts';
 import { inFull } from './shop-under-test.ts';
@@ -19,7 +19,7 @@ import { type IStep } from './step.interface.ts';
 const SHOWN_PER_SCENARIO = 20;
 
 const { baseUrl, outsideUrl, server } = readTarget();
-const report: Record<string, { request: string; differences: string[] }[]> = {};
+const report: Record<string, { request: string; differences: readonly string[] }[]> = {};
 let failed = 0;
 for (const scenario of SCENARIOS) {
   const recorded = JSON.parse(readFileSync(path.join(RECORDINGS_DIR, `${scenario.name}.json`), 'utf8')) as IStep[];
@@ -28,8 +28,7 @@ for (const scenario of SCENARIOS) {
   const wrong = inFull(recorded).flatMap((step, index) => {
     const sent = answers[index];
     if (sent === undefined) return [];
-    const expected = server === 'new' ? expectedOfNewServer(step) : step;
-    const found = differences(expected, server === 'new' ? answerOfNewServer(sent, expected) : sent);
+    const found = server === 'new' ? compareWithNewServer(step, sent) : differences(step, sent);
     return found.length > 0 ? [{ request: `${index + 1}. ${step.request}`, differences: found }] : [];
   });
   if (steps.length !== recorded.length)
