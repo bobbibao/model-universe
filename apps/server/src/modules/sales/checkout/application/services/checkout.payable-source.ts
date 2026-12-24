@@ -5,7 +5,7 @@ import { IdentityFacade } from '../../../../customers/identity/index.js';
 import type { INewOrder } from '../../../orders/index.js';
 import { OrdersFacade } from '../../../orders/index.js';
 import type { IAppliedReceipt, IPayableSnapshot, IPayableSource } from '../../../payments/index.js';
-import type { IDeliveryQuote } from '../ports/delivery.interface.js';
+import type { IShippingQuote } from '../../../shipping/index.js';
 import {
   CHECKOUT_SESSION_REPOSITORY,
   type ICheckoutSessionRepository,
@@ -65,7 +65,7 @@ export class CheckoutPayableSource implements IPayableSource {
       {
         customerUserId,
         plan,
-        shippingQuote: shippingQuote as IDeliveryQuote | null,
+        shippingQuote: shippingQuote as IShippingQuote | null,
         request: {
           ...request,
           expectedTotalVnd: totalVnd,

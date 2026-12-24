@@ -1,4 +1,5 @@
 import type { ICheckoutPayment } from '../../../payments/index.js';
+import type { IShippingQuote } from '../../../shipping/index.js';
 import type { CheckoutSession, ICheckoutSession } from '../../domain/checkout-session.entity.js';
 
 type Shown =
@@ -24,7 +25,7 @@ export interface ICheckoutView extends Pick<ICheckoutSession, Shown>, ICheckoutP
 }
 
 export const toCheckoutView = ({ props }: CheckoutSession, payment: ICheckoutPayment): ICheckoutView => {
-  const carrier = props.shippingQuote?.carrier as { readonly carrierName?: string } | null | undefined;
+  const quote = props.shippingQuote as Pick<IShippingQuote, 'carrier'> | null;
   return {
     id: props.id,
     status: props.status,
@@ -40,7 +41,7 @@ export const toCheckoutView = ({ props }: CheckoutSession, payment: ICheckoutPay
     paymentPlan: props.request.paymentPlan,
     expiresAt: props.expiresAt,
     serverTime: new Date(),
-    carrierName: carrier?.carrierName ?? null,
+    carrierName: quote?.carrier?.carrierName ?? null,
     ...payment,
   };
 };

@@ -44,7 +44,7 @@ export const addOrder = async (
   return { id, lineIds };
 };
 
-export const addWaybill = (sequelize: Sequelize, orderId: number, status = 'CREATED') =>
+export const addWaybill = (sequelize: Sequelize, orderId: number, status = 'AWAITING_PICKUP') =>
   insert(sequelize, 'shipping.order_shipment', {
     order_id: orderId,
     status,

@@ -277,7 +277,9 @@ describe('what the goods of an order cost', () => {
     const expense = await addExpense({ costTypeId, orderId: id });
     const before = (await get(`orders/${id}`).expect(200)).body as object;
     expect(before).toMatchObject({ id, review: null, reviews: [], expenses: [{ id: expense.id }] });
-    expect(before).toMatchObject({ shipments: [{ trackingNumber: null, shippingFeeVnd: 0, status: 'CREATED' }] });
+    expect(before).toMatchObject({
+      shipments: [{ trackingNumber: null, shippingFeeVnd: 0, status: 'AWAITING_PICKUP' }],
+    });
 
     const save = (body: object) => post(`orders/${id}/reviews`, body);
     expect((await save(review(null))).body).toMatchObject({ version: 1, costsReviewed: false, reviewedByUserId: 9 });
