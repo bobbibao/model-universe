@@ -13,6 +13,8 @@ const pieceSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('answer'), delta: z.string() }),
   z.object({ type: z.literal('restart') }),
 ]);
+/** Every node of the graph tells what its models cost; one that did nothing returns nothing. */
+const costSchema = z.record(z.string(), z.object({ costVnd: z.int().min(0).default(0) }).nullable());
 /** What a node of the graph returned, by its name. */
 const updateSchema = z.object({ plan: z.object({ decision: z.record(z.string(), z.unknown()) }) });
 
@@ -40,7 +42,7 @@ export class AgentCustomerPlanner implements ICustomerPlanner {
     }
   }
 
-  private async run({ subject, request, signal, onPiece }: ICustomerPlannerCall): Promise<unknown> {
+  private async run({ subject, request, signal, onPiece, onCost }: ICustomerPlannerCall): Promise<unknown> {
     const { status, content } = await this.server.send({
       actor: { role: 'customer', subject },
       method: 'POST',
@@ -67,7 +69,11 @@ export class AgentCustomerPlanner implements ICustomerPlanner {
         const piece = pieceSchema.safeParse(JSON.parse(data));
         if (piece.success) onPiece(piece.data);
       }
-      if (event === 'updates') decision = updateSchema.safeParse(JSON.parse(data)).data?.plan.decision ?? decision;
+      if (event === 'updates') {
+        const update: unknown = JSON.parse(data);
+        for (const node of Object.values(costSchema.safeParse(update).data ?? {})) onCost(node?.costVnd ?? 0);
+        decision = updateSchema.safeParse(update).data?.plan.decision ?? decision;
+      }
     }
     if (decision === undefined) throw new Error('The run ended without a decision.');
     return decision;

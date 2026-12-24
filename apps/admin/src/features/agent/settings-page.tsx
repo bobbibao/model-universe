@@ -1,19 +1,12 @@
-import { Button, formatDateTime, FormPage, FormPageSection, formatVnd, Switch, useToast } from '@mu/ui';
-import { type ReactNode, useId, useState } from 'react';
+import { formatDateTime, FormPage, FormPageSection, formatVnd, Switch, useToast } from '@mu/ui';
+import { useState } from 'react';
 import { useLoaderData, useRevalidator } from 'react-router';
 import { Alert } from '../../components/alert';
 import { MoneyField, TextField } from '../../components/fields';
 import { useWrite } from '../../lib/use-write';
-import {
-  loadSettings,
-  saveSetting,
-  type SettingChange,
-  settingOf,
-  type Settings,
-  type Targets,
-  type ValueOf,
-} from './agent-settings';
+import { loadSettings, saveSetting, settingOf, type Settings, type Targets, type ValueOf } from './agent-settings';
 import { AutonomyForm } from './autonomy-form';
+import { SettingForm } from './setting-form';
 
 export const loader = loadSettings;
 
@@ -44,6 +37,8 @@ const SETTING_LABELS: Readonly<Record<string, string>> = {
   'brand.approved': 'Duyệt thương hiệu',
   'approvals.high.two_person': 'Hai người duyệt',
   'market.trend_keywords': 'Từ khóa xu hướng',
+  'assistant.budget': 'Ngân sách trợ lý khách hàng',
+  'assistant.memory': 'Trí nhớ về khách',
 };
 
 const SOURCES: Readonly<Record<Targets['revenueTargetSource'] | Targets['monthlyAdCapSource'], string>> = {
@@ -84,50 +79,6 @@ const AutoAmount = ({ label, value, inUse, onChange }: IAutoAmountProps) => (
     {value === 'auto' ? null : <MoneyField label={label} isRequired valueVnd={value} onValueVndChange={onChange} />}
   </div>
 );
-
-interface ISettingFormProps {
-  readonly title: string;
-  readonly saveLabel: string;
-  readonly version: number;
-  /** `null` while a field is empty. */
-  readonly change: SettingChange | null;
-  readonly onSaved: () => Promise<void>;
-  readonly children: ReactNode;
-}
-
-const SettingForm = ({ title, saveLabel, version, change, onSaved, children }: ISettingFormProps) => {
-  const { write, isBusy, problem } = useWrite();
-  const [isIncomplete, setIsIncomplete] = useState(false);
-  const id = useId();
-  const save = async (): Promise<void> => {
-    setIsIncomplete(change === null);
-    if (!change) return;
-    await write(async () => {
-      await saveSetting(change, version);
-      await onSaved();
-    });
-  };
-  const shown = isIncomplete && change === null ? 'Hãy điền đủ các ô bằng số.' : problem;
-  return (
-    <FormPageSection title={title}>
-      <form
-        id={id}
-        noValidate
-        className="flex flex-col gap-5"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void save();
-        }}
-      >
-        {children}
-        {shown ? <Alert>{shown}</Alert> : null}
-        <Button type="submit" className="self-start" isLoading={isBusy}>
-          {saveLabel}
-        </Button>
-      </form>
-    </FormPageSection>
-  );
-};
 
 interface ISettingsProps {
   readonly settings: Settings;

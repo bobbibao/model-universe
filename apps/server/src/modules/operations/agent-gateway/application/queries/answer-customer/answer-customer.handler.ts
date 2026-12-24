@@ -16,6 +16,7 @@ import {
   type ReplyPiece,
 } from '../../ports/customer.planner.interface.js';
 import { ActionChecker, type CheckedAction } from '../../services/action.checker.js';
+import { AssistantMeter } from '../../services/assistant.meter.js';
 import { CustomerReader } from '../../services/customer.reader.js';
 import { ProductsFacade } from '../../../../../catalog/products/index.js';
 import { AnswerCustomerQuery, type IAssistantReply, type ICustomerQuestion } from './answer-customer.query.js';
@@ -56,6 +57,7 @@ export class AnswerCustomerHandler implements IQueryHandler<AnswerCustomerQuery>
     private readonly identity: IdentityFacade,
     private readonly reader: CustomerReader,
     private readonly checker: ActionChecker,
+    private readonly meter: AssistantMeter,
   ) {}
 
   async execute(query: AnswerCustomerQuery): Promise<IAssistantReply> {
@@ -68,22 +70,30 @@ export class AnswerCustomerHandler implements IQueryHandler<AnswerCustomerQuery>
       return shared;
     }
     const timeout = AbortSignal.timeout(TURN_MS);
+    let spentVnd = 0;
+    const onCost = (costVnd: number): void => {
+      spentVnd += costVnd;
+    };
     try {
-      const { reply, isTimeless } = await this.answer(query, AbortSignal.any([signal, timeout]));
+      const { reply, isTimeless } = await this.answer(query, AbortSignal.any([signal, timeout]), onCost);
       if (isFirstOfGuest && isTimeless) this.sharedReplies.set(key, reply);
       return reply;
     } catch (error) {
       if (!timeout.aborted || signal.aborted) throw error;
       throw new UnavailableError('The assistant took too long.', { reason: 'ASSISTANT_TIMED_OUT', cause: error });
+    } finally {
+      await this.meter.charge(spentVnd);
     }
   }
 
   private async answer(
     { question, customerUserId, onProgress }: AnswerCustomerQuery,
     signal: AbortSignal,
+    onCost: (costVnd: number) => void,
   ): Promise<{ readonly reply: IAssistantReply; readonly isTimeless: boolean }> {
     const { message, locale, history, cart } = question;
     const facts = new TurnFacts();
+    const settings = await this.meter.settingsForAgent();
     const path = await this.openPage(question.path, facts);
     const subject: CustomerSubject = customerUserId === null ? `guest:${randomUUID()}` : `user:${customerUserId}`;
     const customer =
@@ -103,8 +113,11 @@ export class AnswerCustomerHandler implements IQueryHandler<AnswerCustomerQuery>
         ...(route && { route }),
         loggedIn: customerUserId !== null,
         customer: customer ? { name: customer.name } : null,
+        settings,
       };
-      const decision = customerDecisionSchema.parse(await this.planner.decide({ subject, request, signal, onPiece }));
+      const decision = customerDecisionSchema.parse(
+        await this.planner.decide({ subject, request, signal, onPiece, onCost }),
+      );
       signal.throwIfAborted();
       route = decision.route ?? route;
       return decision;
