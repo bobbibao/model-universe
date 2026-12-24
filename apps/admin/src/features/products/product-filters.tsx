@@ -1,9 +1,8 @@
-import { FilterBar, type IActiveFilterChip, Select, useDebouncedValue } from '@mu/ui';
-import { useEffect, useEffectEvent, useState } from 'react';
+import { FilterBar, type IActiveFilterChip, Select } from '@mu/ui';
+import { useSearchText } from '../../lib/use-search-text';
 import type { Category } from '../categories/categories';
 import { type IProductQuery, STATE_OPTIONS } from './product-query';
 
-const SEARCH_DELAY_MS = 400;
 const ALL = 'all';
 
 interface IProductFiltersProps {
@@ -15,14 +14,9 @@ interface IProductFiltersProps {
 }
 
 export const ProductFilters = ({ query, categories, stockLevels, isLoading, onChange }: IProductFiltersProps) => {
-  const [text, setText] = useState(query.q);
-  const wanted = useDebouncedValue(text.trim(), SEARCH_DELAY_MS);
-  const search = useEffectEvent((q: string) => {
-    if (q !== query.q) onChange({ q });
+  const [text, setText] = useSearchText(query.q, (q) => {
+    onChange({ q });
   });
-  useEffect(() => {
-    search(wanted);
-  }, [wanted]);
 
   const { categoryId, state, stock } = query;
   const chips: readonly (IActiveFilterChip | undefined)[] = [

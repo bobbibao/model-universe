@@ -8,6 +8,8 @@ import type {
 export class FakeChatNotifier implements IChatNotifier {
   readonly sent: { readonly chatId: string; readonly message: IChatMessage }[] = [];
   updates: IGroupUpdate[] = [];
+  /** Who is in which group, as `chat:person`. */
+  readonly members = new Set<string>();
   hasBot = true;
   isFailing = false;
 
@@ -19,6 +21,11 @@ export class FakeChatNotifier implements IChatNotifier {
     if (this.isFailing) return Promise.reject(new Error('Telegram did not answer.'));
     this.sent.push({ chatId, message });
     return Promise.resolve(String(this.sent.length));
+  }
+
+  isMember(chatId: string, userId: number): Promise<boolean> {
+    if (this.isFailing) return Promise.reject(new Error('Telegram did not answer.'));
+    return Promise.resolve(this.members.has(`${chatId}:${userId}`));
   }
 
   listUpdates(fromId = 0): Promise<readonly IGroupUpdate[]> {

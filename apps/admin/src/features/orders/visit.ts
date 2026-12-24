@@ -1,3 +1,4 @@
+import { shopClock } from '../../lib/shop-clock';
 import type { Order } from './order';
 
 const STATUS_LABELS = {
@@ -70,13 +71,6 @@ export const wishText = ({ date, slot }: IWish): string => {
   const [from, to] = slot.split('-').map(Number);
   return `${day}/${month}/${year}, ${from}h – ${to}h`;
 };
-
-const VIETNAM_OFFSET_MS = 7 * 3_600_000;
-
-/** `YYYY-MM-DDTHH:mm` on the clock of the shop, and back. */
-const shopClock = (instant: string): string =>
-  new Date(Date.parse(instant) + VIETNAM_OFFSET_MS).toISOString().slice(0, 16);
-export const instantOf = (clock: string): string => new Date(`${clock}:00+07:00`).toISOString();
 
 /** Where and when the shop would agree to meet, from what the customer asked for last. */
 export const proposalOf = ({ requested, changeRequest, confirmedAddress, confirmedAt }: IVisit) => {

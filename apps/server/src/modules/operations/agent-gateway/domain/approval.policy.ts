@@ -3,7 +3,7 @@ import { AgentRefusedError } from './agent-refused.error.js';
 import type { IAgentSettings } from './agent-settings.js';
 
 export type WriteClass = 'shop_change' | 'protective' | 'ingestion';
-export type ApprovalMode = 'grant' | 'auto_low' | 'protective' | 'ingestion';
+export type ApprovalMode = 'admin' | 'grant' | 'auto_low' | 'protective' | 'ingestion';
 
 /**
  * Who allowed a write that is not protective: a person with a grant, or the owner's mode for the capability inside the

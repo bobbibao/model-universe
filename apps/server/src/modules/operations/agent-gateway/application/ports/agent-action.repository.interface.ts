@@ -26,6 +26,8 @@ export interface IAgentActionRecord {
 /** For the admins: who allowed what, and what came of it. */
 export interface IAgentActionView extends Omit<IAgentActionRecord, 'requestHash' | 'undo' | 'isRunning'> {
   readonly idempotencyKey: string;
+  /** It is in force and has a way back. */
+  readonly canRevert: boolean;
   readonly revertedAt: Date | null;
   readonly threadId: string | null;
   readonly runId: string | null;
