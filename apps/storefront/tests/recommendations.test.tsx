@@ -6,6 +6,7 @@ import { RecommendationsIsland } from '@/features/recommendations/islands/recomm
 import { CatalogVisitIsland, ProductVisitIsland } from '@/features/recommendations/islands/visit.island';
 import { ReviewReminderIsland } from '@/features/reviews/islands/review-reminder.island';
 import { SessionProvider } from '@/features/session/islands/session-provider.island';
+import { AttributionIsland } from '@/features/shell/islands/attribution.island';
 import { PageTexts } from '@/i18n/page-texts';
 import { ON_SALE, RX_78 } from './fake-shop-api';
 import { renderPage } from './render-page';
@@ -180,6 +181,33 @@ describe('what a visitor does', () => {
       ]);
     });
     expect(localStorage.getItem('model-universe.recent-searches.v1')).toBe('["sazabi"]');
+  });
+});
+
+describe('the campaign that brought a visitor', () => {
+  const COOKIE = /(?:^|; )attribution=([^;]*)/;
+  const visit = (address: string): unknown => {
+    globalThis.history.replaceState(null, '', address);
+    render(<AttributionIsland />).unmount();
+    const value = COOKIE.exec(document.cookie)?.[1];
+    return value === undefined ? undefined : JSON.parse(decodeURIComponent(value));
+  };
+  afterEach(() => {
+    globalThis.history.replaceState(null, '', '/');
+    document.cookie = 'attribution=; Max-Age=0; Path=/';
+  });
+
+  it('is remembered, and a visit without one changes nothing', () => {
+    expect(visit('/vi')).toBeUndefined();
+    const first = {
+      ...{ utmSource: 'facebook', utmMedium: 'social', utmCampaign: 'tet', utmContent: null, utmTerm: null },
+      ...{ clickId: 'abc', clickIdType: 'fbclid', landingPath: '/vi/su-kien' },
+    };
+    expect(visit('/vi/su-kien?utm_source=facebook&utm_medium=social&utm_campaign=%20tet%20&fbclid=abc')).toEqual(first);
+    expect(visit('/vi/cua-hang?q=mg&utm_term=')).toEqual(first);
+    expect(visit('/vi/cua-hang?gclid=xyz')).toMatchObject({
+      ...{ utmSource: null, clickId: 'xyz', clickIdType: 'gclid', landingPath: '/vi/cua-hang' },
+    });
   });
 });
 
