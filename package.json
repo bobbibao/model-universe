@@ -79,6 +79,10 @@
         ]
       },
       "tooling/acceptance": {
+        "entry": [
+          "e2e/rehearsal/playwright.config.ts",
+          "e2e/rehearsal/*.spec.ts"
+        ],
         "ignoreBinaries": [
           "psql",
           "openssl"

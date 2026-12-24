@@ -24,7 +24,8 @@ import { toMarkdown } from './report.js';
  *       node dist/src/database/load/load-files.js --uploads <dir> --images <old app>/public/images --evidence <dir>
  *     It can run before the closing day as well: only new and changed files are sent again. After every load it has to
  *     run once more, because it also writes the new addresses into the rows.
- *  6. Money in the bank and in cash is not in the old database: post both as an entry against `opening_balance_equity`.
+ *  6. Nothing here waits for a person: money in the bank and in cash is not in the old database and starts at 0. The
+ *     report names other amounts the old shop did not settle; an entry against `opening_balance_equity` can follow later.
  *  7. Start the api without the worker, look at the shop and the admin site, and compare the open orders, holds, refunds
  *     and pawn loans with the report.
  *  8. Start the worker, then let the web addresses and webhooks point to the new shop. Until this step the way back is to

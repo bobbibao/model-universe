@@ -119,10 +119,17 @@ REHEARSAL_PASSWORD=$password STORE_URL="http://localhost:$port" MEDIA_URL="http:
   pnpm --dir ../tooling/acceptance exec playwright test --config e2e/rehearsal/playwright.config.ts --trace off || fail 'the browser'
 
 compose up --detach --wait --wait-timeout 180 worker >/dev/null 2>&1 || fail 'the worker does not start'
-sleep 70 # The jobs of a minute run once.
-sent=$(psql --dbname model_universe --tuples-only --no-align \
-  --command "select count(*) from notifications.notification_delivery where status in ('pending', 'sending', 'failed')")
-[[ $sent == 0 ]] || fail "$sent old messages are on their way out"
+# A new message shows that the job of the worker ran; the old ones that were waiting must not have moved.
+sql() { psql --dbname model_universe --tuples-only --no-align --command "$1"; }
+sql "insert into notifications.notification_delivery (scheduled_at, channel, source_type, source_id, recipient, subject, body, created_at, updated_at)
+  values (now(), 'email', 'customer_notification', 0, 'new@test.example', 'New', 'New', now(), now())"
+for _ in {1..50}; do
+  new=$(sql "select status from notifications.notification_delivery where recipient = 'new@test.example'")
+  [[ $new == pending || $new == sending ]] && sleep 2 || break
+done
+[[ $new == skipped ]] || fail "the worker did not take a new message: $new"
+held=$(sql "select count(*) from notifications.notification_delivery where status = 'skipped' and last_error like 'Not sent:%'")
+[[ $held == $((50 * scale)) ]] || fail "only $held of the old messages were held back"
 # pino levels 50 and 60 are error and fatal. (The assistant is not set up here, which the api notes as a warning.)
 errors=$(compose logs --no-log-prefix api worker | grep -E '"level":(50|60)' || true)
 [[ -z "$errors" ]] || fail "errors in the logs: $errors"
