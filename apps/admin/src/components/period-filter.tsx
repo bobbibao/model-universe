@@ -1,12 +1,26 @@
 import { Button } from '@mu/ui';
 import { useState } from 'react';
-import { type IPeriod, isPeriod, lastDays, MAX_PERIOD_DAYS, thisMonth } from '../lib/period';
+import {
+  type IPeriod,
+  isPeriod,
+  lastDays,
+  lastMonth,
+  MAX_PERIOD_DAYS,
+  thisMonth,
+  thisYear,
+  yesterday,
+} from '../lib/period';
 import { DateField } from './fields';
 
 const PRESETS = [
-  { label: 'Tháng này', of: () => thisMonth() },
+  { label: 'Hôm nay', of: () => lastDays(1) },
+  { label: 'Hôm qua', of: () => yesterday() },
+  { label: '7 ngày', of: () => lastDays(7) },
   { label: '30 ngày', of: () => lastDays(30) },
   { label: '90 ngày', of: () => lastDays(90) },
+  { label: 'Tháng này', of: () => thisMonth() },
+  { label: 'Tháng trước', of: () => lastMonth() },
+  { label: 'Năm nay', of: () => thisYear() },
 ] as const;
 
 interface IPeriodFilterProps {

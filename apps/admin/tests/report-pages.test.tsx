@@ -1,11 +1,11 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { reportRows } from '../src/features/reports/report-file';
 import { findCustomers } from '../src/features/reports/statistics';
 import { customerRows, placedOrderRows, productStatisticsRows } from '../src/features/reports/statistics-file';
 import { toCsv } from '../src/lib/csv';
-import { isPeriod, lastDays, readPeriod } from '../src/lib/period';
+import { isPeriod, lastDays, lastMonth, readPeriod, thisYear, yesterday } from '../src/lib/period';
 import { signedIn, stubAdminApi } from './fake-admin-api';
 import { refundOf, refundPage } from './order-fixtures';
 import { openAdmin } from './render-admin';
@@ -154,6 +154,14 @@ describe('analytics', () => {
     expect(await screen.findByText('15% số đơn trên lượt ghé')).toBeInTheDocument();
     expect(screen.getByText('Mã riêng của thành viên')).toBeInTheDocument();
     expect(screen.getByText('Khách đổi ý, không muốn mua nữa')).toBeInTheDocument();
+    const hours = screen.getByRole('region', { name: 'Bản đồ giờ đặt đơn' });
+    const sunday = within(within(hours).getByRole('row', { name: /^Chủ nhật/ })).getAllByRole('cell');
+    expect(sunday.map((cell) => cell.textContent)).toEqual(
+      Array.from({ length: 24 }, (_, hour) => (hour === 21 ? '3' : '0')),
+    );
+    expect(screen.getByRole('row', { name: /^Trả đủ giá 2 14\.000\.000\s₫ 7\.000\.000\s₫ 1,5$/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByText('Số liệu từng ngày'));
+    expect(screen.getByRole('region', { name: 'Số liệu từng ngày' })).toHaveTextContent('01/12/2026');
     await userEvent.click(screen.getByRole('tab', { name: 'Sản phẩm' }));
 
     expect(await screen.findByText(/Bán 4 chiếc trong 90 ngày qua/)).toBeInTheDocument();
@@ -186,6 +194,9 @@ describe('period', () => {
   it('counts days of the calendar of the shop', () => {
     expect(readPeriod(new URLSearchParams(), NOW)).toEqual({ from: '2026-12-01', to: '2026-12-24' });
     expect(lastDays(30, NOW)).toEqual({ from: '2026-11-25', to: '2026-12-24' });
+    expect(yesterday(NOW)).toEqual({ from: '2026-12-23', to: '2026-12-23' });
+    expect(lastMonth(NOW)).toEqual({ from: '2026-11-01', to: '2026-11-30' });
+    expect(isPeriod(thisYear(new Date('2028-12-31T05:00:00Z')))).toBe(true);
   });
 
   it.each([
