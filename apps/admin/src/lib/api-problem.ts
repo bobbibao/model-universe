@@ -101,6 +101,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   ORDER_REQUIRED: 'Loại chi phí này tính theo đơn, cần mã đơn hàng.',
   ORDER_REVIEW_CHANGED: 'Đơn vừa được người khác đối soát. Hãy đóng và mở lại để xem bản mới.',
   OUT_OF_STOCK: 'Không đủ hàng sẵn bán.',
+  OWN_ACCOUNT: 'Bạn không đổi được vai trò hoặc khóa tài khoản của chính mình.',
   OWNERSHIP_UNSETTLED: 'Cửa hàng chưa sở hữu món hàng cầm cố này.',
   OWNER_REQUIRED: 'Chỉ chủ cửa hàng làm được việc này.',
   PACKAGE_REQUIRED: 'Đơn này chưa có phương án đóng gói. Hãy đo kiện hàng.',

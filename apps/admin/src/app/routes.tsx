@@ -59,6 +59,9 @@ const pages: readonly IPage[] = [
   { path: '/finance/refunds', load: () => import('../features/refunds/refund-list-page') },
   { path: '/alerts', load: () => import('../features/alerts/alert-page') },
   { path: '/incidents', load: () => import('../features/audit/incident-page') },
+  { path: '/customers', load: () => import('../features/customers/customer-list-page') },
+  { path: '/customers/:userId', load: () => import('../features/customers/customer-page') },
+  { path: '/contacts', load: () => import('../features/customers/contact-list-page') },
   { path: '/audit', load: () => import('../features/audit/audit-page') },
 ];
 
