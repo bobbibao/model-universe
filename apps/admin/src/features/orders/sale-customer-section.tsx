@@ -41,6 +41,7 @@ export const SaleCustomerSection = ({ draft, errors, onChange }: ISaleCustomerSe
         </div>
       ) : (
         <CustomerPicker
+          hint="Theo số điện thoại, email hoặc tên. Bỏ qua để bán cho khách lẻ."
           onPick={(match) => {
             onChange({ customer: match, recipientName: match.name, phone: match.phone ?? '' });
           }}
