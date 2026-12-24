@@ -198,6 +198,9 @@ describe('asking for a return', () => {
     await send('put', `admin/returns/${returns[0]!.id}/intake`, admin, 200, { decision: 'REJECTED', note: 'Used' });
     expect((await send('get', `returns/orders/${order.id}`, customer, 200)).lines[0]?.returnable).toBe(1);
     expect(await events()).toEqual(['returns.ReturnRequested.v1', 'returns.ReturnRejected.v1']);
+    expect(await select('SELECT payload FROM outbox.messages ORDER BY seq LIMIT 1')).toMatchObject([
+      { payload: { items: [{ productName: expect.stringMatching(/./) as string, quantity: 1 }] } },
+    ]);
   });
 
   it('shows the order among the returns of the customer until the shop looked at it', async () => {

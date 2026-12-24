@@ -4,7 +4,8 @@ import { Alert } from '../../components/alert';
 import { SelectField, TextField } from '../../components/fields';
 import { useWrite } from '../../lib/use-write';
 import { type DeliverySetup, type OriginRequest, saveOrigin } from './setup';
-import { BOX_FIELDS, type BoxKey, completeValues, WholeFields, type WholeValues } from './whole-fields';
+import { completeValues, WholeFields, type WholeValues } from '../../components/whole-fields';
+import { BOX_FIELDS, type BoxKey } from './box-fields';
 
 type ViewConfig = NonNullable<OriginRequest['viewConfig']>;
 const VIEW_OPTIONS = [

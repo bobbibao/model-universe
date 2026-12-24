@@ -14,6 +14,16 @@ export interface ICouponSearch extends IPageRequest {
   readonly direction: 'asc' | 'desc';
 }
 
+/** A voucher of one member that ends soon. */
+export interface IExpiringVoucher extends Pick<
+  ICouponRecord,
+  'code' | 'expiresAt' | 'discountPercent' | 'fixedAmountVnd' | 'maxDiscountVnd' | 'maxShippingVnd'
+> {
+  readonly couponId: number;
+  readonly userId: number;
+  readonly hours: 24 | 72;
+}
+
 /** The codes as an admin manages them. */
 export interface ICouponCatalog {
   search(search: ICouponSearch): Promise<IPage<ICouponRecord>>;
@@ -33,6 +43,11 @@ export interface ICouponCatalog {
   /** The member has this code, and no older member code. Writes only what is different. */
   saveMemberCode(userId: number, terms: IMemberCode): Promise<void>;
   stopMemberCode(userId: number): Promise<void>;
+  /**
+   * Unused vouchers of members that end within 72 or 24 hours, each answered once per limit. The nearer limit settles
+   * the other one.
+   */
+  takeExpiring(now: Date, limit: number, transaction: ITransaction): Promise<IExpiringVoucher[]>;
   /** Active codes among these that end too soon end later. */
   extend(codes: readonly string[], dates: { readonly endingBefore: Date; readonly until: Date }): Promise<void>;
 }

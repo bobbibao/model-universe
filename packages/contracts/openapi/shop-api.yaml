@@ -6099,6 +6099,8 @@ paths:
                           minimum: -9007199254740991
                           nullable: true
                           type: integer
+                        canRevert:
+                          type: boolean
                         createdAt:
                           format: date-time
                           pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
@@ -6168,6 +6170,7 @@ paths:
                         - status
                         - answer
                         - revertedByKey
+                        - canRevert
                         - revertedAt
                         - threadId
                         - runId
@@ -6214,6 +6217,42 @@ paths:
       security:
         - __Host-mu_admin: []
       summary: What the agent changed and who allowed it, the latest first
+      tags:
+        - agent
+  /api/v1/admin/agent/actions/{key}/revert:
+    post:
+      operationId: AdminAgentActionsController_revert_v1
+      parameters:
+        - in: path
+          name: key
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  detail:
+                    type: string
+                  ref:
+                    type: string
+                required:
+                  - ref
+                  - detail
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Take back what the agent did; a second time changes nothing
       tags:
         - agent
   /api/v1/admin/agent/settings:
