@@ -1,0 +1,43 @@
+{
+  "name": "@mu/storefront",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 6050",
+    "build": "next build",
+    "start": "next start -p 6050",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.0",
+    "@mu/api-client": "workspace:*",
+    "@mu/ui": "workspace:*",
+    "next": "^16.0.0",
+    "next-intl": "^4.14.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-hook-form": "^7.90.0",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@mu/eslint-config": "workspace:*",
+    "@mu/tsconfig": "workspace:*",
+    "@tailwindcss/postcss": "^4.3.0",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.0",
+    "@types/node": "catalog:",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "eslint": "catalog:",
+    "jsdom": "^31.3.0",
+    "postcss": "^8.5.0",
+    "tailwindcss": "^4.3.0",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

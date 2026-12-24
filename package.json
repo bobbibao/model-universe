@@ -21,8 +21,8 @@
     "test:db": "turbo run test:db",
     "check": "turbo run lint typecheck test build && pnpm format:check && pnpm knip",
     "contracts": "turbo run contracts",
-    "format": "prettier --write apps/admin apps/server packages/api-client packages/domain packages/ui tooling infra/compose.yaml package.json pnpm-workspace.yaml turbo.json \"!packages/api-client/src/shop-api.ts\"",
-    "format:check": "prettier --check apps/admin apps/server packages/api-client packages/domain packages/ui tooling infra/compose.yaml package.json pnpm-workspace.yaml turbo.json \"!packages/api-client/src/shop-api.ts\"",
+    "format": "prettier --write apps/admin apps/server apps/storefront packages/api-client packages/domain packages/ui tooling infra/compose.yaml package.json pnpm-workspace.yaml turbo.json \"!packages/api-client/src/shop-api.ts\"",
+    "format:check": "prettier --check apps/admin apps/server apps/storefront packages/api-client packages/domain packages/ui tooling infra/compose.yaml package.json pnpm-workspace.yaml turbo.json \"!packages/api-client/src/shop-api.ts\"",
     "knip": "knip"
   },
   "devDependencies": {
@@ -61,6 +61,11 @@
         ],
         "ignoreDependencies": [
           "pg-hstore"
+        ]
+      },
+      "apps/storefront": {
+        "ignoreDependencies": [
+          "tailwindcss"
         ]
       },
       "packages/api-client": {
