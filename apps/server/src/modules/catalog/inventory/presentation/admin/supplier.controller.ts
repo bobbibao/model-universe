@@ -1,7 +1,14 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { Idempotent } from '@nestjs/idempotency';
-import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiCreatedResponse,
+  ApiHeader,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import type { IPage } from '#common/application/page.interface.js';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
@@ -47,6 +54,7 @@ export class SupplierController {
   @Post()
   @RequirePermission('inventory:manage')
   @Idempotent({ required: true })
+  @ApiHeader({ name: 'idempotency-key', required: true })
   @ApiOperation({ summary: 'Add a supplier' })
   @ApiCreatedResponse({ standardSchema: supplierResponseSchema })
   create(@Body({ schema: saveSupplierSchema }) supplier: SaveSupplierDto): Promise<ISupplier> {

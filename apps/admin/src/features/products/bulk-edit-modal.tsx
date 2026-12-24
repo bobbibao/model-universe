@@ -44,7 +44,7 @@ export const BulkEditModal = ({ products, nodes, onClose, onSaved }: IBulkEditMo
         },
       };
       const { selectedCount } = bodyOf(
-        await shopApi.POST('/api/v1/admin/products/bulk', { body: request, headers: headersFor(request) }),
+        await shopApi.POST('/api/v1/admin/products/bulk', { body: request, params: { header: headersFor(request) } }),
       );
       await onSaved();
       notify({ tone: 'success', title: `Đã cập nhật ${selectedCount} sản phẩm.` });

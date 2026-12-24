@@ -54,6 +54,9 @@ export interface IAgentActionSearch extends IPageRequest {
   readonly text?: string | undefined;
 }
 
+/** The guard that watches running campaigns of the agent names its actions like this. */
+export const INCIDENT_PREFIX = 'guard-';
+
 export interface IAgentActionRepository {
   find(idempotencyKey: string): Promise<IAgentActionRecord | null>;
   /**
@@ -69,6 +72,8 @@ export interface IAgentActionRepository {
   finish(id: number, status: 'applied' | 'failed'): Promise<void>;
   /** Nobody else reverts it until the transaction ends. */
   lock(idempotencyKey: string, transaction: ITransaction): Promise<IAgentActionRecord | null>;
+  /** What the guard stopped since then: where a campaign of the agent went wrong. */
+  listIncidentEndpoints(since: Date, transaction: ITransaction): Promise<string[]>;
   markReverted(id: number, byKey: string, transaction: ITransaction): Promise<void>;
   /** The latest first. */
   search(search: IAgentActionSearch): Promise<IPage<IAgentActionView>>;

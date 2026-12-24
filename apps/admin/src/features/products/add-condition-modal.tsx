@@ -57,9 +57,8 @@ export const AddConditionModal = ({ product, nodes, onClose }: IAddConditionModa
       };
       const { id, sku } = bodyOf(
         await shopApi.POST('/api/v1/admin/products/{productId}/conditions', {
-          params: { path: { productId: product.id } },
+          params: { path: { productId: product.id }, header: headersFor(request) },
           body: request,
-          headers: headersFor(request),
         }),
       );
       onClose();

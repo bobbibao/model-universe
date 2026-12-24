@@ -3,9 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import type { AgentOrder } from '#modules/operations/agent-gateway/application/agent-order.js';
 import { AgentRefusedError } from '#modules/operations/agent-gateway/domain/agent-refused.error.js';
-import { DEFAULT_AGENT_SETTINGS } from '#modules/operations/agent-gateway/domain/agent-settings.js';
+import { SETTING_DEFAULTS } from '#modules/operations/agent-gateway/domain/saved-setting.js';
 import { decideApproval } from '#modules/operations/agent-gateway/domain/approval.policy.js';
-import type { AutonomyMode } from '#modules/operations/agent-gateway/domain/capability.js';
 import {
   checkCoupon,
   checkDiscount,
@@ -107,7 +106,7 @@ const shopOf = (changes: object) => {
     settings: {
       isAgentEnabled: settings['growth.enabled'],
       marginFloorPercent,
-      modes: { ...DEFAULT_AGENT_SETTINGS.modes, ...(settings.autonomy as Record<string, AutonomyMode>) },
+      modes: { ...SETTING_DEFAULTS.autonomy, ...settings.autonomy },
     },
   };
 };

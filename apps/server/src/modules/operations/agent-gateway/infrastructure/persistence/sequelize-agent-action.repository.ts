@@ -5,12 +5,13 @@ import type { IPage } from '#common/application/page.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { containsPattern } from '#database/folded-search.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import type {
-  IAgentActionAudit,
-  IAgentActionRecord,
-  IAgentActionRepository,
-  IAgentActionSearch,
-  IAgentActionView,
+import {
+  type IAgentActionAudit,
+  type IAgentActionRecord,
+  type IAgentActionRepository,
+  type IAgentActionSearch,
+  type IAgentActionView,
+  INCIDENT_PREFIX,
 } from '../../application/ports/agent-action.repository.interface.js';
 import type { IAgentAnswer, IAgentRequest } from '../../domain/agent-request.js';
 import { AgentActionModel } from './agent-action.model.js';
@@ -126,6 +127,19 @@ export class SequelizeAgentActionRepository implements IAgentActionRepository {
       lock: inTransaction.LOCK.UPDATE,
     });
     return row && toRecord(row);
+  }
+
+  async listIncidentEndpoints(since: Date, transaction: ITransaction): Promise<string[]> {
+    const rows = await AgentActionModel.findAll({
+      attributes: ['endpoint'],
+      where: {
+        writeClass: 'protective',
+        actionId: { [Op.startsWith]: INCIDENT_PREFIX },
+        createdAt: { [Op.gt]: since },
+      },
+      transaction: toSequelizeTransaction(transaction),
+    });
+    return rows.map(({ endpoint }) => endpoint);
   }
 
   async markReverted(id: number, revertedByKey: string, transaction: ITransaction): Promise<void> {
