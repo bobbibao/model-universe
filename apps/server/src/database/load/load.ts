@@ -6,7 +6,33 @@ import { loadDatabaseUrl } from '#platform/config/load-database-url.js';
 import { loadShop } from './load-shop.js';
 import { toMarkdown } from './report.js';
 
-// node dist/database/load/load.js --source "$SOURCE_DATABASE_URL" [--replace] [--report <directory>]
+/*
+ * The cutover, step by step. Rehearse steps 3 to 8 at least once with a fresh copy, on a machine without the keys of
+ * mail, payOS, SuperAI, Facebook and Telegram: the worker sends what is still waiting to be sent.
+ *
+ *  1. Close the old shop: the maintenance page is up, then stop its server, so that no job and no webhook writes.
+ *  2. Copy its database (`pg_dump -Fc`) and restore it beside the new one. Keep the dump and the volumes `uploads` and
+ *     `private-evidence`: they are the way back and the archive.
+ *  3. Create the new, empty database and run its migrations: `node dist/src/database/migrate.js`.
+ *  4. Load, with DATABASE_URL set to the new database:
+ *       node dist/src/database/load/load.js --source "$SOURCE_DATABASE_URL"
+ *     It copies everything in one transaction and commits only when every check of its report is equal. Read the report:
+ *     the warnings are what was already wrong in the old data. Again, for a newer copy: add `--replace`. It refuses once
+ *     the new shop has written anything itself.
+ *  5. Copy the files, with the R2_* values, MEDIA_PUBLIC_URL and SHOP_PUBLIC_URL of the new shop set:
+ *       node dist/src/database/load/load-files.js --uploads <dir> --images <old app>/public/images --evidence <dir>
+ *     It can run before the closing day as well: only new and changed files are sent again. After every load it has to
+ *     run once more, because it also writes the new addresses into the rows.
+ *  6. Money in the bank and in cash is not in the old database: post both as an entry against `opening_balance_equity`.
+ *  7. Start the api without the worker, look at the shop and the admin site, and compare the open orders, holds, refunds
+ *     and pawn loans with the report.
+ *  8. Start the worker, then let the web addresses and webhooks point to the new shop. Until this step the way back is to
+ *     start the old server again; after it, orders exist that the old shop does not know.
+ *
+ * Everybody signs in again: sessions of the old shop are not carried over, passwords are.
+ */
+
+// Options: --source <url> [--replace] [--report <directory>]
 const { values } = parseArgs({
   options: {
     source: { type: 'string' },
