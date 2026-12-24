@@ -40,6 +40,9 @@ type AdminPermission =
   | 'products:manage'
   | 'refunds:confirm'
   | 'refunds:manage'
+  | 'reservations:compliance'
+  | 'reservations:finance'
+  | 'reservations:manage'
   | 'trade-in:compliance'
   | 'trade-in:finance'
   | 'trade-in:manage';
@@ -51,6 +54,8 @@ const STAFF_MAY: ReadonlySet<Permission> = new Set<Permission>(STAFF_PERMISSIONS
 /** An admin may do everything else, but these only with a scope the owner gave them. */
 const REQUIRED_SCOPES: Partial<Record<Permission, AdminScope>> = {
   'refunds:manage': 'finance',
+  'reservations:finance': 'finance',
+  'reservations:compliance': 'compliance',
   'trade-in:finance': 'finance',
   'trade-in:compliance': 'compliance',
 };
