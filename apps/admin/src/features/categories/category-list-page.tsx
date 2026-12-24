@@ -20,7 +20,7 @@ const MAX_LENGTH = 255;
 
 const saveCategory = async (
   { id, name, slug }: ICategoryDraft,
-  headersFor: (request: unknown) => Readonly<Record<string, string>>,
+  headersFor: (request: unknown) => { readonly 'idempotency-key': string },
 ): Promise<void> => {
   const body = { name, slug };
   assertDone(
