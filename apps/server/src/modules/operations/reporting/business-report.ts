@@ -1,6 +1,6 @@
 import { addDays } from '#common/domain/business-day.js';
 import { type IPeriod, periodOf } from '#common/domain/period.js';
-import { COST_CATEGORIES } from '#modules/operations/finance/index.js';
+import { COST_CATEGORIES } from '../finance/index.js';
 
 export interface IReportedLine {
   readonly id: number;

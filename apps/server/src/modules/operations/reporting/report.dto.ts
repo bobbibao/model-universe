@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { COST_CATEGORIES } from '#modules/operations/finance/index.js';
 import { periodQueryFields } from '#platform/http/request.schema.js';
+import { COST_CATEGORIES } from '../finance/index.js';
 
 const MAX_MONTHS = 24;
 const MAX_LIMIT = 20;
