@@ -11008,6 +11008,188 @@ paths:
       summary: Replace the terms of a code
       tags:
         - loyalty
+  /api/v1/admin/direct-sales:
+    post:
+      operationId: DirectSaleController_sell_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                channel:
+                  enum:
+                    - COUNTER
+                    - ASSISTED
+                  type: string
+                customerUserId:
+                  default: null
+                  maximum: 2147483647
+                  minimum: 1
+                  nullable: true
+                  type: integer
+                expectedTotalVnd:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                fulfillment:
+                  enum:
+                    - HANDOVER
+                    - DELIVERY
+                  type: string
+                items:
+                  items:
+                    properties:
+                      productId:
+                        maximum: 2147483647
+                        minimum: 1
+                        type: integer
+                      quantity:
+                        maximum: 999
+                        minimum: 1
+                        type: integer
+                    required:
+                      - productId
+                      - quantity
+                    type: object
+                  maxItems: 100
+                  minItems: 1
+                  type: array
+                note:
+                  default: ""
+                  maxLength: 500
+                  type: string
+                payment:
+                  nullable: true
+                  properties:
+                    externalReference:
+                      pattern: ^[A-Z0-9][A-Z0-9:/._-]{7,127}$
+                      type: string
+                    isMoneyVerified:
+                      enum:
+                        - true
+                      type: boolean
+                    method:
+                      enum:
+                        - CASH
+                        - BANK_TRANSFER
+                      type: string
+                  required:
+                    - method
+                    - externalReference
+                    - isMoneyVerified
+                  type: object
+                recipient:
+                  default: {}
+                  properties:
+                    address:
+                      default: ""
+                      maxLength: 500
+                      type: string
+                    city:
+                      default: ""
+                      maxLength: 150
+                      type: string
+                    phone:
+                      anyOf:
+                        - pattern: ^\+?[0-9\s.-]{8,15}$
+                          type: string
+                        - enum:
+                            - ""
+                          type: string
+                      default: ""
+                    recipientName:
+                      default: ""
+                      maxLength: 150
+                      type: string
+                  type: object
+                requestKey:
+                  pattern: ^[A-Za-z0-9:_-]{8,128}$
+                  type: string
+              required:
+                - requestKey
+                - channel
+                - fulfillment
+                - items
+                - expectedTotalVnd
+                - payment
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  orderId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - orderId
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Sell goods at the counter or for a customer on the phone
+      tags:
+        - checkout
+  /api/v1/admin/direct-sales/customers:
+    get:
+      operationId: DirectSaleController_findCustomers_v1
+      parameters:
+        - in: query
+          name: q
+          required: true
+          schema:
+            maxLength: 150
+            minLength: 2
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    email:
+                      type: string
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    name:
+                      type: string
+                    phone:
+                      nullable: true
+                      type: string
+                  required:
+                    - id
+                    - name
+                    - email
+                    - phone
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Find the account of the customer by email address, phone or name
+      tags:
+        - checkout
   /api/v1/admin/finance/cost-types:
     get:
       operationId: AdminCostTypesController_list_v1
@@ -34224,7 +34406,7 @@ paths:
       parameters:
         - in: query
           name: before
-          required: true
+          required: false
           schema:
             maximum: 2147483647
             minimum: 1

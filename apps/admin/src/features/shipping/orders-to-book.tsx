@@ -1,0 +1,86 @@
+import { Button, FormPageSection, useToast } from '@mu/ui';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { Alert } from '../../components/alert';
+import { useWrite } from '../../lib/use-write';
+import { orderPath } from '../orders/order';
+import { loadDelivery, parcelsToBook } from './delivery';
+import { bookWaybill } from './delivery-writes';
+
+interface IWaitingOrder {
+  readonly orderId: number;
+  readonly orderCode: string;
+  readonly isPlanned: boolean;
+  readonly missingParcels: number;
+  readonly recipientName: string;
+  readonly address: string;
+}
+
+interface IOrdersToBookProps {
+  readonly orders: readonly IWaitingOrder[];
+  readonly onChanged: () => Promise<void>;
+}
+
+/** Paid orders that still need a waybill, so that none is forgotten at the end of the day. */
+export const OrdersToBook = ({ orders, onChanged }: IOrdersToBookProps) => {
+  const { notify } = useToast();
+  const { write, headersFor, isBusy, problem } = useWrite();
+  const [bookingId, setBookingId] = useState<number>();
+  if (orders.length === 0) return null;
+
+  const book = async ({ orderId, orderCode }: IWaitingOrder): Promise<void> => {
+    setBookingId(orderId);
+    const { isDone } = await write(async () => {
+      for (const parcelIndex of parcelsToBook(await loadDelivery(orderId)))
+        await bookWaybill(orderId, {
+          parcelIndex,
+          requestKey: headersFor({ orderId, parcelIndex })['idempotency-key'],
+        });
+    });
+    await onChanged();
+    if (isDone) notify({ tone: 'success', title: `Đã tạo vận đơn cho ${orderCode}.` });
+  };
+
+  return (
+    <FormPageSection
+      title={`${orders.length} đơn đã trả trước nhưng chưa đủ vận đơn`}
+      description="Hệ thống tự thử lại với đơn đã xác nhận. Bạn cũng có thể tạo ngay tại đây."
+    >
+      {problem ? <Alert>{problem}</Alert> : null}
+      <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
+        {orders.map((order) => {
+          const { orderId, orderCode, isPlanned, missingParcels, recipientName, address } = order;
+          return (
+            <li key={orderId} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+              <div className="min-w-48 grow basis-0">
+                <Link to={orderPath(orderId)} className="font-medium underline">
+                  {orderCode}
+                </Link>{' '}
+                · {recipientName}
+                <p className="text-muted wrap-anywhere dark:text-bodydark">
+                  {address}
+                  {missingParcels > 1 ? ` · ${missingParcels} kiện` : ''}
+                </p>
+              </div>
+              {isPlanned ? (
+                <Button
+                  size="sm"
+                  aria-label={`Tạo vận đơn cho ${orderCode}`}
+                  isLoading={isBusy && bookingId === orderId}
+                  disabled={isBusy}
+                  onClick={() => void book(order)}
+                >
+                  Tạo vận đơn
+                </Button>
+              ) : (
+                <Button asChild size="sm" variant="secondary">
+                  <Link to={orderPath(orderId)}>Đo kiện ở trang đơn</Link>
+                </Button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </FormPageSection>
+  );
+};

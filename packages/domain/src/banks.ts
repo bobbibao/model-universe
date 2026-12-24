@@ -52,3 +52,8 @@ const BANK_NAMES: Readonly<Record<string, string>> = {
 
 /** `null` for a bank this list does not know yet. */
 export const bankNameOf = (bin: string | null): string | null => (bin === null ? null : (BANK_NAMES[bin] ?? null));
+
+/** The banks by name, for whoever chooses where money goes. */
+export const BANKS: readonly { readonly bin: string; readonly name: string }[] = Object.entries(BANK_NAMES)
+  .map(([bin, name]) => ({ bin, name }))
+  .sort((one, other) => one.name.localeCompare(other.name));

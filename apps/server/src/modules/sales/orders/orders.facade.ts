@@ -16,7 +16,7 @@ import type { IWaybills } from './application/ports/waybills.interface.js';
 import { OrderMover } from './application/services/order.mover.js';
 import { ReturnRegistry } from './application/services/return.registry.js';
 import { WaybillRegistry } from './application/services/waybill.registry.js';
-import type { INewOrder } from './domain/new-order.js';
+import type { INewOrder, INewSale } from './domain/new-order.js';
 import type { IOrder, IOrderLine, Order } from './domain/order.entity.js';
 
 const DELIVERED_LIMIT = 50;
@@ -53,6 +53,16 @@ export class OrdersFacade {
     const { customerUserId } = order;
     await this.events.publish([orderPlacedEvent.of({ orderId, customerUserId })], { transaction });
     return orderId;
+  }
+
+  /** The same for a direct sale. Nobody has to plan its parcels, so it is not announced; its payment is. */
+  placeSale(sale: INewSale, transaction: ITransaction): Promise<number> {
+    return this.orders.addSale(sale, transaction);
+  }
+
+  /** The order an earlier request with this key made. */
+  findSale(saleKey: string, transaction?: ITransaction): Promise<IPlacedOrder | null> {
+    return this.orders.findSale(saleKey, transaction);
   }
 
   /** Verified upfront money, in the transaction that placed the order; `receivedVnd` is everything so far. */

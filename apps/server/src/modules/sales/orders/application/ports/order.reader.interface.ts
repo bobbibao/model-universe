@@ -1,13 +1,8 @@
 import type { IPage, IPageRequest } from '#common/application/page.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { ICustomerPurchases } from '../../../../customers/identity/index.js';
+import type { IDirectSale } from '../../domain/new-order.js';
 import type { IOrderLine, Order, OrderStatus } from '../../domain/order.entity.js';
-
-/** A sale staff made at the counter or on the phone. */
-export interface IDirectSale {
-  readonly fulfillment: 'HANDOVER' | 'DELIVERY';
-  readonly payment: 'CASH' | 'BANK_TRANSFER' | 'UNPAID';
-}
 
 /** What people read about an order and no rule needs. */
 export interface IOrderDetails {

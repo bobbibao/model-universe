@@ -1,5 +1,6 @@
 'use client';
 
+import { bankNameOf } from '@mu/domain';
 import { Button, Icon, useCountdown, useToast } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { QRCodeSVG } from 'qrcode.react';
@@ -7,7 +8,6 @@ import { type ReactNode, useRef } from 'react';
 import type { CheckoutSession } from '@/features/checkout/checkout';
 import { useCopy } from '@/lib/use-copy';
 import { useShopFormat } from '@/lib/use-shop-format';
-import { bankNameOf } from '../banks';
 import { saveQr } from '../save-qr';
 import { useDeadline } from '../use-deadline';
 
