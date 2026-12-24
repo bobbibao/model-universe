@@ -5,6 +5,7 @@ import { Public } from '#platform/auth/access.decorator.js';
 import { MatchUnitQuery } from '../../application/queries/match-unit/match-unit.query.js';
 import type { IConditionCase } from '../../domain/condition-case.policy.js';
 import { conditionCaseResponse, type MatchUnitDto, matchUnitSchema } from '../dto/trade-in.dto.js';
+import { LimitRequests } from '#platform/http/request-limit.decorator.js';
 
 @ApiTags('trade-in')
 @Public()
@@ -13,6 +14,7 @@ export class ConditionCaseController {
   constructor(private readonly queryBus: QueryBus) {}
 
   @Post('match')
+  @LimitRequests({ name: 'match-unit', max: 600 })
   @HttpCode(200)
   @ApiOperation({ summary: 'The product sold in exactly this condition, with its selling price; never a cost' })
   @ApiOkResponse({ standardSchema: conditionCaseResponse })

@@ -16,6 +16,7 @@ import {
   type VerifySignUpCodeDto,
   verifySignUpCodeSchema,
 } from '../dto/registration.dto.js';
+import { LimitRequests } from '#platform/http/request-limit.decorator.js';
 
 @ApiTags('identity')
 @Public()
@@ -24,6 +25,7 @@ export class RegistrationController {
   constructor(private readonly commandBus: CommandBus) {}
 
   @Post('request-otp')
+  @LimitRequests({ name: 'sign-up-code', max: 20 })
   @HttpCode(204)
   @ApiOperation({ summary: 'Step 1 of signing up: email a six-digit code' })
   @ApiNoContentResponse()
@@ -32,6 +34,7 @@ export class RegistrationController {
   }
 
   @Post('verify-otp')
+  @LimitRequests({ name: 'sign-up-verify', max: 60 })
   @HttpCode(200)
   @ApiOperation({ summary: 'Step 2 of signing up: exchange the code for a token that is valid for 15 minutes' })
   @ApiOkResponse({ standardSchema: signUpTokenResponseSchema })
@@ -42,6 +45,7 @@ export class RegistrationController {
   }
 
   @Post()
+  @LimitRequests({ name: 'sign-up', max: 30 })
   @ApiOperation({ summary: 'Step 3 of signing up: create the account; the person signs in afterwards' })
   @ApiCreatedResponse({ standardSchema: registeredResponseSchema })
   async register(

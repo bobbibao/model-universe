@@ -29,6 +29,7 @@ import {
   suggestionsResponseSchema,
 } from '../dto/address.dto.js';
 import { showroomAnswerSchema } from '../dto/delivery-setup.dto.js';
+import { LimitRequests } from '#platform/http/request-limit.decorator.js';
 
 /** What the address form needs. It hands questions on to the carrier and the map, so nothing sits in between. */
 @ApiTags('shipping')
@@ -77,6 +78,7 @@ export class ShippingController {
   }
 
   @Get('address-suggestions')
+  @LimitRequests({ name: 'find-address', max: 600 })
   @ApiOperation({ summary: 'Find an address by a few words of it' })
   @ApiOkResponse({ standardSchema: suggestionsResponseSchema })
   search(
@@ -86,6 +88,7 @@ export class ShippingController {
   }
 
   @Get('place')
+  @LimitRequests({ name: 'find-address', max: 600 })
   @ApiOperation({ summary: 'The position and the area names of a chosen suggestion' })
   @ApiOkResponse({ standardSchema: placeResponseSchema })
   async place(@Query({ schema: findPlaceSchema }) { id, level }: FindPlaceDto) {
@@ -93,6 +96,7 @@ export class ShippingController {
   }
 
   @Get('reverse')
+  @LimitRequests({ name: 'find-address', max: 600 })
   @ApiOperation({ summary: 'The address under a pin on the map' })
   @ApiOkResponse({ standardSchema: placeResponseSchema })
   async reverse(@Query({ schema: locateSchema }) { lat, lng, level }: LocateDto) {
