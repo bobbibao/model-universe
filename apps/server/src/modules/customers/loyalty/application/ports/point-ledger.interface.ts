@@ -13,7 +13,9 @@ export interface IPointLedger {
   listLatest(userId: number, limit: number): Promise<ILedgerEntry[]>;
   /** Points that came by themselves or from staff since then, the latest first. */
   listGained(userId: number, since: Date, limit: number): Promise<ILedgerEntry[]>;
-  lastCheckIn(userId: number, transaction: ITransaction): Promise<ICheckIn | null>;
+  lastCheckIn(userId: number, transaction?: ITransaction): Promise<ICheckIn | null>;
+  /** Which of these sources the ledger has. */
+  listExisting(sourceReferences: readonly string[]): Promise<ReadonlySet<string>>;
   find(sourceReference: string, transaction: ITransaction): Promise<ILedgerEntry | null>;
   /** Nobody else changes the points of the member until the transaction ends. */
   lockMember(userId: number, transaction: ITransaction): Promise<void>;

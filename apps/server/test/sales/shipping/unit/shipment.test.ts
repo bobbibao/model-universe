@@ -103,10 +103,16 @@ describe('staff', () => {
 
 it('is without an answer when the carrier failed or stayed silent for two minutes', () => {
   const asked = shipmentIn('CREATED', { trackingNumber: null });
-  expect(asked.isBeingBooked(minutesLater(1))).toBe(true);
+  expect(() => {
+    asked.requireBookingDone(minutesLater(1));
+  }).toThrow(expect.objectContaining({ reason: 'WAYBILL_IN_PROGRESS' }) as Error);
   expect(asked.isUnanswered(minutesLater(1))).toBe(false);
   expect(asked.isUnanswered(minutesLater(3))).toBe(true);
   asked.leaveUnanswered('timeout');
+  asked.requireBookingDone(minutesLater(1));
+  expect(asked.isUnanswered(minutesLater(1))).toBe(true);
+  // Staff may correct the status, but still nobody knows the code of the carrier.
+  asked.correct('AWAITING_PICKUP', 'Khách hỏi');
   expect(asked.isUnanswered(minutesLater(1))).toBe(true);
 });
 

@@ -37,6 +37,7 @@ import { type ITradeInOptions, TRADE_IN_OPTIONS } from './application/ports/trad
 import { EstimateUnitHandler } from './application/queries/estimate-unit/estimate-unit.handler.js';
 import { GetBuybackHandler } from './application/queries/get-buyback/get-buyback.handler.js';
 import { GetPawnHandler } from './application/queries/get-pawn/get-pawn.handler.js';
+import { MatchUnitHandler } from './application/queries/match-unit/match-unit.handler.js';
 import { GetValuationHandler } from './application/queries/get-valuation/get-valuation.handler.js';
 import { ListBuybacksHandler } from './application/queries/list-buybacks/list-buybacks.handler.js';
 import { ListPawnsHandler } from './application/queries/list-pawns/list-pawns.handler.js';
@@ -66,6 +67,7 @@ import { AdminPawnDisposalController } from './presentation/admin/admin-pawn-dis
 import { AdminPawnController } from './presentation/admin/admin-pawn.controller.js';
 import { BuybackController } from './presentation/customer/buyback.controller.js';
 import { PawnController } from './presentation/customer/pawn.controller.js';
+import { ConditionCaseController } from './presentation/customer/condition-case.controller.js';
 import { ValuationController } from './presentation/customer/valuation.controller.js';
 import { TradeInFacade } from './trade-in.facade.js';
 
@@ -96,6 +98,7 @@ import { TradeInFacade } from './trade-in.facade.js';
     AdminPawnController,
     BuybackController,
     PawnController,
+    ConditionCaseController,
     ValuationController,
   ],
   providers: [
@@ -145,6 +148,7 @@ import { TradeInFacade } from './trade-in.facade.js';
     GetBuybackHandler,
     GetPawnHandler,
     GetValuationHandler,
+    MatchUnitHandler,
     ListBuybacksHandler,
     ListPawnsHandler,
     TradeInFacade,

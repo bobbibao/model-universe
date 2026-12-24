@@ -3,7 +3,7 @@ import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { ForbiddenError } from '#common/domain/errors.js';
-import { SignedIn } from '#platform/auth/access.decorator.js';
+import { Public, SignedIn } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
 import { idSchema } from '#platform/http/request.schema.js';
@@ -18,6 +18,14 @@ import {
 } from '../../application/commands/save-voucher/save-voucher.command.js';
 import { type SpinResult, SpinWheelCommand } from '../../application/commands/spin-wheel/spin-wheel.command.js';
 import {
+  GetMyPromotionsQuery,
+  type IMyPromotionsView,
+} from '../../application/queries/get-my-promotions/get-my-promotions.query.js';
+import {
+  GetPromotionsQuery,
+  type IPromotionsView,
+} from '../../application/queries/get-promotions/get-promotions.query.js';
+import {
   GetRecentRewardsQuery,
   type IRecentRewardsView,
 } from '../../application/queries/get-recent-rewards/get-recent-rewards.query.js';
@@ -28,6 +36,7 @@ import {
   savedVoucherResponseSchema,
   spinResponseSchema,
 } from '../dto/promotions.dto.js';
+import { myPromotionsResponseSchema, promotionsResponseSchema } from '../dto/promotions-page.dto.js';
 
 /** The people of the shop get no perks. */
 const customerId = ({ userId, role }: IActor): number => {
@@ -44,6 +53,21 @@ export class PromotionsController {
     private readonly commandBus: CommandBus,
     private readonly queryBus: QueryBus,
   ) {}
+
+  @Get('hub')
+  @Public()
+  @ApiOperation({ summary: 'The promotions everybody sees' })
+  @ApiOkResponse({ standardSchema: promotionsResponseSchema })
+  promotions(): Promise<IPromotionsView> {
+    return this.queryBus.execute(new GetPromotionsQuery());
+  }
+
+  @Get('mine')
+  @ApiOperation({ summary: 'My points, check-in, spin, missions and saved vouchers' })
+  @ApiOkResponse({ standardSchema: myPromotionsResponseSchema })
+  myPromotions(@CurrentActor() { userId }: IActor): Promise<IMyPromotionsView> {
+    return this.queryBus.execute(new GetMyPromotionsQuery(userId));
+  }
 
   @Get('rewards/recent')
   @ApiOperation({ summary: 'Points I got in the last 14 days while I was away' })

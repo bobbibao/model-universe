@@ -1,7 +1,7 @@
 # Code guidelines
 
-For `apps/server`, `packages/*` and `tooling/*`. `apps/web-ecommerce` and `apps/agent-service` keep the conventions in
-`CLAUDE.md` and their own docs. New to the server? Start with `apps/server/README.md`.
+For `apps/server`, `apps/admin`, `packages/*` and `tooling/*`. `apps/web-ecommerce` and `apps/agent-service` keep the
+conventions in `CLAUDE.md` and their own docs. New to the server? Start with `apps/server/README.md`.
 
 These are defaults, not laws: follow them unless the situation calls for something else, and then say why in the pull
 request. Judgement beats blind rule-following.
@@ -69,8 +69,8 @@ modules/<area>/<module>/
   handful of files.
 - When `domain/` or `commands/` grows long, ask first whether the module holds two businesses: money that comes in is
   `sales/payments`, money that goes back is `sales/refunds`.
-- Tests live in `apps/server/test/`, which mirrors `src/`: `test/<area>/<module>/{unit,db}/`. Packages keep theirs in
-  `tests/`.
+- Tests live in `apps/server/test/`, which mirrors `src/`: `test/<area>/<module>/{unit,db}/`. Packages and
+  `apps/admin` keep theirs in `tests/`.
 - Read another module's data: its facade. React to a change in another module: a domain event through the outbox.
   Change several modules atomically: the owning use case passes its transaction along.
 - Simple modules use `controller + service + model + index.ts` only.

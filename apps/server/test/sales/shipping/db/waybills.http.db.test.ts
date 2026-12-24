@@ -287,6 +287,19 @@ describe('a real carrier', () => {
     expect((await book(id)).shipments).toMatchObject([{ shopCode: `MU${id}`, status: 'AWAITING_PICKUP' }]);
   });
 
+  it('is waited for: nobody corrects or cancels a waybill that is being made', async () => {
+    const id = await addOrder();
+    const { shipments } = await book(id);
+    const waybill = shipments[0]!.id;
+    await sequelize.query(`UPDATE shipping.order_shipment
+      SET status = 'CREATED', tracking_number = NULL, created_at = now() WHERE id = ${waybill}`);
+    const path = `admin/orders/${id}/shipments/${waybill}`;
+    const inProgress = { reason: 'WAYBILL_IN_PROGRESS' };
+    const status = { status: 'AWAITING_PICKUP' };
+    expect(await call('post', `${path}/status`, { body: status, status: 409 })).toMatchObject(inProgress);
+    expect(await call('post', `${path}/cancel`, { body: { reason: 'Đổi ý' }, status: 409 })).toMatchObject(inProgress);
+  });
+
   it('may stay silent: nobody books again before staff looked the waybill up', async () => {
     goLive();
     const id = await addOrder();
@@ -296,10 +309,14 @@ describe('a real carrier', () => {
     expect(await book(id, {}, { status: 409 })).toMatchObject({ reason: 'WAYBILL_EXISTS' });
     const { shipments } = await call('get', `admin/orders/${id}/shipments`);
     expect(shipments).toMatchObject([{ status: 'CREATED', isUnanswered: true, trackingNumber: null }]);
+    // Neither before nor after a correction by hand is the order cancelled while a courier may come.
     const cancellation = { status: 'CANCELLED', reason: 'out_of_stock' };
-    expect(await call('put', `admin/orders/${id}/status`, { body: cancellation, status: 409 })).toMatchObject({
-      reason: 'WAYBILL_UNANSWERED',
+    const cancelOrder = () => call('put', `admin/orders/${id}/status`, { body: cancellation, status: 409 });
+    expect(await cancelOrder()).toMatchObject({ reason: 'WAYBILL_UNANSWERED' });
+    await call('post', `admin/orders/${id}/shipments/${shipments[0]!.id}/status`, {
+      body: { status: 'AWAITING_PICKUP' },
     });
+    expect(await cancelOrder()).toMatchObject({ reason: 'WAYBILL_UNANSWERED' });
     await call('post', `admin/orders/${id}/shipments/${shipments[0]!.id}/cancel`, {
       body: { reason: 'SuperAI không có' },
     });

@@ -66,7 +66,11 @@ const WHEEL: readonly IWheelField[] = [
   },
   { weight: 200, label: 'Chúc may mắn', prize: { kind: 'none' } },
 ];
+export const WHEEL_PRIZES: readonly string[] = WHEEL.map(({ label }) => label);
 export const WHEEL_ROLLS = WHEEL.reduce((sum, { weight }) => sum + weight, 0);
+
+/** The one spin of the day in the ledger. */
+export const spinReference = (userId: number, now: Date): string => `wheel:${userId}:${shopDate(now)}:1`;
 
 export interface IDrawnPrize {
   /** The field of the wheel. */
