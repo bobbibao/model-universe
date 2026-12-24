@@ -38,8 +38,13 @@ export class IdentityFacade {
   }
 
   /** How staff recognise and reach these people, by account id. */
-  contactsOf(userIds: readonly number[]): Promise<ReadonlyMap<number, IAccountContact>> {
-    return this.directory.contactsOf(userIds);
+  contactsOf(userIds: readonly number[], transaction?: ITransaction): Promise<ReadonlyMap<number, IAccountContact>> {
+    return this.directory.contactsOf(userIds, transaction);
+  }
+
+  /** Where to write to everybody who runs the shop. */
+  listAdminEmails(transaction?: ITransaction): Promise<string[]> {
+    return this.directory.listAdminEmails(transaction);
   }
 
   /** The names staff see, by account id; somebody without a name is shown by email address. */

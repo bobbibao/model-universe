@@ -21,6 +21,8 @@ const SCHEDULES: readonly ISchedule[] = [
   { id: 'book-waybills', queue: 'fulfillment', everySeconds: 60 },
   { id: 'sync-shipments', queue: 'fulfillment', everySeconds: 60 },
   { id: 'follow-holds', queue: 'fulfillment', everySeconds: 60 },
+  { id: 'send-due-messages', queue: 'notifications', everySeconds: 10 },
+  { id: 'link-telegram-groups', queue: 'maintenance', everySeconds: 60 },
   { id: 'follow-pawn-due-dates', queue: 'maintenance', everySeconds: 60 },
   { id: 'run-weekly-sale', queue: 'maintenance', everySeconds: 60 },
   { id: 'follow-up-marketing', queue: 'marketing', everySeconds: 60 },

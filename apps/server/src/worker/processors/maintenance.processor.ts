@@ -2,6 +2,7 @@ import { Processor, WorkerHost } from '@nestjs/bullmq';
 import type { Job } from 'bullmq';
 import { OutboxInbox } from '@nestjs/outbox';
 import { AuditFacade } from '../../modules/operations/audit/index.js';
+import { NotificationsFacade } from '../../modules/operations/notifications/index.js';
 import { TradeInFacade } from '../../modules/partners/trade-in/index.js';
 import { PostgresIdempotencyStore } from '#platform/idempotency/postgres-idempotency.store.js';
 import { IdentityFacade } from '../../modules/customers/identity/index.js';
@@ -21,6 +22,7 @@ export class MaintenanceProcessor extends WorkerHost {
     private readonly loyalty: LoyaltyFacade,
     private readonly tradeIn: TradeInFacade,
     private readonly audit: AuditFacade,
+    private readonly notifications: NotificationsFacade,
   ) {
     super();
   }
@@ -29,6 +31,7 @@ export class MaintenanceProcessor extends WorkerHost {
     if (name === 'follow-pawn-due-dates') await this.tradeIn.followDueDates();
     else if (name === 'run-weekly-sale') await this.loyalty.runWeeklySale();
     else if (name === 'prepare-audit-months') await this.audit.prepareMonths();
+    else if (name === 'link-telegram-groups') await this.notifications.linkTelegramGroups();
     else if (name === 'prune-expired-records') {
       await this.idempotencyKeys.prune();
       await this.inbox.prune(INBOX_RETENTION);
