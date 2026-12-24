@@ -2,24 +2,18 @@ import { z } from 'zod';
 import { pageQueryFields } from '#platform/http/request.schema.js';
 
 const MAX_FIELD_LENGTH = 120;
-const optionalText = (schema: z.ZodString) =>
-  z
-    .literal('')
-    .transform(() => null)
-    .or(schema)
-    .nullable()
-    .default(null);
+const emptyToNull = (value: string | null | undefined): string | null => (value === '' ? null : (value ?? null));
 
 export const sendContactSchema = z.object({
   name: z.string().trim().min(1).max(MAX_FIELD_LENGTH),
   email: z.string().trim().toLowerCase().max(255).pipe(z.email()),
-  phone: optionalText(
-    z
-      .string()
-      .trim()
-      .regex(/^\+?[0-9\s.-]{8,15}$/, 'Enter a valid phone number.'),
-  ),
-  company: optionalText(z.string().trim().max(MAX_FIELD_LENGTH)),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^(\+?[0-9\s.-]{8,15})?$/, 'Enter a valid phone number.')
+    .nullish()
+    .transform(emptyToNull),
+  company: z.string().trim().max(MAX_FIELD_LENGTH).nullish().transform(emptyToNull),
   message: z.string().trim().min(10).max(2000),
 });
 export type SendContactDto = z.output<typeof sendContactSchema>;

@@ -24680,11 +24680,11 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    company?: ("" | string) | null;
+                    company?: string | null;
                     email: string;
                     message: string;
                     name: string;
-                    phone?: ("" | string) | null;
+                    phone?: string | null;
                 };
             };
         };

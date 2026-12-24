@@ -49527,13 +49527,9 @@ paths:
             schema:
               properties:
                 company:
-                  anyOf:
-                    - enum:
-                        - ""
-                      type: string
-                    - maxLength: 120
-                      type: string
+                  maxLength: 120
                   nullable: true
+                  type: string
                 email:
                   maxLength: 255
                   type: string
@@ -49546,13 +49542,9 @@ paths:
                   minLength: 1
                   type: string
                 phone:
-                  anyOf:
-                    - enum:
-                        - ""
-                      type: string
-                    - pattern: ^\+?[0-9\s.-]{8,15}$
-                      type: string
                   nullable: true
+                  pattern: ^(\+?[0-9\s.-]{8,15})?$
+                  type: string
               required:
                 - name
                 - email
