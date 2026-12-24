@@ -26,6 +26,7 @@ import { PromotionsController } from './presentation/customer/promotions.control
 import { AddCouponHandler } from './application/commands/add-coupon/add-coupon.handler.js';
 import { ChangeCouponHandler } from './application/commands/change-coupon/change-coupon.handler.js';
 import { RemoveCouponHandler } from './application/commands/remove-coupon/remove-coupon.handler.js';
+import { AnnounceExpiringVouchersHandler } from './application/commands/announce-expiring-vouchers/announce-expiring-vouchers.handler.js';
 import { RenewStandingOffersHandler } from './application/commands/renew-standing-offers/renew-standing-offers.handler.js';
 import { ListCouponsHandler } from './application/queries/list-coupons/list-coupons.handler.js';
 import { PreviewCouponHandler } from './application/queries/preview-coupon/preview-coupon.handler.js';
@@ -172,6 +173,7 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     AddCouponHandler,
     ChangeCouponHandler,
     RemoveCouponHandler,
+    AnnounceExpiringVouchersHandler,
     RenewStandingOffersHandler,
     ListCouponsHandler,
     PreviewCouponHandler,

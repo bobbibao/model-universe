@@ -33,7 +33,13 @@ export class RequestReturnHandler implements ICommandHandler<RequestReturnComman
         throw new InvalidRequestError('Add a video of opening the parcel that shows the problem.', {
           reason: 'RETURN_VIDEO_REQUIRED',
         });
-      await this.events.publish([returnRequestedEvent.of({ returnId, orderId, customerUserId })], { transaction });
+      const items = lines.map(({ orderItemId, quantity, reason }) => ({
+        productName: order.lines.find(({ id }) => id === orderItemId)?.productName ?? '',
+        quantity,
+        reason,
+      }));
+      const requested = returnRequestedEvent.of({ returnId, orderId, customerUserId, items });
+      await this.events.publish([requested], { transaction });
       return returnId;
     });
   }
