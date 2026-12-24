@@ -1,9 +1,7 @@
-import { earnedPoints, type MemberTierName, VOUCHER_RULE_VERSION } from '@mu/domain';
+import { earnedPoints, type MemberTierName, RETURN_WINDOW_DAYS, VOUCHER_RULE_VERSION } from '@mu/domain';
 import type { INewLedgerEntry, IOrderLedgerEntry } from './ledger-entry.js';
 
 const DAY_MS = 86_400_000;
-/** How long a customer may ask for a return; points never come earlier unless the approved policy says so. */
-const RETURN_WINDOW_DAYS = 30;
 
 /**
  * Orders rewarded under the rules of October 2026 earned more in a higher tier, in basis points. They keep that rule

@@ -81,11 +81,15 @@ export class Coupon {
     return this.current.source === 'loyalty';
   }
 
+  get isRetired(): boolean {
+    return RETIRED_CODE.test(this.current.code);
+  }
+
   /** Whether nothing is left of it: a customer has no use for seeing it. */
   get isSpent(): boolean {
-    const { code, usedAt, reservedOrderId, usageLimit, usageCount, budgetVnd, budgetUsedVnd } = this.current;
+    const { usedAt, reservedOrderId, usageLimit, usageCount, budgetVnd, budgetUsedVnd } = this.current;
     return (
-      RETIRED_CODE.test(code) ||
+      this.isRetired ||
       (usedAt ?? reservedOrderId) !== null ||
       (usageLimit !== null && usageCount >= usageLimit) ||
       (budgetVnd !== null && budgetUsedVnd >= budgetVnd)

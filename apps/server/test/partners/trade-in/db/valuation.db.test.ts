@@ -56,3 +56,26 @@ it('is for signed-in customers, and only of products the shop shows', async () =
   expect((await get((await bed.addModel(hidden)).productId)).status).toBe(404);
   expect((await get(2_000_000_000)).status).toBe(404);
 });
+
+it('matches a condition with the product sold in it, for everybody, and never tells a cost', async () => {
+  const { familyId, productId } = await bed.addModel();
+  const match = (body: object) => bed.post('condition-cases/match', {}, body);
+  const answer = await match({ modelFamilyId: familyId, itemTypeKey: 'new', conditionNodeIds: [] });
+  expect(answer.status).toBe(200);
+  expect(answer.body).toEqual({
+    modelFamilyId: familyId,
+    itemTypeKey: 'new',
+    conditionNodeIds: [],
+    labels: [],
+    otherCondition: '',
+    productId,
+    salePriceVnd: 2_500_000,
+    approvedAt: expect.any(String) as string,
+    capturedAt: expect.any(String) as string,
+  });
+  const unknown = { productId: null, salePriceVnd: null, approvedAt: null };
+  expect((await match({ modelFamilyId: familyId, itemTypeKey: 'preowned' })).body).toMatchObject(unknown);
+  const described = { modelFamilyId: familyId, itemTypeKey: 'new', otherCondition: 'Thiếu tay' };
+  expect((await match(described)).body).toMatchObject(unknown);
+  expect((await match({ modelFamilyId: 2_000_000_000 })).status).toBe(400);
+});

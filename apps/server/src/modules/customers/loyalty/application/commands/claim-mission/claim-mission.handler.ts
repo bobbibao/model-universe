@@ -2,7 +2,7 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, NotFoundError } from '#common/domain/errors.js';
-import { isMission, MISSION_POINTS } from '../../../domain/mission.policy.js';
+import { isMission, MISSION_POINTS, missionReference } from '../../../domain/mission.policy.js';
 import { type IMissionRecords, MISSION_RECORDS } from '../../ports/mission-records.interface.js';
 import { type IPointLedger, POINT_LEDGER } from '../../ports/point-ledger.interface.js';
 import { type IPurchaseRecords, PURCHASE_RECORDS } from '../../ports/purchase-records.interface.js';
@@ -30,7 +30,7 @@ export class ClaimMissionHandler implements ICommandHandler<ClaimMissionCommand>
         {
           userId,
           actorUserId: userId,
-          sourceReference: `mission:${mission}:${userId}`,
+          sourceReference: missionReference(mission, userId),
           kind: 'mission',
           balanceDelta: points,
           lifetimeDelta: 0,

@@ -28,6 +28,7 @@ export class CorrectShipmentHandler implements ICommandHandler<CorrectShipmentCo
       actorUserId: staffUserId,
       details: {},
       apply: (locked) => {
+        locked.requireBookingDone(new Date());
         locked.correct(status, reason);
         return status;
       },

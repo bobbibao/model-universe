@@ -149,9 +149,18 @@ export class Shipment {
   }
 
   /** The carrier may answer any moment. */
-  isBeingBooked(now: Date): boolean {
+  private isBeingBooked(now: Date): boolean {
     const isAsked = now.getTime() - this.current.createdAt.getTime() < BOOKING_MS;
     return this.isWithoutAnswer && this.current.failureReason === null && isAsked;
+  }
+
+  /** Nobody may change it before the carrier has answered. */
+  requireBookingDone(now: Date): void {
+    if (this.isBeingBooked(now))
+      throw new ConflictError('The carrier is making this waybill now. Try again in two minutes.', {
+        reason: 'WAYBILL_IN_PROGRESS',
+        isRetryable: true,
+      });
   }
 
   /** Nobody knows whether the carrier made the waybill: staff look it up there before they try again. */
@@ -160,7 +169,7 @@ export class Shipment {
   }
 
   private get isWithoutAnswer(): boolean {
-    return this.current.status === 'CREATED' && this.current.trackingNumber === null;
+    return this.isAtShop && this.current.trackingNumber === null;
   }
 
   book(booking: IBooking): void {

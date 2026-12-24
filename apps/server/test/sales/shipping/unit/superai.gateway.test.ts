@@ -198,6 +198,17 @@ describe('waybills', () => {
     expect(server.calls.at(-1)?.body).toEqual({ code: ['S1', 'S2'] });
   });
 
+  it.each([
+    { status: 200, body: {} },
+    { status: 429, body: { message: 'Too many requests' } },
+    { status: 404, body: { error: false, message: '', data: null } },
+  ])('are not refused by an answer that does not say so: $status $body', async (answer) => {
+    const live = new SuperAiGateway({ ...OPTIONS, baseUrl: server.baseUrl, mode: 'live' });
+    server.answers.set('POST /orders/create', () => answer);
+    await expect(live.book(waybill)).rejects.toMatchObject({ code: 'unavailable' });
+    expect(server.calls).toHaveLength(1);
+  });
+
   it('of the account before are asked with its token', async () => {
     const live = new SuperAiGateway({ ...OPTIONS, previousToken: 'token-0', baseUrl: server.baseUrl, mode: 'live' });
     server.answers.set('GET /orders/info', ({ token }) =>
