@@ -53,7 +53,7 @@ describe('ProductCard', () => {
 
   it('triggers add-to-cart callback with brief added feedback and accessible >= 44px save button', () => {
     vi.useFakeTimers();
-    const handleAdd = vi.fn();
+    const handleAdd = vi.fn(() => true);
     const handleSave = vi.fn();
 
     render(<ProductCard product={sampleProduct} isSaved={false} onToggleSave={handleSave} onAddToCart={handleAdd} />);
@@ -65,15 +65,15 @@ describe('ProductCard', () => {
     fireEvent.click(saveButton);
     expect(handleSave).toHaveBeenCalledWith(sampleProduct);
 
-    const addButton = screen.getByRole('button', { name: 'Thêm vào giỏ' });
+    const addButton = screen.getByRole('button', { name: 'Thêm vào giỏ Porsche 911 GT3 RS 1:18' });
     fireEvent.click(addButton);
     expect(handleAdd).toHaveBeenCalledWith(sampleProduct);
-    expect(screen.getByRole('button', { name: 'Đã thêm!' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Đã thêm! Porsche 911 GT3 RS 1:18' })).toBeInTheDocument();
 
     act(() => {
       vi.advanceTimersByTime(1500);
     });
-    expect(screen.getByRole('button', { name: 'Thêm vào giỏ' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Thêm vào giỏ Porsche 911 GT3 RS 1:18' })).toBeInTheDocument();
   });
 
   it('renders custom renderLink, fromPriceVnd, and custom footerAction slot', async () => {

@@ -14,6 +14,7 @@ import { PasswordField } from '../components/password-field';
 import { TextField } from '../components/text-field';
 import { EMAIL_MAX } from '../fields';
 import { withoutLocale } from '../return-path';
+import { useGuestsOnly } from '../use-guests-only';
 import { useSession } from './session-provider.island';
 
 export interface ISignInFormIslandProps {
@@ -83,6 +84,7 @@ const GoogleSignIn = ({ returnPath }: Pick<ISignInFormIslandProps, 'returnPath'>
 export const SignInFormIsland = ({ email, returnPath, isGoogleRefused, isNewAccount }: ISignInFormIslandProps) => {
   const t = useTranslations('signIn');
   const router = useRouter();
+  useGuestsOnly(withoutLocale(returnPath));
   const { setAccount } = useSession();
   const refusalText = useRefusalText();
   const [refusal, setRefusal] = useState<string>();

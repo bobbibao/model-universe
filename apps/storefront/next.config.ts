@@ -28,6 +28,10 @@ const nextConfig: NextConfig = {
       { source: '/:locale(vi|en)/shop', destination: '/:locale/cua-hang', permanent: true },
       { source: '/shop', destination: '/vi/cua-hang', permanent: true },
       { source: '/:locale(vi|en)/:legacy(search|kit-finder)', destination: '/:locale/cua-hang', permanent: true },
+      { source: '/:locale(vi|en)/login', destination: '/:locale/auth/signin', permanent: false },
+      { source: '/:locale(vi|en)/register', destination: '/:locale/auth/signup', permanent: false },
+      { source: '/login', destination: '/vi/auth/signin', permanent: false },
+      { source: '/register', destination: '/vi/auth/signup', permanent: false },
       { source: '/about-us', destination: '/vi/about', permanent: false },
       { source: '/:locale(vi|en)/about-us', destination: '/:locale/about', permanent: false },
     ];

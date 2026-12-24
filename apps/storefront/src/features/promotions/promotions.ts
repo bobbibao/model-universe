@@ -44,4 +44,6 @@ export interface IReward {
   readonly title: string;
   readonly points?: number | undefined;
   readonly code?: string | null | undefined;
+  /** Where the points come from, for who was not there when they came. */
+  readonly from?: string | undefined;
 }

@@ -5,6 +5,7 @@ import { serviceQuestions } from '@/features/services/data';
 import { isLocale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 import { getSiteUrl } from '@/lib/env';
+import type { PageSearchParams } from '@/lib/search-params';
 import { breadcrumbSchema, faqSchema, serviceSchema } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
 import { searchKeywords } from '@/seo/keywords';
@@ -26,8 +27,11 @@ export async function generateMetadata({ params }: ILocalePageProps): Promise<Me
   });
 }
 
-export default async function ServicesPage({ params }: ILocalePageProps) {
-  const { locale } = await params;
+export default async function ServicesPage({
+  params,
+  searchParams,
+}: ILocalePageProps & { readonly searchParams: Promise<PageSearchParams> }) {
+  const [{ locale }, { tab }] = await Promise.all([params, searchParams]);
   if (!isLocale(locale)) notFound();
   const t = textsFor(locale, 'pages.services');
   const tCrumb = textsFor(locale, 'crumbs');
@@ -47,7 +51,7 @@ export default async function ServicesPage({ params }: ILocalePageProps) {
           breadcrumbSchema(base, locale, [[tCrumb('services'), '/services']]),
         ]}
       />
-      <ServicesOverviewView locale={locale} />
+      <ServicesOverviewView locale={locale} initialTab={typeof tab === 'string' ? tab : undefined} />
     </>
   );
 }

@@ -1,6 +1,5 @@
 import {
   Badge,
-  Icon,
   SiteFooter,
   type ISiteFooterColumn,
   type ISiteFooterContactItem,
@@ -8,12 +7,15 @@ import {
   type ISiteFooterSocialLink,
 } from '@mu/ui';
 import { getTranslations } from 'next-intl/server';
+import { ConsentSettingsIsland } from '@/features/consent/islands/consent-settings.island';
+import { hasTags } from '@/features/consent/tags';
 import { type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { CONTACT } from '@/lib/contact';
 import { getStorefrontEnv } from '@/lib/env';
 import { BackToTopIsland } from '../islands/back-to-top.island';
 import { BrandWordmark } from './brand-wordmark';
+import { ChannelMark } from './channel-mark';
 
 export interface IStorefrontFooterProps {
   readonly locale: Locale;
@@ -35,6 +37,10 @@ export const StorefrontFooter = async ({ locale }: IStorefrontFooterProps) => {
         { key: 'shop', label: tNav('shop'), href: '/cua-hang' },
         { key: 'offers', label: tContact('footerOffers'), href: '/uu-dai' },
         { key: 'guides', label: tContact('footerGuides'), href: '/huong-dan' },
+        ...(getStorefrontEnv().hasAssistant
+          ? [{ key: 'assistant', label: tNav('assistant'), href: '/assistant' }]
+          : []),
+        { key: 'saved', label: tNav('saved'), href: '/wishlist' },
       ],
     },
     {
@@ -42,6 +48,7 @@ export const StorefrontFooter = async ({ locale }: IStorefrontFooterProps) => {
       title: tFooter('services'),
       links: [
         { key: 'allServices', label: tNav('servicesShort'), href: '/services' },
+        { key: 'reserve', label: tNav('holds'), href: '/services/reserve' },
         { key: 'sell', label: tServices('buyback'), href: '/services/sell' },
         { key: 'trade', label: tServices('trade'), href: '/services/trade' },
         { key: 'pawn', label: tServices('pawn'), href: '/services/pawn' },
@@ -53,10 +60,7 @@ export const StorefrontFooter = async ({ locale }: IStorefrontFooterProps) => {
       key: 'support',
       title: tContact('footerSupport'),
       links: [
-        ...(getStorefrontEnv().hasAssistant
-          ? [{ key: 'assistant', label: tNav('assistant'), href: '/assistant' }]
-          : []),
-        { key: 'reserve', label: tNav('holds'), href: '/services/reserve' },
+        { key: 'orders', label: tContact('footerOrders'), href: '/order-history' },
         { key: 'contact', label: tNav('contact'), href: '/contact' },
         { key: 'about', label: tNav('about'), href: '/about' },
       ],
@@ -99,21 +103,21 @@ export const StorefrontFooter = async ({ locale }: IStorefrontFooterProps) => {
       key: 'zalo',
       label: 'Zalo',
       href: CONTACT.zalo,
-      icon: <Icon name="phone" size={18} />,
+      icon: <ChannelMark name="zalo" />,
       isExternal: true,
     },
     {
       key: 'facebook',
       label: 'Facebook',
       href: CONTACT.facebook,
-      icon: <Icon name="share" size={18} />,
+      icon: <ChannelMark name="facebook" />,
       isExternal: true,
     },
     {
       key: 'tiktok',
       label: 'TikTok',
       href: CONTACT.tiktok,
-      icon: <Icon name="spark" size={18} />,
+      icon: <ChannelMark name="tiktok" />,
       isExternal: true,
     },
   ];
@@ -157,6 +161,7 @@ export const StorefrontFooter = async ({ locale }: IStorefrontFooterProps) => {
           <span>
             © {new Date().getFullYear()} {tFooter('copyright')}
           </span>
+          {hasTags(getStorefrontEnv().tagIds) ? <ConsentSettingsIsland label={tFooter('cookies')} /> : null}
           <BackToTopIsland label={tContact('backToTop')} />
         </span>
       }

@@ -64,8 +64,9 @@ export const ReviewReminderIsland = () => {
   const count = pending.length;
   return (
     <aside
+      data-reminder
       aria-label={t('label')}
-      className="fixed inset-x-4 bottom-38 z-30 flex flex-wrap items-center gap-3 rounded-panel border border-ivory-line bg-surface p-3 shadow-mu-md sm:right-auto sm:w-96 lg:bottom-6 lg:left-6"
+      className="fixed inset-x-4 bottom-38 z-30 flex flex-wrap [html:has([data-consent])_&]:hidden items-center gap-3 rounded-panel border border-ivory-line bg-surface p-3 shadow-mu-md sm:right-auto sm:w-96 lg:bottom-6 lg:left-6"
     >
       <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-control border border-ivory-line bg-paper">
         <Image src={first.imageUrl} alt="" fit="contain" isFill sizes="48px" className="p-1" />

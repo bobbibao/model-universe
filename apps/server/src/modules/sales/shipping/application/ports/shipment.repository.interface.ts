@@ -65,8 +65,8 @@ export interface IShipmentRepository {
   countAtShop(): Promise<Readonly<Record<Exclude<PrintState, 'all'>, number>>>;
   /** By order, how many of its parcels have a waybill; orders without one are left out. */
   countParcelsWithWaybill(orderIds: readonly number[]): Promise<ReadonlyMap<number, number>>;
-  /** Orders of which some parcels have, or had, a waybill and others none; by order, how many have none. */
-  listHalfBooked(limit: number): Promise<ReadonlyMap<number, number>>;
+  /** By order, how many parcels never got a waybill that counts; orders without any waybill are left out. */
+  countLeftBehind(orderIds: readonly number[]): Promise<ReadonlyMap<number, number>>;
   markPrinted(ids: readonly number[], printBatchId: number, now: Date, transaction: ITransaction): Promise<void>;
   /** Of these orders those where every parcel has, or had, a waybill. */
   listFullyBooked(orderIds: readonly number[]): Promise<ReadonlySet<number>>;

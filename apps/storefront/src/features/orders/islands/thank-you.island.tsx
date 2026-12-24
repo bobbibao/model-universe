@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import type { CheckoutSession } from '@/features/checkout/checkout';
 import { SectionCard } from '@/features/checkout/components/section-card';
+import { trackPurchase } from '@/features/consent/tracking';
 import { useBag } from '@/features/bag/use-bag';
 import { Link, useRouter } from '@/i18n/navigation';
 import { usePolling } from '@/lib/use-polling';
@@ -23,6 +24,9 @@ const ASK_INTERVAL_MS = 3000;
 const PlacedOrder = ({ orderId }: { readonly orderId: number }) => {
   const t = useTranslations('orders');
   const { order, error, load } = useOrder(orderId);
+  useEffect(() => {
+    if (order) trackPurchase(order);
+  }, [order]);
   if (!order)
     return error === undefined ? (
       <Skeleton className="h-80 rounded-panel" />

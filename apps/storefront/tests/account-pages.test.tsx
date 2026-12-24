@@ -13,7 +13,7 @@ import { safeReturnPath, withoutLocale } from '@/features/session/return-path';
 import { renderPage } from './render-page';
 import { ACCOUNT, fakeVisitorApi, refusal } from './visitor-api';
 
-const router = vi.hoisted(() => ({ push: vi.fn() }));
+const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 const location = vi.hoisted(() => ({ pathname: '/user-profile' }));
 
 vi.mock('@/i18n/navigation', () => ({
@@ -95,6 +95,7 @@ const press = (name: string): void => {
 
 beforeEach(() => {
   router.push.mockReset();
+  router.replace.mockReset();
   location.pathname = '/user-profile';
 });
 afterEach(() => {
@@ -139,6 +140,15 @@ describe('sign-in page', () => {
       { email: 'khach@shop.example', password: 'made-up-password' },
     ]);
     expect(screen.queryByRole('link', { name: 'Tiếp tục với Google' })).not.toBeInTheDocument();
+  });
+
+  it('sends whoever is signed in already on to where they were going', async () => {
+    fakeVisitorApi({ ...SIGNED_IN, ...NO_GOOGLE });
+    await showSignIn({ redirect: '/vi/account/addresses' });
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith('/account/addresses');
+    });
+    expect(router.push).not.toHaveBeenCalled();
   });
 
   it('says in Vietnamese why the server refuses, and for how long', async () => {

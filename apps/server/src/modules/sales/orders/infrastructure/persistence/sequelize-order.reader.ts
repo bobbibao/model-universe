@@ -94,11 +94,12 @@ export class SequelizeOrderReader implements IOrderReader {
     return rows.map(toRead);
   }
 
-  async listOnTheirWay(orderIds: readonly number[]): Promise<IReadOrder[]> {
+  async listOnTheirWay(limit: number): Promise<IReadOrder[]> {
     const rows = await OrderModel.findAll({
-      where: { ...PAID_FOR_COURIER, status: 'SHIPPED', id: [...orderIds] },
+      where: { ...PAID_FOR_COURIER, status: 'SHIPPED' },
       include: [LINES],
       order: [['id', 'ASC']],
+      limit,
     });
     return rows.map(toRead);
   }

@@ -10,7 +10,7 @@ import { getSeller } from '@/features/sellers/data';
 import { isEnglish, isLocale } from '@/i18n/config';
 import { PageTexts } from '@/i18n/page-texts';
 import { textsFor } from '@/i18n/texts';
-import { getSiteUrl } from '@/lib/env';
+import { getSiteUrl, getStorefrontEnv } from '@/lib/env';
 import { unitPath } from '@/lib/product-path';
 import type { PageSearchParams } from '@/lib/search-params';
 import { breadcrumbSchema, organizationId, productSpecifications } from '@/seo/json-ld';
@@ -203,6 +203,7 @@ export default async function ProductPage(props: IProductPageProps) {
           conditionText: productConditionLabel({ ...unit, condition: seoConditionOf(unit) }, locale),
         }))}
         related={related}
+        hasAssistant={getStorefrontEnv().hasAssistant}
         sellerName={seller?.displayName}
         reviews={
           reviews ? (

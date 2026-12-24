@@ -1,13 +1,24 @@
 'use client';
 
 import { useEffect } from 'react';
+import { trackView } from '@/features/consent/tracking';
 import { recordEvent, recordSearch, recordView } from '../behavior';
 
 /** Shorter visits say nothing about a product. */
 const MIN_DWELL_MS = 4000;
 
+export interface IProductVisitIslandProps {
+  readonly productId: number;
+  readonly name: string;
+  readonly priceVnd: number;
+}
+
 /** The page of a product was opened, and how long somebody stayed. */
-export const ProductVisitIsland = ({ productId }: { readonly productId: number }) => {
+export const ProductVisitIsland = ({ productId, name, priceVnd }: IProductVisitIslandProps) => {
+  useEffect(() => {
+    trackView({ id: productId, name, priceVnd });
+  }, [productId, name, priceVnd]);
+
   useEffect(() => {
     recordView(productId);
     const openedAt = Date.now();

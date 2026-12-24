@@ -1,4 +1,4 @@
-import type { IconName } from '@mu/ui';
+import type { ChannelName } from '@/features/shell/components/channel-mark';
 import { CONTACT } from '@/lib/contact';
 
 export const CONTACT_TOPIC_KEYS = [
@@ -14,7 +14,8 @@ export type ContactTopicKey = (typeof CONTACT_TOPIC_KEYS)[number];
 export interface IContactQuickChannel {
   readonly key: 'phone' | 'zalo' | 'messenger';
   readonly href: string;
-  readonly iconName: IconName;
+  /** Without the mark of a messenger, a plain icon. */
+  readonly mark?: ChannelName | undefined;
   readonly titleKey: 'callHotline' | 'chatZalo' | 'chatMessenger';
   readonly noteText?: string | undefined;
   readonly noteKey?: 'fastestReply' | undefined;
@@ -25,7 +26,6 @@ export const QUICK_CHANNELS: readonly IContactQuickChannel[] = [
   {
     key: 'phone',
     href: CONTACT.tel,
-    iconName: 'phone',
     titleKey: 'callHotline',
     noteText: CONTACT.phoneDisplay,
     isExternal: false,
@@ -33,7 +33,7 @@ export const QUICK_CHANNELS: readonly IContactQuickChannel[] = [
   {
     key: 'zalo',
     href: CONTACT.zalo,
-    iconName: 'spark',
+    mark: 'zalo',
     titleKey: 'chatZalo',
     noteKey: 'fastestReply',
     isExternal: true,
@@ -41,7 +41,7 @@ export const QUICK_CHANNELS: readonly IContactQuickChannel[] = [
   {
     key: 'messenger',
     href: CONTACT.messenger,
-    iconName: 'share',
+    mark: 'messenger',
     titleKey: 'chatMessenger',
     noteText: 'Model Universe',
     isExternal: true,
@@ -50,7 +50,7 @@ export const QUICK_CHANNELS: readonly IContactQuickChannel[] = [
 
 export interface IOtherChannel {
   readonly key: 'tiktok' | 'supportEmail' | 'email';
-  readonly iconName: IconName;
+  readonly mark?: ChannelName | undefined;
   readonly labelKey: 'tiktok' | 'supportEmail' | 'email';
   readonly noteKey: 'tiktokNote' | 'supportEmailNote' | 'emailNote';
   readonly value: string;
@@ -61,7 +61,7 @@ export interface IOtherChannel {
 export const OTHER_CHANNELS: readonly IOtherChannel[] = [
   {
     key: 'tiktok',
-    iconName: 'spark',
+    mark: 'tiktok',
     labelKey: 'tiktok',
     noteKey: 'tiktokNote',
     value: CONTACT.tiktokHandle,
@@ -70,7 +70,6 @@ export const OTHER_CHANNELS: readonly IOtherChannel[] = [
   },
   {
     key: 'supportEmail',
-    iconName: 'mail',
     labelKey: 'supportEmail',
     noteKey: 'supportEmailNote',
     value: CONTACT.supportEmail,
@@ -79,7 +78,6 @@ export const OTHER_CHANNELS: readonly IOtherChannel[] = [
   },
   {
     key: 'email',
-    iconName: 'mail',
     labelKey: 'email',
     noteKey: 'emailNote',
     value: CONTACT.email,

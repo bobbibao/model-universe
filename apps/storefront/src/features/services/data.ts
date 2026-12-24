@@ -4,7 +4,7 @@ import { getMessagesForLocale } from '@/i18n/messages';
 import { textsFor } from '@/i18n/texts';
 
 // Exact service facts from apps/web-ecommerce rules (buyback-pricing, pawn-rules, reservation).
-export const SERVICE_FACTS = {
+const SERVICE_FACTS = {
   sellMaxPercent: 83,
   pawnPercent: 50,
   holdMinPercent: 20,
@@ -32,6 +32,27 @@ export const ALL_SERVICES: readonly ICollectorServiceMeta[] = [
 export const COLLECTOR_SERVICES: readonly ICollectorServiceMeta[] = ALL_SERVICES.filter(
   (service) => service.key !== 'loyalty',
 );
+
+const FACT_KEYS = {
+  sell: 'factSell',
+  trade: 'factTrade',
+  pawn: 'factPawn',
+  partner: 'factPartner',
+  reserve: 'factReserve',
+  loyalty: 'factLoyalty',
+} as const satisfies Record<CollectorServiceKey, string>;
+
+/** The one thing to know about a service before opening it. */
+export const serviceFact = (locale: Locale, service: CollectorServiceKey): string => {
+  const { sellMaxPercent, pawnPercent, holdMinPercent, holdMinDays, holdMaxDays } = SERVICE_FACTS;
+  const percents: Partial<Record<CollectorServiceKey, number>> = {
+    ...{ sell: sellMaxPercent, pawn: pawnPercent, reserve: holdMinPercent },
+  };
+  return textsFor(locale, 'serviceGuide')(FACT_KEYS[service], {
+    percent: percents[service] ?? 0,
+    ...{ minDays: holdMinDays, maxDays: holdMaxDays },
+  });
+};
 
 const QUESTION_IDS = [
   'buyback-flow',

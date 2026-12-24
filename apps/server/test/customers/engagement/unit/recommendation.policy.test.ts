@@ -1,3 +1,4 @@
+import { DEFAULT_RECOMMENDATION_SETTINGS } from '@mu/domain';
 import { describe, expect, it } from 'vitest';
 import type { IProductCard } from '#modules/catalog/products/index.js';
 import {
@@ -6,7 +7,6 @@ import {
   recommend,
   recommendFor,
 } from '#modules/customers/engagement/recommendation.policy.js';
-import { DEFAULT_RECOMMENDATION_SETTINGS } from '#modules/customers/engagement/recommendation-settings.dto.js';
 import { type IInterests, tasteOf } from '#modules/customers/engagement/taste.policy.js';
 
 const NOTHING: IInterests = { cart: [], wishlist: [], bought: [], viewed: [], searches: [] };

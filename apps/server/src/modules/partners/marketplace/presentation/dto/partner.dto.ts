@@ -71,8 +71,12 @@ export const partnerDecisionSchema = z.discriminatedUnion('action', [
 export type PartnerDecisionDto = z.output<typeof partnerDecisionSchema>;
 
 const status = z.enum(PARTNER_STATUSES);
-export const partnerStatusFilterSchema = status.optional();
-export const searchSchema = z.string().trim().max(100).optional();
+export const listPartnersSchema = z.object({
+  offset: offsetSchema,
+  status: status.optional(),
+  q: z.string().trim().max(100).optional(),
+});
+export type ListPartnersDto = z.output<typeof listPartnersSchema>;
 
 const summaryShape = {
   id: z.int(),

@@ -2,7 +2,13 @@ import { AnnouncementTicker, Icon, StoreLayout } from '@mu/ui';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { AssistantLauncherIsland } from '@/features/assistant/islands/assistant-launcher.island';
+import { ConsentBannerIsland } from '@/features/consent/islands/consent-banner.island';
+import { MarketingTagsIsland } from '@/features/consent/islands/marketing-tags.island';
+import { hasTags } from '@/features/consent/tags';
+import { QuickContactIsland } from '@/features/contact/islands/quick-contact.island';
+import { AwayRewardsIsland } from '@/features/loyalty/islands/away-rewards.island';
 import { ReviewReminderIsland } from '@/features/reviews/islands/review-reminder.island';
+import { SaleSplashIsland } from '@/features/sales/islands/sale-splash.island';
 import { type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { textsFor } from '@/i18n/texts';
@@ -24,6 +30,7 @@ export const StorefrontShell = async ({ locale, children }: IStorefrontShellProp
 
   const t = textsFor(locale, 'shell');
   const tAssistant = textsFor(locale, 'assistant');
+  const { hasAssistant, tagIds } = getStorefrontEnv();
   const tickerItems = getAnnouncementItems(locale);
 
   const mobileLabels = {
@@ -46,6 +53,7 @@ export const StorefrontShell = async ({ locale, children }: IStorefrontShellProp
             navOffers: tNav('offers'),
             navServices: tNav('servicesShort'),
             navGuides: tContact('footerGuides'),
+            navAssistant: hasAssistant ? tNav('assistantShort') : undefined,
             navSearch: tNav('search'),
             navSaved: tNav('saved'),
             navContact: tNav('contact'),
@@ -64,8 +72,19 @@ export const StorefrontShell = async ({ locale, children }: IStorefrontShellProp
       floatingSlot={
         <>
           <ReviewReminderIsland />
-          {getStorefrontEnv().hasAssistant ? (
-            <AssistantLauncherIsland locale={locale} label={tAssistant('launcher')} openLabel={tAssistant('open')} />
+          <div className="pointer-events-none fixed right-4 bottom-22 z-40 flex flex-col items-end gap-3 *:pointer-events-auto [html:has([data-consent])_&]:hidden lg:right-6 lg:bottom-6">
+            <QuickContactIsland />
+            {hasAssistant ? (
+              <AssistantLauncherIsland locale={locale} label={tAssistant('launcher')} openLabel={tAssistant('open')} />
+            ) : null}
+          </div>
+          <AwayRewardsIsland />
+          <SaleSplashIsland />
+          {hasTags(tagIds) ? (
+            <>
+              <MarketingTagsIsland ids={tagIds} />
+              <ConsentBannerIsland />
+            </>
           ) : null}
         </>
       }

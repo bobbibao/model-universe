@@ -1,2 +1,38 @@
 @import '@mu/ui/theme.css';
 @source '../../../../packages/ui/src';
+
+/* What the keyboard or a link brings into view stays clear of the header, the buttons and the bar at the foot. */
+html {
+  scroll-padding: 5rem 0 14rem;
+}
+
+html:has([data-reminder]) {
+  scroll-padding-bottom: 18rem;
+}
+
+/* While the question about cookies stands at the foot, it takes the place of the bar, and the page goes on above it. */
+html:has([data-consent]) {
+  scroll-padding-bottom: 20rem;
+
+  & body {
+    padding-bottom: 14rem;
+  }
+
+  & [data-slot='store-mobile-nav'] {
+    visibility: hidden;
+  }
+}
+
+@media (width >= 64rem) {
+  html {
+    scroll-padding-bottom: 10rem;
+  }
+
+  html:has([data-reminder]) {
+    scroll-padding-bottom: 12rem;
+  }
+
+  html:has([data-consent]) body {
+    padding-bottom: 6rem;
+  }
+}

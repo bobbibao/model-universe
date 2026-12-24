@@ -151,15 +151,13 @@ export class SequelizeShipmentRepository implements IShipmentRepository {
     return counts;
   }
 
-  async listHalfBooked(limit: number): Promise<ReadonlyMap<number, number>> {
+  async countLeftBehind(orderIds: readonly number[]): Promise<ReadonlyMap<number, number>> {
     const missing = 'max(parcel_count) - count(DISTINCT parcel_index)';
     const rows = await this.shipments.findAll({
       attributes: ['orderId', [literal(missing), 'missing']],
-      where: { status: { [Op.ne]: 'CANCELLED' } },
+      where: { orderId: [...orderIds], status: { [Op.ne]: 'CANCELLED' } },
       group: ['orderId'],
       having: literal(`${missing} > 0`),
-      order: [['orderId', 'DESC']],
-      limit,
     });
     return new Map(rows.map((row) => [row.orderId, Number(row.get('missing'))]));
   }

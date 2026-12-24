@@ -97,8 +97,6 @@
     "topicOther": "Khác",
     "messagePlaceholder": "Ví dụ: Mình muốn hỏi bản MG Sazabi Ver.Ka còn đủ phụ kiện không?",
     "privacy": "Thông tin chỉ dùng để trả lời bạn.",
-    "floatingOpen": "Liên hệ nhanh",
-    "floatingClose": "Đóng liên hệ nhanh",
     "cartHelp": "Cần hỗ trợ đặt hàng? Gọi {phone} hoặc nhắn Zalo.",
     "footerShop": "Mua sắm",
     "footerSupport": "Hỗ trợ khách hàng",
@@ -115,7 +113,9 @@
     "quickShortCall": "Gọi ngay",
     "quickShortZalo": "Zalo",
     "quickShortMessenger": "Messenger",
-    "addressLine": "730/126 Lê Đức Thọ, An Hội Đông (Gò Vấp), TP. Hồ Chí Minh"
+    "addressLine": "730/126 Lê Đức Thọ, An Hội Đông (Gò Vấp), TP. Hồ Chí Minh",
+    "copyNamed": "Sao chép {value}",
+    "copyFailed": "Chưa sao chép được. Hãy chọn và sao chép bằng tay."
   },
   "studioContent": {
     "aboutEyebrow": "Dành cho người sưu tầm",
@@ -261,7 +261,8 @@
     "heroWhere": "Tại showroom Gò Vấp hoặc gửi bưu điện từ mọi tỉnh thành",
     "statSell": "giá thu tối đa, tính trên giá bán thực",
     "statPawn": "số tiền cầm, tính trên giá bán thực",
-    "statHold": "ngày giữ hàng khi đặt cọc"
+    "statHold": "ngày giữ hàng khi đặt cọc",
+    "factLoyalty": "Tích điểm & ưu đãi hạng"
   },
   "experience": {
     "heroEyebrow": "Dành cho thế hệ sưu tập mới",
@@ -540,23 +541,61 @@
     "hold": "Đặt cọc giữ hàng",
     "partnerNote": "Mô hình này do một đối tác của shop bán.",
     "sellerStore": "Xem gian hàng đối tác",
-    "soldBy": "Mô hình này do {name}, một đối tác của shop, bán."
+    "soldBy": "Mô hình này do {name}, một đối tác của shop, bán.",
+    "saleEndsIn": "Giá ưu đãi kết thúc sau",
+    "daysAndClock": "{days} ngày {clock}",
+    "offers": "Ưu đãi khi mua",
+    "freeshipTitle": "Miễn phí vận chuyển tới {amount}",
+    "freeshipText": "Dùng mã {code} cho đơn từ {amount}.",
+    "freeshipLater": "Có mã miễn phí vận chuyển",
+    "freeshipLaterText": "Cho đơn từ {amount}.",
+    "pointsTitle": "Tích {points} điểm",
+    "pointsText": "Khi đơn hoàn tất. Đổi điểm lấy voucher; hạng càng cao càng được giảm thêm cùng một mã.",
+    "own": {
+      "title": "Bạn có mẫu này?",
+      "sell": "Bán lại cho shop",
+      "trade": "Thu cũ đổi mới",
+      "pawn": "Cầm cố"
+    },
+    "promises": {
+      "title": "Thông tin mua hàng",
+      "delivery": "Giao hàng toàn quốc",
+      "deliveryNote": "Phí vận chuyển tính tại giỏ hàng",
+      "payment": "Chuyển khoản / COD",
+      "paymentNote": "Cọc trước, COD phần còn lại",
+      "returns": "Hỗ trợ đổi trả",
+      "returnsNote": "Theo chính sách và tình trạng đã công bố"
+    },
+    "purchase": "Mua hàng",
+    "chooseAndBuy": "Chọn & mua",
+    "tellMe": "Báo khi có hàng",
+    "unboxing": "Nên quay video mở hộp liên tục để hỗ trợ kiểm tra thiếu phụ kiện hoặc hư hỏng.",
+    "askAssistant": "Hỏi trợ lý về mô hình này",
+    "question": "Giải thích mô hình #{id} ({name}): thông số đã xác minh, tình trạng, ưu nhược điểm và đánh giá của khách.",
+    "assembly": {
+      "title": "Lắp ráp",
+      "unassembled": "Chưa lắp ráp",
+      "partially_assembled": "Lắp ráp một phần",
+      "assembled": "Đã lắp ráp",
+      "painted": "Đã sơn / custom"
+    },
+    "noDefects": "Không ghi nhận lỗi",
+    "toInspect": "Cần kiểm tra"
   },
   "homePage": {
     "allGuides": "Tất cả hướng dẫn",
     "guides": "Hướng dẫn chơi mô hình",
     "learnMore": "Xem chi tiết",
-    "kitCount": "{count} mẫu",
-    "allCategories": "Xem cửa hàng",
     "seeAll": "Xem tất cả",
     "bestSellersNote": "Những mô hình được săn nhiều nhất lúc này.",
     "bestSellers": "Bán chạy nhất",
     "highlights": "Nổi bật tại Model Universe",
-    "dealsAction": "Xem ưu đãi hôm nay",
-    "dealsText": "Ghi rõ tình trạng từng món 2hand, đóng gói chống sốc cẩn thận và giao hàng COD toàn quốc từ Gò Vấp, TP.HCM.",
-    "dealsTitle": "Freeship tới {maxShipping}",
-    "dealsKicker": "Ưu đãi vận chuyển & thành viên",
-    "readOn": "Đọc tiếp"
+    "readOn": "Đọc tiếp",
+    "newest": "Hàng mới về",
+    "newestNote": "Vừa lên kệ, xem trước khi hết.",
+    "under": "Giá tốt dưới 1 triệu",
+    "underNote": "Dễ bắt đầu, hợp làm quà.",
+    "browseBrand": "Xem mô hình"
   },
   "serviceDetails": {
     "sell": {
@@ -678,14 +717,6 @@
       }
     }
   },
-  "serviceFacts": {
-    "loyalty": "Tích điểm & ưu đãi hạng",
-    "reserve": "Cọc từ {percent}% · {minDays}–{maxDays} ngày",
-    "partner": "Ký gửi & đồng bán",
-    "pawn": "{percent}% · 0.3%/ngày",
-    "trade": "Bù chênh lệch linh hoạt",
-    "sell": "Tới {percent}%"
-  },
   "shell": {
     "closeMenu": "Đóng menu",
     "promises": "Cam kết của shop",
@@ -769,7 +800,8 @@
     "notices": "Thông báo",
     "partnerListings": "Hàng đăng bán của tôi",
     "seller": "Gian hàng đối tác",
-    "saved": "Mô hình yêu thích"
+    "saved": "Mô hình yêu thích",
+    "assistantMemory": "Trợ lý nhớ gì về bạn"
   },
   "conditions": {
     "new": "New",
@@ -791,7 +823,8 @@
     "open": "Xem trang sự kiện",
     "products": "{count} mô hình đang ưu đãi",
     "productsLater": "Giảm giá khi sự kiện bắt đầu",
-    "soldOut": "Các mô hình của sự kiện đã bán hết."
+    "soldOut": "Các mô hình của sự kiện đã bán hết.",
+    "seeEvent": "Xem tất cả {count} mẫu"
   },
   "signUp": {
     "title": "Đăng ký tài khoản",
@@ -929,7 +962,9 @@
     "orders": "Đơn hàng",
     "holds": "Giữ hàng",
     "notices": "Thông báo",
-    "unreadNotices": "({count} chưa đọc)"
+    "unreadNotices": "({count} chưa đọc)",
+    "assistant": "Trợ lý",
+    "services": "Yêu cầu dịch vụ"
   },
   "membership": {
     "title": "Thẻ thành viên",
@@ -2141,7 +2176,17 @@
       "review": "Khoản thu của đơn bán đã thay đổi. Shop cần gửi phụ lục mới để hai bên ký."
     },
     "moreHint": "Ảnh JPG, PNG, WebP tối đa 10 MB, video tối đa 100 MB. Chỉ bạn và shop xem được.",
-    "morePhotosHint": "Ảnh JPG, PNG hoặc WebP, tối đa 10 MB mỗi ảnh. Chỉ bạn và shop xem được."
+    "morePhotosHint": "Ảnh JPG, PNG hoặc WebP, tối đa 10 MB mỗi ảnh. Chỉ bạn và shop xem được.",
+    "all": {
+      "guest": "Đăng nhập để xem mọi yêu cầu thu mua, đổi hàng và cầm cố của bạn.",
+      "search": "Tìm theo mã hoặc tên mô hình",
+      "filters": "Trạng thái yêu cầu",
+      "all": "Tất cả",
+      "yourTurn": "Cần bạn xử lý",
+      "shopTurn": "Shop đang xử lý",
+      "over": "Đã xong hoặc đã đóng",
+      "nothingFound": "Không có yêu cầu nào như vậy."
+    }
   },
   "partner": {
     "guest": "Đăng nhập để đăng ký bán mô hình và theo dõi hồ sơ đối tác.",
@@ -2348,7 +2393,10 @@
       "submitted": "Chờ xác minh",
       "approved": "Đã duyệt",
       "rejected": "Từ chối"
-    }
+    },
+    "wheelPrizePoints": "+{points} điểm",
+    "wheelPrizePercent": "Giảm {percent}%",
+    "wheelPrizeNone": "Chúc may mắn"
   },
   "notices": {
     "title": "Thông báo",
@@ -2761,12 +2809,10 @@
     "wheelPrizePercent": "Giảm {percent}%",
     "wheelPrizeNone": "Chúc may mắn",
     "intro": "Mã giảm giá, miễn phí vận chuyển và ưu đãi theo hạng thành viên.",
-    "useNow": "Dùng ngay",
     "savedTitle": "Đã lưu mã vào ví",
     "missionDone": "Hoàn thành nhiệm vụ",
     "checkedInDay": "Điểm danh ngày {day}",
     "checkinGift": "Quà điểm danh ngày {day}",
-    "balance": "Số dư {points} điểm",
     "openWallet": "Xem ví điểm",
     "close": "Đóng",
     "available": "Điểm có thể dùng",
@@ -3023,7 +3069,9 @@
     "increase": "Tăng số lượng",
     "emptyBag": "Giỏ hàng đang trống.",
     "checkoutNote": "Giỏ có {count} sản phẩm. Bạn xem tổng tiền, địa chỉ và cách thanh toán ở trang giỏ hàng rồi mới đặt.",
-    "order": "Đơn hàng {code}"
+    "order": "Đơn hàng {code}",
+    "memoryNote": "Khi bạn đăng nhập, trợ lý có thể đọc thông tin tài khoản và ghi lại sở thích bạn nói ra.",
+    "memoryLink": "Xem và xóa"
   },
   "recommendations": {
     "label": "Chiến lược gợi ý mô hình",
@@ -3074,5 +3122,108 @@
     "body": "Nhận đến +{points} điểm khi đánh giá kèm ảnh",
     "review": "Đánh giá ngay",
     "later": "Để sau"
+  },
+  "assistantMemory": {
+    "title": "Trợ lý nhớ gì về bạn",
+    "intro": "Khi bạn đăng nhập, trợ lý có thể đọc thông tin tài khoản của bạn để tư vấn và ghi lại sở thích bạn nói ra. Bạn xem và xóa được ở đây.",
+    "loading": "Đang tải…",
+    "factsTitle": "Điều bạn đã nói",
+    "empty": "Trợ lý chưa ghi lại điều gì",
+    "delay": "Điều bạn vừa nói có thể mất vài phút mới hiện ở đây.",
+    "quote": "Bạn nói: “{quote}”",
+    "kinds": {
+      "interest": "Sở thích",
+      "budget": "Ngân sách",
+      "goal": "Mục tiêu",
+      "avoid": "Không muốn"
+    },
+    "remove": "Xóa",
+    "removeOne": "Xóa: {text}",
+    "removeAll": "Xóa tất cả",
+    "removeTitle": "Xóa điều này?",
+    "removeAllTitle": "Xóa tất cả điều trợ lý ghi lại?",
+    "removeAllNote": "Trợ lý sẽ quên mọi điều bạn đã nói. Đơn hàng và tài khoản của bạn không thay đổi.",
+    "removed": "Đã xóa.",
+    "cancel": "Hủy",
+    "processing": "Đang xóa…",
+    "usedTitle": "Trợ lý được đọc",
+    "usedNote": "Chỉ khi bạn hỏi, và chỉ của tài khoản bạn.",
+    "usedNothing": "Shop đang tắt phần này: trợ lý không đọc gì từ tài khoản của bạn.",
+    "used": {
+      "orders": "Đơn hàng",
+      "wishlist": "Mô hình yêu thích",
+      "viewed": "Mô hình đã xem",
+      "points": "Điểm thành viên",
+      "addresses": "Địa chỉ giao hàng, không có tên và số điện thoại",
+      "reviews": "Đánh giá bạn đã viết",
+      "returns": "Yêu cầu đổi trả",
+      "habits": "Thói quen mua, tính từ đơn hàng",
+      "preferences": "Điều bạn đã nói với trợ lý"
+    }
+  },
+  "homeOffers": {
+    "endsIn": "Kết thúc sau",
+    "flashUpTo": "Giảm tới {percent}%, số lượng có hạn.",
+    "shopNow": "Mua ngay",
+    "vouchersKicker": "Săn mã mỗi ngày",
+    "vouchersTitle": "Ưu đãi dành cho bộ sưu tập của bạn",
+    "vouchersText": "Chọn mã phù hợp và lưu ưu đãi cho đơn hàng của bạn.",
+    "collect": "Lưu mã ngay",
+    "freeshipKicker": "Miễn phí vận chuyển",
+    "freeshipTitle": "Freeship tới {amount} cho đơn đủ điều kiện",
+    "fromOrder": "Đơn từ {amount}",
+    "seeCodes": "Xem mã freeship",
+    "memberKicker": "Thành viên Model Universe",
+    "memberTitle": "Mua sắm tích điểm, lên hạng nhận thêm quyền lợi",
+    "memberText": "Tích điểm mỗi đơn, đổi điểm lấy voucher; hạng càng cao càng được giảm thêm cùng mã giảm giá.",
+    "memberCta": "Xem quyền lợi",
+    "doors": "Lối tắt ưu đãi",
+    "doorVouchers": "Mã giảm giá",
+    "doorFreeship": "Freeship",
+    "doorCheckin": "Điểm danh",
+    "doorCheckedIn": "Đã điểm danh",
+    "doorWheel": "Vòng quay",
+    "doorFlash": "Flash Sale",
+    "doorMember": "Hạng thành viên",
+    "todayVouchers": "Mã giảm giá hôm nay",
+    "seeAll": "Xem tất cả",
+    "flashSale": "Flash Sale"
+  },
+  "quickContact": {
+    "open": "Liên hệ nhanh",
+    "close": "Đóng liên hệ nhanh",
+    "callHotline": "Gọi hotline",
+    "chatZalo": "Nhắn Zalo",
+    "chatMessenger": "Nhắn Messenger",
+    "fastestReply": "Phản hồi nhanh nhất",
+    "openHours": "Mở cửa {hours} mỗi ngày"
+  },
+  "saleSplash": {
+    "more": "+{count} mẫu khác đang giảm giá",
+    "open": "Săn sale ngay",
+    "later": "Để sau",
+    "close": "Đóng"
+  },
+  "reward": {
+    "close": "Đóng",
+    "points": "+{points} điểm",
+    "balance": "Số dư {points} điểm",
+    "copy": "Sao chép mã",
+    "copied": "Đã sao chép mã {code}.",
+    "copyFailed": "Chưa sao chép được. Hãy chọn và sao chép mã bằng tay.",
+    "useNow": "Dùng ngay",
+    "openWallet": "Xem ví điểm",
+    "awayTitle": "Điểm thưởng đã về ví",
+    "awayMany": "Từ {count} giao dịch gần đây"
+  },
+  "cookieConsent": {
+    "label": "Cài đặt cookie",
+    "text": "Chúng tôi dùng cookie cần thiết để cửa hàng hoạt động. Nếu bạn đồng ý, chúng tôi dùng thêm cookie phân tích và quảng cáo (Meta, Google, TikTok) để đo hiệu quả quảng cáo. Bạn có thể đổi lựa chọn bất cứ lúc nào ở cuối trang.",
+    "analytics": "Phân tích",
+    "marketing": "Quảng cáo",
+    "save": "Lưu lựa chọn",
+    "refuse": "Từ chối",
+    "choose": "Tùy chỉnh",
+    "acceptAll": "Chấp nhận tất cả"
   }
 }

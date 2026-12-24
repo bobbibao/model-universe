@@ -16451,7 +16451,9 @@ export interface operations {
     AdminPartnerListingController_recordTransfer_v1: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                "idempotency-key": string;
+            };
             path: {
                 listingId: number;
             };
@@ -16560,10 +16562,10 @@ export interface operations {
     };
     AdminPartnerController_list_v1: {
         parameters: {
-            query: {
-                offset: number;
-                status: "submitted" | "changes_requested" | "verified" | "rejected" | "restricted" | "suspended" | "closed";
-                q: string;
+            query?: {
+                offset?: number;
+                status?: "submitted" | "changes_requested" | "verified" | "rejected" | "restricted" | "suspended" | "closed";
+                q?: string;
             };
             header?: never;
             path?: never;

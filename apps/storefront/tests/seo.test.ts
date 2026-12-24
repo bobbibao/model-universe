@@ -1,3 +1,4 @@
+import { getStorefrontEnv } from '@/lib/env';
 import { describe, expect, it } from 'vitest';
 import { breadcrumbSchema, jsonLd } from '@/seo/json-ld';
 import {
@@ -160,6 +161,7 @@ describe('storefront SEO', () => {
       siteUrl: base,
       apiUrl: 'https://api.example',
       hasAssistant: false,
+      tagIds: getStorefrontEnv({ NODE_ENV: 'test' }).tagIds,
       googleSiteVerification: 'google-token',
       bingSiteVerification: 'bing-token',
     });

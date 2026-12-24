@@ -15,10 +15,12 @@ interface ISaleEventSectionProps {
   readonly renderedAt: string;
   /** The page of the event, linked where the event is one of several offers. */
   readonly href?: string | undefined;
+  /** Shows only the first of its products, and the way to all of them. */
+  readonly limit?: number | undefined;
 }
 
 /** One sale that runs or is announced, with every product in it. */
-export const SaleEventSection = ({ locale, event, renderedAt, href }: ISaleEventSectionProps) => {
+export const SaleEventSection = ({ locale, event, renderedAt, href, limit }: ISaleEventSectionProps) => {
   const t = useTranslations('sales');
   const isUpcoming = event.status === 'upcoming';
   const titleId = `sale-${String(event.id)}`;
@@ -55,12 +57,22 @@ export const SaleEventSection = ({ locale, event, renderedAt, href }: ISaleEvent
         </p>
       </header>
 
-      <h3 className="mt-6 mb-4 text-title-sm font-semibold text-navy-950">
-        {isUpcoming ? t('productsLater') : t('products', { count: event.products.length })}
-      </h3>
+      <div className="mt-6 mb-4 flex flex-wrap items-center justify-between gap-4">
+        <h3 className="text-title-sm font-semibold text-navy-950">
+          {isUpcoming ? t('productsLater') : t('products', { count: event.products.length })}
+        </h3>
+        {href && limit !== undefined && event.products.length > limit ? (
+          <Link
+            href={href}
+            className="inline-flex min-h-11 items-center text-sm font-medium text-brand hover:underline"
+          >
+            {t('seeEvent', { count: event.products.length })}
+          </Link>
+        ) : null}
+      </div>
       {event.products.length > 0 ? (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {event.products.map((product) => (
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          {event.products.slice(0, limit).map((product) => (
             <ShopProductCardIsland key={product.id} product={toSaleCard(product, event)} locale={locale} />
           ))}
         </div>

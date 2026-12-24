@@ -2,17 +2,15 @@
 
 import { Button, cn, Icon, useToast } from '@mu/ui';
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useCallback, useId, useState } from 'react';
-import { useAccountProblem } from '@/features/account/use-account-problem';
-import { useRequest } from '@/features/requests/use-request';
+import { type ReactNode, useId, useState } from 'react';
 import { useSession } from '@/features/session/islands/session-provider.island';
 import { signInPath } from '@/features/session/return-path';
-import { useMember } from '@/features/session/use-member';
 import { Link } from '@/i18n/navigation';
 import { useShopFormat } from '@/lib/use-shop-format';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
 import { TierTable } from '../components/tier-table';
-import { type IReward, type MyPromotions, type Promotions, prizeTextOf, type Spin } from '../promotions';
+import { type MyPromotions, type Promotions, prizeTextOf, type Spin } from '../promotions';
+import { useMyPromotions } from '../use-my-promotions';
 import { CheckInCardIsland } from './check-in-card.island';
 import { LuckyWheelIsland } from './lucky-wheel.island';
 import { MissionListIsland } from './mission-list.island';
@@ -32,7 +30,7 @@ interface ISectionProps {
 const Section = ({ id, title, intro, action, children }: ISectionProps) => {
   const headingId = useId();
   return (
-    <section id={id} aria-labelledby={headingId} className="mt-12 scroll-mt-28">
+    <section id={id} aria-labelledby={headingId} className="mt-12 scroll-mt-8">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
           <h2 id={headingId} className="text-title-md font-semibold text-navy-950">
@@ -81,43 +79,13 @@ export const PromotionsIsland = ({ promotions }: IPromotionsIslandProps) => {
   const t = useTranslations('promotions');
   const { notify } = useToast();
   const { account, status } = useSession();
-  const isMember = useMember();
-  const problemText = useAccountProblem();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('all');
-  const [isBusy, setIsBusy] = useState(false);
-  const [reward, setReward] = useState<IReward>();
+  const { mine, isBusy, take, give, save, savedCodeOf, reload, reward, clearReward } = useMyPromotions();
   const { loyaltyOpen: isOpen, standing, drops, wheelPrizes, missions } = promotions;
-  const memberId = account?.id;
-
-  const ask = useCallback(
-    () => (memberId === undefined ? Promise.resolve(null) : answerOf(visitorApi().GET('/api/v1/promotions/mine'))),
-    [memberId],
-  );
-  const { request, reload } = useRequest<MyPromotions | null>(ask);
-  const mine = memberId === undefined ? undefined : (request ?? undefined);
 
   const prizeText = (label: string): string => {
     const prize = prizeTextOf(label);
     return prize ? t(prize.key, prize.values) : label;
-  };
-
-  /** One thing at a time; `null` when the shop refused it or nobody is signed in. */
-  const take = async <TAnswer,>(send: () => Promise<TAnswer>): Promise<TAnswer | null> => {
-    if (!isMember(t('signInFirst'))) return null;
-    setIsBusy(true);
-    try {
-      return await send();
-    } catch (error) {
-      notify({ tone: 'danger', title: problemText(error) });
-      await reload();
-      return null;
-    } finally {
-      setIsBusy(false);
-    }
-  };
-  const give = async (got: IReward): Promise<void> => {
-    setReward(got);
-    await reload();
   };
 
   const checkIn = async (): Promise<void> => {
@@ -144,14 +112,6 @@ export const PromotionsIsland = ({ promotions }: IPromotionsIslandProps) => {
       answerOf(visitorApi().POST('/api/v1/promotions/missions/{mission}', { params: { path } })),
     );
     if (result) await give({ title: t('missionDone'), points: result.points });
-  };
-
-  const save = async (couponId: number): Promise<void> => {
-    const path = { couponId };
-    const result = await take(() =>
-      answerOf(visitorApi().POST('/api/v1/promotions/vouchers/{couponId}/claim', { params: { path } })),
-    );
-    if (result) await give({ title: t('savedTitle'), code: result.code });
   };
 
   const shown = [...standing, ...drops].filter(({ benefitType }) => filter === 'all' || benefitType === filter);
@@ -208,7 +168,7 @@ export const PromotionsIsland = ({ promotions }: IPromotionsIslandProps) => {
             <VoucherTicketIsland
               key={voucher.id}
               voucher={voucher}
-              savedCode={mine?.saved.find(({ couponId }) => couponId === voucher.id)?.code}
+              savedCode={savedCodeOf(voucher)}
               isBusy={isBusy}
               onSave={({ id }) => void save(id)}
             />
@@ -257,13 +217,7 @@ export const PromotionsIsland = ({ promotions }: IPromotionsIslandProps) => {
         <p className="mt-4 text-sm leading-6 text-muted">{t('rules')}</p>
       </Section>
 
-      <RewardDialogIsland
-        reward={reward}
-        balance={mine?.member.available}
-        onClose={() => {
-          setReward(undefined);
-        }}
-      />
+      <RewardDialogIsland reward={reward} balance={mine?.member.available} onClose={clearReward} />
     </>
   );
 };

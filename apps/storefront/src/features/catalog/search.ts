@@ -3,6 +3,9 @@ import type { ProductListQuery } from './data';
 
 type AssemblyState = 'assembled' | 'painted' | 'partially_assembled' | 'unassembled';
 
+/** The field that the magnifier of the header leads to. */
+export const SEARCH_FIELD_ID = 'filter-q';
+
 export const PRODUCT_SORTS = ['newest', 'price_asc', 'price_desc', 'name', 'best_selling', 'rating'] as const;
 type ProductSort = (typeof PRODUCT_SORTS)[number];
 export const ASSEMBLY_STATES: readonly AssemblyState[] = ['unassembled', 'partially_assembled', 'assembled', 'painted'];

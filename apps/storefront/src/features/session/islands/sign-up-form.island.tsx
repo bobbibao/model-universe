@@ -23,6 +23,7 @@ import {
 } from '../fields';
 import { newPasswordField } from '../new-password.schema';
 import { useCooldown } from '../use-cooldown';
+import { useGuestsOnly } from '../use-guests-only';
 
 const STEPS = ['email', 'code', 'profile'] as const;
 type Step = (typeof STEPS)[number];
@@ -274,6 +275,7 @@ const ProfileStep = ({
 export const SignUpFormIsland = () => {
   const t = useTranslations('signUp');
   const router = useRouter();
+  useGuestsOnly('/');
   const refusalText = useRefusalText();
   const { secondsLeft, start } = useCooldown();
   const [step, setStep] = useState<Step>('email');

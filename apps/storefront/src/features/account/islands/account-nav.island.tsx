@@ -10,9 +10,11 @@ const ACCOUNT_PAGES = [
   { key: 'overview', href: '/user-profile', iconName: 'user' },
   { key: 'orders', href: '/order-history', iconName: 'box' },
   { key: 'holds', href: '/reservations', iconName: 'calendar' },
+  { key: 'services', href: '/services?tab=history', iconName: 'exchange' },
   { key: 'saved', href: '/wishlist', iconName: 'heart' },
   { key: 'notices', href: '/account/notifications', iconName: 'bell' },
   { key: 'addresses', href: '/account/addresses', iconName: 'truck' },
+  { key: 'assistant', href: '/account/assistant', iconName: 'spark' },
 ] as const satisfies readonly { readonly key: string; readonly href: string; readonly iconName: IconName }[];
 
 /** On a phone the row is wider than the page. */
@@ -21,7 +23,7 @@ const showInRow = (link: HTMLAnchorElement | null): void => {
   if (row) row.scrollLeft = link.offsetLeft - row.offsetLeft;
 };
 
-export const AccountNavIsland = () => {
+export const AccountNavIsland = ({ hasAssistant }: { readonly hasAssistant: boolean }) => {
   const t = useTranslations('account');
   const pathname = usePathname();
   const { status } = useSession();
@@ -30,7 +32,7 @@ export const AccountNavIsland = () => {
   if (status !== 'signed-in') return null;
   return (
     <nav aria-label={t('navigation')} className="mt-6 flex gap-2 overflow-x-auto">
-      {ACCOUNT_PAGES.map(({ key, href, iconName }) => {
+      {ACCOUNT_PAGES.filter(({ key }) => hasAssistant || key !== 'assistant').map(({ key, href, iconName }) => {
         const isCurrent = pathname === href;
         const badge = key === 'notices' ? unreadCount : 0;
         return (
