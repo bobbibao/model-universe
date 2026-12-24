@@ -29,7 +29,7 @@ export const InboxLink = () => {
     <Link
       to="/agent/inbox"
       aria-label={`${count} đề xuất của Agent chờ duyệt`}
-      className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 hover:bg-fill dark:hover:bg-boxdark-2"
+      className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 hover:bg-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:hover:bg-boxdark-2"
     >
       <Icon name="spark" size={18} />
       <Badge tone="warning">{count}</Badge>

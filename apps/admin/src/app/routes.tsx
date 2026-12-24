@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import type { LoaderFunction, RouteObject } from 'react-router';
+import { type LoaderFunction, Navigate, type RouteObject } from 'react-router';
 import { loadSession } from '../features/session/session';
 import { AdminShell } from '../features/shell/admin-shell';
 import { UnknownPage } from '../features/shell/unknown-page';
@@ -97,6 +97,7 @@ export const routes: RouteObject[] = [
     hydrateFallbackElement: <LoadingPage />,
     children: [
       { index: true, element: <HomeRedirect /> },
+      { path: '/products/new', element: <Navigate to="/products/create" replace /> },
       ...pages.map(({ path, load }) => ({
         path,
         lazy: async () => {

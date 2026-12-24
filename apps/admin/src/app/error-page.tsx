@@ -7,7 +7,7 @@ export const ErrorPage = () => {
   const error = useRouteError();
   const { state, revalidate } = useRevalidator();
   return (
-    <main className="flex min-h-screen items-center justify-center bg-whiten p-4">
+    <main className="flex min-h-screen items-center justify-center bg-whiten p-4 dark:bg-boxdark-2 dark:text-bodydark1">
       <title>Đã có lỗi xảy ra | Model Universe</title>
       <EmptyState
         iconName="alert"
