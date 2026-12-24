@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { memberClaimResponseSchema } from './claim.dto.js';
 import { giftResponseSchema, memberLedgerResponseSchema, memberRewardResponseSchema } from './reward.dto.js';
 
 const isoTime = z.iso.datetime();
@@ -37,6 +38,7 @@ export const membershipResponseSchema = z.object({
     }),
   ),
   gifts: z.array(giftResponseSchema.extend({ available: z.boolean() })),
+  claims: z.array(memberClaimResponseSchema),
   history: z.array(memberLedgerResponseSchema),
   wallet: z.array(
     memberRewardResponseSchema.extend({

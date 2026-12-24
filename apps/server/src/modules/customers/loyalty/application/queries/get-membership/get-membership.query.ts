@@ -4,6 +4,7 @@ import type { IPendingPoints } from '../../../domain/order-points.policy.js';
 import type { IVoucherReward } from '../../../domain/reward.policy.js';
 import type { IRewardCoupon } from '../../ports/coupon.repository.interface.js';
 import type { IGift } from '../../ports/reward.repository.interface.js';
+import type { MemberClaimView } from '../claim.view.js';
 import type { MemberLedgerView, MemberRewardView } from '../member-reward.view.js';
 
 export interface IMembershipView {
@@ -17,6 +18,8 @@ export interface IMembershipView {
   readonly rewards: readonly IVoucherReward[];
   readonly gifts: readonly (IGift & { readonly available: boolean })[];
   readonly history: readonly MemberLedgerView[];
+  /** For old purchases. */
+  readonly claims: readonly MemberClaimView[];
   readonly wallet: readonly (MemberRewardView & { readonly coupon: IRewardCoupon | null })[];
 }
 

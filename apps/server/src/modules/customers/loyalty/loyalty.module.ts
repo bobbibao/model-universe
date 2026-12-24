@@ -5,6 +5,14 @@ import { InventoryModule } from '../../catalog/inventory/index.js';
 import { PricingModule } from '../../catalog/pricing/index.js';
 import { ProductsModule } from '../../catalog/products/index.js';
 import { IdentityModule } from '../identity/index.js';
+import { SubmitClaimHandler } from './application/commands/submit-claim/submit-claim.handler.js';
+import { ReviewClaimHandler } from './application/commands/review-claim/review-claim.handler.js';
+import { GetClaimHandler } from './application/queries/get-claim/get-claim.handler.js';
+import { CLAIM_REPOSITORY } from './application/ports/claim.repository.interface.js';
+import { LoyaltyClaimModel } from './infrastructure/persistence/loyalty-claim.model.js';
+import { SequelizeClaimRepository } from './infrastructure/persistence/sequelize-claim.repository.js';
+import { ClaimsController } from './presentation/customer/claims.controller.js';
+import { AdminClaimsController } from './presentation/admin/admin-claims.controller.js';
 import { AddGiftHandler } from './application/commands/add-gift/add-gift.handler.js';
 import { AdjustPointsHandler } from './application/commands/adjust-points/adjust-points.handler.js';
 import { CatchUpPointsHandler } from './application/commands/catch-up-points/catch-up-points.handler.js';
@@ -55,11 +63,13 @@ import { LoyaltyFacade } from './loyalty.facade.js';
       VoucherClaimModel,
       LoyaltyLedgerModel,
       LoyaltyGiftModel,
+      LoyaltyClaimModel,
       LoyaltyRedemptionModel,
     ]),
   ],
-  controllers: [MembershipController, AdminLoyaltyController],
+  controllers: [MembershipController, ClaimsController, AdminLoyaltyController, AdminClaimsController],
   providers: [
+    { provide: CLAIM_REPOSITORY, useClass: SequelizeClaimRepository },
     { provide: REWARD_REPOSITORY, useClass: SequelizeRewardRepository },
     { provide: COUPON_REPOSITORY, useClass: SequelizeCouponRepository },
     { provide: POINT_LEDGER, useClass: SequelizePointLedger },
@@ -70,6 +80,9 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     CreditOrderPointsHandler,
     CreditMaturedOrdersHandler,
     AddGiftHandler,
+    SubmitClaimHandler,
+    ReviewClaimHandler,
+    GetClaimHandler,
     AdjustPointsHandler,
     CatchUpPointsHandler,
     FulfillGiftHandler,

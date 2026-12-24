@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { idSchema } from '#platform/http/request.schema.js';
+import { staffClaimResponseSchema } from './claim.dto.js';
 import { memberLedgerResponseSchema, reasonSchema, requestKeySchema, staffRewardResponseSchema } from './reward.dto.js';
 
 const MAX_POINTS = 2_147_483_647;
@@ -42,6 +43,7 @@ export const loyaltyQueueResponseSchema = z.object({
     returnControlDays: z.int().nullable(),
     orders: z.array(z.object({ orderId: z.int(), userId: z.int(), points: z.int(), creditsAt: z.iso.datetime() })),
   }),
+  claims: z.array(staffClaimResponseSchema),
   gifts: z.array(staffRewardResponseSchema),
   customers: z.record(
     z.string(),

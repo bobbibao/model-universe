@@ -1,4 +1,5 @@
 import { Query } from '@nestjs/cqrs';
+import type { IClaim } from '../../../domain/claim.entity.js';
 import type { IRedemption } from '../../../domain/redemption.entity.js';
 
 export interface ILoyaltyQueueView {
@@ -12,6 +13,8 @@ export interface ILoyaltyQueueView {
       readonly creditsAt: Date;
     }[];
   };
+  /** Old purchases nobody checked yet. */
+  readonly claims: readonly IClaim[];
   /** Gifts that did not go out yet. */
   readonly gifts: readonly IRedemption[];
   /** By user id. */
