@@ -1,6 +1,6 @@
 import { Button, formatDateTime, formatVnd, FormPageSection, Money, useToast } from '@mu/ui';
 import { useWrite } from '../../lib/use-write';
-import { awaitsUpfront, type Order, orderCode, outstandingOf } from './order';
+import { awaitsUpfront, type Order, orderCode } from './order';
 import { askPaymentProvider, type MoneyRecord, recordCollection, recordPrepayment } from './order-writes';
 import { VerifiedMoneyForm } from './verified-money-form';
 
@@ -17,7 +17,7 @@ const openRecordOf = (order: Order): 'receipt' | 'topup' | 'collection' | null =
     return order.paymentStatus === 'PENDING' && order.requiresCollectionConfirmation ? 'collection' : null;
   if (order.status !== 'PROCESSING' || !order.paymentPlan) return null;
   if (order.prepaidVnd === 0) return 'receipt';
-  return outstandingOf(order) > 0 ? 'topup' : null;
+  return order.outstandingVnd > 0 ? 'topup' : null;
 };
 
 const FORMS = {
@@ -37,7 +37,7 @@ export const MoneySection = ({ order, canRecord, onChanged }: IMoneySectionProps
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem } = useWrite();
   const asking = useWrite();
-  const outstandingVnd = outstandingOf(order);
+  const { outstandingVnd } = order;
   const open = canRecord ? openRecordOf(order) : null;
   const isUpfrontMissing = awaitsUpfront(order);
   const facts = [

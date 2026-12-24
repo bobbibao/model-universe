@@ -2,24 +2,21 @@ import { Button, formatVnd, FormPageSection, Skeleton, useToast } from '@mu/ui';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Alert } from '../../components/alert';
-import { bodyOf } from '../../lib/api-answer';
 import { problemMessage } from '../../lib/api-problem';
-import { shopApi } from '../../lib/shop-api';
 import { useWrite } from '../../lib/use-write';
-import { loadRefundPreview, OBSTACLE_LABELS, type RefundPreview } from './refund';
+import { type IRefundRecord, loadRefundPreview, OBSTACLE_LABELS, type RefundPreview, refundToSource } from './refund';
 import { RefundRequestForm } from './refund-request-form';
 
-interface IOrderRefundSectionProps {
-  readonly orderId: number;
-  readonly prepaidVnd: number;
+interface IRefundSectionProps extends IRefundRecord {
+  readonly paidVnd: number;
   /** Only an admin trusted with money sees where the payment came from and what is owed. */
   readonly canManage: boolean;
 }
 
 const LIMIT_TEXT = 'Tài khoản lấy từ dữ liệu có chữ ký của payOS, không ai sửa được.';
 
-/** The money of a cancelled order: back to the account that paid, or to one the customer names. */
-export const OrderRefundSection = ({ orderId, prepaidVnd, canManage }: IOrderRefundSectionProps) => {
+/** The money of a cancelled order or an ended hold: back to the account that paid, or to one the customer names. */
+export const RefundSection = ({ kind, id, paidVnd, canManage }: IRefundSectionProps) => {
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem } = useWrite();
   const [preview, setPreview] = useState<RefundPreview>();
@@ -28,12 +25,12 @@ export const OrderRefundSection = ({ orderId, prepaidVnd, canManage }: IOrderRef
   const load = useCallback(async (): Promise<void> => {
     if (!canManage) return;
     try {
-      setPreview(await loadRefundPreview(orderId));
+      setPreview(await loadRefundPreview({ kind, id }));
       setLoadProblem(undefined);
     } catch (error) {
       setLoadProblem(problemMessage(error));
     }
-  }, [canManage, orderId]);
+  }, [canManage, kind, id]);
 
   useEffect(() => {
     void load();
@@ -41,12 +38,7 @@ export const OrderRefundSection = ({ orderId, prepaidVnd, canManage }: IOrderRef
 
   const refund = async (): Promise<void> => {
     await write(async () => {
-      const { status } = bodyOf(
-        await shopApi.POST('/api/v1/admin/orders/{orderId}/refund-to-source', {
-          params: { path: { orderId } },
-          headers: headersFor({ orderId, preview }),
-        }),
-      );
+      const { status } = await refundToSource({ kind, id }, headersFor({ kind, id, preview }));
       await load();
       notify({
         tone: 'success',
@@ -88,8 +80,8 @@ export const OrderRefundSection = ({ orderId, prepaidVnd, canManage }: IOrderRef
           <summary className="min-h-11 cursor-pointer py-3 font-semibold">Hoàn về tài khoản khác</summary>
           <RefundRequestForm
             key={preview?.amountVnd}
-            orderId={orderId}
-            amountVnd={preview?.amountVnd ?? prepaidVnd}
+            record={{ kind, id }}
+            amountVnd={preview?.amountVnd ?? paidVnd}
             onRequested={load}
           />
         </details>

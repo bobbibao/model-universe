@@ -21,7 +21,10 @@ export class GetOrderHandler implements IQueryHandler<GetOrderQuery> {
     return {
       ...toAdminOrderView(read),
       outstandingVnd: read.order.outstandingVnd,
-      refundableVnd: await this.refunds.refundableVnd('purchase_refund', orderId),
+      // Asked only where there can be some, because it waits for a running payment or refund of the order.
+      refundableVnd: read.order.holdsMoneyAfterCancellation
+        ? await this.refunds.refundableVnd('purchase_refund', orderId)
+        : 0,
       transfers: transfers.map((transfer) => without(transfer, 'orderId')),
     };
   }

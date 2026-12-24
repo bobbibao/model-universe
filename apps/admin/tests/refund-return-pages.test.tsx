@@ -79,6 +79,21 @@ describe('the money of a cancelled order', () => {
     expect(screen.queryByRole('link', { name: 'Mở danh sách hoàn tiền' })).not.toBeInTheDocument();
   });
 
+  it('shows what went back after the delivery, and how much still may', async () => {
+    const refund = {
+      ...{ id: 1, orderId: 21, actorUserId: 7, externalReference: 'FT-MADE-UP-1', merchandiseVnd: 40_000 },
+      ...{ shippingVnd: 5_000, lineRefunds: null, reason: 'Hộp móp', createdAt: '2026-12-24T03:00:00.000Z' },
+    };
+    openPage('/orders/21', {
+      'GET orders/21': () => ({ body: orderOf({ status: 'DELIVERED' }) }),
+      'GET orders/21/sale-refunds': () => ({
+        body: { refunds: [refund], left: { merchandiseVnd: 860_000, shippingVnd: 32_000 } },
+      }),
+    });
+    expect(await screen.findByText(/FT-MADE-UP-1/)).toBeInTheDocument();
+    expect(screen.getByText(/Còn hoàn được tối đa/)).toHaveTextContent(/860.000.*32.000/);
+  });
+
   it('asks for the split of a refund after the delivery when the server needs it', async () => {
     const { sentTo, user } = openPage('/orders/21', {
       'GET orders/21': () => ({ body: orderOf({ status: 'DELIVERED' }) }),
