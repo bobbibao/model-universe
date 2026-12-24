@@ -1,7 +1,7 @@
+import { minimumHoldVnd } from '@mu/domain';
 import { omit } from '#common/domain/omit.js';
 import type { Hold, IHold } from '../../domain/hold.entity.js';
 import { depositBalanceVnd, type IHoldPayment, sumOf } from '../../domain/hold-ledger.js';
-import { minimumHoldVnd } from '../../domain/hold-terms.js';
 import type { IHoldEvent } from '../ports/hold.repository.interface.js';
 import type { IAccountContact } from '../../../../customers/identity/index.js';
 

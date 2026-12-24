@@ -16,23 +16,6 @@ export const RETURN_REASONS = [
   'shipping_damage',
 ] as const satisfies readonly ReturnReason[];
 
-export const MAX_EVIDENCE = 12;
-export const EVIDENCE_TYPES = [
-  'video/mp4',
-  'video/webm',
-  'video/quicktime',
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-] as const;
-export type EvidenceType = (typeof EVIDENCE_TYPES)[number];
-
-/** `null` for a file the shop does not take. */
-export const evidenceTypeOf = ({ type }: File): EvidenceType | null =>
-  EVIDENCE_TYPES.find((taken) => taken === type) ?? null;
-
-export const isVideo = (mimeType: string): boolean => mimeType.startsWith('video/');
-
 /** One word for where a case is: until the shop makes an offer, how far its check got says more. */
 export const caseStateOf = ({ status, resolutionStatus }: ReturnSummary) =>
   resolutionStatus === null || resolutionStatus === 'pending'

@@ -35,7 +35,10 @@ export const fakeVisitorApi = (answers: Readonly<Record<string, Answer | ((body:
   const calls: ICall[] = [];
   vi.stubGlobal('fetch', async (target: Request | string, init?: RequestInit): Promise<Response> => {
     // A file goes to the address of the storage; the file of jsdom cannot be read back here.
-    const request = typeof target === 'string' ? new Request(target, { ...init, body: null }) : target;
+    const request =
+      typeof target === 'string'
+        ? new Request(new URL(target, globalThis.location.href), { ...init, body: null })
+        : target;
     const route = `${request.method} ${new URL(request.url).pathname}`;
     const text = await request.text();
     const body: unknown = text === '' ? undefined : JSON.parse(text);

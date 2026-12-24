@@ -1,6 +1,6 @@
-import type { IRecipient } from '@mu/domain';
+import { type IRecipient, minimumHoldVnd } from '@mu/domain';
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
-import { HOLD_RULE_VERSION, holdDeadline, minimumHoldVnd } from './hold-terms.js';
+import { HOLD_RULE_VERSION, holdDeadline } from './hold-terms.js';
 
 /** As they are stored; `fully_paid` only on holds of earlier rules. */
 export const HOLD_STATUSES = [
