@@ -65,6 +65,19 @@ export class ContactsService {
     return { items: rows.map(toContact), page, perPage, total: count };
   }
 
+  /** What came from this email address, the latest first. */
+  async listFrom(email: string, limit: number): Promise<ContactDto[]> {
+    const rows = await ContactMessageModel.findAll({
+      where: { email: email.toLowerCase() },
+      order: [
+        ['createdAt', 'DESC'],
+        ['id', 'DESC'],
+      ],
+      limit,
+    });
+    return rows.map(toContact);
+  }
+
   async setStatus(id: number, { status }: SetContactStatusDto): Promise<ContactDto> {
     const row = await ContactMessageModel.findByPk(id);
     if (!row) throw new NotFoundError('The message was not found.');
