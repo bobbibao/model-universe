@@ -96,4 +96,9 @@ export class ConditionsFacade {
   familyOf(family: INewModelFamily, transaction: ITransaction): Promise<IModelFamily> {
     return this.families.findOrAdd(family, transaction);
   }
+
+  /** The name and what else its products have in common changed; the family stays the same one. */
+  renameFamily(id: number, family: Omit<INewModelFamily, 'partnerId'>, transaction: ITransaction): Promise<void> {
+    return this.families.rename(id, family, transaction);
+  }
 }
