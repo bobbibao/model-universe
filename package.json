@@ -54,6 +54,8 @@
           "src/worker.ts",
           "src/openapi.ts",
           "src/database/migrate.ts",
+          "src/database/load/load.ts",
+          "src/database/load/load-files.ts",
           "src/database/migrations/*.ts"
         ],
         "project": [

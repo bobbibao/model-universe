@@ -28,7 +28,7 @@ const MIME_TYPES: Readonly<Record<string, string>> = {
  * Where the new shop reads the address of a public file. Events, snapshots and audit rows are history and keep the old
  * address, which has to lead to the media host as well.
  */
-export const ADDRESS_COLUMNS: readonly (readonly [table: string, column: string])[] = [
+const ADDRESS_COLUMNS: readonly (readonly [table: string, column: string])[] = [
   ['products.product', 'image_url'],
   ['products.product_image', 'url'],
   ['orders."order_item"', 'image_url'],

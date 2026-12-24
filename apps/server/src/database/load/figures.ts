@@ -4,7 +4,7 @@ import { type ITable, type Side, withTables } from './catalog.js';
  * "Money the load report compares". Each query gives rows of (part, amount) in the new names; the
  * report shows their count and sum per part.
  */
-export const FIGURES: Readonly<Record<string, string>> = {
+const FIGURES: Readonly<Record<string, string>> = {
   'Received before delivery': `
     select kind || case when external_reference like 'HOLD-%' then ' moved from a reservation' else '' end, amount_vnd
     from order_prepayment where kind in ('receipt', 'topup')`,
