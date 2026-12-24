@@ -1,5 +1,5 @@
 import { Column, DataType, Model, Table } from 'sequelize-typescript';
-import type { ItemType } from '../../domain/condition-tree.js';
+import type { ItemType } from '../../domain/item-type.policy.js';
 import type { ISaleItem } from '../../domain/sale-item.js';
 
 @Table({ schema: 'products', tableName: 'product', underscored: true })
