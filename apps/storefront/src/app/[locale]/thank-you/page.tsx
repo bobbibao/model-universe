@@ -19,7 +19,7 @@ export default async function ThankYouPage({ params, searchParams }: IThankYouPa
   if (!isLocale(locale)) notFound();
 
   return (
-    <PageTexts locale={locale} namespaces={['account', 'orders', 'payment', 'refusals']}>
+    <PageTexts locale={locale} namespaces={['account', 'orders', 'payment', 'refusals', 'visit']}>
       <div className="mu-wrap py-8 sm:py-12">
         <AccountGateIsland>
           <ThankYouIsland orderId={idParam(orderId)} sessionId={idParam(session)} hasGivenUp={payment === 'cancel'} />

@@ -244,6 +244,15 @@ describe('after the payment page', () => {
     expect(await screen.findByRole('heading', { name: 'Đặt hàng thành công' })).toBeInTheDocument();
     expect(screen.getByText('Mã đơn: MU21')).toBeInTheDocument();
   });
+
+  it('shows when the customer comes for the order', async () => {
+    const requested = { address: '1 Đường Thử', city: 'Thành phố Hồ Chí Minh', date: '2026-12-28', slot: '09-12' };
+    const meeting = { status: 'WAITING_FOR_APPOINTMENT', requested, changeRequest: null, history: [] };
+    const order = orderOf({ fulfillmentMethod: 'DIRECT_MEETING', meeting });
+    fakeVisitorApi({ ...SIGNED_IN, 'GET /api/v1/orders/21': { body: order } });
+    show(await ThankYouPage(props({ orderId: '21' })));
+    expect(await screen.findByText('Bạn chọn: 28/12/2026, 9h – 12h')).toBeInTheDocument();
+  });
 });
 
 describe('the orders of a customer', () => {
