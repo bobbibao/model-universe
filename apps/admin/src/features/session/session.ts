@@ -31,6 +31,10 @@ export const signOut = async (): Promise<void> => {
   if (!response.ok) throw new ApiProblem(response, error);
 };
 
-/** Refunds are for admins the owner trusts with money. The server decides again on every call. */
+/** Refunds and money of holds are for admins the owner trusts with money. The server decides again on every call. */
 export const mayManageRefunds = ({ role, scopes }: IAdminSession): boolean =>
   role === 'ADMIN' && scopes.includes('finance');
+
+/** Who settles a dispute about money, apart from those who move it. */
+export const maySettleDisputes = ({ role, scopes }: IAdminSession): boolean =>
+  role === 'ADMIN' && scopes.includes('compliance');

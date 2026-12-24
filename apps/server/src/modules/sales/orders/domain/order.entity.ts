@@ -90,6 +90,11 @@ export class Order {
     return paymentStatus === 'PAID' || status === 'CANCELLED' ? 0 : Math.max(0, totalVnd - prepaidVnd);
   }
 
+  /** Money of a cancelled order is still in the shop. */
+  get holdsMoneyAfterCancellation(): boolean {
+    return this.current.status === 'CANCELLED' && this.current.prepaidVnd > 0;
+  }
+
   get awaitsCollection(): boolean {
     const order = this.current;
     return order.requiresCollectionConfirmation && order.status === 'DELIVERED' && order.paymentStatus !== 'PAID';

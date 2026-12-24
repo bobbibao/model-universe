@@ -3,9 +3,8 @@ import { Button, useToast } from '@mu/ui';
 import { useState } from 'react';
 import { Alert } from '../../components/alert';
 import { MoneyField, SelectField, TextAreaField, TextField } from '../../components/fields';
-import { bodyOf } from '../../lib/api-answer';
-import { shopApi } from '../../lib/shop-api';
 import { useWrite } from '../../lib/use-write';
+import { type IRefundRecord, requestRefund } from './refund';
 
 const ACCOUNT_NUMBER = /^\d{4,34}$/;
 const HOLDER_MAX = 150;
@@ -13,13 +12,13 @@ const REASON_MAX = 1000;
 const BANK_OPTIONS = BANKS.map(({ bin, name }) => ({ value: bin, label: name }));
 
 interface IRefundRequestFormProps {
-  readonly orderId: number;
+  readonly record: IRefundRecord;
   readonly amountVnd: number;
   readonly onRequested: () => Promise<void>;
 }
 
-/** Asks for the refund of a cancelled order to an account the customer named; somebody else approves it. */
-export const RefundRequestForm = ({ orderId, amountVnd: owedVnd, onRequested }: IRefundRequestFormProps) => {
+/** Asks for a refund to an account the customer named; somebody else approves it. */
+export const RefundRequestForm = ({ record, amountVnd: owedVnd, onRequested }: IRefundRequestFormProps) => {
   const { notify } = useToast();
   const { write, headersFor, isBusy, problem } = useWrite();
   const [amountVnd, setAmountVnd] = useState<number | null>(owedVnd);
@@ -44,12 +43,7 @@ export const RefundRequestForm = ({ orderId, amountVnd: owedVnd, onRequested }: 
     if (amountVnd === null || Object.values(errors).some(Boolean)) return;
     await write(async () => {
       const body = { amountVnd, reason: reason.trim(), account: { bank, number: digits, holder: holder.trim() } };
-      bodyOf(
-        await shopApi.POST('/api/v1/admin/orders/{orderId}/refunds', {
-          params: { path: { orderId }, header: headersFor(body) },
-          body,
-        }),
-      );
+      await requestRefund(record, body, headersFor({ record, ...body }));
       await onRequested();
       notify({ tone: 'success', title: 'Đã lập yêu cầu hoàn tiền, chờ người khác duyệt.' });
     });
