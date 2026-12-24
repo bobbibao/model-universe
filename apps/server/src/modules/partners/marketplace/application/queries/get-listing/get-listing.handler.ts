@@ -7,9 +7,9 @@ import {
 } from '../../ports/listing-photo.repository.interface.js';
 import { type IListingRepository, LISTING_REPOSITORY } from '../../ports/listing.repository.interface.js';
 import { type IPartnerRepository, PARTNER_REPOSITORY } from '../../ports/partner.repository.interface.js';
-import { type IShopRecords, SHOP_RECORDS } from '../../ports/shop-records.interface.js';
 import { type IListingView, toListingSeller, visibleListing } from '../listing.view.js';
 import { GetListingQuery } from './get-listing.query.js';
+import { IdentityFacade } from '../../../../../customers/identity/index.js';
 
 @QueryHandler(GetListingQuery)
 export class GetListingHandler implements IQueryHandler<GetListingQuery> {
@@ -17,7 +17,7 @@ export class GetListingHandler implements IQueryHandler<GetListingQuery> {
     @Inject(LISTING_REPOSITORY) private readonly listings: IListingRepository,
     @Inject(PARTNER_REPOSITORY) private readonly partners: IPartnerRepository,
     @Inject(LISTING_PHOTO_REPOSITORY) private readonly photos: IListingPhotoRepository,
-    @Inject(SHOP_RECORDS) private readonly records: IShopRecords,
+    private readonly identity: IdentityFacade,
   ) {}
 
   async execute({ listingId, sellerUserId }: GetListingQuery): Promise<IListingView> {
@@ -31,7 +31,7 @@ export class GetListingHandler implements IQueryHandler<GetListingQuery> {
       photos: await this.photos.listByUrl(urls),
       events: await this.listings.listEvents(listingId),
       ...(sellerUserId === undefined && {
-        seller: toListingSeller(partner, await this.records.findCustomer(partner.props.userId)),
+        seller: toListingSeller(partner, await this.identity.findContact(partner.props.userId)),
       }),
     };
   }

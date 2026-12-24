@@ -38,6 +38,7 @@ import { AdminReturnController } from './presentation/admin/admin-return.control
 import { SaleRefundController } from './presentation/admin/sale-refund.controller.js';
 import { ReturnController } from './presentation/customer/return.controller.js';
 import { ReturnsFacade } from './returns.facade.js';
+import { DisposalReturns } from './application/services/disposal.returns.js';
 
 @Module({
   imports: [
@@ -58,6 +59,7 @@ import { ReturnsFacade } from './returns.facade.js';
     { provide: SALE_REFUND_REPOSITORY, useClass: SequelizeSaleRefundRepository },
     ReturnsFacade,
     OrderReturns,
+    DisposalReturns,
     ReturnChanger,
     ReturnPresenter,
     SaleRefunder,

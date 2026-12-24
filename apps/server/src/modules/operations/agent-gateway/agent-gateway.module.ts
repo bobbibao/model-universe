@@ -38,7 +38,6 @@ import { GRANT_VERIFIER } from './application/ports/grant.verifier.interface.js'
 import { HIGH_RISK_APPROVAL_REPOSITORY } from './application/ports/high-risk-approval.repository.interface.js';
 import { MEMORY_LEARNER } from './application/ports/memory.learner.interface.js';
 import { SHOP_STATE_READER } from './application/ports/shop-state.reader.interface.js';
-import { SOP_CHECKLIST } from './application/ports/sop-checklist.interface.js';
 import { AnswerCustomerHandler } from './application/queries/answer-customer/answer-customer.handler.js';
 import { GetCustomerMemoryHandler } from './application/queries/get-customer-memory/get-customer-memory.handler.js';
 import { GetAgentSettingsHandler } from './application/queries/get-agent-settings/get-agent-settings.handler.js';
@@ -79,7 +78,6 @@ import { SequelizeAssistantSpendingRepository } from './infrastructure/persisten
 import { SequelizeCustomerMemoryRepository } from './infrastructure/persistence/sequelize-customer-memory.repository.js';
 import { SequelizeHighRiskApprovalRepository } from './infrastructure/persistence/sequelize-high-risk-approval.repository.js';
 import { SequelizeShopStateReader } from './infrastructure/persistence/sequelize-shop-state.reader.js';
-import { SequelizeSopChecklist } from './infrastructure/persistence/sequelize-sop.checklist.js';
 import { AdminAgentActionsController } from './presentation/admin/admin-agent-actions.controller.js';
 import { AdminAgentServerController } from './presentation/admin/admin-agent-server.controller.js';
 import { AdminAgentSettingsController } from './presentation/admin/admin-agent-settings.controller.js';
@@ -88,6 +86,7 @@ import { AssistantTurns } from './presentation/customer/assistant.turns.js';
 import { AssistantController } from './presentation/customer/assistant.controller.js';
 import { CustomerMemoryController } from './presentation/customer/customer-memory.controller.js';
 import { AgentApiController } from './presentation/agent/agent-api.controller.js';
+import { ShippingModule } from '../../sales/shipping/index.js';
 
 /** The only way the shop agent changes the shop: checked, recorded, applied once and taken back when it asks. */
 @Module({
@@ -106,6 +105,7 @@ import { AgentApiController } from './presentation/agent/agent-api.controller.js
     ProductsModule,
     ProfileModule,
     ReturnsModule,
+    ShippingModule,
     SequelizeModule.forFeature([
       AgentActionModel,
       AgentApprovalModel,
@@ -153,7 +153,6 @@ import { AgentApiController } from './presentation/agent/agent-api.controller.js
     { provide: ASSISTANT_SPENDING_REPOSITORY, useClass: SequelizeAssistantSpendingRepository },
     { provide: HIGH_RISK_APPROVAL_REPOSITORY, useClass: SequelizeHighRiskApprovalRepository },
     { provide: SHOP_STATE_READER, useClass: SequelizeShopStateReader },
-    { provide: SOP_CHECKLIST, useClass: SequelizeSopChecklist },
     { provide: CUSTOMER_MEMORY_REPOSITORY, useClass: SequelizeCustomerMemoryRepository },
     { provide: MEMORY_LEARNER, useClass: AgentMemoryLearner },
     { provide: CUSTOMER_PLANNER, useClass: AgentCustomerPlanner },

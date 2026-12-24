@@ -32,7 +32,7 @@ export interface IPaymentLedger {
   /** The entry of this transfer in any ledger of the shop, however its reference was written. */
   findByReference(externalReference: string, transaction: ITransaction): Promise<IRecordedTransfer | null>;
   /** Every entry of these orders, the oldest first; the ids count upfront money and collections apart. */
-  listOfOrders(orderIds: readonly number[]): Promise<IOrderTransfer[]>;
+  listOfOrders(orderIds: readonly number[], transaction?: ITransaction): Promise<IOrderTransfer[]>;
   /** The upfront money of the order that went back to the customer. */
   refundedVnd(orderId: number, transaction: ITransaction): Promise<number>;
   add(entry: INewLedgerEntry, transaction: ITransaction): Promise<void>;

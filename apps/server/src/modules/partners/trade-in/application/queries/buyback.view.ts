@@ -5,7 +5,7 @@ import type { IPayout } from '../ports/buyback.repository.interface.js';
 import type { ITradeProduct } from '../../../../catalog/products/index.js';
 import type { IEvidenceFile } from '../ports/evidence.store.interface.js';
 import type { IRequestEvent } from '../ports/request-event.interface.js';
-import type { ICustomerContact } from '../ports/shop-records.interface.js';
+import type { ICustomerContact } from '../../../../customers/identity/index.js';
 import type { IPricedProductSummary, ITransferInstruction } from './request.view.js';
 
 export interface IBuybackSummary extends Omit<IBuybackProps, 'requestKey' | 'requestDigest'> {

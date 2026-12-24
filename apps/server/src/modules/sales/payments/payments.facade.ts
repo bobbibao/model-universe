@@ -80,8 +80,8 @@ export class PaymentsFacade {
   }
 
   /** The recorded money of these orders, the oldest first. */
-  listTransfers(orderIds: readonly number[]): Promise<IOrderTransfer[]> {
-    return this.ledger.listOfOrders(orderIds);
+  listTransfers(orderIds: readonly number[], transaction?: ITransaction): Promise<IOrderTransfer[]> {
+    return this.ledger.listOfOrders(orderIds, transaction);
   }
 
   /** The upfront money of the order that went back to the customer. */

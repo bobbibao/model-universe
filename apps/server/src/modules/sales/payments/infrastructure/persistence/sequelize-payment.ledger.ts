@@ -58,8 +58,12 @@ export class SequelizePaymentLedger implements IPaymentLedger {
     return entry ?? null;
   }
 
-  async listOfOrders(orderIds: readonly number[]): Promise<IOrderTransfer[]> {
-    const query = { where: { orderId: { [Op.in]: [...orderIds] } }, order: [['id', 'ASC']] as [string, string][] };
+  async listOfOrders(orderIds: readonly number[], transaction?: ITransaction): Promise<IOrderTransfer[]> {
+    const query = {
+      where: { orderId: { [Op.in]: [...orderIds] } },
+      order: [['id', 'ASC']] as [string, string][],
+      transaction: transaction ? toSequelizeTransaction(transaction) : null,
+    };
     const [prepayments, receipts] = await Promise.all([
       OrderPrepaymentModel.findAll(query),
       OrderReceiptModel.findAll(query),

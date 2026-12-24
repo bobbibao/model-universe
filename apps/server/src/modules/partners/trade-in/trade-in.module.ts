@@ -32,7 +32,6 @@ import { ProductsModule } from '../../catalog/products/index.js';
 import { EVIDENCE_STORE } from './application/ports/evidence.store.interface.js';
 import { LISTING_REVIEW_REPOSITORY } from './application/ports/listing-review.repository.interface.js';
 import { PAWN_REPOSITORY } from './application/ports/pawn.repository.interface.js';
-import { SHOP_RECORDS } from './application/ports/shop-records.interface.js';
 import { type ITradeInOptions, TRADE_IN_OPTIONS } from './application/ports/trade-in-options.interface.js';
 import { EstimateUnitHandler } from './application/queries/estimate-unit/estimate-unit.handler.js';
 import { GetBuybackHandler } from './application/queries/get-buyback/get-buyback.handler.js';
@@ -61,7 +60,6 @@ import { SequelizeBuybackRepository } from './infrastructure/persistence/sequeli
 import { MediaEvidenceStore } from './infrastructure/media/media-evidence.store.js';
 import { SequelizeListingReviewRepository } from './infrastructure/persistence/sequelize-listing-review.repository.js';
 import { SequelizePawnRepository } from './infrastructure/persistence/sequelize-pawn.repository.js';
-import { SequelizeShopRecords } from './infrastructure/persistence/sequelize-shop.records.js';
 import { AdminBuybackController } from './presentation/admin/admin-buyback.controller.js';
 import { AdminPawnDisposalController } from './presentation/admin/admin-pawn-disposal.controller.js';
 import { AdminPawnController } from './presentation/admin/admin-pawn.controller.js';
@@ -70,15 +68,20 @@ import { PawnController } from './presentation/customer/pawn.controller.js';
 import { ConditionCaseController } from './presentation/customer/condition-case.controller.js';
 import { ValuationController } from './presentation/customer/valuation.controller.js';
 import { TradeInFacade } from './trade-in.facade.js';
+import { IdentityModule } from '../../customers/identity/index.js';
+import { PoliciesModule } from '../../operations/policies/index.js';
+import { SaleReturnsRegistry } from './application/services/sale-returns.registry.js';
 
 @Module({
   imports: [
     ConditionsModule,
     CqrsModule,
+    IdentityModule,
     InventoryModule,
     MediaModule,
     OrdersModule,
     PaymentsModule,
+    PoliciesModule,
     ProductsModule,
     RefundsModule,
     SequelizeModule.forFeature([
@@ -106,7 +109,6 @@ import { TradeInFacade } from './trade-in.facade.js';
     { provide: PAWN_REPOSITORY, useClass: SequelizePawnRepository },
     { provide: LISTING_REVIEW_REPOSITORY, useClass: SequelizeListingReviewRepository },
     { provide: EVIDENCE_STORE, useClass: MediaEvidenceStore },
-    { provide: SHOP_RECORDS, useClass: SequelizeShopRecords },
     {
       provide: TRADE_IN_OPTIONS,
       inject: [ConfigService],
@@ -121,6 +123,7 @@ import { TradeInFacade } from './trade-in.facade.js';
     BuybackChanger,
     ConditionCaseResolver,
     DisposalReader,
+    SaleReturnsRegistry,
     ListingReviewChecker,
     PawnCreditRefundSource,
     DisposalSurplusRefundSource,
