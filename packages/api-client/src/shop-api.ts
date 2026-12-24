@@ -504,6 +504,144 @@ export interface paths {
         patch: operations["AdminConditionTypesController_update_v1"];
         trace?: never;
     };
+    "/api/v1/admin/finance/cost-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the shop spends money on and the usual price of each, those in use first */
+        get: operations["AdminCostTypesController_list_v1"];
+        put?: never;
+        /** Add a cost type */
+        post: operations["AdminCostTypesController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/cost-types/{costTypeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a cost type; recorded expenses keep the price and unit they were written with */
+        put: operations["AdminCostTypesController_update_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/cost-types/{costTypeId}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a cost type off the list; its expenses stay */
+        post: operations["AdminCostTypesController_remove_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the shop spent in a period, the newest first; this month unless told otherwise */
+        get: operations["AdminExpensesController_list_v1"];
+        put?: never;
+        /** Record an expense with the price and unit of its cost type today */
+        post: operations["AdminExpensesController_record_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/expenses/{expenseId}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take an expense back with an opposite entry on the same day */
+        post: operations["AdminExpensesController_reverse_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Orders placed in a period with what is known of their costs, the newest first */
+        get: operations["AdminOrderReviewsController_search_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/orders/{orderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One order with its expenses, its waybills and every review of its costs */
+        get: operations["AdminOrderReviewsController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/orders/{orderId}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write down what the goods of an order cost, as a new version */
+        post: operations["AdminOrderReviewsController_save_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/orders/confirm": {
         parameters: {
             query?: never;
@@ -5289,6 +5427,610 @@ export interface operations {
                         skuSuffix: string;
                         sortOrder: number;
                         uniqueUnit: boolean;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCostTypesController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        basis: "ORDER" | "PARCEL" | "QUANTITY" | "ACTUAL";
+                        /** @enum {string} */
+                        category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "OTHER";
+                        id: number;
+                        isActive: boolean;
+                        name: string;
+                        unit: string;
+                        unitCostVnd: number;
+                        version: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCostTypesController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    basis: "ORDER" | "PARCEL" | "QUANTITY" | "ACTUAL";
+                    /** @enum {string} */
+                    category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "OTHER";
+                    isActive: boolean;
+                    name: string;
+                    unit: string;
+                    unitCostVnd: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        basis: "ORDER" | "PARCEL" | "QUANTITY" | "ACTUAL";
+                        /** @enum {string} */
+                        category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "OTHER";
+                        id: number;
+                        isActive: boolean;
+                        name: string;
+                        unit: string;
+                        unitCostVnd: number;
+                        version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCostTypesController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                costTypeId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    basis: "ORDER" | "PARCEL" | "QUANTITY" | "ACTUAL";
+                    /** @enum {string} */
+                    category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "OTHER";
+                    expectedVersion: number;
+                    isActive: boolean;
+                    name: string;
+                    unit: string;
+                    unitCostVnd: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        basis: "ORDER" | "PARCEL" | "QUANTITY" | "ACTUAL";
+                        /** @enum {string} */
+                        category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "OTHER";
+                        id: number;
+                        isActive: boolean;
+                        name: string;
+                        unit: string;
+                        unitCostVnd: number;
+                        version: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCostTypesController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                costTypeId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedVersion: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        removed: true;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminExpensesController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            amountVnd: number;
+                            /** @enum {string} */
+                            basis: "ORDER" | "PARCEL" | "QUANTITY" | "ACTUAL";
+                            /** @enum {string} */
+                            category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "OTHER";
+                            costTypeId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            /** Format: date */
+                            incurredOn: string;
+                            isReversed: boolean;
+                            name: string;
+                            note: string;
+                            orderId: number | null;
+                            quantity: number;
+                            recordedByUserId: number;
+                            reversesId: number | null;
+                            typeVersion: number;
+                            unit: string;
+                            unitCostVnd: number;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminExpensesController_record_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    costTypeId: number;
+                    expectedTypeVersion?: number;
+                    /** Format: date */
+                    incurredOn: string;
+                    note: string;
+                    /** @default null */
+                    orderId?: number | null;
+                    quantity: number;
+                    unitCostVnd?: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        amountVnd: number;
+                        /** @enum {string} */
+                        basis: "ORDER" | "PARCEL" | "QUANTITY" | "ACTUAL";
+                        /** @enum {string} */
+                        category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "OTHER";
+                        costTypeId: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        /** Format: date */
+                        incurredOn: string;
+                        name: string;
+                        note: string;
+                        orderId: number | null;
+                        quantity: number;
+                        recordedByUserId: number;
+                        reversesId: number | null;
+                        typeVersion: number;
+                        unit: string;
+                        unitCostVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminExpensesController_reverse_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                expenseId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    note: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        amountVnd: number;
+                        /** @enum {string} */
+                        basis: "ORDER" | "PARCEL" | "QUANTITY" | "ACTUAL";
+                        /** @enum {string} */
+                        category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "OTHER";
+                        costTypeId: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        /** Format: date */
+                        incurredOn: string;
+                        name: string;
+                        note: string;
+                        orderId: number | null;
+                        quantity: number;
+                        recordedByUserId: number;
+                        reversesId: number | null;
+                        typeVersion: number;
+                        unit: string;
+                        unitCostVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminOrderReviewsController_search_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                from?: string;
+                to?: string;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            deliveredAt: string | null;
+                            discountVnd: number;
+                            id: number;
+                            items: {
+                                id: number;
+                                partnerId: number | null;
+                                productId: number;
+                                productName: string;
+                                quantity: number;
+                                unitPriceVnd: number;
+                            }[];
+                            recipientName: string;
+                            review: {
+                                costsReviewed: boolean;
+                                /** Format: date-time */
+                                createdAt: string;
+                                items: {
+                                    orderItemId: number;
+                                    unitCostVnd: number | null;
+                                }[];
+                                note: string;
+                                reviewedByUserId: number;
+                                version: number;
+                            } | null;
+                            /** @enum {string} */
+                            salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
+                            shippingDiscountVnd: number;
+                            shippingFeeVnd: number;
+                            /** @enum {string} */
+                            status: "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+                            subtotalVnd: number;
+                            taxVnd: number;
+                            totalVnd: number;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminOrderReviewsController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        deliveredAt: string | null;
+                        discountVnd: number;
+                        expenses: {
+                            amountVnd: number;
+                            /** @enum {string} */
+                            basis: "ORDER" | "PARCEL" | "QUANTITY" | "ACTUAL";
+                            /** @enum {string} */
+                            category: "PACKAGING" | "SHIPPING" | "LABOUR" | "OPERATING" | "OTHER";
+                            costTypeId: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            /** Format: date */
+                            incurredOn: string;
+                            name: string;
+                            note: string;
+                            orderId: number | null;
+                            quantity: number;
+                            recordedByUserId: number;
+                            reversesId: number | null;
+                            typeVersion: number;
+                            unit: string;
+                            unitCostVnd: number;
+                        }[];
+                        id: number;
+                        items: {
+                            id: number;
+                            partnerId: number | null;
+                            productId: number;
+                            productName: string;
+                            quantity: number;
+                            unitPriceVnd: number;
+                        }[];
+                        recipientName: string;
+                        review: {
+                            costsReviewed: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                            items: {
+                                orderItemId: number;
+                                unitCostVnd: number | null;
+                            }[];
+                            note: string;
+                            reviewedByUserId: number;
+                            version: number;
+                        } | null;
+                        reviews: {
+                            costsReviewed: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                            items: {
+                                orderItemId: number;
+                                unitCostVnd: number | null;
+                            }[];
+                            note: string;
+                            reviewedByUserId: number;
+                            version: number;
+                        }[];
+                        /** @enum {string} */
+                        salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
+                        shipments: {
+                            shippingFeeVnd: number;
+                            status: string;
+                            trackingNumber: string | null;
+                        }[];
+                        shippingDiscountVnd: number;
+                        shippingFeeVnd: number;
+                        /** @enum {string} */
+                        status: "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+                        subtotalVnd: number;
+                        taxVnd: number;
+                        totalVnd: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminOrderReviewsController_save_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    costsReviewed: boolean;
+                    expectedVersion: number;
+                    items: {
+                        orderItemId: number;
+                        unitCostVnd: number | null;
+                    }[];
+                    note: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        costsReviewed: boolean;
+                        /** Format: date-time */
+                        createdAt: string;
+                        items: {
+                            orderItemId: number;
+                            unitCostVnd: number | null;
+                        }[];
+                        note: string;
+                        reviewedByUserId: number;
+                        version: number;
                     };
                 };
             };
