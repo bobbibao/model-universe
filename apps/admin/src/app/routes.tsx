@@ -2,7 +2,7 @@ import type { ComponentType } from 'react';
 import type { LoaderFunction, RouteObject } from 'react-router';
 import { loadSession } from '../features/session/session';
 import { AdminShell } from '../features/shell/admin-shell';
-import { DestinationPage } from '../features/shell/destination-page';
+import { UnknownPage } from '../features/shell/unknown-page';
 import { HomeRedirect } from '../features/shell/home-redirect';
 import { SignInPage } from '../features/sign-in/sign-in-page';
 import { ErrorPage } from './error-page';
@@ -81,7 +81,6 @@ const pages: readonly IPage[] = [
   { path: '/audit', load: () => import('../features/audit/audit-page') },
 ];
 
-/** `*` answers for the pages that have not moved here yet. */
 export const routes: RouteObject[] = [
   {
     path: '/login',
@@ -115,7 +114,7 @@ export const routes: RouteObject[] = [
           </PageAccess>
         ),
       })),
-      { path: '*', element: <DestinationPage /> },
+      { path: '*', element: <UnknownPage /> },
     ],
   },
 ];
