@@ -105,4 +105,6 @@ export const collect = async (shop: ShopUnderTest, orderId: number, reference: s
     moneyVerified: true,
     reason: 'Đối soát COD với đơn vị vận chuyển',
   });
+  // A return opened right away would hold back the points of the order.
+  await shop.eventsHandled();
 };

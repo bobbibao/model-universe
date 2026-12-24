@@ -70,12 +70,13 @@ export const compareSharedValues = (today: unknown, answer: unknown, path = ''):
     };
   }
   if (isObject(expected) && isObject(actual)) {
-    // A record inside its name: `{ user: { … } }`, `{ adjusted: [{ … }] }`.
-    const [only, ...others] = Object.values(actual).map((value: unknown) =>
-      Array.isArray(value) && value.length === 1 ? (value[0] as unknown) : value,
-    );
-    if (others.length === 0 && isObject(only) && !Object.keys(actual).some((name) => name in expected))
-      return compareSharedValues(expected, only, path);
+    // A record inside its name: `{ user: { … } }`, `{ adjusted: [{ … }], requestKey }`.
+    const records = Object.values(actual).flatMap((value: unknown) => {
+      const inner: unknown = Array.isArray(value) && value.length === 1 ? value[0] : value;
+      return isObject(inner) ? [inner] : [];
+    });
+    if (records.length === 1 && !Object.keys(expected).some((name) => nameIn(actual, name) !== undefined))
+      return compareSharedValues(expected, records[0], path);
     return inside(
       Object.entries(expected).flatMap(([name, value]) => {
         const target = nameIn(actual, name);

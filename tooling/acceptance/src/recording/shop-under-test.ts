@@ -111,7 +111,7 @@ export class ShopUnderTest {
 
   async send(as: Visitor, method: Method, path: string, options: IRequestOptions = {}): Promise<ApiResponse> {
     if (method === 'POST' && OPENS_QR.test(path)) await this.waitForNextQr();
-    if (this.target.server === 'new' && method === 'GET' && FOLLOWS_EVENTS.test(path)) await setTimeout(EVENTS_MS);
+    if (method === 'GET' && FOLLOWS_EVENTS.test(path)) await this.eventsHandled();
     const response = await this.quietly(as, method, path, options);
     const clean = (value: unknown) =>
       normalize(value, { baseUrl: this.target.baseUrl, startedAt: this.target.startedAt, now: this.now() });
@@ -125,6 +125,11 @@ export class ShopUnderTest {
       response: previous !== undefined && isDeepStrictEqual(answer, previous) ? SAME_ANSWER : answer,
     });
     return response;
+  }
+
+  /** The new server credits points and writes notices a moment after it answered, from its events. */
+  async eventsHandled(): Promise<void> {
+    if (this.target.server === 'new') await setTimeout(EVENTS_MS);
   }
 
   /** Payment codes hold the time in seconds: one code a second keeps every recording the same. */
