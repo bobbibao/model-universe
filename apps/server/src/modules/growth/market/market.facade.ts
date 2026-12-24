@@ -38,7 +38,7 @@ export class MarketFacade {
     const priceSource = PRICE_SOURCE_OF[source];
     const competitors = await this.competitors.listByName(transaction);
     const products = await this.products.findIdsBySku(
-      [...new Set(prices.flatMap(({ sku }) => sku || []))],
+      [...new Set(prices.flatMap(({ sku }) => sku ?? []))],
       transaction,
     );
     const details = this.referenceErrors(report, competitors, products);
@@ -50,12 +50,12 @@ export class MarketFacade {
     await CompetitorPriceModel.bulkCreate(
       prices.map((price) => ({
         competitorId: competitors.get(price.competitor.toLowerCase())?.id,
-        ourProductId: price.sku ? products.get(price.sku) : null,
+        ourProductId: price.sku === null ? null : products.get(price.sku),
         url: price.url,
         // The collector goes on reading the pages it was asked to watch.
         isWatched: priceSource === 'scraper',
         source: priceSource,
-        title: price.title || null,
+        title: price.title,
         priceVnd: price.price_vnd,
         observedAt: price.observed_at ?? report.observed_at,
         confidence: price.confidence,
@@ -66,7 +66,7 @@ export class MarketFacade {
       campaigns.map((campaign) => ({
         competitorId: competitors.get(campaign.competitor.toLowerCase())?.id,
         title: campaign.title,
-        category: campaign.category || null,
+        category: campaign.category,
         discountPercent: campaign.discount_pct ?? null,
         startsAt: campaign.starts_at ?? null,
         endsAt: campaign.ends_at ?? null,
@@ -81,7 +81,7 @@ export class MarketFacade {
       {
         name: source,
         status,
-        detail: report.detail || null,
+        detail: report.detail,
         lastRunAt,
         ...(status === 'ok' && { lastSuccessAt: lastRunAt }),
       },
@@ -104,7 +104,7 @@ export class MarketFacade {
     return [
       ...unknownCompetitors('competitor_prices', prices),
       ...prices.flatMap(({ sku }, index) =>
-        !sku || products.has(sku)
+        sku === null || products.has(sku)
           ? []
           : { path: `competitor_prices.${index}.sku`, message: `We have no product ${sku}.` },
       ),

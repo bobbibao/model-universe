@@ -63,9 +63,12 @@ export const readPriceFile = (csv: string): { readonly rows: IPriceRow[]; readon
   const errors: IFieldError[] = [];
   for (const [index, record] of records.entries()) {
     const number = index + 2;
-    const { success, data: values, error } = rowSchema.safeParse(record);
-    if (success) rows.push({ number, values });
-    else errors.push(...error.issues.map(({ path, message }) => ({ path: `${number}.${path.join('.')}`, message })));
+    const result = rowSchema.safeParse(record);
+    if (result.success) rows.push({ number, values: result.data });
+    else
+      errors.push(
+        ...result.error.issues.map(({ path, message }) => ({ path: `${number}.${path.join('.')}`, message })),
+      );
   }
   return { rows, errors };
 };
