@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Headers, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { Idempotent } from '@nestjs/idempotency';
-import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
 import type { IActor } from '#platform/auth/actor.interface.js';
 import { CurrentActor } from '#platform/auth/current-actor.decorator.js';
@@ -44,6 +44,7 @@ export class AdminRefundController {
   @Get('refunds')
   @RequirePermission('refunds:manage')
   @ApiOperation({ summary: 'Refunds, the newest first' })
+  @ApiQuery({ name: 'before', required: false })
   @ApiOkResponse({ standardSchema: refundPageResponseSchema })
   list(@Query('before', { schema: beforeRefundSchema }) before?: number): Promise<IRefundPage> {
     return this.queryBus.execute(new ListRefundsQuery(before));
