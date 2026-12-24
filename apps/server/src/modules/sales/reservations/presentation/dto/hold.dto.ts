@@ -142,7 +142,7 @@ const holdSchema = z.object({
 });
 export const holdsResponseSchema = z.array(holdSchema);
 
-const customer = z.object({ id: z.int(), name: z.string(), email: z.string(), phone: z.string().nullable() });
+const customer = z.object({ name: z.string(), email: z.string(), phone: z.string().nullable() });
 const adminHoldSchema = holdSchema.extend({ customer: customer.nullable() });
 export const adminHoldsResponseSchema = z.array(adminHoldSchema);
 

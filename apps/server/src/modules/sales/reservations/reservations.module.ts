@@ -35,7 +35,7 @@ import { ListOwnHoldsHandler } from './application/queries/list-own-holds/list-o
 import { QuoteHoldHandler } from './application/queries/quote-hold/quote-hold.handler.js';
 import { HOLD_OPTIONS, type IHoldOptions } from './application/ports/hold-options.interface.js';
 import { HOLD_REPOSITORY } from './application/ports/hold.repository.interface.js';
-import { SHOP_RECORDS } from './application/ports/shop-records.interface.js';
+import { HOLD_POLICY_READER } from './application/ports/hold-policy.reader.interface.js';
 import { HoldRefundSource } from './application/services/hold-refund.source.js';
 import { HoldChanger } from './application/services/hold.changer.js';
 import { HoldLedgerKeeper } from './application/services/hold.ledger-keeper.js';
@@ -45,7 +45,7 @@ import { HoldEventModel } from './infrastructure/persistence/hold-event.model.js
 import { HoldPaymentModel } from './infrastructure/persistence/hold-payment.model.js';
 import { HoldModel } from './infrastructure/persistence/hold.model.js';
 import { SequelizeHoldRepository } from './infrastructure/persistence/sequelize-hold.repository.js';
-import { SequelizeShopRecords } from './infrastructure/persistence/sequelize-shop.records.js';
+import { SequelizeHoldPolicyReader } from './infrastructure/persistence/sequelize-hold-policy.reader.js';
 import { AdminReservationController } from './presentation/admin/admin-reservation.controller.js';
 import { ReservationController } from './presentation/customer/reservation.controller.js';
 import { ReservationsFacade } from './reservations.facade.js';
@@ -67,7 +67,7 @@ import { ReservationsFacade } from './reservations.facade.js';
   controllers: [AdminReservationController, ReservationController],
   providers: [
     { provide: HOLD_REPOSITORY, useClass: SequelizeHoldRepository },
-    { provide: SHOP_RECORDS, useClass: SequelizeShopRecords },
+    { provide: HOLD_POLICY_READER, useClass: SequelizeHoldPolicyReader },
     {
       provide: HOLD_OPTIONS,
       inject: [ConfigService],

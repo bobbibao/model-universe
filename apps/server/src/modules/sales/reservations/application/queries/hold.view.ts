@@ -3,7 +3,7 @@ import type { Hold, IHold } from '../../domain/hold.entity.js';
 import { depositBalanceVnd, type IHoldPayment, sumOf } from '../../domain/hold-ledger.js';
 import { minimumHoldVnd } from '../../domain/hold-terms.js';
 import type { IHoldEvent } from '../ports/hold.repository.interface.js';
-import type { ICustomer } from '../ports/shop-records.interface.js';
+import type { IAccountContact } from '../../../../customers/identity/index.js';
 
 export interface IHoldView extends Omit<IHold, 'requestKey' | 'couponBudgetVnd' | 'isCouponReserved'> {
   /** `HOLD_ACTIVE`: the goods are held. */
@@ -13,6 +13,8 @@ export interface IHoldView extends Omit<IHold, 'requestKey' | 'couponBudgetVnd' 
   /** The smallest deposit that holds the goods. */
   readonly minimumInitialVnd: number;
 }
+
+type ICustomer = Pick<IAccountContact, 'name' | 'email' | 'phone'>;
 
 export interface IAdminHoldView extends IHoldView {
   readonly customer: ICustomer | null;

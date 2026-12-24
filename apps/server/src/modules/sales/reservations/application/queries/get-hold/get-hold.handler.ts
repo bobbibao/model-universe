@@ -5,7 +5,7 @@ import { MediaFacade } from '../../../../../catalog/media/index.js';
 import { RefundsFacade } from '../../../../refunds/index.js';
 import type { Hold } from '../../../domain/hold.entity.js';
 import { HOLD_REPOSITORY, type IHoldEvent, type IHoldRepository } from '../../ports/hold.repository.interface.js';
-import { type IShopRecords, SHOP_RECORDS } from '../../ports/shop-records.interface.js';
+import { IdentityFacade } from '../../../../../customers/identity/index.js';
 import { type HoldEventView, toHoldMoney, toHoldView } from '../hold.view.js';
 import { GetHoldQuery, type IHoldDetailView } from './get-hold.query.js';
 
@@ -26,7 +26,7 @@ const withoutMoney = ({ id, action, reason, createdAt }: IHoldEvent): HoldEventV
 export class GetHoldHandler implements IQueryHandler<GetHoldQuery> {
   constructor(
     @Inject(HOLD_REPOSITORY) private readonly holds: IHoldRepository,
-    @Inject(SHOP_RECORDS) private readonly records: IShopRecords,
+    private readonly identity: IdentityFacade,
     private readonly media: MediaFacade,
     private readonly refunds: RefundsFacade,
   ) {}
@@ -36,7 +36,7 @@ export class GetHoldHandler implements IQueryHandler<GetHoldQuery> {
     if (!hold) throw new NotFoundError('The requested record was not found.');
     const { customerUserId } = hold.props;
     const [customers, events] = await Promise.all([
-      this.records.listCustomers([customerUserId]),
+      this.identity.contactsOf([customerUserId]),
       this.holds.listEvents(holdId),
     ]);
     return {
