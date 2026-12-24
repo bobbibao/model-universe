@@ -91,7 +91,7 @@ const MemoryForm = ({ settings, onSaved }: IFormProps) => {
       </fieldset>
       <Switch
         label="Tự xóa sau một thời gian"
-        description="Khi tắt, sở thích đã ghi được giữ đến khi khách hoặc quản trị viên xóa."
+        description="Khi tắt, sở thích đã ghi được giữ đến khi khách tự xóa."
         checked={isForgotten}
         onCheckedChange={setIsForgotten}
       />

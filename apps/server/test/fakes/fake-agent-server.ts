@@ -13,6 +13,7 @@ export const startAgentServer = async () => {
   const received: IReceived[] = [];
   const answers = new Map<string, { readonly status: number; readonly body: unknown }>();
   const runs: { readonly event: string; readonly data: unknown }[][] = [];
+  const held = new Map<string, () => Promise<void>>();
   let closedStreams = 0;
   const server = createServer((request, response) => {
     const handle = async () => {
@@ -32,6 +33,7 @@ export const startAgentServer = async () => {
         response.on('close', () => closedStreams++);
         return;
       }
+      await held.get(route)?.();
       const { status, body: answer } = answers.get(route) ?? { status: 200, body: { ok: true } };
       response.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(answer));
     };
@@ -42,12 +44,28 @@ export const startAgentServer = async () => {
     url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
     received,
     answer: (route: string, body: unknown, status = 200) => answers.set(route, { status, body }),
+    /** Like `answer`, but it comes only when the test calls `release`; `asked` ends when somebody waits for it. */
+    hold: (route: string, body: unknown) => {
+      let release = (): void => undefined;
+      const released = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const asked = new Promise<void>((resolve) => {
+        held.set(route, () => {
+          resolve();
+          return released;
+        });
+      });
+      answers.set(route, { status: 200, body });
+      return { asked, release };
+    },
     /** The next run without a thread sends these events and ends; without one it goes on until somebody leaves. */
     run: (...events: { readonly event: string; readonly data: unknown }[]) => runs.push(events),
     closedStreams: () => closedStreams,
     reset: () => {
       received.length = 0;
       answers.clear();
+      held.clear();
       runs.length = 0;
     },
     close: () => {

@@ -12,7 +12,7 @@ export const CUSTOMER_DATA = [
   'habits',
   'preferences',
 ] as const;
-type CustomerData = (typeof CUSTOMER_DATA)[number];
+export type CustomerData = (typeof CUSTOMER_DATA)[number];
 
 /** What the owner sets for the agent, with the names the agent reads in `analytics.agent_settings`. */
 export interface ISettingValues {

@@ -36,6 +36,10 @@ it('schedules its jobs and answers only its health checks', async () => {
     ['prune-expired-records', 3_600_000],
     ['run-weekly-sale', 60_000],
   ]);
+  expect((await queue('assistant').getJobSchedulers()).map(({ key, every }) => [key, every]).toSorted()).toEqual([
+    ['learn-from-customers', 60_000],
+    ['prune-customer-memory', 3_600_000],
+  ]);
   expect((await queue('catalog').getJobSchedulers()).map(({ key, every }) => [key, every])).toEqual([
     ['announce-restocks', 60_000],
   ]);
@@ -57,6 +61,6 @@ it('removes the schedules when background jobs are disabled', async () => {
   vi.stubEnv('WORKER_HEALTH_PORT', HEALTH_PORT);
   vi.stubEnv('DISABLE_BACKGROUND_JOBS', 'true');
   worker = await startWorker();
-  for (const name of ['payments', 'fulfillment', 'marketing', 'maintenance', 'notifications', 'catalog'])
+  for (const name of ['payments', 'fulfillment', 'marketing', 'maintenance', 'notifications', 'catalog', 'assistant'])
     expect(await queue(name).getJobSchedulers()).toEqual([]);
 });
