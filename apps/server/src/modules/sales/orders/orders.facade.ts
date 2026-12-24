@@ -93,6 +93,11 @@ export class OrdersFacade {
     await this.mover.save(order, transaction);
   }
 
+  /** What became of the visit of a customer who collects the order. Lock the order first. */
+  saveMeeting(orderId: number, meeting: Readonly<Record<string, unknown>>, transaction: ITransaction): Promise<void> {
+    return this.orders.saveMeeting(orderId, meeting, transaction);
+  }
+
   /** The order this line belongs to. */
   async findByLine(lineId: number, transaction?: ITransaction): Promise<IOrder | null> {
     const orderId = (await this.orders.orderIdsOf([lineId], transaction)).get(lineId);

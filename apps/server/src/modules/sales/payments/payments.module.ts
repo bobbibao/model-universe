@@ -22,6 +22,7 @@ import { GetPaymentStatusHandler } from './application/queries/get-payment-statu
 import { PayableRegistry } from './application/services/payable.registry.js';
 import { PaymentLinkReconciler } from './application/services/payment-link.reconciler.js';
 import { PaymentLinkUpdater } from './application/services/payment-link.updater.js';
+import { CollectionRecorder } from './application/services/collection.recorder.js';
 import { ReceiptRecorder } from './application/services/receipt.recorder.js';
 import { type IPayosOptions, PAYOS_OPTIONS } from './infrastructure/payos/payos-options.interface.js';
 import { PayosGateway } from './infrastructure/payos/payos.gateway.js';
@@ -68,6 +69,7 @@ import { PayosWebhookController } from './presentation/webhooks/payos-webhook.co
     PaymentLinkUpdater,
     PaymentLinkReconciler,
     ReceiptRecorder,
+    CollectionRecorder,
     CreatePaymentLinkHandler,
     RecordProviderPaymentHandler,
     RecordVerifiedTransferHandler,

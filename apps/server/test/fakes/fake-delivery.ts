@@ -1,5 +1,7 @@
 import type { IDeliveryAddress } from '@mu/domain';
-import type { IShippingQuote, ShippingFacade } from '#modules/sales/shipping/index.js';
+import type { IDeliverySettings } from '#modules/sales/shipping/application/ports/delivery-settings.interface.js';
+import type { IShowroom } from '#modules/sales/shipping/domain/delivery-setup.js';
+import { type IShippingQuote, ShippingFacade } from '#modules/sales/shipping/index.js';
 
 const CARRIER = {
   carrierId: 10,
@@ -9,11 +11,10 @@ const CARRIER = {
   estimatedDelivery: null,
 };
 
-/** A carrier that knows every area and takes `feeVnd` for any parcel. */
-export class FakeDelivery implements Pick<ShippingFacade, 'codLimitVnd' | 'confirmAddress' | 'findShowroom' | 'quote'> {
-  codLimitVnd = 50_000_000;
+/** The real rules of a visit, and a carrier that knows every area and takes `feeVnd` for any parcel. */
+export class FakeDelivery extends ShippingFacade {
   feeVnd = 30_000;
-  showroom: Awaited<ReturnType<ShippingFacade['findShowroom']>> = {
+  showroom: IShowroom | null = {
     name: 'Model Universe',
     address: '1 Lê Lợi',
     city: 'Đà Nẵng',
@@ -25,15 +26,18 @@ export class FakeDelivery implements Pick<ShippingFacade, 'codLimitVnd' | 'confi
     leadHours: 24,
   };
 
-  findShowroom() {
-    return Promise.resolve(this.showroom);
+  constructor() {
+    const settings = { findShowroom: () => Promise.resolve(this.showroom) } as IDeliverySettings;
+    const options = { codLimitVnd: 50_000_000, webhookUrl: null, webhookToken: undefined };
+    const unused = undefined as never;
+    super(options, settings, unused, unused, unused);
   }
 
-  confirmAddress(address: IDeliveryAddress): Promise<IDeliveryAddress> {
+  override confirmAddress(address: IDeliveryAddress): Promise<IDeliveryAddress> {
     return Promise.resolve({ ...address, provinceName: 'Hà Nội', districtName: 'Ba Đình', communeName: 'Kim Mã' });
   }
 
-  quote(): Promise<IShippingQuote> {
+  override quote(): Promise<IShippingQuote> {
     const carrier = { ...CARRIER, shipmentFeeVnd: this.feeVnd, feeVnd: this.feeVnd };
     return Promise.resolve({
       feeVnd: this.feeVnd,

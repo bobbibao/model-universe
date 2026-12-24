@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
-import type { IDeliveryAddress } from '@mu/domain';
+import type { IDeliveryAddress, IMeetingPlace, IMeetingWish } from '@mu/domain';
+import { ConflictError } from '#common/domain/errors.js';
 import { BookReadyOrdersCommand } from './application/commands/book-ready-orders/book-ready-orders.command.js';
 import { SyncShipmentsCommand } from './application/commands/sync-shipments/sync-shipments.command.js';
 import { DELIVERY_SETTINGS, type IDeliverySettings } from './application/ports/delivery-settings.interface.js';
@@ -8,7 +9,7 @@ import { type IShippingOptions, SHIPPING_OPTIONS } from './application/ports/shi
 import { AddressChecker } from './application/services/address.checker.js';
 import { type IPackItem, PackagePlanner } from './application/services/package.planner.js';
 import type { IShippingQuote } from './domain/carrier-quote.js';
-import type { IShowroom } from './domain/delivery-setup.js';
+import { assertMeetingPossible, type IMeeting, Meeting } from './domain/meeting.entity.js';
 
 /** What other modules may ask of the delivery. Most calls ask the carriers: never make them in a transaction. */
 @Injectable()
@@ -26,9 +27,21 @@ export class ShippingFacade {
     return this.options.codLimitVnd;
   }
 
-  /** Where customers collect orders; `null` while the shop has not set it. */
-  findShowroom(): Promise<IShowroom | null> {
-    return this.settings.findShowroom();
+  /** Where the customer collects the order then; throws when the shop cannot receive them. */
+  async planMeeting(wish: IMeetingWish): Promise<IMeetingPlace> {
+    const showroom = await this.settings.findShowroom();
+    if (!showroom)
+      throw new ConflictError('The shop has not set the address where customers collect orders yet.', {
+        reason: 'SHOWROOM_MISSING',
+      });
+    const { address, city, leadHours } = showroom;
+    assertMeetingPossible(wish, leadHours, new Date());
+    return { address, city, leadHours };
+  }
+
+  /** What a new order says about the visit. */
+  requestMeeting(wish: IMeetingWish, place: IMeetingPlace, customerUserId: number): IMeeting {
+    return Meeting.request(wish, place, customerUserId, new Date()).props;
   }
 
   /** The address with the names of the carrier's areas; throws when the carrier does not know them. */

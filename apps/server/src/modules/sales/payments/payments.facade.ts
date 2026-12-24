@@ -20,6 +20,8 @@ import {
   PAYMENT_LINK_REPOSITORY,
 } from './application/ports/payment-link.repository.interface.js';
 import { type IPaymentLinkView, toPaymentLinkView } from './application/queries/payment-link.view.js';
+import type { IVerifiedMoney } from './application/commands/record-verified-transfer/record-verified-transfer.command.js';
+import { CollectionRecorder } from './application/services/collection.recorder.js';
 import { PayableRegistry } from './application/services/payable.registry.js';
 import type { IPayableRef, IPayableSnapshot, PayableType, Locale } from './domain/payable.js';
 
@@ -39,6 +41,7 @@ export class PaymentsFacade {
     @Inject(PAYMENT_LINK_REPOSITORY) private readonly links: IPaymentLinkRepository,
     @Inject(PAYMENT_GATEWAY) private readonly gateway: IPaymentGateway,
     private readonly commandBus: CommandBus,
+    private readonly collections: CollectionRecorder,
   ) {}
 
   /** The module that owns a payable type calls this once at startup. */
@@ -84,6 +87,16 @@ export class PaymentsFacade {
   /** Upfront money of the order left the shop's account. */
   recordRefund(refund: Omit<INewLedgerEntry, 'kind'>, transaction: ITransaction): Promise<void> {
     return this.ledger.add({ ...refund, kind: 'refund' }, transaction);
+  }
+
+  /** What was left to pay came when the customer collected the goods. Lock the reference first, then the order. */
+  recordCollection(
+    orderId: number,
+    money: IVerifiedMoney,
+    staffUserId: number,
+    transaction: ITransaction,
+  ): Promise<void> {
+    return this.collections.record(orderId, staffUserId, money, transaction);
   }
 
   /** Whether customers can pay with a QR of payOS. */
