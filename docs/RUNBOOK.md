@@ -517,3 +517,46 @@ Removal list. The live shop still uses all of this; it goes away only after the 
 - the web checks in `scripts/gate.py`, the hook `prettier-web` in `.pre-commit-config.yaml` and the lines about the web
   app in `CLAUDE.md`, `.claude/` and `README.md`
 - the column "Today" in `docs/GLOSSARY.md`
+
+## 16. Backups of the new platform
+
+The service `backup` (`infra/backup`, compose profile `backup`) saves the databases `model_universe` and `shop_agent` every
+night at 02:00, Vietnam time, and at once when a night was missed. It encrypts them for a key whose private half is not on
+the server, so a stolen server cannot read old backups. At most one day of data is lost. Pictures and evidence are not in
+the backups: they are in their own buckets.
+
+### Set up
+
+1. Make the key pair on your own computer, not on the server: `age-keygen -o mu-backup-key.txt`. Keep the file in two safe
+   places, for example a password manager and a USB stick. **Without it no backup can be read.**
+2. Keep a copy of `infra/.env.platform` in the same places. A restored shop needs the same `SECOND_FACTOR_KEY`, or nobody
+   signs in at the admin site.
+3. Make the private bucket `mu-backups` on Cloudflare R2, with a token that reads and writes objects of this bucket only.
+4. Give the bucket two lifecycle rules: delete `daily/` after 30 days and `monthly/` after 365 days. The service deletes
+   nothing itself. A bucket lock of 30 days on both prefixes keeps somebody with the token from deleting them.
+5. Fill in `BACKUP_*` in `infra/.env.platform`, add `backup` to `COMPOSE_PROFILES`, and start the platform again. The first
+   backup starts at once: `docker compose -f infra/compose.yaml --env-file infra/.env.platform logs backup`.
+
+When no backup was finished for 26 hours, the Telegram topic `system` and the page of incidents tell it, once.
+A backup outside the schedule, for example before a release:
+`docker compose -f infra/compose.yaml --env-file infra/.env.platform exec backup /opt/backup/backup.sh once`
+
+### Restore
+
+On a machine without data of the platform: a new server, or this one after its volume `postgres` was put aside. It needs
+the repository, `infra/.env.platform` and the private key.
+
+```bash
+alias mu='docker compose -f infra/compose.yaml --env-file infra/.env.platform'
+mu build backup migrate
+mu up --detach --wait postgres
+# The newest backup; a name of the bucket after `backup` takes another one.
+mu --profile backup run --rm --no-deps -T --entrypoint /opt/backup/restore.sh backup < mu-backup-key.txt
+mu up --build --detach --wait
+```
+
+The script refuses a database that has tables. It checks the sum of the file, loads it, and compares the rows of every
+table with those that were saved; a difference ends it with `FAILED`. Afterwards look at the last orders and payments: what
+payOS and the carrier did since the backup has to be entered by hand. Delete the private key from the machine.
+
+Try it twice a year on another machine. `infra/smoke.sh` does the same on every change, with made-up data.

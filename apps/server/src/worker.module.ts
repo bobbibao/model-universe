@@ -4,6 +4,7 @@ import { FEATURE_MODULES } from './feature-modules.js';
 import { ReadinessModule } from '#platform/health/readiness.module.js';
 import { PlatformModule } from '#platform/platform.module.js';
 import { QueueModule } from '#platform/queue/queue.module.js';
+import { BackupWatchService } from './worker/backup-watch.service.js';
 import { EventsProcessor } from './worker/processors/events.processor.js';
 import { FulfillmentProcessor } from './worker/processors/fulfillment.processor.js';
 import { HealthServer } from './worker/health.server.js';
@@ -25,6 +26,7 @@ import { SchedulesService } from './worker/schedules.js';
     ...FEATURE_MODULES,
   ],
   providers: [
+    BackupWatchService,
     EventsProcessor,
     FulfillmentProcessor,
     AssistantProcessor,

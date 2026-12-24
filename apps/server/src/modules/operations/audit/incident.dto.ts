@@ -36,7 +36,7 @@ export const changeIncidentStatusSchema = z.object({ status: z.enum(INCIDENT_STA
 export type ChangeIncidentStatusDto = z.output<typeof changeIncidentStatusSchema>;
 
 const incidentDetailsSchema = z.object({
-  source: z.enum(['api', 'browser']),
+  source: z.enum(['api', 'browser', 'worker']),
   where: z.string(),
   message: z.string(),
   code: z.string().nullable(),

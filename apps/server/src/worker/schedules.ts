@@ -33,6 +33,7 @@ const SCHEDULES: readonly ISchedule[] = [
   { id: 'learn-from-customers', queue: 'assistant', everySeconds: 60 },
   { id: 'prune-customer-memory', queue: 'assistant', everySeconds: 3600 },
   { id: 'prune-expired-records', queue: 'maintenance', everySeconds: 3600 },
+  { id: 'watch-backups', queue: 'maintenance', everySeconds: 1800 },
   { id: 'compare-records', queue: 'maintenance', everySeconds: 86_400 },
   { id: 'prepare-audit-months', queue: 'maintenance', everySeconds: 86_400 },
 ];

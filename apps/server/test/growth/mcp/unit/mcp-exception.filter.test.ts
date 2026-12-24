@@ -5,7 +5,7 @@ import { NotFoundError } from '#common/domain/errors.js';
 import { McpExceptionFilter } from '#modules/growth/mcp/mcp-exception.filter.js';
 
 const report = vi.fn<IIncidentLog['report']>(() => 'reference');
-const filter = new McpExceptionFilter({ report });
+const filter = new McpExceptionFilter({ report, raise: vi.fn(), settle: vi.fn() });
 const host = { getArgByIndex: () => ({ name: 'get_product' }) } as Partial<ArgumentsHost> as ArgumentsHost;
 beforeEach(() => {
   report.mockClear();

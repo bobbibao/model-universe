@@ -7,7 +7,15 @@ cd "$(dirname "$0")"
 
 project="mu-smoke-$$"
 env_file=$(mktemp)
-trap 'compose down --volumes --remove-orphans >/dev/null 2>&1; rm -f "$env_file"' EXIT
+storage="$project-storage"
+clean_up() {
+  docker rm --force "$storage" >/dev/null 2>&1
+  for name in "$project-restored" "$project"; do
+    docker compose --project-name "$name" --file compose.yaml --env-file "$env_file" --profile '*' down --volumes --remove-orphans >/dev/null 2>&1
+  done
+  rm -f "$env_file"
+}
+trap clean_up EXIT
 compose() { docker compose --project-name "$project" --file compose.yaml --env-file "$env_file" "$@"; }
 fail() {
   echo "FAILED: $*" >&2
@@ -24,6 +32,8 @@ POSTGRES_PASSWORD=$(secret)
 REDIS_PASSWORD=$(secret)
 SHOP_PUBLIC_URL=http://localhost:$port
 HTTP_PORT=$port
+CI_READER_PASSWORD=$(secret)
+SHOP_AGENT_PASSWORD=$(secret)
 ENV
 
 [[ "${1:-}" == --no-build ]] || compose build
@@ -52,6 +62,44 @@ headers=$(curl --silent --head "$base/api/health/live")
 
 again=$(compose run --rm migrate 2>/dev/null) || fail 'the migrations do not run a second time'
 [[ "$again" == *none* ]] || fail "the second migration run was not empty: $again"
+
+# A backup goes to a local storage with the S3 interface, encrypted, and comes back into an empty database server.
+identity='{"identities":[{"name":"backup","credentials":[{"accessKey":"smoke","secretKey":"smoke-secret"}],"actions":["Admin"]}]}'
+docker run --detach --rm --name "$storage" --network "${project}_app" --entrypoint sh chrislusf/seaweedfs:4.59 \
+  -c "echo '$identity' > /etc/s3.json && exec weed server -ip.bind=0.0.0.0 -dir=/data -s3 -s3.config=/etc/s3.json" >/dev/null
+key=$(compose --profile backup run --rm --no-deps -T --entrypoint age-keygen backup 2>/dev/null)
+cat >>"$env_file" <<ENV
+BACKUP_PUBLIC_KEY=$(sed -n 's/^# public key: //p' <<<"$key")
+BACKUP_S3_ENDPOINT=http://$storage:8333
+BACKUP_BUCKET=mu-backups
+BACKUP_ACCESS_KEY_ID=smoke
+BACKUP_SECRET_ACCESS_KEY=smoke-secret
+ENV
+in_backup() { compose --profile backup run --rm --no-deps -T --entrypoint bash backup -c "cd /opt/backup && source ./storage.sh && $1"; }
+for _ in {1..30}; do in_backup 'rclone mkdir store:mu-backups' >/dev/null 2>&1 && break || sleep 2; done
+sql() { compose exec -T postgres psql -U mu -d "${2:-model_universe}" -Atc "$1"; }
+# With the database of the agent, which another role owns.
+compose --profile assistant run --rm --no-deps agent-setup >/dev/null 2>&1 || fail 'the database of the agent was not made'
+sql 'SET ROLE shop_agent; CREATE TABLE smoke AS SELECT generate_series(1, 3) AS id' shop_agent >/dev/null
+compose --profile backup up --detach backup >/dev/null 2>&1
+for _ in {1..60}; do [[ "$(sql 'SELECT count(*) FROM platform.backup_run')" == 1 ]] && break || sleep 2; done
+saved=$(sql 'SELECT name FROM platform.backup_run')
+[[ -n "$saved" ]] || fail "no backup was made: $(compose --profile backup logs --tail 20 backup)"
+[[ "$(in_backup 'rclone lsf --recursive --files-only store:mu-backups' | sort | tr '\n' ' ')" == \
+  "daily/$saved daily/$saved.sha256 monthly/$saved monthly/$saved.sha256 " ]] || fail 'the bucket does not have the backup'
+[[ "$(in_backup "rclone cat --count 21 store:mu-backups/daily/$saved")" == age-encryption.org/v1 ]] || fail 'the backup is not encrypted'
+refusal=$(compose --profile backup run --rm --no-deps -T --entrypoint /opt/backup/restore.sh backup <<<"$key" 2>&1) &&
+  fail 'a restore must refuse a database that has tables'
+[[ "$refusal" == *'has tables already'* ]] || fail "a restore was refused for another reason: $refusal"
+restored() { docker compose --project-name "$project-restored" --file compose.yaml --env-file "$env_file" --profile backup "$@"; }
+restored up --detach --wait postgres >/dev/null 2>&1 || fail 'the second database server did not start'
+restored run --rm --no-deps -T --entrypoint true backup >/dev/null 2>&1
+docker network connect "$project-restored_app" "$storage"
+restored run --rm --no-deps -T --entrypoint /opt/backup/restore.sh backup <<<"$key" || fail 'the backup could not be restored'
+[[ "$(restored exec -T postgres psql -U mu -d shop_agent -Atc "SELECT tableowner FROM pg_tables WHERE tablename = 'smoke'")" == shop_agent ]] ||
+  fail 'the tables of the agent changed their owner'
+again=$(restored run --rm migrate 2>/dev/null) || fail 'the migrations do not run on a restored database'
+[[ "$again" == *none* ]] || fail "a restored database misses migrations: $again"
 
 # pino levels 50 and 60 are error and fatal.
 errors=$(compose logs --no-log-prefix api worker storefront | grep -E '"level":(50|60)|Error:' || true)
