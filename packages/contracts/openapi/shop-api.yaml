@@ -4976,6 +4976,272 @@ components:
         - refunds
         - customer
       type: object
+    PeriodSummary:
+      additionalProperties: false
+      properties:
+        aovVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          nullable: true
+          type: integer
+        cancelledOrders:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        cogsVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          nullable: true
+          type: integer
+        expenseGroups:
+          items:
+            additionalProperties: false
+            properties:
+              amountVnd:
+                maximum: 9007199254740991
+                minimum: -9007199254740991
+                type: integer
+              category:
+                enum:
+                  - PACKAGING
+                  - SHIPPING
+                  - LABOUR
+                  - OPERATING
+                  - OTHER
+                type: string
+            required:
+              - category
+              - amountVnd
+            type: object
+          type: array
+        expenseVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        grossMerchandiseVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          nullable: true
+          type: integer
+        knownCogsVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        marginPercent:
+          nullable: true
+          type: number
+        markdownVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          nullable: true
+          type: integer
+        merchandiseRefundVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        netMerchandiseVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        netRevenueVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        netShippingVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        orderDiscountVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        orders:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        profitVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          nullable: true
+          type: integer
+        promotions:
+          additionalProperties: false
+          properties:
+            confirmedShopFundedVnd:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            memberVnd:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            rankVnd:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            shippingSupportVnd:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            totalVnd:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              nullable: true
+              type: integer
+            unclassifiedVnd:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            voucherVnd:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+          required:
+            - memberVnd
+            - voucherVnd
+            - rankVnd
+            - unclassifiedVnd
+            - shippingSupportVnd
+            - totalVnd
+            - confirmedShopFundedVnd
+          type: object
+        quality:
+          additionalProperties: false
+          properties:
+            mismatchOrders:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            missingCostUnits:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            missingDeliveryDates:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            missingListUnits:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            missingRestockUnits:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            partnerUnits:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+            unreviewedOrders:
+              maximum: 9007199254740991
+              minimum: -9007199254740991
+              type: integer
+          required:
+            - missingCostUnits
+            - missingRestockUnits
+            - missingListUnits
+            - unreviewedOrders
+            - partnerUnits
+            - mismatchOrders
+            - missingDeliveryDates
+          type: object
+        refundedOrders:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        shippingSupportVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        soldMerchandiseVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        soldUnits:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+        topProducts:
+          items:
+            additionalProperties: false
+            properties:
+              merchandiseVnd:
+                maximum: 9007199254740991
+                minimum: -9007199254740991
+                type: integer
+              name:
+                type: string
+              productId:
+                maximum: 9007199254740991
+                minimum: -9007199254740991
+                type: integer
+              quantity:
+                maximum: 9007199254740991
+                minimum: -9007199254740991
+                type: integer
+            required:
+              - productId
+              - name
+              - quantity
+              - merchandiseVnd
+            type: object
+          type: array
+        topProductsByRevenue:
+          items:
+            additionalProperties: false
+            properties:
+              merchandiseVnd:
+                maximum: 9007199254740991
+                minimum: -9007199254740991
+                type: integer
+              name:
+                type: string
+              productId:
+                maximum: 9007199254740991
+                minimum: -9007199254740991
+                type: integer
+              quantity:
+                maximum: 9007199254740991
+                minimum: -9007199254740991
+                type: integer
+            required:
+              - productId
+              - name
+              - quantity
+              - merchandiseVnd
+            type: object
+          type: array
+        verifiedCashNetVnd:
+          maximum: 9007199254740991
+          minimum: -9007199254740991
+          type: integer
+      required:
+        - orders
+        - soldUnits
+        - soldMerchandiseVnd
+        - grossMerchandiseVnd
+        - markdownVnd
+        - orderDiscountVnd
+        - merchandiseRefundVnd
+        - shippingSupportVnd
+        - netShippingVnd
+        - netMerchandiseVnd
+        - netRevenueVnd
+        - verifiedCashNetVnd
+        - cogsVnd
+        - knownCogsVnd
+        - expenseVnd
+        - profitVnd
+        - marginPercent
+        - aovVnd
+        - cancelledOrders
+        - refundedOrders
+        - quality
+        - promotions
+        - expenseGroups
+        - topProductsByRevenue
+        - topProducts
+      type: object
   securitySchemes:
     __Host-mu_admin:
       in: cookie
@@ -22707,6 +22973,429 @@ paths:
       summary: Ask payOS what became of the payout; sends nothing
       tags:
         - refunds
+  /api/v1/admin/reports/best-customers:
+    get:
+      operationId: AdminReportsController_bestCustomers_v1
+      parameters:
+        - in: query
+          name: limit
+          required: false
+          schema:
+            default: 8
+            maximum: 20
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    email:
+                      type: string
+                    name:
+                      type: string
+                    orders:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    spentVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    userId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - userId
+                    - name
+                    - email
+                    - orders
+                    - spentVnd
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The customers who bought most, cancelled orders left out
+      tags:
+        - reports
+  /api/v1/admin/reports/best-products:
+    get:
+      operationId: AdminReportsController_bestProducts_v1
+      parameters:
+        - in: query
+          name: limit
+          required: false
+          schema:
+            default: 8
+            maximum: 20
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    name:
+                      type: string
+                    productId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    quantity:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    revenueVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - productId
+                    - name
+                    - quantity
+                    - revenueVnd
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The products sold most often, cancelled orders left out
+      tags:
+        - reports
+  /api/v1/admin/reports/business:
+    get:
+      operationId: AdminReportsController_business_v1
+      parameters:
+        - in: query
+          name: from
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+        - in: query
+          name: to
+          required: false
+          schema:
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  current:
+                    $ref: "#/components/schemas/PeriodSummary"
+                  from:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  granularity:
+                    enum:
+                      - day
+                      - month
+                    type: string
+                  previous:
+                    $ref: "#/components/schemas/PeriodSummary"
+                  previousFrom:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  previousTo:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                  series:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        date:
+                          format: date
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                          type: string
+                        expenseVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        netRevenueVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        profitVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        verifiedCashNetVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - date
+                        - netRevenueVnd
+                        - profitVnd
+                        - expenseVnd
+                        - verifiedCashNetVnd
+                      type: object
+                    type: array
+                  stock:
+                    additionalProperties: false
+                    properties:
+                      aging:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            id:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            lastReceivedAt:
+                              format: date-time
+                              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                              type: string
+                            name:
+                              type: string
+                            stock:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - id
+                            - name
+                            - stock
+                            - lastReceivedAt
+                          type: object
+                        type: array
+                      asOf:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      referenceValueVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      uncostedUnits:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      undatedUnits:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      units:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - asOf
+                      - units
+                      - referenceValueVnd
+                      - uncostedUnits
+                      - undatedUnits
+                      - aging
+                    type: object
+                  to:
+                    format: date
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    type: string
+                required:
+                  - from
+                  - to
+                  - previousFrom
+                  - previousTo
+                  - current
+                  - previous
+                  - granularity
+                  - series
+                  - stock
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Revenue, cost, expenses and profit of a period; this month unless told otherwise
+      tags:
+        - reports
+  /api/v1/admin/reports/distributions:
+    get:
+      operationId: AdminReportsController_distributions_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  categoryShare:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        label:
+                          type: string
+                        value:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - label
+                        - value
+                      type: object
+                    type: array
+                  orderStatus:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        label:
+                          type: string
+                        value:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - label
+                        - value
+                      type: object
+                    type: array
+                  stockAvailability:
+                    additionalProperties: false
+                    properties:
+                      inStock:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      outOfStock:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - inStock
+                      - outOfStock
+                    type: object
+                  userRoles:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        label:
+                          type: string
+                        value:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - label
+                        - value
+                      type: object
+                    type: array
+                required:
+                  - orderStatus
+                  - categoryShare
+                  - stockAvailability
+                  - userRoles
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Orders by status, products by category and stock, accounts by role
+      tags:
+        - reports
+  /api/v1/admin/reports/monthly:
+    get:
+      operationId: AdminReportsController_monthly_v1
+      parameters:
+        - in: query
+          name: months
+          required: false
+          schema:
+            default: 12
+            maximum: 24
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    discountVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    importCostVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    month:
+                      type: string
+                    newCustomers:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    orders:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    revenueVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - month
+                    - revenueVnd
+                    - orders
+                    - discountVnd
+                    - newCustomers
+                    - importCostVnd
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Orders placed, new customers and goods received by month, the oldest first
+      tags:
+        - reports
   /api/v1/admin/stock-adjustments:
     post:
       operationId: StockController_adjust_v1
