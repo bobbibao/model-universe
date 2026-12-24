@@ -9,6 +9,7 @@ const CHANGED: ReadonlySet<string | undefined> = new Set([
   'PARTNER_STATE_CHANGED',
   'PAWN_STATE_CHANGED',
   'PAWN_STATEMENT_STALE',
+  'STOCK_CHANGED',
 ]);
 
 /** One request with its steps. `ask` keeps its identity between renders. */

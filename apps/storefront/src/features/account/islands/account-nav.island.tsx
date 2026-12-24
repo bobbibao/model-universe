@@ -9,6 +9,7 @@ const ACCOUNT_PAGES = [
   { key: 'overview', href: '/user-profile', iconName: 'user' },
   { key: 'orders', href: '/order-history', iconName: 'box' },
   { key: 'holds', href: '/reservations', iconName: 'calendar' },
+  { key: 'notices', href: '/account/notifications', iconName: 'bell' },
   { key: 'addresses', href: '/account/addresses', iconName: 'truck' },
 ] as const satisfies readonly { readonly key: string; readonly href: string; readonly iconName: IconName }[];
 

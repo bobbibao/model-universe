@@ -7,6 +7,7 @@ import { seoConditionOf } from '@/features/catalog/product-card';
 import { isEnglish, isLocale } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 import { getSiteUrl } from '@/lib/env';
+import { unitPath } from '@/lib/product-path';
 import type { PageSearchParams } from '@/lib/search-params';
 import { breadcrumbSchema, organizationId, productSpecifications } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
@@ -35,9 +36,6 @@ const ITEM_CONDITIONS: Record<string, string> = {
   incomplete: 'https://schema.org/DamagedCondition',
   defective: 'https://schema.org/DamagedCondition',
 };
-
-const unitPath = (canonical: { readonly id: number; readonly slug: string }, unitId: number): string =>
-  `/san-pham/${canonical.slug}${unitId === canonical.id ? '' : `?tinh-trang=${String(unitId)}`}`;
 
 const toAbsoluteUrl = (base: string, url: string): string =>
   url.startsWith('http://') || url.startsWith('https://') ? url : `${base}${url.startsWith('/') ? '' : '/'}${url}`;

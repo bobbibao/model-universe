@@ -11,6 +11,7 @@ export interface IConfirmActionIslandProps {
   readonly title: string;
   readonly description: string;
   readonly isDisabled?: boolean;
+  readonly isDanger?: boolean;
   readonly onSend: () => Promise<void>;
 }
 
@@ -20,6 +21,7 @@ export const ConfirmActionIsland = ({
   title,
   description,
   isDisabled = false,
+  isDanger = false,
   onSend,
 }: IConfirmActionIslandProps) => {
   const t = useTranslations('requests');
@@ -30,6 +32,7 @@ export const ConfirmActionIsland = ({
     <div className="space-y-3">
       <Button
         type="button"
+        variant={isDanger ? 'secondary' : 'primary'}
         disabled={isDisabled}
         onClick={() => {
           setIsOpen(true);
@@ -43,6 +46,7 @@ export const ConfirmActionIsland = ({
         onOpenChange={setIsOpen}
         title={title}
         description={description}
+        tone={isDanger ? 'danger' : 'brand'}
         confirmLabel={label}
         cancelLabel={t('back')}
         processingLabel={t('processing')}
