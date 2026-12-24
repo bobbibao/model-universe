@@ -95,4 +95,3 @@ export const customerPageResponseSchema = z.object({
   ),
   messages: z.array(z.object({ id, message: z.string(), status: z.enum(['NEW', 'HANDLED']), createdAt: time })),
 });
-export type CustomerPageDto = z.output<typeof customerPageResponseSchema>;
