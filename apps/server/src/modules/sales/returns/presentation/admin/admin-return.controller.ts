@@ -79,8 +79,9 @@ export class AdminReturnController {
   restock(
     @Param('returnId', { schema: idSchema }) id: number,
     @Param('lineId', { schema: idSchema }) lineId: number,
+    @CurrentActor() { userId }: IActor,
   ): Promise<IAdminReturnView> {
-    return this.run(id, new RestockLineCommand(id, lineId));
+    return this.run(id, new RestockLineCommand(id, userId, lineId));
   }
 
   @Post(':returnId/resolution')

@@ -238,6 +238,10 @@ describe('the goods', () => {
     expect(await shelf()).toEqual({ stock: 3, sold: 2 });
     expect((await Promise.all([restock(), restock()])).map(({ status }) => status).sort()).toEqual([200, 409]);
     expect(await shelf()).toEqual({ stock: 4, sold: 2 });
+    const [entry] = await select<object>(
+      `SELECT actor_user_id, diff FROM audit.audit_event WHERE action = 'returns.restock' ORDER BY id DESC LIMIT 1`,
+    );
+    expect(entry).toMatchObject({ actor_user_id: admin.userId, diff: { lineId, quantity: 1 } });
     expect(await receive(id, lineId, {}, 409)).toMatchObject({ reason: 'ALREADY_REVIEWED' });
   });
 

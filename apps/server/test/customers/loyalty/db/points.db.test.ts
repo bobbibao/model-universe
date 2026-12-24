@@ -114,6 +114,14 @@ describe('without an approved policy', () => {
     expect(events).toHaveLength(1);
   });
 
+  it('a refund never gives the first points of an order', async () => {
+    const orderId = await addOrder();
+    await refund(orderId, 100_000);
+    await refundPaid(orderId);
+    await saleRefunded(orderId);
+    expect(await ledger()).toEqual([]);
+  });
+
   it('takes points back once after a refund, also when two refunds end together', async () => {
     const orderId = await addOrder();
     await complete(orderId);

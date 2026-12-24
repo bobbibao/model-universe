@@ -18,7 +18,7 @@ export class RecountPointsOnSaleRefundedHandler implements IEventHandler<Payload
   ) {}
 
   async handle({ id, payload }: IDomainEvent<Payload>): Promise<void> {
-    const command = new CreditOrderPointsCommand(payload.orderId);
+    const command = new CreditOrderPointsCommand(payload.orderId, { isRecount: true });
     await this.inbox.once(id, 'loyalty.recountRefundedSale', () => this.commandBus.execute(command));
   }
 }
