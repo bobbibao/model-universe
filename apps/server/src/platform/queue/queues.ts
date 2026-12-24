@@ -5,6 +5,7 @@ export const QUEUES = {
   notifications: { concurrency: 8 },
   loyalty: { concurrency: 2 },
   catalog: { concurrency: 2 },
+  marketing: { concurrency: 1 },
   outbox: { concurrency: 1 },
   events: { concurrency: 4 },
   maintenance: { concurrency: 1 },

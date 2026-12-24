@@ -30,7 +30,18 @@ describe('envSchema', () => {
     expect(envSchema.parse({ ...valid, REFUND_TO_SOURCE_AUTO }).REFUND_TO_SOURCE_AUTO).toBe(isOn);
   });
 
+  it('simulates marketing until somebody asks for the real accounts', () => {
+    const modes = { META_ADS_MODE: '', TIKTOK_ADS_MODE: 'live', META_GRAPH_API_VERSION: '' };
+    expect(envSchema.parse({ ...valid, ...modes })).toMatchObject({
+      FACEBOOK_PAGE_MODE: 'fake',
+      META_ADS_MODE: 'fake',
+      TIKTOK_ADS_MODE: 'live',
+      META_GRAPH_API_VERSION: 'v24.0',
+    });
+  });
+
   it.each([
+    ['an unknown way to advertise', { META_ADS_MODE: 'test' }],
     ['a missing database', { DATABASE_URL: undefined }],
     ['a wrong port', { PORT: 'http' }],
     ['a QR that lives too long', { PAYOS_LINK_MINUTES: '1441' }],
