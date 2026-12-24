@@ -2265,6 +2265,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/promotions/checkin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check in for today */
+        post: operations["PromotionsController_checkIn_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/promotions/missions/{mission}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take the points of a mission I did */
+        post: operations["PromotionsController_claimMission_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/promotions/rewards/recent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Points I got in the last 14 days while I was away */
+        get: operations["PromotionsController_recentRewards_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/promotions/vouchers/{couponId}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save a voucher to my wallet */
+        post: operations["PromotionsController_saveVoucher_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/promotions/wheel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Spin the wheel of today */
+        post: operations["PromotionsController_spin_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/uploads": {
         parameters: {
             query?: never;
@@ -5531,7 +5616,7 @@ export interface operations {
                         };
                         id: number;
                         /** @enum {string} */
-                        kind: "earn" | "reverse" | "redeem" | "adjust" | "historical";
+                        kind: "earn" | "reverse" | "redeem" | "adjust" | "historical" | "checkin" | "wheel" | "mission";
                         lifetimeDelta: number;
                         policyVersion: number;
                         reason: string;
@@ -10869,7 +10954,7 @@ export interface operations {
                             };
                             id: number;
                             /** @enum {string} */
-                            kind: "earn" | "reverse" | "redeem" | "adjust" | "historical";
+                            kind: "earn" | "reverse" | "redeem" | "adjust" | "historical" | "checkin" | "wheel" | "mission";
                             lifetimeDelta: number;
                             policyVersion: number;
                             reason: string;
@@ -13252,6 +13337,195 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Pawn"];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PromotionsController_checkIn_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        couponCode: string | null;
+                        day: number;
+                        points: number;
+                        streak: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PromotionsController_claimMission_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mission: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        mission: "complete_profile" | "first_order" | "review" | "share";
+                        points: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PromotionsController_recentRewards_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        balance: number;
+                        latestId: number;
+                        rewards: {
+                            id: number;
+                            /** @enum {string} */
+                            kind: "earn" | "reverse" | "redeem" | "adjust" | "historical" | "checkin" | "wheel" | "mission";
+                            points: number;
+                            reason: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PromotionsController_saveVoucher_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                couponId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                        couponId: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PromotionsController_spin_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        couponCode: string | null;
+                        index: number;
+                        label: string;
+                        prize: {
+                            /** @enum {string} */
+                            kind: "points";
+                            points: number;
+                        } | {
+                            /** @enum {string} */
+                            kind: "voucher";
+                            maxDiscountVnd: number;
+                            minOrderVnd: number;
+                            percent: number;
+                        } | {
+                            /** @enum {string} */
+                            kind: "freeship";
+                            maxShippingVnd: number;
+                            minOrderVnd: number;
+                        } | {
+                            /** @enum {string} */
+                            kind: "none";
+                        };
+                    };
                 };
             };
             /** @description Any error. */

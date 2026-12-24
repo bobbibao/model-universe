@@ -13,6 +13,14 @@ import { LoyaltyClaimModel } from './infrastructure/persistence/loyalty-claim.mo
 import { SequelizeClaimRepository } from './infrastructure/persistence/sequelize-claim.repository.js';
 import { ClaimsController } from './presentation/customer/claims.controller.js';
 import { AdminClaimsController } from './presentation/admin/admin-claims.controller.js';
+import { CheckInHandler } from './application/commands/check-in/check-in.handler.js';
+import { SpinWheelHandler } from './application/commands/spin-wheel/spin-wheel.handler.js';
+import { ClaimMissionHandler } from './application/commands/claim-mission/claim-mission.handler.js';
+import { SaveVoucherHandler } from './application/commands/save-voucher/save-voucher.handler.js';
+import { GetRecentRewardsHandler } from './application/queries/get-recent-rewards/get-recent-rewards.handler.js';
+import { MISSION_RECORDS } from './application/ports/mission-records.interface.js';
+import { SequelizeMissionRecords } from './infrastructure/persistence/sequelize-mission.records.js';
+import { PromotionsController } from './presentation/customer/promotions.controller.js';
 import { AddGiftHandler } from './application/commands/add-gift/add-gift.handler.js';
 import { AdjustPointsHandler } from './application/commands/adjust-points/adjust-points.handler.js';
 import { CatchUpPointsHandler } from './application/commands/catch-up-points/catch-up-points.handler.js';
@@ -67,8 +75,15 @@ import { LoyaltyFacade } from './loyalty.facade.js';
       LoyaltyRedemptionModel,
     ]),
   ],
-  controllers: [MembershipController, ClaimsController, AdminLoyaltyController, AdminClaimsController],
+  controllers: [
+    MembershipController,
+    ClaimsController,
+    PromotionsController,
+    AdminLoyaltyController,
+    AdminClaimsController,
+  ],
   providers: [
+    { provide: MISSION_RECORDS, useClass: SequelizeMissionRecords },
     { provide: CLAIM_REPOSITORY, useClass: SequelizeClaimRepository },
     { provide: REWARD_REPOSITORY, useClass: SequelizeRewardRepository },
     { provide: COUPON_REPOSITORY, useClass: SequelizeCouponRepository },
@@ -80,6 +95,11 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     CreditOrderPointsHandler,
     CreditMaturedOrdersHandler,
     AddGiftHandler,
+    CheckInHandler,
+    SpinWheelHandler,
+    ClaimMissionHandler,
+    SaveVoucherHandler,
+    GetRecentRewardsHandler,
     SubmitClaimHandler,
     ReviewClaimHandler,
     GetClaimHandler,

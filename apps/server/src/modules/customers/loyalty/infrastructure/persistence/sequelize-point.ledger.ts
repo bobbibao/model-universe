@@ -4,6 +4,7 @@ import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type { IPointLedger } from '../../application/ports/point-ledger.interface.js';
+import type { ICheckIn } from '../../domain/daily-games.policy.js';
 import type { ILedgerEntry, INewLedgerEntry, IOrderLedgerEntry } from '../../domain/ledger-entry.js';
 import type { ILedgerTotals } from '../../domain/member-balances.js';
 import { LoyaltyLedgerModel } from './loyalty-ledger.model.js';
@@ -47,6 +48,33 @@ export class SequelizePointLedger implements IPointLedger {
 
   async listLatest(userId: number, limit: number): Promise<ILedgerEntry[]> {
     return (await LoyaltyLedgerModel.findAll({ where: { userId }, order: [['id', 'DESC']], limit })).map(toEntry);
+  }
+
+  async listGained(userId: number, since: Date, limit: number): Promise<ILedgerEntry[]> {
+    const rows = await LoyaltyLedgerModel.findAll({
+      where: {
+        userId,
+        kind: ['earn', 'historical', 'adjust'],
+        balanceDelta: { [Op.gt]: 0 },
+        createdAt: { [Op.gt]: since },
+      },
+      order: [['id', 'DESC']],
+      limit,
+    });
+    return rows.map(toEntry);
+  }
+
+  async lastCheckIn(userId: number, transaction: ITransaction): Promise<ICheckIn | null> {
+    const [last] = await this.sequelize.query<ICheckIn>(
+      `SELECT details->>'date' AS date, (details->>'day')::int AS streak FROM loyalty.loyalty_ledger
+        WHERE user_id = :userId AND kind = 'checkin' ORDER BY details->>'date' DESC LIMIT 1`,
+      {
+        replacements: { userId },
+        type: QueryTypes.SELECT,
+        transaction: toSequelizeTransaction(transaction),
+      },
+    );
+    return last ?? null;
   }
 
   async find(sourceReference: string, transaction: ITransaction): Promise<ILedgerEntry | null> {
