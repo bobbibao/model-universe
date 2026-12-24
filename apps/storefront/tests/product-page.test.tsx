@@ -15,6 +15,7 @@ vi.mock('next/navigation', () => ({
   },
 }));
 vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => '/san-pham/mg-rx-78-2-new',
   useRouter: () => ({ push: vi.fn() }),
   Link: ({
     href,
@@ -47,7 +48,8 @@ describe('the page of a product', () => {
     const { container } = renderPage(
       <ToastProvider>{await ProductPage(propsOf('mg-rx-78-2-new', { 'tinh-trang': '11' }))}</ToastProvider>,
     );
-    expect(screen.getByRole('button', { name: 'Hết hàng' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Thêm vào giỏ' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Nhận thông báo khi có hàng' })).toBeEnabled();
     expect(screen.getByText('Hết hàng', { selector: '[role=status]' })).toBeInTheDocument();
     expect(screen.getByText('Beam saber')).toBeInTheDocument();
     const conditions = screen.getByRole('navigation', { name: 'Các tình trạng của mẫu này' });

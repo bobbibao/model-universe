@@ -4,9 +4,12 @@ import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 import { ApiProblem } from './visitor-api';
 
-/** Words what went wrong for the visitor. The page has to load the `refusals` texts. */
-export const useRefusalText = (): ((error: unknown) => string) => {
-  const t = useTranslations('refusals');
+/** `saved.refusals` are the few that the cards of products need, so that not every page loads all the others. */
+export type RefusalTexts = 'refusals' | 'saved.refusals';
+
+/** Words what went wrong for the visitor. The page has to load the texts. */
+export const useRefusalText = (texts: RefusalTexts = 'refusals'): ((error: unknown) => string) => {
+  const t = useTranslations(texts);
 
   return useCallback(
     (error) => {

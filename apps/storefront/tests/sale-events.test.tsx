@@ -12,6 +12,8 @@ vi.mock('next/navigation', () => ({
   },
 }));
 vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => '/uu-dai',
+  useRouter: () => ({ push: vi.fn() }),
   Link: ({
     href,
     children,

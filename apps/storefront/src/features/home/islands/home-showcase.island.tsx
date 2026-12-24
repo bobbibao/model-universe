@@ -2,13 +2,12 @@
 
 import {
   BannerCarousel,
-  ProductCard,
   SlidingShelf,
   type IBannerLinkRenderProps,
   type IBannerSlide,
   type IProductCardData,
-  type IProductCardLinkProps,
 } from '@mu/ui';
+import { ShopProductCardIsland } from '@/features/catalog/islands/shop-product-card.island';
 import type { Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 
@@ -39,12 +38,6 @@ export const HomeShowcaseIsland = ({
     </Link>
   );
 
-  const renderCardLink = ({ href, className, 'aria-label': ariaLabel, children }: IProductCardLinkProps) => (
-    <Link href={href} className={className} aria-label={ariaLabel}>
-      {children}
-    </Link>
-  );
-
   return (
     <>
       <section className="mu-wrap pt-6 pb-2">
@@ -62,13 +55,12 @@ export const HomeShowcaseIsland = ({
         className="mu-wrap pt-14"
         itemKeys={products.map((item) => item.id)}
         items={products.map((item, index) => (
-          <ProductCard
+          <ShopProductCardIsland
             key={item.id}
             product={item}
             locale={locale}
             variant="rail"
             rank={index < MAX_RANK ? index + 1 : undefined}
-            renderLink={renderCardLink}
           />
         ))}
       />
