@@ -574,6 +574,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/coupons/calculator": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Selling prices for a buyback price, and what a voucher may take off a product */
+        get: operations["AdminCouponsController_calculate_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/coupons/{code}/simulation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a code would do to every product in stock */
+        get: operations["AdminCouponsController_simulate_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/coupons/{couponId}": {
         parameters: {
             query?: never;
@@ -8096,6 +8130,125 @@ export interface operations {
                         usageLimit: number | null;
                         /** Format: date-time */
                         usedAt: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCouponsController_calculate_v1: {
+        parameters: {
+            query?: {
+                buybackVnd?: string;
+                targetMemberVnd?: string;
+                unitCostVnd?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        limits: {
+                            listPriceVnd: number;
+                            maximumDiscountBps: number;
+                            maximumDiscountVnd: number;
+                            memberPriceVnd: number;
+                            minimumPaymentVnd: number;
+                            minimumProfitVnd: number;
+                            percents: {
+                                discountVnd: number;
+                                isAllowed: boolean;
+                                percent: number;
+                                profitVnd: number;
+                                stacksWith: string[];
+                            }[];
+                            ruleVersion: string;
+                            standardProfitVnd: number;
+                        } | null;
+                        memberPrice: {
+                            listPriceVnd: number;
+                            memberPriceVnd: number;
+                        } | null;
+                        resaleCandidates: {
+                            marginVnd: number;
+                            sellingPriceVnd: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminCouponsController_simulate_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        averageDiscountVnd: number;
+                        betterThanStandard: number;
+                        coupon: {
+                            budgetVnd: number | null;
+                            code: string;
+                            discountPercent: number;
+                            id: number;
+                            maxDiscountVnd: number | null;
+                        };
+                        discountVnd: number;
+                        eligible: number;
+                        evaluated: number;
+                        isFitForCatalogue: boolean;
+                        profitLossBps: number;
+                        profitVnd: number;
+                        refusals: {
+                            [key: string]: number;
+                        };
+                        ruleVersion: string;
+                        samples: {
+                            discountVnd: number;
+                            isStacking: boolean;
+                            name: string;
+                            priceVnd: number;
+                            profitLossBps: number;
+                            profitVnd: number;
+                            sku: string;
+                            unitCostVnd: number;
+                        }[];
+                        stacking: number;
                     };
                 };
             };
