@@ -37,7 +37,9 @@ const stillQueue = (name: string): IProblem => ({
   message: `Hàng đợi "${name}" đứng yên: có việc đến hạn mà không chạy.`,
 });
 
-const dueAt = ({ timestamp, processedOn, delay }: Job): number => Math.max(timestamp, processedOn ?? 0) + delay;
+/** `delay` becomes 0 when a job is due, and is the pause before another attempt; `opts.delay` is the first wait. */
+const dueAt = ({ timestamp, opts, processedOn, delay }: Job): number =>
+  Math.max(timestamp + (opts.delay ?? 0), (processedOn ?? 0) + delay);
 const minutesSince = (time: number): number => Math.round((Date.now() - time) / MINUTE_MS);
 
 /**

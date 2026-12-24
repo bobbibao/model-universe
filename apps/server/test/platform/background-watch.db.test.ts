@@ -111,6 +111,16 @@ it('tells about a queue that stands still until it moves', async () => {
   expect(await statusOf('queue_still')).toEqual(['resolved']);
 });
 
+it('does not count the pause before a repeated job as waiting', async () => {
+  await queue('catalog').pause();
+  const dayMs = 86_400_000;
+  // As a nightly job is the moment it becomes due: made a day ago to run now.
+  await queue('catalog').add('announce-restocks', {}, { timestamp: Date.now() - dayMs, delay: dayMs });
+  await watch.look();
+  expect(told()).toEqual([]);
+  await queue('catalog').resume();
+});
+
 it('tells about events that wait in the outbox, and about those it gave up', async () => {
   // The reports of the other tests wait there too.
   await sequelize.query(`UPDATE outbox.messages SET available_at = available_at - 3600000`);
