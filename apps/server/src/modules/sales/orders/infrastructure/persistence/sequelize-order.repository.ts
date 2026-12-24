@@ -188,6 +188,14 @@ export class SequelizeOrderRepository implements IOrderRepository {
     );
   }
 
+  async saveMeeting(
+    orderId: number,
+    meeting: Readonly<Record<string, unknown>>,
+    transaction: ITransaction,
+  ): Promise<void> {
+    await OrderModel.update({ meeting }, { where: { id: orderId }, ...inside(transaction) });
+  }
+
   async savePayment({ props }: Order, transaction: ITransaction): Promise<void> {
     await OrderModel.update(
       {

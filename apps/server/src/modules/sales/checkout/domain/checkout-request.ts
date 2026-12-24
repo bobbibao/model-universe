@@ -1,6 +1,5 @@
-import type { IDeliveryAddress, IRecipient } from '@mu/domain';
+import type { IDeliveryAddress, IMeetingPlace, IMeetingWish, IRecipient } from '@mu/domain';
 import type { ICartItem } from './cart.js';
-import type { IMeetingPlace, IMeetingWish } from './meeting.policy.js';
 import type { IPaymentChoice } from './order-totals.js';
 
 interface IShippingContact {

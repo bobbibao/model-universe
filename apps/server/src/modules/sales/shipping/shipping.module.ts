@@ -53,6 +53,14 @@ import { SequelizeShipmentRepository } from './infrastructure/persistence/sequel
 import { OrderShipmentController } from './presentation/admin/order-shipment.controller.js';
 import { OwnShipmentController } from './presentation/customer/own-shipment.controller.js';
 import { SuperAiWebhookController } from './presentation/webhooks/superai-webhook.controller.js';
+import { ConfirmMeetingHandler } from './application/commands/confirm-meeting/confirm-meeting.handler.js';
+import { HandOverOrderHandler } from './application/commands/hand-over-order/hand-over-order.handler.js';
+import { ReportMissedMeetingHandler } from './application/commands/report-missed-meeting/report-missed-meeting.handler.js';
+import { RequestMeetingChangeHandler } from './application/commands/request-meeting-change/request-meeting-change.handler.js';
+import { MeetingKeeper } from './application/services/meeting.keeper.js';
+import { OrderMeetingController } from './presentation/admin/order-meeting.controller.js';
+import { OwnMeetingController } from './presentation/customer/own-meeting.controller.js';
+import { PaymentsModule } from '../payments/index.js';
 import { ProductsModule } from '../../catalog/products/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { ShippingFacade } from './shipping.facade.js';
@@ -62,6 +70,7 @@ import { ShippingFacade } from './shipping.facade.js';
     CqrsModule,
     ProductsModule,
     OrdersModule,
+    PaymentsModule,
     SequelizeModule.forFeature([
       ShippingCartonModel,
       OrderPackagePlanModel,
@@ -75,6 +84,8 @@ import { ShippingFacade } from './shipping.facade.js';
     OrderShipmentController,
     OwnShipmentController,
     SuperAiWebhookController,
+    OrderMeetingController,
+    OwnMeetingController,
   ],
   providers: [
     {
@@ -135,6 +146,11 @@ import { ShippingFacade } from './shipping.facade.js';
     GetOrderDeliveryHandler,
     GetOwnShipmentsHandler,
     QuoteWaybillHandler,
+    RequestMeetingChangeHandler,
+    ConfirmMeetingHandler,
+    ReportMissedMeetingHandler,
+    HandOverOrderHandler,
+    MeetingKeeper,
     OrderWaybills,
     PackagePlans,
     ShipmentRecorder,

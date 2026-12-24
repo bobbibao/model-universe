@@ -38,6 +38,9 @@ import {
   reservationPaymentUnallocatedEvent,
 } from '#events/reservations.events.js';
 import {
+  meetingChangeRequestedEvent,
+  meetingConfirmedEvent,
+  orderHandedOverEvent,
   parcelHeavierEvent,
   shipmentMovedEvent,
   waybillBookedEvent,
@@ -77,6 +80,9 @@ const DEFINITIONS: readonly IEventDefinition<z.ZodType>[] = [
   waybillBookedEvent,
   shipmentMovedEvent,
   waybillFailedEvent,
+  meetingChangeRequestedEvent,
+  meetingConfirmedEvent,
+  orderHandedOverEvent,
   parcelHeavierEvent,
   reservationChangedEvent,
   reservationDeadlineNearEvent,

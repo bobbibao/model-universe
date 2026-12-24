@@ -18400,6 +18400,155 @@ paths:
       summary: Confirm the cash on delivery of a delivered order
       tags:
         - payments
+  /api/v1/admin/orders/{orderId}/handover:
+    post:
+      operationId: OrderMeetingController_handOver_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                amountVnd:
+                  default: null
+                  maximum: 2147483647
+                  minimum: 1
+                  nullable: true
+                  type: integer
+                externalReference:
+                  default: null
+                  nullable: true
+                  pattern: ^[A-Z0-9:_.-]{8,128}$
+                  type: string
+                handoverCode:
+                  pattern: ^\d{6}$
+                  type: string
+                itemsChecked:
+                  enum:
+                    - true
+                  type: boolean
+                moneyVerified:
+                  default: false
+                  type: boolean
+                note:
+                  default: null
+                  maxLength: 500
+                  minLength: 1
+                  nullable: true
+                  type: string
+                paymentMethod:
+                  default: cash
+                  enum:
+                    - cash
+                    - transfer
+                  type: string
+              required:
+                - handoverCode
+                - itemsChecked
+              type: object
+        required: true
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Hand the goods over for the code of the customer and the rest of the money
+      tags:
+        - shipping
+  /api/v1/admin/orders/{orderId}/meeting/confirm:
+    post:
+      operationId: OrderMeetingController_confirm_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                address:
+                  maxLength: 500
+                  minLength: 4
+                  type: string
+                at:
+                  format: date-time
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+                  type: string
+              required:
+                - address
+                - at
+              type: object
+        required: true
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Agree on when and where the customer collects an order
+      tags:
+        - shipping
+  /api/v1/admin/orders/{orderId}/meeting/not-held:
+    post:
+      operationId: OrderMeetingController_reportMissed_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                reason:
+                  maxLength: 1000
+                  minLength: 1
+                  type: string
+              required:
+                - reason
+              type: object
+        required: true
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Write down that the customer did not collect the order
+      tags:
+        - shipping
   /api/v1/admin/orders/{orderId}/package-plan:
     post:
       operationId: OrderShipmentController_replan_v1
@@ -49999,6 +50148,57 @@ paths:
       summary: "Cancel my order: at once when nothing was paid and no waybill exists, else ask the shop"
       tags:
         - orders
+  /api/v1/orders/{orderId}/meeting-change:
+    post:
+      operationId: OwnMeetingController_requestChange_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                date:
+                  format: date
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                  type: string
+                note:
+                  maxLength: 500
+                  nullable: true
+                  type: string
+                slot:
+                  enum:
+                    - 09-12
+                    - 12-15
+                    - 15-18
+                    - 18-21
+                  type: string
+              required:
+                - date
+                - slot
+              type: object
+        required: true
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Ask the shop for another time to collect my order
+      tags:
+        - shipping
   /api/v1/orders/{orderId}/payment:
     get:
       operationId: OrderPaymentController_status_v1

@@ -46,3 +46,26 @@ export const parcelHeavierEvent = defineEvent(
   'shipping.ParcelHeavier.v1',
   shipmentSchema.extend({ bookedWeightGram: z.int(), carrierWeightGram: z.int() }),
 );
+
+/** The customer wants to collect the order at another time; the shop has to answer. */
+export const meetingChangeRequestedEvent = defineEvent(
+  'shipping.MeetingChangeRequested.v1',
+  z.object({ orderId: z.int().positive(), date: z.iso.date(), slot: z.string() }),
+);
+
+/** The shop expects the customer. */
+export const meetingConfirmedEvent = defineEvent(
+  'shipping.MeetingConfirmed.v1',
+  z.object({ orderId: z.int().positive(), address: z.string(), at: z.iso.datetime() }),
+);
+
+/** The customer collected the order. */
+export const orderHandedOverEvent = defineEvent(
+  'shipping.OrderHandedOver.v1',
+  z.object({
+    orderId: z.int().positive(),
+    /** What the customer paid at the counter. */
+    balanceVnd: z.int().nonnegative(),
+    paymentMethod: z.enum(['cash', 'transfer']),
+  }),
+);

@@ -35,6 +35,8 @@ export interface IOrderRepository {
   saveProgress(order: Order, transaction: ITransaction): Promise<void>;
   /** Writes what a payment changes. */
   savePayment(order: Order, transaction: ITransaction): Promise<void>;
+  /** The visit of a customer who collects the order; shipping knows its rules. */
+  saveMeeting(orderId: number, meeting: Readonly<Record<string, unknown>>, transaction: ITransaction): Promise<void>;
 }
 
 export const ORDER_REPOSITORY = Symbol('ORDER_REPOSITORY');

@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { vndSchema } from '#platform/http/request.schema.js';
 import { deliveryAddressSchema } from '../../../../customers/profile/index.js';
 import { paymentLinkResponseSchema } from '../../../payments/index.js';
+import { meetingWishSchema } from '../../../shipping/index.js';
 import type { ICheckoutRequest } from '../../domain/checkout-request.js';
-import { MEETING_SLOTS } from '../../domain/meeting.policy.js';
 import { cartItemsSchema, couponCodeSchema } from './cart.dto.js';
 
 const MIN_ADDRESS_LENGTH = 4;
@@ -45,10 +45,7 @@ export const placeOrderSchema = z
     }),
     fulfillmentMethod: z.enum(['COURIER_COD', 'DIRECT_MEETING']).nullable().default(null),
     deliveryAddress: deliveryAddressSchema.nullable().default(null),
-    meeting: z
-      .object({ date: z.iso.date(), slot: z.enum(MEETING_SLOTS), note: optionalText(MAX_NOTE_LENGTH) })
-      .nullable()
-      .default(null),
+    meeting: meetingWishSchema.nullable().default(null),
     paymentPlan: z.enum(PAYMENT_PLANS),
     /** What the page showed as the deposit. */
     depositVnd: vndSchema.nullish().transform((amount) => amount ?? null),
