@@ -2,7 +2,7 @@ import { omit } from '#common/domain/omit.js';
 import { type Buyback, buybackCode, type IBuybackProps } from '../../domain/buyback.entity.js';
 import type { IListingReview, ListingCheck } from '../../domain/listing-qc.js';
 import type { IPayout } from '../ports/buyback.repository.interface.js';
-import type { ICatalogProduct } from '../ports/catalog.interface.js';
+import type { ITradeProduct } from '../../../../catalog/products/index.js';
 import type { IEvidenceFile } from '../ports/evidence.store.interface.js';
 import type { IRequestEvent } from '../ports/request-event.interface.js';
 import type { ICustomerContact } from '../ports/shop-records.interface.js';
@@ -24,7 +24,7 @@ export interface IBuybackView extends IBuybackSummary {
   readonly inspectionEvidence: readonly IEvidenceFile[];
   readonly payout: IPayout | null;
   readonly referenceProduct: IPricedProductSummary | null;
-  readonly tradeProduct: (IPricedProductSummary & Pick<ICatalogProduct, 'stock'>) | null;
+  readonly tradeProduct: (IPricedProductSummary & Pick<ITradeProduct, 'stock'>) | null;
   /** Set while the customer owes the difference of a trade. */
   readonly differenceTransfer: ITransferInstruction | null;
   /** For admins: whom to call and to pay. */
@@ -32,7 +32,7 @@ export interface IBuybackView extends IBuybackSummary {
   /** For admins: the last review before the sale. */
   readonly review?: IListingReviewView | null;
   /** For admins: the product the unit was taken into stock as. */
-  readonly listing?: Pick<ICatalogProduct, 'id' | 'sku' | 'isArchived' | 'stock'> | null;
+  readonly listing?: Pick<ITradeProduct, 'id' | 'sku' | 'isArchived' | 'stock'> | null;
 }
 
 export const toBuybackSummary = ({ props }: Buyback): IBuybackSummary => ({

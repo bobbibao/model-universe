@@ -1,3 +1,4 @@
+import { memberPriceVnd } from '@mu/domain';
 import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
 import {
   compareInspection,
@@ -6,7 +7,6 @@ import {
   type IInspectionComparison,
   type IIssue,
 } from './buyback-price.policy.js';
-import { memberPriceVnd } from './catalog-price.policy.js';
 import type { ConditionCaseStatus, IConditionCase, ItemType } from './condition-case.policy.js';
 import type { ITradeInAsset } from './trade-in-asset.js';
 

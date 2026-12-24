@@ -20,9 +20,13 @@ export class ProductModel extends Model {
   @Column(DataType.INTEGER) declare partnerId: number | null;
   @Column({ type: DataType.TEXT, allowNull: false }) declare listingStatus: string;
   @Column({ type: DataType.INTEGER, allowNull: false, defaultValue: 0 }) declare listingVersion: number;
+  @Column(DataType.TEXT) declare listingRequestKey: string | null;
+  @Column(DataType.TEXT) declare listingRequestDigest: string | null;
   @Column({ type: DataType.INTEGER, allowNull: false, defaultValue: 0 }) declare dispatchDays: number;
   @Column({ type: DataType.TEXT, allowNull: false }) declare inventoryStatus: InventoryStatus;
   @Column({ type: DataType.BOOLEAN, allowNull: false }) declare isArchived: boolean;
+  /** The main product of an older one without a model family. */
+  @Column(DataType.INTEGER) declare parentProductId: number | null;
   @Column(DataType.INTEGER) declare catalogCanonicalId: number | null;
   @Column(DataType.TEXT) declare combinationKey: string | null;
   @Column({ type: DataType.BOOLEAN, allowNull: false }) declare catalogReviewRequired: boolean;
@@ -43,12 +47,16 @@ export class ProductModel extends Model {
   @Column({ type: DataType.INTEGER, allowNull: false }) declare priceVnd: number;
   @Column({ type: DataType.INTEGER, allowNull: false }) declare importPriceVnd: number;
   @Column(DataType.INTEGER) declare pricingReferenceMemberVnd: number | null;
+  /** S of a used unit of it. */
+  @Column(DataType.INTEGER) declare pricingReferencePreownedVnd: number | null;
   @Column(DataType.DATE) declare targetPriceApprovedAt: Date | null;
   @Column(DataType.INTEGER) declare targetPriceApprovedByUserId: number | null;
   @Column({ type: DataType.BOOLEAN, allowNull: false }) declare listPriceVerified: boolean;
   @Column(DataType.INTEGER) declare buybackPriceVnd: number | null;
   @Column({ type: DataType.INTEGER, allowNull: false, defaultValue: 0 }) declare stock: number;
   @Column({ type: DataType.INTEGER, allowNull: false, defaultValue: 0 }) declare sold: number;
+  @Column({ type: DataType.DOUBLE, allowNull: false, defaultValue: 0 }) declare rating: number;
+  @Column({ type: DataType.INTEGER, allowNull: false, defaultValue: 0 }) declare reviewCount: number;
   @Column(DataType.JSONB) declare packaging: IPackaging | null;
   @Column(DataType.TEXT) declare weight: string | null;
   @Column(DataType.TEXT) declare dimensions: string | null;

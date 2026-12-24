@@ -171,7 +171,7 @@ describe('taking in goods', () => {
     await post('stock-imports', receipt, admin, key).expect(201);
     // Also without the store of the answers, such as after a crash.
     const ids = await Promise.all(
-      Array.from({ length: 5 }, () => app.get(CommandBus).execute(new ReceiveStockCommand(receipt, 9, 'once'))),
+      Array.from({ length: 15 }, () => app.get(CommandBus).execute(new ReceiveStockCommand(receipt, 9, 'once'))),
     );
     expect(new Set(ids).size).toBe(1);
     expect((await product(productId)).stock).toBe(8);
@@ -275,7 +275,7 @@ describe('correcting the stock', () => {
     const productId = await addProduct(sequelize, { stock: 5 });
     const items = [{ productId, expectedStock: 5 }];
     const answers = await Promise.all(
-      Array.from({ length: 8 }, () => adjust({ items, correction: { mode: 'add', value: 1 } })),
+      Array.from({ length: 15 }, () => adjust({ items, correction: { mode: 'add', value: 1 } })),
     );
     expect(answers.filter(({ status }) => status === 200)).toHaveLength(1);
     expect((await product(productId)).stock).toBe(6);

@@ -52,6 +52,8 @@ export interface INewProduct {
   readonly sellingPriceVnd: number;
   readonly importPriceVnd: number;
   readonly isArchived: boolean;
+  /** A unit of a customer, which its buyback or pawn publishes. */
+  readonly requiresIntake?: boolean;
   readonly salesChannel?: string;
 }
 
@@ -106,24 +108,24 @@ export class Product {
 
   /** Without stock: goods come in through `inventory`. */
   static add(
-    { id, sheet, place, sellingPriceVnd, importPriceVnd, isArchived, salesChannel = 'web' }: INewProduct,
+    { sheet, place, sellingPriceVnd, requiresIntake = false, salesChannel = 'web', ...rest }: INewProduct,
     editor: IEditor,
     facts: Pick<IProductFacts, 'isPictureUploaded'>,
   ): Product {
-    const isHidden = isArchived || !editor.isAdmin;
+    const isHidden = rest.isArchived || !editor.isAdmin;
     if (!isHidden) assertPictured(place.itemType, facts);
     return new Product({
       ...consistent(sheet, place.itemType),
       ...place,
       ...pricesOf(sellingPriceVnd, editor),
-      id,
+      id: rest.id,
       partnerId: null,
       needsReview: false,
-      importPriceVnd,
+      importPriceVnd: rest.importPriceVnd,
       stock: 0,
       listingStatus: editor.isAdmin ? (isHidden ? 'draft' : 'published') : 'review',
       isArchived: isHidden,
-      requiresIntake: false,
+      requiresIntake,
       salesChannel,
       ownershipVerifiedAt: null,
       ownershipReference: null,
@@ -207,6 +209,17 @@ export class Product {
   archive(): void {
     this.assertOfShop();
     this.change({ isArchived: true, isFeatured: false });
+  }
+
+  /** After the checks of the buyback or pawn the unit came from. */
+  publishUnit(): void {
+    this.assertOfShop();
+    this.change({ isArchived: false, listingStatus: 'published', requiresIntake: false });
+  }
+
+  /** Somebody else may own it. */
+  quarantine(): void {
+    this.change({ inventoryStatus: 'quarantine', listingStatus: 'hidden' });
   }
 
   verifyOwnership(reference: string): void {

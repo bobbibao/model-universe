@@ -1,4 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { CategoriesService } from '../../../../catalog/categories/index.js';
+import { ConditionsFacade } from '../../../../catalog/conditions/index.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { InvalidRequestError, NotFoundError } from '#common/domain/errors.js';
 import { assertShowsUnit, type IListingContent } from '../../domain/listing.entity.js';
@@ -7,7 +9,6 @@ import type { Partner } from '../../domain/partner.entity.js';
 import { assertMayOffer } from '../../domain/seller-limits.policy.js';
 import { type IListingPhotoRepository, LISTING_PHOTO_REPOSITORY } from '../ports/listing-photo.repository.interface.js';
 import { type IListingRepository, LISTING_REPOSITORY } from '../ports/listing.repository.interface.js';
-import { type IShopRecords, SHOP_RECORDS } from '../ports/shop-records.interface.js';
 
 export interface ICheckedPhotos {
   readonly cover: IListingPhoto;
@@ -20,7 +21,8 @@ export class ListingContentChecker {
   constructor(
     @Inject(LISTING_PHOTO_REPOSITORY) private readonly photos: IListingPhotoRepository,
     @Inject(LISTING_REPOSITORY) private readonly listings: IListingRepository,
-    @Inject(SHOP_RECORDS) private readonly records: IShopRecords,
+    private readonly categories: CategoriesService,
+    private readonly conditions: ConditionsFacade,
   ) {}
 
   /** `listingId`: the listing that is edited; left out for a new one. */
@@ -42,8 +44,8 @@ export class ListingContentChecker {
 
   private async assertInCatalog({ categoryId, condition }: IListingContent, transaction: ITransaction): Promise<void> {
     const isKnown =
-      (await this.records.isConditionOffered(condition, transaction)) &&
-      (categoryId === null || (await this.records.hasCategory(categoryId, transaction)));
+      (await this.conditions.findUsableType(condition, { transaction })) !== null &&
+      (categoryId === null || (await this.categories.exists(categoryId, transaction)));
     if (!isKnown)
       throw new InvalidRequestError('Choose a condition and a category the shop sells.', {
         reason: 'PARTNER_LISTING_INVALID',

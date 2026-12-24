@@ -2,7 +2,7 @@ import { Query } from '@nestjs/cqrs';
 import type { IBuybackEstimate } from '../../../domain/buyback-price.policy.js';
 import type { ItemType } from '../../../domain/condition-case.policy.js';
 import type { IPawnEstimate } from '../../../domain/pawn-interest.policy.js';
-import type { ICatalogProduct } from '../../ports/catalog.interface.js';
+import type { ITradeProduct } from '../../../../../catalog/products/index.js';
 
 /** What the shop pays for a unit, and lends on it. */
 export interface IUnitQuote {
@@ -16,7 +16,7 @@ export interface IUnitQuote {
 /** The quote of the product's own condition, and those of both conditions. */
 export interface IValuation extends IUnitQuote {
   readonly product: Pick<
-    ICatalogProduct,
+    ITradeProduct,
     'id' | 'name' | 'sku' | 'slug' | 'imageUrl' | 'brandName' | 'modelCode' | 'condition' | 'listPriceVnd'
   > & { readonly memberPriceVnd: number };
   readonly conditions: Readonly<Record<ItemType, IUnitQuote>>;

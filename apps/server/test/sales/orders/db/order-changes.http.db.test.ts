@@ -238,7 +238,8 @@ describe('the shop', () => {
     expect((await cancel(waiting)).status).toBe(500);
     expect((await answerOf(cancel(gone))).reason).toBe('ORDER_IN_TRANSIT');
     expect(await product()).toEqual({ stock: 3, sold: 2 });
-    expect(await events()).toEqual([]);
+    // Only the failure itself is told, for the log of incidents.
+    expect(await events()).toMatchObject([{ type: 'audit.IncidentReported', message: 'The carrier does not answer.' }]);
   });
 
   it('does not trouble the carrier for an order that cannot be cancelled', async () => {

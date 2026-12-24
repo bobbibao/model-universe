@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
 import { isReviewValid } from '../../domain/listing-qc.js';
-import { CATALOG, type ICatalog } from '../ports/catalog.interface.js';
+import { TradeProductsFacade } from '../../../../catalog/products/index.js';
 import {
   type IListingReviewRepository,
   LISTING_REVIEW_REPOSITORY,
@@ -13,12 +13,12 @@ import {
 export class ListingReviewChecker {
   constructor(
     @Inject(LISTING_REVIEW_REPOSITORY) private readonly reviews: IListingReviewRepository,
-    @Inject(CATALOG) private readonly catalog: ICatalog,
+    private readonly products: TradeProductsFacade,
   ) {}
 
   async isPassed(buybackRequestId: number, productId: number, transaction?: ITransaction): Promise<boolean> {
     const review = await this.reviews.findLatest(buybackRequestId, transaction);
-    return isReviewValid(review, productId, await this.catalog.listingDigest(productId, transaction));
+    return isReviewValid(review, productId, await this.products.listingDigest(productId, transaction));
   }
 
   async assertPassed(buybackRequestId: number, productId: number, transaction: ITransaction): Promise<void> {

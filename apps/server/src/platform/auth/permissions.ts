@@ -32,6 +32,8 @@ type AdminPermission =
   | 'accounts:manage'
   | 'accounts:read'
   | 'accounts:reset-second-factor'
+  | 'audit:manage'
+  | 'audit:read'
   | 'finance:manage'
   | 'inventory:manage'
   | 'loyalty:manage'
@@ -43,6 +45,7 @@ type AdminPermission =
   | 'products:verify-ownership'
   | 'refunds:confirm'
   | 'refunds:manage'
+  | 'reports:read'
   | 'trade-in:compliance'
   | 'trade-in:finance'
   | 'trade-in:manage';

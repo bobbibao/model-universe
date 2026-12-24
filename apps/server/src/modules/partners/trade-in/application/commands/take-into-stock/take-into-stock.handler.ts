@@ -5,7 +5,7 @@ import { ConflictError, InvalidRequestError } from '#common/domain/errors.js';
 import { StockFacade } from '../../../../../catalog/inventory/index.js';
 import type { Buyback } from '../../../domain/buyback.entity.js';
 import type { Pawn } from '../../../domain/pawn.entity.js';
-import { CATALOG, type ICatalog, type ICatalogProduct } from '../../ports/catalog.interface.js';
+import { type ITradeProduct, TradeProductsFacade } from '../../../../../catalog/products/index.js';
 import { BuybackChanger } from '../../services/buyback.changer.js';
 import { ListingReviewChecker } from '../../services/listing-review.checker.js';
 import { PawnChanger } from '../../services/pawn.changer.js';
@@ -16,7 +16,7 @@ import { TakeIntoStockCommand } from './take-into-stock.command.js';
 export class TakeIntoStockHandler implements ICommandHandler<TakeIntoStockCommand> {
   constructor(
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
-    @Inject(CATALOG) private readonly catalog: ICatalog,
+    private readonly products: TradeProductsFacade,
     private readonly stock: StockFacade,
     private readonly buybacks: BuybackChanger,
     private readonly pawns: PawnChanger,
@@ -44,7 +44,7 @@ export class TakeIntoStockHandler implements ICommandHandler<TakeIntoStockComman
     changer: IRequestChanger<TRequest>,
     costOf: (
       request: TRequest,
-      product: ICatalogProduct,
+      product: ITradeProduct,
       transaction: ITransaction,
     ) => Promise<{
       readonly unitCostVnd: number;
@@ -60,7 +60,7 @@ export class TakeIntoStockHandler implements ICommandHandler<TakeIntoStockComman
       if (isRepeated) return;
       request.assertVersion(expectedVersion);
 
-      const product = await this.catalog.lockProduct(productId, transaction);
+      const product = await this.products.lock(productId, transaction);
       if (product?.partnerId !== null || product.needsReview || !product.isAvailable)
         throw new ConflictError('Choose the approved product of the same model and conditions.');
       request.assertBecomes(product);
