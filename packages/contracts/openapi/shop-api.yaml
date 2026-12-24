@@ -24782,6 +24782,57 @@ paths:
       summary: One receipt of goods
       tags:
         - inventory
+  /api/v1/admin/stock-transfers:
+    post:
+      operationId: StockController_transfer_v1
+      parameters:
+        - in: header
+          name: idempotency-key
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                fromProductId:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                quantity:
+                  maximum: 100000
+                  minimum: 1
+                  type: integer
+                reason:
+                  maxLength: 2000
+                  minLength: 1
+                  type: string
+                toProductId:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+              required:
+                - fromProductId
+                - toProductId
+                - quantity
+                - reason
+              type: object
+        required: true
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Move units to the product of the same model in another condition
+      tags:
+        - inventory
   /api/v1/admin/suppliers:
     get:
       operationId: SupplierController_list_v1
