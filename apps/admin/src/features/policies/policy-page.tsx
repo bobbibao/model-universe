@@ -216,7 +216,7 @@ export const Page = () => {
         />
       }
     >
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <PolicyForm key={`${name}-${versions[0]?.version ?? 0}`} name={name} versions={versions} />
         <History name={name} versions={versions} />
       </div>
