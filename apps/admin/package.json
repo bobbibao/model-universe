@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@langchain/core": "^1.5.7",
+    "@langchain/langgraph-sdk": "^1.18.3",
     "@mu/api-client": "workspace:*",
     "@mu/domain": "workspace:*",
     "@mu/ui": "workspace:*",

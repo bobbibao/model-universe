@@ -5,7 +5,7 @@ import { bankNameOf } from '@mu/domain';
 import { Alert } from '../../components/alert';
 import { bodyOf } from '../../lib/api-answer';
 import { shopApi } from '../../lib/shop-api';
-import { type Refund, REFUND_STATUSES, type RefundPage } from './refund';
+import { OPEN_REFUNDS, type Refund, REFUND_STATUSES, type RefundPage } from './refund';
 import { RefundWork } from './refund-work';
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -42,10 +42,10 @@ const ACTIONS: Readonly<Record<string, string>> = {
 };
 
 const FILTERS = {
-  open: { label: 'Cần xử lý', statuses: ['requested', 'approved', 'reconciliation'] },
+  open: { label: 'Cần xử lý', statuses: OPEN_REFUNDS },
   completed: { label: 'Đã hoàn', statuses: ['completed'] },
   rejected: { label: 'Từ chối', statuses: ['rejected'] },
-  all: { label: 'Tất cả', statuses: ['requested', 'approved', 'reconciliation', 'completed', 'rejected'] },
+  all: { label: 'Tất cả', statuses: [...OPEN_REFUNDS, 'completed', 'rejected'] },
 } as const satisfies Record<string, { label: string; statuses: readonly Refund['status'][] }>;
 type Filter = keyof typeof FILTERS;
 

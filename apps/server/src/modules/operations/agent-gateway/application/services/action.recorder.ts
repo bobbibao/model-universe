@@ -92,7 +92,10 @@ export class ActionRecorder {
         await this.settings.demote(outcome.capabilities, `incident ${context.actionId} (${endpoint})`, transaction);
       await this.notifications.noticeAdmins(
         {
-          subject: 'Agent đã thực hiện một thao tác bảo vệ',
+          subject:
+            outcome.adminId === undefined
+              ? 'Agent đã thực hiện một thao tác bảo vệ'
+              : `Quản trị viên #${outcome.adminId} đã hoàn tác một thao tác của Agent`,
           message: `Thao tác: ${endpoint}\nKết quả: ${detail}\nMã yêu cầu: ${idempotencyKey}`,
           severity: 'warning',
           dedupeKey: `protective:${idempotencyKey}`,
