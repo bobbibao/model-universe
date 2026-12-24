@@ -1,5 +1,5 @@
 import { Column, DataType, HasMany, Model, Table } from 'sequelize-typescript';
-import type { IDirectSale } from '../../application/ports/order.reader.interface.js';
+import type { IDirectSale } from '../../domain/new-order.js';
 import type { CancelReason, ICancellation, ICancelRequest } from '../../domain/cancellation.policy.js';
 import type { IOrder, OrderPaymentStatus, OrderStatus } from '../../domain/order.entity.js';
 import { OrderItemModel } from './order-item.model.js';
@@ -46,6 +46,7 @@ export class OrderModel extends Model {
   @Column(DataType.JSONB) declare cancelRequest: IStoredCancelRequest | null;
   @Column({ type: DataType.TEXT, allowNull: false }) declare salesChannel: 'WEBSITE' | 'COUNTER' | 'ASSISTED';
   @Column(DataType.INTEGER) declare createdByUserId: number | null;
+  @Column(DataType.TEXT) declare directSaleKey: string | null;
   @Column(DataType.JSONB) declare directSale: IDirectSale | null;
   @Column({ type: DataType.INTEGER, allowNull: false }) declare estimatedShippingFeeVnd: number;
   @Column(DataType.TEXT) declare shippingFeePayer: string | null;
