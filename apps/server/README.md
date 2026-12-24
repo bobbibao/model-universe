@@ -26,16 +26,17 @@ in `package.json`).
 
 ### Modules
 
-| Module                 | Business                                                                                                                          |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `sales/orders`         | Orders from the customer's click to delivery: confirming, moving on, cancelling, the money due                                    |
-| `sales/payments`       | Money that comes in: QR links, payOS and its webhook, transfers staff verified, the ledger                                        |
-| `sales/refunds`        | Money that goes back: requests, decisions, payouts and their confirmation; asks `PaymentsFacade`                                  |
-| `partners/marketplace` | Goods other people sell in the shop: sellers and their review, listings, the guarantee a seller leaves with the shop              |
-| `partners/trade-in`    | Units customers bring: buyback and trades, loans on a unit and what follows when they are not repaid, the quote on a product page |
-| `operations/audit`     | Who did what, and the technical failures people ran into; `platform/audit` writes both logs                                       |
-| `operations/finance`   | What the shop spends: cost types, the append-only book of expenses, and what the goods of each order really cost                  |
-| `operations/reporting` | What the shop sold, spent and earned, read from the tables of many modules in one look; writes nothing                            |
+| Module                 | Business                                                                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `sales/orders`         | Orders from the customer's click to delivery: confirming, moving on, cancelling, the money due                                       |
+| `sales/payments`       | Money that comes in: QR links, payOS and its webhook, transfers staff verified, the ledger                                           |
+| `sales/refunds`        | Money that goes back: requests, decisions, payouts and their confirmation; asks `PaymentsFacade`                                     |
+| `partners/marketplace` | Goods other people sell in the shop: sellers and their review, listings, the guarantee a seller leaves with the shop                 |
+| `partners/trade-in`    | Units customers bring: buyback and trades, loans on a unit and what follows when they are not repaid, the quote on a product page    |
+| `growth/mcp`           | The shop for AI assistants of other companies, at `/api/mcp`: tools that read products, prices, stock and policies; nothing personal |
+| `operations/audit`     | Who did what, and the technical failures people ran into; `platform/audit` writes both logs                                          |
+| `operations/finance`   | What the shop spends: cost types, the append-only book of expenses, and what the goods of each order really cost                     |
+| `operations/reporting` | What the shop sold, spent and earned, read from the tables of many modules in one look; writes nothing                               |
 
 ### Why "events" appears four times
 
