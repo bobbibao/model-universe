@@ -44,8 +44,7 @@ beforeAll(async () => {
       });
       const known = Object.entries(answers).find(([end]) => url.pathname.endsWith(end))?.[1];
       const answer = known ?? { id: `${url.pathname.split('/').at(-1)}-1` };
-      const { status, body } =
-        'status' in answer ? (answer as { status: number; body: unknown }) : { status: 200, body: answer };
+      const { status, body } = 'status' in answer ? answer : { status: 200, body: answer };
       response.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(body));
     })();
   });

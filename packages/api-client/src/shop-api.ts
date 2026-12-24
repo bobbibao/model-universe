@@ -846,6 +846,229 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/marketing/ads/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause every ad of the agent */
+        post: operations["AdminMarketingController_pauseAgentAds_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/ads/{ref}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause one ad */
+        post: operations["AdminMarketingController_pauseAd_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a picture or an MP4 video for posts and ads: one file, at most 50 MB */
+        post: operations["AdminMarketingController_addAsset_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The campaigns of the agent, the latest first, with their ads, posts and promotions */
+        get: operations["AdminMarketingController_campaigns_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/campaigns/{ref}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End a campaign for good: its codes, discounts and ads */
+        post: operations["AdminMarketingController_endCampaign_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Posts and ads admins wrote, the latest first, with what became of them */
+        get: operations["AdminMarketingDraftsController_list_v1"];
+        put?: never;
+        /** Write a post or an ad down; nothing is sent */
+        post: operations["AdminMarketingDraftsController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/drafts/{draftId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of them */
+        get: operations["AdminMarketingDraftsController_get_v1"];
+        /** Change a draft that was not sent yet */
+        put: operations["AdminMarketingDraftsController_change_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/drafts/{draftId}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start its ad, which costs money from now on */
+        post: operations["AdminMarketingDraftsController_activate_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/drafts/{draftId}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End it for good: an ad stops, a planned post is deleted, a post that is up stays */
+        post: operations["AdminMarketingDraftsController_end_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/drafts/{draftId}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause its ad */
+        post: operations["AdminMarketingDraftsController_pause_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/drafts/{draftId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post it on the Facebook Page, or create the ad: paused, with its whole budget reserved this month */
+        post: operations["AdminMarketingDraftsController_publish_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a draft can be made of, and which channels are connected */
+        get: operations["AdminMarketingController_options_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/marketing/scorecard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** This month against its target, and what the campaigns of the agent brought and cost */
+        get: operations["AdminMarketingController_scorecard_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/orders/confirm": {
         parameters: {
             query?: never;
@@ -7312,6 +7535,992 @@ export interface operations {
                         /** @enum {string} */
                         status: "issued" | "requested" | "fulfilled";
                         userId: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingController_pauseAgentAds_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        stoppedAds: number;
+                        unconfirmedAds: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingController_pauseAd_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        stoppedAds: number;
+                        unconfirmedAds: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingController_addAsset_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        /** @enum {string} */
+                        kind: "image" | "video";
+                        title: string;
+                        url: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingController_campaigns_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        activeAds: number;
+                        items: {
+                            activeDiscounts: number;
+                            ads: {
+                                dailyBudgetVnd: number;
+                                /** Format: date-time */
+                                endsAt: string | null;
+                                /** @enum {string} */
+                                objective: "traffic" | "conversions";
+                                /** @enum {string} */
+                                platform: "meta" | "google" | "tiktok";
+                                ref: string;
+                                spentVnd: number;
+                                /** @enum {string} */
+                                status: "creating" | "paused" | "active" | "ended" | "reverted";
+                                totalBudgetVnd: number;
+                            }[];
+                            budgetVnd: number;
+                            channels: ("promotion" | "facebook_post" | "ads_meta" | "ads_google" | "ads_tiktok")[];
+                            coupons: {
+                                code: string;
+                                isUsable: boolean;
+                                percent: number;
+                            }[];
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            /** @enum {string} */
+                            kind: "promotion" | "content" | "ads" | "mixed";
+                            name: string;
+                            /** @enum {string} */
+                            objective: "sales" | "traffic" | "awareness" | "clearance";
+                            posts: {
+                                /** Format: date-time */
+                                at: string | null;
+                                link: string | null;
+                                ref: string;
+                                /** @enum {string} */
+                                status: "publishing" | "scheduled" | "published" | "unconfirmed" | "removed" | "failed";
+                            }[];
+                            ref: string;
+                            /** Format: date-time */
+                            startsAt: string | null;
+                            /** @enum {string} */
+                            status: "draft" | "active" | "paused" | "ended" | "reverted";
+                            threadId: string | null;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingController_endCampaign_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        endedCoupons: number;
+                        endedDiscounts: number;
+                        stoppedAds: number;
+                        unconfirmedAds: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingDraftsController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** @enum {string|null} */
+                            adStatus: "creating" | "paused" | "active" | "ended" | "reverted" | null;
+                            /** @enum {string|null} */
+                            campaignStatus: "draft" | "active" | "paused" | "ended" | "reverted" | null;
+                            content: {
+                                adText: string;
+                                audience: string;
+                                brief: string;
+                                /** @enum {string} */
+                                channel: "facebook" | "meta" | "google" | "tiktok";
+                                dailyBudgetVnd: number;
+                                descriptions: string[];
+                                durationDays: number;
+                                headline: string;
+                                headlines: string[];
+                                keywords: string[];
+                                linkPath: string;
+                                mediaKeys: string[];
+                                message: string;
+                                name: string;
+                                /** @enum {string} */
+                                objective: "traffic" | "conversions";
+                                primaryText: string;
+                                /** Format: date-time */
+                                scheduledAt: string | null;
+                                skus: string[];
+                                /** Format: date-time */
+                                startsAt: string | null;
+                                tone: string;
+                            };
+                            createdByUserId: number;
+                            externalId: string | null;
+                            id: number;
+                            /** @enum {string|null} */
+                            postStatus: "publishing" | "scheduled" | "published" | "unconfirmed" | "removed" | "failed" | null;
+                            ref: string;
+                            /** @enum {string} */
+                            status: "draft" | "submitted";
+                            /** Format: date-time */
+                            updatedAt: string;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingDraftsController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default  */
+                    adText?: string;
+                    /** @default  */
+                    audience?: string;
+                    /** @default  */
+                    brief?: string;
+                    /** @enum {string} */
+                    channel: "facebook" | "meta" | "google" | "tiktok";
+                    /** @default 100000 */
+                    dailyBudgetVnd?: number;
+                    /** @default [] */
+                    descriptions?: string[];
+                    /** @default 7 */
+                    durationDays?: number;
+                    /** @default  */
+                    headline?: string;
+                    /** @default [] */
+                    headlines?: string[];
+                    /** @default [] */
+                    keywords?: string[];
+                    /** @default / */
+                    linkPath?: string;
+                    /** @default [] */
+                    mediaKeys?: string[];
+                    /** @default  */
+                    message?: string;
+                    name: string;
+                    /**
+                     * @default traffic
+                     * @enum {string}
+                     */
+                    objective?: "traffic" | "conversions";
+                    /** @default  */
+                    primaryText?: string;
+                    /** Format: date-time */
+                    scheduledAt?: string | null;
+                    /** @default [] */
+                    skus?: string[];
+                    /** Format: date-time */
+                    startsAt?: string | null;
+                    /** @default  */
+                    tone?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        adStatus: "creating" | "paused" | "active" | "ended" | "reverted" | null;
+                        /** @enum {string|null} */
+                        campaignStatus: "draft" | "active" | "paused" | "ended" | "reverted" | null;
+                        content: {
+                            adText: string;
+                            audience: string;
+                            brief: string;
+                            /** @enum {string} */
+                            channel: "facebook" | "meta" | "google" | "tiktok";
+                            dailyBudgetVnd: number;
+                            descriptions: string[];
+                            durationDays: number;
+                            headline: string;
+                            headlines: string[];
+                            keywords: string[];
+                            linkPath: string;
+                            mediaKeys: string[];
+                            message: string;
+                            name: string;
+                            /** @enum {string} */
+                            objective: "traffic" | "conversions";
+                            primaryText: string;
+                            /** Format: date-time */
+                            scheduledAt: string | null;
+                            skus: string[];
+                            /** Format: date-time */
+                            startsAt: string | null;
+                            tone: string;
+                        };
+                        createdByUserId: number;
+                        externalId: string | null;
+                        id: number;
+                        /** @enum {string|null} */
+                        postStatus: "publishing" | "scheduled" | "published" | "unconfirmed" | "removed" | "failed" | null;
+                        ref: string;
+                        /** @enum {string} */
+                        status: "draft" | "submitted";
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingDraftsController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draftId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        adStatus: "creating" | "paused" | "active" | "ended" | "reverted" | null;
+                        /** @enum {string|null} */
+                        campaignStatus: "draft" | "active" | "paused" | "ended" | "reverted" | null;
+                        content: {
+                            adText: string;
+                            audience: string;
+                            brief: string;
+                            /** @enum {string} */
+                            channel: "facebook" | "meta" | "google" | "tiktok";
+                            dailyBudgetVnd: number;
+                            descriptions: string[];
+                            durationDays: number;
+                            headline: string;
+                            headlines: string[];
+                            keywords: string[];
+                            linkPath: string;
+                            mediaKeys: string[];
+                            message: string;
+                            name: string;
+                            /** @enum {string} */
+                            objective: "traffic" | "conversions";
+                            primaryText: string;
+                            /** Format: date-time */
+                            scheduledAt: string | null;
+                            skus: string[];
+                            /** Format: date-time */
+                            startsAt: string | null;
+                            tone: string;
+                        };
+                        createdByUserId: number;
+                        externalId: string | null;
+                        id: number;
+                        /** @enum {string|null} */
+                        postStatus: "publishing" | "scheduled" | "published" | "unconfirmed" | "removed" | "failed" | null;
+                        ref: string;
+                        /** @enum {string} */
+                        status: "draft" | "submitted";
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingDraftsController_change_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draftId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default  */
+                    adText?: string;
+                    /** @default  */
+                    audience?: string;
+                    /** @default  */
+                    brief?: string;
+                    /** @enum {string} */
+                    channel: "facebook" | "meta" | "google" | "tiktok";
+                    /** @default 100000 */
+                    dailyBudgetVnd?: number;
+                    /** @default [] */
+                    descriptions?: string[];
+                    /** @default 7 */
+                    durationDays?: number;
+                    /** @default  */
+                    headline?: string;
+                    /** @default [] */
+                    headlines?: string[];
+                    /** @default [] */
+                    keywords?: string[];
+                    /** @default / */
+                    linkPath?: string;
+                    /** @default [] */
+                    mediaKeys?: string[];
+                    /** @default  */
+                    message?: string;
+                    name: string;
+                    /**
+                     * @default traffic
+                     * @enum {string}
+                     */
+                    objective?: "traffic" | "conversions";
+                    /** @default  */
+                    primaryText?: string;
+                    /** Format: date-time */
+                    scheduledAt?: string | null;
+                    /** @default [] */
+                    skus?: string[];
+                    /** Format: date-time */
+                    startsAt?: string | null;
+                    /** @default  */
+                    tone?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        adStatus: "creating" | "paused" | "active" | "ended" | "reverted" | null;
+                        /** @enum {string|null} */
+                        campaignStatus: "draft" | "active" | "paused" | "ended" | "reverted" | null;
+                        content: {
+                            adText: string;
+                            audience: string;
+                            brief: string;
+                            /** @enum {string} */
+                            channel: "facebook" | "meta" | "google" | "tiktok";
+                            dailyBudgetVnd: number;
+                            descriptions: string[];
+                            durationDays: number;
+                            headline: string;
+                            headlines: string[];
+                            keywords: string[];
+                            linkPath: string;
+                            mediaKeys: string[];
+                            message: string;
+                            name: string;
+                            /** @enum {string} */
+                            objective: "traffic" | "conversions";
+                            primaryText: string;
+                            /** Format: date-time */
+                            scheduledAt: string | null;
+                            skus: string[];
+                            /** Format: date-time */
+                            startsAt: string | null;
+                            tone: string;
+                        };
+                        createdByUserId: number;
+                        externalId: string | null;
+                        id: number;
+                        /** @enum {string|null} */
+                        postStatus: "publishing" | "scheduled" | "published" | "unconfirmed" | "removed" | "failed" | null;
+                        ref: string;
+                        /** @enum {string} */
+                        status: "draft" | "submitted";
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingDraftsController_activate_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draftId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        adStatus: "creating" | "paused" | "active" | "ended" | "reverted" | null;
+                        /** @enum {string|null} */
+                        campaignStatus: "draft" | "active" | "paused" | "ended" | "reverted" | null;
+                        content: {
+                            adText: string;
+                            audience: string;
+                            brief: string;
+                            /** @enum {string} */
+                            channel: "facebook" | "meta" | "google" | "tiktok";
+                            dailyBudgetVnd: number;
+                            descriptions: string[];
+                            durationDays: number;
+                            headline: string;
+                            headlines: string[];
+                            keywords: string[];
+                            linkPath: string;
+                            mediaKeys: string[];
+                            message: string;
+                            name: string;
+                            /** @enum {string} */
+                            objective: "traffic" | "conversions";
+                            primaryText: string;
+                            /** Format: date-time */
+                            scheduledAt: string | null;
+                            skus: string[];
+                            /** Format: date-time */
+                            startsAt: string | null;
+                            tone: string;
+                        };
+                        createdByUserId: number;
+                        externalId: string | null;
+                        id: number;
+                        /** @enum {string|null} */
+                        postStatus: "publishing" | "scheduled" | "published" | "unconfirmed" | "removed" | "failed" | null;
+                        ref: string;
+                        /** @enum {string} */
+                        status: "draft" | "submitted";
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingDraftsController_end_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draftId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        adStatus: "creating" | "paused" | "active" | "ended" | "reverted" | null;
+                        /** @enum {string|null} */
+                        campaignStatus: "draft" | "active" | "paused" | "ended" | "reverted" | null;
+                        content: {
+                            adText: string;
+                            audience: string;
+                            brief: string;
+                            /** @enum {string} */
+                            channel: "facebook" | "meta" | "google" | "tiktok";
+                            dailyBudgetVnd: number;
+                            descriptions: string[];
+                            durationDays: number;
+                            headline: string;
+                            headlines: string[];
+                            keywords: string[];
+                            linkPath: string;
+                            mediaKeys: string[];
+                            message: string;
+                            name: string;
+                            /** @enum {string} */
+                            objective: "traffic" | "conversions";
+                            primaryText: string;
+                            /** Format: date-time */
+                            scheduledAt: string | null;
+                            skus: string[];
+                            /** Format: date-time */
+                            startsAt: string | null;
+                            tone: string;
+                        };
+                        createdByUserId: number;
+                        externalId: string | null;
+                        id: number;
+                        /** @enum {string|null} */
+                        postStatus: "publishing" | "scheduled" | "published" | "unconfirmed" | "removed" | "failed" | null;
+                        ref: string;
+                        /** @enum {string} */
+                        status: "draft" | "submitted";
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingDraftsController_pause_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draftId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        adStatus: "creating" | "paused" | "active" | "ended" | "reverted" | null;
+                        /** @enum {string|null} */
+                        campaignStatus: "draft" | "active" | "paused" | "ended" | "reverted" | null;
+                        content: {
+                            adText: string;
+                            audience: string;
+                            brief: string;
+                            /** @enum {string} */
+                            channel: "facebook" | "meta" | "google" | "tiktok";
+                            dailyBudgetVnd: number;
+                            descriptions: string[];
+                            durationDays: number;
+                            headline: string;
+                            headlines: string[];
+                            keywords: string[];
+                            linkPath: string;
+                            mediaKeys: string[];
+                            message: string;
+                            name: string;
+                            /** @enum {string} */
+                            objective: "traffic" | "conversions";
+                            primaryText: string;
+                            /** Format: date-time */
+                            scheduledAt: string | null;
+                            skus: string[];
+                            /** Format: date-time */
+                            startsAt: string | null;
+                            tone: string;
+                        };
+                        createdByUserId: number;
+                        externalId: string | null;
+                        id: number;
+                        /** @enum {string|null} */
+                        postStatus: "publishing" | "scheduled" | "published" | "unconfirmed" | "removed" | "failed" | null;
+                        ref: string;
+                        /** @enum {string} */
+                        status: "draft" | "submitted";
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingDraftsController_publish_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draftId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        adStatus: "creating" | "paused" | "active" | "ended" | "reverted" | null;
+                        /** @enum {string|null} */
+                        campaignStatus: "draft" | "active" | "paused" | "ended" | "reverted" | null;
+                        content: {
+                            adText: string;
+                            audience: string;
+                            brief: string;
+                            /** @enum {string} */
+                            channel: "facebook" | "meta" | "google" | "tiktok";
+                            dailyBudgetVnd: number;
+                            descriptions: string[];
+                            durationDays: number;
+                            headline: string;
+                            headlines: string[];
+                            keywords: string[];
+                            linkPath: string;
+                            mediaKeys: string[];
+                            message: string;
+                            name: string;
+                            /** @enum {string} */
+                            objective: "traffic" | "conversions";
+                            primaryText: string;
+                            /** Format: date-time */
+                            scheduledAt: string | null;
+                            skus: string[];
+                            /** Format: date-time */
+                            startsAt: string | null;
+                            tone: string;
+                        };
+                        createdByUserId: number;
+                        externalId: string | null;
+                        id: number;
+                        /** @enum {string|null} */
+                        postStatus: "publishing" | "scheduled" | "published" | "unconfirmed" | "removed" | "failed" | null;
+                        ref: string;
+                        /** @enum {string} */
+                        status: "draft" | "submitted";
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingController_options_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        assets: {
+                            id: number;
+                            /** @enum {string} */
+                            kind: "image" | "video";
+                            title: string;
+                            url: string;
+                        }[];
+                        modes: {
+                            /** @enum {string} */
+                            facebook: "off" | "fake" | "live";
+                            /** @enum {string} */
+                            google: "off" | "fake" | "live";
+                            /** @enum {string} */
+                            meta: "off" | "fake" | "live";
+                            /** @enum {string} */
+                            tiktok: "off" | "fake" | "live";
+                        };
+                        products: {
+                            id: number;
+                            imageUrl: string;
+                            images: {
+                                id: number;
+                                url: string;
+                            }[];
+                            listPriceVnd: number;
+                            name: string;
+                            sku: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminMarketingController_scorecard_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        adCapVnd: number;
+                        attributedRevenueVnd: number;
+                        incrementalProfitVnd: number;
+                        month: string;
+                        outcomes: {
+                            inconclusive?: number;
+                            negative?: number;
+                            positive?: number;
+                        };
+                        paceVnd: number | null;
+                        platforms: {
+                            conversionValueVnd: number;
+                            /** @enum {string} */
+                            platform: "meta" | "google" | "tiktok";
+                            returnOnSpend: number | null;
+                            spendVnd: number;
+                        }[];
+                        revenueVnd: number;
+                        spendVnd: number;
+                        targetVnd: number | null;
                     };
                 };
             };

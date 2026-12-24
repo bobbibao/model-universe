@@ -152,7 +152,7 @@ describe('the writes of the agent', () => {
     'never link to %s',
     (link) => {
       const post = { ref: 'post-1', message: 'Hello', link_path: link };
-      expect(AGENT_MARKETING_ROUTES['marketing/posts']('').safeParse(post).success).toBe(false);
+      expect(AGENT_MARKETING_ROUTES['marketing/posts']().safeParse(post).success).toBe(false);
     },
   );
 });
