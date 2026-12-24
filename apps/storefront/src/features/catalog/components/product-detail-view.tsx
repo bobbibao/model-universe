@@ -16,6 +16,7 @@ import { toPrices } from '../product-card';
 import { RecommendationsIsland } from '@/features/recommendations/islands/recommendations.island';
 import { ProductVisitIsland } from '@/features/recommendations/islands/visit.island';
 import { ProductGrid } from './product-grid';
+import { PurchaseTerms } from './purchase-terms';
 import { ProductOffers } from './product-offers';
 import { OwnModelLinks, ShoppingPromises } from './product-services';
 
@@ -218,6 +219,8 @@ export const ProductDetailView = ({
             <Icon name="play" size={18} className="mt-0.5 shrink-0 text-brand" />
             {t('unboxing')}
           </p>
+
+          <PurchaseTerms locale={locale} product={product} conditionText={conditionText ?? ''} />
 
           <div className="flex flex-wrap gap-3 pt-2">
             <Button asChild variant={product.partnerId === null ? 'secondary' : 'primary'}>

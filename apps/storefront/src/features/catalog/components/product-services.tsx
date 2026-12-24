@@ -1,5 +1,6 @@
 'use client';
 
+import { RETURN_WINDOW_DAYS } from '@mu/domain';
 import { Icon } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
@@ -40,7 +41,7 @@ export const ShoppingPromises = () => {
           <Icon name={iconName} size={18} className="mt-0.5 shrink-0 text-brand" />
           <p className="text-xs leading-5 text-muted">
             <strong className="block text-sm font-semibold text-ink">{t(`promises.${key}`)}</strong>
-            {t(`promises.${key}Note`)}
+            {t(`promises.${key}Note`, { days: RETURN_WINDOW_DAYS })}
           </p>
         </li>
       ))}

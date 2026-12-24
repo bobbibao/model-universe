@@ -1,4 +1,4 @@
-import { Breadcrumb, Icon } from '@mu/ui';
+import { Breadcrumb, formatDate, Icon } from '@mu/ui';
 import { localizePath, type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import type { IGuide } from '../data';
@@ -22,7 +22,13 @@ export const GuideDetailView = ({ locale, guide }: IGuideDetailViewProps) => (
       />
       <h1 className="text-title-lg font-semibold leading-tight text-navy-950">{guide.title}</h1>
       <p className="mt-2 text-sm text-muted">
-        Model Universe · Cập nhật <time dateTime={guide.updated}>{guide.updated.split('-').reverse().join('/')}</time>
+        Model Universe · Đăng <time dateTime={guide.published}>{formatDate(guide.published)}</time>
+        {guide.updated === guide.published ? null : (
+          <>
+            {' '}
+            · Cập nhật <time dateTime={guide.updated}>{formatDate(guide.updated)}</time>
+          </>
+        )}
       </p>
 
       <p className="mt-6 rounded-card border border-ivory-line bg-surface p-5 text-base leading-relaxed text-ink shadow-mu-sm">

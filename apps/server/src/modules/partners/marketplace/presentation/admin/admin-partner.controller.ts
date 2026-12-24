@@ -11,15 +11,13 @@ import { DecidePartnerCommand } from '../../application/commands/decide-partner/
 import { GetPartnerQuery } from '../../application/queries/get-partner/get-partner.query.js';
 import { type IPartnerQueue, ListPartnersQuery } from '../../application/queries/list-partners/list-partners.query.js';
 import type { IPartnerView } from '../../application/queries/partner.view.js';
-import type { PartnerStatus } from '../../domain/partner.entity.js';
 import {
-  offsetSchema,
+  type ListPartnersDto,
+  listPartnersSchema,
   type PartnerDecisionDto,
   partnerDecisionSchema,
   partnerForAdminResponseSchema,
   partnerQueueResponseSchema,
-  partnerStatusFilterSchema,
-  searchSchema,
 } from '../dto/partner.dto.js';
 
 const toCommand = (partnerId: number, actorUserId: number, dto: PartnerDecisionDto): Command<void> => {
@@ -52,11 +50,7 @@ export class AdminPartnerController {
   @Get()
   @ApiOperation({ summary: 'Sellers and applications, the newest first, without private data' })
   @ApiOkResponse({ standardSchema: partnerQueueResponseSchema })
-  list(
-    @Query('offset', { schema: offsetSchema }) offset: number,
-    @Query('status', { schema: partnerStatusFilterSchema }) status?: PartnerStatus,
-    @Query('q', { schema: searchSchema }) search?: string,
-  ): Promise<IPartnerQueue> {
+  list(@Query({ schema: listPartnersSchema }) { offset, status, q: search }: ListPartnersDto): Promise<IPartnerQueue> {
     return this.queryBus.execute(new ListPartnersQuery({ offset, status, search }));
   }
 

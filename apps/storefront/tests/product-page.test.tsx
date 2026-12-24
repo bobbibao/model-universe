@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { ToastProvider } from '@mu/ui';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -86,6 +86,15 @@ describe('the page of a product', () => {
     expect(screen.getByRole('button', { name: 'Thêm vào giỏ' })).toBeDisabled();
     expect(localStorage.getItem('cart')).toBe('[{"productId":10,"quantity":3}]');
     localStorage.clear();
+  });
+
+  it('answers price, delivery, payment and returns in sentences', async () => {
+    renderPage(<ToastProvider>{await ProductPage(propsOf('mg-rx-78-2-new'))}</ToastProvider>);
+    const terms = within(screen.getByRole('region', { name: 'Giá, giao hàng và đổi trả' }));
+    expect(terms.getByText(/^MG RX-78-2 \(New\) có giá 1\.000\.000 ₫ .*, còn 3 sản phẩm\.$/)).toBeInTheDocument();
+    expect(terms.getByText(/mã FREESHIP30 giảm tới 30\.000 ₫ cho đơn từ 500\.000 ₫\./)).toBeInTheDocument();
+    expect(terms.getByText(/^Trả trước từ 10% tiền hàng/)).toBeInTheDocument();
+    expect(terms.getByText('Bạn có thể yêu cầu đổi trả trong 30 ngày sau khi nhận hàng.')).toBeInTheDocument();
   });
 
   it('says what comes with the purchase, and what to do with a model one has already', async () => {

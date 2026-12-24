@@ -63,21 +63,9 @@ export interface IFamilyMember {
   readonly partnerId?: number | null | undefined;
 }
 
-const familyKey = (row: IFamilyMember): string =>
+/** The same for every condition of a model of one seller. */
+export const familyKey = (row: IFamilyMember): string =>
   row.modelFamilyId ? `${row.modelFamilyId}:${row.partnerId ?? ''}` : `#${row.id}`;
-
-/** Keep only the lowest-id canonical listing per model family and seller for sitemap and search engines. */
-export const familyCanonicals = <T extends IFamilyMember>(rows: readonly T[]): T[] => {
-  const first = new Map<string, T>();
-  for (const row of rows) {
-    const key = familyKey(row);
-    const current = first.get(key);
-    if (!current || row.id < current.id) {
-      first.set(key, row);
-    }
-  }
-  return rows.filter((row) => first.get(familyKey(row)) === row);
-};
 
 export const canonicalOption = <T extends { readonly id: number }>(options: readonly [T, ...T[]]): T => {
   let lowest = options[0];

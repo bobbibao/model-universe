@@ -92,6 +92,8 @@ export const productCardResponseSchema = z.object({
   discountPercent: z.number(),
   discountEndsAt: time.nullable(),
   saleEventId: z.int().nullable(),
+  /** For the sitemap: what search engines read again. */
+  updatedAt: time,
 });
 const pageFields = { page: z.int(), perPage: z.int(), total: z.int() };
 export const productCardsResponseSchema = z.object({ ...pageFields, items: z.array(productCardResponseSchema) });
@@ -142,7 +144,6 @@ const adminCardSchema = productCardResponseSchema.extend({
   needsReview: z.boolean(),
   receivedAt: time,
   createdAt: time,
-  updatedAt: time,
 });
 const summary = z.object({ models: z.int(), products: z.int(), stock: z.int(), stockLevels: z.array(z.int()) });
 export const shelfResponseSchema = z.object({ ...pageFields, items: z.array(adminCardSchema), summary });

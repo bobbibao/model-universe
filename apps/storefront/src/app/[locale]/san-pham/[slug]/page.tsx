@@ -14,7 +14,7 @@ import { textsFor } from '@/i18n/texts';
 import { getSiteUrl, getStorefrontEnv } from '@/lib/env';
 import { unitPath } from '@/lib/product-path';
 import type { PageSearchParams } from '@/lib/search-params';
-import { breadcrumbSchema, organizationId, productSpecifications } from '@/seo/json-ld';
+import { breadcrumbSchema, organizationId, productSpecifications, RETURN_POLICY } from '@/seo/json-ld';
 import { JsonLdScript } from '@/seo/json-ld-script';
 import {
   canonicalOption,
@@ -173,14 +173,7 @@ export default async function ProductPage(props: IProductPageProps) {
         name: SITE_NAME,
         url: `${base}/`,
       },
-      hasMerchantReturnPolicy: {
-        '@type': 'MerchantReturnPolicy',
-        applicableCountry: 'VN',
-        returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-        merchantReturnDays: 7,
-        returnMethod: 'https://schema.org/ReturnByMail',
-        returnFees: 'https://schema.org/FreeReturn',
-      },
+      hasMerchantReturnPolicy: RETURN_POLICY,
     })),
   };
 

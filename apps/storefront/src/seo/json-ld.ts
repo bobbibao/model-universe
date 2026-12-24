@@ -1,3 +1,4 @@
+import { RETURN_WINDOW_DAYS } from '@mu/domain';
 import { isEnglish } from '@/i18n/config';
 import { textsFor } from '@/i18n/texts';
 import { CONTACT, SITE_NAME } from '@/lib/contact';
@@ -34,6 +35,16 @@ export const openingHours = (hours: string): IOpeningHoursSpec => {
     closes,
   };
 };
+
+/** The same for every product, from the rule the server applies. */
+export const RETURN_POLICY = {
+  '@type': 'MerchantReturnPolicy',
+  applicableCountry: 'VN',
+  returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+  merchantReturnDays: RETURN_WINDOW_DAYS,
+  returnMethod: 'https://schema.org/ReturnByMail',
+  returnFees: 'https://schema.org/FreeReturn',
+} as const;
 
 export const organizationSchema = (base: string, locale: string) => {
   const tService = textsFor(locale, 'shopServices');
@@ -104,14 +115,7 @@ export const organizationSchema = (base: string, locale: string) => {
         url: `${base}/${locale}${service.path}`,
       },
     })),
-    hasMerchantReturnPolicy: {
-      '@type': 'MerchantReturnPolicy',
-      applicableCountry: 'VN',
-      returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-      merchantReturnDays: 7,
-      returnMethod: 'https://schema.org/ReturnByMail',
-      returnFees: 'https://schema.org/FreeReturn',
-    },
+    hasMerchantReturnPolicy: RETURN_POLICY,
   };
 };
 
@@ -205,6 +209,7 @@ export interface IArticleSchemaInput {
   readonly title: string;
   readonly description: string;
   readonly answer: string;
+  readonly published: string;
   readonly updated: string;
 }
 
@@ -218,7 +223,7 @@ export const articleSchema = (base: string, locale: string, guide: IArticleSchem
     abstract: guide.answer,
     inLanguage: 'vi',
     dateModified: guide.updated,
-    datePublished: guide.updated,
+    datePublished: guide.published,
     mainEntityOfPage: url,
     url,
     image: `${base}${OG_IMAGE.path}`,

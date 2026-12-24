@@ -132,18 +132,9 @@ export const partnerSearch = ({ page, q, status }: IPartnerQuery): Record<string
 export const loadPartners = async (requestUrl: string) => {
   const query = readPartnerQuery(new URL(requestUrl).searchParams);
   const offset = (query.page - 1) * PAGE_SIZE;
-  // OpenAPI currently marks optional status/q as required; querySerializer omits unset filters cleanly.
-  const queue = bodyOf(
-    await shopApi.GET('/api/v1/admin/partners', {
-      params: { query: { offset, status: query.status ?? 'submitted', q: query.q } },
-      querySerializer: () => {
-        const params = new URLSearchParams({ offset: String(offset) });
-        if (query.status) params.set('status', query.status);
-        if (query.q) params.set('q', query.q);
-        return params.toString();
-      },
-    }),
-  );
+  const { status, q } = query;
+  const params = { query: { offset, ...(status && { status }), ...(q && { q }) } };
+  const queue = bodyOf(await shopApi.GET('/api/v1/admin/partners', { params }));
   return { query, queue };
 };
 
