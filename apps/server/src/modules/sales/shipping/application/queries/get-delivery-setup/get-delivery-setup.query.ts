@@ -13,6 +13,8 @@ export interface IDeliverySetup {
     readonly mode: 'live' | 'simulate';
     /** Empty as well while the carrier does not answer. */
     readonly warehouses: readonly IWarehouse[];
+    /** Whether the carrier reports the parcels to this shop by itself. */
+    readonly isWebhookRegistered: boolean;
   };
 }
 

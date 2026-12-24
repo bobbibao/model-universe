@@ -7,7 +7,7 @@ import type { IPackingSettings } from './packing-config.js';
  */
 export type FeeLookup = (billableWeightGram: number, parcel: IPlannedParcel, index: number) => number | null;
 
-export interface IPlanTotals {
+interface IPlanTotals {
   /** What the customer pays for delivery: the carrier fees. */
   readonly carrierFeeVnd: number;
   /** The shop's own costs, used only to choose the plan. */

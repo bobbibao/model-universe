@@ -85,6 +85,43 @@ export const warehousesSchema = z
   .nullish()
   .transform((data) => data?.warehouses ?? []);
 
+const carrierId = z.coerce
+  .number()
+  .int()
+  .catch(0)
+  .transform((id) => (id > 0 ? id : null));
+
+export const bookedSchema = z.object({
+  superai_code: code,
+  carrier_id: carrierId,
+  carrier_name: nullableText,
+  carrier_code: nullableText,
+  fee: vnd,
+  insurance: vnd,
+  status: code.default('2'),
+});
+
+export const trackedSchema = z.object({
+  order: z.object({
+    carrier_id: carrierId,
+    carrier_code: nullableText,
+    status: code,
+    updated_at: nullableText,
+  }),
+});
+
+/** What SuperAI sends to the webhook. */
+export const noticeSchema = z.object({
+  type: text,
+  code: code.pipe(z.string().min(1)),
+  status: code,
+  updated_at: nullableText,
+  pushed_at: nullableText,
+  reason_text: nullableText,
+  /** What the carrier weighed. */
+  weight: z.coerce.number().positive().transform(Math.round).nullable().catch(null),
+});
+
 /** An empty list while no address is registered. */
 export const webhookSchema = z
   .union([z.object({ webhook_url: nullableText }), z.array(z.unknown())])

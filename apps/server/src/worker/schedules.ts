@@ -18,6 +18,8 @@ const SCHEDULES: readonly ISchedule[] = [
   { id: 'process-refunds', queue: 'payments', everySeconds: 60 },
   { id: 'cancel-overdue-orders', queue: 'fulfillment', everySeconds: 60 },
   { id: 'expire-checkouts', queue: 'fulfillment', everySeconds: 60 },
+  { id: 'book-waybills', queue: 'fulfillment', everySeconds: 60 },
+  { id: 'sync-shipments', queue: 'fulfillment', everySeconds: 60 },
   { id: 'follow-pawn-due-dates', queue: 'maintenance', everySeconds: 60 },
   { id: 'prune-expired-records', queue: 'maintenance', everySeconds: 3600 },
 ];

@@ -23,24 +23,79 @@ import { type ISuperAiOptions, SUPERAI_OPTIONS } from './infrastructure/superai/
 import { SuperAiGateway } from './infrastructure/superai/superai.gateway.js';
 import { DeliverySetupController } from './presentation/admin/delivery-setup.controller.js';
 import { ShippingController } from './presentation/customer/shipping.controller.js';
+import { BookReadyOrdersHandler } from './application/commands/book-ready-orders/book-ready-orders.handler.js';
+import { BookWaybillHandler } from './application/commands/book-waybill/book-waybill.handler.js';
+import { CancelWaybillHandler } from './application/commands/cancel-waybill/cancel-waybill.handler.js';
+import { CorrectShipmentHandler } from './application/commands/correct-shipment/correct-shipment.handler.js';
+import { RecordCarrierNoticeHandler } from './application/commands/record-carrier-notice/record-carrier-notice.handler.js';
+import { RefreshTrackingHandler } from './application/commands/refresh-tracking/refresh-tracking.handler.js';
+import { RegisterWebhookHandler } from './application/commands/register-webhook/register-webhook.handler.js';
+import { ReplanPackagesHandler } from './application/commands/replan-packages/replan-packages.handler.js';
+import { SyncShipmentsHandler } from './application/commands/sync-shipments/sync-shipments.handler.js';
+import { PlanPackagesOnOrderPlacedHandler } from './application/event-handlers/plan-packages-on-order-placed.handler.js';
+import { GetOrderDeliveryHandler } from './application/queries/get-order-delivery/get-order-delivery.handler.js';
+import { GetOwnShipmentsHandler } from './application/queries/get-own-shipments/get-own-shipments.handler.js';
+import { QuoteWaybillHandler } from './application/queries/quote-waybill/quote-waybill.handler.js';
+import { OrderWaybills } from './application/services/order.waybills.js';
+import { PackagePlans } from './application/services/package.plans.js';
+import { ShipmentRecorder } from './application/services/shipment.recorder.js';
+import { ShipmentTracker } from './application/services/shipment.tracker.js';
+import { WaybillBooker } from './application/services/waybill.booker.js';
+import { WaybillCanceller } from './application/services/waybill.canceller.js';
+import { WaybillQuoter } from './application/services/waybill.quoter.js';
+import { PACKAGE_PLAN_REPOSITORY } from './application/ports/package-plan.repository.interface.js';
+import { SHIPMENT_REPOSITORY } from './application/ports/shipment.repository.interface.js';
+import { OrderPackagePlanModel } from './infrastructure/persistence/order-package-plan.model.js';
+import { OrderShipmentEventModel } from './infrastructure/persistence/order-shipment-event.model.js';
+import { OrderShipmentModel } from './infrastructure/persistence/order-shipment.model.js';
+import { SequelizePackagePlanRepository } from './infrastructure/persistence/sequelize-package-plan.repository.js';
+import { SequelizeShipmentRepository } from './infrastructure/persistence/sequelize-shipment.repository.js';
+import { OrderShipmentController } from './presentation/admin/order-shipment.controller.js';
+import { OwnShipmentController } from './presentation/customer/own-shipment.controller.js';
+import { SuperAiWebhookController } from './presentation/webhooks/superai-webhook.controller.js';
+import { ProductsModule } from '../../catalog/products/index.js';
+import { OrdersModule } from '../orders/index.js';
 import { ShippingFacade } from './shipping.facade.js';
 
 @Module({
-  imports: [CqrsModule, SequelizeModule.forFeature([ShippingCartonModel])],
-  controllers: [ShippingController, DeliverySetupController],
+  imports: [
+    CqrsModule,
+    ProductsModule,
+    OrdersModule,
+    SequelizeModule.forFeature([
+      ShippingCartonModel,
+      OrderPackagePlanModel,
+      OrderShipmentModel,
+      OrderShipmentEventModel,
+    ]),
+  ],
+  controllers: [
+    ShippingController,
+    DeliverySetupController,
+    OrderShipmentController,
+    OwnShipmentController,
+    SuperAiWebhookController,
+  ],
   providers: [
     {
       provide: SHIPPING_OPTIONS,
       inject: [ConfigService],
-      useFactory: (config: ConfigService<Env, true>): IShippingOptions => ({
-        codLimitVnd: config.get('SHIPPING_COD_LIMIT_VND', { infer: true }),
-      }),
+      useFactory: (config: ConfigService<Env, true>): IShippingOptions => {
+        const webhookToken = config.get('SUPERAI_WEBHOOK_TOKEN', { infer: true });
+        const address = `${config.get('SHOP_PUBLIC_URL', { infer: true })}/api/shipping/superai/webhook`;
+        return {
+          codLimitVnd: config.get('SHIPPING_COD_LIMIT_VND', { infer: true }),
+          webhookToken,
+          webhookUrl: webhookToken ? `${address}?token=${encodeURIComponent(webhookToken)}` : null,
+        };
+      },
     },
     {
       provide: SUPERAI_OPTIONS,
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>): ISuperAiOptions => ({
         token: config.get('SUPERAI_TOKEN', { infer: true }),
+        previousToken: config.get('SUPERAI_PREVIOUS_TOKEN', { infer: true }),
         baseUrl: 'https://api.superai.vn',
         mode: config.get('SUPERAI_ORDER_MODE', { infer: true }),
       }),
@@ -57,6 +112,8 @@ import { ShippingFacade } from './shipping.facade.js';
     { provide: CARRIER_GATEWAY, useClass: SuperAiGateway },
     { provide: GEOCODER, useClass: MapGeocoder },
     { provide: DELIVERY_SETTINGS, useClass: SequelizeDeliverySettings },
+    { provide: SHIPMENT_REPOSITORY, useClass: SequelizeShipmentRepository },
+    { provide: PACKAGE_PLAN_REPOSITORY, useClass: SequelizePackagePlanRepository },
     AddressChecker,
     ParcelPricer,
     PackagePlanner,
@@ -65,6 +122,26 @@ import { ShippingFacade } from './shipping.facade.js';
     SavePackingHandler,
     SaveCartonHandler,
     GetDeliverySetupHandler,
+    BookReadyOrdersHandler,
+    BookWaybillHandler,
+    CancelWaybillHandler,
+    CorrectShipmentHandler,
+    RecordCarrierNoticeHandler,
+    RefreshTrackingHandler,
+    RegisterWebhookHandler,
+    ReplanPackagesHandler,
+    SyncShipmentsHandler,
+    PlanPackagesOnOrderPlacedHandler,
+    GetOrderDeliveryHandler,
+    GetOwnShipmentsHandler,
+    QuoteWaybillHandler,
+    OrderWaybills,
+    PackagePlans,
+    ShipmentRecorder,
+    ShipmentTracker,
+    WaybillBooker,
+    WaybillCanceller,
+    WaybillQuoter,
     ShippingFacade,
   ],
   exports: [ShippingFacade],

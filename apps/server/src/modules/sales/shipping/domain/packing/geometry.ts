@@ -98,8 +98,6 @@ export const usableSpace = (carton: ICarton, paddingCm: number): Dimensions => [
   carton.innerHeightCm - 2 * paddingCm,
 ];
 
-export const volumeCm3 = (dims: Dimensions) => dims[0] * dims[1] * dims[2];
-
 /** The overlap of two intervals [a0, a1) and [b0, b1). */
 export const overlap = (a0: number, a1: number, b0: number, b1: number) =>
   Math.max(0, Math.min(a1, b1) - Math.max(a0, b0));

@@ -141,7 +141,7 @@ export const toPackingView = ({ settings, carriers, fallback }: IPackingConfig) 
   fallback,
 });
 
-export const cartonSchema = z.object({
+const cartonSchema = z.object({
   code: z
     .string()
     .trim()
@@ -177,6 +177,7 @@ export const deliverySetupResponseSchema = z.object({
   carrier: z.object({
     isEnabled: z.boolean(),
     mode: z.enum(['live', 'simulate']),
+    isWebhookRegistered: z.boolean(),
     warehouses: z.array(
       originResponseSchema
         .pick({ phone: true, address: true, communeName: true, districtName: true, provinceName: true })

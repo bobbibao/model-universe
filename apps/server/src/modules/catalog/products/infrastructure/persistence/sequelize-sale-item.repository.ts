@@ -29,6 +29,7 @@ const toSaleItem = (row: ProductModel, nodes: ReadonlyMap<number, IConditionNode
   importPriceVnd: row.importPriceVnd,
   stock: row.stock,
   isSellable: isSellable(row),
+  isSetAside: row.inventoryStatus !== 'available',
   ownershipVerifiedAt: row.ownershipVerifiedAt,
   packaging: row.packaging,
   condition: row.condition,

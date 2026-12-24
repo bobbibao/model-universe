@@ -45,7 +45,7 @@ type PackedGroup = Omit<IPlannedParcel, 'units' | 'declaredValueVnd'> & { source
  * Packs one group of units into the carton the carrier bills least for (lowest billable weight, then the cheaper,
  * then the smaller carton) that holds them physically and stays within the carrier's limits. Memoised per group.
  */
-export function makeGroupPacker(cartons: readonly ICarton[], rule: ICarrierParcelRule, settings: IPackingSettings) {
+function makeGroupPacker(cartons: readonly ICarton[], rule: ICarrierParcelRule, settings: IPackingSettings) {
   const ranked = [...cartons].sort(
     (a, b) =>
       parcelWeights(a, 0, rule.volumetricDivisor).billableWeightGram -

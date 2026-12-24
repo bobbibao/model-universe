@@ -1,5 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { CommandBus } from '@nestjs/cqrs';
 import type { IDeliveryAddress } from '@mu/domain';
+import { BookReadyOrdersCommand } from './application/commands/book-ready-orders/book-ready-orders.command.js';
+import { SyncShipmentsCommand } from './application/commands/sync-shipments/sync-shipments.command.js';
 import { DELIVERY_SETTINGS, type IDeliverySettings } from './application/ports/delivery-settings.interface.js';
 import { type IShippingOptions, SHIPPING_OPTIONS } from './application/ports/shipping-options.interface.js';
 import { AddressChecker } from './application/services/address.checker.js';
@@ -15,6 +18,7 @@ export class ShippingFacade {
     @Inject(DELIVERY_SETTINGS) private readonly settings: IDeliverySettings,
     private readonly addresses: AddressChecker,
     private readonly planner: PackagePlanner,
+    private readonly commandBus: CommandBus,
   ) {}
 
   /** The most a courier collects. */
@@ -36,5 +40,15 @@ export class ShippingFacade {
   async quote(items: readonly IPackItem[], address: IDeliveryAddress): Promise<IShippingQuote> {
     const { quote } = await this.planner.plan(items, address);
     return quote;
+  }
+
+  /** The minute job: waybills for the orders that are ready, when the admin wants that. */
+  bookReadyOrders(): Promise<void> {
+    return this.commandBus.execute(new BookReadyOrdersCommand());
+  }
+
+  /** The minute job: where the parcels are whose carrier did not call. */
+  syncShipments(): Promise<void> {
+    return this.commandBus.execute(new SyncShipmentsCommand());
   }
 }

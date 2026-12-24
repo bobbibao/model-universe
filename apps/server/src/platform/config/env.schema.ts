@@ -71,6 +71,10 @@ export const envSchema = z
     SHIPPING_COD_LIMIT_VND: z.coerce.number().int().min(1).default(50_000_000),
     /** The API token of the shop's SuperAI account. Without it fees are estimated and no courier can be booked. */
     SUPERAI_TOKEN: optionalSecret,
+    /** Of the account before this one, for as long as its parcels are under way. */
+    SUPERAI_PREVIOUS_TOKEN: optionalSecret,
+    /** A secret in the address where SuperAI reports the parcels; without it nobody can call there. */
+    SUPERAI_WEBHOOK_TOKEN: optionalSecret,
     /** `simulate`: waybills get made-up codes, because SuperAI has no sandbox and `live` books real couriers. */
     SUPERAI_ORDER_MODE: z.enum(['live', 'simulate']).default('simulate'),
     /** Address search by Openmap.vn; without it Photon answers, which needs no key. */

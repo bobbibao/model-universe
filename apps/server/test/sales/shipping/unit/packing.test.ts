@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { candidatePlans, type ICandidatePlan } from '#modules/sales/shipping/domain/packing/candidate-plans.js';
 import { type IPackUnit, orientations, usableSpace, wrapped } from '#modules/sales/shipping/domain/packing/geometry.js';
 import { packCarton } from '#modules/sales/shipping/domain/packing/pack-carton.js';
-import { parcelCodVnd, toPackagePlan } from '#modules/sales/shipping/domain/packing/package-plan.js';
+import { parcelShare } from '#modules/sales/shipping/domain/parcel-money.js';
+import { toPackagePlan } from '#modules/sales/shipping/domain/packing/package-plan.js';
 import { carrierRule, DEFAULT_PACKING_CONFIG } from '#modules/sales/shipping/domain/packing/packing-config.js';
 import { carrierLimitProblem, parcelWeights } from '#modules/sales/shipping/domain/packing/parcel-weights.js';
 import { pricePlan, rankPlans } from '#modules/sales/shipping/domain/packing/price-plan.js';
@@ -196,8 +197,15 @@ describe('whole-VND split over parcels', () => {
     const units = [kit('MG', { valueVnd: 1_500_000 }), kit('HG', { valueVnd: 500_000 })];
     const two = best(units).ranked.find((priced) => priced.plan.parcels.length === 2)!;
     const snapshot = toPackagePlan(two, false);
-    const cod = parcelCodVnd(snapshot, 1_800_001);
-    expect(cod.reduce((sum, part) => sum + part, 0)).toBe(1_800_001);
+    const order = { outstandingVnd: 1_800_001, goodsValueVnd: 2_000_000 };
+    const first = parcelShare(snapshot, 1, order, []);
+    // Whichever parcel gets its waybill last collects the rest, to the last VND.
+    const last = parcelShare(snapshot, 2, order, [first]);
+    expect(first.codAmountVnd + last.codAmountVnd).toBe(1_800_001);
+    expect(first.declaredValueVnd + last.declaredValueVnd).toBe(2_000_000);
+    expect(parcelShare(snapshot, 1, order, [last])).toEqual(first);
+    // The balance was paid after the first waybill: nothing is collected twice.
+    expect(parcelShare(snapshot, 2, { ...order, outstandingVnd: 1000 }, [first]).codAmountVnd).toBe(0);
     expect(snapshot.parcels.map((parcel) => parcel.items.length)).toEqual([1, 1]);
   });
 });

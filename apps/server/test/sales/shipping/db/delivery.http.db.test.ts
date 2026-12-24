@@ -45,6 +45,7 @@ interface IOffer {
 const server = new SuperAiServer();
 const superAi: { -readonly [K in keyof ISuperAiOptions]: ISuperAiOptions[K] } = {
   token: undefined,
+  previousToken: undefined,
   baseUrl: '',
   mode: 'simulate',
 };

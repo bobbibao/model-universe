@@ -1,7 +1,9 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import type { IWaybillRequest } from '#modules/sales/shipping/application/ports/carrier-gateway.interface.js';
 import { SuperAiGateway } from '#modules/sales/shipping/infrastructure/superai/superai.gateway.js';
 import { accepted, refused, SuperAiServer } from '#test/fakes/superai.server.js';
 
+const OPTIONS = { token: 'token-1', previousToken: undefined, mode: 'simulate' } as const;
 const server = new SuperAiServer();
 let gateway: SuperAiGateway;
 
@@ -10,7 +12,7 @@ afterAll(() => server.stop());
 beforeEach(() => {
   server.calls.length = 0;
   server.answers.clear();
-  gateway = new SuperAiGateway({ token: 'token-1', baseUrl: server.baseUrl, mode: 'simulate' });
+  gateway = new SuperAiGateway({ ...OPTIONS, baseUrl: server.baseUrl });
 });
 
 const route = {
@@ -112,7 +114,105 @@ describe('areas', () => {
 });
 
 it('needs a token for everything else', async () => {
-  const without = new SuperAiGateway({ token: undefined, baseUrl: server.baseUrl, mode: 'simulate' });
+  const without = new SuperAiGateway({ ...OPTIONS, token: undefined, baseUrl: server.baseUrl });
   expect(without.isEnabled).toBe(false);
   await expect((async () => without.listWarehouses())()).rejects.toMatchObject({ code: 'unavailable' });
+});
+
+const waybill: IWaybillRequest = {
+  requestKey: 'request-1',
+  warehouseCode: 'WH-1',
+  viewConfig: '1',
+  carrierId: 10,
+  carrierName: 'SPX Express',
+  recipient: {
+    name: 'Nguyễn Văn A',
+    phone: '0900000000',
+    address: '12 Kim Mã',
+    ward: 'Phường Kim Mã',
+    district: null,
+    city: 'Thành phố Hà Nội',
+    provinceCode: '1',
+    districtCode: null,
+    communeCode: 'P29C0120',
+    note: null,
+  },
+  isTwoLevel: true,
+  codAmountVnd: 800_000,
+  declaredValueVnd: 1_000_000,
+  weightGram: 3600,
+  expectedFeeVnd: 30_000,
+  shopCode: 'MU901',
+  note: 'x'.repeat(600),
+  products: [{ sku: '5', name: 'RX-78-2', priceVnd: 1_000_000, quantity: 1 }],
+};
+
+describe('waybills', () => {
+  it('are made up in the mode `simulate`, the same for the same request, and nobody is called', async () => {
+    const booking = await gateway.book(waybill);
+    expect(booking).toMatchObject({
+      carrierId: 10,
+      shippingFeeVnd: 30_000,
+      trackingNumber: expect.stringMatching(/^SIM[0-9A-F]{9}$/) as string,
+    });
+    expect(await gateway.book(waybill)).toEqual(booking);
+    expect(server.calls).toEqual([]);
+  });
+
+  it('name the ward of a two-level address as the district and let the shop pay the carrier', async () => {
+    const live = new SuperAiGateway({ ...OPTIONS, baseUrl: server.baseUrl, mode: 'live' });
+    const answer = { superai_code: 'S1', carrier_id: '10', carrier_name: 'SPX', carrier_code: 'SPXVN1', fee: '29000' };
+    server.answers.set('POST /orders/create', () => accepted({ ...answer, insurance: 1000, status: 1 }));
+    expect(await live.book(waybill)).toEqual({
+      trackingNumber: 'S1',
+      carrierId: 10,
+      carrierName: 'SPX',
+      carrierCode: 'SPXVN1',
+      trackingUrl: 'https://spx.vn/track?SPXVN1',
+      carrierStatus: '1',
+      shippingFeeVnd: 30_000,
+    });
+    const body = server.calls[0]!.body!;
+    expect(body).toMatchObject({ district: 'Phường Kim Mã', receiver_new_address: '1', payer: '1', amount: 800_000 });
+    expect(body).not.toHaveProperty('commune');
+    expect(body.note).toHaveLength(500);
+  });
+
+  it('are asked for once: a refusal is a conflict and silence is not', async () => {
+    const live = new SuperAiGateway({ ...OPTIONS, baseUrl: server.baseUrl, mode: 'live' });
+    server.answers.set('POST /orders/create', () => refused('Địa chỉ không hợp lệ'));
+    await expect(live.book(waybill)).rejects.toMatchObject({ code: 'conflict' });
+    server.answers.set('POST /orders/create', () => ({ status: 502, body: {} }));
+    await expect(live.book(waybill)).rejects.not.toMatchObject({ code: 'conflict' });
+    expect(server.calls).toHaveLength(2);
+  });
+
+  it('of the account before are asked with its token', async () => {
+    const live = new SuperAiGateway({ ...OPTIONS, previousToken: 'token-0', baseUrl: server.baseUrl, mode: 'live' });
+    server.answers.set('GET /orders/info', ({ token }) =>
+      token === 'token-0'
+        ? accepted({ order: { carrier_id: 2, carrier_code: 'G1', status: 11, updated_at: '2026-10-18 09:00:00' } })
+        : refused('Không tìm thấy'),
+    );
+    expect(await live.track('S0')).toEqual({
+      status: 'OUT_FOR_DELIVERY',
+      carrierStatus: '11',
+      isMaybeAcceptance: false,
+      carrierId: 2,
+      carrierCode: 'G1',
+      trackingUrl: 'https://donhang.ghn.vn/?order_code=G1',
+      reportedAt: new Date('2026-10-18T02:00:00Z'),
+    });
+  });
+});
+
+it('reads only calls about the status of a parcel', () => {
+  expect(gateway.readNotice(null)).toBeNull();
+  expect(gateway.readNotice({ type: 'update_status' })).toBeNull();
+  expect(gateway.readNotice({ type: 'update_fee', code: 'S1', status: '4' })).toBeNull();
+  expect(gateway.readNotice({ type: 'update_status', code: 'S1', status: 4, weight: '1500' })).toMatchObject({
+    trackingNumber: 'S1',
+    weightGram: 1500,
+    report: { status: 'PICKED_UP', reportedAt: null },
+  });
 });

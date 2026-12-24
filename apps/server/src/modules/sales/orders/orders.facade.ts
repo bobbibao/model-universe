@@ -3,15 +3,19 @@ import { CommandBus } from '@nestjs/cqrs';
 import { EVENT_PUBLISHER, type IEventPublisher } from '#common/application/events/event-publisher.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { NotFoundError } from '#common/domain/errors.js';
-import { orderPlacedEvent } from '#events/orders.events.js';
+import { orderConfirmedEvent, orderPlacedEvent } from '#events/orders.events.js';
 import { CancelOverdueOrdersCommand } from './application/commands/cancel-overdue-orders/cancel-overdue-orders.command.js';
 import {
   type IOrderRepository,
   type IPlacedOrder,
   ORDER_REPOSITORY,
 } from './application/ports/order.repository.interface.js';
+import { type IOrderDelivery, type IOrderReader, ORDER_READER } from './application/ports/order.reader.interface.js';
+import type { IWaybills } from './application/ports/waybills.interface.js';
+import { OrderMover } from './application/services/order.mover.js';
+import { WaybillRegistry } from './application/services/waybill.registry.js';
 import type { INewOrder } from './domain/new-order.js';
-import type { IOrder } from './domain/order.entity.js';
+import type { IOrder, Order } from './domain/order.entity.js';
 
 const DELIVERED_LIMIT = 50;
 
@@ -22,7 +26,15 @@ export class OrdersFacade {
     @Inject(ORDER_REPOSITORY) private readonly orders: IOrderRepository,
     @Inject(EVENT_PUBLISHER) private readonly events: IEventPublisher,
     private readonly commandBus: CommandBus,
+    @Inject(ORDER_READER) private readonly reader: IOrderReader,
+    private readonly waybills: WaybillRegistry,
+    private readonly mover: OrderMover,
   ) {}
+
+  /** Shipping answers what became of the parcels of an order. */
+  registerWaybills(source: IWaybills): void {
+    this.waybills.register(source);
+  }
 
   /**
    * Adds an order in the transaction of the module that checked it, took its stock and locked its vouchers. Answers with
@@ -37,8 +49,7 @@ export class OrdersFacade {
 
   /** Verified upfront money, in the transaction that placed the order; `receivedVnd` is everything so far. */
   async receiveUpfront(orderId: number, receivedVnd: number, transaction: ITransaction): Promise<void> {
-    const [order] = await this.orders.lock([orderId], transaction);
-    if (!order) throw new NotFoundError('The requested record was not found.');
+    const order = await this.lockOne(orderId, transaction);
     order.receiveUpfront(receivedVnd);
     await this.orders.savePayment(order, transaction);
   }
@@ -50,6 +61,36 @@ export class OrdersFacade {
 
   async find(orderId: number, transaction?: ITransaction): Promise<IOrder | null> {
     return (await this.orders.find(orderId, transaction))?.props ?? null;
+  }
+
+  /** Where the order goes; `null` for an order that does not exist. */
+  async findDelivery(orderId: number, transaction?: ITransaction): Promise<IOrderDelivery | null> {
+    return (await this.reader.read(orderId, transaction))?.details ?? null;
+  }
+
+  /** Confirmed courier orders with their upfront money and no open cancellation request, the oldest first. */
+  listReadyToShip(limit: number): Promise<number[]> {
+    return this.orders.listReadyToShip(limit);
+  }
+
+  /** Staff who make the waybill confirm the order with it. */
+  async confirm(orderId: number, staffUserId: number, transaction: ITransaction): Promise<void> {
+    const order = await this.lockOne(orderId, transaction);
+    if (!order.confirm(staffUserId, new Date())) return;
+    await this.orders.saveProgress(order, transaction);
+    await this.events.publish([orderConfirmedEvent.of({ orderId })], { transaction });
+  }
+
+  /** Its parcels left or all arrived, or the customer collected it. */
+  async moveOn(
+    orderId: number,
+    status: 'SHIPPED' | 'DELIVERED',
+    staffUserId: number | null,
+    transaction: ITransaction,
+  ): Promise<void> {
+    const order = await this.lockOne(orderId, transaction);
+    order.follow(status, staffUserId, new Date());
+    await this.mover.save(order, transaction);
   }
 
   /** The order this line belongs to. */
@@ -91,5 +132,11 @@ export class OrdersFacade {
   /** The minute job: unpaid orders past their deadline, and cancellation requests nobody answered. */
   cancelOverdue(): Promise<void> {
     return this.commandBus.execute(new CancelOverdueOrdersCommand());
+  }
+
+  private async lockOne(orderId: number, transaction: ITransaction): Promise<Order> {
+    const [order] = await this.orders.lock([orderId], transaction);
+    if (!order) throw new NotFoundError('The requested record was not found.');
+    return order;
   }
 }

@@ -15,7 +15,7 @@ const footprintOverlap = (a: IPlacement, b: IPlacement) =>
   overlap(a.x, a.x + a.lengthCm, b.x, b.x + b.lengthCm) * overlap(a.y, a.y + a.widthCm, b.y, b.y + b.widthCm);
 
 /** The placements directly under `p` (their tops touch its base) with the area each one carries. */
-export const supportsOf = (p: IPlacement, placed: readonly IPlacement[]) =>
+const supportsOf = (p: IPlacement, placed: readonly IPlacement[]) =>
   placed
     .filter((q) => q !== p && q.z + q.heightCm === p.z)
     .map((q) => ({ placement: q, area: footprintOverlap(p, q) }))

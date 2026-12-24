@@ -1,16 +1,28 @@
+import { createHash } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { circuitBreaker, ConsecutiveBreaker, ExponentialBackoff, handleType, retry, wrap } from 'cockatiel';
 import { LRUCache } from 'lru-cache';
 import type { z } from 'zod';
 import { ConflictError, UnavailableError } from '#common/domain/errors.js';
-import type { IArea, ICarrierGateway, IParcelRoute } from '../../application/ports/carrier-gateway.interface.js';
+import type {
+  IArea,
+  ICarrierGateway,
+  ICarrierNotice,
+  IParcelRoute,
+  IWaybillRequest,
+} from '../../application/ports/carrier-gateway.interface.js';
 import type { ICarrierQuote } from '../../domain/carrier-quote.js';
 import type { IWarehouse } from '../../domain/delivery-setup.js';
+import type { IBooking, ICarrierReport } from '../../domain/shipment.entity.js';
+import { readStatus, trackingUrlOf } from './superai-status.js';
 import { type ISuperAiOptions, SUPERAI_OPTIONS } from './superai-options.interface.js';
 import {
   areasSchema,
+  bookedSchema,
   envelopeSchema,
+  noticeSchema,
   quotesSchema,
+  trackedSchema,
   twoLevelCommunesSchema,
   warehousesSchema,
   webhookSchema,
@@ -18,6 +30,7 @@ import {
 
 const TIMEOUT_MS = 15_000;
 const DAY_MS = 86_400_000;
+const MAX_NOTE_LENGTH = 500;
 
 interface IRequest {
   readonly method: 'GET' | 'POST';
@@ -31,7 +44,6 @@ interface IRequest {
  */
 @Injectable()
 export class SuperAiGateway implements ICarrierGateway {
-  readonly mode: ICarrierGateway['mode'];
   /** Areas change a few times a year. */
   private readonly areas = new LRUCache<string, IArea[]>({ max: 2000, ttl: DAY_MS });
   private readonly breaker = circuitBreaker(handleType(UnavailableError), {
@@ -47,8 +59,10 @@ export class SuperAiGateway implements ICarrierGateway {
     this.breaker,
   );
 
-  constructor(@Inject(SUPERAI_OPTIONS) private readonly options: ISuperAiOptions) {
-    this.mode = options.mode;
+  constructor(@Inject(SUPERAI_OPTIONS) private readonly options: ISuperAiOptions) {}
+
+  get mode(): ICarrierGateway['mode'] {
+    return this.options.mode;
   }
 
   get isEnabled(): boolean {
@@ -93,6 +107,97 @@ export class SuperAiGateway implements ICarrierGateway {
     });
   }
 
+  async book(request: IWaybillRequest): Promise<IBooking> {
+    if (this.mode === 'simulate') return simulated(request);
+    const { recipient, isTwoLevel, carrierId, carrierName } = request;
+    const waybill = bookedSchema.parse(
+      await this.send(
+        {
+          method: 'POST',
+          path: '/orders/create',
+          body: {
+            pickup_code: request.warehouseCode,
+            carrier: String(carrierId),
+            name: recipient.name,
+            phone: recipient.phone,
+            address: recipient.address,
+            province: recipient.city,
+            // An address with two levels names the ward as the district.
+            ...(isTwoLevel
+              ? { receiver_new_address: '1', district: recipient.ward }
+              : { district: recipient.district, commune: recipient.ward }),
+            amount: request.codAmountVnd,
+            value: request.declaredValueVnd,
+            weight: request.weightGram,
+            soc: request.shopCode,
+            note: request.note.slice(0, MAX_NOTE_LENGTH),
+            service: '1',
+            config: request.viewConfig,
+            // The shop pays the carrier: the delivery is in the total the customer pays.
+            payer: '1',
+            product_type: '2',
+            products: request.products.map(({ sku, name, priceVnd, quantity }) => ({
+              sku,
+              name,
+              price: priceVnd,
+              weight: Math.max(1, Math.round(request.weightGram / request.products.length)),
+              quantity,
+            })),
+          },
+        },
+        this.token(),
+      ),
+    );
+    const bookedCarrierId = waybill.carrier_id ?? carrierId;
+    return {
+      trackingNumber: waybill.superai_code,
+      carrierId: bookedCarrierId,
+      carrierName: waybill.carrier_name ?? carrierName ?? 'SuperAI',
+      carrierCode: waybill.carrier_code,
+      trackingUrl: trackingUrlOf(bookedCarrierId, waybill.carrier_code),
+      carrierStatus: waybill.status,
+      shippingFeeVnd: waybill.fee + waybill.insurance,
+    };
+  }
+
+  async cancel(trackingNumber: string): Promise<void> {
+    await this.withAccountOf((token) =>
+      this.send({ method: 'POST', path: '/orders/cancel', body: { code: trackingNumber } }, token),
+    );
+  }
+
+  async track(trackingNumber: string): Promise<ICarrierReport> {
+    const path = `/orders/info?code=${encodeURIComponent(trackingNumber)}&type=1`;
+    const { order } = await this.withAccountOf((token) =>
+      this.retried.execute(async () => trackedSchema.parse(await this.send({ method: 'GET', path }, token))),
+    );
+    return {
+      ...readStatus(order.status),
+      carrierId: order.carrier_id,
+      carrierCode: order.carrier_code,
+      trackingUrl: trackingUrlOf(order.carrier_id, order.carrier_code),
+      reportedAt: readTime(order.updated_at),
+    };
+  }
+
+  readNotice(body: unknown): ICarrierNotice | null {
+    const { success: isReadable, data } = noticeSchema.safeParse(body);
+    // SuperAI calls without a code when the address is registered, and for changes other than the status.
+    if (!isReadable || data.type !== 'update_status') return null;
+    return {
+      trackingNumber: data.code,
+      reason: data.reason_text,
+      weightGram: data.weight,
+      report: {
+        ...readStatus(data.status),
+        carrierId: null,
+        carrierCode: null,
+        trackingUrl: null,
+        reportedAt: readTime(data.updated_at ?? data.pushed_at),
+      },
+    };
+  }
+
   listWarehouses(): Promise<IWarehouse[]> {
     return this.read(warehousesSchema, { method: 'GET', path: '/warehouses' });
   }
@@ -119,6 +224,17 @@ export class SuperAiGateway implements ICarrierGateway {
   private read<T>(schema: z.ZodType<T>, request: IRequest): Promise<T> {
     const token = this.token();
     return this.retried.execute(async () => schema.parse(await this.send(request, token)));
+  }
+
+  /** The previous account answers for the waybills the current one does not know. */
+  private async withAccountOf<T>(ask: (token: string) => Promise<T>): Promise<T> {
+    const { previousToken } = this.options;
+    try {
+      return await ask(this.token());
+    } catch (error) {
+      if (previousToken === undefined || !(error instanceof ConflictError)) throw error;
+      return ask(previousToken);
+    }
   }
 
   private token(): string {
@@ -148,3 +264,26 @@ export class SuperAiGateway implements ICarrierGateway {
     throw new ConflictError(`SuperAI refused the request: ${explanation}`, { reason: 'CARRIER_REFUSED' });
   }
 }
+
+/** The same request gets the same codes. */
+const simulatedCode = (text: string): string =>
+  `SIM${createHash('sha256').update(text).digest('hex').slice(0, 9).toUpperCase()}`;
+
+const simulated = ({ requestKey, carrierId, carrierName, expectedFeeVnd }: IWaybillRequest): IBooking => {
+  const carrierCode = simulatedCode(`${requestKey}:carrier`);
+  return {
+    trackingNumber: simulatedCode(requestKey),
+    carrierId,
+    carrierName: carrierName ?? 'Mô phỏng',
+    carrierCode,
+    trackingUrl: trackingUrlOf(carrierId, carrierCode),
+    carrierStatus: '2',
+    shippingFeeVnd: expectedFeeVnd,
+  };
+};
+
+/** A time without an offset is that of Vietnam. */
+const readTime = (text: string | null): Date | null => {
+  const time = Date.parse(text === null || /(Z|[+-]\d\d:?\d\d)$/i.test(text) ? (text ?? '') : `${text}+07:00`);
+  return Number.isNaN(time) ? null : new Date(time);
+};

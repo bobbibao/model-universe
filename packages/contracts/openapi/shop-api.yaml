@@ -5117,6 +5117,75 @@ paths:
       summary: payOS reports a payment; its test call and unknown codes are acknowledged
       tags:
         - payments
+  /api/shipping/superai/webhook:
+    get:
+      operationId: SuperAiWebhookController_check
+      parameters:
+        - in: query
+          name: token
+          required: false
+          schema:
+            default: ""
+            maxLength: 200
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  recorded:
+                    type: boolean
+                required:
+                  - recorded
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: SuperAI checks the address when it is registered
+      tags:
+        - shipping
+    post:
+      operationId: SuperAiWebhookController_receive
+      parameters:
+        - in: query
+          name: token
+          required: false
+          schema:
+            default: ""
+            maxLength: 200
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  recorded:
+                    type: boolean
+                required:
+                  - recorded
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: SuperAI reports where a parcel is; unknown waybills are acknowledged
+      tags:
+        - shipping
   /api/v1/addresses:
     get:
       operationId: AddressesController_list_v1
@@ -9233,6 +9302,591 @@ paths:
       summary: Confirm the cash on delivery of a delivered order
       tags:
         - payments
+  /api/v1/admin/orders/{orderId}/package-plan:
+    post:
+      operationId: OrderShipmentController_replan_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                alternative:
+                  default: null
+                  description: Its place in `alternatives`; `null` plans again.
+                  maximum: 9007199254740991
+                  minimum: 0
+                  nullable: true
+                  type: integer
+                expectedVersion:
+                  description: 0 for an order without a plan.
+                  maximum: 9007199254740991
+                  minimum: 0
+                  type: integer
+                note:
+                  maxLength: 300
+                  nullable: true
+                  type: string
+              required:
+                - expectedVersion
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  plan:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      alternatives:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            algorithmVersion:
+                              type: string
+                            carrierFeeVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            carrierId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              nullable: true
+                              type: integer
+                            carrierRuleVerified:
+                              type: boolean
+                            cartonVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            handlingVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            parcels:
+                              items:
+                                additionalProperties: false
+                                properties:
+                                  actualWeightGram:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  billableWeightGram:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  cartonCode:
+                                    type: string
+                                  cartonName:
+                                    type: string
+                                  feeVnd:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  goodsValueVnd:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  index:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  items:
+                                    items:
+                                      additionalProperties: false
+                                      properties:
+                                        name:
+                                          type: string
+                                        orderItemId:
+                                          maximum: 9007199254740991
+                                          minimum: -9007199254740991
+                                          type: integer
+                                        productId:
+                                          maximum: 9007199254740991
+                                          minimum: -9007199254740991
+                                          type: integer
+                                        quantity:
+                                          maximum: 9007199254740991
+                                          minimum: -9007199254740991
+                                          type: integer
+                                      required:
+                                        - orderItemId
+                                        - productId
+                                        - name
+                                        - quantity
+                                      type: object
+                                    type: array
+                                  outerCm:
+                                    items:
+                                      type: number
+                                    type: array
+                                  placements:
+                                    items:
+                                      additionalProperties: {}
+                                      type: object
+                                    type: array
+                                  volumetricWeightGram:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                required:
+                                  - index
+                                  - cartonCode
+                                  - cartonName
+                                  - outerCm
+                                  - actualWeightGram
+                                  - volumetricWeightGram
+                                  - billableWeightGram
+                                  - feeVnd
+                                  - goodsValueVnd
+                                  - items
+                                  - placements
+                                type: object
+                              type: array
+                            totalVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - algorithmVersion
+                            - carrierId
+                            - carrierRuleVerified
+                            - parcels
+                            - carrierFeeVnd
+                            - cartonVnd
+                            - handlingVnd
+                            - totalVnd
+                          type: object
+                        type: array
+                      chargedFeeVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      createdByUserId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                      estimatedProductIds:
+                        items:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        type: array
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      note:
+                        nullable: true
+                        type: string
+                      plan:
+                        additionalProperties: false
+                        properties:
+                          algorithmVersion:
+                            type: string
+                          carrierFeeVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          carrierId:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            nullable: true
+                            type: integer
+                          carrierRuleVerified:
+                            type: boolean
+                          cartonVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          handlingVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          parcels:
+                            items:
+                              additionalProperties: false
+                              properties:
+                                actualWeightGram:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                billableWeightGram:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                cartonCode:
+                                  type: string
+                                cartonName:
+                                  type: string
+                                feeVnd:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                goodsValueVnd:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                index:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                items:
+                                  items:
+                                    additionalProperties: false
+                                    properties:
+                                      name:
+                                        type: string
+                                      orderItemId:
+                                        maximum: 9007199254740991
+                                        minimum: -9007199254740991
+                                        type: integer
+                                      productId:
+                                        maximum: 9007199254740991
+                                        minimum: -9007199254740991
+                                        type: integer
+                                      quantity:
+                                        maximum: 9007199254740991
+                                        minimum: -9007199254740991
+                                        type: integer
+                                    required:
+                                      - orderItemId
+                                      - productId
+                                      - name
+                                      - quantity
+                                    type: object
+                                  type: array
+                                outerCm:
+                                  items:
+                                    type: number
+                                  type: array
+                                placements:
+                                  items:
+                                    additionalProperties: {}
+                                    type: object
+                                  type: array
+                                volumetricWeightGram:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                              required:
+                                - index
+                                - cartonCode
+                                - cartonName
+                                - outerCm
+                                - actualWeightGram
+                                - volumetricWeightGram
+                                - billableWeightGram
+                                - feeVnd
+                                - goodsValueVnd
+                                - items
+                                - placements
+                              type: object
+                            type: array
+                          totalVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                        required:
+                          - algorithmVersion
+                          - carrierId
+                          - carrierRuleVerified
+                          - parcels
+                          - carrierFeeVnd
+                          - cartonVnd
+                          - handlingVnd
+                          - totalVnd
+                        type: object
+                      version:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - id
+                      - version
+                      - plan
+                      - alternatives
+                      - estimatedProductIds
+                      - chargedFeeVnd
+                      - createdByUserId
+                      - note
+                      - createdAt
+                    type: object
+                  shipments:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        carrierId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        carrierName:
+                          nullable: true
+                          type: string
+                        codAmountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        createdByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        failureReason:
+                          nullable: true
+                          type: string
+                        history:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              actorUserId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                nullable: true
+                                type: integer
+                              at:
+                                format: date-time
+                                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                type: string
+                              carrierStatus:
+                                nullable: true
+                                type: string
+                              details:
+                                additionalProperties: {}
+                                type: object
+                              isApplied:
+                                type: boolean
+                              reason:
+                                nullable: true
+                                type: string
+                              status:
+                                enum:
+                                  - CREATED
+                                  - AWAITING_PICKUP
+                                  - PICKED_UP
+                                  - IN_TRANSIT
+                                  - OUT_FOR_DELIVERY
+                                  - DELIVERED
+                                  - DELIVERY_FAILED
+                                  - RETURNING
+                                  - RETURNED
+                                  - EXCEPTION
+                                  - CANCELLED
+                                type: string
+                            required:
+                              - status
+                              - isApplied
+                              - reason
+                              - carrierStatus
+                              - actorUserId
+                              - details
+                              - at
+                            type: object
+                          type: array
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        isUnanswered:
+                          type: boolean
+                        lastSyncedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        mode:
+                          enum:
+                            - live
+                            - simulate
+                          type: string
+                        package:
+                          additionalProperties: false
+                          properties:
+                            declaredValueVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            fragile:
+                              type: boolean
+                            heightCm:
+                              maximum: 200
+                              minimum: 1
+                              type: integer
+                            lengthCm:
+                              maximum: 200
+                              minimum: 1
+                              type: integer
+                            note:
+                              nullable: true
+                              type: string
+                            weightGram:
+                              maximum: 50000
+                              minimum: 1
+                              type: integer
+                            widthCm:
+                              maximum: 200
+                              minimum: 1
+                              type: integer
+                          required:
+                            - weightGram
+                            - lengthCm
+                            - widthCm
+                            - heightCm
+                            - fragile
+                            - note
+                            - declaredValueVnd
+                          type: object
+                        packagePlanId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        parcelCount:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        parcelIndex:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        printedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        recipient:
+                          additionalProperties: false
+                          properties:
+                            address:
+                              type: string
+                            city:
+                              type: string
+                            communeCode:
+                              nullable: true
+                              type: string
+                            district:
+                              nullable: true
+                              type: string
+                            districtCode:
+                              nullable: true
+                              type: string
+                            name:
+                              type: string
+                            note:
+                              nullable: true
+                              type: string
+                            phone:
+                              type: string
+                            provinceCode:
+                              nullable: true
+                              type: string
+                            ward:
+                              nullable: true
+                              type: string
+                          required:
+                            - name
+                            - phone
+                            - address
+                            - ward
+                            - district
+                            - city
+                            - provinceCode
+                            - districtCode
+                            - communeCode
+                            - note
+                          type: object
+                        shippingFeeVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        shopCode:
+                          type: string
+                        status:
+                          enum:
+                            - CREATED
+                            - AWAITING_PICKUP
+                            - PICKED_UP
+                            - IN_TRANSIT
+                            - OUT_FOR_DELIVERY
+                            - DELIVERED
+                            - DELIVERY_FAILED
+                            - RETURNING
+                            - RETURNED
+                            - EXCEPTION
+                            - CANCELLED
+                          type: string
+                        trackingCode:
+                          nullable: true
+                          type: string
+                        trackingNumber:
+                          nullable: true
+                          type: string
+                        trackingUrl:
+                          nullable: true
+                          type: string
+                      required:
+                        - id
+                        - parcelIndex
+                        - parcelCount
+                        - status
+                        - carrierName
+                        - trackingCode
+                        - trackingUrl
+                        - codAmountVnd
+                        - createdAt
+                        - shopCode
+                        - mode
+                        - carrierId
+                        - trackingNumber
+                        - shippingFeeVnd
+                        - package
+                        - recipient
+                        - packagePlanId
+                        - failureReason
+                        - isUnanswered
+                        - createdByUserId
+                        - lastSyncedAt
+                        - printedAt
+                        - history
+                      type: object
+                    type: array
+                required:
+                  - shipments
+                  - plan
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Pack an order another way, before it has a waybill
+      tags:
+        - shipping
   /api/v1/admin/orders/{orderId}/payment:
     get:
       operationId: AdminOrderPaymentController_status_v1
@@ -10110,6 +10764,3031 @@ paths:
       summary: Request the refund of a cancelled order for its customer, such as a guest
       tags:
         - refunds
+  /api/v1/admin/orders/{orderId}/shipments:
+    get:
+      operationId: OrderShipmentController_get_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  plan:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      alternatives:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            algorithmVersion:
+                              type: string
+                            carrierFeeVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            carrierId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              nullable: true
+                              type: integer
+                            carrierRuleVerified:
+                              type: boolean
+                            cartonVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            handlingVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            parcels:
+                              items:
+                                additionalProperties: false
+                                properties:
+                                  actualWeightGram:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  billableWeightGram:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  cartonCode:
+                                    type: string
+                                  cartonName:
+                                    type: string
+                                  feeVnd:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  goodsValueVnd:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  index:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  items:
+                                    items:
+                                      additionalProperties: false
+                                      properties:
+                                        name:
+                                          type: string
+                                        orderItemId:
+                                          maximum: 9007199254740991
+                                          minimum: -9007199254740991
+                                          type: integer
+                                        productId:
+                                          maximum: 9007199254740991
+                                          minimum: -9007199254740991
+                                          type: integer
+                                        quantity:
+                                          maximum: 9007199254740991
+                                          minimum: -9007199254740991
+                                          type: integer
+                                      required:
+                                        - orderItemId
+                                        - productId
+                                        - name
+                                        - quantity
+                                      type: object
+                                    type: array
+                                  outerCm:
+                                    items:
+                                      type: number
+                                    type: array
+                                  placements:
+                                    items:
+                                      additionalProperties: {}
+                                      type: object
+                                    type: array
+                                  volumetricWeightGram:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                required:
+                                  - index
+                                  - cartonCode
+                                  - cartonName
+                                  - outerCm
+                                  - actualWeightGram
+                                  - volumetricWeightGram
+                                  - billableWeightGram
+                                  - feeVnd
+                                  - goodsValueVnd
+                                  - items
+                                  - placements
+                                type: object
+                              type: array
+                            totalVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - algorithmVersion
+                            - carrierId
+                            - carrierRuleVerified
+                            - parcels
+                            - carrierFeeVnd
+                            - cartonVnd
+                            - handlingVnd
+                            - totalVnd
+                          type: object
+                        type: array
+                      chargedFeeVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      createdByUserId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                      estimatedProductIds:
+                        items:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        type: array
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      note:
+                        nullable: true
+                        type: string
+                      plan:
+                        additionalProperties: false
+                        properties:
+                          algorithmVersion:
+                            type: string
+                          carrierFeeVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          carrierId:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            nullable: true
+                            type: integer
+                          carrierRuleVerified:
+                            type: boolean
+                          cartonVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          handlingVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          parcels:
+                            items:
+                              additionalProperties: false
+                              properties:
+                                actualWeightGram:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                billableWeightGram:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                cartonCode:
+                                  type: string
+                                cartonName:
+                                  type: string
+                                feeVnd:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                goodsValueVnd:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                index:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                items:
+                                  items:
+                                    additionalProperties: false
+                                    properties:
+                                      name:
+                                        type: string
+                                      orderItemId:
+                                        maximum: 9007199254740991
+                                        minimum: -9007199254740991
+                                        type: integer
+                                      productId:
+                                        maximum: 9007199254740991
+                                        minimum: -9007199254740991
+                                        type: integer
+                                      quantity:
+                                        maximum: 9007199254740991
+                                        minimum: -9007199254740991
+                                        type: integer
+                                    required:
+                                      - orderItemId
+                                      - productId
+                                      - name
+                                      - quantity
+                                    type: object
+                                  type: array
+                                outerCm:
+                                  items:
+                                    type: number
+                                  type: array
+                                placements:
+                                  items:
+                                    additionalProperties: {}
+                                    type: object
+                                  type: array
+                                volumetricWeightGram:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                              required:
+                                - index
+                                - cartonCode
+                                - cartonName
+                                - outerCm
+                                - actualWeightGram
+                                - volumetricWeightGram
+                                - billableWeightGram
+                                - feeVnd
+                                - goodsValueVnd
+                                - items
+                                - placements
+                              type: object
+                            type: array
+                          totalVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                        required:
+                          - algorithmVersion
+                          - carrierId
+                          - carrierRuleVerified
+                          - parcels
+                          - carrierFeeVnd
+                          - cartonVnd
+                          - handlingVnd
+                          - totalVnd
+                        type: object
+                      version:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - id
+                      - version
+                      - plan
+                      - alternatives
+                      - estimatedProductIds
+                      - chargedFeeVnd
+                      - createdByUserId
+                      - note
+                      - createdAt
+                    type: object
+                  shipments:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        carrierId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        carrierName:
+                          nullable: true
+                          type: string
+                        codAmountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        createdByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        failureReason:
+                          nullable: true
+                          type: string
+                        history:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              actorUserId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                nullable: true
+                                type: integer
+                              at:
+                                format: date-time
+                                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                type: string
+                              carrierStatus:
+                                nullable: true
+                                type: string
+                              details:
+                                additionalProperties: {}
+                                type: object
+                              isApplied:
+                                type: boolean
+                              reason:
+                                nullable: true
+                                type: string
+                              status:
+                                enum:
+                                  - CREATED
+                                  - AWAITING_PICKUP
+                                  - PICKED_UP
+                                  - IN_TRANSIT
+                                  - OUT_FOR_DELIVERY
+                                  - DELIVERED
+                                  - DELIVERY_FAILED
+                                  - RETURNING
+                                  - RETURNED
+                                  - EXCEPTION
+                                  - CANCELLED
+                                type: string
+                            required:
+                              - status
+                              - isApplied
+                              - reason
+                              - carrierStatus
+                              - actorUserId
+                              - details
+                              - at
+                            type: object
+                          type: array
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        isUnanswered:
+                          type: boolean
+                        lastSyncedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        mode:
+                          enum:
+                            - live
+                            - simulate
+                          type: string
+                        package:
+                          additionalProperties: false
+                          properties:
+                            declaredValueVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            fragile:
+                              type: boolean
+                            heightCm:
+                              maximum: 200
+                              minimum: 1
+                              type: integer
+                            lengthCm:
+                              maximum: 200
+                              minimum: 1
+                              type: integer
+                            note:
+                              nullable: true
+                              type: string
+                            weightGram:
+                              maximum: 50000
+                              minimum: 1
+                              type: integer
+                            widthCm:
+                              maximum: 200
+                              minimum: 1
+                              type: integer
+                          required:
+                            - weightGram
+                            - lengthCm
+                            - widthCm
+                            - heightCm
+                            - fragile
+                            - note
+                            - declaredValueVnd
+                          type: object
+                        packagePlanId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        parcelCount:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        parcelIndex:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        printedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        recipient:
+                          additionalProperties: false
+                          properties:
+                            address:
+                              type: string
+                            city:
+                              type: string
+                            communeCode:
+                              nullable: true
+                              type: string
+                            district:
+                              nullable: true
+                              type: string
+                            districtCode:
+                              nullable: true
+                              type: string
+                            name:
+                              type: string
+                            note:
+                              nullable: true
+                              type: string
+                            phone:
+                              type: string
+                            provinceCode:
+                              nullable: true
+                              type: string
+                            ward:
+                              nullable: true
+                              type: string
+                          required:
+                            - name
+                            - phone
+                            - address
+                            - ward
+                            - district
+                            - city
+                            - provinceCode
+                            - districtCode
+                            - communeCode
+                            - note
+                          type: object
+                        shippingFeeVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        shopCode:
+                          type: string
+                        status:
+                          enum:
+                            - CREATED
+                            - AWAITING_PICKUP
+                            - PICKED_UP
+                            - IN_TRANSIT
+                            - OUT_FOR_DELIVERY
+                            - DELIVERED
+                            - DELIVERY_FAILED
+                            - RETURNING
+                            - RETURNED
+                            - EXCEPTION
+                            - CANCELLED
+                          type: string
+                        trackingCode:
+                          nullable: true
+                          type: string
+                        trackingNumber:
+                          nullable: true
+                          type: string
+                        trackingUrl:
+                          nullable: true
+                          type: string
+                      required:
+                        - id
+                        - parcelIndex
+                        - parcelCount
+                        - status
+                        - carrierName
+                        - trackingCode
+                        - trackingUrl
+                        - codAmountVnd
+                        - createdAt
+                        - shopCode
+                        - mode
+                        - carrierId
+                        - trackingNumber
+                        - shippingFeeVnd
+                        - package
+                        - recipient
+                        - packagePlanId
+                        - failureReason
+                        - isUnanswered
+                        - createdByUserId
+                        - lastSyncedAt
+                        - printedAt
+                        - history
+                      type: object
+                    type: array
+                required:
+                  - shipments
+                  - plan
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: How an order is packed, its waybills and where the parcels are
+      tags:
+        - shipping
+    post:
+      operationId: OrderShipmentController_book_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                carrierId:
+                  default: null
+                  description: "`null`: the carrier the customer paid for."
+                  exclusiveMinimum: true
+                  maximum: 9007199254740991
+                  minimum: 0
+                  nullable: true
+                  type: integer
+                package:
+                  default: null
+                  description: What staff measured; `null` as planned.
+                  nullable: true
+                  properties:
+                    fragile:
+                      default: true
+                      type: boolean
+                    heightCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                    lengthCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                    note:
+                      default: null
+                      maxLength: 300
+                      nullable: true
+                      type: string
+                    weightGram:
+                      maximum: 50000
+                      minimum: 1
+                      type: integer
+                    widthCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                  required:
+                    - weightGram
+                    - lengthCm
+                    - widthCm
+                    - heightCm
+                  type: object
+                parcelIndex:
+                  default: 1
+                  maximum: 20
+                  minimum: 1
+                  type: integer
+                requestKey:
+                  description: The same key never makes two waybills.
+                  pattern: ^[A-Za-z0-9:_-]{8,128}$
+                  type: string
+              required:
+                - requestKey
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  plan:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      alternatives:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            algorithmVersion:
+                              type: string
+                            carrierFeeVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            carrierId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              nullable: true
+                              type: integer
+                            carrierRuleVerified:
+                              type: boolean
+                            cartonVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            handlingVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            parcels:
+                              items:
+                                additionalProperties: false
+                                properties:
+                                  actualWeightGram:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  billableWeightGram:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  cartonCode:
+                                    type: string
+                                  cartonName:
+                                    type: string
+                                  feeVnd:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  goodsValueVnd:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  index:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  items:
+                                    items:
+                                      additionalProperties: false
+                                      properties:
+                                        name:
+                                          type: string
+                                        orderItemId:
+                                          maximum: 9007199254740991
+                                          minimum: -9007199254740991
+                                          type: integer
+                                        productId:
+                                          maximum: 9007199254740991
+                                          minimum: -9007199254740991
+                                          type: integer
+                                        quantity:
+                                          maximum: 9007199254740991
+                                          minimum: -9007199254740991
+                                          type: integer
+                                      required:
+                                        - orderItemId
+                                        - productId
+                                        - name
+                                        - quantity
+                                      type: object
+                                    type: array
+                                  outerCm:
+                                    items:
+                                      type: number
+                                    type: array
+                                  placements:
+                                    items:
+                                      additionalProperties: {}
+                                      type: object
+                                    type: array
+                                  volumetricWeightGram:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                required:
+                                  - index
+                                  - cartonCode
+                                  - cartonName
+                                  - outerCm
+                                  - actualWeightGram
+                                  - volumetricWeightGram
+                                  - billableWeightGram
+                                  - feeVnd
+                                  - goodsValueVnd
+                                  - items
+                                  - placements
+                                type: object
+                              type: array
+                            totalVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - algorithmVersion
+                            - carrierId
+                            - carrierRuleVerified
+                            - parcels
+                            - carrierFeeVnd
+                            - cartonVnd
+                            - handlingVnd
+                            - totalVnd
+                          type: object
+                        type: array
+                      chargedFeeVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      createdByUserId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                      estimatedProductIds:
+                        items:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        type: array
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      note:
+                        nullable: true
+                        type: string
+                      plan:
+                        additionalProperties: false
+                        properties:
+                          algorithmVersion:
+                            type: string
+                          carrierFeeVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          carrierId:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            nullable: true
+                            type: integer
+                          carrierRuleVerified:
+                            type: boolean
+                          cartonVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          handlingVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          parcels:
+                            items:
+                              additionalProperties: false
+                              properties:
+                                actualWeightGram:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                billableWeightGram:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                cartonCode:
+                                  type: string
+                                cartonName:
+                                  type: string
+                                feeVnd:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                goodsValueVnd:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                index:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                items:
+                                  items:
+                                    additionalProperties: false
+                                    properties:
+                                      name:
+                                        type: string
+                                      orderItemId:
+                                        maximum: 9007199254740991
+                                        minimum: -9007199254740991
+                                        type: integer
+                                      productId:
+                                        maximum: 9007199254740991
+                                        minimum: -9007199254740991
+                                        type: integer
+                                      quantity:
+                                        maximum: 9007199254740991
+                                        minimum: -9007199254740991
+                                        type: integer
+                                    required:
+                                      - orderItemId
+                                      - productId
+                                      - name
+                                      - quantity
+                                    type: object
+                                  type: array
+                                outerCm:
+                                  items:
+                                    type: number
+                                  type: array
+                                placements:
+                                  items:
+                                    additionalProperties: {}
+                                    type: object
+                                  type: array
+                                volumetricWeightGram:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                              required:
+                                - index
+                                - cartonCode
+                                - cartonName
+                                - outerCm
+                                - actualWeightGram
+                                - volumetricWeightGram
+                                - billableWeightGram
+                                - feeVnd
+                                - goodsValueVnd
+                                - items
+                                - placements
+                              type: object
+                            type: array
+                          totalVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                        required:
+                          - algorithmVersion
+                          - carrierId
+                          - carrierRuleVerified
+                          - parcels
+                          - carrierFeeVnd
+                          - cartonVnd
+                          - handlingVnd
+                          - totalVnd
+                        type: object
+                      version:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - id
+                      - version
+                      - plan
+                      - alternatives
+                      - estimatedProductIds
+                      - chargedFeeVnd
+                      - createdByUserId
+                      - note
+                      - createdAt
+                    type: object
+                  shipments:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        carrierId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        carrierName:
+                          nullable: true
+                          type: string
+                        codAmountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        createdByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        failureReason:
+                          nullable: true
+                          type: string
+                        history:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              actorUserId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                nullable: true
+                                type: integer
+                              at:
+                                format: date-time
+                                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                type: string
+                              carrierStatus:
+                                nullable: true
+                                type: string
+                              details:
+                                additionalProperties: {}
+                                type: object
+                              isApplied:
+                                type: boolean
+                              reason:
+                                nullable: true
+                                type: string
+                              status:
+                                enum:
+                                  - CREATED
+                                  - AWAITING_PICKUP
+                                  - PICKED_UP
+                                  - IN_TRANSIT
+                                  - OUT_FOR_DELIVERY
+                                  - DELIVERED
+                                  - DELIVERY_FAILED
+                                  - RETURNING
+                                  - RETURNED
+                                  - EXCEPTION
+                                  - CANCELLED
+                                type: string
+                            required:
+                              - status
+                              - isApplied
+                              - reason
+                              - carrierStatus
+                              - actorUserId
+                              - details
+                              - at
+                            type: object
+                          type: array
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        isUnanswered:
+                          type: boolean
+                        lastSyncedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        mode:
+                          enum:
+                            - live
+                            - simulate
+                          type: string
+                        package:
+                          additionalProperties: false
+                          properties:
+                            declaredValueVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            fragile:
+                              type: boolean
+                            heightCm:
+                              maximum: 200
+                              minimum: 1
+                              type: integer
+                            lengthCm:
+                              maximum: 200
+                              minimum: 1
+                              type: integer
+                            note:
+                              nullable: true
+                              type: string
+                            weightGram:
+                              maximum: 50000
+                              minimum: 1
+                              type: integer
+                            widthCm:
+                              maximum: 200
+                              minimum: 1
+                              type: integer
+                          required:
+                            - weightGram
+                            - lengthCm
+                            - widthCm
+                            - heightCm
+                            - fragile
+                            - note
+                            - declaredValueVnd
+                          type: object
+                        packagePlanId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        parcelCount:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        parcelIndex:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        printedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        recipient:
+                          additionalProperties: false
+                          properties:
+                            address:
+                              type: string
+                            city:
+                              type: string
+                            communeCode:
+                              nullable: true
+                              type: string
+                            district:
+                              nullable: true
+                              type: string
+                            districtCode:
+                              nullable: true
+                              type: string
+                            name:
+                              type: string
+                            note:
+                              nullable: true
+                              type: string
+                            phone:
+                              type: string
+                            provinceCode:
+                              nullable: true
+                              type: string
+                            ward:
+                              nullable: true
+                              type: string
+                          required:
+                            - name
+                            - phone
+                            - address
+                            - ward
+                            - district
+                            - city
+                            - provinceCode
+                            - districtCode
+                            - communeCode
+                            - note
+                          type: object
+                        shippingFeeVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        shopCode:
+                          type: string
+                        status:
+                          enum:
+                            - CREATED
+                            - AWAITING_PICKUP
+                            - PICKED_UP
+                            - IN_TRANSIT
+                            - OUT_FOR_DELIVERY
+                            - DELIVERED
+                            - DELIVERY_FAILED
+                            - RETURNING
+                            - RETURNED
+                            - EXCEPTION
+                            - CANCELLED
+                          type: string
+                        trackingCode:
+                          nullable: true
+                          type: string
+                        trackingNumber:
+                          nullable: true
+                          type: string
+                        trackingUrl:
+                          nullable: true
+                          type: string
+                      required:
+                        - id
+                        - parcelIndex
+                        - parcelCount
+                        - status
+                        - carrierName
+                        - trackingCode
+                        - trackingUrl
+                        - codAmountVnd
+                        - createdAt
+                        - shopCode
+                        - mode
+                        - carrierId
+                        - trackingNumber
+                        - shippingFeeVnd
+                        - package
+                        - recipient
+                        - packagePlanId
+                        - failureReason
+                        - isUnanswered
+                        - createdByUserId
+                        - lastSyncedAt
+                        - printedAt
+                        - history
+                      type: object
+                    type: array
+                required:
+                  - shipments
+                  - plan
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Get a waybill for one parcel; confirms the order when nobody did
+      tags:
+        - shipping
+  /api/v1/admin/orders/{orderId}/shipments/quote:
+    post:
+      operationId: OrderShipmentController_quote_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                package:
+                  default: null
+                  description: What staff measured; `null` as planned.
+                  nullable: true
+                  properties:
+                    fragile:
+                      default: true
+                      type: boolean
+                    heightCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                    lengthCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                    note:
+                      default: null
+                      maxLength: 300
+                      nullable: true
+                      type: string
+                    weightGram:
+                      maximum: 50000
+                      minimum: 1
+                      type: integer
+                    widthCm:
+                      maximum: 200
+                      minimum: 1
+                      type: integer
+                  required:
+                    - weightGram
+                    - lengthCm
+                    - widthCm
+                    - heightCm
+                  type: object
+                parcelIndex:
+                  default: 1
+                  maximum: 20
+                  minimum: 1
+                  type: integer
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    carrierId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    carrierName:
+                      type: string
+                    estimatedDelivery:
+                      nullable: true
+                      type: string
+                    estimatedPickup:
+                      nullable: true
+                      type: string
+                    feeVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    insuranceFeeVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    shipmentFeeVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - carrierId
+                    - carrierName
+                    - shipmentFeeVnd
+                    - insuranceFeeVnd
+                    - feeVnd
+                    - estimatedPickup
+                    - estimatedDelivery
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What each carrier takes for one parcel now
+      tags:
+        - shipping
+  /api/v1/admin/orders/{orderId}/shipments/refresh:
+    post:
+      operationId: OrderShipmentController_refresh_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  plan:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      alternatives:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            algorithmVersion:
+                              type: string
+                            carrierFeeVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            carrierId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              nullable: true
+                              type: integer
+                            carrierRuleVerified:
+                              type: boolean
+                            cartonVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            handlingVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            parcels:
+                              items:
+                                additionalProperties: false
+                                properties:
+                                  actualWeightGram:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  billableWeightGram:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  cartonCode:
+                                    type: string
+                                  cartonName:
+                                    type: string
+                                  feeVnd:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  goodsValueVnd:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  index:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  items:
+                                    items:
+                                      additionalProperties: false
+                                      properties:
+                                        name:
+                                          type: string
+                                        orderItemId:
+                                          maximum: 9007199254740991
+                                          minimum: -9007199254740991
+                                          type: integer
+                                        productId:
+                                          maximum: 9007199254740991
+                                          minimum: -9007199254740991
+                                          type: integer
+                                        quantity:
+                                          maximum: 9007199254740991
+                                          minimum: -9007199254740991
+                                          type: integer
+                                      required:
+                                        - orderItemId
+                                        - productId
+                                        - name
+                                        - quantity
+                                      type: object
+                                    type: array
+                                  outerCm:
+                                    items:
+                                      type: number
+                                    type: array
+                                  placements:
+                                    items:
+                                      additionalProperties: {}
+                                      type: object
+                                    type: array
+                                  volumetricWeightGram:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                required:
+                                  - index
+                                  - cartonCode
+                                  - cartonName
+                                  - outerCm
+                                  - actualWeightGram
+                                  - volumetricWeightGram
+                                  - billableWeightGram
+                                  - feeVnd
+                                  - goodsValueVnd
+                                  - items
+                                  - placements
+                                type: object
+                              type: array
+                            totalVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - algorithmVersion
+                            - carrierId
+                            - carrierRuleVerified
+                            - parcels
+                            - carrierFeeVnd
+                            - cartonVnd
+                            - handlingVnd
+                            - totalVnd
+                          type: object
+                        type: array
+                      chargedFeeVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      createdByUserId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                      estimatedProductIds:
+                        items:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        type: array
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      note:
+                        nullable: true
+                        type: string
+                      plan:
+                        additionalProperties: false
+                        properties:
+                          algorithmVersion:
+                            type: string
+                          carrierFeeVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          carrierId:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            nullable: true
+                            type: integer
+                          carrierRuleVerified:
+                            type: boolean
+                          cartonVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          handlingVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          parcels:
+                            items:
+                              additionalProperties: false
+                              properties:
+                                actualWeightGram:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                billableWeightGram:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                cartonCode:
+                                  type: string
+                                cartonName:
+                                  type: string
+                                feeVnd:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                goodsValueVnd:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                index:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                items:
+                                  items:
+                                    additionalProperties: false
+                                    properties:
+                                      name:
+                                        type: string
+                                      orderItemId:
+                                        maximum: 9007199254740991
+                                        minimum: -9007199254740991
+                                        type: integer
+                                      productId:
+                                        maximum: 9007199254740991
+                                        minimum: -9007199254740991
+                                        type: integer
+                                      quantity:
+                                        maximum: 9007199254740991
+                                        minimum: -9007199254740991
+                                        type: integer
+                                    required:
+                                      - orderItemId
+                                      - productId
+                                      - name
+                                      - quantity
+                                    type: object
+                                  type: array
+                                outerCm:
+                                  items:
+                                    type: number
+                                  type: array
+                                placements:
+                                  items:
+                                    additionalProperties: {}
+                                    type: object
+                                  type: array
+                                volumetricWeightGram:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                              required:
+                                - index
+                                - cartonCode
+                                - cartonName
+                                - outerCm
+                                - actualWeightGram
+                                - volumetricWeightGram
+                                - billableWeightGram
+                                - feeVnd
+                                - goodsValueVnd
+                                - items
+                                - placements
+                              type: object
+                            type: array
+                          totalVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                        required:
+                          - algorithmVersion
+                          - carrierId
+                          - carrierRuleVerified
+                          - parcels
+                          - carrierFeeVnd
+                          - cartonVnd
+                          - handlingVnd
+                          - totalVnd
+                        type: object
+                      version:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - id
+                      - version
+                      - plan
+                      - alternatives
+                      - estimatedProductIds
+                      - chargedFeeVnd
+                      - createdByUserId
+                      - note
+                      - createdAt
+                    type: object
+                  shipments:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        carrierId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        carrierName:
+                          nullable: true
+                          type: string
+                        codAmountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        createdByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        failureReason:
+                          nullable: true
+                          type: string
+                        history:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              actorUserId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                nullable: true
+                                type: integer
+                              at:
+                                format: date-time
+                                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                type: string
+                              carrierStatus:
+                                nullable: true
+                                type: string
+                              details:
+                                additionalProperties: {}
+                                type: object
+                              isApplied:
+                                type: boolean
+                              reason:
+                                nullable: true
+                                type: string
+                              status:
+                                enum:
+                                  - CREATED
+                                  - AWAITING_PICKUP
+                                  - PICKED_UP
+                                  - IN_TRANSIT
+                                  - OUT_FOR_DELIVERY
+                                  - DELIVERED
+                                  - DELIVERY_FAILED
+                                  - RETURNING
+                                  - RETURNED
+                                  - EXCEPTION
+                                  - CANCELLED
+                                type: string
+                            required:
+                              - status
+                              - isApplied
+                              - reason
+                              - carrierStatus
+                              - actorUserId
+                              - details
+                              - at
+                            type: object
+                          type: array
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        isUnanswered:
+                          type: boolean
+                        lastSyncedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        mode:
+                          enum:
+                            - live
+                            - simulate
+                          type: string
+                        package:
+                          additionalProperties: false
+                          properties:
+                            declaredValueVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            fragile:
+                              type: boolean
+                            heightCm:
+                              maximum: 200
+                              minimum: 1
+                              type: integer
+                            lengthCm:
+                              maximum: 200
+                              minimum: 1
+                              type: integer
+                            note:
+                              nullable: true
+                              type: string
+                            weightGram:
+                              maximum: 50000
+                              minimum: 1
+                              type: integer
+                            widthCm:
+                              maximum: 200
+                              minimum: 1
+                              type: integer
+                          required:
+                            - weightGram
+                            - lengthCm
+                            - widthCm
+                            - heightCm
+                            - fragile
+                            - note
+                            - declaredValueVnd
+                          type: object
+                        packagePlanId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        parcelCount:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        parcelIndex:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        printedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        recipient:
+                          additionalProperties: false
+                          properties:
+                            address:
+                              type: string
+                            city:
+                              type: string
+                            communeCode:
+                              nullable: true
+                              type: string
+                            district:
+                              nullable: true
+                              type: string
+                            districtCode:
+                              nullable: true
+                              type: string
+                            name:
+                              type: string
+                            note:
+                              nullable: true
+                              type: string
+                            phone:
+                              type: string
+                            provinceCode:
+                              nullable: true
+                              type: string
+                            ward:
+                              nullable: true
+                              type: string
+                          required:
+                            - name
+                            - phone
+                            - address
+                            - ward
+                            - district
+                            - city
+                            - provinceCode
+                            - districtCode
+                            - communeCode
+                            - note
+                          type: object
+                        shippingFeeVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        shopCode:
+                          type: string
+                        status:
+                          enum:
+                            - CREATED
+                            - AWAITING_PICKUP
+                            - PICKED_UP
+                            - IN_TRANSIT
+                            - OUT_FOR_DELIVERY
+                            - DELIVERED
+                            - DELIVERY_FAILED
+                            - RETURNING
+                            - RETURNED
+                            - EXCEPTION
+                            - CANCELLED
+                          type: string
+                        trackingCode:
+                          nullable: true
+                          type: string
+                        trackingNumber:
+                          nullable: true
+                          type: string
+                        trackingUrl:
+                          nullable: true
+                          type: string
+                      required:
+                        - id
+                        - parcelIndex
+                        - parcelCount
+                        - status
+                        - carrierName
+                        - trackingCode
+                        - trackingUrl
+                        - codAmountVnd
+                        - createdAt
+                        - shopCode
+                        - mode
+                        - carrierId
+                        - trackingNumber
+                        - shippingFeeVnd
+                        - package
+                        - recipient
+                        - packagePlanId
+                        - failureReason
+                        - isUnanswered
+                        - createdByUserId
+                        - lastSyncedAt
+                        - printedAt
+                        - history
+                      type: object
+                    type: array
+                required:
+                  - shipments
+                  - plan
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Ask the carriers where the parcels are, at most once a minute
+      tags:
+        - shipping
+  /api/v1/admin/orders/{orderId}/shipments/{shipmentId}/cancel:
+    post:
+      operationId: OrderShipmentController_cancel_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: path
+          name: shipmentId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                reason:
+                  maxLength: 500
+                  minLength: 3
+                  type: string
+              required:
+                - reason
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  plan:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      alternatives:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            algorithmVersion:
+                              type: string
+                            carrierFeeVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            carrierId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              nullable: true
+                              type: integer
+                            carrierRuleVerified:
+                              type: boolean
+                            cartonVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            handlingVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            parcels:
+                              items:
+                                additionalProperties: false
+                                properties:
+                                  actualWeightGram:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  billableWeightGram:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  cartonCode:
+                                    type: string
+                                  cartonName:
+                                    type: string
+                                  feeVnd:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  goodsValueVnd:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  index:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  items:
+                                    items:
+                                      additionalProperties: false
+                                      properties:
+                                        name:
+                                          type: string
+                                        orderItemId:
+                                          maximum: 9007199254740991
+                                          minimum: -9007199254740991
+                                          type: integer
+                                        productId:
+                                          maximum: 9007199254740991
+                                          minimum: -9007199254740991
+                                          type: integer
+                                        quantity:
+                                          maximum: 9007199254740991
+                                          minimum: -9007199254740991
+                                          type: integer
+                                      required:
+                                        - orderItemId
+                                        - productId
+                                        - name
+                                        - quantity
+                                      type: object
+                                    type: array
+                                  outerCm:
+                                    items:
+                                      type: number
+                                    type: array
+                                  placements:
+                                    items:
+                                      additionalProperties: {}
+                                      type: object
+                                    type: array
+                                  volumetricWeightGram:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                required:
+                                  - index
+                                  - cartonCode
+                                  - cartonName
+                                  - outerCm
+                                  - actualWeightGram
+                                  - volumetricWeightGram
+                                  - billableWeightGram
+                                  - feeVnd
+                                  - goodsValueVnd
+                                  - items
+                                  - placements
+                                type: object
+                              type: array
+                            totalVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - algorithmVersion
+                            - carrierId
+                            - carrierRuleVerified
+                            - parcels
+                            - carrierFeeVnd
+                            - cartonVnd
+                            - handlingVnd
+                            - totalVnd
+                          type: object
+                        type: array
+                      chargedFeeVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      createdByUserId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                      estimatedProductIds:
+                        items:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        type: array
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      note:
+                        nullable: true
+                        type: string
+                      plan:
+                        additionalProperties: false
+                        properties:
+                          algorithmVersion:
+                            type: string
+                          carrierFeeVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          carrierId:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            nullable: true
+                            type: integer
+                          carrierRuleVerified:
+                            type: boolean
+                          cartonVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          handlingVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          parcels:
+                            items:
+                              additionalProperties: false
+                              properties:
+                                actualWeightGram:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                billableWeightGram:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                cartonCode:
+                                  type: string
+                                cartonName:
+                                  type: string
+                                feeVnd:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                goodsValueVnd:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                index:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                items:
+                                  items:
+                                    additionalProperties: false
+                                    properties:
+                                      name:
+                                        type: string
+                                      orderItemId:
+                                        maximum: 9007199254740991
+                                        minimum: -9007199254740991
+                                        type: integer
+                                      productId:
+                                        maximum: 9007199254740991
+                                        minimum: -9007199254740991
+                                        type: integer
+                                      quantity:
+                                        maximum: 9007199254740991
+                                        minimum: -9007199254740991
+                                        type: integer
+                                    required:
+                                      - orderItemId
+                                      - productId
+                                      - name
+                                      - quantity
+                                    type: object
+                                  type: array
+                                outerCm:
+                                  items:
+                                    type: number
+                                  type: array
+                                placements:
+                                  items:
+                                    additionalProperties: {}
+                                    type: object
+                                  type: array
+                                volumetricWeightGram:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                              required:
+                                - index
+                                - cartonCode
+                                - cartonName
+                                - outerCm
+                                - actualWeightGram
+                                - volumetricWeightGram
+                                - billableWeightGram
+                                - feeVnd
+                                - goodsValueVnd
+                                - items
+                                - placements
+                              type: object
+                            type: array
+                          totalVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                        required:
+                          - algorithmVersion
+                          - carrierId
+                          - carrierRuleVerified
+                          - parcels
+                          - carrierFeeVnd
+                          - cartonVnd
+                          - handlingVnd
+                          - totalVnd
+                        type: object
+                      version:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - id
+                      - version
+                      - plan
+                      - alternatives
+                      - estimatedProductIds
+                      - chargedFeeVnd
+                      - createdByUserId
+                      - note
+                      - createdAt
+                    type: object
+                  shipments:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        carrierId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        carrierName:
+                          nullable: true
+                          type: string
+                        codAmountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        createdByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        failureReason:
+                          nullable: true
+                          type: string
+                        history:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              actorUserId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                nullable: true
+                                type: integer
+                              at:
+                                format: date-time
+                                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                type: string
+                              carrierStatus:
+                                nullable: true
+                                type: string
+                              details:
+                                additionalProperties: {}
+                                type: object
+                              isApplied:
+                                type: boolean
+                              reason:
+                                nullable: true
+                                type: string
+                              status:
+                                enum:
+                                  - CREATED
+                                  - AWAITING_PICKUP
+                                  - PICKED_UP
+                                  - IN_TRANSIT
+                                  - OUT_FOR_DELIVERY
+                                  - DELIVERED
+                                  - DELIVERY_FAILED
+                                  - RETURNING
+                                  - RETURNED
+                                  - EXCEPTION
+                                  - CANCELLED
+                                type: string
+                            required:
+                              - status
+                              - isApplied
+                              - reason
+                              - carrierStatus
+                              - actorUserId
+                              - details
+                              - at
+                            type: object
+                          type: array
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        isUnanswered:
+                          type: boolean
+                        lastSyncedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        mode:
+                          enum:
+                            - live
+                            - simulate
+                          type: string
+                        package:
+                          additionalProperties: false
+                          properties:
+                            declaredValueVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            fragile:
+                              type: boolean
+                            heightCm:
+                              maximum: 200
+                              minimum: 1
+                              type: integer
+                            lengthCm:
+                              maximum: 200
+                              minimum: 1
+                              type: integer
+                            note:
+                              nullable: true
+                              type: string
+                            weightGram:
+                              maximum: 50000
+                              minimum: 1
+                              type: integer
+                            widthCm:
+                              maximum: 200
+                              minimum: 1
+                              type: integer
+                          required:
+                            - weightGram
+                            - lengthCm
+                            - widthCm
+                            - heightCm
+                            - fragile
+                            - note
+                            - declaredValueVnd
+                          type: object
+                        packagePlanId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        parcelCount:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        parcelIndex:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        printedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        recipient:
+                          additionalProperties: false
+                          properties:
+                            address:
+                              type: string
+                            city:
+                              type: string
+                            communeCode:
+                              nullable: true
+                              type: string
+                            district:
+                              nullable: true
+                              type: string
+                            districtCode:
+                              nullable: true
+                              type: string
+                            name:
+                              type: string
+                            note:
+                              nullable: true
+                              type: string
+                            phone:
+                              type: string
+                            provinceCode:
+                              nullable: true
+                              type: string
+                            ward:
+                              nullable: true
+                              type: string
+                          required:
+                            - name
+                            - phone
+                            - address
+                            - ward
+                            - district
+                            - city
+                            - provinceCode
+                            - districtCode
+                            - communeCode
+                            - note
+                          type: object
+                        shippingFeeVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        shopCode:
+                          type: string
+                        status:
+                          enum:
+                            - CREATED
+                            - AWAITING_PICKUP
+                            - PICKED_UP
+                            - IN_TRANSIT
+                            - OUT_FOR_DELIVERY
+                            - DELIVERED
+                            - DELIVERY_FAILED
+                            - RETURNING
+                            - RETURNED
+                            - EXCEPTION
+                            - CANCELLED
+                          type: string
+                        trackingCode:
+                          nullable: true
+                          type: string
+                        trackingNumber:
+                          nullable: true
+                          type: string
+                        trackingUrl:
+                          nullable: true
+                          type: string
+                      required:
+                        - id
+                        - parcelIndex
+                        - parcelCount
+                        - status
+                        - carrierName
+                        - trackingCode
+                        - trackingUrl
+                        - codAmountVnd
+                        - createdAt
+                        - shopCode
+                        - mode
+                        - carrierId
+                        - trackingNumber
+                        - shippingFeeVnd
+                        - package
+                        - recipient
+                        - packagePlanId
+                        - failureReason
+                        - isUnanswered
+                        - createdByUserId
+                        - lastSyncedAt
+                        - printedAt
+                        - history
+                      type: object
+                    type: array
+                required:
+                  - shipments
+                  - plan
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Cancel a waybill with its carrier while the parcel is at the shop
+      tags:
+        - shipping
+  /api/v1/admin/orders/{orderId}/shipments/{shipmentId}/status:
+    post:
+      operationId: OrderShipmentController_correct_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: path
+          name: shipmentId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                reason:
+                  maxLength: 500
+                  minLength: 3
+                  nullable: true
+                  type: string
+                status:
+                  enum:
+                    - AWAITING_PICKUP
+                    - PICKED_UP
+                    - IN_TRANSIT
+                    - OUT_FOR_DELIVERY
+                    - DELIVERED
+                    - DELIVERY_FAILED
+                    - RETURNING
+                    - RETURNED
+                    - EXCEPTION
+                  type: string
+              required:
+                - status
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  plan:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      alternatives:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            algorithmVersion:
+                              type: string
+                            carrierFeeVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            carrierId:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              nullable: true
+                              type: integer
+                            carrierRuleVerified:
+                              type: boolean
+                            cartonVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            handlingVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            parcels:
+                              items:
+                                additionalProperties: false
+                                properties:
+                                  actualWeightGram:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  billableWeightGram:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  cartonCode:
+                                    type: string
+                                  cartonName:
+                                    type: string
+                                  feeVnd:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  goodsValueVnd:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  index:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                  items:
+                                    items:
+                                      additionalProperties: false
+                                      properties:
+                                        name:
+                                          type: string
+                                        orderItemId:
+                                          maximum: 9007199254740991
+                                          minimum: -9007199254740991
+                                          type: integer
+                                        productId:
+                                          maximum: 9007199254740991
+                                          minimum: -9007199254740991
+                                          type: integer
+                                        quantity:
+                                          maximum: 9007199254740991
+                                          minimum: -9007199254740991
+                                          type: integer
+                                      required:
+                                        - orderItemId
+                                        - productId
+                                        - name
+                                        - quantity
+                                      type: object
+                                    type: array
+                                  outerCm:
+                                    items:
+                                      type: number
+                                    type: array
+                                  placements:
+                                    items:
+                                      additionalProperties: {}
+                                      type: object
+                                    type: array
+                                  volumetricWeightGram:
+                                    maximum: 9007199254740991
+                                    minimum: -9007199254740991
+                                    type: integer
+                                required:
+                                  - index
+                                  - cartonCode
+                                  - cartonName
+                                  - outerCm
+                                  - actualWeightGram
+                                  - volumetricWeightGram
+                                  - billableWeightGram
+                                  - feeVnd
+                                  - goodsValueVnd
+                                  - items
+                                  - placements
+                                type: object
+                              type: array
+                            totalVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                          required:
+                            - algorithmVersion
+                            - carrierId
+                            - carrierRuleVerified
+                            - parcels
+                            - carrierFeeVnd
+                            - cartonVnd
+                            - handlingVnd
+                            - totalVnd
+                          type: object
+                        type: array
+                      chargedFeeVnd:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      createdAt:
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        type: string
+                      createdByUserId:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        nullable: true
+                        type: integer
+                      estimatedProductIds:
+                        items:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        type: array
+                      id:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      note:
+                        nullable: true
+                        type: string
+                      plan:
+                        additionalProperties: false
+                        properties:
+                          algorithmVersion:
+                            type: string
+                          carrierFeeVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          carrierId:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            nullable: true
+                            type: integer
+                          carrierRuleVerified:
+                            type: boolean
+                          cartonVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          handlingVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          parcels:
+                            items:
+                              additionalProperties: false
+                              properties:
+                                actualWeightGram:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                billableWeightGram:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                cartonCode:
+                                  type: string
+                                cartonName:
+                                  type: string
+                                feeVnd:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                goodsValueVnd:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                index:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                                items:
+                                  items:
+                                    additionalProperties: false
+                                    properties:
+                                      name:
+                                        type: string
+                                      orderItemId:
+                                        maximum: 9007199254740991
+                                        minimum: -9007199254740991
+                                        type: integer
+                                      productId:
+                                        maximum: 9007199254740991
+                                        minimum: -9007199254740991
+                                        type: integer
+                                      quantity:
+                                        maximum: 9007199254740991
+                                        minimum: -9007199254740991
+                                        type: integer
+                                    required:
+                                      - orderItemId
+                                      - productId
+                                      - name
+                                      - quantity
+                                    type: object
+                                  type: array
+                                outerCm:
+                                  items:
+                                    type: number
+                                  type: array
+                                placements:
+                                  items:
+                                    additionalProperties: {}
+                                    type: object
+                                  type: array
+                                volumetricWeightGram:
+                                  maximum: 9007199254740991
+                                  minimum: -9007199254740991
+                                  type: integer
+                              required:
+                                - index
+                                - cartonCode
+                                - cartonName
+                                - outerCm
+                                - actualWeightGram
+                                - volumetricWeightGram
+                                - billableWeightGram
+                                - feeVnd
+                                - goodsValueVnd
+                                - items
+                                - placements
+                              type: object
+                            type: array
+                          totalVnd:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                        required:
+                          - algorithmVersion
+                          - carrierId
+                          - carrierRuleVerified
+                          - parcels
+                          - carrierFeeVnd
+                          - cartonVnd
+                          - handlingVnd
+                          - totalVnd
+                        type: object
+                      version:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - id
+                      - version
+                      - plan
+                      - alternatives
+                      - estimatedProductIds
+                      - chargedFeeVnd
+                      - createdByUserId
+                      - note
+                      - createdAt
+                    type: object
+                  shipments:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        carrierId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        carrierName:
+                          nullable: true
+                          type: string
+                        codAmountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        createdByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        failureReason:
+                          nullable: true
+                          type: string
+                        history:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              actorUserId:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                nullable: true
+                                type: integer
+                              at:
+                                format: date-time
+                                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                                type: string
+                              carrierStatus:
+                                nullable: true
+                                type: string
+                              details:
+                                additionalProperties: {}
+                                type: object
+                              isApplied:
+                                type: boolean
+                              reason:
+                                nullable: true
+                                type: string
+                              status:
+                                enum:
+                                  - CREATED
+                                  - AWAITING_PICKUP
+                                  - PICKED_UP
+                                  - IN_TRANSIT
+                                  - OUT_FOR_DELIVERY
+                                  - DELIVERED
+                                  - DELIVERY_FAILED
+                                  - RETURNING
+                                  - RETURNED
+                                  - EXCEPTION
+                                  - CANCELLED
+                                type: string
+                            required:
+                              - status
+                              - isApplied
+                              - reason
+                              - carrierStatus
+                              - actorUserId
+                              - details
+                              - at
+                            type: object
+                          type: array
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        isUnanswered:
+                          type: boolean
+                        lastSyncedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        mode:
+                          enum:
+                            - live
+                            - simulate
+                          type: string
+                        package:
+                          additionalProperties: false
+                          properties:
+                            declaredValueVnd:
+                              maximum: 9007199254740991
+                              minimum: -9007199254740991
+                              type: integer
+                            fragile:
+                              type: boolean
+                            heightCm:
+                              maximum: 200
+                              minimum: 1
+                              type: integer
+                            lengthCm:
+                              maximum: 200
+                              minimum: 1
+                              type: integer
+                            note:
+                              nullable: true
+                              type: string
+                            weightGram:
+                              maximum: 50000
+                              minimum: 1
+                              type: integer
+                            widthCm:
+                              maximum: 200
+                              minimum: 1
+                              type: integer
+                          required:
+                            - weightGram
+                            - lengthCm
+                            - widthCm
+                            - heightCm
+                            - fragile
+                            - note
+                            - declaredValueVnd
+                          type: object
+                        packagePlanId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        parcelCount:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        parcelIndex:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        printedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        recipient:
+                          additionalProperties: false
+                          properties:
+                            address:
+                              type: string
+                            city:
+                              type: string
+                            communeCode:
+                              nullable: true
+                              type: string
+                            district:
+                              nullable: true
+                              type: string
+                            districtCode:
+                              nullable: true
+                              type: string
+                            name:
+                              type: string
+                            note:
+                              nullable: true
+                              type: string
+                            phone:
+                              type: string
+                            provinceCode:
+                              nullable: true
+                              type: string
+                            ward:
+                              nullable: true
+                              type: string
+                          required:
+                            - name
+                            - phone
+                            - address
+                            - ward
+                            - district
+                            - city
+                            - provinceCode
+                            - districtCode
+                            - communeCode
+                            - note
+                          type: object
+                        shippingFeeVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        shopCode:
+                          type: string
+                        status:
+                          enum:
+                            - CREATED
+                            - AWAITING_PICKUP
+                            - PICKED_UP
+                            - IN_TRANSIT
+                            - OUT_FOR_DELIVERY
+                            - DELIVERED
+                            - DELIVERY_FAILED
+                            - RETURNING
+                            - RETURNED
+                            - EXCEPTION
+                            - CANCELLED
+                          type: string
+                        trackingCode:
+                          nullable: true
+                          type: string
+                        trackingNumber:
+                          nullable: true
+                          type: string
+                        trackingUrl:
+                          nullable: true
+                          type: string
+                      required:
+                        - id
+                        - parcelIndex
+                        - parcelCount
+                        - status
+                        - carrierName
+                        - trackingCode
+                        - trackingUrl
+                        - codAmountVnd
+                        - createdAt
+                        - shopCode
+                        - mode
+                        - carrierId
+                        - trackingNumber
+                        - shippingFeeVnd
+                        - package
+                        - recipient
+                        - packagePlanId
+                        - failureReason
+                        - isUnanswered
+                        - createdByUserId
+                        - lastSyncedAt
+                        - printedAt
+                        - history
+                      type: object
+                    type: array
+                required:
+                  - shipments
+                  - plan
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Correct the status of a parcel; a real waybill needs a reason
+      tags:
+        - shipping
   /api/v1/admin/orders/{orderId}/status:
     put:
       operationId: AdminOrderController_changeStatus_v1
@@ -17377,6 +21056,8 @@ paths:
                     properties:
                       isEnabled:
                         type: boolean
+                      isWebhookRegistered:
+                        type: boolean
                       mode:
                         enum:
                           - live
@@ -17417,6 +21098,7 @@ paths:
                     required:
                       - isEnabled
                       - mode
+                      - isWebhookRegistered
                       - warehouses
                     type: object
                   cartons:
@@ -17834,6 +21516,373 @@ paths:
       security:
         - __Host-mu_admin: []
       summary: Describe where customers collect orders
+      tags:
+        - shipping
+  /api/v1/admin/shipping/webhook:
+    post:
+      operationId: DeliverySetupController_registerWebhook_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  carrier:
+                    additionalProperties: false
+                    properties:
+                      isEnabled:
+                        type: boolean
+                      isWebhookRegistered:
+                        type: boolean
+                      mode:
+                        enum:
+                          - live
+                          - simulate
+                        type: string
+                      warehouses:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            address:
+                              type: string
+                            code:
+                              type: string
+                            communeName:
+                              type: string
+                            districtName:
+                              type: string
+                            isActive:
+                              type: boolean
+                            name:
+                              type: string
+                            phone:
+                              nullable: true
+                              type: string
+                            provinceName:
+                              type: string
+                          required:
+                            - phone
+                            - address
+                            - communeName
+                            - districtName
+                            - provinceName
+                            - code
+                            - name
+                            - isActive
+                          type: object
+                        type: array
+                    required:
+                      - isEnabled
+                      - mode
+                      - isWebhookRegistered
+                      - warehouses
+                    type: object
+                  cartons:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        code:
+                          pattern: ^[A-Z0-9-]{2,32}$
+                          type: string
+                        costVnd:
+                          maximum: 1000000
+                          minimum: 0
+                          type: integer
+                        innerHeightCm:
+                          maximum: 200
+                          minimum: 1
+                          type: integer
+                        innerLengthCm:
+                          maximum: 200
+                          minimum: 1
+                          type: integer
+                        innerWidthCm:
+                          maximum: 200
+                          minimum: 1
+                          type: integer
+                        isActive:
+                          default: true
+                          type: boolean
+                        maxLoadGram:
+                          maximum: 100000
+                          minimum: 100
+                          type: integer
+                        name:
+                          maxLength: 80
+                          minLength: 1
+                          type: string
+                        outerHeightCm:
+                          maximum: 210
+                          minimum: 1
+                          type: integer
+                        outerLengthCm:
+                          maximum: 210
+                          minimum: 1
+                          type: integer
+                        outerWidthCm:
+                          maximum: 210
+                          minimum: 1
+                          type: integer
+                        tareWeightGram:
+                          maximum: 10000
+                          minimum: 0
+                          type: integer
+                      required:
+                        - code
+                        - name
+                        - innerLengthCm
+                        - innerWidthCm
+                        - innerHeightCm
+                        - outerLengthCm
+                        - outerWidthCm
+                        - outerHeightCm
+                        - tareWeightGram
+                        - costVnd
+                        - maxLoadGram
+                        - isActive
+                      type: object
+                    type: array
+                  origin:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      address:
+                        type: string
+                      autoCreate:
+                        type: boolean
+                      communeName:
+                        type: string
+                      defaultPackage:
+                        additionalProperties: false
+                        properties:
+                          heightCm:
+                            maximum: 200
+                            minimum: 1
+                            type: integer
+                          lengthCm:
+                            maximum: 200
+                            minimum: 1
+                            type: integer
+                          weightGram:
+                            maximum: 50000
+                            minimum: 1
+                            type: integer
+                          widthCm:
+                            maximum: 200
+                            minimum: 1
+                            type: integer
+                        required:
+                          - lengthCm
+                          - widthCm
+                          - heightCm
+                          - weightGram
+                        type: object
+                      districtName:
+                        type: string
+                      phone:
+                        nullable: true
+                        type: string
+                      provinceName:
+                        type: string
+                      viewConfig:
+                        enum:
+                          - "1"
+                          - "2"
+                          - "3"
+                        type: string
+                      warehouseCode:
+                        type: string
+                      warehouseName:
+                        type: string
+                    required:
+                      - warehouseCode
+                      - warehouseName
+                      - phone
+                      - address
+                      - communeName
+                      - districtName
+                      - provinceName
+                      - viewConfig
+                      - defaultPackage
+                      - autoCreate
+                    type: object
+                  packing:
+                    additionalProperties: false
+                    properties:
+                      carriers:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            key:
+                              pattern: ^(default|\d{1,4})$
+                              type: string
+                            maxSideCm:
+                              maximum: 300
+                              minimum: 10
+                              type: integer
+                            maxSumCm:
+                              maximum: 600
+                              minimum: 20
+                              type: integer
+                            maxWeightGram:
+                              maximum: 100000
+                              minimum: 500
+                              type: integer
+                            verified:
+                              default: false
+                              type: boolean
+                            volumetricDivisor:
+                              maximum: 10000
+                              minimum: 1000
+                              type: integer
+                          required:
+                            - key
+                            - maxWeightGram
+                            - maxSideCm
+                            - maxSumCm
+                            - volumetricDivisor
+                            - verified
+                          type: object
+                        type: array
+                      fallback:
+                        additionalProperties: false
+                        properties:
+                          heightCm:
+                            maximum: 200
+                            minimum: 1
+                            type: integer
+                          lengthCm:
+                            maximum: 200
+                            minimum: 1
+                            type: integer
+                          orientation:
+                            default: flat
+                            enum:
+                              - flat
+                              - any
+                            type: string
+                          weightGram:
+                            maximum: 50000
+                            minimum: 1
+                            type: integer
+                          widthCm:
+                            maximum: 200
+                            minimum: 1
+                            type: integer
+                        required:
+                          - lengthCm
+                          - widthCm
+                          - heightCm
+                          - weightGram
+                          - orientation
+                        type: object
+                      settings:
+                        additionalProperties: false
+                        properties:
+                          handlingVndPerParcel:
+                            maximum: 1000000
+                            minimum: 0
+                            type: integer
+                          maxParcelsPerOrder:
+                            maximum: 10
+                            minimum: 1
+                            type: integer
+                          maxStackLoadGram:
+                            maximum: 50000
+                            minimum: 0
+                            type: integer
+                          maxUnits:
+                            maximum: 9007199254740991
+                            minimum: -9007199254740991
+                            type: integer
+                          minSupportRatio:
+                            type: number
+                          paddingCm:
+                            maximum: 10
+                            minimum: 0
+                            type: integer
+                          splitPenaltyVnd:
+                            maximum: 1000000
+                            minimum: 0
+                            type: integer
+                          wrapCm:
+                            maximum: 5
+                            minimum: 0
+                            type: integer
+                        required:
+                          - paddingCm
+                          - wrapCm
+                          - maxStackLoadGram
+                          - handlingVndPerParcel
+                          - splitPenaltyVnd
+                          - maxParcelsPerOrder
+                          - minSupportRatio
+                          - maxUnits
+                        type: object
+                    required:
+                      - settings
+                      - carriers
+                      - fallback
+                    type: object
+                  showroom:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      address:
+                        type: string
+                      city:
+                        type: string
+                      directions:
+                        nullable: true
+                        type: string
+                      latitude:
+                        nullable: true
+                        type: number
+                      leadHours:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      longitude:
+                        nullable: true
+                        type: number
+                      name:
+                        type: string
+                      openingHours:
+                        nullable: true
+                        type: string
+                      phone:
+                        nullable: true
+                        type: string
+                    required:
+                      - name
+                      - address
+                      - city
+                      - phone
+                      - openingHours
+                      - directions
+                      - latitude
+                      - longitude
+                      - leadHours
+                    type: object
+                required:
+                  - origin
+                  - showroom
+                  - packing
+                  - cartons
+                  - carrier
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Tell SuperAI where to report the parcels
       tags:
         - shipping
   /api/v1/admin/stock-adjustments:
@@ -24413,6 +28462,244 @@ paths:
       summary: Ask for the money of a cancelled order back, to an account the customer names
       tags:
         - refunds
+  /api/v1/orders/{orderId}/shipments:
+    get:
+      operationId: OwnShipmentController_list_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    carrierName:
+                      nullable: true
+                      type: string
+                    codAmountVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    createdAt:
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      type: string
+                    history:
+                      items:
+                        additionalProperties: false
+                        properties:
+                          at:
+                            format: date-time
+                            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                            type: string
+                          reason:
+                            nullable: true
+                            type: string
+                          status:
+                            enum:
+                              - CREATED
+                              - AWAITING_PICKUP
+                              - PICKED_UP
+                              - IN_TRANSIT
+                              - OUT_FOR_DELIVERY
+                              - DELIVERED
+                              - DELIVERY_FAILED
+                              - RETURNING
+                              - RETURNED
+                              - EXCEPTION
+                              - CANCELLED
+                            type: string
+                        required:
+                          - status
+                          - reason
+                          - at
+                        type: object
+                      type: array
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    parcelCount:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    parcelIndex:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    status:
+                      enum:
+                        - CREATED
+                        - AWAITING_PICKUP
+                        - PICKED_UP
+                        - IN_TRANSIT
+                        - OUT_FOR_DELIVERY
+                        - DELIVERED
+                        - DELIVERY_FAILED
+                        - RETURNING
+                        - RETURNED
+                        - EXCEPTION
+                        - CANCELLED
+                      type: string
+                    trackingCode:
+                      nullable: true
+                      type: string
+                    trackingUrl:
+                      nullable: true
+                      type: string
+                  required:
+                    - id
+                    - parcelIndex
+                    - parcelCount
+                    - status
+                    - carrierName
+                    - trackingCode
+                    - trackingUrl
+                    - codAmountVnd
+                    - createdAt
+                    - history
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: The parcels of my order and where they are
+      tags:
+        - shipping
+  /api/v1/orders/{orderId}/shipments/refresh:
+    post:
+      operationId: OwnShipmentController_refresh_v1
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    carrierName:
+                      nullable: true
+                      type: string
+                    codAmountVnd:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    createdAt:
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      type: string
+                    history:
+                      items:
+                        additionalProperties: false
+                        properties:
+                          at:
+                            format: date-time
+                            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                            type: string
+                          reason:
+                            nullable: true
+                            type: string
+                          status:
+                            enum:
+                              - CREATED
+                              - AWAITING_PICKUP
+                              - PICKED_UP
+                              - IN_TRANSIT
+                              - OUT_FOR_DELIVERY
+                              - DELIVERED
+                              - DELIVERY_FAILED
+                              - RETURNING
+                              - RETURNED
+                              - EXCEPTION
+                              - CANCELLED
+                            type: string
+                        required:
+                          - status
+                          - reason
+                          - at
+                        type: object
+                      type: array
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    parcelCount:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    parcelIndex:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    status:
+                      enum:
+                        - CREATED
+                        - AWAITING_PICKUP
+                        - PICKED_UP
+                        - IN_TRANSIT
+                        - OUT_FOR_DELIVERY
+                        - DELIVERED
+                        - DELIVERY_FAILED
+                        - RETURNING
+                        - RETURNED
+                        - EXCEPTION
+                        - CANCELLED
+                      type: string
+                    trackingCode:
+                      nullable: true
+                      type: string
+                    trackingUrl:
+                      nullable: true
+                      type: string
+                  required:
+                    - id
+                    - parcelIndex
+                    - parcelCount
+                    - status
+                    - carrierName
+                    - trackingCode
+                    - trackingUrl
+                    - codAmountVnd
+                    - createdAt
+                    - history
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Ask the carriers where my parcels are, at most once a minute
+      tags:
+        - shipping
   /api/v1/partners/application:
     get:
       operationId: PartnerController_own_v1

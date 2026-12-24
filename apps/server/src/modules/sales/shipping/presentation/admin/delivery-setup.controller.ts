@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Put } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Put } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { RequirePermission } from '#platform/auth/access.decorator.js';
+import { RegisterWebhookCommand } from '../../application/commands/register-webhook/register-webhook.command.js';
 import { SaveCartonCommand } from '../../application/commands/save-carton/save-carton.command.js';
 import { SaveOriginCommand } from '../../application/commands/save-origin/save-origin.command.js';
 import { SavePackingCommand } from '../../application/commands/save-packing/save-packing.command.js';
@@ -69,5 +70,14 @@ export class DeliverySetupController {
   @ApiOkResponse({ standardSchema: cartonsResponseSchema })
   saveCarton(@Body({ schema: saveCartonSchema }) carton: SaveCartonDto): Promise<readonly IStoredCarton[]> {
     return this.commandBus.execute(new SaveCartonCommand(carton));
+  }
+
+  @Post('webhook')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Tell SuperAI where to report the parcels' })
+  @ApiOkResponse({ standardSchema: deliverySetupResponseSchema })
+  async registerWebhook() {
+    await this.commandBus.execute(new RegisterWebhookCommand());
+    return this.setup();
   }
 }

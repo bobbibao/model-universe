@@ -1,9 +1,8 @@
-import { splitVnd } from './split-vnd.js';
 import type { IPricedPlan } from './price-plan.js';
 import type { IPlacement } from './geometry.js';
 import { PACKING_ALGORITHM_VERSION } from './candidate-plans.js';
 
-export interface IParcelItem {
+interface IParcelItem {
   readonly orderItemId: number;
   readonly productId: number;
   readonly name: string;
@@ -71,13 +70,6 @@ export const toPackagePlan = (priced: IPricedPlan, carrierRuleVerified: boolean)
   handlingVnd: priced.totals.handlingVnd,
   totalVnd: priced.totals.totalVnd,
 });
-
-/** The cash each parcel's courier collects: the order's COD split by the goods value of each parcel. */
-export const parcelCodVnd = (plan: Pick<IPackagePlan, 'parcels'>, codVnd: number) =>
-  splitVnd(
-    codVnd,
-    plan.parcels.map((parcel) => parcel.goodsValueVnd),
-  );
 
 /** A plan quoted before the order existed names order lines by position (1-based): give them the order item ids. */
 export const withOrderItems = (plan: IPackagePlan, orderItemIds: readonly number[]): IPackagePlan => ({

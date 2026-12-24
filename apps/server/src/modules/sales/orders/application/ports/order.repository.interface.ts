@@ -27,6 +27,8 @@ export interface IOrderRepository {
   listRefundable(cancelledSince: Date): Promise<number[]>;
   /** In progress, nothing paid and past the deadline, the oldest first. */
   listUnpaidOverdue(now: Date, limit: number): Promise<number[]>;
+  /** Confirmed courier orders in progress with their upfront money and no open request, the oldest first. */
+  listReadyToShip(limit: number): Promise<number[]>;
   /** Unpaid orders whose customer asked before then to cancel and got no answer, the oldest first. */
   listUnansweredRequests(askedBefore: Date, limit: number): Promise<number[]>;
   /** Writes status, confirmation, delivery and cancellation. */
