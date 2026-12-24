@@ -5,7 +5,7 @@ import { Tabs as TabsPrimitive } from 'radix-ui';
 import { createContext, useContext, type ComponentPropsWithRef, type JSX, type ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 
-export const tabsListVariants = cva('inline-flex max-w-full items-center overflow-x-auto no-scrollbar', {
+export const tabsListVariants = cva('relative inline-flex max-w-full items-center overflow-x-auto no-scrollbar', {
   variants: {
     variant: {
       underline: 'w-full gap-1 border-b border-ivory-line dark:border-strokedark',

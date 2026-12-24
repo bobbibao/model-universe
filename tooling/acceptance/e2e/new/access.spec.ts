@@ -1,7 +1,7 @@
 import { type Page } from '@playwright/test';
 import axe from 'axe-core';
 import { ACCOUNTS } from '../../src/shop/environment.ts';
-import { expect, open, test } from '../test.ts';
+import { expect, expectToFit, open, test } from '../test.ts';
 import { customerOf, MODELS } from './made-up-shop.ts';
 
 /** What a machine can tell about WCAG 2.2 AA. The order of the keyboard and the words are checked by people. */
@@ -48,6 +48,9 @@ test('nor do the pages of an account, an order and a form', async ({ page }, { p
     // The content follows the page.
     await expect(main.getByText(/^Đang tải/)).toHaveCount(0);
     await expectAccess(page, path);
+    // So does the number of unread notices.
+    if (path.startsWith('/account/')) await expect(main.getByText('chưa đọc').first()).toBeAttached();
+    await expectToFit(page, path);
   }
 
   await open(page, '/vi/order-history');

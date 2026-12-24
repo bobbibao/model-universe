@@ -23,13 +23,18 @@ export const signIn = async (request: APIRequestContext, account: keyof typeof A
   expect(response.status(), `sign in as ${account}`).toBe(200);
 };
 
+/** Nothing on the page is wider than the screen. */
+export const expectToFit = async (page: Page, place: string): Promise<void> => {
+  const sideways = await page.evaluate<number>('document.documentElement.scrollWidth - innerWidth');
+  expect(sideways, `${place} scrolls sideways`).toBeLessThanOrEqual(0);
+};
+
 /** Opens a page and checks what every page owes its visitor: a language, a heading and no sideways scrolling. */
 export const open = async (page: Page, path: string): Promise<void> => {
   const response = await page.goto(path);
   expect(response?.status(), path).toBe(200);
   await expect(page.getByRole('heading', { level: 1 }).first(), path).toBeVisible();
-  const sideways = await page.evaluate<number>('document.documentElement.scrollWidth - innerWidth');
-  expect(sideways, `${path} scrolls sideways`).toBeLessThanOrEqual(0);
+  await expectToFit(page, path);
 };
 
 /** The bank transfer behind the QR code on the screen: payOS confirms it to the shop. */
