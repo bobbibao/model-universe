@@ -19,7 +19,7 @@ import { holdPath, MAX_HOLD_QUANTITY } from '../hold';
 
 const CODE_MAX = 64;
 
-export interface IHoldableProduct {
+interface IHoldableProduct {
   readonly id: number;
   readonly slug: string;
   readonly name: string;

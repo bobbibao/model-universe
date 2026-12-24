@@ -5,11 +5,17 @@ import { useState } from 'react';
 import { useAccountProblem } from '@/features/account/use-account-problem';
 import { type EvidencePurpose, evidenceTypeOf, type IEvidence, takesVideo, uploadEvidence } from './evidence';
 
-/** The files of one request, each uploaded as soon as it is chosen. `onAdd`: somebody chose another file. */
-export const useEvidence = (purpose: EvidencePurpose, onAdd?: () => void) => {
+type Files = readonly IEvidence[];
+
+/** Uploads each file as soon as it is chosen; `change` keeps the list. `onAdd`: somebody chose another file. */
+export const useEvidenceIn = (
+  purpose: EvidencePurpose,
+  files: Files,
+  change: (next: (current: Files) => Files) => void,
+  onAdd?: () => void,
+) => {
   const t = useTranslations('requests');
   const problemText = useAccountProblem();
-  const [files, setFiles] = useState<readonly IEvidence[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [problem, setProblem] = useState<string>();
 
@@ -24,7 +30,7 @@ export const useEvidence = (purpose: EvidencePurpose, onAdd?: () => void) => {
     setIsUploading(true);
     try {
       const saved = await uploadEvidence(purpose, file, mimeType);
-      setFiles((current) => [...current, saved]);
+      change((current) => [...current, saved]);
     } catch (error) {
       setProblem(problemText(error));
     } finally {
@@ -40,12 +46,18 @@ export const useEvidence = (purpose: EvidencePurpose, onAdd?: () => void) => {
     problem,
     add,
     remove: (id: number): void => {
-      setFiles((current) => current.filter((file) => file.id !== id));
+      change((current) => current.filter((file) => file.id !== id));
     },
     clear: (): void => {
-      setFiles([]);
+      change(() => []);
     },
   };
 };
 
-export type Evidence = ReturnType<typeof useEvidence>;
+export type Evidence = ReturnType<typeof useEvidenceIn>;
+
+/** The files of one request. */
+export const useEvidence = (purpose: EvidencePurpose, onAdd?: () => void): Evidence => {
+  const [files, setFiles] = useState<Files>([]);
+  return useEvidenceIn(purpose, files, setFiles, onAdd);
+};

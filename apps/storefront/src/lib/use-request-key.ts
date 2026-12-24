@@ -2,13 +2,21 @@
 
 import { useRef } from 'react';
 
-/** The same content sent again, after an answer got lost, gets the same key and so counts once. */
-export const useRequestKey = (): ((content: unknown) => string) => {
-  const request = useRef<{ readonly content: string; readonly key: string }>(undefined);
+interface ISent {
+  readonly content: string;
+  readonly key: string;
+}
 
-  return (value) => {
+/** The same content sent again, after an answer got lost, gets the same key and so counts once. */
+export const useRequestKey = (): ((value: unknown, slot?: string) => string) => {
+  const sent = useRef(new Map<string, ISent>());
+
+  return (value, slot = '') => {
     const content = JSON.stringify(value);
-    if (request.current?.content !== content) request.current = { content, key: crypto.randomUUID() };
-    return request.current.key;
+    const before = sent.current.get(slot);
+    if (before?.content === content) return before.key;
+    const key = crypto.randomUUID();
+    sent.current.set(slot, { content, key });
+    return key;
   };
 };

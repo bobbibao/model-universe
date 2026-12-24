@@ -25,7 +25,7 @@ export const canAskDelivery = (hold: HoldSummary): boolean => DELIVERABLE.has(ho
 
 export const canCancel = ({ status }: HoldSummary): boolean => CANCELLABLE.has(status);
 
-export const isEnded = ({ status }: HoldSummary): boolean => status === 'cancelled' || status === 'expired';
+const isEnded = ({ status }: HoldSummary): boolean => status === 'cancelled' || status === 'expired';
 
 /** The one amount that says the most about a hold, by what happens to it. */
 export const mainAmountOf = (hold: Hold) => {
