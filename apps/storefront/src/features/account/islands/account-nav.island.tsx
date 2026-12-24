@@ -2,6 +2,7 @@
 
 import { cn, Icon, type IconName } from '@mu/ui';
 import { useTranslations } from 'next-intl';
+import { useUnreadNotices } from '@/features/notices/islands/unread-notices.island';
 import { useSession } from '@/features/session/islands/session-provider.island';
 import { Link, usePathname } from '@/i18n/navigation';
 
@@ -24,16 +25,19 @@ export const AccountNavIsland = () => {
   const t = useTranslations('account');
   const pathname = usePathname();
   const { status } = useSession();
+  const { count: unreadCount } = useUnreadNotices();
 
   if (status !== 'signed-in') return null;
   return (
     <nav aria-label={t('navigation')} className="mt-6 flex gap-2 overflow-x-auto">
       {ACCOUNT_PAGES.map(({ key, href, iconName }) => {
         const isCurrent = pathname === href;
+        const badge = key === 'notices' ? unreadCount : 0;
         return (
           <Link
             key={key}
             href={href}
+            aria-label={badge > 0 ? `${t(key)} ${t('unreadNotices', { count: badge })}` : undefined}
             aria-current={isCurrent ? 'page' : undefined}
             ref={isCurrent ? showInRow : undefined}
             className={cn(
@@ -45,6 +49,11 @@ export const AccountNavIsland = () => {
           >
             <Icon name={iconName} size={17} />
             {t(key)}
+            {badge > 0 ? (
+              <span className="rounded-full bg-brand px-2 text-xs leading-5 font-semibold text-brand-ink tabular-nums">
+                {badge}
+              </span>
+            ) : null}
           </Link>
         );
       })}

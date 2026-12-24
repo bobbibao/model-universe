@@ -534,7 +534,8 @@
     "increase": "Increase quantity",
     "hold": "Hold with a deposit",
     "partnerNote": "This model is sold by a partner of the shop.",
-    "sellerStore": "View the seller storefront"
+    "sellerStore": "View the seller storefront",
+    "soldBy": "This model is sold by {name}, a partner of the shop."
   },
   "homePage": {
     "allGuides": "All guides",
@@ -922,7 +923,8 @@
     "passwordChanged": "Your password is changed.",
     "orders": "Orders",
     "holds": "Holds",
-    "notices": "Notifications"
+    "notices": "Notifications",
+    "unreadNotices": "({count} unread)"
   },
   "membership": {
     "title": "Membership",
@@ -2347,7 +2349,6 @@
     "retry": "Try again",
     "unread": "Unread",
     "markRead": "Mark as read",
-    "markPageRead": "Mark this page as read",
     "open": "See details",
     "empty": "No notifications yet",
     "emptyHint": "The shop tells you here when an order, a hold or a request of yours changes.",
@@ -2475,7 +2476,14 @@
       "partial_refund": "Partial refund",
       "full_refund": "Full order merchandise refund",
       "compensation": "Agreed monetary compensation"
-    }
+    },
+    "markAllRead": "Mark all as read",
+    "filterLabel": "Filter notifications",
+    "filters": {
+      "all": "All",
+      "unread": "Unread"
+    },
+    "allRead": "You have read everything."
   },
   "seller": {
     "title": "Seller storefront",
@@ -2483,7 +2491,7 @@
     "verificationNote": "Verification reports completed checks. It is not a trust score, sales ranking or product authenticity guarantee.",
     "separate": "These models belong to this partner. Model Universe vouchers and membership discounts apply only to shop-owned merchandise.",
     "listings": "Published models ({count})",
-    "empty": "This seller has no publicly available listings."
+    "empty": "This seller has nothing for sale at the moment."
   },
   "partnerListings": {
     "title": "Your listings for sale",

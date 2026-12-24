@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button, cn, EmptyState, Pagination, Skeleton } from '@mu/ui';
+import { Badge, Button, cn, EmptyState, Pagination, Skeleton, Tabs } from '@mu/ui';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { useAccountProblem } from '@/features/account/use-account-problem';
@@ -10,8 +10,10 @@ import { useShopFormat } from '@/lib/use-shop-format';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
 import { type Notice, type NoticePage, pathOf, topicOf } from '../notice';
 import { useNoticeFacts } from '../use-notice-facts';
+import { useUnreadNotices } from './unread-notices.island';
 
 const PER_PAGE = 20;
+const FILTERS = ['all', 'unread'] as const;
 
 const markRead = ({ id }: Notice): Promise<Notice> =>
   answerOf(visitorApi().PUT('/api/v1/notifications/{noticeId}/read', { params: { path: { noticeId: id } } }));
@@ -79,6 +81,8 @@ const NoticeCard = ({ notice, onRead }: INoticeCardProps) => {
 export const NoticeListIsland = () => {
   const t = useTranslations('notices');
   const problemText = useAccountProblem();
+  const { count: unreadCount, setCount } = useUnreadNotices();
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('all');
   const [page, setPage] = useState(1);
   const [notices, setNotices] = useState<NoticePage>();
   const [problem, setProblem] = useState<string>();
@@ -87,28 +91,40 @@ export const NoticeListIsland = () => {
   const load = useCallback(async (): Promise<void> => {
     setProblem(undefined);
     try {
-      const params = { query: { page, perPage: PER_PAGE } };
-      setNotices(await answerOf(visitorApi().GET('/api/v1/notifications', { params })));
+      const query = { page, perPage: PER_PAGE, ...(filter === 'unread' && { isRead: 'false' as const }) };
+      const found = await answerOf(visitorApi().GET('/api/v1/notifications', { params: { query } }));
+      setNotices(found);
+      setCount(found.unreadCount);
     } catch (error) {
       setProblem(problemText(error));
     }
-  }, [page, problemText]);
+  }, [page, filter, problemText, setCount]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  const unread = notices?.items.filter(({ readAt }) => readAt === null) ?? [];
+  const readOne = async (notice: Notice): Promise<void> => {
+    setProblem(undefined);
+    try {
+      const answer = await markRead(notice);
+      setNotices(
+        (current) =>
+          current && { ...current, items: current.items.map((item) => (item.id === answer.id ? answer : item)) },
+      );
+      setCount(Math.max(0, unreadCount - 1));
+    } catch (error) {
+      setProblem(problemText(error));
+    }
+  };
 
-  const read = async (chosen: readonly Notice[]): Promise<void> => {
+  const readAll = async (): Promise<void> => {
     setProblem(undefined);
     setIsMarking(true);
     try {
-      const answers = await Promise.all(chosen.map(markRead));
-      const byId = new Map(answers.map((notice) => [notice.id, notice]));
-      setNotices(
-        (current) => current && { ...current, items: current.items.map((notice) => byId.get(notice.id) ?? notice) },
-      );
+      await answerOf(visitorApi().PUT('/api/v1/notifications/read'));
+      if (page === 1) await load();
+      else setPage(1);
     } catch (error) {
       setProblem(problemText(error));
     } finally {
@@ -122,12 +138,25 @@ export const NoticeListIsland = () => {
         <h2 id="notices-title" className="text-title-sm font-semibold text-navy-950">
           {t('title')}
         </h2>
-        {unread.length > 0 ? (
-          <Button type="button" variant="secondary" isLoading={isMarking} onClick={() => void read(unread)}>
-            {t('markPageRead')}
+        {unreadCount > 0 ? (
+          <Button type="button" variant="secondary" isLoading={isMarking} onClick={() => void readAll()}>
+            {t('markAllRead')}
           </Button>
         ) : null}
       </div>
+      <Tabs
+        listLabel={t('filterLabel')}
+        value={filter}
+        onValueChange={(value) => {
+          setFilter(FILTERS.find((known) => known === value) ?? 'all');
+          setPage(1);
+        }}
+        items={FILTERS.map((value) => ({
+          value,
+          label: t(`filters.${value}`),
+          badge: value === 'unread' && unreadCount > 0 ? unreadCount : undefined,
+        }))}
+      />
       {problem === undefined ? null : (
         <Alert tone="danger">
           <p>{problem}</p>
@@ -149,11 +178,17 @@ export const NoticeListIsland = () => {
           <Skeleton className="h-32 rounded-panel" />
         </div>
       ) : null}
-      {notices?.total === 0 ? <EmptyState iconName="mail" title={t('empty')} description={t('emptyHint')} /> : null}
+      {notices?.total === 0 ? (
+        <EmptyState
+          iconName="mail"
+          title={t(filter === 'unread' ? 'allRead' : 'empty')}
+          description={filter === 'unread' ? undefined : t('emptyHint')}
+        />
+      ) : null}
       {notices && notices.items.length > 0 ? (
         <ul className="space-y-4">
           {notices.items.map((notice) => (
-            <NoticeCard key={notice.id} notice={notice} onRead={() => void read([notice])} />
+            <NoticeCard key={notice.id} notice={notice} onRead={() => void readOne(notice)} />
           ))}
         </ul>
       ) : null}
