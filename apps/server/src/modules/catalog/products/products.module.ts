@@ -41,6 +41,7 @@ import { SequelizeProductRepository } from './infrastructure/persistence/sequeli
 import { AdminProductController } from './presentation/admin/admin-product.controller.js';
 import { PRODUCT_PLACEMENT_REPOSITORY } from './application/ports/product-placement.repository.interface.js';
 import { PRODUCT_PRICES_REPOSITORY } from './application/ports/product-prices.repository.interface.js';
+import { LISTING_REPOSITORY } from './application/ports/listing.repository.interface.js';
 import { RECEIVABLE_PRODUCT_REPOSITORY } from './application/ports/receivable-product.repository.interface.js';
 import { SALE_ITEM_REPOSITORY } from './application/ports/sale-item.repository.interface.js';
 import { ProductModel } from './infrastructure/persistence/product.model.js';
@@ -48,6 +49,7 @@ import { SequelizeProductConditions } from './infrastructure/persistence/sequeli
 import { SequelizeProductCounter } from './infrastructure/persistence/sequelize-product.counter.js';
 import { SequelizeProductPlacementRepository } from './infrastructure/persistence/sequelize-product-placement.repository.js';
 import { SequelizeProductPricesRepository } from './infrastructure/persistence/sequelize-product-prices.repository.js';
+import { SequelizeListingRepository } from './infrastructure/persistence/sequelize-listing.repository.js';
 import { SequelizeReceivableProductRepository } from './infrastructure/persistence/sequelize-receivable-product.repository.js';
 import { SequelizeSaleItemRepository } from './infrastructure/persistence/sequelize-sale-item.repository.js';
 import { ProductsFacade } from './products.facade.js';
@@ -74,6 +76,7 @@ import { TradeProductsFacade } from './trade-products.facade.js';
     { provide: PRODUCT_READER, useClass: SequelizeProductReader },
     { provide: PRODUCT_RECORDS, useClass: SequelizeProductRecords },
     { provide: SALE_ITEM_REPOSITORY, useClass: SequelizeSaleItemRepository },
+    { provide: LISTING_REPOSITORY, useClass: SequelizeListingRepository },
     { provide: RECEIVABLE_PRODUCT_REPOSITORY, useClass: SequelizeReceivableProductRepository },
     { provide: PRODUCT_PRICES_REPOSITORY, useClass: SequelizeProductPricesRepository },
     { provide: PRODUCT_PLACEMENT_REPOSITORY, useClass: SequelizeProductPlacementRepository },

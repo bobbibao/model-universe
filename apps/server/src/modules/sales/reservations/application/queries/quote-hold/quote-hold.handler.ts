@@ -1,5 +1,6 @@
+import { HOLD_DAYS, minimumHoldVnd } from '@mu/domain';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { HOLD_DAYS, HOLD_RULE_VERSION, HOLD_TERMS, minimumHoldVnd } from '../../../domain/hold-terms.js';
+import { HOLD_RULE_VERSION, HOLD_TERMS } from '../../../domain/hold-terms.js';
 import { HoldOffers } from '../../services/hold.offers.js';
 import { canBeHeld } from '../../services/holdable.js';
 import { type IHoldQuote, QuoteHoldQuery } from './quote-hold.query.js';

@@ -1,5 +1,6 @@
 import { Badge, Breadcrumb, Button, Icon, Timeline, type ITimelineItem } from '@mu/ui';
 import { getTranslations } from 'next-intl/server';
+import type { ReactNode } from 'react';
 import { localizePath, type Locale } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { textsFor } from '@/i18n/texts';
@@ -12,9 +13,17 @@ export interface IServiceDetailViewProps {
   readonly serviceKey: CollectorServiceKey;
   readonly faqTitle?: string | undefined;
   readonly faqItems?: readonly IServiceQuestion[] | undefined;
+  /** What the customer does on this page. Without it the page only explains the service. */
+  readonly children?: ReactNode;
 }
 
-export const ServiceDetailView = async ({ locale, serviceKey, faqTitle, faqItems }: IServiceDetailViewProps) => {
+export const ServiceDetailView = async ({
+  locale,
+  serviceKey,
+  faqTitle,
+  faqItems,
+  children,
+}: IServiceDetailViewProps) => {
   const [tExperience, tContact] = await Promise.all([
     getTranslations({ locale, namespace: 'experience' }),
     getTranslations({ locale, namespace: 'contactHub' }),
@@ -27,6 +36,25 @@ export const ServiceDetailView = async ({ locale, serviceKey, faqTitle, faqItems
     ...step,
     status: index === 0 ? 'current' : 'upcoming',
   }));
+
+  const guide = (
+    <>
+      <div className="mt-8">
+        <Timeline items={timelineItems} orientation="vertical" />
+      </div>
+      <div className="mt-8 flex flex-wrap gap-3 border-t border-ivory-line pt-6">
+        <Button asChild variant={children ? 'secondary' : 'primary'}>
+          <a href={CONTACT.zalo} target="_blank" rel="noopener noreferrer">
+            {tContact('chatZalo')}
+            <Icon name="arrow" size={16} />
+          </a>
+        </Button>
+        <Button asChild variant="secondary">
+          <Link href="/contact">{tContact('formTitle')}</Link>
+        </Button>
+      </div>
+    </>
+  );
 
   return (
     <div className="mu-wrap py-10">
@@ -65,28 +93,28 @@ export const ServiceDetailView = async ({ locale, serviceKey, faqTitle, faqItems
         </nav>
 
         <section className="rounded-panel border border-ivory-line bg-surface p-7 shadow-mu-sm sm:p-9">
-          <Badge tone="brand" appearance="soft" size="sm">
+          <Badge tone="brand" appearance="soft" size="sm" className="max-w-full whitespace-normal">
             {detail.highlight}
           </Badge>
           <h1 className="mt-4 text-title-lg font-semibold text-navy-950">{detail.headline}</h1>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">{detail.lead}</p>
-
-          <div className="mt-8">
-            <Timeline items={timelineItems} orientation="vertical" />
-          </div>
-
-          <div className="mt-8 flex flex-wrap gap-3 border-t border-ivory-line pt-6">
-            <Button asChild variant="primary">
-              <a href={CONTACT.zalo} target="_blank" rel="noopener noreferrer">
-                {tContact('chatZalo')}
-                <Icon name="arrow" size={16} />
-              </a>
-            </Button>
-            <Button asChild variant="secondary">
-              <Link href="/contact">{tContact('formTitle')}</Link>
-            </Button>
-          </div>
+          {children ? null : guide}
         </section>
+
+        {children ? (
+          <>
+            <div className="mt-8">{children}</div>
+            <section
+              aria-labelledby="service-steps-heading"
+              className="mt-10 rounded-panel border border-ivory-line bg-surface p-7 shadow-mu-sm sm:p-9"
+            >
+              <h2 id="service-steps-heading" className="text-title-md font-semibold text-navy-950">
+                {tExperience('howItWorks')}
+              </h2>
+              {guide}
+            </section>
+          </>
+        ) : null}
 
         {faqItems && faqItems.length > 0 ? (
           <section className="mt-10" aria-labelledby="service-faq-heading">

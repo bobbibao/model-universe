@@ -22,6 +22,9 @@ import { AnnounceGuaranteeAcceptedHandler } from './event-handlers/announce-guar
 import { AnnounceGuaranteeTransferHandler } from './event-handlers/announce-guarantee-transfer.handler.js';
 import { AnnounceIncidentHandler } from './event-handlers/announce-incident.handler.js';
 import { AnnounceListingModeratedHandler } from './event-handlers/announce-listing-moderated.handler.js';
+import { AnnounceContactReceivedHandler } from './event-handlers/announce-contact-received.handler.js';
+import { AnnounceProductRestockedHandler } from './event-handlers/announce-product-restocked.handler.js';
+import { AnnounceReviewPostedHandler } from './event-handlers/announce-review-posted.handler.js';
 import { AnnounceListingSubmittedHandler } from './event-handlers/announce-listing-submitted.handler.js';
 import { AnnounceListingWithdrawnHandler } from './event-handlers/announce-listing-withdrawn.handler.js';
 import { AnnounceMeetingChangeHandler } from './event-handlers/announce-meeting-change.handler.js';
@@ -98,6 +101,9 @@ import { TelegramNotifier } from './telegram.notifier.js';
     AnnounceGuaranteeTransferHandler,
     AnnounceIncidentHandler,
     AnnounceListingModeratedHandler,
+    AnnounceContactReceivedHandler,
+    AnnounceProductRestockedHandler,
+    AnnounceReviewPostedHandler,
     AnnounceListingSubmittedHandler,
     AnnounceListingWithdrawnHandler,
     AnnounceMeetingChangeHandler,

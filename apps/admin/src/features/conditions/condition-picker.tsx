@@ -1,14 +1,7 @@
+import { conditionChoices, toggleCondition } from '@mu/domain';
 import { Checkbox, SearchBox } from '@mu/ui';
 import { useState } from 'react';
-import {
-  choicesFor,
-  type ConditionNode,
-  type ItemType,
-  pathLabel,
-  searchRows,
-  toggleCondition,
-  treeRows,
-} from './condition-tree';
+import { type ConditionNode, type ItemType, pathLabel, searchRows, treeRows } from './condition-tree';
 import { TreeLine } from './tree-line';
 import { useOpenBranches } from './use-open-branches';
 
@@ -29,7 +22,7 @@ export const ConditionPicker = ({
 }: IConditionPickerProps) => {
   const [text, setText] = useState('');
   const { openIds, toggle } = useOpenBranches();
-  const choices = choicesFor(itemType, chosenIds, nodes);
+  const choices = conditionChoices(itemType, chosenIds, nodes);
   const isSearching = text.trim() !== '';
   const rows = isSearching
     ? searchRows(choices, text).filter(({ node }) => node.selectable)

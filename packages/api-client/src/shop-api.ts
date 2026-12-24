@@ -642,6 +642,40 @@ export interface paths {
         patch: operations["AdminConditionTypesController_update_v1"];
         trace?: never;
     };
+    "/api/v1/admin/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What people wrote to the shop, the latest first */
+        get: operations["AdminContactsController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/contacts/{messageId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Mark a message as handled, or as new again */
+        put: operations["AdminContactsController_setStatus_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/coupons": {
         parameters: {
             query?: never;
@@ -3979,6 +4013,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write to the shop */
+        post: operations["ContactController_send_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/coupons/{code}/validate": {
         parameters: {
             query?: never;
@@ -4647,6 +4698,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/products/{productId}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What customers wrote about a model, the latest first, and how many stars they gave */
+        get: operations["ReviewsController_listOfProduct_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/promotions/checkin": {
         parameters: {
             query?: never;
@@ -4954,6 +5022,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/restocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The products the customer waits for or was told about, the latest first */
+        get: operations["RestocksController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/restocks/{productId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Wait for a sold-out product, or stop waiting */
+        put: operations["RestocksController_follow_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/returns": {
         parameters: {
             query?: never;
@@ -5016,6 +5118,91 @@ export interface paths {
         put?: never;
         /** Accept the offer of the shop, or ask for another one */
         post: operations["ReturnController_answer_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review a received product; it earns points, more of them with a photo or a video */
+        post: operations["ReviewsController_post_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/eligibility/{productId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the customer can review this product now */
+        get: operations["ReviewsController_eligibility_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest good reviews of products on sale */
+        get: operations["ReviewsController_listLatest_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The reviews of the customer, the latest first */
+        get: operations["ReviewsController_listOwn_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the customer received and can still review */
+        get: operations["ReviewsController_listPending_v1"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5306,6 +5493,41 @@ export interface paths {
         /** What each of my codes does for a cart, and the best ones */
         post: operations["VouchersController_compare_v1"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wishlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The products the customer keeps an eye on, the latest first */
+        get: operations["WishlistController_list_v1"];
+        put?: never;
+        /** Add a product; one that is there already stays as it is */
+        post: operations["WishlistController_add_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wishlist/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take a product off the list */
+        delete: operations["WishlistController_remove_v1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -8914,6 +9136,103 @@ export interface operations {
                         skuSuffix: string;
                         sortOrder: number;
                         uniqueUnit: boolean;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminContactsController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+                q?: string;
+                status?: "NEW" | "HANDLED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            company: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            email: string;
+                            id: number;
+                            message: string;
+                            name: string;
+                            phone: string | null;
+                            /** @enum {string} */
+                            status: "NEW" | "HANDLED";
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminContactsController_setStatus_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                messageId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "NEW" | "HANDLED";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        company: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        email: string;
+                        id: number;
+                        message: string;
+                        name: string;
+                        phone: string | null;
+                        /** @enum {string} */
+                        status: "NEW" | "HANDLED";
                     };
                 };
             };
@@ -24504,6 +24823,42 @@ export interface operations {
             };
         };
     };
+    ContactController_send_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    company?: string | null;
+                    email: string;
+                    message: string;
+                    name: string;
+                    phone?: string | null;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     CouponsController_preview_v1: {
         parameters: {
             query: {
@@ -27936,6 +28291,67 @@ export interface operations {
             };
         };
     };
+    ReviewsController_listOfProduct_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                perPage?: number;
+            };
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            author: string;
+                            authorAvatar: string | null;
+                            content: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            location: string | null;
+                            media: {
+                                /** @enum {string} */
+                                type: "image" | "video";
+                                url: string;
+                            }[];
+                            rating: 1 | 2 | 3 | 4 | 5;
+                            tags: string[];
+                            title: string;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        ratingCounts: {
+                            1: number;
+                            2: number;
+                            3: number;
+                            4: number;
+                            5: number;
+                        };
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     PromotionsController_checkIn_v1: {
         parameters: {
             query?: never;
@@ -28596,7 +29012,8 @@ export interface operations {
                         discountVnd: number;
                         merchandiseVnd: number;
                         minimumInitialVnd: number;
-                        ruleVersion: string;
+                        /** @enum {string} */
+                        ruleVersion: "hold-deposit-2026-10-28";
                         terms: string;
                         totalVnd: number;
                         voucherRefusal: string | null;
@@ -29670,6 +30087,83 @@ export interface operations {
             };
         };
     };
+    RestocksController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        isActive: boolean;
+                        /** Format: date-time */
+                        notifiedAt: string | null;
+                        product: {
+                            name: string;
+                            slug: string;
+                            stock: number;
+                        } | null;
+                        productId: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    RestocksController_follow_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    isActive: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        isActive: boolean;
+                        productId: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     ReturnController_request_v1: {
         parameters: {
             query?: never;
@@ -30066,6 +30560,216 @@ export interface operations {
                         /** @enum {string} */
                         status: "REQUESTED" | "RECEIVED" | "REJECTED";
                     };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReviewsController_post_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default  */
+                    content?: string;
+                    /** @default [] */
+                    fileIds?: number[];
+                    productId: number;
+                    rating: 1 | 2 | 3 | 4 | 5;
+                    /** @default [] */
+                    tags?: string[];
+                    title: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        balance: number;
+                        id: number;
+                        points: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReviewsController_eligibility_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        canReview: boolean;
+                        /** @enum {string|null} */
+                        reason: "NOT_RECEIVED" | "ALREADY_REVIEWED" | "WINDOW_CLOSED" | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReviewsController_listLatest_v1: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        author: string;
+                        content: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        product: {
+                            brandName: string;
+                            id: number;
+                            imageUrl: string;
+                            name: string;
+                            slug: string;
+                        };
+                        rating: 1 | 2 | 3 | 4 | 5;
+                        tags: string[];
+                        title: string;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReviewsController_listOwn_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        content: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        imageUrl: string;
+                        media: {
+                            /** @enum {string} */
+                            type: "image" | "video";
+                            url: string;
+                        }[];
+                        points: number;
+                        productId: number;
+                        productIds: number[];
+                        productName: string;
+                        productSlug: string;
+                        rating: 1 | 2 | 3 | 4 | 5;
+                        title: string;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ReviewsController_listPending_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        deliveredAt: string | null;
+                        imageUrl: string;
+                        orderId: number;
+                        productId: number;
+                        productIds: number[];
+                        productName: string;
+                        /** Format: date-time */
+                        reviewBy: string | null;
+                    }[];
                 };
             };
             /** @description Any error. */
@@ -30504,7 +31208,7 @@ export interface operations {
                     /** @enum {string} */
                     mimeType: "image/jpeg" | "image/png" | "image/webp" | "video/mp4" | "video/webm" | "video/quicktime";
                     /** @enum {string} */
-                    purpose: "reservation_payment" | "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement" | "partner_verification" | "partner_bank" | "loyalty_claim" | "return" | "refund_transfer";
+                    purpose: "reservation_payment" | "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement" | "partner_verification" | "partner_bank" | "loyalty_claim" | "return" | "refund_transfer" | "review";
                     sizeBytes: number;
                 };
             };
@@ -30556,7 +31260,7 @@ export interface operations {
                 "application/json": {
                     originalName: string;
                     /** @enum {string} */
-                    purpose: "reservation_payment" | "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement" | "partner_verification" | "partner_bank" | "loyalty_claim" | "return" | "refund_transfer";
+                    purpose: "reservation_payment" | "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement" | "partner_verification" | "partner_bank" | "loyalty_claim" | "return" | "refund_transfer" | "review";
                 };
             };
         };
@@ -30574,7 +31278,7 @@ export interface operations {
                         mimeType: "image/jpeg" | "image/png" | "image/webp" | "video/mp4" | "video/webm" | "video/quicktime";
                         originalName: string;
                         /** @enum {string} */
-                        purpose: "reservation_payment" | "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement" | "partner_verification" | "partner_bank" | "loyalty_claim" | "return" | "refund_transfer";
+                        purpose: "reservation_payment" | "buyback" | "buyback_inspection" | "pawn" | "pawn_settlement" | "partner_verification" | "partner_bank" | "loyalty_claim" | "return" | "refund_transfer" | "review";
                         recordId: number | null;
                         sha256: string;
                         sizeBytes: number;
@@ -30964,6 +31668,115 @@ export interface operations {
                         unpricedProductIds: number[];
                     };
                 };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    WishlistController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        isAvailable: boolean;
+                        product: {
+                            brandName: string;
+                            discountPercent: number;
+                            imageUrl: string;
+                            listPriceVnd: number;
+                            name: string;
+                            salePriceVnd: number;
+                            slug: string;
+                            stock: number;
+                        };
+                        productId: number;
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    WishlistController_add_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    productId: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        productId: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    WishlistController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Any error. */
             default: {
