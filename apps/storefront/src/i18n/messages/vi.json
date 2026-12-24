@@ -2455,6 +2455,14 @@
       "hide": "Shop đã ẩn tin #{id}.",
       "guarantee_received": "Shop đã nhận ký quỹ cho tin #{id}.",
       "guarantee_refunded": "Shop đã hoàn ký quỹ cho tin #{id}."
+    },
+    "supportOutcomes": {
+      "parts": "Bổ sung phụ kiện",
+      "exchange": "Đổi mô hình",
+      "repair": "Sửa chữa",
+      "partial_refund": "Hoàn tiền một phần",
+      "full_refund": "Hoàn toàn bộ tiền hàng của đơn",
+      "compensation": "Bồi hoàn bằng tiền theo thỏa thuận"
     }
   },
   "seller": {

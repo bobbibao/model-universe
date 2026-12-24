@@ -15,7 +15,7 @@ const AMOUNTS = [
 ] as const;
 const TIMES = ['at', 'expiresAt', 'dueAt'] as const;
 /** What the shop wrote to this customer. */
-const WORDS = ['productName', 'address', 'meetingAddress', 'request', 'note'] as const;
+const WORDS = ['productName', 'address', 'meetingAddress', 'request', 'message', 'note'] as const;
 
 const isFilled = (value: unknown): value is string => typeof value === 'string' && value !== '';
 
@@ -38,6 +38,8 @@ export const useNoticeFacts = (): ((notice: Notice) => readonly string[]) => {
       if (isThisGroup && isFilled(action) && t.has(`${group}.${action}`))
         facts.push(t(`${group}.${action}`, { id: Number(details.listingId) }));
     }
+    const { outcome } = details;
+    if (isFilled(outcome) && t.has(`supportOutcomes.${outcome}`)) facts.push(t(`supportOutcomes.${outcome}`));
     if (kind === 'loyalty_earned' && typeof details.points === 'number')
       facts.push(t('pointsEarned', { points: details.points }));
     for (const key of AMOUNTS) {
@@ -57,6 +59,6 @@ export const useNoticeFacts = (): ((notice: Notice) => readonly string[]) => {
     if (kind === 'order_cancelled') {
       if (isFilled(reason) && t.has(`cancelReasons.${reason}`)) facts.push(t(`cancelReasons.${reason}`));
     } else if (isFilled(reason)) facts.push(reason);
-    return facts;
+    return [...new Set(facts)];
   };
 };

@@ -67,11 +67,12 @@ describe('the notices of a customer', () => {
           kind: 'partner_listing_update',
           details: { action: 'reject', listingId: 9, reason: 'Chụp mặt sau.' },
         }),
+        noticeOf({ id: 5, kind: 'order_support_offered', details: { orderCode: 'DH42', outcome: 'repair' } }),
         noticeOf({ id: 4, kind: 'a_kind_of_tomorrow', details: { note: 'Shop mở cửa ngày lễ.' } }),
       ]),
     });
 
-    const [refund, order, listing, unknown] = await screen.findAllByRole('heading', { level: 3 });
+    const [refund, order, listing, support, unknown] = await screen.findAllByRole('heading', { level: 3 });
     const cardOf = (heading: HTMLElement | undefined) => within(heading?.closest('li') as HTMLElement);
     cardOf(refund).getByText('Chuyển tiền chưa thành công · shop xử lý lại');
     cardOf(refund).getByText(/Số tiền: 350\.000/);
@@ -79,6 +80,7 @@ describe('the notices of a customer', () => {
     expect(cardOf(order).queryByText(/Hoàn lại/)).toBeNull();
     cardOf(listing).getByText('Shop cần bạn chỉnh sửa tin #9.');
     cardOf(listing).getByText('Chụp mặt sau.');
+    cardOf(support).getByText('Sửa chữa');
     expect(unknown?.textContent).toContain('Thông báo từ shop');
     expect(cardOf(unknown).queryByRole('link')).toBeNull();
   });

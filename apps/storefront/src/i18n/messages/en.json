@@ -2455,6 +2455,14 @@
       "hide": "The shop hid listing #{id}.",
       "guarantee_received": "The shop received the deposit for listing #{id}.",
       "guarantee_refunded": "The shop returned the deposit for listing #{id}."
+    },
+    "supportOutcomes": {
+      "parts": "Replacement parts",
+      "exchange": "Exchange model",
+      "repair": "Repair",
+      "partial_refund": "Partial refund",
+      "full_refund": "Full order merchandise refund",
+      "compensation": "Agreed monetary compensation"
     }
   },
   "seller": {
