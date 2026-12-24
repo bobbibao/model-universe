@@ -18,6 +18,7 @@ const setUp = (buyers: number) => {
   const directory = {
     search: vi.fn<IAccountDirectory['search']>(() => Promise.resolve({ items: [], page: 1, perPage: 10, total: 0 })),
     count: vi.fn<IAccountDirectory['count']>(({ ids }) => Promise.resolve(ids?.length ?? 0)),
+    findEmail: vi.fn(),
     contactsOf: vi.fn<IAccountDirectory['contactsOf']>(() => Promise.resolve(new Map())),
     namesOf: vi.fn<IAccountDirectory['namesOf']>(() => Promise.resolve(new Map())),
   };
@@ -53,4 +54,19 @@ it('takes one source of purchases', () => {
   expect(() => {
     purchases.register(source);
   }).toThrow('already registered');
+});
+
+it('gives no figures and refuses the segments of buyers while no module knows the purchases', async () => {
+  const { directory } = setUp(0);
+  const nobody = new PurchaseRegistry();
+  expect(await nobody.find([1])).toBeNull();
+  expect(await new GetAccountStatsHandler(directory, nobody).execute()).toMatchObject({
+    purchased: null,
+    repeat: null,
+  });
+  const list = (segment: 'purchased' | 'repeat' | 'new') =>
+    new ListAccountsHandler(directory, nobody).execute(new ListAccountsQuery({}, page, segment));
+  for (const segment of ['purchased', 'repeat'] as const)
+    await expect(list(segment)).rejects.toMatchObject({ code: 'unavailable', reason: 'PURCHASES_UNAVAILABLE' });
+  expect((await list('new')).total).toBe(0);
 });

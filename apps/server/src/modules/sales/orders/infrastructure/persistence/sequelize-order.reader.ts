@@ -1,5 +1,18 @@
 import { Injectable } from '@nestjs/common';
-import type { IOrderDetails, IOrderReader, IReadOrder } from '../../application/ports/order.reader.interface.js';
+import { literal, Op, QueryTypes, type WhereOptions } from 'sequelize';
+import { Sequelize } from 'sequelize-typescript';
+import type { IPage, IPageRequest } from '#common/application/page.interface.js';
+import { containsPattern, foldedContains } from '#database/folded-search.js';
+import type { ICustomerPurchases } from '../../../../customers/identity/index.js';
+import type {
+  ICancelledOrder,
+  IOrderDetails,
+  IOrderReader,
+  IOrderSearch,
+  IOrderStats,
+  IReadOrder,
+  OrderTab,
+} from '../../application/ports/order.reader.interface.js';
 import { OrderModel } from './order.model.js';
 import { LINES, toOrder } from './to-order.js';
 
@@ -12,7 +25,6 @@ const toDetails = (row: OrderModel): IOrderDetails => ({
   shippingQuote: row.shippingQuote,
   meeting: row.meeting,
   handoverCode: row.handoverCode,
-  freeshipCode: row.freeshipCode,
   benefitSnapshot: row.benefitSnapshot,
   address: row.address,
   ward: row.ward,
@@ -27,10 +39,142 @@ const toDetails = (row: OrderModel): IOrderDetails => ({
   updatedAt: row.updatedAt as Date,
 });
 
+const POSTGRES_INTEGER_MAX = 2_147_483_647;
+
+const toRead = (row: OrderModel): IReadOrder => ({ order: toOrder(row), details: toDetails(row) });
+
+/** The amount `Order.outstandingVnd` gives. */
+const OUTSTANDING = `CASE WHEN payment_status = 'PAID' OR status = 'CANCELLED' THEN 0
+  ELSE GREATEST(total_vnd - prepaid_vnd, 0) END`;
+const TO_CONFIRM = `status = 'PROCESSING' AND confirmed_at IS NULL AND prepaid_vnd >= upfront_due_vnd
+  AND COALESCE(cancel_request->>'status', '') <> 'PENDING'`;
+const AWAITS_ANSWER = `status <> 'CANCELLED' AND cancel_request->>'status' = 'PENDING'`;
+
+const TABS: Readonly<Record<OrderTab, WhereOptions>> = {
+  all: {},
+  to_pay: { status: 'PROCESSING', prepaidVnd: 0, paymentPlan: { [Op.ne]: null } },
+  to_ship: { status: 'PROCESSING', [Op.or]: [{ prepaidVnd: { [Op.gt]: 0 } }, { paymentPlan: null }] },
+  shipping: { status: 'SHIPPED' },
+  returns: { [Op.or]: [{ status: 'CANCELLED' }, { cancelRequest: { [Op.ne]: null } }] },
+};
+
+const inTab = (userId: number, tab: OrderTab): WhereOptions => ({ [Op.and]: [{ userId }, TABS[tab]] });
+
+const ATTENTIONS: Readonly<Record<NonNullable<IOrderSearch['attention']>, string>> = {
+  unpaid: `${OUTSTANDING} > 0`,
+  to_confirm: TO_CONFIRM,
+  cancellation: AWAITS_ANSWER,
+};
+
 @Injectable()
 export class SequelizeOrderReader implements IOrderReader {
+  constructor(private readonly sequelize: Sequelize) {}
+
   async read(orderId: number): Promise<IReadOrder | null> {
     const row = await OrderModel.findByPk(orderId, { include: [LINES] });
-    return row && { order: toOrder(row), details: toDetails(row) };
+    return row && toRead(row);
+  }
+
+  listOfCustomer(customerUserId: number, tab: OrderTab, page: IPageRequest): Promise<IPage<IReadOrder>> {
+    return this.list(inTab(customerUserId, tab), page, ['createdAt', 'desc']);
+  }
+
+  countOfCustomer(customerUserId: number, tab: OrderTab): Promise<number> {
+    return OrderModel.count({ where: inTab(customerUserId, tab) });
+  }
+
+  async listCancelled(customerUserId: number): Promise<ICancelledOrder[]> {
+    const rows = await OrderModel.findAll({
+      where: inTab(customerUserId, 'returns'),
+      attributes: ['id', 'status', 'prepaidVnd', 'cancellationFeeVnd', 'cancelRequest'],
+    });
+    return rows.map(({ id, status, prepaidVnd, cancellationFeeVnd, cancelRequest }) => ({
+      id: id as number,
+      owedVnd: status === 'CANCELLED' ? prepaidVnd - cancellationFeeVnd : 0,
+      awaitsAnswer: status !== 'CANCELLED' && cancelRequest?.status === 'PENDING',
+    }));
+  }
+
+  search({ search, statuses, channels, attention, sort, direction, ...page }: IOrderSearch) {
+    const conditions: WhereOptions[] = [
+      ...(statuses ? [{ status: { [Op.in]: [...statuses] } }] : []),
+      ...(channels ? [{ salesChannel: { [Op.in]: [...channels] } }] : []),
+      ...(attention ? [literal(ATTENTIONS[attention])] : []),
+      ...(search ? [this.matches(search)] : []),
+    ];
+    return this.list({ [Op.and]: conditions }, page, [sort, direction]);
+  }
+
+  async stats(): Promise<IOrderStats> {
+    const [stats] = await this.sequelize.query<IOrderStats>(
+      `SELECT COUNT(*) FILTER (WHERE status = 'PROCESSING')::int AS processing,
+              COUNT(*) FILTER (WHERE ${TO_CONFIRM})::int AS "toConfirm",
+              COUNT(*) FILTER (WHERE status = 'SHIPPED')::int AS shipping,
+              COALESCE(SUM(${OUTSTANDING}), 0)::float8 AS "receivableVnd",
+              COUNT(*) FILTER (WHERE ${ATTENTIONS.unpaid})::int AS "unpaidOrders",
+              COUNT(*) FILTER (WHERE ${AWAITS_ANSWER})::int AS "cancellationRequests"
+         FROM orders."order"`,
+      { type: QueryTypes.SELECT },
+    );
+    if (!stats) throw new Error('The database gave no figures of the orders.');
+    return stats;
+  }
+
+  async listPurchases(userIds: readonly number[]): Promise<ICustomerPurchases[]> {
+    if (!userIds.length) return [];
+    return this.sequelize.query<ICustomerPurchases>(
+      `SELECT user_id AS "userId", COUNT(*)::int AS "completedOrders",
+              MAX(COALESCE(delivered_at, created_at)) AS "lastDeliveredAt"
+         FROM orders."order" WHERE status = 'DELIVERED' AND user_id IN (:userIds) GROUP BY user_id`,
+      { replacements: { userIds: [...userIds] }, type: QueryTypes.SELECT },
+    );
+  }
+
+  listBuyers(request: { readonly minOrders: number; readonly afterUserId: number; readonly limit: number }) {
+    return this.sequelize.query<Pick<ICustomerPurchases, 'userId' | 'completedOrders'>>(
+      `SELECT user_id AS "userId", COUNT(*)::int AS "completedOrders"
+         FROM orders."order" WHERE status = 'DELIVERED' AND user_id > :afterUserId
+        GROUP BY user_id HAVING COUNT(*) >= :minOrders ORDER BY user_id LIMIT :limit`,
+      { replacements: { ...request }, type: QueryTypes.SELECT },
+    );
+  }
+
+  private async list(
+    filter: WhereOptions,
+    { page, perPage }: IPageRequest,
+    [column, direction]: readonly [string, 'asc' | 'desc'],
+  ): Promise<IPage<IReadOrder>> {
+    const [rows, total] = await Promise.all([
+      OrderModel.findAll({
+        where: filter,
+        include: [LINES],
+        // The id keeps equal values in one order, so that no order is on two pages.
+        order: [
+          [column, direction],
+          ['id', direction],
+        ],
+        limit: perPage,
+        offset: (page - 1) * perPage,
+      }),
+      OrderModel.count({ where: filter }),
+    ]);
+    return { items: rows.map(toRead), page, perPage, total };
+  }
+
+  private matches(search: string): WhereOptions {
+    const orderNumber = Number(search.replace(/^#/, ''));
+    const phone = search.replace(/[\s.-]/g, '');
+    const email = this.sequelize.escape(containsPattern(search));
+    return {
+      [Op.or]: [
+        ...(Number.isInteger(orderNumber) && orderNumber > 0 && orderNumber <= POSTGRES_INTEGER_MAX
+          ? [{ id: orderNumber }]
+          : []),
+        foldedContains(['recipient_name'], search),
+        ...(phone ? [{ phone: { [Op.iLike]: containsPattern(phone) } }] : []),
+        // The address of the account, which belongs to identity.
+        { userId: { [Op.in]: literal(`(SELECT id FROM identity."user" WHERE email ILIKE ${email})`) } },
+      ],
+    };
   }
 }

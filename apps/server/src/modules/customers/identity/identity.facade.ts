@@ -32,6 +32,11 @@ export class IdentityFacade {
     await this.contacts.learn(userId, contactFromOrder(order), transaction);
   }
 
+  /** Where to write to the owner of this account; `null` without one. */
+  findEmail(userId: number, transaction?: ITransaction): Promise<string | null> {
+    return this.directory.findEmail(userId, transaction);
+  }
+
   /** How staff recognise and reach these people, by account id. */
   contactsOf(userIds: readonly number[]): Promise<ReadonlyMap<number, IAccountContact>> {
     return this.directory.contactsOf(userIds);

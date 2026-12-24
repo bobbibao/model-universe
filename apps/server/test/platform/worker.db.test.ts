@@ -20,13 +20,20 @@ it('schedules its jobs and answers only its health checks', async () => {
     ['process-refunds', 60_000],
     ['reconcile-open-links', 60_000],
   ]);
-  expect(await queue('fulfillment').getJobSchedulers()).toMatchObject([
-    { key: 'cancel-overdue-orders', every: 60_000 },
+  expect((await queue('fulfillment').getJobSchedulers()).map(({ key, every }) => [key, every]).toSorted()).toEqual([
+    ['cancel-overdue-orders', 60_000],
+    ['expire-checkouts', 60_000],
+    ['follow-holds', 60_000],
   ]);
   expect((await queue('maintenance').getJobSchedulers()).map(({ key, every }) => [key, every]).toSorted()).toEqual([
     ['follow-pawn-due-dates', 60_000],
     ['prepare-audit-months', 86_400_000],
     ['prune-expired-records', 3_600_000],
+    ['run-weekly-sale', 60_000],
+  ]);
+  expect((await queue('marketing').getJobSchedulers()).map(({ key, every }) => [key, every]).toSorted()).toEqual([
+    ['follow-up-marketing', 60_000],
+    ['sync-marketing-metrics', 3_600_000],
   ]);
   const statusOf = async (path: string) => (await fetch(`http://127.0.0.1:${HEALTH_PORT}${path}`)).status;
   expect(await statusOf('/health/live')).toBe(200);
@@ -38,6 +45,6 @@ it('removes the schedules when background jobs are disabled', async () => {
   vi.stubEnv('WORKER_HEALTH_PORT', HEALTH_PORT);
   vi.stubEnv('DISABLE_BACKGROUND_JOBS', 'true');
   worker = await startWorker();
-  for (const name of ['payments', 'fulfillment', 'maintenance'])
+  for (const name of ['payments', 'fulfillment', 'marketing', 'maintenance'])
     expect(await queue(name).getJobSchedulers()).toEqual([]);
 });

@@ -8,6 +8,7 @@ import { EventsProcessor } from './worker/processors/events.processor.js';
 import { FulfillmentProcessor } from './worker/processors/fulfillment.processor.js';
 import { HealthServer } from './worker/health.server.js';
 import { MaintenanceProcessor } from './worker/processors/maintenance.processor.js';
+import { MarketingProcessor } from './worker/processors/marketing.processor.js';
 import { PaymentsProcessor } from './worker/processors/payments.processor.js';
 import { SchedulesService } from './worker/schedules.js';
 
@@ -24,6 +25,7 @@ import { SchedulesService } from './worker/schedules.js';
     EventsProcessor,
     FulfillmentProcessor,
     MaintenanceProcessor,
+    MarketingProcessor,
     PaymentsProcessor,
     SchedulesService,
     HealthServer,

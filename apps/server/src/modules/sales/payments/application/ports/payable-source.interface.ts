@@ -17,6 +17,30 @@ export interface IAppliedReceipt {
   readonly externalReference: string;
 }
 
+/** One bank transfer that payOS confirmed. */
+export interface IProviderTransfer {
+  readonly amountVnd: number;
+  readonly externalReference: string;
+  /** The amount the customer agreed to with the QR. */
+  readonly expectedVnd: number;
+  readonly linkId: number;
+}
+
+/**
+ * A payable whose module keeps the ledger itself and takes several payments of any size, such as a hold. It decides what
+ * becomes of money that does not fit; `payments` only makes the QR and hands over what payOS confirmed.
+ */
+export interface ILedgerKeeper {
+  readonly type: PayableType;
+  /** The current facts. With a transaction, the row stays locked until it ends. */
+  find(id: number, transaction?: ITransaction): Promise<IPayableSnapshot | null>;
+  /**
+   * Keeps the transfer, also when it does not fit; `false` when its reference already belongs to other money. Safe to
+   * repeat. The caller holds the lock on the reference.
+   */
+  bookTransfer(id: number, transfer: IProviderTransfer, transaction: ITransaction): Promise<boolean>;
+}
+
 /** The module that owns a payable type implements this and registers it with `PaymentsFacade`. */
 export interface IPayableSource {
   readonly type: PayableType;

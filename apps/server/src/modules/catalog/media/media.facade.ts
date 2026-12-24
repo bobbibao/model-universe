@@ -10,10 +10,11 @@ import {
   PRIVATE_FILE_REPOSITORY,
 } from './application/ports/private-file.repository.interface.js';
 import { FileReaderRegistry } from './application/services/file-reader.registry.js';
-import { EXTENSIONS, fileTypeOf, isPicture } from './domain/file-type.js';
+import { EXTENSIONS, type FileType, fileTypeOf, isPicture } from './domain/file-type.js';
 import type { IPrivateFile } from './domain/private-file.js';
 
 const PICTURES = 'pictures/';
+const CAMPAIGN_FILES = 'marketing/';
 
 /** Where the shop kept its uploads before; those addresses stay. */
 const EARLIER_UPLOADS = '/uploads/';
@@ -66,9 +67,16 @@ export class MediaFacade {
     const mimeType = fileTypeOf(content);
     if (!mimeType || !isPicture(mimeType))
       throw new InvalidRequestError('Choose a JPG, PNG or WebP photo.', { reason: 'FILE_TYPE' });
-    const key = `${PICTURES}${randomUUID()}.${EXTENSIONS[mimeType]}`;
-    await this.storage.save('public', key, content, mimeType);
-    return this.storage.publicUrl(key);
+    return this.savePublic(PICTURES, content, mimeType);
+  }
+
+  /** The same for a post or an ad, which can also show an MP4 video. */
+  async savePublicMedia(content: Uint8Array): Promise<{ readonly url: string; readonly kind: 'image' | 'video' }> {
+    const mimeType = fileTypeOf(content);
+    if (!mimeType || !(isPicture(mimeType) || mimeType === 'video/mp4'))
+      throw new InvalidRequestError('Choose a JPG, PNG or WebP picture or an MP4 video.', { reason: 'FILE_TYPE' });
+    const url = await this.savePublic(CAMPAIGN_FILES, content, mimeType);
+    return { url, kind: isPicture(mimeType) ? 'image' : 'video' };
   }
 
   /** Whether somebody uploaded this picture to the shop; anything else is a picture from elsewhere. */
@@ -80,5 +88,11 @@ export class MediaFacade {
   async removePublicPicture(url: string): Promise<void> {
     const prefix = this.storage.publicUrl(PICTURES);
     if (url.startsWith(prefix)) await this.storage.remove('public', PICTURES + url.slice(prefix.length));
+  }
+
+  private async savePublic(folder: string, content: Uint8Array, mimeType: FileType): Promise<string> {
+    const key = `${folder}${randomUUID()}.${EXTENSIONS[mimeType]}`;
+    await this.storage.save('public', key, content, mimeType);
+    return this.storage.publicUrl(key);
   }
 }

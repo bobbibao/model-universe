@@ -3,7 +3,7 @@ import { literal, Op, QueryTypes, type WhereOptions } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { IPage } from '#common/application/page.interface.js';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
-import { containsPattern } from '#database/contains-pattern.js';
+import { containsPattern } from '#database/folded-search.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type {
   IPriceSearch,

@@ -2,6 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { CheckAllPayoutsCommand } from './application/commands/check-all-payouts/check-all-payouts.command.js';
 import { RefundAllToSourceCommand } from './application/commands/refund-all-to-source/refund-all-to-source.command.js';
+import {
+  type ICustomerRefund,
+  ListCustomerRefundsQuery,
+} from './application/queries/list-customer-refunds/list-customer-refunds.query.js';
+import { PreviewRefundToSourceQuery } from './application/queries/preview-refund-to-source/preview-refund-to-source.query.js';
 import { RequestRefundCommand } from './application/commands/request-refund/request-refund.command.js';
 import type { IRefundSource } from './application/ports/refund-source.interface.js';
 import { ListRefundsOfRecordQuery } from './application/queries/list-refunds-of-record/list-refunds-of-record.query.js';
@@ -21,6 +26,16 @@ export class RefundsFacade {
   /** The module that owes a type of refund calls this once at startup. */
   registerSource(source: IRefundSource): void {
     this.sources.register(source);
+  }
+
+  /** Of these orders, the latest first. */
+  listOfOrders(orderIds: readonly number[]): Promise<ICustomerRefund[]> {
+    return this.queryBus.execute(new ListCustomerRefundsQuery('purchase_refund', orderIds));
+  }
+
+  /** The shop knows the account that paid, so the customer need not name one. */
+  async canRefundToSource(orderId: number): Promise<boolean> {
+    return (await this.queryBus.execute(new PreviewRefundToSourceQuery('purchase_refund', orderId))).obstacle === null;
   }
 
   /**

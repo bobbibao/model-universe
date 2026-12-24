@@ -1,7 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { QueryBus } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { ConflictError, InvalidRequestError, NotFoundError } from '#common/domain/errors.js';
-import type { IPage } from '#common/application/page.interface.js';
+import type { IPage, IPageRequest } from '#common/application/page.interface.js';
 import {
   type IPriceSearch,
   type IProductPricesRepository,
@@ -17,7 +18,12 @@ import {
   type IStockChange,
   SALE_ITEM_REPOSITORY,
 } from './application/ports/sale-item.repository.interface.js';
+import type { IFilterChoices, ShopSort } from './application/ports/product.catalog.interface.js';
 import type { ISalePrices } from './application/ports/sale-prices.interface.js';
+import { GetProductFiltersQuery } from './application/queries/get-product-filters/get-product-filters.query.js';
+import { GetProductPageQuery } from './application/queries/get-product-page/get-product-page.query.js';
+import { type IProductSearch, ListProductsQuery } from './application/queries/list-products/list-products.query.js';
+import type { IProductCard, IProductPageView } from './application/queries/product-card.view.js';
 import { SalePricesRegistry } from './application/services/sale-prices.registry.js';
 import { assertReceivable, assertTransferable, assertUnitReceivable } from './domain/receiving.policy.js';
 import type { IPriceCounts, IProductPrices } from './domain/product-prices.js';
@@ -34,11 +40,27 @@ export class ProductsFacade {
     @Inject(RECEIVABLE_PRODUCT_REPOSITORY) private readonly receivable: IReceivableProductRepository,
     @Inject(PRODUCT_PRICES_REPOSITORY) private readonly prices: IProductPricesRepository,
     private readonly salePrices: SalePricesRegistry,
+    private readonly queryBus: QueryBus,
   ) {}
 
   /** `pricing` calls this at startup: it knows the products, not the other way round. */
   readSalePricesFrom(prices: ISalePrices): void {
     this.salePrices.register(prices);
+  }
+
+  /** What the shop shows its customers, the same as over HTTP; without a sort the best matches of a text come first. */
+  listForCustomers(search: IProductSearch, page: IPageRequest, sort?: ShopSort): Promise<IPage<IProductCard>> {
+    return this.queryBus.execute(new ListProductsQuery(search, page, sort));
+  }
+
+  /** The page of one product, by id, public UUID or slug, with the other conditions of its model. */
+  getForCustomers(key: number | string): Promise<IProductPageView> {
+    return this.queryBus.execute(new GetProductPageQuery(key));
+  }
+
+  /** The brands, scales and prices there are. */
+  listFilterChoices(): Promise<IFilterChoices> {
+    return this.queryBus.execute(new GetProductFiltersQuery());
   }
 
   /** By product id; an unknown id is missing. Also finds what is no longer sold, see `isSellable`. */

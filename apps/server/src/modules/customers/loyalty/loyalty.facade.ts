@@ -1,3 +1,5 @@
+import { RunWeeklySaleCommand } from './application/commands/run-weekly-sale/run-weekly-sale.command.js';
+import { RenewStandingOffersCommand } from './application/commands/renew-standing-offers/renew-standing-offers.command.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
@@ -61,9 +63,24 @@ export class LoyaltyFacade {
     return this.commandBus.execute(new RewardReviewCommand(userId, review, transaction));
   }
 
+  /** Ends the running codes the agent made for a marketing campaign; answers how many. Safe to repeat. */
+  endCampaignCoupons(campaignRef: string, transaction: ITransaction): Promise<number> {
+    return this.coupons.endCampaign(campaignRef, transaction);
+  }
+
   /** The hourly job: points for the orders whose days of return control have passed. */
   creditMaturedOrders(): Promise<void> {
     return this.commandBus.execute(new CreditMaturedOrdersCommand());
+  }
+
+  /** The hourly job: the offers the shop always has stay valid. */
+  renewStandingOffers(): Promise<void> {
+    return this.commandBus.execute(new RenewStandingOffersCommand());
+  }
+
+  /** Every minute: a new week starts its sale soon after midnight on Monday. */
+  runWeeklySale(): Promise<void> {
+    return this.commandBus.execute(new RunWeeklySaleCommand());
   }
 
   private async change(

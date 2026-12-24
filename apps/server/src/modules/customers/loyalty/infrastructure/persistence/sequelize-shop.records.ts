@@ -12,7 +12,7 @@ interface IPriceApproval {
 }
 
 /**
- * Reads, and never writes, the tables of policies, products and pricing. Each query moves behind the facade of its
+ * Reads, and never writes, the tables of policies, products, inventory and pricing. Each query moves behind the facade of its
  * module when that offers it.
  */
 @Injectable()
@@ -42,6 +42,30 @@ export class SequelizeShopRecords implements IShopRecords {
       transaction,
     );
     return new Map(rows.map((row) => [row.id, row]));
+  }
+
+  async findStockedGoods(): Promise<ReadonlyMap<number, Date>> {
+    const rows = await this.select<{ id: number; stockedAt: Date }>(
+      `SELECT product.id, COALESCE(receipt.last_at, product.production_date, product.created_at) AS "stockedAt"
+         FROM products.product
+         LEFT JOIN (SELECT product_id, max(created_at) AS last_at FROM inventory.stock_import_item GROUP BY product_id)
+           receipt ON receipt.product_id = product.id
+        WHERE product.partner_id IS NULL AND product.stock > 0 AND NOT product.is_archived
+          AND product.inventory_status = 'available' AND product.listing_status = 'published'
+          AND product.catalog_canonical_id IS NULL
+        ORDER BY product.id`,
+      {},
+    );
+    return new Map(rows.map(({ id, stockedAt }) => [id, stockedAt]));
+  }
+
+  async findProductNames(skus: readonly string[]) {
+    if (!skus.length) return new Map<string, { id: number; name: string }>();
+    const rows = await this.select<{ id: number; name: string; sku: string }>(
+      'SELECT id, name, sku FROM products.product WHERE sku IN (:skus)',
+      { skus: [...skus] },
+    );
+    return new Map(rows.map(({ sku, id, name }) => [sku, { id, name }]));
   }
 
   private select<T extends object>(

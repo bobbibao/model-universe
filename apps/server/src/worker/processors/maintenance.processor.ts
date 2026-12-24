@@ -27,12 +27,14 @@ export class MaintenanceProcessor extends WorkerHost {
 
   async process({ name }: Pick<Job, 'name'>): Promise<void> {
     if (name === 'follow-pawn-due-dates') await this.tradeIn.followDueDates();
+    else if (name === 'run-weekly-sale') await this.loyalty.runWeeklySale();
     else if (name === 'prepare-audit-months') await this.audit.prepareMonths();
     else if (name === 'prune-expired-records') {
       await this.idempotencyKeys.prune();
       await this.inbox.prune(INBOX_RETENTION);
       await this.identity.removeExpiredSessions();
       await this.loyalty.creditMaturedOrders();
+      await this.loyalty.renewStandingOffers();
     } else throw new Error(`Unknown maintenance job ${name}.`);
   }
 }

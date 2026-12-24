@@ -10,6 +10,13 @@ const optionalSecret = z
   .transform((value) => value || undefined)
   .optional();
 const optionalText = optionalSecret;
+/** Whether an account for marketing is simulated; the real shop ignores it and uses the accounts it has keys for. */
+const marketingMode = z
+  .union([z.literal('').transform(() => 'fake' as const), z.enum(['fake', 'live'])])
+  .default('fake');
+const optionalKey = optionalSecret.refine((key) => key === undefined || Buffer.from(key, 'base64').length === 32, {
+  error: 'Use 32 random bytes in base64.',
+});
 
 /** Without a trailing slash; Compose passes an unset variable as an empty string. */
 const optionalUrl = z
@@ -40,9 +47,9 @@ export const envSchema = z
     /** Of the owner's account in a new installation; read only while there is no admin. */
     ADMIN_PASSWORD: optionalSecret,
     /** Encrypts the secrets of the authenticator apps; without it nobody signs in at the admin site. */
-    SECOND_FACTOR_KEY: optionalSecret.refine((key) => key === undefined || Buffer.from(key, 'base64').length === 32, {
-      error: 'Use 32 random bytes in base64.',
-    }),
+    SECOND_FACTOR_KEY: optionalKey,
+    /** Signs the quotes of carts; without it a restart ends the quotes customers hold. */
+    CART_QUOTE_KEY: optionalKey,
     /** How long entering the password again allows what asks for it. */
     STEP_UP_MAX_AGE_SECONDS: z.coerce.number().int().min(1).max(3600).default(300),
     /** The mail server; without one no email is sent. */
@@ -60,6 +67,8 @@ export const envSchema = z
     PAYOS_CHECKSUM_KEY: optionalSecret,
     /** How long a payment QR stays valid: the checkout countdown. */
     PAYOS_LINK_MINUTES: z.coerce.number().int().min(5).max(1440).default(30),
+    /** How long an order waits for a transfer made by hand. */
+    ORDER_PAYMENT_HOURS: z.coerce.number().int().min(1).max(72).default(24),
     /** The payOS account that pays refunds; its keys are not those of the payment links. */
     PAYOS_PAYOUT_CLIENT_ID: optionalSecret,
     PAYOS_PAYOUT_API_KEY: optionalSecret,
@@ -82,6 +91,29 @@ export const envSchema = z
     R2_PUBLIC_SECRET_ACCESS_KEY: optionalSecret,
     /** The host in front of the public bucket. */
     MEDIA_PUBLIC_URL: optionalUrl,
+    /** The Facebook Page the shop posts on. */
+    FACEBOOK_PAGE_MODE: marketingMode,
+    FACEBOOK_PAGE_ID: optionalSecret,
+    FACEBOOK_PAGE_ACCESS_TOKEN: optionalSecret,
+    META_GRAPH_API_VERSION: optionalText.transform((version) => version ?? 'v24.0'),
+    /** Ads on Facebook and Instagram, in the name of the same Page. */
+    META_ADS_MODE: marketingMode,
+    META_ACCESS_TOKEN: optionalSecret,
+    META_AD_ACCOUNT_ID: optionalSecret,
+    /** The pixels are only for ads that look for buyers. */
+    META_PIXEL_ID: optionalSecret,
+    GOOGLE_ADS_MODE: marketingMode,
+    GOOGLE_ADS_CLIENT_ID: optionalSecret,
+    GOOGLE_ADS_CLIENT_SECRET: optionalSecret,
+    GOOGLE_ADS_DEVELOPER_TOKEN: optionalSecret,
+    GOOGLE_ADS_REFRESH_TOKEN: optionalSecret,
+    GOOGLE_ADS_CUSTOMER_ID: optionalSecret,
+    GOOGLE_ADS_LOGIN_CUSTOMER_ID: optionalSecret,
+    TIKTOK_ADS_MODE: marketingMode,
+    TIKTOK_ACCESS_TOKEN: optionalSecret,
+    TIKTOK_ADVERTISER_ID: optionalSecret,
+    TIKTOK_IDENTITY_ID: optionalSecret,
+    TIKTOK_PIXEL_ID: optionalSecret,
   })
   .refine((env) => areAllOrNone([env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET]), {
     error: 'Set both GOOGLE_* credentials, or none to turn signing in with Google off.',

@@ -3,6 +3,8 @@ import {
   DEFAULT_VOUCHER_POLICY,
   earnedPoints,
   evaluateCheckout,
+  type ICheckoutBenefits,
+  type IRankBenefit,
   type IVoucherLine,
   type IVoucherPolicy,
   memberTier,
@@ -11,6 +13,7 @@ import {
 } from '@mu/domain';
 import { Inject, Injectable } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { DomainError } from '#common/domain/domain.error.js';
 import { ConflictError } from '#common/domain/errors.js';
 import { type ISalePrice, PricingFacade } from '../../../../catalog/pricing/index.js';
 import type { ISaleItem } from '../../../../catalog/products/index.js';
@@ -21,6 +24,7 @@ import {
   publicRefusal,
 } from '../../domain/cart-benefits.js';
 import { type Coupon, type CouponSlot, couponNotFound, normalizeCouponCode } from '../../domain/coupon.entity.js';
+import type { IVoucherResult } from '../../domain/voucher-choice.policy.js';
 import { isTrustedListPrice } from '../../domain/list-price.policy.js';
 import { COUPON_REPOSITORY, type ICouponRepository } from '../ports/coupon.repository.interface.js';
 import { type IPointLedger, POINT_LEDGER } from '../ports/point-ledger.interface.js';
@@ -39,6 +43,19 @@ export interface ICartRequest {
   readonly lines: readonly ICartLine[];
   readonly couponCode: string | null;
   readonly freeshipCode: string | null;
+  readonly shippingFeeVnd: number;
+}
+
+interface ICompareRequest extends Pick<ICartRequest, 'lines' | 'shippingFeeVnd'> {
+  readonly customerUserId: number;
+  /** Codes of this customer's wallet. */
+  readonly coupons: readonly Coupon[];
+}
+
+interface IChosenCodes {
+  readonly voucher: Coupon | null;
+  readonly freeship: Coupon | null;
+  readonly rank: IRankBenefit | null;
   readonly shippingFeeVnd: number;
 }
 
@@ -77,27 +94,15 @@ export class BenefitCalculator {
     const voucher = await find('discount');
     const freeship = await find('freeship');
 
-    const { policy, version } = await this.voucherPolicy(transaction);
-    const costs = await this.pricing.unitCosts(
-      shopLines.map(({ item }) => item),
-      transaction,
-    );
+    const goods = await this.goodsOf(shopLines, transaction);
     const rank = voucher?.isCampaignCode === false ? tier.benefit : null;
-    const benefits = evaluateCheckout({
-      lines: await this.voucherLines(shopLines, costs, policy, transaction),
-      voucher: voucher?.isCampaignCode === false ? voucher.voucher : null,
-      campaignDiscountVnd: voucher?.isCampaignCode ? this.campaignDiscount(voucher, shopLines, costs) : null,
-      rank,
-      freeShipping: freeship?.freeShipping ?? null,
-      shippingFeeVnd,
-      policy,
-    });
+    const benefits = this.evaluate(goods, { voucher, freeship, rank, shippingFeeVnd });
     const context: IBenefitContext = {
       voucher,
       freeship,
       tier,
       rank,
-      policyVersion: version,
+      policyVersion: goods.policyVersion,
       subtotalVnd,
       productIds: shopLines.map(({ item }) => item.id),
     };
@@ -115,9 +120,72 @@ export class BenefitCalculator {
       discountVnd,
       earnedPoints: earnedPoints(subtotalVnd - discountVnd),
       ruleVersion: VOUCHER_RULE_VERSION,
-      policyVersion: version,
+      policyVersion: goods.policyVersion,
       snapshot: benefitSnapshot(benefits, context),
     };
+  }
+
+  /** Each code alone on the same cart, in the order of `coupons`. A code that cannot be used has its refusal. */
+  async compare({ customerUserId, coupons, shippingFeeVnd, ...cart }: ICompareRequest) {
+    const shopLines = cart.lines.filter(({ item }) => item.partnerId === null);
+    const subtotalVnd = shopLines.reduce((sum, { price, quantity }) => sum + price.salePriceVnd * quantity, 0);
+    const tier = memberTier(await this.points.lifetimePoints(customerUserId));
+    const goods = await this.goodsOf(shopLines);
+    const now = new Date();
+    const resultOf = (coupon: Coupon): IVoucherResult => {
+      const slot = coupon.props.benefitType;
+      const refused = (refusal: string) => ({ coupon, refusal, discountVnd: 0, rankDiscountVnd: 0, rankRefusal: null });
+      try {
+        coupon.assertUsable(slot, subtotalVnd, { userId: customerUserId, tier, hasClaimed: true }, now);
+        const isDiscount = slot === 'discount';
+        const rank = isDiscount && !coupon.isCampaignCode ? tier.benefit : null;
+        const codes = isDiscount ? { voucher: coupon, freeship: null } : { voucher: null, freeship: coupon };
+        const benefits = this.evaluate(goods, { ...codes, rank, shippingFeeVnd });
+        const refusal = publicRefusal(isDiscount ? benefits.voucherRefusal : benefits.freeShippingRefusal);
+        if (refusal) return refused(refusal);
+        const discountVnd = isDiscount ? benefits.voucherDiscountVnd : benefits.shippingDiscountVnd;
+        const { rankDiscountVnd } = benefits;
+        if (discountVnd + rankDiscountVnd <= 0) return refused('NO_DISCOUNT');
+        coupon.assertBudget(discountVnd);
+        return { coupon, refusal, discountVnd, rankDiscountVnd, rankRefusal: publicRefusal(benefits.rankRefusal) };
+      } catch (error) {
+        if (error instanceof DomainError) return refused(error.reason ?? 'NOT_FOR_THIS_CART');
+        throw error;
+      }
+    };
+    return {
+      results: coupons.map(resultOf),
+      rank: tier.benefit,
+      unpricedProductIds: shopLines.flatMap(({ item }, index) => {
+        const line = goods.voucherLines[index];
+        return line?.listPriceVnd && line.unitCostVnd > 0 ? [] : item.id;
+      }),
+    };
+  }
+
+  private async goodsOf(shopLines: readonly ICartLine[], transaction?: ITransaction) {
+    const { policy, version: policyVersion } = await this.voucherPolicy(transaction);
+    const costs = await this.pricing.unitCosts(
+      shopLines.map(({ item }) => item),
+      transaction,
+    );
+    const voucherLines = await this.voucherLines(shopLines, costs, policy, transaction);
+    return { shopLines, voucherLines, costs, policy, policyVersion };
+  }
+
+  private evaluate(
+    { shopLines, voucherLines, costs, policy }: Awaited<ReturnType<BenefitCalculator['goodsOf']>>,
+    { voucher, freeship, rank, shippingFeeVnd }: IChosenCodes,
+  ): ICheckoutBenefits {
+    return evaluateCheckout({
+      lines: voucherLines,
+      voucher: voucher?.isCampaignCode === false ? voucher.voucher : null,
+      campaignDiscountVnd: voucher?.isCampaignCode ? this.campaignDiscount(voucher, shopLines, costs) : null,
+      rank,
+      freeShipping: freeship?.freeShipping ?? null,
+      shippingFeeVnd,
+      policy,
+    });
   }
 
   private async voucherLines(
