@@ -6,20 +6,26 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAccountProblem } from '@/features/account/use-account-problem';
 import { OpenCheckoutIsland } from '@/features/checkout/islands/open-checkout.island';
 import { useOpenCheckout } from '@/features/checkout/use-open-checkout';
+import { OwnReviewsIsland } from '@/features/reviews/islands/own-reviews.island';
+import { useOwnReviews } from '@/features/reviews/use-own-reviews';
 import { Notice } from '@/features/session/components/notice';
 import { Link } from '@/i18n/navigation';
 import type { AnswerOf } from '@/lib/api-answer';
 import { useShopFormat } from '@/lib/use-shop-format';
 import { answerOf, visitorApi } from '@/lib/visitor-api';
 import { OrderStateBadge } from '../components/order-state-badge';
-import { type Order, ORDER_TABS, orderCode, type OrderTab, stateOf } from '../order';
+import { type Order, orderCode, stateOf } from '../order';
 
 const PER_PAGE = 10;
 const PICTURES = 4;
 
 type OrderPage = AnswerOf<'/api/v1/orders'>;
 
-const isOrderTab = (value: string): value is OrderTab => (ORDER_TABS as readonly string[]).includes(value);
+/** The goods to review stand beside the orders, though they are no list of orders. */
+const TABS = ['all', 'to_pay', 'to_ship', 'shipping', 'to_review', 'returns'] as const;
+type Tab = (typeof TABS)[number];
+
+const isTab = (value: string): value is Tab => (TABS as readonly string[]).includes(value);
 
 const OrderCard = ({ order }: { readonly order: Order }) => {
   const t = useTranslations('orders');
@@ -81,7 +87,8 @@ export const OrderListIsland = () => {
   const t = useTranslations('orders');
   const problemText = useAccountProblem();
   const checkout = useOpenCheckout();
-  const [tab, setTab] = useState<OrderTab>('all');
+  const ownReviews = useOwnReviews();
+  const [tab, setTab] = useState<Tab>('all');
   const [page, setPage] = useState(1);
   const [orders, setOrders] = useState<OrderPage>();
   const [counts, setCounts] = useState<Readonly<Record<string, number>>>({});
@@ -89,6 +96,7 @@ export const OrderListIsland = () => {
 
   const load = useCallback(async (): Promise<void> => {
     setProblem(undefined);
+    if (tab === 'to_review') return;
     try {
       const query = { tab, page, perPage: PER_PAGE };
       const [found, summary] = await Promise.all([
@@ -107,6 +115,9 @@ export const OrderListIsland = () => {
     void load();
   }, [load]);
 
+  const countOf = (value: Tab): number =>
+    value === 'to_review' ? (ownReviews.reviews?.pending.length ?? 0) : (counts[value] ?? 0);
+
   return (
     <section aria-labelledby="orders-title" className="space-y-5">
       <h2 id="orders-title" className="text-title-sm font-semibold text-navy-950">
@@ -117,14 +128,14 @@ export const OrderListIsland = () => {
         listLabel={t('tabsLabel')}
         value={tab}
         onValueChange={(value) => {
-          if (!isOrderTab(value)) return;
+          if (!isTab(value)) return;
           setTab(value);
           setPage(1);
         }}
-        items={ORDER_TABS.map((value) => ({
+        items={TABS.map((value) => ({
           value,
           label: t(`tabs.${value}`),
-          badge: value !== 'all' && (counts[value] ?? 0) > 0 ? counts[value] : undefined,
+          badge: value !== 'all' && countOf(value) > 0 ? countOf(value) : undefined,
         }))}
       />
       {problem === undefined ? null : (
@@ -141,14 +152,15 @@ export const OrderListIsland = () => {
           </button>
         </Notice>
       )}
-      {!orders && problem === undefined ? (
+      {tab === 'to_review' ? <OwnReviewsIsland {...ownReviews} /> : null}
+      {tab !== 'to_review' && !orders && problem === undefined ? (
         <div role="status" className="space-y-4">
           <span className="sr-only">{t('loading')}</span>
           <Skeleton className="h-44 rounded-panel" />
           <Skeleton className="h-44 rounded-panel" />
         </div>
       ) : null}
-      {orders?.items.length === 0 ? (
+      {tab !== 'to_review' && orders?.items.length === 0 ? (
         <EmptyState
           iconName="bag"
           title={t(`empty.${tab}`)}
