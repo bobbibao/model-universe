@@ -1295,6 +1295,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Orders, searched, filtered and sorted */
+        get: operations["AdminOrderController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/orders/confirm": {
         parameters: {
             query?: never;
@@ -1306,6 +1323,23 @@ export interface paths {
         put?: never;
         /** Accept orders; says which were refused and why */
         post: operations["AdminOrderController_confirm_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many orders wait for staff, and what customers still owe */
+        get: operations["AdminOrderController_stats_v1"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2894,6 +2928,40 @@ export interface paths {
         };
         /** The conditions of a model with an approved price, for buyback and pawn */
         get: operations["ProductController_listCombinations_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My orders, the latest first */
+        get: operations["OrderController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many of my orders each tab holds; `returns` counts only those still open */
+        get: operations["OrderController_count_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9889,6 +9957,153 @@ export interface operations {
             };
         };
     };
+    AdminOrderController_list_v1: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: ("PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED") | ("PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED")[];
+                channel?: ("WEBSITE" | "COUNTER" | "ASSISTED") | ("WEBSITE" | "COUNTER" | "ASSISTED")[];
+                attention?: "unpaid" | "to_confirm" | "cancellation";
+                sort?: "id" | "totalVnd" | "status" | "createdAt" | "updatedAt";
+                direction?: "asc" | "desc";
+                page?: number;
+                perPage?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            address: string;
+                            benefitSnapshot: {
+                                [key: string]: unknown;
+                            } | null;
+                            cancelNote: string | null;
+                            /** @enum {string|null} */
+                            cancelReason: "changed_mind" | "wrong_address" | "wrong_item" | "found_better_price" | "delivery_too_slow" | "duplicate_order" | "other" | "customer_request" | "out_of_stock" | "customer_unreachable" | "payment_not_received" | "address_unserviceable" | "suspected_fraud" | "payment_timeout" | null;
+                            cancelRequest: {
+                                /** Format: date-time */
+                                decidedAt: string | null;
+                                decidedByUserId: number | null;
+                                decisionNote: string | null;
+                                note: string | null;
+                                /** @enum {string} */
+                                reason: "changed_mind" | "wrong_address" | "wrong_item" | "found_better_price" | "delivery_too_slow" | "duplicate_order" | "other";
+                                /** Format: date-time */
+                                requestedAt: string;
+                                /** @enum {string} */
+                                status: "PENDING" | "APPROVED" | "REJECTED";
+                            } | null;
+                            cancellationFeeVnd: number;
+                            /** Format: date-time */
+                            cancelledAt: string | null;
+                            /** @enum {string|null} */
+                            cancelledBy: "customer" | "staff" | "system" | null;
+                            city: string;
+                            communeCode: string | null;
+                            /** Format: date-time */
+                            confirmedAt: string | null;
+                            confirmedByUserId: number | null;
+                            couponCode: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            createdByUserId: number | null;
+                            customer: {
+                                email: string;
+                                firstName: string;
+                                id: number;
+                                lastName: string;
+                            } | null;
+                            /** Format: date-time */
+                            deliveredAt: string | null;
+                            directSale: {
+                                /** @enum {string} */
+                                fulfillment: "HANDOVER" | "DELIVERY";
+                                /** @enum {string} */
+                                payment: "CASH" | "BANK_TRANSFER" | "UNPAID";
+                            } | null;
+                            discountVnd: number;
+                            district: string | null;
+                            districtCode: string | null;
+                            estimatedShippingFeeVnd: number;
+                            freeshipCode: string | null;
+                            /** @enum {string|null} */
+                            fulfillmentMethod: "COURIER_COD" | "DIRECT_MEETING" | null;
+                            handoverCode: string | null;
+                            id: number;
+                            items: {
+                                id: number;
+                                imageUrl: string;
+                                modelSnapshot: {
+                                    [key: string]: unknown;
+                                } | null;
+                                productId: number;
+                                productName: string;
+                                quantity: number;
+                                unitPriceVnd: number;
+                            }[];
+                            latitude: number | null;
+                            longitude: number | null;
+                            meeting: {
+                                [key: string]: unknown;
+                            } | null;
+                            note: string | null;
+                            outstandingVnd: number;
+                            /** Format: date-time */
+                            paymentDueAt: string | null;
+                            /** @enum {string|null} */
+                            paymentPlan: "deposit" | "full" | null;
+                            paymentSource: string | null;
+                            /** @enum {string} */
+                            paymentStatus: "PENDING" | "PAID";
+                            phone: string;
+                            prepaidVnd: number;
+                            provinceCode: string | null;
+                            recipientName: string;
+                            requiresCollectionConfirmation: boolean;
+                            /** @enum {string} */
+                            salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
+                            shippingDiscountVnd: number;
+                            shippingFeePayer: string | null;
+                            shippingFeeVnd: number;
+                            shippingQuote: {
+                                [key: string]: unknown;
+                            } | null;
+                            /** @enum {string} */
+                            status: "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+                            subtotalVnd: number;
+                            totalVnd: number;
+                            /** Format: date-time */
+                            updatedAt: string;
+                            upfrontDueVnd: number;
+                            userId: number | null;
+                            ward: string | null;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     AdminOrderController_confirm_v1: {
         parameters: {
             query?: never;
@@ -9915,6 +10130,41 @@ export interface operations {
                             id: number;
                             reason: string;
                         }[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminOrderController_stats_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        cancellationRequests: number;
+                        processing: number;
+                        receivableVnd: number;
+                        shipping: number;
+                        toConfirm: number;
+                        unpaidOrders: number;
                     };
                 };
             };
@@ -10038,6 +10288,17 @@ export interface operations {
                         status: "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
                         subtotalVnd: number;
                         totalVnd: number;
+                        transfers: {
+                            actorUserId: number | null;
+                            amountVnd: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            externalReference: string;
+                            id: number;
+                            /** @enum {string} */
+                            kind: "receipt" | "topup" | "collection" | "refund";
+                            reason: string;
+                        }[];
                         /** Format: date-time */
                         updatedAt: string;
                         upfrontDueVnd: number;
@@ -10173,6 +10434,17 @@ export interface operations {
                         status: "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
                         subtotalVnd: number;
                         totalVnd: number;
+                        transfers: {
+                            actorUserId: number | null;
+                            amountVnd: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            externalReference: string;
+                            id: number;
+                            /** @enum {string} */
+                            kind: "receipt" | "topup" | "collection" | "refund";
+                            reason: string;
+                        }[];
                         /** Format: date-time */
                         updatedAt: string;
                         upfrontDueVnd: number;
@@ -10759,6 +11031,17 @@ export interface operations {
                         status: "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
                         subtotalVnd: number;
                         totalVnd: number;
+                        transfers: {
+                            actorUserId: number | null;
+                            amountVnd: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            externalReference: string;
+                            id: number;
+                            /** @enum {string} */
+                            kind: "receipt" | "topup" | "collection" | "refund";
+                            reason: string;
+                        }[];
                         /** Format: date-time */
                         updatedAt: string;
                         upfrontDueVnd: number;
@@ -16839,6 +17122,189 @@ export interface operations {
             };
         };
     };
+    OrderController_list_v1: {
+        parameters: {
+            query?: {
+                tab?: "all" | "to_pay" | "to_ship" | "shipping" | "returns";
+                page?: number;
+                perPage?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            address: string;
+                            benefitSnapshot: {
+                                [key: string]: unknown;
+                            } | null;
+                            cancelNote: string | null;
+                            /** @enum {string|null} */
+                            cancelReason: "changed_mind" | "wrong_address" | "wrong_item" | "found_better_price" | "delivery_too_slow" | "duplicate_order" | "other" | "customer_request" | "out_of_stock" | "customer_unreachable" | "payment_not_received" | "address_unserviceable" | "suspected_fraud" | "payment_timeout" | null;
+                            cancelRequest: {
+                                /** Format: date-time */
+                                decidedAt: string | null;
+                                decisionNote: string | null;
+                                note: string | null;
+                                /** @enum {string} */
+                                reason: "changed_mind" | "wrong_address" | "wrong_item" | "found_better_price" | "delivery_too_slow" | "duplicate_order" | "other";
+                                /** Format: date-time */
+                                requestedAt: string;
+                                /** @enum {string} */
+                                status: "PENDING" | "APPROVED" | "REJECTED";
+                            } | null;
+                            cancellationFeeVnd: number;
+                            /** Format: date-time */
+                            cancelledAt: string | null;
+                            /** @enum {string|null} */
+                            cancelledBy: "customer" | "staff" | "system" | null;
+                            city: string;
+                            communeCode: string | null;
+                            /** Format: date-time */
+                            confirmedAt: string | null;
+                            couponCode: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            deliveredAt: string | null;
+                            directSale: {
+                                /** @enum {string} */
+                                fulfillment: "HANDOVER" | "DELIVERY";
+                                /** @enum {string} */
+                                payment: "CASH" | "BANK_TRANSFER" | "UNPAID";
+                            } | null;
+                            discountVnd: number;
+                            district: string | null;
+                            districtCode: string | null;
+                            estimatedShippingFeeVnd: number;
+                            freeshipCode: string | null;
+                            /** @enum {string|null} */
+                            fulfillmentMethod: "COURIER_COD" | "DIRECT_MEETING" | null;
+                            handoverCode: string | null;
+                            id: number;
+                            isRefundedToSource: boolean;
+                            items: {
+                                id: number;
+                                imageUrl: string;
+                                modelSnapshot: {
+                                    [key: string]: unknown;
+                                } | null;
+                                productId: number;
+                                productName: string;
+                                quantity: number;
+                                unitPriceVnd: number;
+                            }[];
+                            latitude: number | null;
+                            longitude: number | null;
+                            meeting: {
+                                [key: string]: unknown;
+                            } | null;
+                            note: string | null;
+                            /** Format: date-time */
+                            paymentDueAt: string | null;
+                            /** @enum {string|null} */
+                            paymentPlan: "deposit" | "full" | null;
+                            paymentSource: string | null;
+                            /** @enum {string} */
+                            paymentStatus: "PENDING" | "PAID";
+                            phone: string;
+                            prepaidVnd: number;
+                            provinceCode: string | null;
+                            recipientName: string;
+                            refunds: {
+                                amountVnd: number;
+                                /** Format: date-time */
+                                completedAt: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                isPayoutFailed: boolean;
+                                paidFrom: {
+                                    bankName: string | null;
+                                    maskedAccount: string;
+                                } | null;
+                                /** @enum {string} */
+                                status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                            }[];
+                            requiresCollectionConfirmation: boolean;
+                            /** @enum {string} */
+                            salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
+                            shippingDiscountVnd: number;
+                            shippingFeePayer: string | null;
+                            shippingFeeVnd: number;
+                            /** @enum {string} */
+                            status: "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+                            subtotalVnd: number;
+                            totalVnd: number;
+                            transfers: {
+                                amountVnd: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                id: number;
+                                /** @enum {string} */
+                                kind: "receipt" | "topup" | "collection" | "refund";
+                            }[];
+                            /** Format: date-time */
+                            updatedAt: string;
+                            upfrontDueVnd: number;
+                            userId: number | null;
+                            ward: string | null;
+                        }[];
+                        page: number;
+                        perPage: number;
+                        total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    OrderController_count_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     OrderController_get_v1: {
         parameters: {
             query?: never;
@@ -16904,6 +17370,7 @@ export interface operations {
                         fulfillmentMethod: "COURIER_COD" | "DIRECT_MEETING" | null;
                         handoverCode: string | null;
                         id: number;
+                        isRefundedToSource: boolean;
                         items: {
                             id: number;
                             imageUrl: string;
@@ -16932,6 +17399,21 @@ export interface operations {
                         prepaidVnd: number;
                         provinceCode: string | null;
                         recipientName: string;
+                        refunds: {
+                            amountVnd: number;
+                            /** Format: date-time */
+                            completedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            isPayoutFailed: boolean;
+                            paidFrom: {
+                                bankName: string | null;
+                                maskedAccount: string;
+                            } | null;
+                            /** @enum {string} */
+                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                        }[];
                         requiresCollectionConfirmation: boolean;
                         /** @enum {string} */
                         salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
@@ -16942,6 +17424,14 @@ export interface operations {
                         status: "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
                         subtotalVnd: number;
                         totalVnd: number;
+                        transfers: {
+                            amountVnd: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            /** @enum {string} */
+                            kind: "receipt" | "topup" | "collection" | "refund";
+                        }[];
                         /** Format: date-time */
                         updatedAt: string;
                         upfrontDueVnd: number;
@@ -17035,6 +17525,7 @@ export interface operations {
                         fulfillmentMethod: "COURIER_COD" | "DIRECT_MEETING" | null;
                         handoverCode: string | null;
                         id: number;
+                        isRefundedToSource: boolean;
                         items: {
                             id: number;
                             imageUrl: string;
@@ -17063,6 +17554,21 @@ export interface operations {
                         prepaidVnd: number;
                         provinceCode: string | null;
                         recipientName: string;
+                        refunds: {
+                            amountVnd: number;
+                            /** Format: date-time */
+                            completedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            isPayoutFailed: boolean;
+                            paidFrom: {
+                                bankName: string | null;
+                                maskedAccount: string;
+                            } | null;
+                            /** @enum {string} */
+                            status: "requested" | "approved" | "completed" | "rejected" | "reconciliation";
+                        }[];
                         requiresCollectionConfirmation: boolean;
                         /** @enum {string} */
                         salesChannel: "WEBSITE" | "COUNTER" | "ASSISTED";
@@ -17073,6 +17579,14 @@ export interface operations {
                         status: "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
                         subtotalVnd: number;
                         totalVnd: number;
+                        transfers: {
+                            amountVnd: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            id: number;
+                            /** @enum {string} */
+                            kind: "receipt" | "topup" | "collection" | "refund";
+                        }[];
                         /** Format: date-time */
                         updatedAt: string;
                         upfrontDueVnd: number;

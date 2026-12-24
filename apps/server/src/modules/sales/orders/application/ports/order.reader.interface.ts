@@ -1,4 +1,6 @@
-import type { Order } from '../../domain/order.entity.js';
+import type { IPage, IPageRequest } from '#common/application/page.interface.js';
+import type { ICustomerPurchases } from '../../../../customers/identity/index.js';
+import type { Order, OrderStatus } from '../../domain/order.entity.js';
 
 /** A sale staff made at the counter or on the phone. */
 export interface IDirectSale {
@@ -39,8 +41,57 @@ export interface IReadOrder {
   readonly details: IOrderDetails;
 }
 
+/** How a customer finds an order. `returns`: cancelled, or the customer asked to cancel. */
+export const ORDER_TABS = ['all', 'to_pay', 'to_ship', 'shipping', 'returns'] as const;
+export type OrderTab = (typeof ORDER_TABS)[number];
+
+/** What waits for staff: money, a confirmation, or an answer to a cancellation request. */
+export const ORDER_ATTENTIONS = ['unpaid', 'to_confirm', 'cancellation'] as const;
+export const ORDER_SORTS = ['id', 'totalVnd', 'status', 'createdAt', 'updatedAt'] as const;
+
+export interface IOrderSearch extends IPageRequest {
+  /** The number of an order, a name, a phone number or an email address, or a part of them. */
+  readonly search?: string | undefined;
+  readonly statuses?: readonly OrderStatus[] | undefined;
+  readonly channels?: readonly IOrderDetails['salesChannel'][] | undefined;
+  readonly attention?: (typeof ORDER_ATTENTIONS)[number] | undefined;
+  readonly sort: (typeof ORDER_SORTS)[number];
+  readonly direction: 'asc' | 'desc';
+}
+
+export interface IOrderStats {
+  readonly processing: number;
+  readonly toConfirm: number;
+  readonly shipping: number;
+  /** What customers still have to pay for orders that are not cancelled. */
+  readonly receivableVnd: number;
+  readonly unpaidOrders: number;
+  readonly cancellationRequests: number;
+}
+
+/** An order of the tab `returns`. */
+export interface ICancelledOrder {
+  readonly id: number;
+  /** What the customer paid and the shop does not keep; 0 while the order is not cancelled. */
+  readonly owedVnd: number;
+  readonly awaitsAnswer: boolean;
+}
+
 export interface IOrderReader {
   read(orderId: number): Promise<IReadOrder | null>;
+  listOfCustomer(customerUserId: number, tab: OrderTab, page: IPageRequest): Promise<IPage<IReadOrder>>;
+  countOfCustomer(customerUserId: number, tab: OrderTab): Promise<number>;
+  listCancelled(customerUserId: number): Promise<ICancelledOrder[]>;
+  search(search: IOrderSearch): Promise<IPage<IReadOrder>>;
+  stats(): Promise<IOrderStats>;
+  /** Delivered orders of these customers. */
+  listPurchases(userIds: readonly number[]): Promise<ICustomerPurchases[]>;
+  /** The next customers with at least `minOrders` delivered orders, in ascending order of the id. */
+  listBuyers(request: {
+    readonly minOrders: number;
+    readonly afterUserId: number;
+    readonly limit: number;
+  }): Promise<Pick<ICustomerPurchases, 'userId' | 'completedOrders'>[]>;
 }
 
 export const ORDER_READER = Symbol('ORDER_READER');

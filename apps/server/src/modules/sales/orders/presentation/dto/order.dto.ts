@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { idSchema } from '#platform/http/request.schema.js';
+import { idSchema, pageQueryFields } from '#platform/http/request.schema.js';
+import { ORDER_ATTENTIONS, ORDER_SORTS, ORDER_TABS } from '../../application/ports/order.reader.interface.js';
 import { CUSTOMER_CANCEL_REASONS, STAFF_CANCEL_REASONS } from '../../domain/cancellation.policy.js';
 
 /** Which reasons and notes are allowed is a rule of the order: it answers `CANCEL_REASON_REQUIRED`. */
@@ -26,6 +27,24 @@ export const confirmedOrdersResponseSchema = z.object({
   refused: z.array(z.object({ id: z.int(), reason: z.string() })),
 });
 
+const status = z.enum(['PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED']);
+const salesChannel = z.enum(['WEBSITE', 'COUNTER', 'ASSISTED']);
+
+export const listOwnOrdersSchema = z.object({ tab: z.enum(ORDER_TABS).default('all'), ...pageQueryFields });
+export type ListOwnOrdersDto = z.output<typeof listOwnOrdersSchema>;
+
+/** `status` and `channel` may be repeated: `?status=SHIPPED&status=DELIVERED`. */
+export const listOrdersSchema = z.object({
+  q: z.string().trim().max(255).optional(),
+  status: z.union([status, z.array(status)]).optional(),
+  channel: z.union([salesChannel, z.array(salesChannel)]).optional(),
+  attention: z.enum(ORDER_ATTENTIONS).optional(),
+  sort: z.enum(ORDER_SORTS).default('createdAt'),
+  direction: z.enum(['asc', 'desc']).default('desc'),
+  ...pageQueryFields,
+});
+export type ListOrdersDto = z.output<typeof listOrdersSchema>;
+
 const isoTime = z.iso.datetime();
 const json = z.record(z.string(), z.unknown()).nullable();
 const text = z.string().nullable();
@@ -38,11 +57,11 @@ const cancelRequest = z.object({
   decisionNote: text,
 });
 
-export const orderResponseSchema = z.object({
+const orderSchema = z.object({
   id: z.int(),
   userId: z.int().nullable(),
-  status: z.enum(['PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED']),
-  salesChannel: z.enum(['WEBSITE', 'COUNTER', 'ASSISTED']),
+  status,
+  salesChannel,
   directSale: z
     .object({ fulfillment: z.enum(['HANDOVER', 'DELIVERY']), payment: z.enum(['CASH', 'BANK_TRANSFER', 'UNPAID']) })
     .nullable(),
@@ -103,9 +122,56 @@ export const orderResponseSchema = z.object({
   updatedAt: isoTime,
 });
 
-export const adminOrderResponseSchema = orderResponseSchema.extend({
+const adminOrderSchema = orderSchema.extend({
   createdByUserId: z.int().nullable(),
   confirmedByUserId: z.int().nullable(),
   shippingQuote: json,
   cancelRequest: cancelRequest.extend({ decidedByUserId: z.int().nullable() }).nullable(),
+});
+
+const transfer = z.object({
+  id: z.int(),
+  kind: z.enum(['receipt', 'topup', 'collection', 'refund']),
+  amountVnd: z.int(),
+  createdAt: isoTime,
+});
+const pageOf = <T extends z.ZodType>(item: T) =>
+  z.object({ items: z.array(item), page: z.int(), perPage: z.int(), total: z.int() });
+
+export const ownOrderResponseSchema = orderSchema.extend({
+  transfers: z.array(transfer),
+  refunds: z.array(
+    z.object({
+      id: z.int(),
+      status: z.enum(['requested', 'approved', 'completed', 'rejected', 'reconciliation']),
+      amountVnd: z.int(),
+      createdAt: isoTime,
+      completedAt: isoTime.nullable(),
+      paidFrom: z.object({ bankName: text, maskedAccount: z.string() }).nullable(),
+      isPayoutFailed: z.boolean(),
+    }),
+  ),
+  isRefundedToSource: z.boolean(),
+});
+export const ownOrderPageResponseSchema = pageOf(ownOrderResponseSchema);
+export const orderCountsResponseSchema = z.record(z.enum(ORDER_TABS), z.int());
+
+export const adminOrderResponseSchema = adminOrderSchema.extend({
+  transfers: z.array(
+    transfer.extend({ externalReference: z.string(), actorUserId: z.int().nullable(), reason: z.string() }),
+  ),
+});
+export const adminOrderPageResponseSchema = pageOf(
+  adminOrderSchema.extend({
+    outstandingVnd: z.int(),
+    customer: z.object({ id: z.int(), email: z.string(), firstName: z.string(), lastName: z.string() }).nullable(),
+  }),
+);
+export const orderStatsResponseSchema = z.object({
+  processing: z.int(),
+  toConfirm: z.int(),
+  shipping: z.int(),
+  receivableVnd: z.int(),
+  unpaidOrders: z.int(),
+  cancellationRequests: z.int(),
 });

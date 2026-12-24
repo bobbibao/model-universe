@@ -9,6 +9,6 @@ export class ListRefundsOfRecordHandler implements IQueryHandler<ListRefundsOfRe
   constructor(@Inject(REFUND_REPOSITORY) private readonly refunds: IRefundRepository) {}
 
   async execute({ purpose, entityId }: ListRefundsOfRecordQuery): Promise<IRefundView[]> {
-    return (await this.refunds.listOf(purpose, entityId)).map(toRefundView);
+    return (await this.refunds.listOf(purpose, [entityId])).map(toRefundView);
   }
 }

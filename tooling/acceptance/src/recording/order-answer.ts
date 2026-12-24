@@ -7,6 +7,8 @@ const RENAMED: Readonly<Record<string, string>> = {
   shippingFee: 'shippingFeeVnd',
   total: 'totalVnd',
   unitPrice: 'unitPriceVnd',
+  refundToSource: 'isRefundedToSource',
+  prepayments: 'transfers',
 };
 /** Columns nobody shows: always the same, worked out from another field, or for the server alone. */
 const LEFT_OUT = [

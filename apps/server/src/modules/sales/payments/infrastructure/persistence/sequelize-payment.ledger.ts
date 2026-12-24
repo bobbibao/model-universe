@@ -1,11 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { QueryTypes } from 'sequelize';
+import { Op, QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type { IProviderPayment, IProviderTransaction } from '../../application/ports/payment-gateway.interface.js';
 import type {
   INewLedgerEntry,
+  IOrderTransfer,
   IPaidRecord,
   IPaymentLedger,
   IPaymentSource,
@@ -19,6 +20,17 @@ import { PaymentSourceModel } from './payment-source.model.js';
 
 /** Namespace of the advisory locks on bank references. */
 const REFERENCE_LOCK = 836_210;
+
+const toTransfer = (row: OrderPrepaymentModel | OrderReceiptModel, kind: IOrderTransfer['kind']): IOrderTransfer => ({
+  id: row.id as number,
+  orderId: row.orderId,
+  kind,
+  amountVnd: row.amountVnd,
+  externalReference: row.externalReference,
+  actorUserId: row.actorUserId,
+  reason: row.reason,
+  createdAt: row.createdAt as Date,
+});
 
 @Injectable()
 export class SequelizePaymentLedger implements IPaymentLedger {
@@ -44,6 +56,18 @@ export class SequelizePaymentLedger implements IPaymentLedger {
       },
     );
     return entry ?? null;
+  }
+
+  async listOfOrders(orderIds: readonly number[]): Promise<IOrderTransfer[]> {
+    const query = { where: { orderId: { [Op.in]: [...orderIds] } }, order: [['id', 'ASC']] as [string, string][] };
+    const [prepayments, receipts] = await Promise.all([
+      OrderPrepaymentModel.findAll(query),
+      OrderReceiptModel.findAll(query),
+    ]);
+    return [
+      ...prepayments.map((row) => toTransfer(row, row.kind)),
+      ...receipts.map((row) => toTransfer(row, 'collection')),
+    ];
   }
 
   async refundedVnd(orderId: number, transaction: ITransaction): Promise<number> {

@@ -3,7 +3,7 @@ import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import type { IShopRecords } from '../../application/ports/shop-records.interface.js';
+import type { ICustomerName, IShopRecords } from '../../application/ports/shop-records.interface.js';
 
 /** Reads, and never writes, the table of identity until its facade answers this. */
 @Injectable()
@@ -20,5 +20,14 @@ export class SequelizeShopRecords implements IShopRecords {
       },
     );
     return user?.email ?? null;
+  }
+
+  async listCustomers(userIds: readonly number[]): Promise<ICustomerName[]> {
+    if (!userIds.length) return [];
+    return this.sequelize.query<ICustomerName>(
+      `SELECT id, email, first_name AS "firstName", last_name AS "lastName"
+         FROM identity."user" WHERE id IN (:userIds)`,
+      { replacements: { userIds: [...userIds] }, type: QueryTypes.SELECT },
+    );
   }
 }

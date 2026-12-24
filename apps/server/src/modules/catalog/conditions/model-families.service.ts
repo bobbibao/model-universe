@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { Op } from 'sequelize';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
-import { containsPattern } from '#database/contains-pattern.js';
+import { containsPattern } from '#database/folded-search.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type { ModelFamilyDto } from './model-family.dto.js';
 import { ModelFamilyModel } from './model-family.model.js';
