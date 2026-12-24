@@ -7588,6 +7588,702 @@ paths:
       summary: Replace the scopes of an admin; only the shop owner may
       tags:
         - identity
+  /api/v1/admin/condition-nodes:
+    get:
+      operationId: AdminConditionTreeController_list_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    description:
+                      nullable: true
+                      type: string
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    isActive:
+                      type: boolean
+                    itemTypes:
+                      items:
+                        enum:
+                          - new
+                          - preowned
+                        type: string
+                      type: array
+                    key:
+                      type: string
+                    nameEn:
+                      type: string
+                    nameVi:
+                      type: string
+                    parentId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      nullable: true
+                      type: integer
+                    productCount:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    selectable:
+                      type: boolean
+                    selectionMode:
+                      enum:
+                        - multiple
+                        - single
+                      type: string
+                    sortOrder:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    version:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - id
+                    - parentId
+                    - key
+                    - nameVi
+                    - nameEn
+                    - description
+                    - selectable
+                    - selectionMode
+                    - itemTypes
+                    - sortOrder
+                    - isActive
+                    - version
+                    - productCount
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The tree of detailed conditions, with the number of products below each
+      tags:
+        - conditions
+    post:
+      operationId: AdminConditionTreeController_create_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                description:
+                  maxLength: 2000
+                  nullable: true
+                  type: string
+                isActive:
+                  type: boolean
+                itemTypes:
+                  items:
+                    enum:
+                      - new
+                      - preowned
+                    type: string
+                  maxItems: 2
+                  minItems: 1
+                  type: array
+                key:
+                  pattern: ^[a-z][a-z0-9-]{1,99}$
+                  type: string
+                nameEn:
+                  maxLength: 120
+                  minLength: 1
+                  type: string
+                nameVi:
+                  maxLength: 120
+                  minLength: 1
+                  type: string
+                parentId:
+                  maximum: 2147483647
+                  minimum: 1
+                  nullable: true
+                  type: integer
+                selectable:
+                  type: boolean
+                selectionMode:
+                  enum:
+                    - multiple
+                    - single
+                  type: string
+                sortOrder:
+                  maximum: 2147483647
+                  minimum: -2147483648
+                  type: integer
+              required:
+                - nameVi
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  description:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isActive:
+                    type: boolean
+                  itemTypes:
+                    items:
+                      enum:
+                        - new
+                        - preowned
+                      type: string
+                    type: array
+                  key:
+                    type: string
+                  nameEn:
+                    type: string
+                  nameVi:
+                    type: string
+                  parentId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  selectable:
+                    type: boolean
+                  selectionMode:
+                    enum:
+                      - multiple
+                      - single
+                    type: string
+                  sortOrder:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - parentId
+                  - key
+                  - nameVi
+                  - nameEn
+                  - description
+                  - selectable
+                  - selectionMode
+                  - itemTypes
+                  - sortOrder
+                  - isActive
+                  - version
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Add a condition or a group
+      tags:
+        - conditions
+  /api/v1/admin/condition-nodes/{nodeId}:
+    delete:
+      operationId: AdminConditionTreeController_remove_v1
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+        - in: query
+          name: expectedVersion
+          required: true
+          schema:
+            type: number
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Delete a condition that was never used
+      tags:
+        - conditions
+    patch:
+      operationId: AdminConditionTreeController_update_v1
+      parameters:
+        - in: path
+          name: nodeId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                confirmImpact:
+                  default: false
+                  type: boolean
+                description:
+                  maxLength: 2000
+                  nullable: true
+                  type: string
+                expectedVersion:
+                  maximum: 9007199254740991
+                  minimum: 0
+                  type: integer
+                isActive:
+                  type: boolean
+                itemTypes:
+                  items:
+                    enum:
+                      - new
+                      - preowned
+                    type: string
+                  maxItems: 2
+                  minItems: 1
+                  type: array
+                nameEn:
+                  maxLength: 120
+                  minLength: 1
+                  type: string
+                nameVi:
+                  maxLength: 120
+                  minLength: 1
+                  type: string
+                parentId:
+                  maximum: 2147483647
+                  minimum: 1
+                  nullable: true
+                  type: integer
+                selectable:
+                  type: boolean
+                selectionMode:
+                  enum:
+                    - multiple
+                    - single
+                  type: string
+                sortOrder:
+                  maximum: 2147483647
+                  minimum: -2147483648
+                  type: integer
+              required:
+                - expectedVersion
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  description:
+                    nullable: true
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  isActive:
+                    type: boolean
+                  itemTypes:
+                    items:
+                      enum:
+                        - new
+                        - preowned
+                      type: string
+                    type: array
+                  key:
+                    type: string
+                  nameEn:
+                    type: string
+                  nameVi:
+                    type: string
+                  parentId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  selectable:
+                    type: boolean
+                  selectionMode:
+                    enum:
+                      - multiple
+                      - single
+                    type: string
+                  sortOrder:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  version:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                required:
+                  - id
+                  - parentId
+                  - key
+                  - nameVi
+                  - nameEn
+                  - description
+                  - selectable
+                  - selectionMode
+                  - itemTypes
+                  - sortOrder
+                  - isActive
+                  - version
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Change, move or retire a condition; what products have stays valid
+      tags:
+        - conditions
+  /api/v1/admin/condition-types:
+    get:
+      operationId: AdminConditionTypesController_list_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    descriptionEn:
+                      nullable: true
+                      type: string
+                    descriptionVi:
+                      nullable: true
+                      type: string
+                    isActive:
+                      type: boolean
+                    isSystem:
+                      type: boolean
+                    key:
+                      type: string
+                    nameEn:
+                      type: string
+                    nameVi:
+                      type: string
+                    productCount:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    requiresDefects:
+                      type: boolean
+                    requiresMissingAccessories:
+                      type: boolean
+                    skuSuffix:
+                      type: string
+                    sortOrder:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    uniqueUnit:
+                      type: boolean
+                  required:
+                    - key
+                    - nameVi
+                    - nameEn
+                    - descriptionVi
+                    - descriptionEn
+                    - skuSuffix
+                    - sortOrder
+                    - isActive
+                    - isSystem
+                    - uniqueUnit
+                    - requiresMissingAccessories
+                    - requiresDefects
+                    - productCount
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The conditions a unit can be sold in, with the number of products in each
+      tags:
+        - conditions
+    post:
+      operationId: AdminConditionTypesController_create_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                descriptionEn:
+                  maxLength: 500
+                  nullable: true
+                  type: string
+                descriptionVi:
+                  maxLength: 500
+                  nullable: true
+                  type: string
+                isActive:
+                  type: boolean
+                key:
+                  type: string
+                nameEn:
+                  maxLength: 80
+                  minLength: 1
+                  type: string
+                nameVi:
+                  maxLength: 80
+                  minLength: 1
+                  type: string
+                requiresDefects:
+                  type: boolean
+                requiresMissingAccessories:
+                  type: boolean
+                skuSuffix:
+                  pattern: ^[A-Z0-9]{1,8}$
+                  type: string
+                sortOrder:
+                  maximum: 10000
+                  minimum: 0
+                  type: integer
+                uniqueUnit:
+                  type: boolean
+              required:
+                - nameVi
+                - nameEn
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  descriptionEn:
+                    nullable: true
+                    type: string
+                  descriptionVi:
+                    nullable: true
+                    type: string
+                  isActive:
+                    type: boolean
+                  isSystem:
+                    type: boolean
+                  key:
+                    type: string
+                  nameEn:
+                    type: string
+                  nameVi:
+                    type: string
+                  requiresDefects:
+                    type: boolean
+                  requiresMissingAccessories:
+                    type: boolean
+                  skuSuffix:
+                    type: string
+                  sortOrder:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  uniqueUnit:
+                    type: boolean
+                required:
+                  - key
+                  - nameVi
+                  - nameEn
+                  - descriptionVi
+                  - descriptionEn
+                  - skuSuffix
+                  - sortOrder
+                  - isActive
+                  - isSystem
+                  - uniqueUnit
+                  - requiresMissingAccessories
+                  - requiresDefects
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Add a condition with its rules
+      tags:
+        - conditions
+  /api/v1/admin/condition-types/{key}:
+    delete:
+      operationId: AdminConditionTypesController_remove_v1
+      parameters:
+        - in: path
+          name: key
+          required: true
+          schema:
+            maxLength: 40
+            type: string
+      responses:
+        "204":
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Delete an added condition no product has
+      tags:
+        - conditions
+    patch:
+      operationId: AdminConditionTypesController_update_v1
+      parameters:
+        - in: path
+          name: key
+          required: true
+          schema:
+            maxLength: 40
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                descriptionEn:
+                  maxLength: 500
+                  nullable: true
+                  type: string
+                descriptionVi:
+                  maxLength: 500
+                  nullable: true
+                  type: string
+                isActive:
+                  type: boolean
+                nameEn:
+                  maxLength: 80
+                  minLength: 1
+                  type: string
+                nameVi:
+                  maxLength: 80
+                  minLength: 1
+                  type: string
+                requiresDefects:
+                  type: boolean
+                requiresMissingAccessories:
+                  type: boolean
+                skuSuffix:
+                  pattern: ^[A-Z0-9]{1,8}$
+                  type: string
+                sortOrder:
+                  maximum: 10000
+                  minimum: 0
+                  type: integer
+                uniqueUnit:
+                  type: boolean
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  descriptionEn:
+                    nullable: true
+                    type: string
+                  descriptionVi:
+                    nullable: true
+                    type: string
+                  isActive:
+                    type: boolean
+                  isSystem:
+                    type: boolean
+                  key:
+                    type: string
+                  nameEn:
+                    type: string
+                  nameVi:
+                    type: string
+                  requiresDefects:
+                    type: boolean
+                  requiresMissingAccessories:
+                    type: boolean
+                  skuSuffix:
+                    type: string
+                  sortOrder:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  uniqueUnit:
+                    type: boolean
+                required:
+                  - key
+                  - nameVi
+                  - nameEn
+                  - descriptionVi
+                  - descriptionEn
+                  - skuSuffix
+                  - sortOrder
+                  - isActive
+                  - isSystem
+                  - uniqueUnit
+                  - requiresMissingAccessories
+                  - requiresDefects
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Rename, describe, order or retire a condition; the rules only of an added one
+      tags:
+        - conditions
   /api/v1/admin/loyalty:
     get:
       operationId: AdminLoyaltyController_queue_v1
@@ -7599,6 +8295,78 @@ paths:
               schema:
                 additionalProperties: false
                 properties:
+                  claims:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        claimedVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        note:
+                          nullable: true
+                          type: string
+                        recognizedVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        reviewReason:
+                          nullable: true
+                          type: string
+                        reviewedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        reviewedByUserId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        status:
+                          enum:
+                            - submitted
+                            - approved
+                            - rejected
+                          type: string
+                        transactionDate:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        transactionReference:
+                          type: string
+                        userId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        verifiedReference:
+                          nullable: true
+                          type: string
+                      required:
+                        - id
+                        - userId
+                        - status
+                        - transactionReference
+                        - transactionDate
+                        - claimedVnd
+                        - note
+                        - recognizedVnd
+                        - verifiedReference
+                        - reviewReason
+                        - reviewedAt
+                        - createdAt
+                        - reviewedByUserId
+                      type: object
+                    type: array
                   customers:
                     additionalProperties:
                       additionalProperties: false
@@ -7765,6 +8533,7 @@ paths:
                     type: object
                 required:
                   - holds
+                  - claims
                   - gifts
                   - customers
                 type: object
@@ -7942,6 +8711,338 @@ paths:
       security:
         - __Host-mu_admin: []
       summary: Give points for purchases completed before the loyalty policy was approved
+      tags:
+        - loyalty
+  /api/v1/admin/loyalty/claims/{claimId}:
+    get:
+      operationId: AdminClaimsController_get_v1
+      parameters:
+        - in: path
+          name: claimId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  claimedVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  customer:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      email:
+                        type: string
+                      name:
+                        type: string
+                      phone:
+                        nullable: true
+                        type: string
+                    required:
+                      - name
+                      - email
+                      - phone
+                    type: object
+                  evidence:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        mimeType:
+                          type: string
+                        originalName:
+                          type: string
+                        sizeBytes:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - originalName
+                        - mimeType
+                        - sizeBytes
+                        - createdAt
+                      type: object
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  note:
+                    nullable: true
+                    type: string
+                  recognizedVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  reviewReason:
+                    nullable: true
+                    type: string
+                  reviewedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  reviewedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  status:
+                    enum:
+                      - submitted
+                      - approved
+                      - rejected
+                    type: string
+                  transactionDate:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  transactionReference:
+                    type: string
+                  userId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  verifiedReference:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - userId
+                  - status
+                  - transactionReference
+                  - transactionDate
+                  - claimedVnd
+                  - note
+                  - recognizedVnd
+                  - verifiedReference
+                  - reviewReason
+                  - reviewedAt
+                  - createdAt
+                  - reviewedByUserId
+                  - evidence
+                  - customer
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: A claim for an old purchase, with its photos and the member
+      tags:
+        - loyalty
+  /api/v1/admin/loyalty/claims/{claimId}/review:
+    post:
+      operationId: AdminClaimsController_review_v1
+      parameters:
+        - in: path
+          name: claimId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - properties:
+                    decision:
+                      enum:
+                        - rejected
+                      type: string
+                    reason:
+                      maxLength: 1000
+                      minLength: 1
+                      type: string
+                  required:
+                    - decision
+                    - reason
+                  type: object
+                - properties:
+                    decision:
+                      enum:
+                        - approved
+                      type: string
+                    reason:
+                      maxLength: 1000
+                      minLength: 1
+                      type: string
+                    recognizedVnd:
+                      maximum: 2147483647
+                      minimum: 1
+                      type: integer
+                    transactionVerified:
+                      enum:
+                        - true
+                      type: boolean
+                    verifiedReference:
+                      pattern: ^[A-Za-z0-9:_.-]{8,128}$
+                      type: string
+                  required:
+                    - decision
+                    - reason
+                    - recognizedVnd
+                    - verifiedReference
+                    - transactionVerified
+                  type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  claimedVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  customer:
+                    additionalProperties: false
+                    nullable: true
+                    properties:
+                      email:
+                        type: string
+                      name:
+                        type: string
+                      phone:
+                        nullable: true
+                        type: string
+                    required:
+                      - name
+                      - email
+                      - phone
+                    type: object
+                  evidence:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        mimeType:
+                          type: string
+                        originalName:
+                          type: string
+                        sizeBytes:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - originalName
+                        - mimeType
+                        - sizeBytes
+                        - createdAt
+                      type: object
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  note:
+                    nullable: true
+                    type: string
+                  recognizedVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  reviewReason:
+                    nullable: true
+                    type: string
+                  reviewedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  reviewedByUserId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  status:
+                    enum:
+                      - submitted
+                      - approved
+                      - rejected
+                    type: string
+                  transactionDate:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  transactionReference:
+                    type: string
+                  userId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  verifiedReference:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - userId
+                  - status
+                  - transactionReference
+                  - transactionDate
+                  - claimedVnd
+                  - note
+                  - recognizedVnd
+                  - verifiedReference
+                  - reviewReason
+                  - reviewedAt
+                  - createdAt
+                  - reviewedByUserId
+                  - evidence
+                  - customer
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Give points for an old purchase, or refuse
       tags:
         - loyalty
   /api/v1/admin/loyalty/gifts:
@@ -19801,6 +20902,154 @@ paths:
       summary: The categories by name, with the number of products in each
       tags:
         - categories
+  /api/v1/condition-nodes:
+    get:
+      operationId: ConditionsController_listNodes_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    description:
+                      nullable: true
+                      type: string
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    isActive:
+                      type: boolean
+                    itemTypes:
+                      items:
+                        enum:
+                          - new
+                          - preowned
+                        type: string
+                      type: array
+                    key:
+                      type: string
+                    nameEn:
+                      type: string
+                    nameVi:
+                      type: string
+                    parentId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      nullable: true
+                      type: integer
+                    selectable:
+                      type: boolean
+                    selectionMode:
+                      enum:
+                        - multiple
+                        - single
+                      type: string
+                    sortOrder:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    version:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - id
+                    - parentId
+                    - key
+                    - nameVi
+                    - nameEn
+                    - description
+                    - selectable
+                    - selectionMode
+                    - itemTypes
+                    - sortOrder
+                    - isActive
+                    - version
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: The tree of detailed conditions, retired ones included
+      tags:
+        - conditions
+  /api/v1/condition-types:
+    get:
+      operationId: ConditionsController_listTypes_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    descriptionEn:
+                      nullable: true
+                      type: string
+                    descriptionVi:
+                      nullable: true
+                      type: string
+                    isActive:
+                      type: boolean
+                    isSystem:
+                      type: boolean
+                    key:
+                      type: string
+                    nameEn:
+                      type: string
+                    nameVi:
+                      type: string
+                    requiresDefects:
+                      type: boolean
+                    requiresMissingAccessories:
+                      type: boolean
+                    skuSuffix:
+                      type: string
+                    sortOrder:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    uniqueUnit:
+                      type: boolean
+                  required:
+                    - key
+                    - nameVi
+                    - nameEn
+                    - descriptionVi
+                    - descriptionEn
+                    - skuSuffix
+                    - sortOrder
+                    - isActive
+                    - isSystem
+                    - uniqueUnit
+                    - requiresMissingAccessories
+                    - requiresDefects
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: The conditions a unit can be sold in, retired ones included
+      tags:
+        - conditions
   /api/v1/consent:
     post:
       operationId: ConsentController_record_v1
@@ -19926,6 +21175,72 @@ paths:
                       - tier
                       - nextTier
                     type: object
+                  claims:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        claimedVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        note:
+                          nullable: true
+                          type: string
+                        recognizedVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          nullable: true
+                          type: integer
+                        reviewReason:
+                          nullable: true
+                          type: string
+                        reviewedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        status:
+                          enum:
+                            - submitted
+                            - approved
+                            - rejected
+                          type: string
+                        transactionDate:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        transactionReference:
+                          type: string
+                        userId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        verifiedReference:
+                          nullable: true
+                          type: string
+                      required:
+                        - id
+                        - userId
+                        - status
+                        - transactionReference
+                        - transactionDate
+                        - claimedVnd
+                        - note
+                        - recognizedVnd
+                        - verifiedReference
+                        - reviewReason
+                        - reviewedAt
+                        - createdAt
+                      type: object
+                    type: array
                   gifts:
                     items:
                       additionalProperties: false
@@ -20277,6 +21592,7 @@ paths:
                   - pending
                   - rewards
                   - gifts
+                  - claims
                   - history
                   - wallet
                 type: object
@@ -20291,6 +21607,245 @@ paths:
         - access_token: []
         - __Host-mu_admin: []
       summary: My points, tier, rewards and what I can get for points
+      tags:
+        - loyalty
+  /api/v1/loyalty/claims:
+    post:
+      operationId: ClaimsController_submit_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                claimedVnd:
+                  maximum: 2147483647
+                  minimum: 1
+                  type: integer
+                evidenceIds:
+                  items:
+                    maximum: 2147483647
+                    minimum: 1
+                    type: integer
+                  maxItems: 12
+                  minItems: 1
+                  type: array
+                note:
+                  nullable: true
+                  type: string
+                transactionDate:
+                  maxLength: 40
+                  type: string
+                transactionReference:
+                  pattern: ^[A-Za-z0-9:_.-]{8,128}$
+                  type: string
+              required:
+                - transactionReference
+                - transactionDate
+                - claimedVnd
+                - evidenceIds
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  claimedVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  note:
+                    nullable: true
+                    type: string
+                  recognizedVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  reviewReason:
+                    nullable: true
+                    type: string
+                  reviewedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  status:
+                    enum:
+                      - submitted
+                      - approved
+                      - rejected
+                    type: string
+                  transactionDate:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  transactionReference:
+                    type: string
+                  userId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  verifiedReference:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - userId
+                  - status
+                  - transactionReference
+                  - transactionDate
+                  - claimedVnd
+                  - note
+                  - recognizedVnd
+                  - verifiedReference
+                  - reviewReason
+                  - reviewedAt
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: Ask points for an old purchase
+      tags:
+        - loyalty
+  /api/v1/loyalty/claims/{claimId}:
+    get:
+      operationId: ClaimsController_get_v1
+      parameters:
+        - in: path
+          name: claimId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  claimedVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  evidence:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        id:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        mimeType:
+                          type: string
+                        originalName:
+                          type: string
+                        sizeBytes:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - id
+                        - originalName
+                        - mimeType
+                        - sizeBytes
+                        - createdAt
+                      type: object
+                    type: array
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  note:
+                    nullable: true
+                    type: string
+                  recognizedVnd:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    nullable: true
+                    type: integer
+                  reviewReason:
+                    nullable: true
+                    type: string
+                  reviewedAt:
+                    format: date-time
+                    nullable: true
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  status:
+                    enum:
+                      - submitted
+                      - approved
+                      - rejected
+                    type: string
+                  transactionDate:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  transactionReference:
+                    type: string
+                  userId:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  verifiedReference:
+                    nullable: true
+                    type: string
+                required:
+                  - id
+                  - userId
+                  - status
+                  - transactionReference
+                  - transactionDate
+                  - claimedVnd
+                  - note
+                  - recognizedVnd
+                  - verifiedReference
+                  - reviewReason
+                  - reviewedAt
+                  - createdAt
+                  - evidence
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - access_token: []
+        - __Host-mu_admin: []
+      summary: My claim with its photos
       tags:
         - loyalty
   /api/v1/loyalty/gifts/{redemptionId}/delivery:
@@ -20592,6 +22147,63 @@ paths:
       summary: Exchange points for a voucher or a gift
       tags:
         - loyalty
+  /api/v1/model-families:
+    get:
+      operationId: ConditionsController_searchFamilies_v1
+      parameters:
+        - in: query
+          name: q
+          required: false
+          schema:
+            default: ""
+            maxLength: 120
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    brandName:
+                      type: string
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    imageUrl:
+                      nullable: true
+                      type: string
+                    modelCode:
+                      nullable: true
+                      type: string
+                    name:
+                      type: string
+                    scale:
+                      nullable: true
+                      type: string
+                  required:
+                    - id
+                    - name
+                    - brandName
+                    - modelCode
+                    - scale
+                    - imageUrl
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - {}
+      summary: The first 50 models of the shop whose name or code contains the text
+      tags:
+        - conditions
   /api/v1/orders/{orderId}:
     get:
       operationId: OrderController_get_v1
