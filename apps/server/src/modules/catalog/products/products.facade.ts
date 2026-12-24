@@ -17,7 +17,9 @@ import {
   type IStockChange,
   SALE_ITEM_REPOSITORY,
 } from './application/ports/sale-item.repository.interface.js';
-import { assertReceivable, assertUnitReceivable } from './domain/receiving.policy.js';
+import type { ISalePrices } from './application/ports/sale-prices.interface.js';
+import { SalePricesRegistry } from './application/services/sale-prices.registry.js';
+import { assertReceivable, assertTransferable, assertUnitReceivable } from './domain/receiving.policy.js';
 import type { IPriceCounts, IProductPrices } from './domain/product-prices.js';
 import type { ISaleItem } from './domain/sale-item.js';
 
@@ -31,7 +33,13 @@ export class ProductsFacade {
     @Inject(SALE_ITEM_REPOSITORY) private readonly items: ISaleItemRepository,
     @Inject(RECEIVABLE_PRODUCT_REPOSITORY) private readonly receivable: IReceivableProductRepository,
     @Inject(PRODUCT_PRICES_REPOSITORY) private readonly prices: IProductPricesRepository,
+    private readonly salePrices: SalePricesRegistry,
   ) {}
+
+  /** `pricing` calls this at startup: it knows the products, not the other way round. */
+  readSalePricesFrom(prices: ISalePrices): void {
+    this.salePrices.register(prices);
+  }
 
   /** By product id; an unknown id is missing. Also finds what is no longer sold, see `isSellable`. */
   async findSaleItems(
@@ -79,6 +87,20 @@ export class ProductsFacade {
     if (!product) throw new InvalidRequestError('The product does not exist.', { reason: 'PRODUCT_NOT_FOUND' });
     assertUnitReceivable(product);
     await this.receivable.saveUnitReceipt(receipt, transaction);
+  }
+
+  /** The same for units that turned out to be in another condition. They keep their cost, which is answered. */
+  async recordTransfer(
+    { fromProductId, toProductId }: { readonly fromProductId: number; readonly toProductId: number },
+    transaction: ITransaction,
+  ): Promise<number> {
+    const products = await this.receivable.lock([fromProductId, toProductId], transaction);
+    const from = products.find(({ id }) => id === fromProductId);
+    const to = products.find(({ id }) => id === toProductId);
+    if (!from || !to) throw new NotFoundError('The product was not found.');
+    assertTransferable(from, to);
+    await this.receivable.saveImportPrice(toProductId, from.importPriceVnd, transaction);
+    return from.importPriceVnd;
   }
 
   /** Only for `pricing`: the shop's own products with their prices, by id. */

@@ -3,7 +3,7 @@ import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import type { App } from 'supertest/types.js';
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WAYBILLS } from '#modules/sales/orders/application/ports/waybills.interface.js';
 import type { IAdminOrderView } from '#modules/sales/orders/application/queries/order.view.js';
 import { OrdersFacade } from '#modules/sales/orders/index.js';
@@ -238,7 +238,12 @@ describe('the shop', () => {
     expect((await cancel(waiting)).status).toBe(500);
     expect((await answerOf(cancel(gone))).reason).toBe('ORDER_IN_TRANSIT');
     expect(await product()).toEqual({ stock: 3, sold: 2 });
-    expect(await events()).toEqual([]);
+    // Only the failure itself is told, for the log of incidents, which is written after the answer.
+    await vi.waitFor(async () => {
+      expect(await events()).toMatchObject([
+        { type: 'audit.IncidentReported', message: 'The carrier does not answer.' },
+      ]);
+    });
   });
 
   it('does not trouble the carrier for an order that cannot be cancelled', async () => {

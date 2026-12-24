@@ -1,5 +1,14 @@
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
-import type { Coupon } from '../../domain/coupon.entity.js';
+import type { Coupon, ICoupon, ICouponSupply } from '../../domain/coupon.entity.js';
+import type { INewMemberCoupon } from '../../domain/member-coupon.js';
+
+/** The voucher of a member as the member sees it. */
+export interface IRewardCoupon extends Pick<
+  ICoupon,
+  'id' | 'code' | 'discountPercent' | 'fixedAmountVnd' | 'maxDiscountVnd' | 'minOrderVnd' | 'reservedOrderId' | 'usedAt'
+> {
+  readonly expirationDate: Date;
+}
 
 export interface ICouponRepository {
   find(code: string): Promise<Coupon | null>;
@@ -11,6 +20,12 @@ export interface ICouponRepository {
   settleOrder(orderId: number, now: Date): Promise<void>;
   /** The customer saved the coupon to the wallet. */
   hasClaimed(couponId: number, userId: number, transaction?: ITransaction): Promise<boolean>;
+  addMemberCoupon(coupon: INewMemberCoupon, transaction: ITransaction): Promise<number>;
+  /** Nobody else saves the code until the transaction ends. */
+  lockDrop(couponId: number, transaction: ITransaction): Promise<(ICouponSupply & { readonly coupon: Coupon }) | null>;
+  /** The member saves the code. */
+  addClaim(couponId: number, userId: number, transaction: ITransaction): Promise<void>;
+  listRewards(ownerUserId: number, couponIds: readonly number[]): Promise<IRewardCoupon[]>;
 }
 
 export const COUPON_REPOSITORY = Symbol('COUPON_REPOSITORY');

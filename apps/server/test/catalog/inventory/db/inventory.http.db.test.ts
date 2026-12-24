@@ -5,6 +5,8 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CommandBus } from '@nestjs/cqrs';
 import { ReceiveStockCommand } from '#modules/catalog/inventory/application/commands/receive-stock/receive-stock.command.js';
+import { TransferStockCommand } from '#modules/catalog/inventory/application/commands/transfer-stock/transfer-stock.command.js';
+import { insertRow } from '#test/support/insert-row.js';
 import { addProduct } from '#test/fakes/product-rows.js';
 import { signedInAs } from '#test/support/fake-actor.resolver.js';
 import { startApi } from '#test/support/test-apps.js';
@@ -171,7 +173,7 @@ describe('taking in goods', () => {
     await post('stock-imports', receipt, admin, key).expect(201);
     // Also without the store of the answers, such as after a crash.
     const ids = await Promise.all(
-      Array.from({ length: 5 }, () => app.get(CommandBus).execute(new ReceiveStockCommand(receipt, 9, 'once'))),
+      Array.from({ length: 15 }, () => app.get(CommandBus).execute(new ReceiveStockCommand(receipt, 9, 'once'))),
     );
     expect(new Set(ids).size).toBe(1);
     expect((await product(productId)).stock).toBe(8);
@@ -275,7 +277,7 @@ describe('correcting the stock', () => {
     const productId = await addProduct(sequelize, { stock: 5 });
     const items = [{ productId, expectedStock: 5 }];
     const answers = await Promise.all(
-      Array.from({ length: 8 }, () => adjust({ items, correction: { mode: 'add', value: 1 } })),
+      Array.from({ length: 15 }, () => adjust({ items, correction: { mode: 'add', value: 1 } })),
     );
     expect(answers.filter(({ status }) => status === 200)).toHaveLength(1);
     expect((await product(productId)).stock).toBe(6);
@@ -318,4 +320,81 @@ it('lets staff read and only an admin change', async () => {
     expect((await http().delete(`/api/v1/admin/suppliers/${id}`).set(person)).status).toBe(status);
     expect((await get(`stock-imports/${id}`, person)).status).toBe(person === staff ? 404 : status);
   }
+});
+
+describe('units in another condition', () => {
+  let familyId: number;
+  beforeAll(async () => {
+    familyId = await insertRow(sequelize, 'products.model_family', {
+      identity_key: randomUUID(),
+      name: 'RX-78-2',
+      brand_name: 'Bandai',
+      identity: '{}',
+      created_at: new Date(),
+      updated_at: new Date(),
+    });
+  });
+  const pair = async (from: object = {}, to: object = {}) => ({
+    fromProductId: await addReceivable({ model_family_id: familyId, ...from }),
+    toProductId: await addReceivable({ model_family_id: familyId, stock: 0, import_price_vnd: 1, ...to }),
+  });
+  const transfer = (body: object, key?: string, person = admin) =>
+    post('stock-transfers', { quantity: 2, reason: 'Hộp móp', ...body }, person, key);
+
+  it('move with their cost, once for one request', async () => {
+    const products = await pair();
+    const key = randomUUID();
+    expect((await transfer(products, key)).status).toBe(204);
+    expect((await transfer(products, key)).status).toBe(204);
+    // Also without the store of the answers, such as after a crash.
+    const again = { ...products, quantity: 2, reason: 'Hộp móp' };
+    await app.get(CommandBus).execute(new TransferStockCommand(again, 9, key));
+    await expect(
+      app.get(CommandBus).execute(new TransferStockCommand({ ...again, quantity: 1 }, 9, key)),
+    ).rejects.toThrow('another transfer');
+    expect(await product(products.fromProductId)).toEqual({ stock: 3, cost: 500_000 });
+    expect(await product(products.toProductId)).toEqual({ stock: 2, cost: 500_000 });
+    expect(await movements(products.fromProductId)).toMatchObject([{ change: -2, after: 3, cause: 'stock_transfer' }]);
+    expect(await movements(products.toProductId)).toMatchObject([{ change: 2, after: 2, cause: 'stock_transfer' }]);
+  });
+
+  it('are never more than there are, however many admins move them at once', async () => {
+    const { fromProductId, toProductId } = await pair();
+    const answers = await Promise.all(
+      Array.from({ length: 15 }, (_, index) =>
+        index % 3
+          ? transfer({ fromProductId, toProductId, quantity: 1 })
+          : transfer({ fromProductId: toProductId, toProductId: fromProductId, quantity: 1 }),
+      ),
+    );
+    for (const { status } of answers) expect([204, 409]).toContain(status);
+    const [from, to] = [await product(fromProductId), await product(toProductId)];
+    expect(from.stock + to.stock).toBe(5);
+    expect((await transfer({ fromProductId, toProductId, quantity: from.stock + 1 })).body).toMatchObject({
+      reason: 'OUT_OF_STOCK',
+    });
+    expect(await product(fromProductId)).toEqual(from);
+  });
+
+  it.each([
+    ['another model', { model_family_id: null }, 'NOT_THE_SAME_MODEL'],
+    ['a product nobody sorted', { combination_key: null }, 'NOT_THE_SAME_MODEL'],
+    ['a product that waits for its review', { catalog_review_required: true }, 'NOT_THE_SAME_MODEL'],
+    ['a product of a partner', { partner_id: 7 }, 'NOT_THE_SAME_MODEL'],
+    ['a product that is held back', { inventory_status: 'quarantine' }, 'PRODUCT_NOT_RECEIVABLE'],
+  ])('do not move to or from %s', async (_, columns, reason) => {
+    for (const products of [await pair({}, columns), await pair(columns)]) {
+      const { status, body } = (await transfer(products)) as { status: number; body: object };
+      expect([status, body]).toMatchObject([409, { reason }]);
+      expect((await product(products.fromProductId)).stock).toBe(5);
+    }
+  });
+
+  it('are moved only by an admin, to another product that exists', async () => {
+    const products = await pair();
+    expect((await transfer(products, undefined, staff)).status).toBe(403);
+    expect((await transfer({ ...products, toProductId: products.fromProductId })).status).toBe(400);
+    expect((await transfer({ ...products, reason: ' ' })).status).toBe(400);
+    expect((await transfer({ ...products, toProductId: 999_999 })).status).toBe(404);
+  });
 });

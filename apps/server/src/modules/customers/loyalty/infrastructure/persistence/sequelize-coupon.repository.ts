@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
+import { Op } from 'sequelize';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
-import type { ICouponRepository } from '../../application/ports/coupon.repository.interface.js';
-import { Coupon } from '../../domain/coupon.entity.js';
+import type { ICouponRepository, IRewardCoupon } from '../../application/ports/coupon.repository.interface.js';
+import { Coupon, type ICouponSupply } from '../../domain/coupon.entity.js';
+import type { INewMemberCoupon } from '../../domain/member-coupon.js';
 import { CouponModel } from './coupon.model.js';
 import { VoucherClaimModel } from './voucher-claim.model.js';
 
@@ -74,5 +76,52 @@ export class SequelizeCouponRepository implements ICouponRepository {
       transaction: transaction ? toSequelizeTransaction(transaction) : null,
     });
     return count > 0;
+  }
+
+  async addMemberCoupon(coupon: INewMemberCoupon, transaction: ITransaction): Promise<number> {
+    const { startsAt, expiresAt, isProfitGuarded, ...terms } = coupon;
+    const row = await CouponModel.create(
+      {
+        ...terms,
+        startDate: startsAt,
+        expirationDate: expiresAt,
+        profitGuard: isProfitGuarded,
+        source: 'loyalty',
+        usageLimit: 1,
+      },
+      { transaction: toSequelizeTransaction(transaction) },
+    );
+    return row.id as number;
+  }
+
+  async lockDrop(
+    couponId: number,
+    transaction: ITransaction,
+  ): Promise<(ICouponSupply & { readonly coupon: Coupon }) | null> {
+    const inTransaction = toSequelizeTransaction(transaction);
+    const row = await CouponModel.findByPk(couponId, { transaction: inTransaction, lock: inTransaction.LOCK.UPDATE });
+    return row && { coupon: toCoupon(row), claimLimit: row.claimLimit, claimedCount: row.claimedCount };
+  }
+
+  async addClaim(couponId: number, userId: number, transaction: ITransaction): Promise<void> {
+    const inTransaction = toSequelizeTransaction(transaction);
+    await VoucherClaimModel.create({ couponId, userId }, { transaction: inTransaction });
+    await CouponModel.increment('claimedCount', { where: { id: couponId }, transaction: inTransaction });
+  }
+
+  async listRewards(ownerUserId: number, couponIds: readonly number[]): Promise<IRewardCoupon[]> {
+    if (!couponIds.length) return [];
+    const rows = await CouponModel.findAll({ where: { ownerUserId, id: { [Op.in]: [...couponIds] } } });
+    return rows.map((row) => ({
+      id: row.id as number,
+      code: row.code,
+      discountPercent: row.discountPercent,
+      fixedAmountVnd: row.fixedAmountVnd,
+      maxDiscountVnd: row.maxDiscountVnd,
+      minOrderVnd: row.minOrderVnd,
+      expirationDate: row.expirationDate,
+      reservedOrderId: row.reservedOrderId,
+      usedAt: row.usedAt,
+    }));
   }
 }

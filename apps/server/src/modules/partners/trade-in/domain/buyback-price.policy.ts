@@ -1,3 +1,5 @@
+import { buybackPriceVnd } from '@mu/domain';
+
 // Prices of buyback in today's shop. S is the approved real selling price of the same product and condition; the shop
 // keeps a margin of S and pays the customer the rest. Whole VND, rounded half up.
 
@@ -9,14 +11,6 @@ const MISREAD_RULE = 'buyback-tiers-2026-10-26';
 const B17_RULE = 'buyback-17';
 const TIER_RULE = 'buyback-5.0';
 const MARGIN_RULES: readonly string[] = [MARGIN_RULE, CONDITION_RULE, MISREAD_RULE];
-
-const MIN_MARGIN_VND = 100_000;
-const TOP_MARGIN_BASIS_POINTS = 1700;
-/** The steps at 500,001 and 1,150,001 VND are the owner's choice. */
-const MARGIN_TIERS = [
-  { maxPriceVnd: 500_000, basisPoints: 3000 },
-  { maxPriceVnd: 1_150_000, basisPoints: 2000 },
-] as const;
 
 const B17_PERCENT = 17;
 const TIER_DEDUCTION_PER_ISSUE_VND = 50_000;
@@ -87,14 +81,6 @@ export interface IEstimateFacts {
 
 const shareVnd = (amountVnd: number, basisPoints: number): number =>
   Math.floor((amountVnd * basisPoints * 2 + 10_000) / 20_000);
-
-const marginVnd = (sellingPriceVnd: number): number => {
-  const tier = MARGIN_TIERS.find(({ maxPriceVnd }) => sellingPriceVnd <= maxPriceVnd);
-  return Math.max(MIN_MARGIN_VND, shareVnd(sellingPriceVnd, tier?.basisPoints ?? TOP_MARGIN_BASIS_POINTS));
-};
-
-/** What the shop pays for a unit it sells for S: 2,075,000 VND for 2,500,000 VND. */
-export const buybackPriceVnd = (sellingPriceVnd: number): number => sellingPriceVnd - marginVnd(sellingPriceVnd);
 
 export const countIssues = (issues: Issues): number => {
   const byType = new Map<IssueType, number>();

@@ -14,11 +14,13 @@ export interface IStockCause {
     /** The unit a customer took in a trade; the id is the buyback request. */
     | 'buyback_trade'
     | 'checkout_session'
+    | 'loyalty_redemption'
     | 'order'
     | 'reservation'
     | 'return_item'
     | 'stock_adjustment'
     | 'stock_import'
+    | 'stock_transfer'
     | 'support_case';
   readonly id: number;
 }

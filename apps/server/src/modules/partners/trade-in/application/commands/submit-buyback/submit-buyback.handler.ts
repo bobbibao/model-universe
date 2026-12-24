@@ -7,7 +7,7 @@ import { tradeInRequestedEvent } from '#events/trade-in.events.js';
 import { estimateBuyback } from '../../../domain/buyback-price.policy.js';
 import { Buyback, type ITradeItem } from '../../../domain/buyback.entity.js';
 import { BUYBACK_REPOSITORY, type IBuybackRepository } from '../../ports/buyback.repository.interface.js';
-import { CATALOG, type ICatalog } from '../../ports/catalog.interface.js';
+import { ConditionsFacade } from '../../../../../catalog/conditions/index.js';
 import { ConditionCaseResolver } from '../../services/condition-case.resolver.js';
 import { TradeItemFinder } from '../../services/trade-item.finder.js';
 import { UnitPhotosBinder } from '../../services/unit-photos.binder.js';
@@ -21,7 +21,7 @@ export class SubmitBuybackHandler implements ICommandHandler<SubmitBuybackComman
   constructor(
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
     @Inject(BUYBACK_REPOSITORY) private readonly buybacks: IBuybackRepository,
-    @Inject(CATALOG) private readonly catalog: ICatalog,
+    private readonly conditions: ConditionsFacade,
     @Inject(EVENT_PUBLISHER) private readonly events: IEventPublisher,
     private readonly resolver: ConditionCaseResolver,
     private readonly tradeItems: TradeItemFinder,
@@ -63,7 +63,7 @@ export class SubmitBuybackHandler implements ICommandHandler<SubmitBuybackComman
       const buyback = Buyback.submit(id, submission, { missingEvidence, tradeItem }, new Date());
       await this.buybacks.add(buyback, transaction);
       if (conditionCase)
-        await this.catalog.rememberConditions(conditionCase.conditionNodeIds, { type: 'buyback', id }, transaction);
+        await this.conditions.remember(conditionCase.conditionNodeIds, { type: 'buyback', id }, transaction);
       await this.announce(buyback, missingEvidence, transaction);
       return id;
     });

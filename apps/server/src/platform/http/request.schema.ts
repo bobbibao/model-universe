@@ -9,6 +9,8 @@ export const pageQueryFields = {
   page: z.coerce.number().int().min(1).max(100_000).default(1),
   perPage: z.coerce.number().int().min(1).max(100).default(10),
 };
+/** Days of the shop's calendar, both included; spread it into the schema of the query and give it to `periodOf`. */
+export const periodQueryFields = { from: z.iso.date().optional(), to: z.iso.date().optional() };
 /** An amount of money in a body. */
 export const vndSchema = z.int().min(1).max(POSTGRES_INTEGER_MAX);
 /** The reference of a transfer, as on the bank statement. */

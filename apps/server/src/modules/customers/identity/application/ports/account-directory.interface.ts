@@ -1,3 +1,4 @@
+import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import type { Account, AccountRole } from '../../domain/account.entity.js';
 
 export const ACCOUNT_SORTS = ['id', 'email', 'firstName', 'lastName', 'createdAt'] as const;
@@ -27,13 +28,24 @@ export interface IPage<T> {
   readonly total: number;
 }
 
+/** How staff recognise and reach somebody. */
+export interface IAccountContact {
+  /** The email address of somebody without a name. */
+  readonly name: string;
+  readonly email: string;
+  readonly phone: string | null;
+  readonly isActive: boolean;
+}
+
 /** Reads many accounts, for the admin site. */
 export interface IAccountDirectory {
   search(filter: IAccountFilter, page: IAccountPageRequest): Promise<IPage<Account>>;
   count(filter: IAccountFilter): Promise<number>;
+  /** By id; an unknown id is missing. */
+  contactsOf(userIds: readonly number[]): Promise<ReadonlyMap<number, IAccountContact>>;
   /** By id; an unknown id is missing, and somebody without a name has the email address instead. */
   namesOf(userIds: readonly number[]): Promise<ReadonlyMap<number, string>>;
-  findEmail(userId: number): Promise<string | null>;
+  findEmail(userId: number, transaction?: ITransaction): Promise<string | null>;
 }
 
 export const ACCOUNT_DIRECTORY = Symbol('ACCOUNT_DIRECTORY');

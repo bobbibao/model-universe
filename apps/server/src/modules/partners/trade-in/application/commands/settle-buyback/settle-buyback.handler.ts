@@ -2,9 +2,9 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
+import { StockFacade } from '../../../../../catalog/inventory/index.js';
 import { PaymentsFacade } from '../../../../../sales/payments/index.js';
 import { BUYBACK_REPOSITORY, type IBuybackRepository } from '../../ports/buyback.repository.interface.js';
-import { CATALOG, type ICatalog } from '../../ports/catalog.interface.js';
 import { BuybackChanger } from '../../services/buyback.changer.js';
 import { TradeItemFinder } from '../../services/trade-item.finder.js';
 import { SettleBuybackCommand } from './settle-buyback.command.js';
@@ -15,7 +15,7 @@ export class SettleBuybackHandler implements ICommandHandler<SettleBuybackComman
   constructor(
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
     @Inject(BUYBACK_REPOSITORY) private readonly buybacks: IBuybackRepository,
-    @Inject(CATALOG) private readonly catalog: ICatalog,
+    private readonly stock: StockFacade,
     private readonly payments: PaymentsFacade,
     private readonly changer: BuybackChanger,
     private readonly tradeItems: TradeItemFinder,
@@ -45,7 +45,9 @@ export class SettleBuybackHandler implements ICommandHandler<SettleBuybackComman
         );
       if (tradeQuote) {
         await this.tradeItems.lock(tradeQuote.productId, transaction);
-        await this.catalog.handOver(tradeQuote.productId, transaction);
+        const unit = [{ productId: tradeQuote.productId, quantity: 1 }];
+        await this.stock.take(unit, { type: 'buyback_trade', id: requestId }, transaction);
+        await this.stock.recordSold(unit, transaction);
       }
       const details = { ...transfer, direction, acceptedOffer: finalOffer, ...(tradeQuote && { tradeQuote }) };
       await this.changer.record(buyback, actorUserId, { action: 'payout', details }, transaction);

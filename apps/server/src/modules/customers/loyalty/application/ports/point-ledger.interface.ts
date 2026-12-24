@@ -1,11 +1,20 @@
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
-import type { INewLedgerEntry, IOrderLedgerEntry } from '../../domain/ledger-entry.js';
+import type { ICheckIn } from '../../domain/daily-games.policy.js';
+import type { ILedgerEntry, INewLedgerEntry, IOrderLedgerEntry } from '../../domain/ledger-entry.js';
+import type { ILedgerTotals } from '../../domain/member-balances.js';
 
 export interface IPointLedger {
   /** Every point the member ever earned, less those of returned goods; the tier follows them. */
   lifetimePoints(userId: number, transaction?: ITransaction): Promise<number>;
   /** The points the member can spend. */
   availablePoints(userId: number, transaction?: ITransaction): Promise<number>;
+  totals(userId: number): Promise<ILedgerTotals>;
+  /** The latest first. */
+  listLatest(userId: number, limit: number): Promise<ILedgerEntry[]>;
+  /** Points that came by themselves or from staff since then, the latest first. */
+  listGained(userId: number, since: Date, limit: number): Promise<ILedgerEntry[]>;
+  lastCheckIn(userId: number, transaction: ITransaction): Promise<ICheckIn | null>;
+  find(sourceReference: string, transaction: ITransaction): Promise<ILedgerEntry | null>;
   /** Nobody else changes the points of the member until the transaction ends. */
   lockMember(userId: number, transaction: ITransaction): Promise<void>;
   /** The points the member got, or lost again, for this order. */

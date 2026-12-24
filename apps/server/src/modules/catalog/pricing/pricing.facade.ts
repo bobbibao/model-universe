@@ -1,5 +1,6 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
+import { ProductsFacade } from '../products/index.js';
 import { type IPriceRepository, PRICE_REPOSITORY } from './application/ports/price.repository.interface.js';
 import {
   assertDiscounts,
@@ -12,8 +13,15 @@ import { unitCostVnd } from './domain/unit-cost.js';
 
 /** The only source of the price a customer pays: lists, carts and orders ask here, so they always agree. */
 @Injectable()
-export class PricingFacade {
-  constructor(@Inject(PRICE_REPOSITORY) private readonly prices: IPriceRepository) {}
+export class PricingFacade implements OnModuleInit {
+  constructor(
+    @Inject(PRICE_REPOSITORY) private readonly prices: IPriceRepository,
+    private readonly products: ProductsFacade,
+  ) {}
+
+  onModuleInit(): void {
+    this.products.readSalePricesFrom(this);
+  }
 
   /** By product id, for items of `ProductsFacade`. Pass the transaction when an order depends on the price. */
   async salePrices(

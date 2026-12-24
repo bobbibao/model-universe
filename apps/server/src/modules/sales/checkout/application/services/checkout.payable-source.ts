@@ -44,7 +44,7 @@ export class CheckoutPayableSource implements IPayableSource {
       buyer: {
         name: plan.recipient.recipientName,
         phone: plan.recipient.phone,
-        email: await this.identity.findEmail(customerUserId),
+        email: await this.identity.findEmail(customerUserId, transaction),
       },
     };
   }
@@ -75,7 +75,8 @@ export class CheckoutPayableSource implements IPayableSource {
       },
       {
         attribution: attribution as INewOrder['attribution'],
-        checkoutKey: `checkout-session-${id}`,
+        // The slash keeps it apart from the keys customers send, which may not contain one.
+        checkoutKey: `checkout-session/${id}`,
         checkoutDigest: null,
       },
       transaction,

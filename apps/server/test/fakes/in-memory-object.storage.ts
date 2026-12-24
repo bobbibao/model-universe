@@ -8,7 +8,7 @@ import type {
 
 /** Keeps the files in memory; `upload()` is the browser that follows an upload ticket. */
 export class InMemoryObjectStorage implements IObjectStorage {
-  private readonly objects = new Map<string, Uint8Array>();
+  readonly objects = new Map<string, Uint8Array>();
   /** Runs after the content was read and before it is copied. */
   onRead: (() => void) | undefined;
 
@@ -60,5 +60,9 @@ export class InMemoryObjectStorage implements IObjectStorage {
 
   publicUrl(key: string): string {
     return `https://media.example/${key}`;
+  }
+
+  isPublicUrl(url: string): boolean {
+    return url.startsWith('https://media.example/');
   }
 }

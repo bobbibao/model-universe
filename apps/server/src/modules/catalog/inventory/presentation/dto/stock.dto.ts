@@ -5,6 +5,7 @@ import { ADJUSTMENT_REASONS, MAX_STOCK } from '../../domain/stock-adjustment.pol
 const MAX_LINES = 50;
 const MAX_QUANTITY = 100_000;
 const MAX_NOTE_LENGTH = 500;
+const MAX_TRANSFER_REASON_LENGTH = 2000;
 const MIN_EXPLANATION_LENGTH = 5;
 
 const productIdSchema = z.int().min(1).max(POSTGRES_INTEGER_MAX);
@@ -91,6 +92,20 @@ export const adjustStockSchema = z
     error: `Describe the reason in at least ${MIN_EXPLANATION_LENGTH} characters.`,
   });
 export type AdjustStockDto = z.output<typeof adjustStockSchema>;
+
+export const transferStockSchema = z
+  .object({
+    fromProductId: productIdSchema,
+    /** The product of the same model in the condition the units are really in. */
+    toProductId: productIdSchema,
+    quantity: z.int().min(1).max(MAX_QUANTITY),
+    reason: z.string().trim().min(1).max(MAX_TRANSFER_REASON_LENGTH),
+  })
+  .refine(({ fromProductId, toProductId }) => fromProductId !== toProductId, {
+    path: ['toProductId'],
+    error: 'Choose another product.',
+  });
+export type TransferStockDto = z.output<typeof transferStockSchema>;
 
 export const stockAdjustmentResultResponseSchema = z.object({
   adjusted: z.array(z.object({ productId: z.int(), stockBefore: z.int(), stock: z.int() })),

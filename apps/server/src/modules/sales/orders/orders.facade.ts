@@ -55,8 +55,8 @@ export class OrdersFacade {
   }
 
   /** The order an earlier request of this customer with the same key placed. */
-  findPlaced(customerUserId: number, checkoutKey: string): Promise<IPlacedOrder | null> {
-    return this.orders.findPlaced(customerUserId, checkoutKey);
+  findPlaced(customerUserId: number, checkoutKey: string, transaction?: ITransaction): Promise<IPlacedOrder | null> {
+    return this.orders.findPlaced(customerUserId, checkoutKey, transaction);
   }
 
   async find(orderId: number, transaction?: ITransaction): Promise<IOrder | null> {

@@ -1,15 +1,10 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { InvalidRequestError, NotFoundError } from '#common/domain/errors.js';
 import { referencePriceVnd } from '../../domain/catalog-price.policy.js';
-import {
-  combinationKey,
-  conditionPath,
-  type IConditionCase,
-  type ItemType,
-  normalizeConditions,
-} from '../../domain/condition-case.policy.js';
-import { CATALOG, type ICatalog, type ICatalogProduct } from '../ports/catalog.interface.js';
+import type { IConditionCase, ItemType } from '../../domain/condition-case.policy.js';
+import { ConditionsFacade } from '../../../../catalog/conditions/index.js';
+import { type ITradeProduct, TradeProductsFacade } from '../../../../catalog/products/index.js';
 
 /** What the customer chose about their unit. */
 export interface IUnitDescription {
@@ -36,18 +31,21 @@ const hasOwnDescription = (unit: IUnitDescription): boolean =>
   Boolean(unit.modelFamilyId ?? unit.itemTypeKey ?? unit.otherCondition) || (unit.conditionNodeIds?.length ?? 0) > 0;
 
 /** When S of this product was approved for buyback and pawn; `null` when it may not be used. */
-const approvedAtOf = (product: ICatalogProduct | null, priceVnd: number | null): Date | null =>
+const approvedAtOf = (product: ITradeProduct | null, priceVnd: number | null): Date | null =>
   product?.isServiceReference && product.isAvailable && priceVnd ? product.priceApprovedAt : null;
 
 /** Finds the product of the shop a unit is priced as. */
 @Injectable()
 export class ConditionCaseResolver {
-  constructor(@Inject(CATALOG) private readonly catalog: ICatalog) {}
+  constructor(
+    private readonly conditions: ConditionsFacade,
+    private readonly products: TradeProductsFacade,
+  ) {}
 
   async resolve(unit: IUnitDescription, transaction: ITransaction): Promise<IResolvedUnit> {
     const { referenceProductId = null, referenceCondition = 'new' } = unit;
     if (referenceProductId !== null) {
-      const reference = await this.catalog.findProduct(referenceProductId, transaction);
+      const reference = await this.products.find(referenceProductId, transaction);
       if (reference?.partnerId !== null) throw new NotFoundError('The product was not found in the catalog.');
     }
     const isDescribed = hasOwnDescription(unit);
@@ -75,18 +73,23 @@ export class ConditionCaseResolver {
   async describe(unit: IUnitDescription, transaction?: ITransaction): Promise<IConditionCase> {
     const { referenceProductId, otherCondition = '' } = unit;
     const itemType = unit.itemTypeKey ?? unit.referenceCondition ?? 'new';
-    const nodes = await this.catalog.conditionNodes(transaction);
-    const conditionNodeIds = normalizeConditions(unit.conditionNodeIds ?? [], nodes, itemType);
-    const reference = referenceProductId ? await this.catalog.findProduct(referenceProductId, transaction) : null;
+    const { nodeIds: conditionNodeIds, labels } = await this.conditions.choose(
+      { nodeIds: unit.conditionNodeIds ?? [], itemType },
+      transaction,
+    );
+    const reference = referenceProductId ? await this.products.find(referenceProductId, transaction) : null;
     const modelFamilyId = unit.modelFamilyId ?? reference?.modelFamilyId ?? null;
-    if (modelFamilyId !== null && !(await this.catalog.findFamily(modelFamilyId, transaction)))
+    if (modelFamilyId !== null && (await this.conditions.findFamily(modelFamilyId, transaction))?.partnerId !== null)
       throw new InvalidRequestError('This model is not in the catalog.');
     // A condition nobody defined yet has no product, so it has no price either.
     const product = otherCondition
       ? null
       : modelFamilyId === null
         ? reference
-        : await this.findShopProduct(combinationKey(modelFamilyId, itemType, conditionNodeIds), transaction);
+        : await this.findShopProduct(
+            this.conditions.combinationKey({ partnerId: null, modelFamilyId, itemType, conditionNodeIds }),
+            transaction,
+          );
     // Without a model the unit is priced as the product it is like, but S of a new product is no price of a used unit.
     const isUsedUnitOfNewProduct = modelFamilyId === null && itemType === 'preowned' && product?.condition === 'new';
     const salePriceVnd = product && referencePriceVnd(product, isUsedUnitOfNewProduct ? 'preowned' : 'new');
@@ -94,7 +97,7 @@ export class ConditionCaseResolver {
       modelFamilyId,
       itemTypeKey: itemType,
       conditionNodeIds,
-      labels: conditionNodeIds.map((id) => conditionPath(id, nodes)),
+      labels,
       otherCondition,
       productId: product?.id ?? null,
       salePriceVnd,
@@ -103,8 +106,8 @@ export class ConditionCaseResolver {
     };
   }
 
-  private async findShopProduct(key: string, transaction?: ITransaction): Promise<ICatalogProduct | null> {
-    const product = await this.catalog.findByCombination(key, transaction);
+  private async findShopProduct(key: string, transaction?: ITransaction): Promise<ITradeProduct | null> {
+    const product = await this.products.findByCombination(key, transaction);
     return product?.partnerId === null && !product.needsReview ? product : null;
   }
 }

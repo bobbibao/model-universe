@@ -40,8 +40,6 @@ export const envSchema = z
     SHOP_BANK_NAME: optionalText,
     SHOP_BANK_ACCOUNT: optionalText,
     SHOP_BANK_HOLDER: optionalText,
-    /** The folder the web server publishes under `/uploads`; without it nobody can upload pictures. */
-    UPLOAD_DIR: optionalText,
     /** Of the owner's account in a new installation; read only while there is no admin. */
     ADMIN_PASSWORD: optionalSecret,
     /** Encrypts the secrets of the authenticator apps; without it nobody signs in at the admin site. */
