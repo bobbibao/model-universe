@@ -159,6 +159,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/agent/actions/{key}/revert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take back what the agent did; a second time changes nothing */
+        post: operations["AdminAgentActionsController_revert_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/agent/settings": {
         parameters: {
             query?: never;
@@ -690,6 +707,40 @@ export interface paths {
         post?: never;
         /** Delete a code nobody used */
         delete: operations["AdminCouponsController_remove_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/direct-sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sell goods at the counter or for a customer on the phone */
+        post: operations["DirectSaleController_sell_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/direct-sales/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find the account of the customer by email address, phone or name */
+        get: operations["DirectSaleController_findCustomers_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -7112,6 +7163,7 @@ export interface operations {
                             };
                             approvalMode: string | null;
                             approverUserId: number | null;
+                            canRevert: boolean;
                             /** Format: date-time */
                             createdAt: string;
                             endpoint: string;
@@ -7137,6 +7189,39 @@ export interface operations {
                         page: number;
                         perPage: number;
                         total: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminAgentActionsController_revert_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        detail: string;
+                        ref: string;
                     };
                 };
             };
@@ -9310,6 +9395,108 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    DirectSaleController_sell_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    channel: "COUNTER" | "ASSISTED";
+                    /** @default null */
+                    customerUserId?: number | null;
+                    expectedTotalVnd: number;
+                    /** @enum {string} */
+                    fulfillment: "HANDOVER" | "DELIVERY";
+                    items: {
+                        productId: number;
+                        quantity: number;
+                    }[];
+                    /** @default  */
+                    note?: string;
+                    payment: {
+                        externalReference: string;
+                        /** @enum {boolean} */
+                        isMoneyVerified: true;
+                        /** @enum {string} */
+                        method: "CASH" | "BANK_TRANSFER";
+                    } | null;
+                    /** @default {} */
+                    recipient?: {
+                        /** @default  */
+                        address?: string;
+                        /** @default  */
+                        city?: string;
+                        /** @default  */
+                        phone?: string | "";
+                        /** @default  */
+                        recipientName?: string;
+                    };
+                    requestKey: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        orderId: number;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    DirectSaleController_findCustomers_v1: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        email: string;
+                        id: number;
+                        name: string;
+                        phone: string | null;
+                    }[];
+                };
             };
             /** @description Any error. */
             default: {
