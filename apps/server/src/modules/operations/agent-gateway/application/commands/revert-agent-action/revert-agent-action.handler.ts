@@ -1,8 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import { InvalidRequestError, UnavailableError } from '#common/domain/errors.js';
+import { ConflictError, InvalidRequestError, NotFoundError, UnavailableError } from '#common/domain/errors.js';
 import { MarketingFacade } from '../../../../../growth/marketing/index.js';
-import { AgentRefusedError } from '../../../domain/agent-refused.error.js';
 import { type IAgentAnswer, type IAgentRequest, REVERT } from '../../../domain/agent-request.js';
 import {
   AGENT_ACTION_REPOSITORY,
@@ -22,16 +21,19 @@ export class RevertAgentActionHandler implements ICommandHandler<RevertAgentActi
     private readonly marketing: MarketingFacade,
   ) {}
 
-  execute({ request, ofKey }: RevertAgentActionCommand): Promise<IAgentAnswer> {
-    return this.recorder.once(request, () => this.revert(request, ofKey));
+  execute({ request, ofKey, adminId }: RevertAgentActionCommand): Promise<IAgentAnswer> {
+    return this.recorder.once(request, () => this.revert(request, ofKey, adminId));
   }
 
-  private async revert(request: IAgentRequest, ofKey: string): Promise<IAgentAnswer> {
+  private async revert(request: IAgentRequest, ofKey: string, adminId?: number): Promise<IAgentAnswer> {
     const action = await this.actions.find(ofKey);
-    if (!action) throw new AgentRefusedError('not_found', `No action with idempotency key ${ofKey}`);
+    if (!action) throw new NotFoundError(`No action with idempotency key ${ofKey}`);
     if (action.endpoint === REVERT) throw new InvalidRequestError('A revert cannot be reverted');
     if (action.isRunning)
       throw new UnavailableError('The action is still running. Revert it in a minute.', { isRetryable: true });
+    // The agent is told that there was nothing; a person would believe that the change is gone.
+    if (adminId !== undefined && !action.undo)
+      throw new ConflictError('This action cannot be taken back here.', { reason: 'NOTHING_TO_UNDO' });
     const undone = await this.undoMarketing(action);
     return this.recorder.record(request, async (transaction) => {
       const locked = await this.actions.lock(ofKey, transaction);
@@ -45,9 +47,10 @@ export class RevertAgentActionHandler implements ICommandHandler<RevertAgentActi
         detail,
         undo: null,
         writeClass: 'protective',
-        approval: 'protective',
+        approval: adminId === undefined ? 'protective' : 'admin',
         capabilities: [],
         grant: null,
+        adminId,
       };
     });
   }

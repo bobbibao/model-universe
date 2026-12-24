@@ -5,6 +5,7 @@ import { signInPath } from '../session/return-path';
 import type { IAdminSession } from '../session/session';
 import { AccountMenu } from './account-menu';
 import { ColorModeButton } from './color-mode-button';
+import { InboxLink } from './inbox-link';
 import { MobileMenu } from './mobile-menu';
 import { destinationsOf, findDestination, menuOf } from './navigation';
 
@@ -73,6 +74,7 @@ const Workspace = ({ session }: { readonly session: IAdminSession }) => {
               formatResultCount: (count) => `${count} trang`,
             }}
           />
+          {session.role === 'ADMIN' ? <InboxLink /> : null}
           <ColorModeButton />
           <AccountMenu session={session} />
         </>

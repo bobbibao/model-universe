@@ -25,6 +25,15 @@ const pages: readonly IPage[] = [
   { path: '/products/:productId', load: () => import('../features/products/product-edit-page') },
   { path: '/categories', load: () => import('../features/categories/category-list-page') },
   { path: '/stock', load: () => import('../features/stock/stock-page') },
+  { path: '/agent/inbox', load: () => import('../features/agent/inbox-page') },
+  { path: '/agent/threads/:proposalId', load: () => import('../features/agent/proposal-page') },
+  { path: '/agent/copilot', load: () => import('../features/agent/copilot-page') },
+  { path: '/agent/tasks', load: () => import('../features/agent/task-list-page') },
+  { path: '/agent/activity', load: () => import('../features/agent/activity-page') },
+  { path: '/agent/impact', load: () => import('../features/agent/impact-page') },
+  { path: '/agent/knowledge', load: () => import('../features/agent/case-library-page') },
+  { path: '/agent/audit', load: () => import('../features/agent/action-log-page') },
+  { path: '/agent/settings', load: () => import('../features/agent/settings-page') },
 ];
 
 /** `*` answers for the pages that have not moved here yet. */
