@@ -15,7 +15,6 @@ import { BuyBarIsland } from '../islands/buy-bar.island';
 import { toPrices } from '../product-card';
 import { RecommendationsIsland } from '@/features/recommendations/islands/recommendations.island';
 import { ProductVisitIsland } from '@/features/recommendations/islands/visit.island';
-import { PageTexts } from '@/i18n/page-texts';
 import { ProductGrid } from './product-grid';
 import { ProductOffers } from './product-offers';
 import { OwnModelLinks, ShoppingPromises } from './product-services';
@@ -251,24 +250,22 @@ export const ProductDetailView = ({
 
       {reviews}
 
-      <PageTexts locale={locale} namespaces={['recommendations']}>
-        <RecommendationsIsland
-          key={listingId}
-          surface="product_detail"
-          productId={listingId}
-          className="mt-12"
-          fallback={
-            related.length > 0 ? (
-              <section className="mt-12" aria-labelledby="related-products-heading">
-                <h2 id="related-products-heading" className="mb-5 text-title-md font-semibold text-navy-950">
-                  {t('related')}
-                </h2>
-                <ProductGrid locale={locale} products={related} />
-              </section>
-            ) : null
-          }
-        />
-      </PageTexts>
+      <RecommendationsIsland
+        key={listingId}
+        surface="product_detail"
+        productId={listingId}
+        className="mt-12"
+        fallback={
+          related.length > 0 ? (
+            <section className="mt-12" aria-labelledby="related-products-heading">
+              <h2 id="related-products-heading" className="mb-5 text-title-md font-semibold text-navy-950">
+                {t('related')}
+              </h2>
+              <ProductGrid locale={locale} products={related} />
+            </section>
+          ) : null
+        }
+      />
       <ProductVisitIsland productId={listingId} name={product.name} priceVnd={product.salePriceVnd} />
     </div>
   );

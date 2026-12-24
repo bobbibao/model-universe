@@ -34,7 +34,7 @@ const Review = ({ review, productName }: IReviewProps) => {
         <Avatar name={author} src={authorAvatar} />
         <div className="min-w-0 grow text-sm">
           <p className="font-semibold text-navy-950">{author}</p>
-          <p className="flex items-center gap-1 text-success">
+          <p className="flex items-center gap-1 text-brand">
             <Icon name="check" size={14} />
             {t('verified')}
           </p>

@@ -3,6 +3,8 @@ import { SHOP_TIME_ZONE } from '@mu/ui';
 // One source of shop contact channels shared by the footer, contact page, llms.txt and schema.org HobbyShop data.
 const PHONE_DIGITS = '0373725104';
 
+export const SITE_NAME = 'Model Universe';
+
 export const CONTACT = {
   phone: '+84373725104',
   phoneDisplay: '0373 725 104',

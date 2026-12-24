@@ -1,3 +1,4 @@
+import { SITE_NAME } from '@/lib/contact';
 import { formatVnd } from '@mu/ui';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -21,7 +22,6 @@ import {
   productConditionLabel,
   productSeoDescription,
   productSeoTitle,
-  SITE_NAME,
   successorSlug,
 } from '@/seo/metadata';
 
@@ -193,30 +193,32 @@ export default async function ProductPage(props: IProductPageProps) {
   return (
     <>
       <JsonLdScript data={[productSchema, breadcrumbs]} />
-      <ProductDetailView
-        locale={locale}
-        listingId={page.id}
-        product={product}
-        units={page.products.map((unit) => ({
-          ...unit,
-          href: unitPath(canonical, unit.id),
-          conditionText: productConditionLabel({ ...unit, condition: seoConditionOf(unit) }, locale),
-        }))}
-        related={related}
-        hasAssistant={getStorefrontEnv().hasAssistant}
-        sellerName={seller?.displayName}
-        reviews={
-          reviews ? (
-            <PageTexts locale={locale} namespaces={['refusals', 'requests', 'reviews']}>
-              <ProductReviewsIsland
-                product={{ productId: page.id, productName: page.name, imageUrl: page.imageUrl }}
-                rating={page.rating}
-                latest={reviews}
-              />
-            </PageTexts>
-          ) : null
-        }
-      />
+      <PageTexts locale={locale} namespaces={['recommendations']}>
+        <ProductDetailView
+          locale={locale}
+          listingId={page.id}
+          product={product}
+          units={page.products.map((unit) => ({
+            ...unit,
+            href: unitPath(canonical, unit.id),
+            conditionText: productConditionLabel({ ...unit, condition: seoConditionOf(unit) }, locale),
+          }))}
+          related={related}
+          hasAssistant={getStorefrontEnv().hasAssistant}
+          sellerName={seller?.displayName}
+          reviews={
+            reviews ? (
+              <PageTexts locale={locale} namespaces={['refusals', 'requests', 'reviews']}>
+                <ProductReviewsIsland
+                  product={{ productId: page.id, productName: page.name, imageUrl: page.imageUrl }}
+                  rating={page.rating}
+                  latest={reviews}
+                />
+              </PageTexts>
+            ) : null
+          }
+        />
+      </PageTexts>
     </>
   );
 }

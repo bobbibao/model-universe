@@ -10,7 +10,7 @@ import { useSession } from '@/features/session/islands/session-provider.island';
 import { type Locale } from '@/i18n/config';
 import { Link, usePathname } from '@/i18n/navigation';
 import { BrandWordmark } from '../components/brand-wordmark';
-import { PRIMARY_NAV_ROUTES } from '../data';
+import { PRIMARY_NAV_ROUTES } from '../nav-routes';
 
 const ASSISTANT_PATH = '/assistant';
 

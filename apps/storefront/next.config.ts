@@ -17,6 +17,9 @@ const nextConfig: NextConfig = {
   htmlLimitedBots: /.*/,
   images: {
     formats: ['image/avif', 'image/webp'],
+    // A changed photo gets a new address. The cache lives in the memory of the container, so it has a limit.
+    minimumCacheTTL: 7 * 24 * 60 * 60,
+    maximumDiskCacheSize: 256 * 1024 * 1024,
     remotePatterns: [
       { protocol: 'https', hostname: '**' },
       { protocol: 'http', hostname: '**' },

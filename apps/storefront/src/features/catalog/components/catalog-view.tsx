@@ -91,7 +91,12 @@ export const CatalogView = ({
       {items.length === 0 ? (
         <EmptyState iconName="box" title={t('emptyTitle')} description={t('emptyHint')} />
       ) : (
-        <ProductGrid locale={locale} products={items} />
+        <section aria-labelledby="catalog-results">
+          <h2 id="catalog-results" className="sr-only">
+            {t('results')}
+          </h2>
+          <ProductGrid locale={locale} products={items} />
+        </section>
       )}
 
       <Pagination
