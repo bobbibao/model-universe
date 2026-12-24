@@ -37,6 +37,7 @@ const NAVIGATION: readonly INavigationGroup[] = [
         pages: [
           { path: '/finance', label: 'Chi phí & đối soát' },
           { path: '/finance/refunds', label: 'Hoàn tiền' },
+          { path: '/finance/differences', label: 'Chênh lệch sổ sách' },
         ],
       },
     ],
@@ -95,7 +96,16 @@ const NAVIGATION: readonly INavigationGroup[] = [
         ],
       },
       { path: '/sales', label: 'Sự kiện sale', iconName: 'ticket' },
-      { path: '/alerts', label: 'Cảnh báo vận hành', iconName: 'bell' },
+      {
+        path: '/alerts',
+        label: 'Cảnh báo và nhật ký',
+        iconName: 'bell',
+        pages: [
+          { path: '/alerts', label: 'Cảnh báo vận hành' },
+          { path: '/incidents', label: 'Sự cố kỹ thuật' },
+          { path: '/audit', label: 'Nhật ký thao tác' },
+        ],
+      },
       {
         path: '/shipping',
         label: 'Giao hàng',

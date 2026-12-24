@@ -23,6 +23,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   ALREADY_RESOLVED: 'Yêu cầu này đã hoàn tất.',
   ALREADY_RESTOCKED: 'Hàng này đã được nhập lại kho.',
   ALREADY_REVIEWED: 'Yêu cầu này đã được kiểm tra. Hãy tải lại trang.',
+  ALREADY_SENT: 'Tin này đã được gửi rồi.',
   BALANCE_REQUIRED: 'Số tiền còn phải thu vừa thay đổi. Hãy tải lại trang và thu đúng số mới.',
   BRAND_NOT_APPROVED:
     'Hãy duyệt tài liệu thương hiệu trước. Trước đó các năng lực bán hàng chỉ được tắt hoặc quan sát.',
@@ -46,6 +47,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   COMPETITOR_NOT_FOUND: 'Đối thủ này không còn trong danh sách. Hãy tải lại trang.',
   COMPETITOR_PRICE_INVALID:
     'Giá chưa hợp lệ. Hãy kiểm tra sản phẩm, ngày quan sát; chỉ theo dõi tự động được trang trên website riêng của đối thủ.',
+  COMPLIANCE_SCOPE_REQUIRED: 'Chỉ người có quyền pháp lý mới duyệt được chính sách này.',
   CONDITION_CHANGED: 'Tình trạng vừa được người khác sửa. Hãy tải lại trước khi lưu.',
   CONDITION_EXISTS: 'Đã có tình trạng mang mã này.',
   CONDITION_HAS_CHILDREN: 'Hãy chuyển hoặc ngừng dùng các nhánh con trước.',
@@ -110,6 +112,8 @@ const MESSAGES: Readonly<Record<string, string>> = {
   PLAN_UNKNOWN: 'Không còn phương án này. Hãy tải lại trang.',
   PLATFORM_ERROR: 'Facebook hoặc nền tảng quảng cáo đang báo lỗi. Vui lòng thử lại sau ít phút.',
   PLATFORM_NOT_CONNECTED: 'Nền tảng này chưa được kết nối.',
+  POLICY_CHANGED: 'Người khác vừa duyệt phiên bản mới. Hãy tải lại trang trước khi duyệt.',
+  POLICY_SETTINGS_INVALID: 'Có điều khoản chưa hợp lệ hoặc không khớp nhau.',
   POST_NOT_READY: 'Facebook chưa xử lý xong bài đăng. Vui lòng thử lại sau ít phút.',
   POST_UNCONFIRMED: 'Chưa rõ Facebook đã đăng bài hay chưa. Hãy kiểm tra trên trang Facebook của shop.',
   PREPAYMENT_AMOUNT: 'Số tiền không nằm trong khoảng cho phép của đơn này.',
