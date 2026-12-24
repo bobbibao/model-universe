@@ -141,7 +141,7 @@ describe('one order', () => {
     expect(await screen.findByLabelText(/^Số tiền thực nhận/)).toBeDisabled();
     await user.type(screen.getByLabelText(/^Mã phiếu thu/), 'COD-MADE-UP-1');
     await user.type(screen.getByLabelText(/^Thông tin đối chiếu/), 'Phiếu của đơn vị vận chuyển');
-    await user.click(screen.getByRole('checkbox'));
+    await user.click(screen.getByRole('checkbox', { name: /thực nhận đúng số tiền/ }));
     await user.click(screen.getByRole('button', { name: 'Xác nhận đã thu tiền' }));
     expect(await screen.findByText('Đã ghi nhận khoản tiền.')).toBeInTheDocument();
     const [sent] = sentTo('POST orders/21/collection');
