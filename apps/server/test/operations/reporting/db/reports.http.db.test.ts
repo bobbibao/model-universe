@@ -96,11 +96,30 @@ describe('the business report', () => {
       actor_user_id: 9,
     });
 
-    const paid = { external_reference: 'FT-1', actor_user_id: 9, reason: '-' };
-    await add('payments.order_receipt', { ...paid, order_id: order.id, amount_vnd: 730_000 });
-    await add('payments.order_prepayment', { ...paid, order_id: order.id, kind: 'receipt', amount_vnd: 200_000 });
-    await add('payments.order_prepayment', { ...paid, order_id: order.id, kind: 'refund', amount_vnd: 10_000 });
-    await add('payments.order_refund', { ...paid, order_id: order.id, merchandise_vnd: 80_000, shipping_vnd: 5_000 });
+    const paid = { actor_user_id: 9, reason: '-' };
+    const reference = () => ({ external_reference: randomUUID() });
+    await add('payments.order_receipt', { ...paid, ...reference(), order_id: order.id, amount_vnd: 730_000 });
+    await add('payments.order_prepayment', {
+      ...paid,
+      ...reference(),
+      order_id: order.id,
+      kind: 'receipt',
+      amount_vnd: 200_000,
+    });
+    await add('payments.order_prepayment', {
+      ...paid,
+      ...reference(),
+      order_id: order.id,
+      kind: 'refund',
+      amount_vnd: 10_000,
+    });
+    await add('payments.order_refund', {
+      ...paid,
+      ...reference(),
+      order_id: order.id,
+      merchandise_vnd: 80_000,
+      shipping_vnd: 5_000,
+    });
     await add('products.catalog_intake', {
       product_id: kit,
       source_type: 'catalog_create',
@@ -172,7 +191,7 @@ describe('the overview', () => {
     const kits = [await addProduct(sequelize), await addProduct(sequelize)];
     const started = businessTime(`${THIS_MONTH}-01`);
     await addOrder(sequelize, kits, { user_id: 2, created_at: started, total_vnd: 2_000_000, discount_vnd: 50_000 });
-    await addOrder(sequelize, kits, { user_id: 2, created_at: new Date(started.getTime() - 1), total_vnd: 1 });
+    await addOrder(sequelize, kits, { user_id: 2, created_at: new Date(started.getTime() - 1), total_vnd: 300_000 });
     await addOrder(sequelize, kits, { user_id: 2, created_at: started, status: 'CANCELLED' });
     const supplierId = await add('inventory.supplier', { name: 'Bandai', updated_at: DAY });
     await add('inventory.stock_import', {
@@ -203,7 +222,7 @@ describe('the overview', () => {
     expect(products.map(({ quantity }) => quantity)).toEqual([2, 2]);
     expect(products[0]!.productId).toBeLessThan(products[1]!.productId);
     expect((await get('best-customers').expect(200)).body).toEqual([
-      { userId: 2, name: 'Lê Bảo', email: '2@test.example', orders: 2, spentVnd: 2_000_001 },
+      { userId: 2, name: 'Lê Bảo', email: '2@test.example', orders: 2, spentVnd: 2_300_000 },
       { userId: 1, name: 'Lê Bảo', email: '1@test.example', orders: 1, spentVnd: 930_000 },
     ]);
   });

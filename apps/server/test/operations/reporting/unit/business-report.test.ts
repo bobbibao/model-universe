@@ -214,8 +214,8 @@ const october = periodOf({ from: '2026-10-01', to: '2026-10-31' });
 const inOctober = (facts: Partial<IReportFacts>) => summarize({ ...NOTHING, ...facts }, october);
 
 describe('the business report', () => {
-  it('counts every amount as the report of the live shop does', () => {
-    fc.assert(
+  it('counts every amount as the report of the live shop does', async () => {
+    await fc.assert(
       fc.property(randomFacts, fc.constantFrom(...PERIODS), (facts, { from, to }) => {
         const period = periodOf({ from, to });
         const before = periodBefore(period);
