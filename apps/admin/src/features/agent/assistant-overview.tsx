@@ -1,5 +1,5 @@
 import type { operations } from '@mu/api-client';
-import { FormPageSection, formatVnd, Select, StatCard } from '@mu/ui';
+import { FormPageSection, Select, StatCard } from '@mu/ui';
 import { bodyOf } from '../../lib/api-answer';
 import { shopApi } from '../../lib/shop-api';
 
@@ -18,6 +18,7 @@ const TIERS: Readonly<Record<Tier, { readonly label: string; readonly note: stri
   code: { label: 'Chương trình', note: 'Lời chào, trạng thái đơn, giỏ hàng. Không tốn tiền mô hình.' },
   reflex: { label: 'Câu trả lời học được', note: 'Không tốn tiền mô hình trả lời.' },
   shared: { label: 'Câu hỏi vừa có khách khác hỏi', note: 'Dùng lại câu trả lời trong 5 phút.' },
+  decision: { label: 'Mô hình phân loại', note: 'Hiểu ngay ý khách, chương trình trả lời.' },
   fast: { label: 'Mô hình nhỏ', note: 'Tra cứu, câu trả lời ngắn, giỏ hàng.' },
   large: { label: 'Mô hình lớn', note: 'Tư vấn, so sánh nhiều bước.' },
   failed: { label: 'Không trả lời được', note: 'Lỗi hoặc quá lâu.' },
@@ -43,11 +44,21 @@ interface IAssistantOverviewProps {
 
 /** Cost, speed and who answered. */
 export const AssistantOverview = ({ overview, onDaysChange }: IAssistantOverviewProps) => {
-  const { days, tiers, handoffCount, firstWordMs, totalMs, spentTodayVnd, spentThisMonthVnd } = overview;
+  const {
+    days,
+    tiers,
+    handoffCount,
+    correctedCount,
+    shortenedCount,
+    firstWordMs,
+    totalMs,
+    spentTodayVnd,
+    spentThisMonthVnd,
+  } = overview;
   const countOf = (tier: Tier): number => tiers.find((found) => found.tier === tier)?.count ?? 0;
   const total = tiers.reduce((sum, { count }) => sum + count, 0);
   return (
-    <section aria-label="Tổng quan" className="flex flex-col gap-4">
+    <section aria-label="Trợ lý đã làm gì" className="flex flex-col gap-4">
       <Select
         aria-label="Khoảng thời gian"
         className="self-start sm:w-44"
@@ -70,6 +81,11 @@ export const AssistantOverview = ({ overview, onDaysChange }: IAssistantOverview
         />
         {speedCard('Thấy chữ đầu tiên sau', firstWordMs)}
         {speedCard('Trả lời xong sau', totalMs)}
+        <StatCard
+          label="Câu nêu sai số"
+          value={(correctedCount + shortenedCount).toLocaleString('vi-VN')}
+          detail={`${correctedCount} viết lại, ${shortenedCount} bỏ câu sai`}
+        />
       </div>
       <FormPageSection title="Ai trả lời">
         {total === 0 ? (
@@ -89,9 +105,7 @@ export const AssistantOverview = ({ overview, onDaysChange }: IAssistantOverview
             ))}
           </ul>
         )}
-        <p className="text-xs text-muted dark:text-bodydark">
-          Chi phí gồm cả việc ghi nhớ sở thích của khách: {formatVnd(spentThisMonthVnd)} từ đầu tháng.
-        </p>
+        <p className="text-xs text-muted dark:text-bodydark">Chi phí gồm cả việc ghi nhớ sở thích của khách.</p>
       </FormPageSection>
     </section>
   );

@@ -107,8 +107,8 @@ const MemoryForm = ({ settings, onSaved }: IFormProps) => {
 };
 
 const ReflexForm = ({ settings, onSaved }: IFormProps) => {
-  const { value, version } = settingOf(settings, 'assistant.reflexes');
-  const [isOn, setIsOn] = useState(value);
+  const { value: isSaved, version } = settingOf(settings, 'assistant.reflexes');
+  const [isOn, setIsOn] = useState(isSaved);
   return (
     <SettingForm
       title="Học câu trả lời"

@@ -1,6 +1,7 @@
 import type { IMigration } from '../migration.interface.js';
 
 // One line for each answer of the shopping assistant: how fast, how dear and by what, never what was said.
+// `number_check`: the models stated a number they had not read, and it was written again or left out.
 // `visitor_key` is a keyed hash that only tells people apart. `turn_id` is the name of the answer at the agent, which
 // hears later what became of it (`outcome`).
 const TABLE = `
@@ -13,6 +14,7 @@ create table if not exists agent_gateway.assistant_answer (
   first_word_ms integer not null,
   total_ms integer not null,
   cost_vnd integer not null constraint assistant_answer_cost_positive check (cost_vnd >= 0),
+  number_check text constraint assistant_answer_number_check check (number_check in ('corrected', 'shortened')),
   turn_id text,
   outcome text constraint assistant_answer_outcome check (outcome in ('confirmed', 'asked_again', 'handed_off')),
   is_outcome_told boolean not null default false

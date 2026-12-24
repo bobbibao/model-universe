@@ -12,6 +12,9 @@ export const assistantOverviewResponseSchema = z.object({
   spentThisMonthVnd: count,
   tiers: z.array(z.object({ tier: z.enum(ANSWER_TIERS), count })),
   handoffCount: count,
+  /** Answers with a number the models had not read: written again, or shown without its sentence. */
+  correctedCount: count,
+  shortenedCount: count,
   /** From the question to the first word the customer sees, in milliseconds. */
   firstWordMs: speed,
   totalMs: speed,

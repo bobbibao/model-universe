@@ -1,8 +1,11 @@
 import type { TurnOutcome } from '../../domain/turn-outcome.policy.js';
 
 /** `shared`: given before to another guest. `failed`: there was no answer. The others are the tiers of the agent. */
-export const ANSWER_TIERS = ['shared', 'reflex', 'code', 'fast', 'large', 'failed'] as const;
+export const ANSWER_TIERS = ['shared', 'reflex', 'code', 'decision', 'fast', 'large', 'failed'] as const;
 export type AnswerTier = (typeof ANSWER_TIERS)[number];
+
+/** What the server did about numbers the agent had not read: it was `corrected`, or its sentences were left out. */
+export type NumberCheck = 'corrected' | 'shortened';
 
 export interface INewAssistantAnswer {
   readonly visitorKey: string;
@@ -12,6 +15,8 @@ export interface INewAssistantAnswer {
   readonly firstWordMs: number;
   readonly totalMs: number;
   readonly costVnd: number;
+  /** `null`: every number was right at once. */
+  readonly numberCheck: NumberCheck | null;
   /** Of the agent, when it wants to know what becomes of the answer. */
   readonly turnId: string | null;
 }
@@ -25,6 +30,8 @@ export interface ISpeed {
 export interface IAssistantNumbers {
   readonly tiers: readonly { readonly tier: AnswerTier; readonly count: number }[];
   readonly handoffCount: number;
+  readonly correctedCount: number;
+  readonly shortenedCount: number;
   /** Of the answers, without those that failed; `null` when there is none. */
   readonly firstWordMs: ISpeed | null;
   readonly totalMs: ISpeed | null;

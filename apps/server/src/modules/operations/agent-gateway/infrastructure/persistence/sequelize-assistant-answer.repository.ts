@@ -12,6 +12,8 @@ import type { TurnOutcome } from '../../domain/turn-outcome.policy.js';
 
 interface ISpeedRow {
   readonly handoffCount: number;
+  readonly correctedCount: number;
+  readonly shortenedCount: number;
   readonly firstWord: readonly [number, number] | null;
   readonly total: readonly [number, number] | null;
 }
@@ -25,8 +27,8 @@ export class SequelizeAssistantAnswerRepository implements IAssistantAnswerRepos
   async add(answer: INewAssistantAnswer): Promise<void> {
     await this.sequelize.query(
       `INSERT INTO agent_gateway.assistant_answer
-         (answered_at, visitor_key, tier, is_handoff, first_word_ms, total_ms, cost_vnd, turn_id)
-       VALUES (now(), :visitorKey, :tier, :isHandoff, :firstWordMs, :totalMs, :costVnd, :turnId)`,
+         (answered_at, visitor_key, tier, is_handoff, first_word_ms, total_ms, cost_vnd, number_check, turn_id)
+       VALUES (now(), :visitorKey, :tier, :isHandoff, :firstWordMs, :totalMs, :costVnd, :numberCheck, :turnId)`,
       { replacements: { ...answer } },
     );
   }
@@ -67,6 +69,8 @@ export class SequelizeAssistantAnswerRepository implements IAssistantAnswerRepos
       ),
       this.sequelize.query<ISpeedRow>(
         `SELECT count(*) FILTER (WHERE is_handoff)::int AS "handoffCount",
+                count(*) FILTER (WHERE number_check = 'corrected')::int AS "correctedCount",
+                count(*) FILTER (WHERE number_check = 'shortened')::int AS "shortenedCount",
                 to_json(percentile_cont(ARRAY[0.5, 0.95]) WITHIN GROUP (ORDER BY first_word_ms)) AS "firstWord",
                 to_json(percentile_cont(ARRAY[0.5, 0.95]) WITHIN GROUP (ORDER BY total_ms)) AS "total"
            FROM agent_gateway.assistant_answer WHERE answered_at >= :since AND tier <> 'failed'`,
@@ -76,6 +80,8 @@ export class SequelizeAssistantAnswerRepository implements IAssistantAnswerRepos
     return {
       tiers,
       handoffCount: speed?.handoffCount ?? 0,
+      correctedCount: speed?.correctedCount ?? 0,
+      shortenedCount: speed?.shortenedCount ?? 0,
       firstWordMs: speedOf(speed?.firstWord ?? null),
       totalMs: speedOf(speed?.total ?? null),
     };

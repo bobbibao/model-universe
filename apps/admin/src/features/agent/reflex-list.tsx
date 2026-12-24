@@ -66,7 +66,7 @@ export const ReflexList = () => {
       {reflexes?.length === 0 ? <p className="text-sm">Trợ lý chưa học được câu nào.</p> : null}
       <ul className="divide-y divide-ivory-line text-sm dark:divide-strokedark">
         {reflexes?.map((reflex) => {
-          const { id, template, examples, ownerOff } = reflex;
+          const { id, template, examples } = reflex;
           const { label, tone } = stateOf(reflex);
           return (
             <li key={id} className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0">
@@ -74,7 +74,7 @@ export const ReflexList = () => {
                 <Badge tone={tone}>{label}</Badge>
                 <Switch
                   aria-label={`Dùng câu: ${examples[0] ?? template}`}
-                  checked={!ownerOff}
+                  checked={!reflex.ownerOff}
                   disabled={isBusy}
                   onCheckedChange={(isOn) => void change(id, isOn)}
                 />

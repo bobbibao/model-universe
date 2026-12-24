@@ -6607,6 +6607,10 @@ paths:
               schema:
                 additionalProperties: false
                 properties:
+                  correctedCount:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                   days:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -6631,6 +6635,10 @@ paths:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
                     type: integer
+                  shortenedCount:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
                   spentThisMonthVnd:
                     maximum: 9007199254740991
                     minimum: -9007199254740991
@@ -6652,6 +6660,7 @@ paths:
                             - shared
                             - reflex
                             - code
+                            - decision
                             - fast
                             - large
                             - failed
@@ -6683,6 +6692,8 @@ paths:
                   - spentThisMonthVnd
                   - tiers
                   - handoffCount
+                  - correctedCount
+                  - shortenedCount
                   - firstWordMs
                   - totalMs
                 type: object

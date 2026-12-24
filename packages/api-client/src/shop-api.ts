@@ -7967,18 +7967,20 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        correctedCount: number;
                         days: number;
                         firstWordMs: {
                             median: number;
                             p95: number;
                         } | null;
                         handoffCount: number;
+                        shortenedCount: number;
                         spentThisMonthVnd: number;
                         spentTodayVnd: number;
                         tiers: {
                             count: number;
                             /** @enum {string} */
-                            tier: "shared" | "reflex" | "code" | "fast" | "large" | "failed";
+                            tier: "shared" | "reflex" | "code" | "decision" | "fast" | "large" | "failed";
                         }[];
                         totalMs: {
                             median: number;

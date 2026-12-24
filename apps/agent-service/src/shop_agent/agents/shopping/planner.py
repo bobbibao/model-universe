@@ -19,7 +19,7 @@ from shop_agent import llm
 from shop_agent.agents.shopping import code_answers, reflexes
 from shop_agent.agents.shopping.decisions import Decision, FinalDecision, FinalReadDecision, ReadDecision
 from shop_agent.agents.shopping.live_reply import LiveReply, PartialDecisions, Write
-from shop_agent.agents.shopping.prompts import FULL_PROMPT, INFO_PROMPT, PROFILE_PROMPT
+from shop_agent.agents.shopping.prompts import CORRECTION_PROMPT, FULL_PROMPT, INFO_PROMPT, PROFILE_PROMPT
 from shop_agent.agents.shopping.routing import INFO_INTENTS, accepted_route, chat_tier, shortcut
 from shop_agent.domain.customer.memory import CustomerProfile, profile_block
 from shop_agent.domain.customer.settings import AssistantSettings, Step, assistant_settings
@@ -157,6 +157,8 @@ async def _decide(
     if profile:
         request["customerProfile"] = profile
         prompt += PROFILE_PROMPT
+    if request.get("wrongNumbers"):
+        prompt += CORRECTION_PROMPT
     messages = [
         SystemMessage(prompt),
         HumanMessage(json.dumps(request, ensure_ascii=False)),
