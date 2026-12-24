@@ -33,7 +33,7 @@ export const AccountMenu = ({ session }: { readonly session: IAdminSession }) =>
           id: 'who',
           kind: 'label',
           label: (
-            <span className="flex flex-col">
+            <span className="flex flex-col normal-case">
               <span>{session.name}</span>
               <span className="text-xs font-normal">{session.email}</span>
               <span className="text-xs font-normal">{roleLabel(session)}</span>

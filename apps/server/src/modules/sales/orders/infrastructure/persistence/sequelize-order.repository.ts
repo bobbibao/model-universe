@@ -7,7 +7,7 @@ import type { INewOrder, INewSale } from '../../domain/new-order.js';
 import type { Order } from '../../domain/order.entity.js';
 import { OrderItemModel } from './order-item.model.js';
 import { OrderModel } from './order.model.js';
-import { LINES, toOrder, toStoredCancelRequest } from './to-order.js';
+import { LINES, PAID_FOR_COURIER, toOrder, toStoredCancelRequest } from './to-order.js';
 
 const inside = (transaction: ITransaction | undefined) => ({
   transaction: transaction ? toSequelizeTransaction(transaction) : null,
@@ -204,13 +204,7 @@ export class SequelizeOrderRepository implements IOrderRepository {
   async listReadyToShip(limit: number): Promise<number[]> {
     const rows = await OrderModel.findAll({
       attributes: ['id'],
-      where: {
-        status: 'PROCESSING',
-        fulfillmentMethod: 'COURIER_COD',
-        confirmedAt: { [Op.ne]: null },
-        prepaidVnd: { [Op.gt]: 0, [Op.gte]: col('upfront_due_vnd') },
-        [Op.and]: literal(`COALESCE(cancel_request->>'status', '') <> 'PENDING'`),
-      },
+      where: { ...PAID_FOR_COURIER, confirmedAt: { [Op.ne]: null } },
       order: [['id', 'ASC']],
       limit,
     });

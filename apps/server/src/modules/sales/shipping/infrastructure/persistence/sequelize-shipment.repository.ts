@@ -1,21 +1,29 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import { literal, Op } from 'sequelize';
+import { literal, Op, type WhereOptions } from 'sequelize';
 import type { ITransaction } from '#common/application/unit-of-work.interface.js';
 import { toSequelizeTransaction } from '#database/sequelize-transaction.js';
 import type {
   IRecordedShipmentEvent,
   IShipmentEvent,
+  IPrintQueueFilter,
   IShipmentRepository,
   NewShipment,
+  PrintState,
 } from '../../application/ports/shipment.repository.interface.js';
-import { FINAL_STATUSES, Shipment } from '../../domain/shipment.entity.js';
+import { AT_SHOP, FINAL_STATUSES, GONE_STATUSES, Shipment } from '../../domain/shipment.entity.js';
 import { OrderShipmentEventModel } from './order-shipment-event.model.js';
 import { OrderShipmentModel } from './order-shipment.model.js';
 
 const inside = (transaction: ITransaction | undefined) => ({
   transaction: transaction ? toSequelizeTransaction(transaction) : null,
 });
+
+const PRINTED = {
+  unprinted: { labelPrintedAt: null },
+  printed: { labelPrintedAt: { [Op.ne]: null } },
+  all: {},
+} satisfies Record<PrintState, WhereOptions>;
 
 const toShipment = (row: OrderShipmentModel): Shipment =>
   Shipment.restore({
@@ -42,6 +50,7 @@ const toShipment = (row: OrderShipmentModel): Shipment =>
     failureReason: row.failureReason,
     lastSyncedAt: row.lastSyncedAt,
     printedAt: row.labelPrintedAt,
+    printCount: row.printCount,
     createdAt: row.createdAt as Date,
   });
 
@@ -93,6 +102,60 @@ export class SequelizeShipmentRepository implements IShipmentRepository {
   async listOfOrder(orderId: number, transaction?: ITransaction): Promise<Shipment[]> {
     const rows = await this.shipments.findAll({ where: { orderId }, order: [['id', 'ASC']], ...inside(transaction) });
     return rows.map(toShipment);
+  }
+
+  async list(ids: readonly number[]): Promise<Shipment[]> {
+    const rows = await this.shipments.findAll({ where: { id: [...ids] }, order: [['id', 'ASC']] });
+    return rows.map(toShipment);
+  }
+
+  async lockAll(ids: readonly number[], transaction: ITransaction): Promise<Shipment[]> {
+    const { LOCK } = toSequelizeTransaction(transaction);
+    const rows = await this.shipments.findAll({
+      where: { id: [...ids] },
+      order: [['id', 'ASC']],
+      lock: LOCK.UPDATE,
+      ...inside(transaction),
+    });
+    return rows.map(toShipment);
+  }
+
+  async listAtShop({ state, made }: IPrintQueueFilter, limit: number): Promise<Shipment[]> {
+    const rows = await this.shipments.findAll({
+      where: {
+        status: [...AT_SHOP],
+        ...PRINTED[state],
+        ...(made && { createdAt: { [Op.gte]: made.from, [Op.lt]: made.to } }),
+      },
+      order: [['id', 'ASC']],
+      limit,
+    });
+    return rows.map(toShipment);
+  }
+
+  async countAtShop() {
+    const count = (state: 'unprinted' | 'printed') =>
+      this.shipments.count({ where: { status: [...AT_SHOP], ...PRINTED[state] } });
+    const [unprinted, printed] = await Promise.all([count('unprinted'), count('printed')]);
+    return { unprinted, printed };
+  }
+
+  async countParcelsWithWaybill(orderIds: readonly number[]): Promise<ReadonlyMap<number, number>> {
+    const rows = await this.shipments.findAll({
+      attributes: ['orderId', 'parcelIndex'],
+      where: { orderId: [...orderIds], status: { [Op.notIn]: [...GONE_STATUSES] } },
+      group: ['orderId', 'parcelIndex'],
+    });
+    const counts = new Map<number, number>();
+    for (const { orderId } of rows) counts.set(orderId, (counts.get(orderId) ?? 0) + 1);
+    return counts;
+  }
+
+  async markPrinted(ids: readonly number[], printBatchId: number, now: Date, transaction: ITransaction): Promise<void> {
+    await this.shipments.update(
+      { labelPrintedAt: now, printBatchId, printCount: literal('print_count + 1') },
+      { where: { id: [...ids] }, ...inside(transaction) },
+    );
   }
 
   async listFullyBooked(orderIds: readonly number[]): Promise<ReadonlySet<number>> {

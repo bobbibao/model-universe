@@ -10810,6 +10810,67 @@ paths:
       summary: Take a cost type off the list; its expenses stay
       tags:
         - finance
+  /api/v1/admin/finance/differences:
+    get:
+      operationId: AdminReconciliationController_list_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    actual:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    expected:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    kind:
+                      enum:
+                        - order_deposit
+                        - order_collection
+                        - order_refund
+                        - hold_deposit
+                        - unbooked_transfer
+                        - unbooked_refund
+                        - product_stock
+                        - order_stock
+                        - hold_stock
+                      type: string
+                    productId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      nullable: true
+                      type: integer
+                    recordId:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                  required:
+                    - kind
+                    - recordId
+                    - productId
+                    - expected
+                    - actual
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: Where orders, payments and stock do not match right now; at most 100 of each kind
+      tags:
+        - finance
   /api/v1/admin/finance/expenses:
     get:
       operationId: AdminExpensesController_list_v1
@@ -41631,6 +41692,441 @@ paths:
       summary: Set how orders are packed and what the carriers accept
       tags:
         - shipping
+  /api/v1/admin/shipping/print-batches:
+    get:
+      operationId: PrintCenterController_batches_v1
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: false
+                  properties:
+                    createdAt:
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                      type: string
+                    createdBy:
+                      description: The name of who printed it.
+                      nullable: true
+                      type: string
+                    id:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    labelCount:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    reprintCount:
+                      maximum: 9007199254740991
+                      minimum: -9007199254740991
+                      type: integer
+                    size:
+                      enum:
+                        - A6
+                        - 100x150
+                        - A4
+                      type: string
+                  required:
+                    - id
+                    - size
+                    - labelCount
+                    - reprintCount
+                    - createdAt
+                    - createdBy
+                  type: object
+                type: array
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: What was printed lately, the newest first
+      tags:
+        - shipping
+    post:
+      operationId: PrintCenterController_print_v1
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                shipmentIds:
+                  items:
+                    exclusiveMinimum: true
+                    maximum: 9007199254740991
+                    minimum: 0
+                    type: integer
+                  maxItems: 300
+                  minItems: 1
+                  type: array
+                size:
+                  default: A6
+                  enum:
+                    - A6
+                    - 100x150
+                    - A4
+                  type: string
+              required:
+                - shipmentIds
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  createdAt:
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                    type: string
+                  id:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  labelCount:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  reprintCount:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  size:
+                    enum:
+                      - A6
+                      - 100x150
+                      - A4
+                    type: string
+                required:
+                  - id
+                  - size
+                  - labelCount
+                  - reprintCount
+                  - createdAt
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+        - __Host-mu_admin: []
+      summary: Note these labels as printed; the files of the batch are then ready to download
+      tags:
+        - shipping
+  /api/v1/admin/shipping/print-batches/{batchId}/carrier-labels:
+    get:
+      operationId: PrintCenterController_carrierLabels_v1
+      parameters:
+        - in: path
+          name: batchId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  count:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  url:
+                    description: Where the carriers print them; `null` without a real waybill.
+                    nullable: true
+                    type: string
+                required:
+                  - url
+                  - count
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The carriers' own labels of a batch
+      tags:
+        - shipping
+  /api/v1/admin/shipping/print-batches/{batchId}/labels.pdf:
+    get:
+      operationId: PrintCenterController_labels_v1
+      parameters:
+        - in: path
+          name: batchId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/pdf:
+              schema:
+                format: binary
+                type: string
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The labels of a batch, one for each parcel
+      tags:
+        - shipping
+  /api/v1/admin/shipping/print-batches/{batchId}/orders.csv:
+    get:
+      operationId: PrintCenterController_list_v1
+      parameters:
+        - in: path
+          name: batchId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            text/csv:
+              schema:
+                type: string
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The parcels of a batch as a list for a spreadsheet
+      tags:
+        - shipping
+  /api/v1/admin/shipping/print-queue:
+    get:
+      operationId: PrintCenterController_queue_v1
+      parameters:
+        - in: query
+          name: state
+          required: false
+          schema:
+            default: unprinted
+            enum:
+              - unprinted
+              - printed
+              - all
+            type: string
+        - description: The day in Vietnam when the waybills were made.
+          in: query
+          name: day
+          required: false
+          schema:
+            default: null
+            description: The day in Vietnam when the waybills were made.
+            format: date
+            nullable: true
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  counts:
+                    additionalProperties: false
+                    properties:
+                      printed:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                      unprinted:
+                        maximum: 9007199254740991
+                        minimum: -9007199254740991
+                        type: integer
+                    required:
+                      - unprinted
+                      - printed
+                    type: object
+                  labels:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        address:
+                          type: string
+                        carrierCode:
+                          type: string
+                        carrierName:
+                          type: string
+                        cartonCode:
+                          nullable: true
+                          type: string
+                        codAmountVnd:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        createdAt:
+                          format: date-time
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        items:
+                          items:
+                            additionalProperties: false
+                            properties:
+                              name:
+                                type: string
+                              quantity:
+                                maximum: 9007199254740991
+                                minimum: -9007199254740991
+                                type: integer
+                            required:
+                              - name
+                              - quantity
+                            type: object
+                          type: array
+                        mode:
+                          enum:
+                            - live
+                            - simulate
+                          type: string
+                        note:
+                          nullable: true
+                          type: string
+                        orderCode:
+                          type: string
+                        orderId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        parcelCount:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        parcelIndex:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        phone:
+                          type: string
+                        printCount:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        printedAt:
+                          format: date-time
+                          nullable: true
+                          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                          type: string
+                        recipientName:
+                          type: string
+                        shipmentId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        trackingNumber:
+                          nullable: true
+                          type: string
+                        weightGram:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                      required:
+                        - shipmentId
+                        - orderId
+                        - orderCode
+                        - mode
+                        - carrierName
+                        - carrierCode
+                        - trackingNumber
+                        - parcelIndex
+                        - parcelCount
+                        - cartonCode
+                        - weightGram
+                        - recipientName
+                        - phone
+                        - address
+                        - codAmountVnd
+                        - note
+                        - items
+                        - printedAt
+                        - printCount
+                        - createdAt
+                      type: object
+                    type: array
+                  ordersWithoutWaybill:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        address:
+                          type: string
+                        isPlanned:
+                          type: boolean
+                        missingParcels:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        orderCode:
+                          type: string
+                        orderId:
+                          maximum: 9007199254740991
+                          minimum: -9007199254740991
+                          type: integer
+                        recipientName:
+                          type: string
+                      required:
+                        - orderId
+                        - orderCode
+                        - isPlanned
+                        - missingParcels
+                        - recipientName
+                        - address
+                      type: object
+                    type: array
+                required:
+                  - labels
+                  - ordersWithoutWaybill
+                  - counts
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The labels of the parcels at the shop, and paid orders that still need a waybill
+      tags:
+        - shipping
   /api/v1/admin/shipping/setup:
     get:
       operationId: DeliverySetupController_setup_v1
@@ -41996,6 +42492,48 @@ paths:
       security:
         - __Host-mu_admin: []
       summary: The warehouse, the showroom, the packing rules and the cartons
+      tags:
+        - shipping
+  /api/v1/admin/shipping/shipments/{shipmentId}/carrier-label:
+    get:
+      operationId: PrintCenterController_carrierLabel_v1
+      parameters:
+        - in: path
+          name: shipmentId
+          required: true
+          schema:
+            maximum: 2147483647
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  count:
+                    maximum: 9007199254740991
+                    minimum: -9007199254740991
+                    type: integer
+                  url:
+                    description: Where the carriers print them; `null` without a real waybill.
+                    nullable: true
+                    type: string
+                required:
+                  - url
+                  - count
+                type: object
+          description: ""
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Any error.
+      security:
+        - __Host-mu_admin: []
+      summary: The carrier's own label of one waybill
       tags:
         - shipping
   /api/v1/admin/shipping/showroom:

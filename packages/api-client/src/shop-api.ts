@@ -729,6 +729,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/finance/differences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where orders, payments and stock do not match right now; at most 100 of each kind */
+        get: operations["AdminReconciliationController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/finance/expenses": {
         parameters: {
             query?: never;
@@ -2986,6 +3003,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/shipping/print-batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What was printed lately, the newest first */
+        get: operations["PrintCenterController_batches_v1"];
+        put?: never;
+        /** Note these labels as printed; the files of the batch are then ready to download */
+        post: operations["PrintCenterController_print_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/shipping/print-batches/{batchId}/carrier-labels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The carriers' own labels of a batch */
+        get: operations["PrintCenterController_carrierLabels_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/shipping/print-batches/{batchId}/labels.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The labels of a batch, one for each parcel */
+        get: operations["PrintCenterController_labels_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/shipping/print-batches/{batchId}/orders.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The parcels of a batch as a list for a spreadsheet */
+        get: operations["PrintCenterController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/shipping/print-queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The labels of the parcels at the shop, and paid orders that still need a waybill */
+        get: operations["PrintCenterController_queue_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/shipping/setup": {
         parameters: {
             query?: never;
@@ -2995,6 +3098,23 @@ export interface paths {
         };
         /** The warehouse, the showroom, the packing rules and the cartons */
         get: operations["DeliverySetupController_setup_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/shipping/shipments/{shipmentId}/carrier-label": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The carrier's own label of one waybill */
+        get: operations["PrintCenterController_carrierLabel_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9065,6 +9185,41 @@ export interface operations {
                         /** @enum {boolean} */
                         removed: true;
                     };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AdminReconciliationController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        actual: number;
+                        expected: number;
+                        /** @enum {string} */
+                        kind: "order_deposit" | "order_collection" | "order_refund" | "hold_deposit" | "unbooked_transfer" | "unbooked_refund" | "product_stock" | "order_stock" | "hold_stock";
+                        productId: number | null;
+                        recordId: number;
+                    }[];
                 };
             };
             /** @description Any error. */
@@ -20625,6 +20780,258 @@ export interface operations {
             };
         };
     };
+    PrintCenterController_batches_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** @description The name of who printed it. */
+                        createdBy: string | null;
+                        id: number;
+                        labelCount: number;
+                        reprintCount: number;
+                        /** @enum {string} */
+                        size: "A6" | "100x150" | "A4";
+                    }[];
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PrintCenterController_print_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    shipmentIds: number[];
+                    /**
+                     * @default A6
+                     * @enum {string}
+                     */
+                    size?: "A6" | "100x150" | "A4";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: number;
+                        labelCount: number;
+                        reprintCount: number;
+                        /** @enum {string} */
+                        size: "A6" | "100x150" | "A4";
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PrintCenterController_carrierLabels_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batchId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        count: number;
+                        /** @description Where the carriers print them; `null` without a real waybill. */
+                        url: string | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PrintCenterController_labels_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batchId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PrintCenterController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batchId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PrintCenterController_queue_v1: {
+        parameters: {
+            query?: {
+                state?: "unprinted" | "printed" | "all";
+                /** @description The day in Vietnam when the waybills were made. */
+                day?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        counts: {
+                            printed: number;
+                            unprinted: number;
+                        };
+                        labels: {
+                            address: string;
+                            carrierCode: string;
+                            carrierName: string;
+                            cartonCode: string | null;
+                            codAmountVnd: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            items: {
+                                name: string;
+                                quantity: number;
+                            }[];
+                            /** @enum {string} */
+                            mode: "live" | "simulate";
+                            note: string | null;
+                            orderCode: string;
+                            orderId: number;
+                            parcelCount: number;
+                            parcelIndex: number;
+                            phone: string;
+                            printCount: number;
+                            /** Format: date-time */
+                            printedAt: string | null;
+                            recipientName: string;
+                            shipmentId: number;
+                            trackingNumber: string | null;
+                            weightGram: number;
+                        }[];
+                        ordersWithoutWaybill: {
+                            address: string;
+                            isPlanned: boolean;
+                            missingParcels: number;
+                            orderCode: string;
+                            orderId: number;
+                            recipientName: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     DeliverySetupController_setup_v1: {
         parameters: {
             query?: never;
@@ -20732,6 +21139,40 @@ export interface operations {
                             openingHours: string | null;
                             phone: string | null;
                         } | null;
+                    };
+                };
+            };
+            /** @description Any error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PrintCenterController_carrierLabel_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shipmentId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        count: number;
+                        /** @description Where the carriers print them; `null` without a real waybill. */
+                        url: string | null;
                     };
                 };
             };

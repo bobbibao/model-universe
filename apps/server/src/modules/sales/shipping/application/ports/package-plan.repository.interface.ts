@@ -20,6 +20,10 @@ export type NewPlan = Omit<IStoredPlan, 'id' | 'version' | 'createdAt'>;
 export interface IPackagePlanRepository {
   /** The newest first. */
   list(orderId: number, transaction?: ITransaction): Promise<IStoredPlan[]>;
+  /** By id; for the parcels that waybills were made of. */
+  findPlans(ids: readonly number[]): Promise<ReadonlyMap<number, IPackagePlan>>;
+  /** By order, how many parcels the newest plan has; orders without a plan are left out. */
+  countParcels(orderIds: readonly number[]): Promise<ReadonlyMap<number, number>>;
   /** Adds the next version. Hold the lock on the order. */
   add(orderId: number, plan: NewPlan, transaction: ITransaction): Promise<IStoredPlan>;
 }

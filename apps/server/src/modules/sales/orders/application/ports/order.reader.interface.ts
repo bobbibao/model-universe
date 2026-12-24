@@ -90,6 +90,8 @@ export interface ICancelledOrder {
 
 export interface IOrderReader {
   read(orderId: number, transaction?: ITransaction): Promise<IReadOrder | null>;
+  /** Courier orders in progress with their upfront money and no open cancellation request, the oldest first. */
+  listPaidForCourier(limit: number): Promise<IReadOrder[]>;
   /** What was bought, by order. */
   listLines(orderIds: readonly number[]): Promise<ReadonlyMap<number, readonly IOrderLine[]>>;
   /** `returnedOrderIds`: they belong to the tab `returns` too. */

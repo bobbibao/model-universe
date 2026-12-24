@@ -36,14 +36,34 @@ export const refusal = (status: number, reason: string, headers: Record<string, 
 
 type Responder = (body: unknown) => IAnswer;
 
-/** Answers `POST login` and the like below `/api/v1/admin/auth/`; a call without an answer fails as a dead network does. */
+interface ICall {
+  readonly call: string;
+  readonly body: unknown;
+  readonly search: string;
+  readonly requestKey: string | null;
+}
+
+const bodyOf = async (request: Request): Promise<unknown> => {
+  const text = await request.text();
+  return request.headers.get('Content-Type')?.includes('json') ? JSON.parse(text) : text || undefined;
+};
+
+/**
+ * Answers `POST login` and the like below `/api/v1/admin/auth/`, and `GET products` below `/api/v1/admin/`; a call
+ * without an answer fails as a dead network does.
+ */
 export const stubAdminApi = (answers: Readonly<Record<string, Responder>>) => {
-  const calls: { readonly call: string; readonly body: unknown }[] = [];
-  vi.stubGlobal('fetch', async (request: Request) => {
-    const call = `${request.method} ${new URL(request.url).pathname.replace('/api/v1/admin/auth/', '')}`;
-    const text = await request.text();
-    const sent: unknown = text ? JSON.parse(text) : undefined;
-    calls.push({ call, body: sent });
+  const calls: ICall[] = [];
+  vi.stubGlobal('fetch', async (input: Request | string, init?: RequestInit) => {
+    // Files are not read: jsdom keeps their bytes to itself.
+    const request =
+      typeof input === 'string'
+        ? new Request(new URL(input, 'http://localhost'), { method: init?.method ?? 'GET' })
+        : input;
+    const { pathname, search } = new URL(request.url);
+    const call = `${request.method} ${pathname.replace(/^\/api\/v1\/admin\/(auth\/)?/, '')}`;
+    const sent = await bodyOf(request);
+    calls.push({ call, body: sent, search, requestKey: request.headers.get('Idempotency-Key') });
     const responder = answers[call];
     if (!responder) throw new TypeError('fetch failed');
     const { status = 200, body, headers = {} } = responder(sent);
