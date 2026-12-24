@@ -27,6 +27,7 @@ it('schedules its jobs and answers only its health checks', async () => {
     ['follow-pawn-due-dates', 60_000],
     ['prepare-audit-months', 86_400_000],
     ['prune-expired-records', 3_600_000],
+    ['run-weekly-sale', 60_000],
   ]);
   const statusOf = async (path: string) => (await fetch(`http://127.0.0.1:${HEALTH_PORT}${path}`)).status;
   expect(await statusOf('/health/live')).toBe(200);
