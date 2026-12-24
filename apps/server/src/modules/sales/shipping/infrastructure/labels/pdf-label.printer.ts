@@ -152,10 +152,11 @@ class LabelDrawing {
       `${(label.weightGram / 1000).toFixed(1)} kg`,
       label.cartonCode && `THÙNG ${label.cartonCode}`,
     );
+    // The goods come last: a long list is cut at the foot, what the courier has to know is not.
     const lines = [
-      label.items.map(({ name, quantity }) => `${quantity} × ${name}`).join('\n'),
       origin && VIEW_TEXTS[origin.viewConfig],
       label.note && `Ghi chú: ${label.note}`,
+      label.items.map(({ name, quantity }) => `${quantity} × ${name}`).join('\n'),
     ];
     this.section(title, lines, 7.5);
   }
