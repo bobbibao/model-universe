@@ -204,6 +204,9 @@ export const customerResponse = z
   .object({ id: z.int(), name: z.string(), email: z.string(), phone: z.string().nullable() })
   .nullable();
 
+export const matchUnitSchema = z.object(unitShape);
+export type MatchUnitDto = z.output<typeof matchUnitSchema>;
+
 export const estimateUnitSchema = z.object({
   ...unitShape,
   declaredIssues: issuesSchema,

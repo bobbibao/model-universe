@@ -1,0 +1,211 @@
+'use client';
+
+import {
+  Badge,
+  Breadcrumb,
+  Button,
+  Divider,
+  formatVnd,
+  Icon,
+  type IProductCardLinkProps,
+  PriceTag,
+  ProductCard,
+  ProductGallery,
+  Rating,
+} from '@mu/ui';
+import { useTranslations } from 'next-intl';
+import { isEnglish, localizePath, type Locale } from '@/i18n/config';
+import { Link } from '@/i18n/navigation';
+import { CONTACT, messengerWithText } from '@/lib/contact';
+import type { ProductCardView, ProductPageView, ProductUnitView } from '../data';
+import { toPrices, toProductCardData } from '../product-card';
+
+export interface IProductDetailViewProps {
+  readonly locale: Locale;
+  /** The condition the visitor looks at, with what the shop says about the model. */
+  readonly product: Omit<ProductPageView, 'products'>;
+  /** The model in every condition, this one included. */
+  readonly units: readonly (ProductUnitView & { readonly href: string; readonly conditionText: string })[];
+  readonly related: readonly ProductCardView[];
+}
+
+const renderCardLink = ({ href, className, 'aria-label': ariaLabel, children }: IProductCardLinkProps) => (
+  <Link href={href} className={className} aria-label={ariaLabel}>
+    {children}
+  </Link>
+);
+
+const Facts = ({ rows }: { readonly rows: readonly (readonly [string, string | null | undefined])[] }) => (
+  <dl className="grid grid-cols-2 gap-3 text-sm">
+    {rows.map(([name, value]) =>
+      value ? (
+        <div key={name}>
+          <dt className="text-muted">{name}</dt>
+          <dd className="font-medium text-ink">{value}</dd>
+        </div>
+      ) : null,
+    )}
+  </dl>
+);
+
+export const ProductDetailView = ({ locale, product, units, related }: IProductDetailViewProps) => {
+  const t = useTranslations('product');
+  const tCrumb = useTranslations('crumbs');
+  const conditionText = units.find(({ id }) => id === product.id)?.conditionText;
+  const description = (isEnglish(locale) ? product.descriptionEn : product.descriptionVi) ?? product.description;
+  const images = [...new Set([product.imageUrl, ...product.images].filter(Boolean))];
+
+  return (
+    <div className="mu-wrap py-10">
+      <Breadcrumb
+        items={[
+          { label: tCrumb('home'), href: localizePath(locale, '/') },
+          { label: tCrumb('store'), href: localizePath(locale, '/cua-hang') },
+          ...(product.category
+            ? [{ label: product.category.name, href: localizePath(locale, `/cua-hang/${product.category.slug}`) }]
+            : []),
+          { label: product.name },
+        ]}
+        className="mb-5"
+      />
+
+      <div className="grid grid-cols-1 gap-8 rounded-panel border border-ivory-line bg-surface p-6 shadow-mu-sm lg:grid-cols-2 lg:p-8">
+        <ProductGallery
+          key={product.id}
+          productName={product.name}
+          images={images.map((src, index) => ({ src, alt: `${product.name} ${String(index + 1)}` }))}
+          isSoldOut={product.stock <= 0}
+        />
+
+        <div className="flex flex-col gap-5">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone={product.itemType === 'new' ? 'brand' : 'gold'} appearance="soft">
+                {conditionText}
+              </Badge>
+              {product.scale ? (
+                <Badge tone="neutral" appearance="outline">
+                  {product.scale}
+                </Badge>
+              ) : null}
+              <Badge tone="navy" appearance="soft">
+                {product.brandName}
+              </Badge>
+            </div>
+            <h1 className="mt-3 text-title-lg font-semibold text-navy-950">{product.name}</h1>
+            {product.reviewCount > 0 ? (
+              <div className="mt-2">
+                <Rating
+                  value={product.rating}
+                  reviewCount={product.reviewCount}
+                  locale={locale}
+                  shouldShowValue
+                  label={t('rated', { rating: product.rating, count: product.reviewCount })}
+                />
+              </div>
+            ) : null}
+          </div>
+
+          <PriceTag
+            {...toPrices(product)}
+            locale={locale}
+            size="detail"
+            labels={{
+              saleLabel: t('salePrice'),
+              listLabel: t('listPrice'),
+              saveLabel: (saved) => t('save', { saved }),
+            }}
+          />
+          <p className="text-sm font-medium text-ink" role="status">
+            {product.stock > 0 ? t('inStock', { stock: product.stock }) : t('soldOut')}
+          </p>
+
+          {units.length > 1 ? (
+            <nav aria-label={t('conditions')}>
+              <ul className="flex flex-wrap gap-2">
+                {units.map((unit) => (
+                  <li key={unit.id}>
+                    <Link
+                      href={unit.href}
+                      scroll={false}
+                      aria-current={unit.id === product.id ? 'true' : undefined}
+                      className={`inline-flex min-h-11 flex-col justify-center rounded-control border px-4 py-1.5 text-sm transition-colors hover:border-brand ${
+                        unit.id === product.id ? 'border-navy-950 bg-paper' : 'border-ivory-line bg-surface'
+                      }`}
+                    >
+                      <span className="font-medium text-ink">{unit.conditionText}</span>
+                      <span className="text-xs text-muted">
+                        {unit.stock > 0 ? formatVnd(unit.salePriceVnd, locale) : t('soldOut')}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ) : null}
+
+          {description ? (
+            <p className="text-sm leading-relaxed whitespace-pre-line text-ink-muted">{description}</p>
+          ) : null}
+
+          <Divider />
+
+          <Facts
+            rows={[
+              [t('brand'), product.brandName],
+              [t('modelCode'), product.modelCode],
+              [t('scale'), product.scale],
+              [t('condition'), conditionText],
+              [t('conditionNote'), product.conditionNote],
+              [t('box'), product.boxCondition],
+              [t('included'), product.includedAccessories.join(', ')],
+              [t('missing'), product.missingAccessories.join(', ')],
+              [t('defects'), product.defects.join(', ')],
+              [t('dimensions'), product.dimensions],
+              [t('weight'), product.weight],
+            ]}
+          />
+
+          <div className="flex flex-wrap gap-3 pt-2">
+            <Button asChild variant="primary">
+              <a href={CONTACT.zalo} target="_blank" rel="noopener noreferrer">
+                <Icon name="phone" size={16} />
+                {t('orderOnZalo')}
+              </a>
+            </Button>
+            <Button asChild variant="secondary">
+              <a
+                href={messengerWithText(t('inquiry', { name: product.name }))}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t('askOnMessenger')}
+              </a>
+            </Button>
+            <Button asChild variant="ghost">
+              <Link href="/cua-hang">{t('backToStore')}</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {related.length > 0 ? (
+        <section className="mt-12" aria-labelledby="related-products-heading">
+          <h2 id="related-products-heading" className="mb-5 text-title-md font-semibold text-navy-950">
+            {t('related')}
+          </h2>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {related.map((item) => (
+              <ProductCard
+                key={item.id}
+                product={toProductCardData(item)}
+                locale={locale}
+                renderLink={renderCardLink}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
+    </div>
+  );
+};

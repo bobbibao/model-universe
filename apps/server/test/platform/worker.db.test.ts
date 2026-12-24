@@ -31,6 +31,7 @@ it('schedules its jobs and answers only its health checks', async () => {
     ['follow-pawn-due-dates', 60_000],
     ['prepare-audit-months', 86_400_000],
     ['prune-expired-records', 3_600_000],
+    ['run-weekly-sale', 60_000],
   ]);
   expect((await queue('marketing').getJobSchedulers()).map(({ key, every }) => [key, every]).toSorted()).toEqual([
     ['follow-up-marketing', 60_000],

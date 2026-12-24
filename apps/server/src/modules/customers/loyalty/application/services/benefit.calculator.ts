@@ -1,6 +1,5 @@
 import {
   campaignDiscountVnd,
-  DEFAULT_VOUCHER_POLICY,
   earnedPoints,
   evaluateCheckout,
   type ICheckoutBenefits,
@@ -8,7 +7,6 @@ import {
   type IVoucherLine,
   type IVoucherPolicy,
   memberTier,
-  parseVoucherPolicy,
   VOUCHER_RULE_VERSION,
 } from '@mu/domain';
 import { Inject, Injectable } from '@nestjs/common';
@@ -29,6 +27,7 @@ import { isTrustedListPrice } from '../../domain/list-price.policy.js';
 import { COUPON_REPOSITORY, type ICouponRepository } from '../ports/coupon.repository.interface.js';
 import { type IPointLedger, POINT_LEDGER } from '../ports/point-ledger.interface.js';
 import { type IShopRecords, SHOP_RECORDS } from '../ports/shop-records.interface.js';
+import { readVoucherPolicy } from './read-voucher-policy.js';
 
 export interface ICartLine {
   readonly item: Pick<ISaleItem, 'id' | 'sku' | 'partnerId' | 'listPriceVnd' | 'sellingPriceVnd' | 'importPriceVnd'>;
@@ -164,7 +163,7 @@ export class BenefitCalculator {
   }
 
   private async goodsOf(shopLines: readonly ICartLine[], transaction?: ITransaction) {
-    const { policy, version: policyVersion } = await this.voucherPolicy(transaction);
+    const { policy, version: policyVersion } = await readVoucherPolicy(this.records, transaction);
     const costs = await this.pricing.unitCosts(
       shopLines.map(({ item }) => item),
       transaction,
@@ -229,16 +228,5 @@ export class BenefitCalculator {
     if (discountVnd === null)
       throw new ConflictError('The code does not apply to this cart.', { reason: 'VOUCHER_NOT_ELIGIBLE' });
     return discountVnd;
-  }
-
-  /** A record is checked when it is approved; checking again keeps one changed by hand from loosening the guard. */
-  private async voucherPolicy(transaction?: ITransaction) {
-    const record = await this.records.findVoucherPolicy(transaction);
-    if (!record) return { policy: DEFAULT_VOUCHER_POLICY, version: null };
-    try {
-      return { policy: parseVoucherPolicy(record.settings), version: record.version };
-    } catch {
-      return { policy: DEFAULT_VOUCHER_POLICY, version: record.version };
-    }
   }
 }

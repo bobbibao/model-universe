@@ -3,7 +3,7 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { type IUnitOfWork, UNIT_OF_WORK } from '#common/application/unit-of-work.interface.js';
 import { ConflictError } from '#common/domain/errors.js';
-import { drawPrize, prizeCoupon, shopDate, WHEEL_ROLLS } from '../../../domain/daily-games.policy.js';
+import { drawPrize, prizeCoupon, shopDate, spinReference, WHEEL_ROLLS } from '../../../domain/daily-games.policy.js';
 import { COUPON_REPOSITORY, type ICouponRepository } from '../../ports/coupon.repository.interface.js';
 import { type IPointLedger, POINT_LEDGER } from '../../ports/point-ledger.interface.js';
 import { type IPurchaseRecords, PURCHASE_RECORDS } from '../../ports/purchase-records.interface.js';
@@ -33,8 +33,7 @@ export class SpinWheelHandler implements ICommandHandler<SpinWheelCommand> {
         {
           userId,
           actorUserId: userId,
-          // The one spin of the day.
-          sourceReference: `wheel:${userId}:${date}:1`,
+          sourceReference: spinReference(userId, now),
           kind: 'wheel',
           balanceDelta: prize.kind === 'points' ? prize.points : 0,
           lifetimeDelta: 0,

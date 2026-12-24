@@ -42,6 +42,14 @@ const toCoupon = (row: CouponModel): Coupon =>
     usedAt: row.usedAt,
   });
 
+const toWalletCoupon = (row: CouponModel): IWalletCoupon => ({
+  coupon: toCoupon(row),
+  title: row.title,
+  description: row.description,
+});
+
+const DAY_MS = 86_400_000;
+
 @Injectable()
 export class SequelizeCouponRepository implements ICouponRepository {
   async find(code: string): Promise<Coupon | null> {
@@ -142,9 +150,46 @@ export class SequelizeCouponRepository implements ICouponRepository {
       },
       order: ['expirationDate', 'id'],
     });
+    return rows.map(toWalletCoupon).filter(({ coupon }) => !coupon.isSpent);
+  }
+
+  async listStanding(now: Date): Promise<IWalletCoupon[]> {
+    const rows = await CouponModel.findAll({
+      where: {
+        isPublic: true,
+        requiresClaim: false,
+        ownerUserId: null,
+        isActive: true,
+        kind: 'standard',
+        startDate: { [Op.lte]: now },
+        expirationDate: { [Op.gt]: now },
+      },
+      order: [['benefitType', 'DESC'], 'minOrderVnd', 'id'],
+      limit: 8,
+    });
+    return rows.map(toWalletCoupon).filter(({ coupon }) => !coupon.isSpent);
+  }
+
+  async listDrops(now: Date): Promise<(IWalletCoupon & ICouponSupply)[]> {
+    const rows = await CouponModel.findAll({
+      where: {
+        requiresClaim: true,
+        isActive: true,
+        ownerUserId: null,
+        startDate: { [Op.lt]: new Date(now.getTime() + DAY_MS) },
+        expirationDate: { [Op.gt]: now },
+      },
+      order: ['startDate', 'id'],
+      limit: 30,
+    });
     return rows
-      .map((row) => ({ coupon: toCoupon(row), title: row.title, description: row.description }))
-      .filter(({ coupon }) => !coupon.isSpent);
+      .map((row) => ({ ...toWalletCoupon(row), claimLimit: row.claimLimit, claimedCount: row.claimedCount }))
+      .filter(({ coupon }) => !coupon.isRetired);
+  }
+
+  async listClaimed(userId: number, couponIds: readonly number[]): Promise<ReadonlySet<number>> {
+    const claims = await VoucherClaimModel.findAll({ where: { userId, couponId: [...couponIds] } });
+    return new Set(claims.map(({ couponId }) => couponId));
   }
 
   async listRewards(ownerUserId: number, couponIds: readonly number[]): Promise<IRewardCoupon[]> {

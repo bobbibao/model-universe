@@ -64,17 +64,25 @@ export class SequelizePointLedger implements IPointLedger {
     return rows.map(toEntry);
   }
 
-  async lastCheckIn(userId: number, transaction: ITransaction): Promise<ICheckIn | null> {
+  async lastCheckIn(userId: number, transaction?: ITransaction): Promise<ICheckIn | null> {
     const [last] = await this.sequelize.query<ICheckIn>(
       `SELECT details->>'date' AS date, (details->>'day')::int AS streak FROM loyalty.loyalty_ledger
         WHERE user_id = :userId AND kind = 'checkin' ORDER BY details->>'date' DESC LIMIT 1`,
       {
         replacements: { userId },
         type: QueryTypes.SELECT,
-        transaction: toSequelizeTransaction(transaction),
+        transaction: transaction ? toSequelizeTransaction(transaction) : null,
       },
     );
     return last ?? null;
+  }
+
+  async listExisting(sourceReferences: readonly string[]): Promise<ReadonlySet<string>> {
+    const rows = await LoyaltyLedgerModel.findAll({
+      attributes: ['sourceReference'],
+      where: { sourceReference: [...sourceReferences] },
+    });
+    return new Set(rows.map(({ sourceReference }) => sourceReference));
   }
 
   async find(sourceReference: string, transaction: ITransaction): Promise<ILedgerEntry | null> {
