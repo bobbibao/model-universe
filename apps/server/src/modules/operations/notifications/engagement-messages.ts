@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { contactReceivedEvent, productRestockedEvent } from '#events/engagement.events.js';
+import type { contactReceivedEvent, productRestockedEvent, reviewPostedEvent } from '#events/engagement.events.js';
 import type { IAlert, ICustomerNotice } from './notices.service.js';
 import { serviceNotice } from './service-notice.js';
 
@@ -38,4 +38,20 @@ export const restockNotice = (
     },
     shopUrl,
   );
+};
+
+const MAX_STARS = 5;
+const EXCERPT_LENGTH = 400;
+
+/** The review is public, so its words may go to other places. */
+export const reviewPostedAlert = (review: z.infer<typeof reviewPostedEvent.schema>): IAlert => {
+  const { reviewId, listingId, productName, rating, title, content, mediaCount } = review;
+  return {
+    kind: 'review_posted',
+    orderId: null,
+    page: `products/${listingId}`,
+    dedupeKey: `review:${reviewId}:posted`,
+    title: `${'★'.repeat(rating)}${'☆'.repeat(MAX_STARS - rating)} Đánh giá mới · ${productName}`,
+    lines: [title, content?.slice(0, EXCERPT_LENGTH) ?? '', mediaCount > 0 ? `${mediaCount} ảnh/video` : ''],
+  };
 };

@@ -24,6 +24,7 @@ import { AnnounceIncidentHandler } from './event-handlers/announce-incident.hand
 import { AnnounceListingModeratedHandler } from './event-handlers/announce-listing-moderated.handler.js';
 import { AnnounceContactReceivedHandler } from './event-handlers/announce-contact-received.handler.js';
 import { AnnounceProductRestockedHandler } from './event-handlers/announce-product-restocked.handler.js';
+import { AnnounceReviewPostedHandler } from './event-handlers/announce-review-posted.handler.js';
 import { AnnounceListingSubmittedHandler } from './event-handlers/announce-listing-submitted.handler.js';
 import { AnnounceListingWithdrawnHandler } from './event-handlers/announce-listing-withdrawn.handler.js';
 import { AnnounceMeetingChangeHandler } from './event-handlers/announce-meeting-change.handler.js';
@@ -102,6 +103,7 @@ import { TelegramNotifier } from './telegram.notifier.js';
     AnnounceListingModeratedHandler,
     AnnounceContactReceivedHandler,
     AnnounceProductRestockedHandler,
+    AnnounceReviewPostedHandler,
     AnnounceListingSubmittedHandler,
     AnnounceListingWithdrawnHandler,
     AnnounceMeetingChangeHandler,

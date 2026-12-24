@@ -23,3 +23,17 @@ export const productRestockedEvent = defineEvent(
     stock: id,
   }),
 );
+
+/** A customer reviewed goods they received. Everybody can read it. */
+export const reviewPostedEvent = defineEvent(
+  'engagement.ReviewPosted.v1',
+  z.object({
+    reviewId: id,
+    listingId: id,
+    productName: z.string(),
+    rating: z.int().min(1).max(5),
+    title: z.string(),
+    content: z.string().nullable(),
+    mediaCount: z.int().min(0),
+  }),
+);
