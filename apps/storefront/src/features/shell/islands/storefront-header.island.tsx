@@ -159,7 +159,7 @@ export const StorefrontHeaderIsland = ({ locale, labels }: IStorefrontHeaderIsla
         <div className="grid grid-cols-1 gap-2">
           <Link
             href="/wishlist"
-            className="flex min-h-11 items-center justify-center gap-2 rounded-control border border-line px-4 text-sm font-medium text-ink transition-colors hover:border-brand"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-control border border-white/15 px-4 text-sm font-medium text-cream transition-colors hover:border-brand-glow hover:text-white"
           >
             <Icon name="heart" size={16} />
             <span>{labels.navSaved}</span>
