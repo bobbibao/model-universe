@@ -1,7 +1,7 @@
 # The new platform: PostgreSQL, Redis, the migrations, the api and worker processes from one image, and Caddy.
 # (infra/docker-compose.yml is today's stack.) The profile `assistant` adds the Agent Server, which answers customers and
-# the admins' questions; the profile `backup` saves the databases every night. COMPOSE_PROFILES in the env file switches
-# them on.
+# the admins' questions, `local-llm` a model on this machine for it, and `backup` saves the databases every night.
+# COMPOSE_PROFILES in the env file switches them on.
 #
 #   cp infra/platform.env.example infra/.env.platform     # then fill it in
 #   docker compose -f infra/compose.yaml --env-file infra/.env.platform up --build --wait
@@ -249,6 +249,13 @@ services:
       APP_ENV: production
       LLM_PROFILE: ${LLM_PROFILE:-google}
       GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      LLM_MODEL_SHOPPER: ${LLM_MODEL:-}
+      LLM_MODEL_ADVISOR: ${LLM_MODEL:-}
+      LLM_MODEL_PLANNER: ${LLM_MODEL:-}
+      LLM_MODEL_WRITER: ${LLM_MODEL:-}
+      LLM_MODEL_JUDGE: ${LLM_MODEL:-}
+      LLM_MODEL_WORKER: ${LLM_MODEL:-}
+      OLLAMA_BASE_URL: http://ollama:11434
       LLM_DAILY_BUDGET_USD: ${LLM_DAILY_BUDGET_USD:-2}
       DATABASE_URL: postgresql://shop_agent:${SHOP_AGENT_PASSWORD:-}@postgres:5432/shop_agent
       SHOP_READ_DSN: postgresql://ci_reader:${CI_READER_PASSWORD:-}@postgres:5432/model_universe
@@ -268,6 +275,19 @@ services:
       timeout: 5s
       retries: 30
     networks: [data, app]
+    restart: unless-stopped
+
+  # Models on this machine, for a try without a key of a provider. Slow without a graphics card.
+  ollama:
+    profiles: [local-llm]
+    image: ollama/ollama:0.40.25
+    environment:
+      OLLAMA_FLASH_ATTENTION: '1'
+      OLLAMA_KV_CACHE_TYPE: q8_0
+      OLLAMA_MAX_LOADED_MODELS: '2'
+      OLLAMA_KEEP_ALIVE: 24h
+    volumes: [ollama:/root/.ollama]
+    networks: [app]
     restart: unless-stopped
 
   storefront:
@@ -318,6 +338,8 @@ services:
     build:
       context: ..
       dockerfile: apps/admin/Dockerfile
+    environment:
+      MEDIA_PUBLIC_URL: ${MEDIA_PUBLIC_URL:-}
     ports: ['127.0.0.1:${HTTP_PORT:-8080}:8080']
     depends_on:
       api: { condition: service_healthy }
@@ -340,3 +362,4 @@ volumes:
   backup: {}
   postgres: {}
   redis: {}
+  ollama: {}

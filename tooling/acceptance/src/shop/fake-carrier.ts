@@ -65,9 +65,30 @@ const PLACE = {
   geometry: { coordinates: [106.7004, 10.7731] },
 };
 
-/** SuperAI's public area lists and the map search. The shop has no carrier token here, so it simulates waybills. */
+/** What SuperAI asks for any parcel. Only the new shop has a token here, and it makes up its waybills. */
+const PRICES = {
+  services: [
+    { carrier_id: 1, carrier_name: 'GHN', shipment_fee: 32_000, insurance_fee: 5000 },
+    { carrier_id: 2, carrier_name: 'Viettel Post', shipment_fee: 41_000, insurance_fee: 5000 },
+  ].map((service) => ({ ...service, estimated_pickup: 'Hôm nay', estimated_delivery: '2 – 3 ngày' })),
+};
+
+const WAREHOUSES = {
+  warehouses: [
+    {
+      ...{ code: 'KHO01', name: 'Kho thử', phone: '0900000009', address: '9 Đường Mẫu', status: '1' },
+      ...{ commune_name: 'Phường Sài Gòn', district_name: '', province_name: 'Thành phố Hồ Chí Minh' },
+    },
+  ],
+};
+const OF_THE_ACCOUNT: Readonly<Record<string, object>> = {
+  '/v1/platform/orders/price': PRICES,
+  '/v1/platform/warehouses': WAREHOUSES,
+};
+
+/** SuperAI's public area lists, what it answers an account, and the map search. */
 export const answerCarrier = (url: URL): object | undefined => {
   if (url.pathname === '/map/api/' || url.pathname === '/map/reverse') return { features: [PLACE] };
-  const data = areas(url);
+  const data = OF_THE_ACCOUNT[url.pathname] ?? areas(url);
   return data && { error: false, message: 'ok', data };
 };

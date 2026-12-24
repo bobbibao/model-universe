@@ -2,7 +2,7 @@ import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { HOLD_REPOSITORY, type IHoldRepository } from '../../ports/hold.repository.interface.js';
 import { IdentityFacade } from '../../../../../customers/identity/index.js';
-import { type IAdminHoldView, toHoldView } from '../hold.view.js';
+import { type IAdminHoldView, toHoldCustomer, toHoldView } from '../hold.view.js';
 import { ListHoldsQuery } from './list-holds.query.js';
 
 @QueryHandler(ListHoldsQuery)
@@ -18,7 +18,7 @@ export class ListHoldsHandler implements IQueryHandler<ListHoldsQuery> {
     const customers = await this.identity.contactsOf(holds.map(({ props }) => props.customerUserId));
     return holds.map((hold) => ({
       ...toHoldView(hold, now),
-      customer: customers.get(hold.props.customerUserId) ?? null,
+      customer: toHoldCustomer(customers.get(hold.props.customerUserId)),
     }));
   }
 }

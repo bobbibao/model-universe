@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { useAccountProblem } from '@/features/account/use-account-problem';
 import { PaymentQr } from '@/features/payment/components/payment-qr';
+import { TransferDetails } from '@/features/payment/components/transfer-details';
 import { Notice } from '@/features/session/components/notice';
 import { isEnglish } from '@/i18n/config';
 import { usePolling } from '@/lib/use-polling';
@@ -93,7 +94,13 @@ export const OrderPaymentIsland = ({ order, onPaid }: IOrderPaymentIslandProps) 
         </Button>
       ) : null}
       {payment && !payment.onlinePayment ? (
-        <Notice tone="success">{t('transferByHand', { memo: orderCode(orderId) })}</Notice>
+        <TransferDetails
+          transfer={{
+            amountVnd: payment.upfrontDueVnd - payment.prepaidVnd,
+            memo: orderCode(orderId),
+            account: payment.receivingAccount,
+          }}
+        />
       ) : null}
       {problem === undefined ? null : <Notice tone="danger">{problem}</Notice>}
     </div>
