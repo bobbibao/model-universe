@@ -6,6 +6,7 @@ import { MediaModule } from '../../catalog/media/index.js';
 import { PricingModule } from '../../catalog/pricing/index.js';
 import { ProductsModule } from '../../catalog/products/index.js';
 import { IdentityModule } from '../identity/index.js';
+import { PoliciesModule } from '../../operations/policies/index.js';
 import { SubmitClaimHandler } from './application/commands/submit-claim/submit-claim.handler.js';
 import { ReviewClaimHandler } from './application/commands/review-claim/review-claim.handler.js';
 import { GetClaimHandler } from './application/queries/get-claim/get-claim.handler.js';
@@ -103,6 +104,7 @@ import { LoyaltyFacade } from './loyalty.facade.js';
     IdentityModule,
     InventoryModule,
     MediaModule,
+    PoliciesModule,
     PricingModule,
     ProductsModule,
     SequelizeModule.forFeature([

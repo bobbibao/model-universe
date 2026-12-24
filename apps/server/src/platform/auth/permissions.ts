@@ -42,6 +42,7 @@ type AdminPermission =
   | 'marketplace:manage'
   | 'orders:cancel'
   | 'payments:record'
+  | 'policies:manage'
   | 'pricing:manage'
   | 'products:manage'
   | 'products:verify-ownership'
