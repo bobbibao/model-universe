@@ -1,12 +1,13 @@
 import { Inject } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { NotFoundError } from '#common/domain/errors.js';
+import { omit } from '#common/domain/omit.js';
 import { MediaFacade } from '../../../../../catalog/media/index.js';
 import { PaymentsFacade } from '../../../../payments/index.js';
 import { RefundsFacade } from '../../../../refunds/index.js';
 import { HOLD_OPTIONS, type IHoldOptions } from '../../ports/hold-options.interface.js';
 import { HOLD_REPOSITORY, type IHoldRepository } from '../../ports/hold.repository.interface.js';
-import { toHoldMoney, toHoldView } from '../hold.view.js';
+import { toHoldMoney, toHoldEventView, toHoldEvidenceView, toHoldRefundView, toHoldView } from '../hold.view.js';
 import { GetOwnHoldQuery, type IOwnHoldView } from './get-own-hold.query.js';
 
 @QueryHandler(GetOwnHoldQuery)
@@ -32,10 +33,10 @@ export class GetOwnHoldHandler implements IQueryHandler<GetOwnHoldQuery> {
     return {
       ...toHoldView(hold, new Date()),
       ...toHoldMoney(hold, payments),
-      payments,
-      events,
-      evidence,
-      refunds,
+      payments: payments.map((payment) => omit(payment, 'holdId', 'metadata', 'actorUserId')),
+      events: events.map(toHoldEventView),
+      evidence: evidence.map(toHoldEvidenceView),
+      refunds: refunds.map(toHoldRefundView),
       isOnlinePayment: this.payments.isOnline,
       transfer: { memo: `GH${holdId}`, account: this.options.receivingAccount },
     };

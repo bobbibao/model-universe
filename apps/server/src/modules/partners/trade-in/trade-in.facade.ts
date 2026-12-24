@@ -4,6 +4,8 @@ import type { ITransaction } from '#common/application/unit-of-work.interface.js
 import { RefundsFacade } from '../../sales/refunds/index.js';
 import { FollowDueDatesCommand } from './application/commands/follow-due-dates/follow-due-dates.command.js';
 import { type IPawnRepository, PAWN_REPOSITORY } from './application/ports/pawn.repository.interface.js';
+import type { ISaleReturns } from './application/ports/sale-returns.interface.js';
+import { SaleReturnsRegistry } from './application/services/sale-returns.registry.js';
 import { DisposalSurplusRefundSource, PawnCreditRefundSource } from './application/services/pawn-refund.sources.js';
 
 /** What other modules and the worker may ask of trade-in. At startup it tells refunds what trade-in may owe customers. */
@@ -15,11 +17,17 @@ export class TradeInFacade implements OnModuleInit {
     private readonly credit: PawnCreditRefundSource,
     private readonly surplus: DisposalSurplusRefundSource,
     @Inject(PAWN_REPOSITORY) private readonly pawns: IPawnRepository,
+    private readonly returns: SaleReturnsRegistry,
   ) {}
 
   onModuleInit(): void {
     this.refunds.registerSource(this.credit);
     this.refunds.registerSource(this.surplus);
+  }
+
+  /** Returns answer what came back of an order. */
+  registerReturns(source: ISaleReturns): void {
+    this.returns.register(source);
   }
 
   /**

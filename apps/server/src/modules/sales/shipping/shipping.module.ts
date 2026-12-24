@@ -79,6 +79,8 @@ import { PdfLabelPrinter } from './infrastructure/labels/pdf-label.printer.js';
 import { SequelizePrintBatchRepository } from './infrastructure/persistence/sequelize-print-batch.repository.js';
 import { ShipmentPrintBatchModel } from './infrastructure/persistence/shipment-print-batch.model.js';
 import { PrintCenterController } from './presentation/admin/print-center.controller.js';
+import { SOP_CHECKLIST } from './application/ports/sop-checklist.interface.js';
+import { SequelizeSopChecklist } from './infrastructure/persistence/sequelize-sop.checklist.js';
 
 @Module({
   imports: [
@@ -141,6 +143,7 @@ import { PrintCenterController } from './presentation/admin/print-center.control
     { provide: CARRIER_GATEWAY, useClass: SuperAiGateway },
     { provide: GEOCODER, useClass: MapGeocoder },
     { provide: DELIVERY_SETTINGS, useClass: SequelizeDeliverySettings },
+    { provide: SOP_CHECKLIST, useClass: SequelizeSopChecklist },
     { provide: SHIPMENT_REPOSITORY, useClass: SequelizeShipmentRepository },
     { provide: PRINT_BATCH_REPOSITORY, useClass: SequelizePrintBatchRepository },
     { provide: LABEL_PRINTER, useClass: PdfLabelPrinter },

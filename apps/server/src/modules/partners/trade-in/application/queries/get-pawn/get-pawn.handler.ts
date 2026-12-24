@@ -6,11 +6,11 @@ import { interestByDays, owedAfterDaysVnd } from '../../../domain/pawn-interest.
 import { type IPawnBalance, type IPawnPayment, type Pawn, pawnCode } from '../../../domain/pawn.entity.js';
 import { EVIDENCE_STORE, type IEvidenceStore } from '../../ports/evidence.store.interface.js';
 import { type IPawnRepository, PAWN_REPOSITORY } from '../../ports/pawn.repository.interface.js';
-import { type IShopRecords, SHOP_RECORDS } from '../../ports/shop-records.interface.js';
 import { type ITradeInOptions, TRADE_IN_OPTIONS } from '../../ports/trade-in-options.interface.js';
 import { DisposalReader, type IDisposalSummary } from '../../services/disposal.reader.js';
 import { type IPawnView, toPawnSummary } from '../pawn.view.js';
 import { GetPawnQuery } from './get-pawn.query.js';
+import { IdentityFacade } from '../../../../../customers/identity/index.js';
 
 const simulationOf = ({ props: { terms } }: Pawn): IPawnView['simulation'] => {
   if (!terms) return null;
@@ -43,10 +43,10 @@ export class GetPawnHandler implements IQueryHandler<GetPawnQuery> {
   constructor(
     @Inject(PAWN_REPOSITORY) private readonly pawns: IPawnRepository,
     @Inject(EVIDENCE_STORE) private readonly evidence: IEvidenceStore,
-    @Inject(SHOP_RECORDS) private readonly records: IShopRecords,
     @Inject(TRADE_IN_OPTIONS) private readonly options: ITradeInOptions,
     private readonly disposals: DisposalReader,
     private readonly refunds: RefundsFacade,
+    private readonly identity: IdentityFacade,
   ) {}
 
   async execute({ requestId, ownerUserId }: GetPawnQuery): Promise<IPawnView> {
@@ -82,7 +82,7 @@ export class GetPawnHandler implements IQueryHandler<GetPawnQuery> {
         : null,
       disposal: disposal && { ...disposal, evidence: settlementEvidence },
       refunds: refunds.map(({ id, status, amountVnd, createdAt }) => ({ id, status, amountVnd, createdAt })),
-      ...(isForAdmin && { customer: await this.records.findCustomer(userId) }),
+      ...(isForAdmin && { customer: await this.identity.findContact(userId) }),
     };
   }
 }

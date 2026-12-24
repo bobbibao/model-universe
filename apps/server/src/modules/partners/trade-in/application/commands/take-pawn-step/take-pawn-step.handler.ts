@@ -11,10 +11,10 @@ import type { IGovernanceRecord, Pawn } from '../../../domain/pawn.entity.js';
 import { TradeProductsFacade } from '../../../../../catalog/products/index.js';
 import { EVIDENCE_STORE, type IEvidenceStore } from '../../ports/evidence.store.interface.js';
 import { type IPawnRepository, PAWN_REPOSITORY } from '../../ports/pawn.repository.interface.js';
-import { type IShopRecords, SHOP_RECORDS } from '../../ports/shop-records.interface.js';
 import { PawnChanger } from '../../services/pawn.changer.js';
 import type { IStepNote } from '../../services/request-change.interface.js';
 import { type PawnStep, TakePawnStepCommand } from './take-pawn-step.command.js';
+import { PoliciesFacade } from '../../../../../operations/policies/index.js';
 
 type StepOf<TAction extends PawnStep['action']> = Extract<PawnStep, { readonly action: TAction }>;
 type Details = IStepNote['details'];
@@ -30,10 +30,10 @@ export class TakePawnStepHandler implements ICommandHandler<TakePawnStepCommand>
   constructor(
     @Inject(PAWN_REPOSITORY) private readonly pawns: IPawnRepository,
     @Inject(EVIDENCE_STORE) private readonly evidence: IEvidenceStore,
-    @Inject(SHOP_RECORDS) private readonly records: IShopRecords,
     private readonly products: TradeProductsFacade,
     @Inject(EVENT_PUBLISHER) private readonly events: IEventPublisher,
     private readonly changer: PawnChanger,
+    private readonly policies: PoliciesFacade,
   ) {}
 
   execute({ change, step }: TakePawnStepCommand): Promise<void> {
@@ -115,7 +115,7 @@ export class TakePawnStepHandler implements ICommandHandler<TakePawnStepCommand>
 
   /** The rules the owner approved last; the contract keeps them for ever. */
   private async termsOf(step: StepOf<'quote'>, transaction: ITransaction): Promise<Parameters<Pawn['quote']>[0]> {
-    const approved = await this.records.findPolicy('pawn', transaction);
+    const approved = await this.policies.findLatest('pawn', transaction);
     const policy = parsePawnPolicy(approved?.settings);
     return { ...omit(step, 'action'), policyVersion: approved?.version ?? 0, policy };
   }

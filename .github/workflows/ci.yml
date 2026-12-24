@@ -59,6 +59,37 @@ jobs:
       - uses: ./.github/actions/setup
       - run: ${{ matrix.run }}
 
+  flows:
+    name: Browser flows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        # A disposable database of this job: no password to keep.
+        env: { POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 2s --health-retries 30
+      redis:
+        image: redis:8-alpine
+        ports: ['6379:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-retries 30
+    env:
+      # The pages made by the build hold the address of the shop.
+      SHOP_PUBLIC_URL: http://localhost:6250
+      ACCEPTANCE_DATABASE_URL: postgres://postgres@localhost:5432/flows_test
+      ACCEPTANCE_REDIS_URL: redis://localhost:6379/9
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter "@mu/server..." --filter "@mu/storefront..." --filter "@mu/admin..." build
+      # In the Chrome of the runner.
+      - run: pnpm --filter @mu/acceptance flows
+      - name: What the pages showed
+        if: failure()
+        run: find tooling/acceptance/.artifacts/e2e -name error-context.md -exec cat {} +
+
   secrets:
     name: Secret scan
     runs-on: ubuntu-24.04

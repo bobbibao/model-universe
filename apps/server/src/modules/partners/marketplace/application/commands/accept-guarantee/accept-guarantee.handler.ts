@@ -7,18 +7,18 @@ import { guaranteeAcceptedEvent } from '#events/marketplace.events.js';
 import { guaranteeMemo, type IGuaranteeTerms } from '../../../domain/guarantee.entity.js';
 import { type IGuaranteeQuote, quoteGuarantee } from '../../../domain/guarantee.policy.js';
 import { GUARANTEE_REPOSITORY, type IGuaranteeRepository } from '../../ports/guarantee.repository.interface.js';
-import { type IShopRecords, SHOP_RECORDS } from '../../ports/shop-records.interface.js';
 import { type ILockedListing, ListingLocker } from '../../services/listing.locker.js';
 import { AcceptGuaranteeCommand, type IAcceptedQuote } from './accept-guarantee.command.js';
+import { PoliciesFacade } from '../../../../../operations/policies/index.js';
 
 @CommandHandler(AcceptGuaranteeCommand)
 export class AcceptGuaranteeHandler implements ICommandHandler<AcceptGuaranteeCommand> {
   constructor(
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: IUnitOfWork,
     @Inject(GUARANTEE_REPOSITORY) private readonly guarantees: IGuaranteeRepository,
-    @Inject(SHOP_RECORDS) private readonly records: IShopRecords,
     @Inject(EVENT_PUBLISHER) private readonly events: IEventPublisher,
     private readonly locker: ListingLocker,
+    private readonly policies: PoliciesFacade,
   ) {}
 
   execute({ listingId, sellerUserId, quote: accepted }: AcceptGuaranteeCommand): Promise<void> {
@@ -61,7 +61,7 @@ export class AcceptGuaranteeHandler implements ICommandHandler<AcceptGuaranteeCo
     accepted: IAcceptedQuote,
     transaction: ITransaction,
   ): Promise<IGuaranteeQuote> {
-    const quote = quoteGuarantee(await this.records.findPolicy(transaction), listing.props);
+    const quote = quoteGuarantee(await this.policies.findLatest('marketplace', transaction), listing.props);
     if (!quote)
       throw new ConflictError('An approved marketplace policy is required before this transaction.', {
         reason: 'POLICY_APPROVAL_REQUIRED',
