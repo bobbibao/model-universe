@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, inject, it } from 'vitest';
 import { loadShop } from '#database/load/load-shop.js';
 import { MAPPED_TABLES } from '#database/load/mapping.js';
 import { OPENING_BALANCES } from '#database/load/opening-balances.js';
-import { differencesOf, type ILoadReport } from '#database/load/report.js';
+import { differencesOf, type ILoadReport, toMarkdown } from '#database/load/report.js';
 import { NEW_SCHEMAS } from '#database/load/reset.js';
 import { createDatabase } from '#test/support/test-environment.js';
 import { createCopyOf, createOldShop, type IOldShop, OLD_VALUES, query } from './old-shop.js';
@@ -237,6 +237,16 @@ describe('loading the old shop database', () => {
 
   it('lists what was already wrong in the old data', () => {
     expect(first.warnings).toEqual([
+      {
+        name: 'Paid checkouts that never became an order (owed to the customer, unless paid back by hand)',
+        count: '3',
+        examples: '{"1: 1","3: 11","4: 7"}',
+      },
+      {
+        name: 'Trade-ins where the customer still owes the difference (not in the journal)',
+        count: '1',
+        examples: '{"3: 40"}',
+      },
       { name: 'Payment links for something that is gone', count: '1', examples: '{3}' },
       { name: 'checkout_session.order_id without its order', count: '1', examples: '{404}' },
       {
@@ -322,6 +332,71 @@ describe('an old shop with every value its code knows', () => {
          join payments.payment_link l using (id)`,
     );
     expect(statuses).toEqual([{ orders: 4, holds: 10, pawns: 12, buybacks: 11, shipments: 11, links: 8 }]);
+  });
+});
+
+describe('what a person has to know before the shop opens', () => {
+  let shopUrl: string;
+  beforeAll(async () => {
+    const shop = await createOldShop();
+    shopUrl = shop.url;
+    const message = (id: number, channel: string, status: string, attemptCount = 0) =>
+      shop.insertRow('notification_delivery', {
+        ...{ id: String(id), channel: `'${channel}'`, status: `'${status}'`, attemptCount: String(attemptCount) },
+        dedupeKey: `'${id}'`,
+      });
+    const paidCheckouts = Array.from({ length: 12 }, (_, index) =>
+      shop.insertRow('checkout_session', {
+        ...{ requestKey: `'failed-${index}'`, status: `'FAILED'`, paidVnd: String(1000 + index) },
+      }),
+    );
+    const buyback = (id: number, differenceVnd: number) =>
+      shop.insertRow('buyback_request', {
+        ...{ id: String(id), requestKey: `'${id}'`, status: `'awaiting_payout'` },
+        tradeQuote: `'{"differenceVnd": ${differenceVnd}}'`,
+      });
+    await query(
+      shopUrl,
+      [
+        shop.insertRow('user'),
+        ...[message(1, 'email', 'pending'), message(2, 'email', 'failed', 2), message(3, 'telegram', 'pending')],
+        ...[message(4, 'email', 'failed', 5), message(5, 'email', 'sent', 1), message(6, 'telegram', 'cancelled')],
+        ...paidCheckouts,
+        shop.insertRow('checkout_session', { requestKey: `'open'`, status: `'OPEN'`, paidVnd: '5' }),
+        ...[buyback(1, 300), buyback(2, -300)],
+      ].join('\n'),
+    );
+  });
+  const statuses = async (url: string) =>
+    ((await query(url, 'select status from notifications.notification_delivery order by id')) as { status: string }[])
+      .map(({ status }) => status)
+      .join(' ');
+
+  it('names every amount to decide about, and counts the messages that would still go out', async () => {
+    const targetUrl = await createDatabase();
+    const { warnings, heldMessages } = await loadShop({ sourceUrl: shopUrl, targetUrl, shouldReplace: false });
+    const checkouts = warnings.find(({ name }) => name?.startsWith('Paid checkouts'));
+    expect(checkouts?.count).toBe('12');
+    expect(checkouts?.examples).toContain('12: 1011');
+    const found = Object.fromEntries(warnings.map(({ name, count, examples }) => [name, { count, examples }]));
+    expect(found).toMatchObject({
+      'Trade-ins where the customer still owes the difference (not in the journal)': {
+        count: '1',
+        examples: '{"1: 300"}',
+      },
+      'Emails that would still go out': { count: '2', examples: '{1,2}' },
+      'Telegram messages that would still go out': { count: '1', examples: '{3}' },
+    });
+    expect(heldMessages).toBe(0);
+    expect(await statuses(targetUrl)).toBe('pending failed pending failed sent cancelled');
+  });
+
+  it('marks the waiting messages as not sent only when asked, and keeps every one', async () => {
+    const targetUrl = await createDatabase();
+    const report = await loadShop({ sourceUrl: shopUrl, targetUrl, shouldReplace: false, shouldHoldMessages: true });
+    expect(report).toMatchObject({ isCommitted: true, heldMessages: 3 });
+    expect(toMarkdown(report)).toContain('3 waiting messages were marked as not sent.');
+    expect(await statuses(targetUrl)).toBe('skipped skipped skipped failed sent cancelled');
   });
 });
 

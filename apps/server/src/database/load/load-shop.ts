@@ -4,6 +4,7 @@ import { createMigrator } from '../migrator.js';
 import { type ITable, type Row, type Side, withTables } from './catalog.js';
 import { copySequences, copyTables, readSequences } from './copy.js';
 import { figuresSql } from './figures.js';
+import { holdMessages } from './messages.js';
 import { readOpeningBalances, readOpeningEntries, writeOpeningBalances } from './opening-balances.js';
 import { preflight } from './preflight.js';
 import { addPrivateFiles, comparePrivateFiles } from './private-files.js';
@@ -19,10 +20,17 @@ export interface ILoadOptions {
   readonly targetUrl: string;
   /** Builds the new schemas again first, for a target that holds an earlier load. */
   readonly shouldReplace: boolean;
+  /** Marks the messages that were still waiting as not sent. */
+  readonly shouldHoldMessages?: boolean;
 }
 
 /** Copies the old shop database into the new one in one transaction, which commits only when every check is equal. */
-export async function loadShop({ sourceUrl, targetUrl, shouldReplace }: ILoadOptions): Promise<ILoadReport> {
+export async function loadShop({
+  sourceUrl,
+  targetUrl,
+  shouldReplace,
+  shouldHoldMessages = false,
+}: ILoadOptions): Promise<ILoadReport> {
   const start = new Date();
   const source = new Client({ connectionString: sourceUrl, types: AS_TEXT });
   const target = new Client({ connectionString: targetUrl, types: AS_TEXT });
@@ -69,9 +77,11 @@ export async function loadShop({ sourceUrl, targetUrl, shouldReplace }: ILoadOpt
     };
     const { rows: warnings } = await source.query<Row>(warningsSql(tables, before.sequences));
     const isCommitted = differencesOf(comparisons).length === 0;
+    // Only now: until here both sides had to be equal.
+    const heldMessages = shouldHoldMessages && isCommitted ? await holdMessages(target) : 0;
     await target.query(isCommitted ? 'commit' : 'rollback');
     const seconds = (Date.now() - start.getTime()) / 1000;
-    return { startedAt: start.toISOString(), seconds, isCommitted, ...comparisons, warnings };
+    return { startedAt: start.toISOString(), seconds, isCommitted, ...comparisons, warnings, heldMessages };
   } finally {
     await Promise.all([source.end(), target.end(), sequelize.close()]);
   }

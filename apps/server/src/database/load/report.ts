@@ -17,6 +17,8 @@ export interface ILoadReport {
   readonly figures: readonly IComparison[];
   readonly sequences: readonly IComparison[];
   readonly warnings: readonly Row[];
+  /** Messages that were marked as not sent because the option asked for it. */
+  readonly heldMessages: number;
 }
 
 /** Pairs the rows of both sides by their `name` and compares all other values. */
@@ -58,6 +60,7 @@ ${report.startedAt}, ${report.seconds} s. ${
 
 ${report.warnings.map(({ name, count, examples }) => `- ${name}: ${count} (${examples})`).join('\n') || 'Nothing.'}
 
+${report.heldMessages > 0 ? `${report.heldMessages} waiting messages were marked as not sent.\n` : ''}
 ${section('Money, points and stock: count / total', report.figures)}
 ${section('Tables: rows / checksum', report.tables)}
 ${section('Sequences: last value / used', report.sequences)}`;

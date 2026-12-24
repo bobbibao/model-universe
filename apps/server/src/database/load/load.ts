@@ -18,7 +18,8 @@ import { toMarkdown } from './report.js';
  *       node dist/src/database/load/load.js --source "$SOURCE_DATABASE_URL"
  *     It copies everything in one transaction and commits only when every check of its report is equal. Read the report:
  *     the warnings are what was already wrong in the old data. Again, for a newer copy: add `--replace`. It refuses once
- *     the new shop has written anything itself.
+ *     the new shop has written anything itself. The report counts the emails and Telegram messages the worker would still
+ *     send; `--hold-messages` marks them as not sent instead, and staff can send each one again.
  *  5. Copy the files, with the R2_* values, MEDIA_PUBLIC_URL and SHOP_PUBLIC_URL of the new shop set:
  *       node dist/src/database/load/load-files.js --uploads <dir> --images <old app>/public/images --evidence <dir>
  *     It can run before the closing day as well: only new and changed files are sent again. After every load it has to
@@ -32,11 +33,12 @@ import { toMarkdown } from './report.js';
  * Everybody signs in again: sessions of the old shop are not carried over, passwords are.
  */
 
-// Options: --source <url> [--replace] [--report <directory>]
+// Options: --source <url> [--replace] [--hold-messages] [--report <directory>]
 const { values } = parseArgs({
   options: {
     source: { type: 'string' },
     replace: { type: 'boolean', default: false },
+    'hold-messages': { type: 'boolean', default: false },
     report: { type: 'string', default: join(import.meta.dirname, '../../../../../../.artifacts/load') },
   },
 });
@@ -46,6 +48,7 @@ try {
     sourceUrl: envSchema.shape.DATABASE_URL.parse(values.source),
     targetUrl: loadDatabaseUrl(),
     shouldReplace: values.replace,
+    shouldHoldMessages: values['hold-messages'],
   });
   await mkdir(values.report, { recursive: true });
   const file = join(values.report, report.startedAt.replaceAll(':', '-'));

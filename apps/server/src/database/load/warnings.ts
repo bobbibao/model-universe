@@ -1,4 +1,5 @@
 import { type ITable, type Row, withTables } from './catalog.js';
+import { WAITING_MESSAGES } from './messages.js';
 
 /** Columns marked "no FK today", by the table they point at. */
 const UNENFORCED_REFERENCES: Readonly<Record<string, readonly string[]>> = {
@@ -71,6 +72,21 @@ const WARNINGS: Readonly<Record<string, string>> = {
       else exists (select from "order" where id = link.payable_id) end`,
 };
 
+/** Money a person has to look at, every record as `id: amount in VND`. */
+const TO_DECIDE: Readonly<Record<string, string>> = {
+  'Paid checkouts that never became an order (owed to the customer, unless paid back by hand)': `
+    select id || ': ' || paid_vnd from checkout_session where paid_vnd > 0 and order_id is null and status <> 'OPEN'`,
+  'Trade-ins where the customer still owes the difference (not in the journal)': `
+    select id || ': ' || (trade_quote ->> 'differenceVnd') from buyback_request
+    where status = 'awaiting_payout' and (trade_quote ->> 'differenceVnd')::bigint > 0`,
+};
+
+/** What the worker of the new shop sends as soon as it starts. */
+const TO_SEND: Readonly<Record<string, string>> = {
+  'Emails that would still go out': `select id from (${WAITING_MESSAGES}) waiting where channel = 'email'`,
+  'Telegram messages that would still go out': `select id from (${WAITING_MESSAGES}) waiting where channel = 'telegram'`,
+};
+
 const ORPHANS = Object.fromEntries(
   Object.entries(UNENFORCED_REFERENCES).flatMap(([parent, references]) =>
     references.map((reference) => {
@@ -86,6 +102,7 @@ const ORPHANS = Object.fromEntries(
 export function warningsSql(tables: readonly ITable[], sequences: readonly Row[]): string {
   const queries = {
     ...WARNINGS,
+    ...TO_SEND,
     ...ORPHANS,
     'Development or fixture rows': tables
       .map(({ name }) => `select '${name}' from "${name}" entry where entry::text like any ('{%DEV-FIN-%,%[DEV]%}')`)
@@ -97,10 +114,10 @@ export function warningsSql(tables: readonly ITable[], sequences: readonly Row[]
       })
       .join(' union all '),
   };
-  return `${withTables(tables, 'source')}\n${Object.entries(queries)
+  return `${withTables(tables, 'source')}\n${Object.entries({ ...TO_DECIDE, ...queries })
     .map(
       ([warning, sql]) => `
-        select '${warning}' as name, count(*), (array_agg(distinct example))[1:10]::text as examples
+        select '${warning}' as name, count(*), (array_agg(distinct example))${warning in TO_DECIDE ? '' : '[1:10]'}::text as examples
         from (select id::text from (${sql}) as found(id)) as rows(example) having count(*) > 0`,
     )
     .join('\nunion all ')}`;
